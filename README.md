@@ -1059,11 +1059,13 @@ kumiko.GroupDescriptions.Add(new GroupDescription("Customer")
 ```
 
 ```xml
-<core:GroupDescription PropertyName="Customer" GroupSortDirection="Descending">
-    <core:GroupDescription.SortBySummary>
-        <core:SummaryColumnDescription PropertyName="Revenue" SummaryType="Sum" />
-    </core:GroupDescription.SortBySummary>
-</core:GroupDescription>
+<kumiko:KumikoDataGrid.GroupDescriptions>
+    <core:GroupDescription PropertyName="Customer" GroupSortDirection="Descending">
+        <core:GroupDescription.SortBySummary>
+            <core:SummaryColumnDescription PropertyName="Revenue" SummaryType="Sum" />
+        </core:GroupDescription.SortBySummary>
+    </core:GroupDescription>
+</kumiko:KumikoDataGrid.GroupDescriptions>
 ```
 
 The aggregate is computed like a visible summary (numbers numerically, dates chronologically, null values skipped) over the rows that pass the filters, then compared in `GroupSortDirection`. A tap on the level's chip in the grouping panel still flips that direction, so it turns "largest first" into "smallest first". Groups with equal values fall back to key order (in the same direction), then to first appearance. Nested levels sort independently. Changing the sort property of an item reorders the groups, and expanded state is kept. A `Custom` aggregate runs on a worker thread for a large source, so it must only read. The saved layout (`KumikoLayoutState`) keeps the property and type of the summary; a custom function is not saved.
