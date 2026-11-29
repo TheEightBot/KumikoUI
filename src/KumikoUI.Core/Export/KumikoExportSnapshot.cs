@@ -109,7 +109,8 @@ public sealed class KumikoExportSnapshot
             {
                 var desc = source.GroupDescriptions[level];
                 var column = source.Columns.FirstOrDefault(c =>
-                    string.Equals(c.PropertyName, desc.PropertyName, StringComparison.OrdinalIgnoreCase));
+                                 string.Equals(c.PropertyName, desc.PropertyName, StringComparison.OrdinalIgnoreCase))
+                             ?? source.Columns.FirstOrDefault(c => c.HasValueName(desc.PropertyName));
                 columns.Add(new KumikoExportColumn(null, desc.Header ?? column?.Header ?? desc.PropertyName, level));
             }
         }

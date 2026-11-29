@@ -943,19 +943,28 @@ public sealed partial class KumikoSource : IDisposable
     {
         if (_disposed || _detached) return;
         if (!CheckAccess()) RejectForeignThreadChange();
+        OnItemValueChanged(sender, e.PropertyName);
+    }
+
+    /// <summary>
+    /// What an item's <c>PropertyChanged</c> for <paramref name="propertyName"/> does (see
+    /// <see cref="OnItemPropertyChanged"/>); also run for an unbound value change, under the column's name.
+    /// </summary>
+    private void OnItemValueChanged(object? sender, string? propertyName)
+    {
         if (sender != null)
-            InvalidateCellText(sender, e.PropertyName);
-        var impact = ItemPropertyImpact(e.PropertyName);
+            InvalidateCellText(sender, propertyName);
+        var impact = ItemPropertyImpact(propertyName);
         if (impact == PropertyImpact.Rows ||
-            impact == PropertyImpact.GroupSummaries && !UpdateGroupSummaries(sender, e.PropertyName!))
+            impact == PropertyImpact.GroupSummaries && !UpdateGroupSummaries(sender, propertyName!))
         {
             RequestRebuild();
             return;
         }
         if (_view.TableAggregates.Count > 0)
-            UpdateTableSummaries(sender, e.PropertyName!);
+            UpdateTableSummaries(sender, propertyName!);
         if (sender != null)
-            RecordSummaryChange(sender, e.PropertyName!);
+            RecordSummaryChange(sender, propertyName!);
         NotifyRedraw(); // a display property, or a summary that was updated in place
     }
 
@@ -990,7 +999,7 @@ public sealed partial class KumikoSource : IDisposable
         // A sorted or filtered column (several columns can share a property)
         foreach (var col in _columns)
         {
-            if (!PropertyPathAffected(col.PropertyName, propName)) continue;
+            if (!col.OrderDependsOn(propName)) continue; // an expression's properties, an unbound column's name (#378)
             if (col.SortDirection != KumikoSortDirection.None || col.ActiveFilter is { IsActive: true })
                 return PropertyImpact.Rows;
         }
@@ -1000,7 +1009,7 @@ public sealed partial class KumikoSource : IDisposable
             return PropertyImpact.None;
 
         foreach (var group in _groupDescriptions)
-            if (PropertyPathAffected(group.PropertyName, propName)) return PropertyImpact.Rows;
+            if (NameAffected(group.PropertyName, propName)) return PropertyImpact.Rows;
         foreach (var gsr in _groupSummaryRows)
             if (UsesProperty(gsr.Columns, propName)) return PropertyImpact.GroupSummaries;
         return _captionSummary != null && UsesProperty(_captionSummary.Columns, propName)
@@ -1008,19 +1017,16 @@ public sealed partial class KumikoSource : IDisposable
             : PropertyImpact.None;
     }
 
-    /// <summary>Whether any of <paramref name="descriptions"/> aggregates a property a change of <paramref name="changed"/> affects.</summary>
-    private static bool UsesProperty(IReadOnlyList<SummaryColumnDescription> descriptions, string changed)
+    /// <summary>Whether any of <paramref name="descriptions"/> aggregates a value a change of <paramref name="changed"/> affects.</summary>
+    private bool UsesProperty(IReadOnlyList<SummaryColumnDescription> descriptions, string changed)
     {
         foreach (var description in descriptions)
-            if (PropertyPathAffected(description.PropertyName, changed)) return true;
+            if (NameAffected(description.PropertyName, changed)) return true;
         return false;
     }
 
     /// <summary>Whether a change of <paramref name="changed"/> affects the value at <paramref name="path"/>: the same property, or a parent of a dotted path.</summary>
-    private static bool PropertyPathAffected(string path, string changed) =>
-        path.Length >= changed.Length &&
-        path.StartsWith(changed, StringComparison.OrdinalIgnoreCase) &&
-        (path.Length == changed.Length || path[changed.Length] == '.');
+    private static bool PropertyPathAffected(string path, string changed) => KumikoColumn.PathAffected(path, changed);
 
     /// <summary>
     /// Replace the column definitions.
@@ -1039,13 +1045,19 @@ public sealed partial class KumikoSource : IDisposable
     private void SubscribeToColumns()
     {
         foreach (var column in _columns)
+        {
             column.PropertyChanged += OnColumnPropertyChanged;
+            AttachComputedColumn(column); // KumikoSource.Unbound.cs (#378)
+        }
     }
 
     private void UnsubscribeFromColumns()
     {
         foreach (var column in _columns)
+        {
             column.PropertyChanged -= OnColumnPropertyChanged;
+            DetachComputedColumn(column);
+        }
     }
 
     /// <summary>
@@ -1065,6 +1077,8 @@ public sealed partial class KumikoSource : IDisposable
         }
         if (sender is KumikoColumn column &&
             e.PropertyName is nameof(KumikoColumn.PropertyName) or nameof(KumikoColumn.ValueAccessor)
+                or nameof(KumikoColumn.ValueComputer) or nameof(KumikoColumn.Expression) or nameof(KumikoColumn.IsUnbound)
+                or nameof(KumikoColumn.Key)
                 or nameof(KumikoColumn.CustomComparer) or nameof(KumikoColumn.ColumnType) &&
             (column.SortDirection != KumikoSortDirection.None || column.ActiveFilter != null ||
              _groupDescriptions.Count > 0 || _tableSummaryRows.Count > 0))
@@ -1441,8 +1455,7 @@ public sealed partial class KumikoSource : IDisposable
         for (int level = 0; level < _groupDescriptions.Count; level++)
         {
             var desc = _groupDescriptions[level];
-            var column = _columns.FirstOrDefault(c =>
-                string.Equals(c.PropertyName, desc.PropertyName, StringComparison.OrdinalIgnoreCase));
+            var column = FindColumnByValueName(desc.PropertyName);
             object? key = ComputeGroupKey(desc, column, item).Key;
 
             int header = FindGroupHeaderRow(level, parentPath, key, keyComparer);
@@ -2079,9 +2092,18 @@ public sealed partial class KumikoSource : IDisposable
                     written = false;
                 }
             }
-            else
+            else if (column.TryWriteComputed(item, value, out error) is { } computed)
+            {
+                written = computed; // a computer's write-back or unbound storage (#378)
+                if (!written) error ??= _strings.ValueCouldNotBeSaved;
+            }
+            else if (column.HasWriteTarget)
             {
                 written = column.ResolvePath(item.GetType()).TrySetValue(item, value, _comparer.Culture, _strings, out error);
+            }
+            else
+            {
+                written = false;
             }
 
             if (written)
@@ -2127,12 +2149,13 @@ public sealed partial class KumikoSource : IDisposable
         ViewBuilder.Passes(item, _filterPredicate, filters, _comparer, search);
 
     /// <summary>
-    /// Read a column's value from an item: <see cref="KumikoColumn.ValueAccessor"/> when it is set,
-    /// otherwise the column's property path (an empty path is the item itself).
+    /// Read a column's value from an item: <see cref="KumikoColumn.ValueAccessor"/>, the value computer, the expression
+    /// or the unbound storage when the column has one (<see cref="KumikoColumn.EffectiveAccessor"/>), otherwise the
+    /// column's property path (an empty path is the item itself).
     /// </summary>
     private static object? ReadColumnValue(object item, KumikoColumn column) =>
-        column.ValueAccessor != null
-            ? column.ValueAccessor(item)
+        column.EffectiveAccessor is { } accessor
+            ? accessor(item)
             : column.ResolvePath(item.GetType()).GetValue(item);
 
     /// <summary>
@@ -2246,9 +2269,9 @@ public sealed partial class KumikoSource : IDisposable
         {
             var cache = col.TextCache;
             if (cache == null || !ReferenceEquals(cache.Owner, this)) continue;
-            // A value accessor or the item itself (empty path) may depend on any property.
-            if (string.IsNullOrEmpty(propertyName) || col.ValueAccessor != null
-                || string.IsNullOrEmpty(col.PropertyName) || PropertyPathAffected(col.PropertyName, propertyName))
+            // A value accessor, a computer or the item itself (empty path) may depend on any property; an expression
+            // on the properties it reads; an unbound column on its own value (#378).
+            if (string.IsNullOrEmpty(propertyName) || col.ValueDependsOn(propertyName))
                 cache.Invalidate(item);
         }
     }
@@ -2439,8 +2462,7 @@ public sealed partial class KumikoSource : IDisposable
         for (int i = 0; i < groups.Length; i++)
         {
             var desc = _groupDescriptions[i];
-            var column = _columns.FirstOrDefault(c =>
-                string.Equals(c.PropertyName, desc.PropertyName, StringComparison.OrdinalIgnoreCase));
+            var column = FindColumnByValueName(desc.PropertyName);
             groups[i] = new GroupSpec(
                 desc.PropertyName,
                 desc.Header ?? column?.Header ?? desc.PropertyName,
@@ -2554,7 +2576,7 @@ public sealed partial class KumikoSource : IDisposable
         bool inPlace = item != null;
         foreach (var aggregate in view.TableAggregates.Values)
         {
-            if (!PropertyPathAffected(aggregate.PropertyName, changed) || !aggregate.DependsOnValues) continue;
+            if (!NameAffected(aggregate.PropertyName, changed) || !aggregate.DependsOnValues) continue;
             affected = true;
             if (aggregate.Values == null) inPlace = false;
         }
@@ -2571,7 +2593,7 @@ public sealed partial class KumikoSource : IDisposable
             foreach (var aggregate in view.TableAggregates.Values)
             {
                 var values = aggregate.Values;
-                if (values == null || !PropertyPathAffected(aggregate.PropertyName, changed)) continue;
+                if (values == null || !NameAffected(aggregate.PropertyName, changed)) continue;
                 var oldValue = values[index];
                 if (ReferenceEquals(oldValue, PropertyAggregate.NoRow)) continue; // the item has no visible row
                 var newValue = aggregate.Reader(item!);
@@ -2629,7 +2651,7 @@ public sealed partial class KumikoSource : IDisposable
         bool affected = false;
         for (int k = 0; k < settings.Properties.Length; k++)
         {
-            if (!PropertyPathAffected(settings.Properties[k], changed)) continue;
+            if (!NameAffected(settings.Properties[k], changed)) continue;
             if (!settings.InPlace[k]) return false;
             affected = true;
         }
@@ -2644,7 +2666,7 @@ public sealed partial class KumikoSource : IDisposable
 
         for (int k = 0; k < settings.Properties.Length; k++)
         {
-            if (!PropertyPathAffected(settings.Properties[k], changed)) continue;
+            if (!NameAffected(settings.Properties[k], changed)) continue;
             var values = settings.Values[k]!;
             var oldValue = values[index];
             var newValue = settings.Readers[k].Read(item);
@@ -2693,6 +2715,6 @@ public sealed partial class KumikoSource : IDisposable
             if (string.Equals(column.PropertyName, propertyName, StringComparison.OrdinalIgnoreCase))
                 return column;
         }
-        return new KumikoColumn { PropertyName = propertyName };
+        return FindColumnByValueName(propertyName) ?? new KumikoColumn { PropertyName = propertyName };
     }
 }

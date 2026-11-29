@@ -22,7 +22,7 @@ public sealed class KumikoExportColumn
             Width = column.Width;
             TextAlignment = column.TextAlignment;
             ColumnType = column.ColumnType;
-            Accessor = column.ValueAccessor;
+            Accessor = column.EffectiveAccessor;
         }
         else
         {

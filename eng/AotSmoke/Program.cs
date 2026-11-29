@@ -160,6 +160,26 @@ Check(generatedColumns[0].Header == "Pay" && generatedColumns[0].Format == "C0" 
 Check(generatedColumns[3].ColumnType == KumikoColumnType.DateTime && generatedColumns[4].ColumnType == KumikoColumnType.Boolean,
     "generated DateTime and Boolean columns");
 
+// Expression and unbound columns (#378): parsed and evaluated without runtime code generation, properties read
+// through the generated accessors; sorted, grouped and summarized by key.
+var bonus = new KumikoColumn { Header = "Bonus", Key = "Bonus", Expression = "Active ? Salary * 0.1 : 0", ColumnType = KumikoColumnType.Numeric };
+var label = new KumikoColumn { Header = "Label", Key = "Label", Expression = "Name + ' (' + Department + ')'" };
+var note = new KumikoColumn { Header = "Note", Key = "Note", IsUnbound = true };
+var computed = new KumikoSource();
+computed.SetColumns(new[] { name, bonus, label, note });
+computed.SetItems(items);
+note.SetUnboundValue(items[1], "first");
+Check(Equals(computed.GetCellValue(1, bonus), items[1].Salary * 0.1m), "expression column computes in decimal through generated accessors");
+Check(Equals(computed.GetCellValue(0, bonus), 0), "expression column takes the conditional's false branch");
+Check(Equals(computed.GetCellValue(2, label), "Employee 002 (Engineering)"), "expression column concatenates text");
+Check(Equals(computed.GetCellValue(1, note), "first"), "unbound column reads its stored value");
+computed.SetSort(bonus, KumikoSortDirection.Descending);
+Check(Equals(computed.GetCellValue(0, bonus), items.Where(e => e.Active).Max(e => e.Salary) * 0.1m), "sort by an expression column");
+computed.AddGroupDescription(new GroupDescription("Bonus") { KeySelector = v => v is decimal d && d > 0 });
+computed.AddTableSummaryRow(new TableSummaryRow { Name = "Bonus", Columns = { new SummaryColumnDescription("Bonus", SummaryType.Sum) } });
+Check(Equals(computed.ComputedBottomSummaries[0].RawValues["Bonus"], items.Where(e => e.Active).Sum(e => e.Salary * 0.1m)),
+    "summary of an expression column by its key");
+
 Console.WriteLine($"AOT smoke OK: {source.RowCount} visible rows, {distinct.Count}+ distinct colors in the frame.");
 return 0;
 

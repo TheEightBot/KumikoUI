@@ -6,7 +6,8 @@ namespace KumikoUI.Core.Models;
 
 /// <summary>
 /// Reads one column's (or summarized property's) value from items: the column's
-/// <see cref="KumikoColumn.ValueAccessor"/> when it has one, otherwise its property path, resolved per item type.
+/// <see cref="KumikoColumn.ValueAccessor"/>, value computer, expression or unbound storage when it has one
+/// (<see cref="KumikoColumn.EffectiveAccessor"/>), otherwise its property path, resolved per item type.
 /// Captured on the source's thread so a background build never reads the (mutable) column; not thread-safe itself,
 /// so each build has its own.
 /// </summary>
@@ -17,7 +18,7 @@ internal sealed class ItemReader
     private Type? _type;
     private KumikoValuePath? _resolved;
 
-    public ItemReader(KumikoColumn column) : this(column.ValueAccessor, column.PropertyName) { }
+    public ItemReader(KumikoColumn column) : this(column.EffectiveAccessor, column.PropertyName) { }
 
     public ItemReader(Func<object, object?>? accessor, string? path)
     {
