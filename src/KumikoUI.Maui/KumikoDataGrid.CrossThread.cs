@@ -34,13 +34,14 @@ public partial class KumikoDataGrid
     public static readonly BindableProperty CrossThreadUpdateIntervalProperty = BindableProperty.Create(
         nameof(CrossThreadUpdateInterval), typeof(TimeSpan), typeof(KumikoDataGrid),
         TimeSpan.FromMilliseconds(100),
+        validateValue: (_, value) => (TimeSpan)value >= TimeSpan.Zero,
         propertyChanged: (b, _, n) => ((KumikoDataGrid)b)._dataSource.CrossThreadUpdateInterval = (TimeSpan)n);
 
     /// <summary>
     /// With <see cref="CrossThreadChanges"/> set to <see cref="KumikoCrossThreadChanges.Marshal"/>, how long after
     /// the first change from another thread the grid applies the changes on the UI thread (forwarded to
-    /// <see cref="KumikoSource.CrossThreadUpdateInterval"/>). Default 100 ms. Setting a negative value throws
-    /// <see cref="ArgumentOutOfRangeException"/>.
+    /// <see cref="KumikoSource.CrossThreadUpdateInterval"/>). Default 100 ms. A negative value is rejected by
+    /// the property's validation.
     /// </summary>
     public TimeSpan CrossThreadUpdateInterval
     {

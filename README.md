@@ -2614,7 +2614,7 @@ Screen readers: while the view is empty, the grid's hint (unless `GridHint` is s
 - **Keep custom renderers and style resolvers allocation-free.** They run for every visible cell on every frame; create paints, fonts and styles once and reuse them.
 - **Batch changes.** Wrap several sort, filter or grouping changes, or a loop of collection changes under an active sort or grouping, in `using (DataSource.BeginUpdate()) { ... }` to rebuild once.
 - **Know when a change rebuilds the view.** A sort, filter or grouping change rebuilds the whole view. From 10,000 rows up the rebuild runs on a worker and the UI thread only swaps the result in ([Threading](#threading)); below that it runs on the UI thread, and is short. Measure on your target devices with your own data.
-- **Make collection and property changes on the UI thread.** The grid throws for a change raised on any other thread ([Threading](#threading)).
+- **Make collection and property changes on the UI thread.** The grid throws for a change raised on any other thread, unless `CrossThreadChanges` is `Marshal` ([Threading](#threading)).
 - **Implement `INotifyPropertyChanged`** so the grid re-reads only the changed cells, or call `DataSource.Refresh()` after changing items that don't.
 - **Use generated accessors** (`[KumikoGridItem]`) or column delegates for large data; see [Native AOT and Trimming](#native-aot-and-trimming).
 
@@ -2742,6 +2742,38 @@ _ = Task.Run(() =>
 ```
 
 For many changes at once, post one callback that makes them inside `using (kumiko.DataSource.BeginUpdate()) { ... }`, or build a new collection in the background and assign it to `ItemsSource` on the UI thread.
+
+**Accepting changes from a background feed.** For data that arrives on background threads at a high rate (a socket, a message bus, a polling loop), set `CrossThreadChanges` to `Marshal` (on the grid, or `DataSource.CrossThreadChanges`). A collection change or `PropertyChanged` raised on another thread then no longer throws: the grid notes it and, at most once per `CrossThreadUpdateInterval` (100 ms by default), copies the items on the UI thread and rebuilds the view from the copy, so a burst of changes costs one rebuild. Between updates the grid draws, hit-tests and selects from its copy, never from the collection that is being changed.
+
+```csharp
+var feedLock = new object();
+kumiko.CollectionSyncRoot = feedLock;                         // the lock your background code holds
+kumiko.CrossThreadChanges = KumikoCrossThreadChanges.Marshal;
+kumiko.ItemsSource = employees;
+
+_ = Task.Run(async () =>
+{
+    using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(20));
+    while (await timer.WaitForNextTickAsync())
+    {
+        var hire = new Employee { Name = "Dana" };            // background work
+        lock (feedLock)
+        {
+            employees.Add(hire);                              // the change itself, on this thread
+            if (employees.Count > 5_000) employees.RemoveAt(0);
+        }
+    }
+});
+```
+
+What to know before using it:
+
+- **Hold `CollectionSyncRoot` while you change the collection.** The grid takes the same lock while it copies the items, and while it removes or moves items itself (row deletion, row drag). `List<T>` and `ObservableCollection<T>` are not thread-safe: without the lock a copy taken during a change can miss or repeat items (the grid then copies again at the next update).
+- **Values can be torn.** The grid reads item properties on the UI thread while your thread may be writing them. A value wider than a machine word, such as a `decimal`, a `DateTime` on a 32-bit device or a large struct, can be read half written. The grid cannot prevent this; set such properties before the item is added, or under your own lock that the getter takes too.
+- **Every off-thread change is a full rebuild** (no incremental insert or removal), once per interval, in the background for large sources. Selection, the current cell and an open edit follow their items; there is no extra screen-reader announcement. Changes made on the UI thread are handled as before.
+- An item added from another thread is observed for `PropertyChanged` from the next update on.
+- The update is posted to the UI thread's `SynchronizationContext`, or to the grid's dispatcher when there is none. A `KumikoSource` without either (a headless test) applies pending changes on the next `DataSource.Refresh()`.
+- The default, `Reject`, keeps the rule above: posting your own changes to the UI thread stays the simplest and most predictable model.
 
 **Large sources rebuild in the background.** From `DataSource.BackgroundRebuildThreshold` items up (10,000 in the MAUI and Uno grids; a `KumikoSource` you create stays synchronous), sorting, filtering, grouping and summaries run on a worker. Requests made in one UI turn start one rebuild, and a newer one cancels a running one. The grid keeps drawing the current rows until the new view is swapped in on the UI thread (`ViewChanged`, then `ViewUpdated`); selection, the current cell and an open edit follow their items. `DataSource.IsViewUpdatePending` tells whether a rebuild is under way, and `await DataSource.WhenViewUpdatedAsync()` waits for the new order. While a rebuild runs, the worker reads item properties and calls your comparers, filter predicate, group selectors and custom aggregates, so these must only read.
 

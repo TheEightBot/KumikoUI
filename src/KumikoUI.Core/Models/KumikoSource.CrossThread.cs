@@ -130,7 +130,7 @@ public partial class KumikoSource
     /// The items that reads of the whole collection (<see cref="ItemCount"/>, filter value lists, an export of all
     /// items) see: in <see cref="KumikoCrossThreadChanges.Marshal"/> mode the view's copy, otherwise the collection.
     /// </summary>
-    private IList ReadItems => MarshalsCrossThreadChanges && _view.ItemsAreCopy && !_viewStale ? _view.Items : _sourceItems;
+    private IList ReadItems => MarshalsCrossThreadChanges && _view.ItemsAreCopy ? _view.Items : _sourceItems;
 
     /// <summary>
     /// Call first in every change-notification handler. Returns false when the notification arrived on the source's

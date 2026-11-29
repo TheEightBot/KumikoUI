@@ -21,6 +21,12 @@
             <Button x:Name="btn100K" Text="Load 100K" Clicked="OnLoad100KClicked" Margin="4,0,0,4" />
             <Button x:Name="btnClear" Text="Clear" Clicked="OnClearClicked" Margin="4,0,0,4" />
             <Button x:Name="btnUpdateRandom" Text="Update Random" Clicked="OnUpdateRandomClicked" Margin="4,0,0,4" />
+            <!-- Background feed (#410): a worker thread adds, removes and edits rows while it holds a lock; with
+                 CrossThreadChanges="Marshal" and CollectionSyncRoot set to that lock the grid applies them on the UI thread -->
+            <HorizontalStackLayout Margin="8,0,0,4" VerticalOptions="Center">
+                <CheckBox x:Name="feedCheck" CheckedChanged="OnFeedChanged" />
+                <Label Text="Background feed" VerticalOptions="Center" />
+            </HorizontalStackLayout>
             <HorizontalStackLayout Margin="8,0,0,4" VerticalOptions="Center">
                 <CheckBox x:Name="frameStatsCheck" />
                 <Label Text="Frame stats" VerticalOptions="Center" />
