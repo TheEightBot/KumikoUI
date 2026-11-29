@@ -48,7 +48,7 @@ In an app, add `KumikoDataTable.ColumnsFor(table)` to the grid's `Columns` and s
 ## Things to know
 
 - **Selection follows the `DataRowView`.** A `DataView` keeps its `DataRowView` objects while their rows stay in the table, also when its `Sort` or `RowFilter` changes, so the selection and the current cell survive edits, additions, re-sorting and deletions of other rows. Rows that leave the view leave the selection, and `Clear` followed by a reload creates new `DataRowView`s, so the selection is lost then.
-- **Row reordering** (`AllowRowReorder`) does not apply: a `DataView` cannot insert an existing row at another position.
+- **Row drag and drop** (`AllowRowDragDrop`) does not apply: a `DataView` cannot insert an existing row at another position, so `ReorderRow` returns `NotSupportedSource` and leaves the rows alone.
 - **Generated columns** (`AutoGenerateColumns`) do not apply to `DataRowView` rows, whose columns depend on the table: use `ColumnsFor`.
 - **Trimming and Native AOT.** Reading, editing, sorting and filtering in the grid publish without warnings. In `System.Data` itself, setting `DataView.RowFilter` and creating computed columns (`DataColumn.Expression`) are marked `RequiresUnreferencedCode`, so an app that uses them in a trimmed or Native AOT publish gets that warning from its own call (filter in the grid instead, with column filters or `SetFilter`).
 

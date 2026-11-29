@@ -193,6 +193,18 @@ public class DataViewBindingTests
     }
 
     [Fact]
+    public void ReorderRow_IsRefused_AndKeepsTheRows()
+    {
+        var table = TestTables.Orders();
+        var source = TestTables.Source(table.DefaultView);
+
+        Assert.Equal(KumikoReorderResult.NotSupportedSource, source.ReorderRow(0, 2));
+
+        Assert.Equal(new object?[] { "Alice", "Bob", "Carol" }, source.ColumnValues("Customer"));
+        Assert.All(table.Rows.Cast<DataRow>(), row => Assert.Equal(DataRowState.Unchanged, row.RowState));
+    }
+
+    [Fact]
     public void GridSortFilterGroupAndSummaries_ReadTheCells()
     {
         var table = TestTables.Orders();

@@ -1171,7 +1171,8 @@ public sealed partial class KumikoSource : IDisposable
     /// <para>
     /// Nothing changes, and the result says why, when an index is out of range or not a data row, the row is already
     /// there, a column sort is active (the sort would put the row back), or the items source is not a writable,
-    /// resizable <see cref="IList"/>.
+    /// resizable <see cref="IList"/> or is a view over other storage (an <see cref="IBindingListView"/> such as a
+    /// <c>DataView</c>, which cannot insert an existing row at a position).
     /// </para>
     /// </summary>
     /// <param name="fromVisibleRow">The visible index of the row to move.</param>
@@ -1185,7 +1186,8 @@ public sealed partial class KumikoSource : IDisposable
             IsNonDataRow(fromVisibleRow) || IsNonDataRow(toVisibleRow))
             return KumikoReorderResult.OutOfRange;
         if (fromVisibleRow == toVisibleRow) return KumikoReorderResult.NoOp;
-        if (_sourceItemsAreCopy || _sourceItems.IsReadOnly || _sourceItems.IsFixedSize)
+        // A view over other storage (DataView) removes the row on RemoveAt and then refuses the Insert.
+        if (_sourceItemsAreCopy || _sourceItems.IsReadOnly || _sourceItems.IsFixedSize || _sourceItems is IBindingListView)
             return KumikoReorderResult.NotSupportedSource;
         if (IsColumnSortActive()) return KumikoReorderResult.NotSupportedSorted;
         if (!AreInSameGroup(fromVisibleRow, toVisibleRow)) return KumikoReorderResult.NotSupportedAcrossGroups;
