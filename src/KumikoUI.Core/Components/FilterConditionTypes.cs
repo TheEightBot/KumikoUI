@@ -53,6 +53,81 @@ internal static class FilterConditionTypes
         _ => FilterConditionKind.None,
     };
 
+    /// <summary>
+    /// The operator family of a column type for the per-column operator settings: like <see cref="KindOf(KumikoColumnType)"/>,
+    /// and the date family also covers DateTime and Time columns, whose conditions evaluate the date operators.
+    /// </summary>
+    /// <param name="type">The column type.</param>
+    internal static FilterConditionKind OperatorKindOf(KumikoColumnType type) => type switch
+    {
+        KumikoColumnType.DateTime or KumikoColumnType.Time => FilterConditionKind.Date,
+        _ => KindOf(type),
+    };
+
+    /// <summary>
+    /// The operators the drop-down of <paramref name="kind"/> lists for <paramref name="column"/>: the column's allowed
+    /// operators in its order, or all of them when it sets none. Operators in <paramref name="keep"/> (those of
+    /// conditions the column already has) are added at the end when missing, so editing never changes them silently.
+    /// </summary>
+    /// <param name="kind">The condition editor.</param>
+    /// <param name="column">The column.</param>
+    /// <param name="keep">Boxed operators that must stay listed, or null.</param>
+    internal static IReadOnlyList<object> Operators(FilterConditionKind kind, KumikoColumn column, IEnumerable<object?>? keep = null)
+    {
+        IReadOnlyList<object> all = Operators(kind);
+        List<object>? allowed = kind switch
+        {
+            FilterConditionKind.Text => Boxed(column.AllowedTextFilterOperators),
+            FilterConditionKind.Number => Boxed(column.AllowedNumericFilterOperators),
+            FilterConditionKind.Date => Boxed(column.AllowedDateFilterOperators),
+            _ => null,
+        };
+        if (allowed == null) return all;
+        if (keep != null)
+            foreach (var op in keep)
+                if (op != null && !allowed.Contains(op)) allowed.Add(op);
+        return allowed;
+    }
+
+    private static List<object>? Boxed<T>(IReadOnlyList<T>? list) where T : struct, Enum
+    {
+        if (list == null || list.Count == 0) return null;
+        var result = new List<object>(list.Count);
+        foreach (var op in list)
+            if (!result.Contains(op)) result.Add(op);
+        return result;
+    }
+
+    /// <summary>
+    /// The operator a new condition of <paramref name="kind"/> starts with for <paramref name="column"/>: its default
+    /// operator, or the stock one (Contains, Equals, Equals) when it sets none, or the first allowed operator when the
+    /// column does not allow the stock one. Boxed; null for a kind without conditions.
+    /// </summary>
+    /// <param name="kind">The condition editor.</param>
+    /// <param name="column">The column.</param>
+    internal static object? DefaultOperator(FilterConditionKind kind, KumikoColumn column)
+    {
+        object? preferred = kind switch
+        {
+            FilterConditionKind.Text => column.DefaultTextFilterOperator ?? TextFilterOperator.Contains,
+            FilterConditionKind.Number => column.DefaultNumericFilterOperator ?? NumericFilterOperator.Equals,
+            FilterConditionKind.Date => column.DefaultDateFilterOperator ?? DateFilterOperator.Equals,
+            _ => null,
+        };
+        if (kind == FilterConditionKind.None) return null;
+        // An explicit default is honored as given (it also applies to conditions created in code); only the stock
+        // one gives way to the first allowed operator.
+        bool explicitDefault = kind switch
+        {
+            FilterConditionKind.Text => column.DefaultTextFilterOperator.HasValue,
+            FilterConditionKind.Number => column.DefaultNumericFilterOperator.HasValue,
+            _ => column.DefaultDateFilterOperator.HasValue,
+        };
+        if (explicitDefault) return preferred;
+        var operators = Operators(kind, column);
+        return operators.Contains(preferred!) ? preferred : operators[0];
+    }
+
     /// <summary>The condition editor of a column: none when it turns condition filters off.</summary>
     /// <param name="column">The column.</param>
     internal static FilterConditionKind KindOf(KumikoColumn column) =>

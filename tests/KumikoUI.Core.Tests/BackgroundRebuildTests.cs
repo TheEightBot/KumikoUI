@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using KumikoUI.Core.Editing;
 using KumikoUI.Core.Models;
@@ -433,6 +434,45 @@ public class BackgroundRebuildTests(ITestOutputHelper output)
             var caption = ui.Invoke(() => source.GetCaptionSummaryText($"{nameof(Item.City)}={city}"));
             Assert.Equal($"Avg: {items.Where(i => i.City == city).Average(i => i.Quantity).ToString(System.Globalization.CultureInfo.CurrentCulture)}", caption);
         }
+    }
+
+    // ── Per-column filter text rules (#373) ──────────────────────
+
+    [Fact]
+    public async Task AColumnsFilterCompareOptions_ApplyInABackgroundRebuild_OnlyToThatColumn()
+    {
+        using var ui = new TestUiThread();
+        var items = NewItems(2000);
+        var source = ui.Invoke(() => NewSource(items, threshold: 1000, out _));
+        await Updated(ui, source);
+        int oslo = items.Count(i => i.City == "Oslo");
+
+        ui.Invoke(() =>
+        {
+            var city = source.Columns[2];
+            city.FilterCompareOptions = CompareOptions.None;
+            source.SetColumnFilter(city, new FilterDescription(city)
+            {
+                Condition1 = new FilterCondition { TextOperator = TextFilterOperator.Equals, Value = "oslo" },
+            });
+        });
+        await Updated(ui, source);
+        Assert.Empty(ui.Invoke(() => Ids(source))); // case-sensitive: "oslo" is not "Oslo"
+
+        ui.Invoke(() => source.SetColumnFilter(source.Columns[2], new FilterDescription(source.Columns[2])
+        {
+            SelectedValues = new HashSet<string> { "Oslo" },
+        }));
+        await Updated(ui, source);
+        Assert.Equal(oslo, ui.Invoke(() => source.RowCount));
+
+        ui.Invoke(() => source.Columns[2].FilterCompareOptions = null); // back to the source's rule: ignore case
+        ui.Invoke(() => source.SetColumnFilter(source.Columns[2], new FilterDescription(source.Columns[2])
+        {
+            Condition1 = new FilterCondition { TextOperator = TextFilterOperator.Equals, Value = "oslo" },
+        }));
+        await Updated(ui, source);
+        Assert.Equal(oslo, ui.Invoke(() => source.RowCount));
     }
 
     // ── A background view equals the synchronous one ─────────────

@@ -43,8 +43,12 @@ internal sealed class ItemReader
 /// <summary>A sort column, captured for one build: its reader, comparer and direction (1 or -1).</summary>
 internal readonly record struct SortSpec(ItemReader Reader, IComparer Comparer, int Direction);
 
-/// <summary>A column filter, captured for one build: its value list as a set under the build's text rules.</summary>
-internal sealed record FilterSpec(KumikoColumn Column, ItemReader Reader, FilterDescription Filter, ISet<string>? Values, string? Format);
+/// <summary>
+/// A column filter, captured for one build: its value list as a set under the text rules of the filter, which are the
+/// build's unless the column sets <see cref="KumikoColumn.FilterCompareOptions"/> (<paramref name="Comparer"/>, #373).
+/// </summary>
+internal sealed record FilterSpec(KumikoColumn Column, ItemReader Reader, FilterDescription Filter, ISet<string>? Values, string? Format,
+    KumikoComparer? Comparer = null);
 
 /// <summary>One group level, captured for one build.</summary>
 internal sealed record GroupSpec(
@@ -200,8 +204,8 @@ internal sealed class ViewBuilder
         {
             var cellValue = spec.Reader.Read(item);
             // Only a value list compares display text; conditions read the value, so don't format for them.
-            string displayText = spec.Values != null ? comparer.Format(cellValue, spec.Format) : string.Empty;
-            if (!spec.Filter.Evaluate(cellValue, displayText, spec.Values, comparer))
+            string displayText = spec.Values != null ? (spec.Comparer ?? comparer).Format(cellValue, spec.Format) : string.Empty;
+            if (!spec.Filter.Evaluate(cellValue, displayText, spec.Values, spec.Comparer ?? comparer))
                 return false;
         }
 

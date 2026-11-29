@@ -45,12 +45,15 @@ public sealed class FilterDescription
 
     /// <summary>
     /// Evaluate this filter against a cell value and its display text, with the current culture and
-    /// case-insensitive text rules (<see cref="KumikoComparer.Default"/>).
+    /// case-insensitive text rules (<see cref="KumikoComparer.Default"/>), or the column's <see cref="KumikoColumn.FilterCompareOptions"/>.
     /// </summary>
     public bool Evaluate(object? cellValue, string displayText) =>
+        EvaluateWith(cellValue, displayText, Column.ResolveFilterComparer(KumikoComparer.Default));
+
+    private bool EvaluateWith(object? cellValue, string displayText, KumikoComparer comparer) =>
         Evaluate(cellValue, displayText, SelectedValues is { } selected
-            ? new HashSet<string>(selected, KumikoComparer.Default.TextComparer)
-            : null, KumikoComparer.Default);
+            ? new HashSet<string>(selected, comparer.TextComparer)
+            : null, comparer);
 
     /// <summary>
     /// A copy whose conditions are copies too, for a view build on a worker (#254): later changes to this

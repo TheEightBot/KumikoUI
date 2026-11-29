@@ -1065,7 +1065,8 @@ public sealed partial class KumikoSource : IDisposable
         }
         if (sender is KumikoColumn column &&
             e.PropertyName is nameof(KumikoColumn.PropertyName) or nameof(KumikoColumn.ValueAccessor)
-                or nameof(KumikoColumn.CustomComparer) or nameof(KumikoColumn.ColumnType) &&
+                or nameof(KumikoColumn.CustomComparer) or nameof(KumikoColumn.ColumnType)
+                or nameof(KumikoColumn.FilterCompareOptions) &&
             (column.SortDirection != KumikoSortDirection.None || column.ActiveFilter != null ||
              _groupDescriptions.Count > 0 || _tableSummaryRows.Count > 0))
         {
@@ -1692,7 +1693,9 @@ public sealed partial class KumikoSource : IDisposable
     public List<string> GetUniqueColumnValues(KumikoColumn column)
     {
         // The same text rules as filtering: values that compare equal are one entry.
-        var values = new HashSet<string>(_comparer.TextComparer);
+        // The column's own text rules when it sets FilterCompareOptions (#373), so the list and the filter agree.
+        var comparer = column.ResolveFilterComparer(_comparer);
+        var values = new HashSet<string>(comparer.TextComparer);
         var filters = PrepareFilters(column);
         var search = CaptureSearchFilter(_comparer);
         for (int i = 0; i < _sourceItems.Count; i++)
@@ -1711,7 +1714,7 @@ public sealed partial class KumikoSource : IDisposable
         }
 
         var sorted = values.ToList();
-        sorted.Sort(_comparer.CompareText);
+        sorted.Sort(comparer.CompareText);
         return sorted;
     }
 
@@ -2111,11 +2114,14 @@ public sealed partial class KumikoSource : IDisposable
         foreach (var col in _columns)
         {
             if (col == exclude || col.ActiveFilter is not { IsActive: true } filter) continue;
+            // A column with its own FilterCompareOptions filters under its own text rules (cached on the column).
+            var colComparer = col.ResolveFilterComparer(comparer);
             ISet<string>? values = filter.SelectedValues is { } selected
-                ? new HashSet<string>(selected, comparer.TextComparer)
+                ? new HashSet<string>(selected, colComparer.TextComparer)
                 : null;
             (prepared ??= new()).Add(new FilterSpec(col, new ItemReader(col),
-                forWorker ? filter.CloneForBuild() : filter, values, col.DisplayFormat));
+                forWorker ? filter.CloneForBuild() : filter, values, col.DisplayFormat,
+                ReferenceEquals(colComparer, comparer) ? null : colComparer));
         }
         return prepared?.ToArray() ?? Array.Empty<FilterSpec>();
     }
