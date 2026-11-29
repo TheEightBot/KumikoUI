@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Spike for #458. KumikoSource selects how KumikoUI.SkiaSharp is referenced:
+      Package (default): the 1.0.0 package from nuget.org.
+      Project: a ProjectReference to src/KumikoUI.SkiaSharp.
+    KumikoFixLinux=true adds the Linux native packages at the versions KumikoUI's managed packages need.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <KumikoSource Condition="'$(KumikoSource)' == ''">Package</KumikoSource>
+    <AvaloniaVersion Condition="'$(AvaloniaVersion)' == ''">12.1.4</AvaloniaVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KumikoSource)' == 'Package'">
+    <PackageReference Include="KumikoUI.SkiaSharp" Version="1.0.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KumikoSource)' == 'Project'">
+    <ProjectReference Include="../../../src/KumikoUI.SkiaSharp/KumikoUI.SkiaSharp.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KumikoFixLinux)' == 'true' or '$(KumikoFixLinux)' == 'skia-only'">
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.157.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KumikoFixLinux)' == 'true'">
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0.200" />
+  </ItemGroup>
+</Project>

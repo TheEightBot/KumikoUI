@@ -1,0 +1,6 @@
+<Project>
+  <!-- The spike states versions in its project file, so the repository's central package management stays out. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>
