@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    The fixture of eng/ExperimentalApiCheck (#459). It stands apart from the repository's Directory.Build.props and
+    .targets (no MinVer, no KumikoUI package settings) so verify.sh can pack versions 1.0.0 and 1.1.0 of a throwaway
+    library and run package validation between them. Packages restore into .packages/ and the 1.0.0 baseline is
+    published to .feed/ (both git-ignored), so a run never reads or pollutes the machine's NuGet cache.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory).packages</RestorePackagesPath>
+    <!-- Both versions are packed from one source tree; restore must not reuse the other version's assets. -->
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)obj/$(MSBuildProjectName)/$(FixtureVersion)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)bin/$(MSBuildProjectName)/$(FixtureVersion)/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

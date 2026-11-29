@@ -137,6 +137,26 @@ jobs:
       - name: Check documentation identifiers
         run: dotnet run --project eng/DocsIdentifiers/DocsIdentifiers.csproj -c Release
 
+  # ─── Experimental API rule (docs/VERSIONING.md, #459) ───
+  # eng/ExperimentalApiCheck/Fixture/verify.sh packs a throwaway library at 1.0.0 and 1.1.0 and proves that a change to an
+  # [Experimental] member passes package validation once recorded in CompatibilitySuppressions.xml, that the check tool
+  # rejects a suppression of a stable member, and that an app needs the documented NoWarn. No workload; Linux runner.
+  experimental-api:
+    name: Check experimental API rule
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: ./.github/actions/setup-dotnet
+
+      - name: Verify the experimental API fixture
+        run: eng/ExperimentalApiCheck/Fixture/verify.sh
+
   # ─── Build + test KumikoUI.Core and KumikoUI.SkiaSharp (platform-agnostic) ───
   build-core:
     name: Build & Test (Core + SkiaSharp)
@@ -259,6 +279,12 @@ jobs:
         run: dotnet pack src/KumikoUI.Export.Excel/KumikoUI.Export.Excel.csproj
           --no-restore -c Release -o /tmp/ci-pack
 
+      # Every change recorded in a CompatibilitySuppressions.xml against the baseline must be to experimental API
+      # (docs/VERSIONING.md). Runs after the packs above, which download the baseline packages.
+      - name: Check suppressed API changes are experimental — Core + SkiaSharp + Export.Excel
+        run: dotnet run --project eng/ExperimentalApiCheck/ExperimentalApiCheck.csproj -c Release --
+          --package KumikoUI.Core --package KumikoUI.SkiaSharp --package KumikoUI.Export.Excel
+
   # ─── Build KumikoUI.Maui (all TFMs including Windows requires Windows runner) ─
   build-maui:
     name: Build (KumikoUI.Maui — all TFMs)
@@ -296,6 +322,9 @@ jobs:
         run: dotnet pack src/KumikoUI.Maui/KumikoUI.Maui.csproj
           --no-restore -c Release -o C:\ci-pack
 
+      - name: Check suppressed API changes are experimental — Maui
+        run: dotnet run --project eng/ExperimentalApiCheck/ExperimentalApiCheck.csproj -c Release -- --package KumikoUI.Maui
+
   # ─── Build KumikoUI.Uno (multi-head Uno library — all heads cross-compile on Windows) ─
   build-uno:
     name: Build & Test (KumikoUI.Uno — all heads)
@@ -332,6 +361,9 @@ jobs:
       - name: Pack — Uno (dry run)
         run: dotnet pack src/KumikoUI.Uno/KumikoUI.Uno.csproj
           --no-restore -c Release -o C:\ci-pack
+
+      - name: Check suppressed API changes are experimental — Uno
+        run: dotnet run --project eng/ExperimentalApiCheck/ExperimentalApiCheck.csproj -c Release -- --package KumikoUI.Uno
 
       # Fails on AndroidX/content entries, a package over 2 MB, dev-time dependencies or missing metadata
       - name: Check package contents — Uno

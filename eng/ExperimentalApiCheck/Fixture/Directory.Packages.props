@@ -1,0 +1,7 @@
+<Project>
+  <!-- The repository's central versions (PublicApiAnalyzers), plus the fixture library the app consumes. -->
+  <Import Project="$(MSBuildThisFileDirectory)../../../Directory.Packages.props" />
+  <ItemGroup>
+    <PackageVersion Include="KumikoUI.Fixture.Experimental" Version="1.1.0" />
+  </ItemGroup>
+</Project>
