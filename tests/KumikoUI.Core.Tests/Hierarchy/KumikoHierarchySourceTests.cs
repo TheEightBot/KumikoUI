@@ -358,11 +358,8 @@ public sealed class KumikoHierarchySourceTests
             Filter = updated.Filter,
         };
         fresh.ExpandAll();
-        foreach (var row in AllNodes(updated.Roots))
-        {
-            if (!updated.IsExpanded(row.Item))
-                fresh.SetExpanded(row.Item, false);
-        }
+        foreach (var node in AllNodes(updated.Roots).Where(n => !updated.IsExpanded(n.Item)))
+            fresh.SetExpanded(node.Item, false);
 
         fresh.ItemsSource = roots;
         return Describe(fresh);

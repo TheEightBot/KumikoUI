@@ -180,10 +180,9 @@ internal static class HierarchyBuilder
         // What no root reaches lies on, or hangs below, a parent cycle. Walk up from it until a node repeats: that
         // node is on the cycle. Detach it from its parent and make it a root, which breaks the cycle.
         var walk = new HashSet<KumikoHierarchyNode>();
-        foreach (var node in all)
+        // Lazy: a node reached from an earlier cycle break is skipped when the loop gets to it.
+        foreach (var node in all.Where(static n => !n.Reached))
         {
-            if (node.Reached)
-                continue;
             walk.Clear();
             var cursor = node;
             while (walk.Add(cursor))
@@ -198,11 +197,8 @@ internal static class HierarchyBuilder
         // Roots keep list order (orphans and cycle breaks after the true roots) before sorting.
         result.AllRoots.Sort(static (a, b) => a.Ordinal.CompareTo(b.Ordinal));
         Sort(result.AllRoots, settings.Comparer);
-        foreach (var node in all)
-        {
-            if (node.AllChildren is { } children)
-                Sort(children, settings.Comparer);
-        }
+        foreach (var node in all.Where(static n => n.AllChildren is not null))
+            Sort(node.AllChildren!, settings.Comparer);
     }
 
     /// <summary>Marks <paramref name="root"/> and its descendants reached and gives them their levels.</summary>
@@ -216,10 +212,8 @@ internal static class HierarchyBuilder
         {
             if (node.AllChildren is not { } children)
                 continue;
-            foreach (var child in children)
+            foreach (var child in children.Where(static c => !c.Reached))
             {
-                if (child.Reached)
-                    continue;
                 child.Reached = true;
                 child.Level = node.Level + 1;
                 stack.Push(child);
