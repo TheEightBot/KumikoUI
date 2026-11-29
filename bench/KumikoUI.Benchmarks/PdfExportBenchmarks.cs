@@ -38,7 +38,10 @@ public class PdfExportBenchmarks
 
     /// <summary>One export of every row; the source is built per call because a source is bound to the thread that first uses it.</summary>
     [Benchmark]
-    public async Task ExportPdf()
+    public Task ExportPdf() => ExportPdfAsync(Stream.Null);
+
+    /// <summary>Exports every row to <paramref name="destination"/>.</summary>
+    internal async Task ExportPdfAsync(Stream destination)
     {
         var source = new KumikoSource { Culture = System.Globalization.CultureInfo.InvariantCulture };
         source.SetColumns(new[]
@@ -57,7 +60,7 @@ public class PdfExportBenchmarks
             source.AddGroupSummaryRow(new GroupSummaryRow("sum") { Title = "Subtotal", Columns = { new SummaryColumnDescription("Amount", SummaryType.Sum) } });
         }
 
-        await source.ExportToPdfAsync(Stream.Null, new KumikoExportOptions(), new KumikoPdfOptions());
+        await source.ExportToPdfAsync(destination, new KumikoExportOptions(), new KumikoPdfOptions());
     }
 
     /// <summary>The rows, built once.</summary>
@@ -82,7 +85,12 @@ internal static class PdfExportMemory
     {
         var bench = new PdfExportBenchmarks { Grouped = grouped, Rows = rows };
         bench.Setup();
-        await bench.ExportPdf(); // warm up: JIT, fonts
+        // Warm up (JIT, fonts) and count the pages: Skia writes one "/Type /Page" dictionary per page.
+        var counted = new MemoryStream();
+        await bench.ExportPdfAsync(counted);
+        string text = System.Text.Encoding.Latin1.GetString(counted.GetBuffer(), 0, (int)counted.Length);
+        int pages = System.Text.RegularExpressions.Regex.Count(text, @"/Type /Page(?!s)");
+        counted = null;
         GC.Collect();
         GC.WaitForPendingFinalizers();
         var process = System.Diagnostics.Process.GetCurrentProcess();
@@ -108,7 +116,7 @@ internal static class PdfExportMemory
         await sampler;
         allocated = GC.GetTotalAllocatedBytes(precise: true) - allocated;
         process.Refresh();
-        Console.WriteLine($"PDF export, {rows:N0} rows x 6 columns{(grouped ? ", grouped" : "")}: {clock.ElapsedMilliseconds} ms, " +
+        Console.WriteLine($"PDF export, {rows:N0} rows x 6 columns{(grouped ? ", grouped" : "")}, {pages:N0} pages: {clock.ElapsedMilliseconds} ms, " +
             $"{allocated / (1024 * 1024)} MB allocated, working set {before / (1024 * 1024)} MB before, peak {peak / (1024 * 1024)} MB");
     }
 }

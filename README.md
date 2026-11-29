@@ -107,7 +107,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 |---|---|---|
 | [`KumikoUI.Maui`](https://www.nuget.org/packages/KumikoUI.Maui) | `KumikoDataGrid` for .NET MAUI, `UseKumikoUI()`, `MauiActionButtonDefinition` | you build a .NET MAUI app |
 | [`KumikoUI.Uno`](https://www.nuget.org/packages/KumikoUI.Uno) | `KumikoDataGrid` for the Uno Platform (WinUI API), `UnoActionButtonDefinition`, `KumikoFonts` | you build an Uno Platform app |
-| [`KumikoUI.SkiaSharp`](https://www.nuget.org/packages/KumikoUI.SkiaSharp) | `SkiaDrawingContext`, `SkiaResourceCache`, `SkiaFontRegistrar` | you host the engine on your own SkiaSharp surface (the host packages reference it) |
+| [`KumikoUI.SkiaSharp`](https://www.nuget.org/packages/KumikoUI.SkiaSharp) | `SkiaDrawingContext`, `SkiaResourceCache`, `SkiaFontRegistrar`; `KumikoPdfExporter`, `ExportToPdfAsync` (new in 1.1) | you host the engine on your own SkiaSharp surface, or export to PDF (the host packages reference it) |
 | [`KumikoUI.Core`](https://www.nuget.org/packages/KumikoUI.Core) | Data, layout, rendering, input and editing engine; models and themes; the `[KumikoGridItem]` source generator | always (the other packages reference it); it has no UI framework or SkiaSharp dependency |
 | [`KumikoUI.Export.Excel`](https://www.nuget.org/packages/KumikoUI.Export.Excel) | `KumikoXlsxExporter`, `ExportToExcelAsync` (new in 1.1) | you export the grid to Excel (`.xlsx`), see [Exporting](#exporting) |
 
@@ -1436,7 +1436,7 @@ source.Strings = KumikoStrings.Default with
 };
 ```
 
-`KumikoStrings` is a record: start from `KumikoStrings.Default` (English) and replace what you need. It covers the grouping panel label and the group for empty values, the default summary labels, the filter popup (including its type-aware sort rows, its `FilterValuesTab` and `FilterConditionsTab`, `FilterAnd`, `FilterOr`, `FilterValuePlaceholder` and one string per condition operator: `FilterText*`, `FilterNumber*` and `FilterDate*`), the search panel, the empty view (`EmptyViewNoItems` and `EmptyViewNoMatches`) and the validation messages. A message with `{0}` is a format string; keep the placeholder. Setting `Strings` or `Culture` rebuilds the view, so group headers and summaries follow.
+`KumikoStrings` is a record: start from `KumikoStrings.Default` (English) and replace what you need. It covers the grouping panel label and the group for empty values, the default summary labels, the filter popup (including its type-aware sort rows, its `FilterValuesTab` and `FilterConditionsTab`, `FilterAnd`, `FilterOr`, `FilterValuePlaceholder` and one string per condition operator: `FilterText*`, `FilterNumber*` and `FilterDate*`), the search panel, the empty view (`EmptyViewNoItems` and `EmptyViewNoMatches`), the PDF export's "(continued)" and page footer (`ExportGroupContinued`, `ExportPageFooter`, `ExportPageFooterWithoutCount`) and the validation messages. A message with `{0}` is a format string; keep the placeholder. Setting `Strings` or `Culture` rebuilds the view, so group headers and summaries follow.
 
 ---
 
@@ -1642,6 +1642,24 @@ await kumiko.DataSource.ExportToExcelAsync(workbook, xlsx: new KumikoXlsxOptions
 ```
 
 The same `KumikoExportOptions` choose the rows and columns. A `Format` Excel cannot express is written as the grid's text, so the sheet never shows a different value than the grid; Excel's row and column limits are checked before anything is written. See [docs/EXPORT.md](docs/EXPORT.md#excel).
+
+For a document to print, mail or archive, `KumikoUI.SkiaSharp` (already referenced by both hosts) writes a paginated PDF through SkiaSharp's PDF backend, drawing text with the same fonts, fallback and emoji shaping as the screen and embedding the fonts used as subsets:
+
+```csharp
+using KumikoUI.SkiaSharp.Export;
+
+string pdfPath = Path.Combine(Path.GetTempPath(), "employees.pdf");
+await using var document = File.Create(pdfPath);
+await kumiko.DataSource.ExportToPdfAsync(document, pdf: new KumikoPdfOptions
+{
+    PageSize = KumikoPageSize.Letter,                  // A4 (default), Letter, Legal, Custom(width, height)
+    Header = "{title} - {date}",                       // the footer defaults to "Page {page} of {pages}"
+    Metadata = new KumikoPdfMetadata { Title = "Employees" },
+    Style = KumikoPdfStyle.FromGridStyle(kumiko.GridStyle),
+});
+```
+
+The column header repeats on every page, and a group that runs onto the next page repeats its header with "(continued)" (`KumikoStrings.ExportGroupContinued`). Wide grids turn the page to landscape and shrink to fit (`ColumnFitting`: `ShrinkToFit`, `SplitColumns` with repeated key columns, or `Fixed`); `WrapText` grows rows to fit their text. Embedding a font redistributes it, so check its license. Save the file with MAUI's `FileSaver` or Uno's `FileSavePicker` as for CSV. See [docs/EXPORT.md](docs/EXPORT.md#pdf).
 
 ---
 
