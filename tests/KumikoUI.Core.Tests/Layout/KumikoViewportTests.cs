@@ -223,7 +223,6 @@ public sealed class KumikoViewportTests
     public void Relayout_WhenContentShrinks_KeepsTheRelativePlace_AndClamps()
     {
         var viewport = Zoomable(800, 400);
-        var anchor = new KumikoPoint(200, 150);
 
         var relaid = viewport.Relayout(new KumikoSize(1000, 500), s_viewport, new KumikoPoint(0.5f, 0.5f));
         Near(200, relaid.ContentToViewport(new KumikoPoint(500, 275)).X, 0.5f);

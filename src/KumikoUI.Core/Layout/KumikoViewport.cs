@@ -54,11 +54,12 @@ public readonly struct KumikoViewport : IEquatable<KumikoViewport>
     public KumikoViewport(KumikoPoint offset, float scale, KumikoSize viewportSize, KumikoSize contentSize,
         float minScale, float maxScale, bool centersSmallContent)
     {
-        if (!(minScale > 0) || !float.IsFinite(minScale))
+        if (!float.IsFinite(minScale) || minScale <= 0)
             throw new ArgumentOutOfRangeException(nameof(minScale), minScale, "The minimum scale must be a positive finite number.");
-        if (!(maxScale >= minScale) || !float.IsFinite(maxScale))
+        if (!float.IsFinite(maxScale) || maxScale < minScale)
             throw new ArgumentOutOfRangeException(nameof(maxScale), maxScale, "The maximum scale must be finite and at least the minimum scale.");
 
+        _constructed = true;
         _minScale = minScale;
         _maxScale = maxScale;
         CentersSmallContent = centersSmallContent;
@@ -74,15 +75,16 @@ public readonly struct KumikoViewport : IEquatable<KumikoViewport>
     private readonly float _scale;
     private readonly float _minScale;
     private readonly float _maxScale;
+    private readonly bool _constructed; // false only for default(KumikoViewport), which reads as scale 1
 
     /// <summary>Viewport pixels per content unit: 1 draws the content at its own size, 2 at twice its size.</summary>
-    public float Scale => _scale == 0 ? 1f : _scale; // 1 for default(KumikoViewport)
+    public float Scale => _constructed ? _scale : 1f;
 
     /// <summary>The smallest <see cref="Scale"/>.</summary>
-    public float MinScale => _minScale == 0 ? 1f : _minScale;
+    public float MinScale => _constructed ? _minScale : 1f;
 
     /// <summary>The largest <see cref="Scale"/>.</summary>
-    public float MaxScale => _maxScale == 0 ? 1f : _maxScale;
+    public float MaxScale => _constructed ? _maxScale : 1f;
 
     /// <summary>The size of the viewport, in viewport pixels.</summary>
     public KumikoSize ViewportSize { get; }
