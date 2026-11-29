@@ -82,7 +82,7 @@ public sealed class KumikoPdfExporter : IKumikoExporter
         cancellationToken.ThrowIfCancellationRequested();
 
         // The snapshot reads the source: this runs on the caller's thread, before the first await.
-        var snapshot = KumikoExportSnapshot.Create(source, options, KumikoExportValueMode.DisplayText);
+        var snapshot = KumikoExportSnapshot.CreateForFormat(source, options, KumikoExportValueMode.DisplayText, FormatName);
         var resolved = snapshot.Options;
         var strings = source.Strings;
         int groupLevels = resolved.GroupLayout == KumikoExportGroupLayout.Rows && resolved.Rows != KumikoExportRows.All

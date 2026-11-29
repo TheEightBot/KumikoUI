@@ -5,11 +5,14 @@ namespace KumikoUI.Core.Export;
 /// <summary>One cell of an exported row: the value and the text a format writes for it.</summary>
 public readonly struct KumikoExportCell
 {
-    internal KumikoExportCell(object? value, string text, SummaryType? summaryType = null)
+    internal KumikoExportCell(object? value, string text, SummaryType? summaryType = null, KumikoCellStyle? style = null,
+        bool isSkipped = false)
     {
         Value = value;
         _text = text;
         SummaryType = summaryType;
+        Style = style;
+        IsSkipped = isSkipped;
     }
 
     private readonly string? _text;
@@ -33,4 +36,15 @@ public readonly struct KumikoExportCell
     /// format: a sum, average, minimum or maximum is in the column's unit, a count is not.
     /// </summary>
     public SummaryType? SummaryType { get; }
+
+    /// <summary>
+    /// The cell's look, set only when <see cref="KumikoExportOptions.ApplyCellStyles"/> is on (the style the grid would draw,
+    /// or the one an <see cref="KumikoExportOptions.ExportingCell"/> callback chose), otherwise <c>null</c>. A writer that
+    /// supports styles (Excel, PDF) applies it over the look of the row; others ignore it. The instance can be reused for
+    /// the next row, so a writer reads it before asking for the next row.
+    /// </summary>
+    public KumikoCellStyle? Style { get; }
+
+    /// <summary>Whether an <see cref="KumikoExportOptions.ExportingCell"/> callback skipped the cell: <see cref="Value"/> is <c>null</c> and <see cref="Text"/> empty.</summary>
+    public bool IsSkipped { get; }
 }

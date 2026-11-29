@@ -73,7 +73,7 @@ public sealed class KumikoXlsxExporter : IKumikoExporter
         cancellationToken.ThrowIfCancellationRequested();
 
         // The snapshot reads the source: this runs on the caller's thread, before the first await.
-        var snapshot = KumikoExportSnapshot.Create(source, options, KumikoExportValueMode.RawValue);
+        var snapshot = KumikoExportSnapshot.CreateForFormat(source, options, KumikoExportValueMode.RawValue, FormatName);
         var resolved = snapshot.Options;
         int outlineLevels = resolved.GroupLayout == KumikoExportGroupLayout.Rows && resolved.Rows != KumikoExportRows.All
             ? source.GroupDescriptions.Count
