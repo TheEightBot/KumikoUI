@@ -57,6 +57,15 @@
                 <Button Text="Select first" Command="{Binding SelectFirstCommand}" />
                 <Button Text="Clear" Command="{Binding ClearSelectionCommand}" />
             </HorizontalStackLayout>
+            <!--
+                The sort, filters and grouping belong to the view model (ViewState): sort or filter the grid,
+                leave the page and come back, and the view is the same. The buttons change it from the view model.
+            -->
+            <Label Text="{Binding ViewSummary}" FontSize="12" TextColor="Gray" />
+            <HorizontalStackLayout Spacing="8">
+                <Button Text="Top salaries" Command="{Binding SortBySalaryCommand}" />
+                <Button Text="Reset view" Command="{Binding ResetViewCommand}" />
+            </HorizontalStackLayout>
         </VerticalStackLayout>
 
         <!--
@@ -73,6 +82,7 @@
                          SelectedItem="{Binding SelectedEmployee, Mode=TwoWay}"
                          SelectedItems="{Binding SelectedEmployees, Mode=OneWay}"
                          SelectionChangedCommand="{Binding SelectionChangedCommand}"
+                         ViewState="{Binding EmployeesView}"
                          EditTriggers="DoubleTap, F2Key, Typing"
                          RowHeight="44"
                          HeaderHeight="40">

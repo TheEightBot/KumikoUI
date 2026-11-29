@@ -687,6 +687,8 @@ The JSON comes from a System.Text.Json source generator, so it works with Native
 
 Columns are matched by name: `KumikoColumn.Key` when you set it, otherwise `PropertyName`. Give a column a `Key` when it has no property name (a template or action column) or when two columns show the same property; a column with neither is not saved. Saved layouts survive changes to the columns: a saved column the grid no longer has is ignored, and a column the layout does not mention keeps its place and settings. The sort and the grouping are replaced as a whole. Restoring is one change (one rebuild); it raises the sort and filter events. A predicate set with `DataSource.SetFilter`, delegates such as `GroupDescription.KeySelector` and which groups are expanded are not saved; a saved group whose property is already grouped by keeps your `GroupDescription` with its selectors. Without a host control, `KumikoLayoutState.Capture(source)` and `state.ApplyTo(source)` do the same on a `KumikoSource`.
 
+To keep only the view (sort, filters, grouping) in a view model instead, bind a [`KumikoViewState`](#keeping-the-view-in-the-view-model): its `ToLayoutState()` and `KumikoViewState.FromLayoutState(...)` use this JSON format, and `FromLayoutState` reads the view part of a whole layout from `GetLayoutState()`. With a `ViewState` bound, `ApplyLayoutState` also writes the restored sort, filters and grouping into it.
+
 ### Choosing columns
 
 The column chooser is a drawn panel that lets the user show, hide and reorder the columns. It lists every column (hidden ones included) with a check box and a drag grip, in the order the grid draws its panes, and it has a search box, **Show all** and **Reset**. Changes apply at once and there is no OK or Cancel: **Reset** puts back the order and visibility the columns had when they were declared. It opens with `ShowColumnChooser()` (or `ShowColumnChooserCommand`, for a toolbar button), from the column menu's **Columns...** item, and optionally from a header right click or long press or a keyboard shortcut:
@@ -986,6 +988,45 @@ kumiko.DataSource.ClearAllFilters();
 
 `FilterChanging` and `FilterChanged` report filter changes.
 
+### Keeping the view in the view model
+
+`ViewState` (both hosts) lets a view model own the sort, the column filters, a filter predicate and the grouping as a `KumikoViewState`. The grid applies it when it is bound and whenever it changes, and writes the user's changes (a header tap, the filter popup, a grouping panel chip) back into it. Because the state lives in the view model, a page that is built again after navigation, a tab switch or a rotation shows the same view, and the view model can change the sort without touching the control:
+
+```csharp
+public sealed class OrdersViewModel
+{
+    public ObservableCollection<Employee> Orders { get; } = new();
+
+    // Bound to the grid's ViewState. Keep the view model (or just this object) alive across navigation.
+    public KumikoViewState OrdersView { get; } = new();
+
+    public void ShowTopEngineeringSalaries()
+    {
+        // One batch: the grid rebuilds once
+        using (OrdersView.DeferChanges())
+        {
+            OrdersView.Sorts.Clear();
+            OrdersView.Sorts.Add(new KumikoSortState("Salary", KumikoSortDirection.Descending));
+            OrdersView.Filters.Add(KumikoColumnFilterState.FromValues("Department", new[] { "Engineering" }));
+            OrdersView.Groups.Add(new GroupDescription("Level"));
+        }
+    }
+}
+```
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Orders}"
+                       ViewState="{Binding OrdersView, Mode=TwoWay}" />
+```
+
+- **Columns by name.** `KumikoSortState` and `KumikoColumnFilterState` name a column by `KumikoColumn.Key`, else `PropertyName` (the rule saved layouts use), so the view model never needs the column objects. An entry for a column the grid does not have is kept and ignored until the column appears (for example when columns are generated after the items arrive). `Sorts` is in priority order (first = primary). A filter is a `KumikoFilterLayoutState`, the shape a saved layout uses; `KumikoColumnFilterState.FromValues` and `FromCondition` build one from display values or from `FilterCondition`s.
+- **One rebuild per change.** Each change to the state raises `Changed` and is applied as one rebuild (in the background above `BackgroundRebuildThreshold`); `DeferChanges()` groups several. Parts that already match are left alone, so an unchanged state costs nothing.
+- **Write-back without loops.** A user change is written into the state once per rebuild and is not applied again. `SortChanging` and `FilterChanging` still run for the user's gestures, and a canceled change writes nothing. The grid changes the state's contents, never the `ViewState` property itself (MAUI binds it two-way by default).
+- **Sharing.** Bind one state to several grids and a change in one reaches the others; `Version` tells each grid which change it already shows, so nothing ping-pongs.
+- **Grouping.** While a state is bound, the grid's `GroupDescriptions` collection mirrors `KumikoViewState.Groups`, and a change to either reaches the other.
+- **Not watched.** The grid observes the collections and `Predicate`, not the objects inside them: replace an entry to change it. Like `KumikoSource`, the state is used from the UI thread. Setting `ViewState` to null keeps the current view and stops following the state.
+- **Saving it.** `ToLayoutState()` and `KumikoViewState.FromLayoutState(...)` (or `LoadLayoutState` on an existing state) use the saved-layout JSON format; the predicate and `GroupDescription` delegates are not saved. `FromLayoutState` also reads the view part of a whole grid layout from `GetLayoutState()`.
+
 ### Searching
 
 `SearchText` searches every column at once: each cell whose display text contains it (the value formatted as the cell shows it, under the source's `Culture` and `StringCompareOptions`, so case is ignored by default) gets a highlight behind the matching characters, and the current cell's match a stronger one. By default every row stays; `SearchFiltersRows` also hides the rows with no match, combined with the column filters. `FindNext` and `FindPrevious` move the current cell from match to match in reading order (the columns in their on-screen order, as Tab moves), wrapping at the end, skipping group header and summary rows, expanding a collapsed group that holds the match and scrolling it into view.
@@ -1044,7 +1085,7 @@ kumiko.DataSource.CollapseAllGroups();
 kumiko.DataSource.ClearGroupDescriptions();
 ```
 
-The grid's `GroupDescriptions` and `GroupSummaryRows` replace whatever grouping was set on `DataSource` directly, so use one or the other. `GroupDescription` also has `Header`, `KeySelector` (group by a computed key), `DisplayTextSelector` and `GroupSortDirection`. Groups are ordered by their key (1, 2, 10; dates chronologically) and expanded by default. `GroupExpanding` and `GroupExpandedChanged` report expand and collapse. Dragging a row doesn't reorder it while grouping is active.
+The grid's `GroupDescriptions` and `GroupSummaryRows` replace whatever grouping was set on `DataSource` directly, so use one or the other. With a bound [`ViewState`](#keeping-the-view-in-the-view-model), `GroupDescriptions` mirrors the state's `Groups`, and the grouping panel's chips (remove, reverse) write back into the state. `GroupDescription` also has `Header`, `KeySelector` (group by a computed key), `DisplayTextSelector` and `GroupSortDirection`. Groups are ordered by their key (1, 2, 10; dates chronologically) and expanded by default. `GroupExpanding` and `GroupExpandedChanged` report expand and collapse. Dragging a row doesn't reorder it while grouping is active.
 
 ### Sticky group headers
 
@@ -1912,6 +1953,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `AutoGenerateColumns` | `KumikoAutoGenerateColumnsMode` | `None` | Build columns from the item properties: `Auto` when none is declared, `Merge` for unbound properties ([Generated columns](#generated-columns)). |
 | `TableSummaryRows` | `ObservableCollection<TableSummaryRow>` | empty | Table summary rows. |
 | `GroupDescriptions` | `ObservableCollection<GroupDescription>` | empty | Grouping, outermost first; synced to `DataSource`. |
+| `ViewState` | `KumikoViewState?` | null | The sort, filters, predicate and grouping owned by a view model; applied by the grid and written back on user changes ([Keeping the view in the view model](#keeping-the-view-in-the-view-model)). |
 | `GroupSummaryRows` | `ObservableCollection<GroupSummaryRow>` | empty | Summary rows after each group; synced to `DataSource`. |
 | `GridSelectionMode` | `KumikoSelectionMode` | `Extended` | None, Single, Multiple or Extended. |
 | `SelectedItem`, `SelectedItems`, `SelectedIndex`, `CurrentCell` | see [Selection in MVVM](#selection-in-mvvm) | | Selection state. |
