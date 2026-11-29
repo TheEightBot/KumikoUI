@@ -597,6 +597,8 @@ KumikoUI.Core.Models.KumikoSource.SearchMatchCount.get -> int
 KumikoUI.Core.Models.KumikoSource.SearchText.get -> string!
 KumikoUI.Core.Models.KumikoSource.SearchText.set -> void
 KumikoUI.Core.Models.KumikoSource.SetColumnVisible(KumikoUI.Core.Models.KumikoColumn! column, bool visible) -> bool
+KumikoUI.Core.Models.KumikoSource.UseCultureStrings.get -> bool
+KumikoUI.Core.Models.KumikoSource.UseCultureStrings.set -> void
 KumikoUI.Core.Models.KumikoSource.ViewUpdatePendingChanged -> System.EventHandler?
 KumikoUI.Core.Models.KumikoSource.VisibleColumnCount.get -> int
 KumikoUI.Core.Models.KumikoStrings.AllRowsSelected.get -> string!
@@ -1014,6 +1016,8 @@ static KumikoUI.Core.Models.KumikoAnnouncements.SearchMatchCount(KumikoUI.Core.M
 static KumikoUI.Core.Models.KumikoAnnouncements.SelectionBox(KumikoUI.Core.Models.KumikoStrings! strings, bool isSelected) -> string!
 static KumikoUI.Core.Models.KumikoColumnFactory.Create(KumikoUI.Core.Data.KumikoColumnMetadata! metadata) -> KumikoUI.Core.Models.KumikoColumn?
 static KumikoUI.Core.Models.KumikoColumnFactory.FromType(System.Type! itemType) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>!
+static KumikoUI.Core.Models.KumikoStrings.AvailableCultures.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+static KumikoUI.Core.Models.KumikoStrings.ForCulture(System.Globalization.CultureInfo! culture) -> KumikoUI.Core.Models.KumikoStrings!
 static KumikoUI.Core.Rendering.TextCellRenderer.DrawSearchHighlight(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) -> void
 virtual KumikoUI.Core.Models.KumikoRowHeightResolver.Invoke(in KumikoUI.Core.Models.KumikoRowHeightContext context) -> float?
 virtual KumikoUI.Core.Rendering.TextCellRenderer.MeasureHeight(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) -> float?

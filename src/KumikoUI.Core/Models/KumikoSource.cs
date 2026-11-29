@@ -97,6 +97,7 @@ public sealed partial class KumikoSource : IDisposable
     // ── Comparison ───────────────────────────────────────────────
     private CultureInfo? _culture;
     private KumikoStrings _strings = KumikoStrings.Default;
+    private bool _useCultureStrings;
     private CompareOptions _stringCompareOptions = CompareOptions.IgnoreCase;
     private KumikoComparer _comparer = KumikoComparer.Default;
 
@@ -170,6 +171,7 @@ public sealed partial class KumikoSource : IDisposable
             VerifyAccess();
             _culture = value;
             _comparer = new KumikoComparer(_culture, _stringCompareOptions);
+            if (_useCultureStrings) _strings = KumikoStrings.ForCulture(_culture ?? CultureInfo.CurrentUICulture);
             InvalidateCellText();
             RequestRebuild();
         }
@@ -179,7 +181,8 @@ public sealed partial class KumikoSource : IDisposable
     /// The text the grid shows on its own: the group panel label, the blank group header, default summary
     /// labels, the filter popup and edit validation messages. Defaults to <see cref="KumikoStrings.Default"/>
     /// (English); assigning null restores it. Setting it rebuilds the view, so text computed while grouping and
-    /// summarizing follows.
+    /// summarizing follows. Assigning a table also turns <see cref="UseCultureStrings"/> off: an explicit table
+    /// wins over the culture.
     /// </summary>
     public KumikoStrings Strings
     {
@@ -187,7 +190,30 @@ public sealed partial class KumikoSource : IDisposable
         set
         {
             VerifyAccess();
+            _useCultureStrings = false;
             _strings = value ?? KumikoStrings.Default;
+            RequestRebuild();
+        }
+    }
+
+    /// <summary>
+    /// When true, <see cref="Strings"/> follows the culture: the shipped table of <see cref="Culture"/> (or of
+    /// <see cref="CultureInfo.CurrentUICulture"/> while <see cref="Culture"/> is null) through
+    /// <see cref="KumikoStrings.ForCulture"/>, English when there is none, recomputed whenever
+    /// <see cref="Culture"/> changes. Assigning <see cref="Strings"/> turns it off again. Default: false, so an app
+    /// keeps its English (or its own) text until it opts in. Turning it on or off rebuilds the view once; turning
+    /// it off keeps the table in use.
+    /// </summary>
+    public bool UseCultureStrings
+    {
+        get => _useCultureStrings;
+        set
+        {
+            VerifyAccess();
+            if (value == _useCultureStrings) return;
+            _useCultureStrings = value;
+            if (!value) return;
+            _strings = KumikoStrings.ForCulture(_culture ?? CultureInfo.CurrentUICulture);
             RequestRebuild();
         }
     }

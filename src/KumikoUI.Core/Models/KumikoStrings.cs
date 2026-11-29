@@ -7,6 +7,8 @@ namespace KumikoUI.Core.Models;
 /// <code>
 /// source.Strings = KumikoStrings.Default with { GroupPanelLabel = "Gruppiert nach:", FilterOk = "OK" };
 /// </code>
+/// Tables for several languages ship with the library: <see cref="ForCulture"/> returns one, and
+/// <see cref="KumikoSource.UseCultureStrings"/> makes a source follow its culture.
 /// Day and month names and AM/PM in the date picker come from the grid's <see cref="KumikoSource.Culture"/>,
 /// not from this table.
 /// </summary>
