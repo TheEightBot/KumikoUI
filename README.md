@@ -993,9 +993,10 @@ An app can change the popup's value list with `FilterValuesLoading`, which both 
 `FilterValuesLoading` runs once each time a popup builds its Values list, after the column's distinct values are loaded and before they are sorted. `KumikoFilterValuesLoadingEventArgs.Values` holds `KumikoFilterValue`s (`Value` is what the filter holds, `DisplayText` is what the popup shows, searches and announces). Relabel, remove, add and reorder them; without a handler the list is what it was before. The list is sorted by display text (the blank entry first) unless the handler sets `KeepOrder`. The popup selects and filters by `Value`, so a relabeled entry ("NY" shown as "New York") filters correctly. An entry no row has can be added, and checking only such entries filters every row out. A bucketed entry ("Q1 2026" for many dates) needs a matching condition or a `SetFilter` predicate, because the value list compares display text.
 
 ```csharp
+var stateNames = new Dictionary<string, string> { ["NY"] = "New York", ["WA"] = "Washington" };
 kumiko.FilterValuesLoading += (_, e) =>
 {
-    if (e.Column.PropertyName != nameof(Order.State)) return;
+    if (e.Column.PropertyName != "State") return;
     foreach (var value in e.Values)
         if (stateNames.TryGetValue(value.Value, out var name))
             value.DisplayText = name; // listed and searched as "New York"; the filter holds "NY"
