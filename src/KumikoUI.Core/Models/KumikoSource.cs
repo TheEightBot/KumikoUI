@@ -578,10 +578,26 @@ public sealed partial class KumikoSource : IDisposable
     /// The calling thread becomes the source's thread: later collection changes, item property changes and calls
     /// must come from it (see the threading remarks on <see cref="KumikoSource"/>).
     /// </para>
+    /// <para>
+    /// While a <see cref="RemoteSource"/> is set the items are kept aside, not shown: they become the rows again when the
+    /// remote source is cleared.
+    /// </para>
     /// </summary>
     public void SetItems(IEnumerable items)
     {
         if (_disposed) return;
+        if (IsRemoteActive)
+        {
+            _localItems = items;
+            return;
+        }
+        _itemsArgument = items;
+        SetItemsCore(items);
+    }
+
+    /// <summary>Show <paramref name="items"/>: the bound items, or a remote result's rows (#359).</summary>
+    private void SetItemsCore(IEnumerable items)
+    {
         _detached = false;
         CaptureOwner();
         _needsResync = false;
@@ -643,6 +659,7 @@ public sealed partial class KumikoSource : IDisposable
         UnsubscribeFromCollection();
         UnsubscribeFromItemPropertyChanged();
         _incremental?.OnDetached(); // cancels a batch in flight (#318)
+        _remote?.OnDetached();      // cancels a request in flight (#359)
     }
 
     /// <summary>
@@ -666,6 +683,7 @@ public sealed partial class KumikoSource : IDisposable
         SubscribeToItemPropertyChanged();
         InvalidateCellText();
         RequestRebuild();
+        _remote?.OnAttached(); // reloads what the detach canceled (#359)
     }
 
     /// <summary>
@@ -678,6 +696,8 @@ public sealed partial class KumikoSource : IDisposable
         if (_disposed) return;
         _disposed = true;
         _incremental?.OnDisposed(); // cancels a batch in flight (#318)
+        _remote?.OnDisposed();      // cancels the requests in flight (#359)
+        _localItems = _itemsArgument = null;
         UnsubscribeFromColumns();
         UnsubscribeFromCollection();
         UnsubscribeFromItemPropertyChanged();
@@ -987,16 +1007,19 @@ public sealed partial class KumikoSource : IDisposable
         if (SearchFilterReads(propName))
             return PropertyImpact.Rows;
 
-        // A sorted or filtered column (several columns can share a property)
+        // A sorted or filtered column (several columns can share a property); a remote source that sorts or filters
+        // on the server keeps its rows until the next query (#359)
+        bool localSorts = _remote?.ServerSorts != true, localFilters = _remote?.ServerFilters != true;
         foreach (var col in _columns)
         {
             if (!PropertyPathAffected(col.PropertyName, propName)) continue;
-            if (col.SortDirection != KumikoSortDirection.None || col.ActiveFilter is { IsActive: true })
+            if (localSorts && col.SortDirection != KumikoSortDirection.None ||
+                localFilters && col.ActiveFilter is { IsActive: true })
                 return PropertyImpact.Rows;
         }
 
-        // Group keys, group summaries and caption summaries exist only while grouping
-        if (_groupDescriptions.Count == 0)
+        // Group keys, group summaries and caption summaries exist only while grouping (locally)
+        if (_groupDescriptions.Count == 0 || _remote?.ServerGroups == true)
             return PropertyImpact.None;
 
         foreach (var group in _groupDescriptions)
@@ -1509,25 +1532,42 @@ public sealed partial class KumikoSource : IDisposable
     /// <summary>
     /// Add a group description. Groups are applied in order (multi-level).
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// A <see cref="RemoteSource"/> groups on the server and the description has a <see cref="GroupDescription.KeySelector"/>.
+    /// </exception>
     public void AddGroupDescription(GroupDescription group)
     {
         VerifyAccess();
+        VerifyRemoteGroup(group);
         _groupDescriptions.Add(group);
         PruneGroupExpandedState();
         RequestRebuild();
         RaiseGroupDescriptionsChanged();
+        NoteQueryChanged(KumikoQueryChanges.Group);
+    }
+
+    /// <summary>Refuse a key selector a remote source that groups on the server cannot be sent (#359).</summary>
+    private void VerifyRemoteGroup(GroupDescription group)
+    {
+        if (group?.KeySelector != null && _remote?.ServerGroups == true)
+            throw new InvalidOperationException(KeySelectorRemoteMessage);
     }
 
     /// <summary>
     /// Insert a group description at a specific position.
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// A <see cref="RemoteSource"/> groups on the server and the description has a <see cref="GroupDescription.KeySelector"/>.
+    /// </exception>
     public void InsertGroupDescription(int index, GroupDescription group)
     {
         VerifyAccess();
+        VerifyRemoteGroup(group);
         _groupDescriptions.Insert(index, group);
         PruneGroupExpandedState();
         RequestRebuild();
         RaiseGroupDescriptionsChanged();
+        NoteQueryChanged(KumikoQueryChanges.Group);
     }
 
     /// <summary>
@@ -1536,10 +1576,11 @@ public sealed partial class KumikoSource : IDisposable
     public void RemoveGroupDescription(string propertyName)
     {
         VerifyAccess();
-        _groupDescriptions.RemoveAll(g => g.PropertyName == propertyName);
+        int removed = _groupDescriptions.RemoveAll(g => g.PropertyName == propertyName);
         PruneGroupExpandedState();
         RequestRebuild();
         RaiseGroupDescriptionsChanged();
+        if (removed > 0) NoteQueryChanged(KumikoQueryChanges.Group);
     }
 
     /// <summary>
@@ -1548,6 +1589,7 @@ public sealed partial class KumikoSource : IDisposable
     public void ClearGroupDescriptions()
     {
         VerifyAccess();
+        bool hadGroups = _groupDescriptions.Count > 0;
         _groupDescriptions.Clear();
         PruneGroupExpandedState();
         if (!UseBackgroundRebuild())
@@ -1559,6 +1601,7 @@ public sealed partial class KumikoSource : IDisposable
         }
         RequestRebuild();
         RaiseGroupDescriptionsChanged();
+        if (hadGroups) NoteQueryChanged(KumikoQueryChanges.Group);
     }
 
     /// <summary>
@@ -1642,12 +1685,18 @@ public sealed partial class KumikoSource : IDisposable
     /// <summary>
     /// Apply a filter predicate. Pass null to clear.
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// A <see cref="RemoteSource"/> filters on the server: a predicate cannot be sent to it.
+    /// </exception>
     public void SetFilter(Func<object, bool>? predicate)
     {
         VerifyAccess();
         if (_filterPredicate == null && predicate == null) return;
+        if (predicate != null && _remote?.ServerFilters == true)
+            throw new InvalidOperationException(PredicateRemoteMessage);
         _filterPredicate = predicate;
         RequestRebuild();
+        NoteQueryChanged(KumikoQueryChanges.Filter);
     }
 
     /// <summary>
@@ -1670,6 +1719,7 @@ public sealed partial class KumikoSource : IDisposable
 
         // Raise changed event
         FilterChanged?.Invoke(this, new FilterChangedEventArgs(column, ActiveFilters));
+        NoteQueryChanged(KumikoQueryChanges.Filter);
     }
 
     /// <summary>
@@ -1683,6 +1733,7 @@ public sealed partial class KumikoSource : IDisposable
             col.ActiveFilter = null;
         _filterPredicate = null;
         RequestRebuild();
+        NoteQueryChanged(KumikoQueryChanges.Filter);
     }
 
     /// <summary>
@@ -1778,6 +1829,7 @@ public sealed partial class KumikoSource : IDisposable
         }
         UpdateSortCache();
         RequestRebuild();
+        NoteQueryChanged(KumikoQueryChanges.Sort);
     }
 
     /// <summary>
@@ -1834,6 +1886,7 @@ public sealed partial class KumikoSource : IDisposable
         RequestRebuild();
 
         SortColumnsChanged?.Invoke(this, new SortColumnsChangedEventArgs(column, ActiveSortColumns));
+        NoteQueryChanged(KumikoQueryChanges.Sort);
     }
 
     private void UpdateSortCache() =>
@@ -1862,6 +1915,7 @@ public sealed partial class KumikoSource : IDisposable
         if (_updateDepth++ == 0)
         {
             _pendingRebuild = _pendingStructural = _pendingRedraw = _pendingSummaries = false;
+            _pendingQueryChanges = KumikoQueryChanges.None;
             _batchOldRowKeys = _rowKeys;
         }
         return new KumikoUpdateScope(this);
@@ -1904,17 +1958,22 @@ public sealed partial class KumikoSource : IDisposable
         bool structural = _pendingRebuild && !deferred || _pendingStructural;
         bool redraw = _pendingRedraw;
         _pendingRebuild = _pendingStructural = _pendingRedraw = false;
+        var queryChanges = _pendingQueryChanges;
+        _pendingQueryChanges = KumikoQueryChanges.None;
 
-        if (_viewChanged == null) return;
-        if (structural)
+        if (_viewChanged != null)
         {
-            var newRowKeys = GetRowKeys();
-            RaiseStructural(newRowKeys, KumikoViewChangedEventArgs.Rebuild(oldRowKeys ?? _rowKeys!, newRowKeys));
+            if (structural)
+            {
+                var newRowKeys = GetRowKeys();
+                RaiseStructural(newRowKeys, KumikoViewChangedEventArgs.Rebuild(oldRowKeys ?? _rowKeys!, newRowKeys));
+            }
+            else if (redraw)
+            {
+                NotifyRedraw();
+            }
         }
-        else if (redraw)
-        {
-            NotifyRedraw();
-        }
+        RaiseQueryChanged(queryChanges); // once per batch, after the view notification (#359)
     }
 
     /// <summary>
@@ -2390,6 +2449,7 @@ public sealed partial class KumikoSource : IDisposable
         if (!ReferenceEquals(oldItems, _view.Items)) ReturnItemBuffer(oldItems);
         CompleteViewUpdate();
         NotifyPendingChanged(); // a synchronous view ended a pending background rebuild
+        _remote?.OnViewRebuilt(); // loads the rows of newly expanded server groups (#359)
     }
 
     /// <summary>Make <paramref name="view"/> the view every read answers from.</summary>
@@ -2435,10 +2495,17 @@ public sealed partial class KumikoSource : IDisposable
                 col.SortDirection == KumikoSortDirection.Ascending ? 1 : -1);
         }
 
-        var groups = new GroupSpec[_groupDescriptions.Count];
+        // A remote source that groups on the server (#359): the groups are the ones of its last result, drawn with the
+        // descriptions they were returned for until a newer result arrives.
+        var remote = _remote is { IsActive: true } r ? r : null;
+        var remoteTree = remote?.ServerGroups == true ? remote.Groups : null;
+        IReadOnlyList<GroupDescription> groupDescriptions = remote?.ServerGroups == true
+            ? (IReadOnlyList<GroupDescription>?)remoteTree?.Descriptions ?? Array.Empty<GroupDescription>()
+            : _groupDescriptions;
+        var groups = new GroupSpec[groupDescriptions.Count];
         for (int i = 0; i < groups.Length; i++)
         {
-            var desc = _groupDescriptions[i];
+            var desc = groupDescriptions[i];
             var column = _columns.FirstOrDefault(c =>
                 string.Equals(c.PropertyName, desc.PropertyName, StringComparison.OrdinalIgnoreCase));
             groups[i] = new GroupSpec(
@@ -2479,13 +2546,16 @@ public sealed partial class KumikoSource : IDisposable
             CollectionVersion = _collectionVersion,
             Comparer = comparer,
             Strings = _strings,
-            Predicate = _filterPredicate,
-            Filters = PrepareFilters(comparer: comparer, forWorker: forWorker),
+            Predicate = remote?.ServerFilters == true ? null : _filterPredicate,
+            Filters = remote?.ServerFilters == true ? Array.Empty<FilterSpec>() : PrepareFilters(comparer: comparer, forWorker: forWorker),
             Search = CaptureSearchFilter(comparer), // #317
             // A first background build allocates the buffer the next copy reuses (see CopyItems).
             AllocateSpareItems = forWorker && _spareItems == null && _view.Items is not ItemBuffer,
-            Sorts = sorts,
+            Sorts = remote?.ServerSorts == true ? Array.Empty<SortSpec>() : sorts,
             Groups = noGroups ? Array.Empty<GroupSpec>() : groups,
+            RemoteGroups = noGroups ? null : remoteTree?.Roots,
+            RemoteTableSummaries = remote?.ServerSummaries == true ? remote.Summaries ?? EmptySummaries : null,
+            RemoteGroupSummaries = remote?.ServerSummaries == true,
             ExpandedState = forceExpanded ? new Dictionary<GroupKeyPath, bool>()
                 : forWorker ? new Dictionary<GroupKeyPath, bool>(_groupExpandedState) : _groupExpandedState,
             DefaultExpanded = forceExpanded || _defaultGroupExpanded,

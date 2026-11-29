@@ -1,0 +1,63 @@
+<Page x:Class="SampleApp.Uno.RemoteDataPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:kumiko="using:KumikoUI.Uno"
+      xmlns:core="using:KumikoUI.Core.Models"
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Remote Data — the server sorts, filters, groups and totals"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   Padding="16,12"
+                   Grid.Row="0" />
+
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled"
+                      VerticalScrollBarVisibility="Disabled" VerticalScrollMode="Disabled">
+            <StackPanel Orientation="Horizontal" Padding="16,4" Spacing="8">
+                <Button Content="Previous rows" Click="OnPreviousClicked" />
+                <Button Content="Next rows" Click="OnNextClicked" />
+                <CheckBox x:Name="groupCheck" Content="Group by region" Checked="OnGroupChanged" Unchecked="OnGroupChanged" />
+                <CheckBox x:Name="failCheck" Content="Fail next request" Checked="OnFailChanged" Unchecked="OnFailChanged" />
+                <Button Content="Reload" Click="OnReloadClicked" />
+                <TextBlock x:Name="statusLabel" VerticalAlignment="Center" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- RemoteSource: every sort, filter and grouping change is sent to the server, which returns one window of
+             rows (RemoteWindowSize), the total row count and the totals of the whole query. Grouped, the server returns
+             the regions with their counts and totals; a region's rows load when it is expanded. -->
+        <kumiko:KumikoDataGrid x:Name="kumiko"
+                               Grid.Row="2"
+                               AllowSorting="True"
+                               AllowFiltering="True"
+                               RemoteWindowSize="100"
+                               RemoteQueryFailed="OnRemoteQueryFailed"
+                               GridDescription="Orders queried on a server"
+                               HorizontalAlignment="Stretch"
+                               VerticalAlignment="Stretch">
+            <kumiko:KumikoDataGrid.Columns>
+                <core:KumikoColumn Header="Order" PropertyName="Id" Width="90" ColumnType="Numeric" IsReadOnly="True" />
+                <core:KumikoColumn Header="Customer" PropertyName="Customer" Width="140" />
+                <core:KumikoColumn Header="Region" PropertyName="Region" Width="110" />
+                <core:KumikoColumn Header="Total" PropertyName="Total" Width="110" ColumnType="Numeric" Format="C2" TextAlignment="Right" />
+                <core:KumikoColumn Header="Placed" PropertyName="Placed" Width="150" ColumnType="Date" Format="g" />
+            </kumiko:KumikoDataGrid.Columns>
+            <kumiko:KumikoDataGrid.TableSummaryRows>
+                <core:TableSummaryRow Name="All" Position="Bottom" Title="All orders">
+                    <core:TableSummaryRow.Columns>
+                        <core:SummaryColumnDescription PropertyName="Id" SummaryType="Count" Format="N0" />
+                        <core:SummaryColumnDescription PropertyName="Total" SummaryType="Sum" Format="C0" />
+                    </core:TableSummaryRow.Columns>
+                </core:TableSummaryRow>
+            </kumiko:KumikoDataGrid.TableSummaryRows>
+        </kumiko:KumikoDataGrid>
+    </Grid>
+</Page>

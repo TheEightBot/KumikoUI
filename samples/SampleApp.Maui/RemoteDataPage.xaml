@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dg="clr-namespace:KumikoUI.Maui;assembly=KumikoUI.Maui"
+             xmlns:core="clr-namespace:KumikoUI.Core.Models;assembly=KumikoUI.Core"
+             x:Class="SampleApp.Maui.RemoteDataPage"
+             Title="Remote Data">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Label Text="Remote Data — the server sorts, filters, groups and totals"
+               FontSize="20"
+               FontAttributes="Bold"
+               Padding="16,12"
+               Grid.Row="0" />
+
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Padding="16,4" Spacing="8">
+                <Button Text="Previous rows" Clicked="OnPreviousClicked" />
+                <Button Text="Next rows" Clicked="OnNextClicked" />
+                <HorizontalStackLayout VerticalOptions="Center">
+                    <CheckBox x:Name="groupCheck" CheckedChanged="OnGroupChanged" />
+                    <Label Text="Group by region" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout VerticalOptions="Center">
+                    <CheckBox x:Name="failCheck" CheckedChanged="OnFailChanged" />
+                    <Label Text="Fail next request" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Button Text="Reload" Clicked="OnReloadClicked" />
+                <Label x:Name="statusLabel" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- RemoteSource: every sort, filter and grouping change is sent to the server, which returns one window of
+             rows (RemoteWindowSize), the total row count and the totals of the whole query. Grouped, the server returns
+             the regions with their counts and totals; a region's rows load when it is expanded. -->
+        <dg:KumikoDataGrid x:Name="kumiko"
+                           Grid.Row="2"
+                           AllowSorting="True"
+                           AllowFiltering="True"
+                           RemoteWindowSize="100"
+                           RemoteQueryFailed="OnRemoteQueryFailed"
+                           GridDescription="Orders queried on a server">
+            <dg:KumikoDataGrid.Columns>
+                <core:KumikoColumn Header="Order" PropertyName="Id" Width="90" ColumnType="Numeric" IsReadOnly="True" />
+                <core:KumikoColumn Header="Customer" PropertyName="Customer" Width="140" />
+                <core:KumikoColumn Header="Region" PropertyName="Region" Width="110" />
+                <core:KumikoColumn Header="Total" PropertyName="Total" Width="110" ColumnType="Numeric" Format="C2" TextAlignment="Right" />
+                <core:KumikoColumn Header="Placed" PropertyName="Placed" Width="150" ColumnType="Date" Format="g" />
+            </dg:KumikoDataGrid.Columns>
+            <dg:KumikoDataGrid.TableSummaryRows>
+                <core:TableSummaryRow Name="All" Position="Bottom" Title="All orders">
+                    <core:TableSummaryRow.Columns>
+                        <core:SummaryColumnDescription PropertyName="Id" SummaryType="Count" Format="N0" />
+                        <core:SummaryColumnDescription PropertyName="Total" SummaryType="Sum" Format="C0" />
+                    </core:TableSummaryRow.Columns>
+                </core:TableSummaryRow>
+            </dg:KumikoDataGrid.TableSummaryRows>
+        </dg:KumikoDataGrid>
+    </Grid>
+</ContentPage>

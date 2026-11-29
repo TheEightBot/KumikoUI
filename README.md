@@ -62,6 +62,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 - [Icons](#icons)
 - [Scrolling](#scrolling)
 - [Incremental Loading](#incremental-loading)
+- [Remote Data](#remote-data)
 - [Empty View](#empty-view)
 - [Performance](#performance)
 - [Live Data](#live-data)
@@ -2549,6 +2550,113 @@ kumiko.ScrollToItem(target, KumikoScrollPosition.Center);
 
 ---
 
+## Remote Data
+
+When the data lives on a server (a REST API, OData, SQL behind a service), set `RemoteSource` instead of
+`ItemsSource`. The grid then sends a request whenever its sort, filters, grouping or row window change, and shows the
+rows the server returns. The server sorts, filters, groups and totals the whole query; the grid holds only the rows it
+asked for.
+
+`KumikoRemoteSource` turns a lambda into a source. Each `KumikoRemoteRequest` carries the `Query` (`Sorts`,
+`Filters`, `Groups`), the window (`Skip`, `Take`) and what to return:
+
+```csharp
+var http = new HttpClient { BaseAddress = new Uri("https://example.com/") };
+
+kumiko.RemoteSource = new KumikoRemoteSource(
+    KumikoRemoteCapabilities.Sort | KumikoRemoteCapabilities.Filter | KumikoRemoteCapabilities.TotalCount,
+    async (request, cancellationToken) =>
+    {
+        // Map the grid's query to the API's own: sort keys are column property names.
+        string orderBy = string.Join(",", request.Query.Sorts.Select(s =>
+            s.Direction == KumikoSortDirection.Descending ? s.PropertyName + " desc" : s.PropertyName));
+        string? department = request.Query.FindFilter("Department")?.SelectedValues?.FirstOrDefault();
+
+        string url = $"api/employees?skip={request.Skip}&take={request.Take}&orderBy={Uri.EscapeDataString(orderBy)}" +
+                     (department == null ? "" : $"&department={Uri.EscapeDataString(department)}");
+        using var stream = await http.GetStreamAsync(url, cancellationToken);
+        var page = await System.Text.Json.JsonSerializer.DeserializeAsync<EmployeePage>(stream, cancellationToken: cancellationToken);
+        return new KumikoRemoteResult { Items = page?.Items ?? new List<Employee>(), TotalCount = page?.Total };
+    });
+
+record EmployeePage(List<Employee> Items, int Total);
+```
+
+How it behaves:
+
+- **One request per change.** A sort, a filter or a grouping change sends one request; changes made in one
+  `BeginUpdate` batch, or in one turn of the UI thread, send one between them. A newer request cancels the older one
+  through its token, and a result that arrives late is ignored. Results are applied on the UI thread.
+- **Failures keep the rows.** A failed request leaves the rows on screen, sets `RemoteState` to `Failed` and raises
+  `RemoteQueryFailed`; `ReloadRemoteAsync()` sends the query again (a retry, or after the data changed on the server).
+- **The window.** `RemoteWindowSize` (default 200) is how many rows a request asks for. `DataSource.Remote.SetWindow(start, size)`
+  moves it, for a pager of your own; a query change goes back to the first row. `DataSource.Remote.TotalCount` is the
+  server's row count.
+- **What runs where.** `Capabilities` says what the server does. The parts it does not do are done by the grid over the
+  rows it received: a source with no capability still shows sorted, filtered and grouped rows, of the window only.
+  With `Filter`, a filter predicate (`DataSource.SetFilter`) cannot be sent, so setting one throws; with `Group`, so
+  does a group description with a `KeySelector`. Column filters travel as the grid's own `FilterDescription` objects:
+  map their `Column.PropertyName`, `SelectedValues` and conditions to the server's query.
+- **Items.** While `RemoteSource` is set the `ItemsSource` is kept aside and comes back when it is cleared. Incremental
+  loading is off meanwhile. Selection and the current cell follow items, so they survive a reload only when the server
+  returns the same instances. Editing writes to the item and requests nothing.
+- **Every request is a query.** For an app that loads its own data, `DataSource.QueryChanged` (with `GetQuery()`) is
+  the same hook without a remote source: raised once after a sort, filter or grouping change.
+
+### Server totals and groups
+
+With `Summaries` the server computes the table summaries over the whole query: each request lists the
+`SummaryColumnDescription`s it wants in `Summaries`, and the result returns their values keyed by
+`KumikoRemoteResult.SummaryKey(propertyName, type)` (`"Total:Sum"`). With `Group` the server groups as well: a
+request whose `ReturnsGroups` is true returns `Groups`, one `KumikoRemoteGroup(key, count, summaries)` per group, and
+the grid draws them as group headers with the server's counts, captions and group summaries. A group's rows (or its
+child groups) are requested only when it is expanded, with its keys in `GroupPath`; collapsed groups load nothing, so
+call `DataSource.CollapseAllGroups()` before grouping a large table.
+
+```csharp
+kumiko.RemoteSource = new KumikoRemoteSource(
+    KumikoRemoteCapabilities.Sort | KumikoRemoteCapabilities.Group | KumikoRemoteCapabilities.Summaries,
+    (request, cancellationToken) =>
+    {
+        IEnumerable<Employee> rows = employees; // stands in for the server's table
+        for (int level = 0; level < request.GroupLevel; level++)
+        {
+            object? key = request.GroupPath![level];
+            rows = rows.Where(e => Equals(e.Department, key)); // one group level: Department
+        }
+        var matched = rows.ToList();
+        if (request.ReturnsGroups)
+        {
+            return Task.FromResult(new KumikoRemoteResult
+            {
+                Groups = matched.GroupBy(e => e.Department).Select(g => new KumikoRemoteGroup(g.Key, g.Count(),
+                    new Dictionary<string, object?> { [KumikoRemoteResult.SummaryKey("Salary", SummaryType.Sum)] = g.Sum(e => e.Salary) }))
+                    .ToList(),
+            });
+        }
+        return Task.FromResult(new KumikoRemoteResult { Items = matched.Skip(request.Skip).Take(request.Take).ToList() });
+    });
+```
+
+A filter's value list shows the values of the loaded rows; a source that also implements
+`IKumikoDistinctValuesSource` (or a `KumikoRemoteSource` given a distinct-values delegate) can list every value on the
+server through `DataSource.Remote.GetDistinctValuesAsync(column)`. The grid announces "Loading rows.", the row count and
+failures to screen readers (`KumikoStrings.AnnounceRemoteLoading`, `AnnounceRemoteLoaded`, `RemoteLoadFailed`,
+`AnnounceRemoteLoadFailed`). Rows on demand for very large tables, with placeholder rows while a window loads, build on
+this contract and are not part of it yet.
+
+| Member | Default | Meaning |
+|---|---|---|
+| `RemoteSource` | null | The server that runs the query (`IKumikoRemoteSource`) |
+| `RemoteWindowSize` | 200 | Rows per request, at the top level and per expanded server group |
+| `RemoteState` | `Idle` | Read-only: `Idle`, `Loading` or `Failed` |
+| `RemoteQueryFailed` | | A request failed: its `Request` and `Error`; a handler can set `ErrorText` |
+| `ReloadRemoteAsync()` | | Sends the current query again |
+
+The same is `kumiko.DataSource.Remote` (a `KumikoRemoteView`) for code that works with a `KumikoSource` directly.
+
+---
+
 ## Empty View
 
 While the view has no rows, the grid draws a message centered in the data area (below the header, the grouping panel and the top summaries, above a pinned footer, across the full viewport width), so users can tell an empty collection from a filter that hides everything. The header stays drawn and interactive, so the filter icon can still clear a filter. The text depends on why there are no rows:
@@ -2933,6 +3041,7 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **Styling** | An image column, switching the icon set (`KumikoStyle.IconProvider`), per-cell and per-row styles (`CellStyleResolver`, `RowStyleResolver`) and `AlternateRowBackground` |
 | **Events** | `CellTapped`, `HeaderTapped`, `ContextMenuRequested` and the other events in a log, the selection modes, a `CellValidator`, and saving and restoring the layout |
 | **Load More** | Orders loaded in batches from a simulated server (`KumikoIncrementalCollection<T>`), Automatic and Manual modes, a failed request and its retry row, sorting and totals over the loaded rows |
+| **Remote Data** | A simulated server that sorts, filters, groups and totals 5,000 orders (`RemoteSource`, `KumikoRemoteSource`), paging through row windows, server groups that load their rows when expanded, a failed request that keeps the rows, and Reload |
 
 - `samples/SampleApp.Maui`: .NET MAUI (iOS, Mac Catalyst, Android, Windows).
 - `samples/SampleApp.Uno`: Uno Platform (desktop, WebAssembly, iOS, Android, Windows App SDK).

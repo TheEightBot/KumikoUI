@@ -78,6 +78,7 @@ public sealed partial class MainShell : Page
             "Styling" => typeof(StylingPage),
             "Events" => typeof(EventsPage),
             "LoadMore" => typeof(LoadMorePage),
+            "RemoteData" => typeof(RemoteDataPage),
             "SelectionColumn" => typeof(SelectionColumnPage),
             "AutoColumns" => typeof(AutoColumnsPage),
             "EmptyView" => typeof(EmptyViewPage),

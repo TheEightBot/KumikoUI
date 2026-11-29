@@ -195,7 +195,17 @@ internal static class SummaryText
     /// </summary>
     public static ComputedSummaryRow BuildRow(
         string name, string? title, IReadOnlyList<SummaryColumnDescription> columnDescs,
-        Func<string, PropertyAggregate?> aggregateOf, CultureInfo culture, KumikoStrings strings)
+        Func<string, PropertyAggregate?> aggregateOf, CultureInfo culture, KumikoStrings strings) =>
+        BuildRowFromValues(name, title, columnDescs,
+            // A description added to the row's list after the last rebuild has no aggregate until the next one.
+            d => aggregateOf(d.PropertyName) is { } aggregate ? aggregate.Result(d) : null, culture, strings);
+
+    /// <summary>
+    /// Build a computed summary row from its descriptions and each description's value (a server's value, #359).
+    /// </summary>
+    public static ComputedSummaryRow BuildRowFromValues(
+        string name, string? title, IReadOnlyList<SummaryColumnDescription> columnDescs,
+        Func<SummaryColumnDescription, object?> valueOf, CultureInfo culture, KumikoStrings strings)
     {
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var rawValues = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
@@ -203,8 +213,7 @@ internal static class SummaryText
 
         foreach (var colDesc in columnDescs)
         {
-            // A description added to the row's list after the last rebuild has no aggregate until the next one.
-            object? rawResult = aggregateOf(colDesc.PropertyName) is { } aggregate ? aggregate.Result(colDesc) : null;
+            object? rawResult = valueOf(colDesc);
 
             string label = colDesc.Label ?? strings.SummaryLabel(colDesc.SummaryType);
             string formatted = FormatValue(rawResult, colDesc, culture);
@@ -242,13 +251,19 @@ internal static class SummaryText
     /// <summary>The caption summary text of a group header from the aggregates of its properties.</summary>
     public static string BuildCaption(
         IReadOnlyList<SummaryColumnDescription> columns, string? formatTemplate,
-        Func<string, PropertyAggregate?> aggregateOf, CultureInfo culture, KumikoStrings strings)
+        Func<string, PropertyAggregate?> aggregateOf, CultureInfo culture, KumikoStrings strings) =>
+        BuildCaptionFromValues(columns, formatTemplate, d => aggregateOf(d.PropertyName)?.Result(d), culture, strings);
+
+    /// <summary>The caption summary text of a group header from each description's value (a server's value, #359).</summary>
+    public static string BuildCaptionFromValues(
+        IReadOnlyList<SummaryColumnDescription> columns, string? formatTemplate,
+        Func<SummaryColumnDescription, object?> valueOf, CultureInfo culture, KumikoStrings strings)
     {
         var summaryValues = new string[columns.Count];
         for (int i = 0; i < columns.Count; i++)
         {
             var colDesc = columns[i];
-            object? rawResult = aggregateOf(colDesc.PropertyName)?.Result(colDesc);
+            object? rawResult = valueOf(colDesc);
             string formatted = FormatValue(rawResult, colDesc, culture);
             string label = colDesc.Label ?? strings.SummaryLabel(colDesc.SummaryType);
             summaryValues[i] = $"{label}{formatted}";

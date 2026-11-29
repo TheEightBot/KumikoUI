@@ -83,6 +83,13 @@ KumikoUI.Maui.KumikoDataGrid.RefreshCommand.set -> void
 KumikoUI.Maui.KumikoDataGrid.RefreshCommandParameter.get -> object?
 KumikoUI.Maui.KumikoDataGrid.RefreshCommandParameter.set -> void
 KumikoUI.Maui.KumikoDataGrid.Refreshing -> System.EventHandler?
+KumikoUI.Maui.KumikoDataGrid.ReloadRemoteAsync() -> System.Threading.Tasks.Task!
+KumikoUI.Maui.KumikoDataGrid.RemoteQueryFailed -> System.EventHandler<KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.RemoteSource.get -> KumikoUI.Core.Data.IKumikoRemoteSource?
+KumikoUI.Maui.KumikoDataGrid.RemoteSource.set -> void
+KumikoUI.Maui.KumikoDataGrid.RemoteState.get -> KumikoUI.Core.Data.KumikoRemoteState
+KumikoUI.Maui.KumikoDataGrid.RemoteWindowSize.get -> int
+KumikoUI.Maui.KumikoDataGrid.RemoteWindowSize.set -> void
 KumikoUI.Maui.KumikoDataGrid.ResetLoadMore() -> void
 KumikoUI.Maui.KumikoDataGrid.RowHeightMode.get -> KumikoUI.Core.Models.KumikoRowHeightMode
 KumikoUI.Maui.KumikoDataGrid.RowHeightMode.set -> void
@@ -169,6 +176,9 @@ static readonly KumikoUI.Maui.KumikoDataGrid.MaxRowHeightProperty -> Microsoft.M
 static readonly KumikoUI.Maui.KumikoDataGrid.MinRowHeightProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.RefreshCommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.RefreshCommandProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.RemoteSourceProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.RemoteStateProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.RemoteWindowSizeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.RowHeightModeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.RowHeightResolverProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.RowsDeletingCommandProperty -> Microsoft.Maui.Controls.BindableProperty!
