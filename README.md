@@ -86,7 +86,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | Sorting | Header tap cycles through a type-aware first direction, the opposite direction and none; Shift or Ctrl adds columns to a multi-column sort |
 | Filtering | Filter popup per column with search, a value checklist, sort rows and OK / Cancel / Clear; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
 | Grouping | Nested groups, expand and collapse, sticky group headers, a grouping panel with chips |
-| Summaries | Table (top or bottom, bottom pinned as a footer by default), group and caption summaries: Sum, Average, Count, Min, Max, Custom |
+| Summaries | Table (top or bottom, bottom pinned as a footer by default), group and caption summaries: Sum, Average, Count, Min, Max, StdDev, StdDevPop, Var, VarPop, DistinctCount, Custom |
 | Editing | Text, numeric, date, combo box, picker and custom editors; edit triggers per grid and per column; typed conversion and validation with messages |
 | Selection | None, Single, Multiple, Extended; item-based, so it survives sort, filter and regrouping; MVVM-bindable |
 | Rows | Drag and drop reorder by handle or by row; fixed or auto row height sized to wrapped text, with a per-row height resolver ([Row height](#row-height)) |
@@ -1109,7 +1109,7 @@ Keep `Render` free of allocations, as the built-in renderer is: draw with `conte
 | Group summary | A row after each group | `GroupSummaryRows` on the grid, or `DataSource.AddGroupSummaryRow` |
 | Caption summary | Inside each group header | `DataSource.CaptionSummary` |
 
-Summary types: `Sum`, `Average`, `Count`, `Min`, `Max`, and `Custom` (with `SummaryColumnDescription.CustomAggregate`, which receives the values).
+Summary types: `Sum`, `Average`, `Count`, `Min`, `Max`, `StdDev`, `StdDevPop`, `Var`, `VarPop`, `DistinctCount`, and `Custom` (with `SummaryColumnDescription.CustomAggregate`, which receives the values). `StdDev` and `Var` are the sample statistics (divide by n - 1, empty until two numbers are present); `StdDevPop` and `VarPop` divide by n (empty when there are no numbers). They are computed in one numerically stable streaming pass, as a `double` (a `decimal` is converted, so very large decimals lose precision), skipping nulls and anything that is not a number. `DistinctCount` is an `int`: the number of distinct non-null values of any type, with text compared by the source's `Culture` and `StringCompareOptions` the way grouping compares keys, so "ACME" and "acme" count once by default. Like Min and Max, these recompute from the rows when an item value changes, rather than adjusting in place. Each has a default label (`KumikoStrings.SummaryStdDev`, `SummaryStdDevPop`, `SummaryVar`, `SummaryVarPop`, `SummaryDistinctCount`); a Min or Max summary of a date column already gives the earliest or latest date, so use `Label = "Earliest: "` on it.
 
 ### Table summaries
 

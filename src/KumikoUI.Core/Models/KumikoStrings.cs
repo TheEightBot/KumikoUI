@@ -39,6 +39,21 @@ public sealed partial record KumikoStrings
     /// <summary>The default label of a <see cref="SummaryType.Max"/> summary. Default: "Max: ".</summary>
     public string SummaryMax { get; init; } = "Max: ";
 
+    /// <summary>The default label of a <see cref="SummaryType.StdDev"/> summary (sample standard deviation). Default: "StdDev: ".</summary>
+    public string SummaryStdDev { get; init; } = "StdDev: ";
+
+    /// <summary>The default label of a <see cref="SummaryType.StdDevPop"/> summary (population standard deviation). Default: "StdDevP: ".</summary>
+    public string SummaryStdDevPop { get; init; } = "StdDevP: ";
+
+    /// <summary>The default label of a <see cref="SummaryType.Var"/> summary (sample variance). Default: "Var: ".</summary>
+    public string SummaryVar { get; init; } = "Var: ";
+
+    /// <summary>The default label of a <see cref="SummaryType.VarPop"/> summary (population variance). Default: "VarP: ".</summary>
+    public string SummaryVarPop { get; init; } = "VarP: ";
+
+    /// <summary>The default label of a <see cref="SummaryType.DistinctCount"/> summary. Default: "Distinct: ".</summary>
+    public string SummaryDistinctCount { get; init; } = "Distinct: ";
+
     /// <summary>The filter popup's entry for empty values. Default: "(Blanks)".</summary>
     public string FilterBlanks { get; init; } = "(Blanks)";
 
@@ -238,6 +253,11 @@ public sealed partial record KumikoStrings
         SummaryType.Count => SummaryCount,
         SummaryType.Min => SummaryMin,
         SummaryType.Max => SummaryMax,
+        SummaryType.StdDev => SummaryStdDev,
+        SummaryType.StdDevPop => SummaryStdDevPop,
+        SummaryType.Var => SummaryVar,
+        SummaryType.VarPop => SummaryVarPop,
+        SummaryType.DistinctCount => SummaryDistinctCount,
         _ => ""
     };
 
