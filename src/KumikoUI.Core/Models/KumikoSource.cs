@@ -564,6 +564,12 @@ public sealed partial class KumikoSource : IDisposable
     /// update when items are added, removed, or replaced.
     /// If items implement INotifyPropertyChanged, individual cell updates are tracked.
     /// <para>
+    /// A collection that implements <see cref="IBindingList"/> but not INotifyCollectionChanged (a <c>DataView</c>,
+    /// <c>BindingList&lt;T&gt;</c>) is observed through its <see cref="IBindingList.ListChanged"/> event instead: added,
+    /// deleted, changed and moved items and resets appear in the grid. A collection that raises both is observed through
+    /// INotifyCollectionChanged only, so no change is handled twice.
+    /// </para>
+    /// <para>
     /// Items may be of different runtime types (for example a <c>List&lt;Animal&gt;</c> of <c>Dog</c> and
     /// <c>Cat</c>): each column's property is resolved per item type, and an item that lacks the property
     /// reads <c>null</c> for that column.
@@ -603,6 +609,10 @@ public sealed partial class KumikoSource : IDisposable
             _observableCollection = incc;
             _observableCollection.CollectionChanged += OnSourceCollectionChanged;
         }
+        else
+        {
+            SubscribeToBindingList(items); // DataView, BindingList<T>: ListChanged (#362)
+        }
 
         // Subscribe to INotifyPropertyChanged on each item
         SubscribeToItemPropertyChanged();
@@ -623,6 +633,7 @@ public sealed partial class KumikoSource : IDisposable
 
     private void UnsubscribeFromCollection()
     {
+        UnsubscribeFromBindingList();
         if (_observableCollection != null)
         {
             _observableCollection.CollectionChanged -= OnSourceCollectionChanged;
@@ -662,6 +673,10 @@ public sealed partial class KumikoSource : IDisposable
         {
             _observableCollection = incc;
             incc.CollectionChanged += OnSourceCollectionChanged;
+        }
+        else
+        {
+            SubscribeToBindingList(_sourceItems);
         }
         SubscribeToItemPropertyChanged();
         InvalidateCellText();
@@ -748,6 +763,7 @@ public sealed partial class KumikoSource : IDisposable
         if (!_needsResync || _disposed) return;
         _needsResync = false;
         if (_detached) return; // Attach re-reads everything anyway
+        SyncBindingListCount();
         UnsubscribeFromItemPropertyChanged();
         SubscribeToItemPropertyChanged();
         _collectionVersion++;
