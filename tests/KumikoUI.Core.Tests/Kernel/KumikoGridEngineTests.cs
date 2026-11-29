@@ -107,7 +107,7 @@ public class KumikoGridEngineTests
         var touch = KumikoPointerDeviceType.Touch;
         host.Pointer(InputAction.Pressed, 100, 220, 100, touch);
         for (int i = 1; i <= 4; i++)
-            host.Pointer(InputAction.Moved, 100, 220 - 30 * i, 100 + i * 16, touch);
+            host.Pointer(InputAction.Moved, 100, 220f - 30f * i, 100L + i * 16L, touch);
         float atRelease = engine.Scroll.OffsetY;
 
         host.Pointer(InputAction.Released, 100, 100, 200, touch);
