@@ -149,7 +149,7 @@ public sealed class KumikoPdfExporter : IKumikoExporter
             ?? throw new InvalidOperationException("SkiaSharp could not create a PDF document.");
 
         var writer = new PdfPageWriter(layout, cache, (w, h) => document.BeginPage(w, h), document.EndPage, pageText,
-            strings.ExportGroupContinued, pdf.WrapText, pdf.MaxPages, cancellationToken);
+            strings.ExportGroupContinued, pdf.WrapText, pdf.MaxPages, cancellationToken, resolved.ApplyCellStyles);
         writer.SliceWritten = () =>
         {
             stream.Flush();
@@ -160,7 +160,12 @@ public sealed class KumikoPdfExporter : IKumikoExporter
         await snapshot.ForEachRowAsync(
             row =>
             {
-                if (row.Kind == KumikoExportRowKind.Header) return; // the header row is printed from the columns
+                if (row.Kind == KumikoExportRowKind.Header)
+                {
+                    writer.CaptureHeader(row); // the header row is printed on every page from this copy
+                    return;
+                }
+
                 writer.Current = row;
                 float height = pdf.WrapText ? MeasureRow(row) : layout.RowHeight;
                 paginator.Add(row.Kind, row.Level, height, row.Kind == KumikoExportRowKind.GroupHeader ? row.Cells[0].Text : null);
