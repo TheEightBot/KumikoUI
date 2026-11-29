@@ -80,6 +80,16 @@ public sealed class KumikoFilterConditionLayoutState
         return state;
     }
 
+    /// <summary>True when both conditions have the same operators, value text and value kind. Two nulls are equal.</summary>
+    internal static bool ValueEquals(KumikoFilterConditionLayoutState? a, KumikoFilterConditionLayoutState? b)
+    {
+        if (ReferenceEquals(a, b)) return true;
+        if (a is null || b is null) return false;
+        return a.TextOperator == b.TextOperator && a.NumericOperator == b.NumericOperator &&
+               a.DateOperator == b.DateOperator && a.ValueKind == b.ValueKind &&
+               string.Equals(a.Value, b.Value, StringComparison.Ordinal);
+    }
+
     /// <summary>A new condition with this state.</summary>
     internal FilterCondition ToFilterCondition() => new()
     {

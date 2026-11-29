@@ -124,6 +124,8 @@ KumikoUI.Maui.KumikoDataGrid.SwipeStarting -> System.EventHandler<KumikoUI.Core.
 KumikoUI.Maui.KumikoDataGrid.TrailingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
 KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibility.set -> void
+KumikoUI.Maui.KumikoDataGrid.ViewState.get -> KumikoUI.Core.Models.KumikoViewState?
+KumikoUI.Maui.KumikoDataGrid.ViewState.set -> void
 KumikoUI.Maui.MauiRowMenuItem
 KumikoUI.Maui.MauiRowMenuItem.Action.get -> System.Action?
 KumikoUI.Maui.MauiRowMenuItem.Action.set -> void
@@ -182,6 +184,7 @@ static readonly KumikoUI.Maui.KumikoDataGrid.ShowSelectionColumnProperty -> Micr
 static readonly KumikoUI.Maui.KumikoDataGrid.SummaryCellRendererProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.SwipeItemWidthProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibilityProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.ViewStateProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.MauiRowMenuItem.CommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.MauiRowMenuItem.CommandProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.MauiRowMenuItem.IsEnabledProperty -> Microsoft.Maui.Controls.BindableProperty!

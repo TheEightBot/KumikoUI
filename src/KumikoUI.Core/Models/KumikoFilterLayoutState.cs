@@ -34,6 +34,22 @@ public sealed class KumikoFilterLayoutState
         };
     }
 
+    /// <summary>
+    /// True when <paramref name="a"/> and <paramref name="b"/> describe the same filter: the same checked values (in
+    /// any order), conditions and combination. Two nulls are equal.
+    /// </summary>
+    internal static bool ValueEquals(KumikoFilterLayoutState? a, KumikoFilterLayoutState? b)
+    {
+        if (ReferenceEquals(a, b)) return true;
+        if (a is null || b is null) return false;
+        if (a.Combination != b.Combination) return false;
+        if (!KumikoFilterConditionLayoutState.ValueEquals(a.Condition1, b.Condition1)) return false;
+        if (!KumikoFilterConditionLayoutState.ValueEquals(a.Condition2, b.Condition2)) return false;
+        if (a.SelectedValues is null || b.SelectedValues is null) return a.SelectedValues is null && b.SelectedValues is null;
+        var set = new HashSet<string>(a.SelectedValues, StringComparer.Ordinal);
+        return set.SetEquals(b.SelectedValues);
+    }
+
     /// <summary>A new filter for <paramref name="column"/> with this state.</summary>
     internal FilterDescription ToFilterDescription(KumikoColumn column) => new(column)
     {
