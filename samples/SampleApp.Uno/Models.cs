@@ -14,6 +14,7 @@ public class Employee : INotifyPropertyChanged
     private int _id;
     private string _name = string.Empty;
     private string _department = string.Empty;
+    private string _phone = string.Empty;
     private decimal _salary;
     private System.DateTime _hireDate;
     private System.TimeOnly _shiftStart = new(9, 0);
@@ -42,6 +43,13 @@ public class Employee : INotifyPropertyChanged
     {
         get => _department;
         set { _department = value; OnPropertyChanged(); }
+    }
+
+    /// <summary>Text column with an input mask (<c>(###) ###-####</c>): stored as digits only.</summary>
+    public string Phone
+    {
+        get => _phone;
+        set { _phone = value; OnPropertyChanged(); }
     }
 
     public decimal Salary

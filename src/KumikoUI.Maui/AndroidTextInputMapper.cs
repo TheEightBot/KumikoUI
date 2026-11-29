@@ -554,7 +554,7 @@ internal sealed class AndroidTextInputMapper
             if (box.NumericOnly)
                 return TypeClassNumber | TypeNumberFlagSigned | (IsIntegral(cellValue) ? 0 : TypeNumberFlagDecimal);
             if (!string.IsNullOrEmpty(box.InputMask))
-                return IsDigitMask(box.InputMask) ? TypeClassNumber : TypeClassText | TypeTextFlagNoSuggestions;
+                return box.PrefersNumericKeyboard ? TypeClassNumber : TypeClassText | TypeTextFlagNoSuggestions;
         }
         return TypeClassText;
     }
@@ -569,15 +569,6 @@ internal sealed class AndroidTextInputMapper
     private static bool IsIntegral(object? value) =>
         value is int or long or short or byte or sbyte or uint or ulong or ushort or nint or nuint
             or System.Numerics.BigInteger;
-
-    private static bool IsDigitMask(string mask)
-    {
-        foreach (char c in mask)
-        {
-            if (c is 'A' or '*' || char.IsLetter(c)) return false;
-        }
-        return true;
-    }
 
     // ── Helpers ───────────────────────────────────────────────────
 
