@@ -165,8 +165,10 @@ jobs:
         run: dotnet restore src/KumikoUI.Core/KumikoUI.Core.csproj
           && dotnet restore src/KumikoUI.SkiaSharp/KumikoUI.SkiaSharp.csproj
           && dotnet restore src/KumikoUI.Export.Excel/KumikoUI.Export.Excel.csproj
+          && dotnet restore src/KumikoUI.Data/KumikoUI.Data.csproj
           && dotnet restore tests/KumikoUI.Core.Tests/KumikoUI.Core.Tests.csproj
           && dotnet restore tests/KumikoUI.Export.Excel.Tests/KumikoUI.Export.Excel.Tests.csproj
+          && dotnet restore tests/KumikoUI.Data.Tests/KumikoUI.Data.Tests.csproj
           && dotnet restore tests/KumikoUI.SkiaSharp.Tests/KumikoUI.SkiaSharp.Tests.csproj
           && dotnet restore tests/KumikoUI.SourceGenerators.Tests/KumikoUI.SourceGenerators.Tests.csproj
           && dotnet restore tests/KumikoUI.Maui.Tests/KumikoUI.Maui.Tests.csproj
@@ -183,13 +185,18 @@ jobs:
         run: dotnet build src/KumikoUI.Export.Excel/KumikoUI.Export.Excel.csproj
           --no-restore -c Release
 
+      - name: Build — Data
+        run: dotnet build src/KumikoUI.Data/KumikoUI.Data.csproj
+          --no-restore -c Release
+
       # No public type may share a simple name with another KumikoUI type or a type of MAUI, WinUI/Uno, WPF,
       # Windows Forms, Avalonia or the community toolkits' grids (eng/TypeNameCheck; see CONTRIBUTING.md).
-      - name: Check public type names — Core + SkiaSharp + Export.Excel
+      - name: Check public type names — Core + SkiaSharp + Export.Excel + Data
         run: dotnet run --project eng/TypeNameCheck/TypeNameCheck.csproj -c Release
           -- src/KumikoUI.Core/bin/Release/net10.0/KumikoUI.Core.dll
           src/KumikoUI.SkiaSharp/bin/Release/net10.0/KumikoUI.SkiaSharp.dll
           src/KumikoUI.Export.Excel/bin/Release/net10.0/KumikoUI.Export.Excel.dll
+          src/KumikoUI.Data/bin/Release/net10.0/KumikoUI.Data.dll
 
       # Collects Cobertura coverage for KumikoUI.Core + KumikoUI.SkiaSharp (coverage.runsettings excludes the tests,
       # generated code and samples); the report and ratchet follow the source generator tests below. Tests with a
@@ -210,6 +217,11 @@ jobs:
       # Excel package: every workbook is checked with the Open XML SDK validator and read back (test-only dependency).
       - name: Test — Export.Excel
         run: dotnet test tests/KumikoUI.Export.Excel.Tests/KumikoUI.Export.Excel.Tests.csproj
+          --no-restore -c Release --logger "trx" --logger "GitHubActions" --results-directory TestResults
+
+      # DataTable / DataView rows (#362): the DataRowView accessor, ListChanged end to end, ColumnsFor.
+      - name: Test — Data
+        run: dotnet test tests/KumikoUI.Data.Tests/KumikoUI.Data.Tests.csproj
           --no-restore -c Release --logger "trx" --logger "GitHubActions" --results-directory TestResults
 
       - name: Test — source generator
@@ -257,6 +269,10 @@ jobs:
 
       - name: Pack — Export.Excel (dry run)
         run: dotnet pack src/KumikoUI.Export.Excel/KumikoUI.Export.Excel.csproj
+          --no-restore -c Release -o /tmp/ci-pack
+
+      - name: Pack — Data (dry run)
+        run: dotnet pack src/KumikoUI.Data/KumikoUI.Data.csproj
           --no-restore -c Release -o /tmp/ci-pack
 
   # ─── Build KumikoUI.Maui (all TFMs including Windows requires Windows runner) ─

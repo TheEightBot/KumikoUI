@@ -3,6 +3,7 @@ using KumikoUI.Core.Data;
 using KumikoUI.Core.Export;
 using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
+using KumikoUI.Data;
 using KumikoUI.Export.Excel;
 using KumikoUI.SkiaSharp;
 using SkiaSharp;
@@ -159,6 +160,39 @@ Check(generatedColumns[0].Header == "Pay" && generatedColumns[0].Format == "C0" 
     "generated Salary column uses [Display] and [DisplayFormat]");
 Check(generatedColumns[3].ColumnType == KumikoColumnType.DateTime && generatedColumns[4].ColumnType == KumikoColumnType.Boolean,
     "generated DateTime and Boolean columns");
+
+// DataTable rows (#362): a DataView read through the DataRowView provider, edited, sorted and filtered by the grid,
+// with the view's ListChanged reaching the source.
+KumikoDataTable.Use();
+var table = new System.Data.DataTable("Orders");
+table.Columns.Add("Id", typeof(int));
+table.Columns.Add("Customer", typeof(string));
+table.Columns.Add("Qty", typeof(int));
+for (int i = 0; i < 50; i++) table.Rows.Add(i, $"Customer {i % 5}", i % 7);
+var tableSource = new KumikoSource();
+var tableColumns = KumikoDataTable.ColumnsFor(table);
+tableSource.SetColumns(tableColumns);
+tableSource.SetItems(table.DefaultView);
+var qtyColumn = tableColumns.Single(c => c.PropertyName == "Qty");
+var customerColumn = tableColumns.Single(c => c.PropertyName == "Customer");
+Check(qtyColumn.ColumnType == KumikoColumnType.Numeric && qtyColumn.Format == "N0", "ColumnsFor maps an int column to a Numeric N0 column");
+Check(tableSource.RowCount == 50 && Equals(tableSource.GetCellValue(3, customerColumn), "Customer 3"), "DataRowView cells read through the provider");
+Check(tableSource.SetCellValue(0, qtyColumn, "40") && Equals(table.Rows[0]["Qty"], 40), "a DataRowView edit converts and writes the value");
+Check(!tableSource.SetCellValue(0, qtyColumn, "not a number") && Equals(table.Rows[0]["Qty"], 40), "a value that does not convert is refused");
+tableSource.SetSort(qtyColumn, KumikoSortDirection.Descending);
+Check(Equals(tableSource.GetCellValue(0, qtyColumn), 40), "the grid sorts DataRowView cells");
+tableSource.SetColumnFilter(customerColumn, new FilterDescription(customerColumn)
+{
+    Condition1 = new FilterCondition { TextOperator = TextFilterOperator.Equals, Value = "Customer 1" },
+});
+Check(tableSource.RowCount == 10, "the grid filters DataRowView cells");
+table.Rows.Add(50, "Customer 1", 1);
+Check(tableSource.RowCount == 11, "a row added to the table appears (ListChanged)");
+// DataView.RowFilter (and DataColumn.Expression) are RequiresUnreferencedCode in System.Data; the view's Sort is not.
+tableSource.ClearSort();
+table.DefaultView.Sort = "Id DESC";
+Check(Equals(tableSource.GetCellValue(0, tableColumns.Single(c => c.PropertyName == "Id")), 50),
+    "the view's own Sort applies (ListChanged reset)");
 
 Console.WriteLine($"AOT smoke OK: {source.RowCount} visible rows, {distinct.Count}+ distinct colors in the frame.");
 return 0;
