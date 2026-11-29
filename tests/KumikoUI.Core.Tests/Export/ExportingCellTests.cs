@@ -445,22 +445,6 @@ public class ExportingCellTests
     }
 
     [Fact]
-    public async Task TheCallbackRunsOnAPoolThreadByDefault()
-    {
-        var threads = new HashSet<int>();
-        var options = new KumikoExportOptions
-        {
-            ExportingCell = cell => { lock (threads) threads.Add(Environment.CurrentManagedThreadId); },
-        };
-        var source = Source();
-        int caller = Environment.CurrentManagedThreadId;
-        using var stream = new MemoryStream();
-        await new KumikoCsvExporter().ExportAsync(source, stream, options);
-        Assert.DoesNotContain(caller, threads);
-
-    }
-
-    [Fact]
     public async Task ReadOnCallerThreadRunsTheCallbackOnTheCallingThread()
     {
         int caller = Environment.CurrentManagedThreadId;
@@ -500,34 +484,6 @@ public class ExportingCellTests
     }
 
     [Fact]
-    public void AMillionCallbacksAllocateNothingPerCell()
-    {
-        var items = new List<Person>();
-        for (int i = 0; i < 20_000; i++) items.Add(new Person { Name = "n", Dept = "d", Salary = 1, Hired = DateTime.UnixEpoch, Active = true });
-        var source = Source(items);
-        long count = 0;
-        var baseline = KumikoExportSnapshot.Create(source, new KumikoExportOptions { ValueMode = KumikoExportValueMode.RawValue });
-        var hooked = KumikoExportSnapshot.Create(source, new KumikoExportOptions
-        {
-            ValueMode = KumikoExportValueMode.RawValue,
-            ExportingCell = cell => count++,
-        });
-        // Warm up, then compare the allocation of an enumeration with and without the callback.
-        foreach (var _ in baseline.Rows) { }
-        foreach (var _ in hooked.Rows) { }
-        count = 0;
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        foreach (var _ in baseline.Rows) { }
-        long plain = GC.GetAllocatedBytesForCurrentThread() - before;
-        before = GC.GetAllocatedBytesForCurrentThread();
-        foreach (var _ in hooked.Rows) { }
-        long withCallback = GC.GetAllocatedBytesForCurrentThread() - before;
-
-        Assert.Equal(100_005, count); // 20,000 rows and the header, five columns each
-        Assert.True(withCallback - plain < 4096, $"The callback added {withCallback - plain} bytes over {count} cells.");
-    }
-
-    [Fact]
     public void ARowStyleResolverThatReturnsNothingAddsNoStyle()
     {
         var snapshot = KumikoExportSnapshot.Create(Source(), new KumikoExportOptions
@@ -550,3 +506,90 @@ public class ExportingCellTests
         Assert.Equal(CultureInfo.InvariantCulture, Source().Culture);
     }
 }
+
+/// <summary>
+/// The timing- and allocation-sensitive <c>ExportingCell</c> tests. They run alone (no other test class in parallel),
+/// so a collection or a busy pool elsewhere cannot change what they measure.
+/// </summary>
+[Collection(nameof(ExportingCellSerialCollection))]
+public class ExportingCellSerialTests
+{
+    [Fact]
+    public void TheCallbackRunsOnAPoolThreadByDefault()
+    {
+        // The test body runs on a dedicated thread, which is never a pool thread, so a callback that sees a pool
+        // thread cannot have been run inline and the result does not depend on how the pool schedules work.
+        var threads = new List<(int Id, bool IsPool)>();
+        var options = new KumikoExportOptions
+        {
+            ExportingCell = cell =>
+            {
+                lock (threads) threads.Add((Environment.CurrentManagedThreadId, Thread.CurrentThread.IsThreadPoolThread));
+            },
+        };
+        int caller = 0;
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                caller = Environment.CurrentManagedThreadId;
+                var source = Source(); // a source belongs to the thread that created it
+                using var stream = new MemoryStream();
+                new KumikoCsvExporter().ExportAsync(source, stream, options).GetAwaiter().GetResult();
+            }
+            catch (Exception ex) { failure = ex; }
+        });
+        thread.Start();
+        thread.Join();
+
+        Assert.Null(failure);
+        Assert.NotEmpty(threads);
+        Assert.DoesNotContain(threads, t => t.Id == caller);
+        Assert.All(threads, t => Assert.True(t.IsPool));
+    }
+
+    [Fact]
+    public void AMillionCallbacksAllocateNothingPerCell()
+    {
+        var items = new List<Person>();
+        for (int i = 0; i < 20_000; i++) items.Add(new Person { Name = "n", Dept = "d", Salary = 1, Hired = DateTime.UnixEpoch, Active = true });
+        var source = Source(items);
+        long count = 0;
+        var baseline = KumikoExportSnapshot.Create(source, new KumikoExportOptions { ValueMode = KumikoExportValueMode.RawValue });
+        var hooked = KumikoExportSnapshot.Create(source, new KumikoExportOptions
+        {
+            ValueMode = KumikoExportValueMode.RawValue,
+            ExportingCell = cell => count++,
+        });
+        // Warm up so the JIT and the first-use caches are out of the measurement.
+        for (int i = 0; i < 3; i++)
+        {
+            foreach (var _ in baseline.Rows) { }
+            foreach (var _ in hooked.Rows) { }
+        }
+
+        // Every pass is a synchronous section on this thread, measured with this thread's own counter, and the
+        // class runs outside the parallel collections so no other test allocates or collects meanwhile. The counter
+        // is rounded to allocation-context chunks when a collection intervenes, so the smallest of several passes
+        // is the steady-state cost.
+        long plain = long.MaxValue, withCallback = long.MaxValue;
+        for (int pass = 0; pass < 5; pass++)
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            foreach (var _ in baseline.Rows) { }
+            plain = Math.Min(plain, GC.GetAllocatedBytesForCurrentThread() - before);
+
+            count = 0;
+            before = GC.GetAllocatedBytesForCurrentThread();
+            foreach (var _ in hooked.Rows) { }
+            withCallback = Math.Min(withCallback, GC.GetAllocatedBytesForCurrentThread() - before);
+            Assert.Equal(100_005, count); // 20,000 rows and the header, five columns each
+        }
+
+        Assert.True(withCallback - plain < 4096, $"The callback added {withCallback - plain} bytes over 100005 cells.");
+    }
+}
+
+[CollectionDefinition(nameof(ExportingCellSerialCollection), DisableParallelization = true)]
+public class ExportingCellSerialCollection { }
