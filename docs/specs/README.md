@@ -1,6 +1,6 @@
 # Design specs
 
-- [#79 — Virtual accessibility tree with per-cell navigation](79-accessibility-tree.md)
+- [#79 — Virtual accessibility tree with per-cell navigation](79-accessibility-tree.md) (grid element source; Core model superseded by #455)
 - [#80 Right-to-left layout mirroring (FlowDirection)](80-right-to-left.md)
 - [#102 Variable row height and text wrapping](102-variable-row-height.md)
 - [#103 Row details / master-detail panel](103-row-details.md)
@@ -12,3 +12,4 @@
 - [#109 Item-based pinned rows, stacked headers and cell merging](109-pinning-stacked-headers-merging.md)
 - [110 - API reference site and cookbook](110-api-reference-and-cookbook.md)
 - [#111 HarfBuzz shaping for complex scripts](111-harfbuzz-shaping.md)
+- [#455 Control-neutral semantic tree](455-semantic-tree.md) (supersedes the grid-only Core model of #79)
