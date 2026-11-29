@@ -1,0 +1,3 @@
+<Project>
+  <!-- Spike (#457): stops the repository's Directory.Build.targets from being imported. -->
+</Project>

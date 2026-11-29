@@ -1023,3 +1023,15 @@ virtual KumikoUI.Core.Rendering.TextSummaryCellRenderer.Render(KumikoUI.Core.Ren
 ~override KumikoUI.Core.Export.KumikoExportProgress.ToString() -> string
 ~override KumikoUI.Core.Input.KumikoShortcut.Equals(object obj) -> bool
 ~override KumikoUI.Core.Input.KumikoShortcut.ToString() -> string
+*REMOVED*KumikoUI.Core.Data.KumikoGridItemAttribute
+*REMOVED*KumikoUI.Core.Data.KumikoGridItemAttribute.KumikoGridItemAttribute() -> void
+*REMOVED*KumikoUI.Core.Models.KumikoSortDirection
+*REMOVED*KumikoUI.Core.Models.KumikoSortDirection.Ascending = 1 -> KumikoUI.Core.Models.KumikoSortDirection
+*REMOVED*KumikoUI.Core.Models.KumikoSortDirection.Descending = 2 -> KumikoUI.Core.Models.KumikoSortDirection
+*REMOVED*KumikoUI.Core.Models.KumikoSortDirection.None = 0 -> KumikoUI.Core.Models.KumikoSortDirection
+KumikoUI.Core.Data.KumikoGridItemAttribute (forwarded, contained in KumikoUI.Kernel.Spike)
+KumikoUI.Core.Data.KumikoGridItemAttribute.KumikoGridItemAttribute() -> void (forwarded, contained in KumikoUI.Kernel.Spike)
+KumikoUI.Core.Models.KumikoSortDirection (forwarded, contained in KumikoUI.Kernel.Spike)
+KumikoUI.Core.Models.KumikoSortDirection.Ascending = 1 -> KumikoUI.Core.Models.KumikoSortDirection (forwarded, contained in KumikoUI.Kernel.Spike)
+KumikoUI.Core.Models.KumikoSortDirection.Descending = 2 -> KumikoUI.Core.Models.KumikoSortDirection (forwarded, contained in KumikoUI.Kernel.Spike)
+KumikoUI.Core.Models.KumikoSortDirection.None = 0 -> KumikoUI.Core.Models.KumikoSortDirection (forwarded, contained in KumikoUI.Kernel.Spike)

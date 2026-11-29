@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Spike (#457): a library compiled against KumikoUI.Core 1.0.0 that uses both moved types in its public API and in
+    [KumikoGridItem] generated code. Its DLL is later loaded next to the spike Core, without recompiling.
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="KumikoUI.Core" Version="1.0.0" />
+  </ItemGroup>
+
+</Project>

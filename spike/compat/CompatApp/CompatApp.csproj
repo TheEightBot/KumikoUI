@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Spike (#457): a console app that uses the moved types directly and through LegacyLib.dll, a binary compiled
+    against KumikoUI.Core 1.0.0. Restore it against 1.0.0 or against the spike Core (KumikoCoreVersion).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>true</IsAotCompatible>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <LegacyLibPath Condition="'$(LegacyLibPath)' == ''">$(MSBuildThisFileDirectory)../LegacyLib/bin/Release/net10.0/LegacyLib.dll</LegacyLibPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="KumikoUI.Core" Version="$(KumikoCoreVersion)" />
+    <!-- A binary reference, not a project reference, so LegacyLib keeps the metadata it was compiled with (1.0.0). -->
+    <Reference Include="LegacyLib" HintPath="$(LegacyLibPath)" />
+  </ItemGroup>
+
+</Project>

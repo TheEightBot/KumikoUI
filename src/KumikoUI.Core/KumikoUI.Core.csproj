@@ -35,6 +35,22 @@
           Visible="false" />
   </ItemGroup>
 
+  <!--
+    Spike (#457): KumikoSortDirection and KumikoGridItemAttribute moved to KumikoUI.Kernel.Spike; Core forwards them
+    (TypeForwards.cs). Variant A (default): the kernel is a separate package that Core depends on.
+    Variant B (-p:KumikoSpikeEmbedKernel=true): the kernel DLL ships inside the KumikoUI.Core package.
+  -->
+  <ItemGroup Condition="'$(KumikoSpikeEmbedKernel)' != 'true'">
+    <ProjectReference Include="../../spike/KumikoUI.Kernel.Spike/KumikoUI.Kernel.Spike.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KumikoSpikeEmbedKernel)' == 'true'">
+    <ProjectReference Include="../../spike/KumikoUI.Kernel.Spike/KumikoUI.Kernel.Spike.csproj" PrivateAssets="all" />
+    <None Include="../../spike/KumikoUI.Kernel.Spike/bin/$(Configuration)/net10.0/KumikoUI.Kernel.Spike.dll"
+          Pack="true" PackagePath="lib/net10.0" Visible="false" />
+    <None Include="../../spike/KumikoUI.Kernel.Spike/bin/$(Configuration)/net10.0/KumikoUI.Kernel.Spike.xml"
+          Pack="true" PackagePath="lib/net10.0" Visible="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- Switches the reflection fallback off for Native AOT and full-trim publishes (see the file). -->
     <None Include="buildTransitive/KumikoUI.Core.targets" Pack="true" PackagePath="buildTransitive/;build/" />

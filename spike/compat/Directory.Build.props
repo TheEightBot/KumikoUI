@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Spike (#457): the compatibility apps consume KumikoUI.Core as a NuGet package, as an app would. This file stops
+    MSBuild from importing the repository's Directory.Build.props (MinVer, package metadata, project-reference rules).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- KumikoUI.Core version the app is restored against: 1.0.0 from nuget.org, or the spike build from a local feed. -->
+    <KumikoCoreVersion Condition="'$(KumikoCoreVersion)' == ''">1.0.0</KumikoCoreVersion>
+  </PropertyGroup>
+</Project>

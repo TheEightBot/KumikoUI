@@ -14,6 +14,9 @@ public class KumikoGridItemGeneratorTests
                         || Path.GetFileName(p) is "mscorlib.dll" or "netstandard.dll" or "Microsoft.CSharp.dll")
             .Select(p => (MetadataReference)MetadataReference.CreateFromFile(p))
             .Append(MetadataReference.CreateFromFile(typeof(KumikoAccessorRegistry).Assembly.Location))
+            // Spike (#457): KumikoGridItemAttribute is forwarded from Core to the kernel assembly. A compilation that
+            // references Core alone sees an unresolved forward (CS0246), so the kernel must be referenced too.
+            .Append(MetadataReference.CreateFromFile(typeof(KumikoGridItemAttribute).Assembly.Location))
             .ToImmutableArray();
 
     private static (Compilation Output, ImmutableArray<Diagnostic> GeneratorDiagnostics, GeneratorDriverRunResult Run) Generate(string source)

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Spike for #457: a lower-level assembly that receives types moved out of KumikoUI.Core.
+    Core keeps [assembly: TypeForwardedTo] entries for them. Not part of KumikoUI.sln; never merged.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <KumikoTrackPublicApi>true</KumikoTrackPublicApi>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+
+    <!-- A brand-new package has no 1.0.0 to compare with, so the repo-wide baseline is cleared here. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
+
+    <PackageId>KumikoUI.Kernel.Spike</PackageId>
+    <Description>Spike for #457. Not published.</Description>
+  </PropertyGroup>
+
+</Project>
