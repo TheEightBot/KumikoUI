@@ -8,6 +8,7 @@ namespace KumikoUI.Core.Components;
 /// Custom-drawn Excel-style filter popup:
 /// - sort ascending/descending;
 /// - for a column with condition filters, a Values | Conditions switch (<see cref="Mode"/>);
+/// - when the column defines <see cref="KumikoColumn.PredefinedFilters"/>, a check row for each above the page (#409);
 /// - on Values: a search box (a <see cref="DrawnTextBox"/>) that narrows the value list, Select All / Deselect All
 ///   for the values shown, and a virtualized, scrollable checkbox list of the column's distinct values;
 /// - on Conditions: two conditions, each an operator drop-down and a value editor for the column type (a text box,

@@ -986,6 +986,38 @@ kumiko.DataSource.ClearAllFilters();
 
 `FilterChanging` and `FilterChanged` report filter changes.
 
+#### Predefined filters
+
+Filters the app knows in advance ("Over 100K", "Overdue") can be offered as one-tap toggles. Add `KumikoPredefinedFilter`s to a column's `PredefinedFilters`; the filter popup shows one check row per filter in a section above the value list (on the Values and Conditions pages), and nothing when the column defines none. A filter has a stable `Name`, the `Text` the popup shows (an app label, not localized by the grid), and a `Condition` (declarative, so it works from XAML), a `Predicate` on the cell value, or both (both must pass). A row passes the column filter when any checked predefined filter passes; the value list and the conditions must pass too. Toggling only changes the pending state: OK applies, Cancel discards, Clear unchecks everything. Tab reaches the section as one stop; Up and Down move between the rows and Space toggles the current one. The header's filter glyph shows while a defined filter is checked.
+
+```xml
+<core:KumikoColumn Header="Salary" PropertyName="Salary" ColumnType="Numeric">
+    <core:KumikoColumn.PredefinedFilters>
+        <core:KumikoPredefinedFilter Name="high" Text="Over 100K">
+            <core:KumikoPredefinedFilter.Condition>
+                <core:FilterCondition NumericOperator="GreaterThan" Value="100000" />
+            </core:KumikoPredefinedFilter.Condition>
+        </core:KumikoPredefinedFilter>
+    </core:KumikoColumn.PredefinedFilters>
+</core:KumikoColumn>
+```
+
+```csharp
+salaryColumn.PredefinedFilters.Add(new KumikoPredefinedFilter
+{
+    Name = "low", Text = "Under 20K",
+    Predicate = value => value is double d && d < 20_000, // reads only: it can run on a worker during a background build
+});
+
+// Or set it from code
+source.SetColumnFilter(salaryColumn, new FilterDescription(salaryColumn)
+{
+    PredefinedFilterNames = new HashSet<string> { "high", "low" },
+});
+```
+
+The checked names are `FilterDescription.PredefinedFilterNames`; a saved `KumikoLayoutState` keeps the names only (`KumikoFilterLayoutState.PredefinedFilters`), and the definitions come from the app. A name the column does not define is ignored. A background view build works on a copy of the checked filters, so the `Predicate` must not touch the UI or change data. The Filter Popup page of both sample apps shows three toggles on the Status column.
+
 #### Customizing the filter popup
 
 An app can change the popup's value list with `FilterValuesLoading`, which both hosts expose.
