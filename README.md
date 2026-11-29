@@ -693,9 +693,11 @@ By default a layout holds the columns and the grouping, as in version 1. Version
 var options = new KumikoLayoutCaptureOptions
 {
     Parts = KumikoLayoutParts.All,                       // or a mix, such as Default | GroupExpansion | Scroll
-    ItemKeySelector = item => ((Order)item).Id.ToString() // a stable name for a row; needed for Selection and the scroll anchor
+    ItemKeySelector = item => ((Employee)item).Id.ToString() // a stable name for a row; needed for Selection and the scroll anchor
 };
 
+string layoutPath = Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "orders-grid-layout.json");
 File.WriteAllText(layoutPath, kumiko.GetLayoutState(options).ToJson());
 kumiko.ApplyLayoutState(KumikoLayoutState.FromJson(File.ReadAllText(layoutPath)), options);
 ```
