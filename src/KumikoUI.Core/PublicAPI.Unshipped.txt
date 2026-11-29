@@ -547,6 +547,9 @@ KumikoUI.Core.Models.KumikoColumnsChangedEventArgs.Kind.get -> KumikoUI.Core.Mod
 KumikoUI.Core.Models.KumikoColumnsChangedEventArgs.KumikoColumnsChangedEventArgs(KumikoUI.Core.Models.KumikoColumnsChangeKind kind, KumikoUI.Core.Models.KumikoColumn? column, int oldIndex = -1, int newIndex = -1) -> void
 KumikoUI.Core.Models.KumikoColumnsChangedEventArgs.NewIndex.get -> int
 KumikoUI.Core.Models.KumikoColumnsChangedEventArgs.OldIndex.get -> int
+KumikoUI.Core.Models.KumikoCrossThreadChanges
+KumikoUI.Core.Models.KumikoCrossThreadChanges.Marshal = 1 -> KumikoUI.Core.Models.KumikoCrossThreadChanges
+KumikoUI.Core.Models.KumikoCrossThreadChanges.Reject = 0 -> KumikoUI.Core.Models.KumikoCrossThreadChanges
 KumikoUI.Core.Models.KumikoEmptyViewKind
 KumikoUI.Core.Models.KumikoEmptyViewKind.NoItems = 0 -> KumikoUI.Core.Models.KumikoEmptyViewKind
 KumikoUI.Core.Models.KumikoEmptyViewKind.NoMatches = 1 -> KumikoUI.Core.Models.KumikoEmptyViewKind
@@ -577,7 +580,13 @@ KumikoUI.Core.Models.KumikoSelectionModel.HandleCheckBoxToggle(int row, bool shi
 KumikoUI.Core.Models.KumikoSelectionModel.SelectOnRowClick.get -> bool
 KumikoUI.Core.Models.KumikoSelectionModel.SelectOnRowClick.set -> void
 KumikoUI.Core.Models.KumikoSelectionModel.SetRangeSelected(int fromRow, int toRow, bool selected) -> void
+KumikoUI.Core.Models.KumikoSource.CollectionSyncRoot.get -> object?
+KumikoUI.Core.Models.KumikoSource.CollectionSyncRoot.set -> void
 KumikoUI.Core.Models.KumikoSource.ColumnsChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoColumnsChangedEventArgs!>?
+KumikoUI.Core.Models.KumikoSource.CrossThreadChanges.get -> KumikoUI.Core.Models.KumikoCrossThreadChanges
+KumikoUI.Core.Models.KumikoSource.CrossThreadChanges.set -> void
+KumikoUI.Core.Models.KumikoSource.CrossThreadUpdateInterval.get -> System.TimeSpan
+KumikoUI.Core.Models.KumikoSource.CrossThreadUpdateInterval.set -> void
 KumikoUI.Core.Models.KumikoSource.DataRowCount.get -> int
 KumikoUI.Core.Models.KumikoSource.IncrementalLoading.get -> KumikoUI.Core.Data.KumikoIncrementalLoader!
 KumikoUI.Core.Models.KumikoSource.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?

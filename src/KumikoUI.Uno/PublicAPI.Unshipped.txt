@@ -16,6 +16,8 @@ KumikoUI.Uno.KumikoDataGrid.CellVerticalPadding.set -> void
 KumikoUI.Uno.KumikoDataGrid.CloseColumnChooser() -> void
 KumikoUI.Uno.KumikoDataGrid.CloseSearchPanel() -> void
 KumikoUI.Uno.KumikoDataGrid.CloseSwipe() -> void
+KumikoUI.Uno.KumikoDataGrid.CollectionSyncRoot.get -> object?
+KumikoUI.Uno.KumikoDataGrid.CollectionSyncRoot.set -> void
 KumikoUI.Uno.KumikoDataGrid.ColumnChooserClosed -> System.EventHandler?
 KumikoUI.Uno.KumikoDataGrid.ColumnChooserOnHeaderContext.get -> bool
 KumikoUI.Uno.KumikoDataGrid.ColumnChooserOnHeaderContext.set -> void
@@ -24,6 +26,10 @@ KumikoUI.Uno.KumikoDataGrid.ColumnChooserShortcut.get -> KumikoUI.Core.Input.Kum
 KumikoUI.Uno.KumikoDataGrid.ColumnChooserShortcut.set -> void
 KumikoUI.Uno.KumikoDataGrid.ColumnMenuOpening -> System.EventHandler<KumikoUI.Core.Components.KumikoColumnMenuOpeningEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.ColumnsChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoColumnsChangedEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.CrossThreadChanges.get -> KumikoUI.Core.Models.KumikoCrossThreadChanges
+KumikoUI.Uno.KumikoDataGrid.CrossThreadChanges.set -> void
+KumikoUI.Uno.KumikoDataGrid.CrossThreadUpdateInterval.get -> System.TimeSpan
+KumikoUI.Uno.KumikoDataGrid.CrossThreadUpdateInterval.set -> void
 KumikoUI.Uno.KumikoDataGrid.DeleteRows(System.Collections.Generic.IEnumerable<object!>! items) -> bool
 KumikoUI.Uno.KumikoDataGrid.DeleteSelectedRows() -> bool
 KumikoUI.Uno.KumikoDataGrid.EmptyViewRenderer.get -> KumikoUI.Core.Rendering.IKumikoEmptyViewRenderer?
@@ -144,7 +150,10 @@ static readonly KumikoUI.Uno.KumikoDataGrid.AllowSwipingProperty -> Microsoft.UI
 static readonly KumikoUI.Uno.KumikoDataGrid.AutoGenerateColumnsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.BusyIndicatorDelayProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.CellVerticalPaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.CollectionSyncRootProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.ColumnChooserOnHeaderContextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.CrossThreadChangesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.CrossThreadUpdateIntervalProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.EmptyViewRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.EmptyViewTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.FullSwipeModeProperty -> Microsoft.UI.Xaml.DependencyProperty!

@@ -17,7 +17,7 @@ public partial class KumikoSource
     {
         get
         {
-            var items = _sourceItems;
+            var items = ReadItems; // the view's copy while other threads may change the collection (#410)
             if (_itemCountCollectionVersion == _collectionVersion && _itemCountViewVersion == ViewVersion &&
                 _itemCountSourceCount == items.Count)
                 return _itemCountCache;

@@ -20,7 +20,7 @@ public partial class KumikoSource
         allItems = null;
         if (rows == KumikoExportRows.All)
         {
-            allItems = _sourceItems;
+            allItems = ReadItems; // the view's copy while other threads may change the collection (#410)
             return null;
         }
 
@@ -31,8 +31,9 @@ public partial class KumikoSource
         // collapsed and the layout keeps the groups.
         if (layout != KumikoExportGroupLayout.None && live.Groups.All(g => g.IsExpanded)) return live;
 
+        var items = ReadItems; // the view's copy while other threads may change the collection (#410)
         return ViewBuilder.Build(
-            CaptureBuildSettings(_sourceItems, itemsAreCopy: false, forWorker: false,
+            CaptureBuildSettings(items, itemsAreCopy: !ReferenceEquals(items, _sourceItems), forWorker: false,
                 forceExpanded: true, noGroups: layout == KumikoExportGroupLayout.None),
             reuse: null, CancellationToken.None);
     }
