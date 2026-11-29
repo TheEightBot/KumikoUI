@@ -283,7 +283,7 @@ public sealed partial class KumikoInputController
     /// </summary>
     public ITextInputSession? ActiveTextInput => _activeFilterPopup != null
         ? _activeFilterPopup.ActiveTextInput
-        : ColumnChooserTextInput ?? SearchPanelTextInput ?? _editSession?.ActiveTextInput;
+        : CustomFilterPopupTextInput ?? ColumnChooserTextInput ?? SearchPanelTextInput ?? _editSession?.ActiveTextInput;
 
     /// <summary>
     /// Raised when a column edge is double-clicked, requesting auto-fit width. The built-in hosts answer it with
@@ -2061,6 +2061,7 @@ public sealed partial class KumikoInputController
     private void OnPopupClosed(DrawnComponent popup)
     {
         if (popup == _searchPanel) OnSearchPanelClosed(); // #317
+        if (popup == _customFilterPopup) { OnCustomFilterPopupClosed(popup); return; } // #353
         if (popup != _activeFilterPopup) return;
         _activeFilterPopup = null;
         popup.IsFocused = false;
@@ -2078,6 +2079,7 @@ public sealed partial class KumikoInputController
         EnsurePopupRedrawWired();
         CloseFilterPopup();
         CloseColumnChooser(); // one of the two at a time (#335)
+        if (TryShowCustomFilterPopup(column, scroll, style, dataSource)) return; // the column's own popup (#353)
 
         var popup = new DrawnFilterPopup(column, dataSource);
         popup.ApplyTheme(style);
@@ -2125,12 +2127,14 @@ public sealed partial class KumikoInputController
 
         // Notify platform layer to start cursor blink timer
         FilterPopupOpened?.Invoke(this, EventArgs.Empty);
+        RaiseFilterPopupShown(column, popup); // #353
 
         Redraw();
     }
 
     private void CloseFilterPopup()
     {
+        CloseCustomFilterPopup(); // #353
         if (_activeFilterPopup != null)
             _popupManager.Close(_activeFilterPopup); // OnPopupClosed clears it and raises FilterPopupClosed
     }
@@ -2325,7 +2329,7 @@ public sealed partial class KumikoInputController
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(dataSource);
         if (_editSession != null && _editSession.IsEditing) return true;
-        if (_activeFilterPopup != null || _columnChooser != null) return true; // Tab moves through the popup (#325, #335)
+        if (_activeFilterPopup != null || _customFilterPopup != null || _columnChooser != null) return true; // Tab moves through the popup (#325, #335)
         return FindNextTabStop(selection.CurrentCell, dataSource, backwards ? -1 : 1).IsValid;
     }
 

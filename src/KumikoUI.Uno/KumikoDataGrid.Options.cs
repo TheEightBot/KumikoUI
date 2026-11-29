@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Windows.Input;
+using KumikoUI.Core.Components;
 using KumikoUI.Core.Editing;
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Models;
@@ -416,6 +417,26 @@ public partial class KumikoDataGrid
     {
         add => _dataSource.FilterChanged += value;
         remove => _dataSource.FilterChanged -= value;
+    }
+
+    /// <summary>
+    /// Raised each time a column's filter popup builds its value list, so an app can add, remove, reorder and
+    /// relabel the entries (see <see cref="KumikoSource.FilterValuesLoading"/>).
+    /// </summary>
+    public event EventHandler<KumikoFilterValuesLoadingEventArgs>? FilterValuesLoading
+    {
+        add => _dataSource.FilterValuesLoading += value;
+        remove => _dataSource.FilterValuesLoading -= value;
+    }
+
+    /// <summary>
+    /// Raised when a column's filter popup has opened, the built-in one or the component of the column's
+    /// <see cref="KumikoColumn.FilterPopupFactory"/> (see <see cref="KumikoInputController.FilterPopupShown"/>).
+    /// </summary>
+    public event EventHandler<KumikoFilterPopupEventArgs>? FilterPopupShown
+    {
+        add => _inputController.FilterPopupShown += value;
+        remove => _inputController.FilterPopupShown -= value;
     }
 
     /// <summary>Raised once for every change to the data or the visible rows (see <see cref="KumikoSource.ViewChanged"/>).</summary>

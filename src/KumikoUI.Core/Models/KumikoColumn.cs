@@ -682,6 +682,17 @@ public class KumikoColumn : INotifyPropertyChanged
     public Func<Editing.CellEditorContext, Components.DrawnComponent?>? EditorFactory { get; set; }
 
     /// <summary>
+    /// Replaces the content of the column's filter popup. When set, opening the filter calls it with a
+    /// <see cref="Components.KumikoFilterPopupContext"/>; a returned component is shown instead of the built-in
+    /// <see cref="Components.DrawnFilterPopup"/>, below the header, with the grid's theme applied
+    /// (<see cref="Editing.CellEditorFactory.ApplyThemeToEditor"/>), keyboard focus (the grid routes every key to it
+    /// first, so it handles Enter and Escape itself) and a press outside closing it. The component sets the filter with <see cref="Components.KumikoFilterPopupContext.Apply"/>
+    /// and closes with <see cref="Components.KumikoFilterPopupContext.Close"/>. Returning null shows the built-in
+    /// popup. Give the component a size (<see cref="Components.DrawnComponent.Bounds"/>) before returning it.
+    /// </summary>
+    public Func<Components.KumikoFilterPopupContext, Components.DrawnComponent?>? FilterPopupFactory { get; set; }
+
+    /// <summary>
     /// XAML-declarable editor descriptor for Template columns.
     /// When set and <see cref="EditorFactory"/> is not set, this descriptor
     /// is used to create editors. Allows full XAML configuration of editor
