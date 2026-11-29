@@ -158,6 +158,9 @@ public class LocalizationTests
         AnnounceColumnMoved = "{0} an Position {1} von {2} verschoben",
         AnnounceAllColumnsShown = "Alle Spalten eingeblendet",
         AnnounceColumnLayoutReset = "Spaltenlayout zurückgesetzt",
+        ComboBoxSearching = "Suche...",
+        ComboBoxNoMatches = "Keine Treffer",
+        ComboBoxColumnText = "{0} = {1}",
     };
 
     private static IEnumerable<PropertyInfo> StringProperties =>
