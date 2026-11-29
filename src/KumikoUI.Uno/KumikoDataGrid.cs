@@ -94,6 +94,7 @@ public partial class KumikoDataGrid : UserControl
         InitializeImages(); // KumikoDataGrid.Images.cs
         InitializeLoadMore(); // KumikoDataGrid.LoadMore.cs
         InitializeBusy(); // KumikoDataGrid.Busy.cs (#327)
+        InitializeLayoutAutoSave(); // KumikoDataGrid.LayoutAutoSave.cs (#411)
         InitializeSearch(); // grid-wide search, its panel and announcements (KumikoDataGrid.Search.cs, #317)
 
         // Default accessible name + hint refresh (KumikoDataGrid.Accessibility.cs)
@@ -358,6 +359,9 @@ public partial class KumikoDataGrid : UserControl
         ResubscribeObservedCollections();
         _selectionBinder.Attach();
 
+        // Restore the saved layout (LayoutStateKey) before the first frame is drawn
+        AttachLayoutAutoSave(); // KumikoDataGrid.LayoutAutoSave.cs
+
         // (Re)attach pointer + keyboard handlers and enable focusability. Idempotent —
         // see AttachInputHandlers in KumikoDataGrid.Input.cs.
         AttachInputHandlers();
@@ -365,6 +369,9 @@ public partial class KumikoDataGrid : UserControl
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        // Save what is pending while the source is still attached (LayoutStateKey)
+        DetachLayoutAutoSave(); // KumikoDataGrid.LayoutAutoSave.cs
+
         // Stop the frame loop (a static CompositionTarget.Rendering subscription that would root `this`),
         // the caret timer and DPI tracking, and release the surface's renderer. The Core redraw-signal
         // subscriptions target owned objects (this control owns _dataSource/_inputController/

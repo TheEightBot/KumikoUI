@@ -503,6 +503,9 @@ KumikoUI.Core.Layout.KumikoLayoutEngine.GetVisibleRowRangeWithOffset(KumikoUI.Co
 KumikoUI.Core.Models.GroupDescription.CustomHeaderRenderer.get -> KumikoUI.Core.Rendering.IGroupHeaderRenderer?
 KumikoUI.Core.Models.GroupDescription.CustomHeaderRenderer.set -> void
 KumikoUI.Core.Models.GroupHeaderInfo.GetCaptionValue(string! propertyName, KumikoUI.Core.Models.SummaryType type) -> object?
+KumikoUI.Core.Models.IKumikoLayoutStore
+KumikoUI.Core.Models.IKumikoLayoutStore.LoadAsync(string! key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
+KumikoUI.Core.Models.IKumikoLayoutStore.SaveAsync(string! key, string! json, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode
 KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode.Auto = 1 -> KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode
 KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode.Merge = 2 -> KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode
@@ -595,6 +598,15 @@ KumikoUI.Core.Models.KumikoLayoutState.Selection.get -> KumikoUI.Core.Models.Kum
 KumikoUI.Core.Models.KumikoLayoutState.Selection.set -> void
 KumikoUI.Core.Models.KumikoLayoutState.TableSummaryRows.get -> System.Collections.Generic.List<KumikoUI.Core.Models.KumikoSummaryRowLayoutState!>?
 KumikoUI.Core.Models.KumikoLayoutState.TableSummaryRows.set -> void
+KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs
+KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs.Exception.get -> System.Exception!
+KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs.Key.get -> string!
+KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs.KumikoLayoutStateErrorEventArgs(KumikoUI.Core.Models.KumikoLayoutStateOperation operation, string! key, System.Exception! exception) -> void
+KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs.Operation.get -> KumikoUI.Core.Models.KumikoLayoutStateOperation
+KumikoUI.Core.Models.KumikoLayoutStateOperation
+KumikoUI.Core.Models.KumikoLayoutStateOperation.Load = 0 -> KumikoUI.Core.Models.KumikoLayoutStateOperation
+KumikoUI.Core.Models.KumikoLayoutStateOperation.Restore = 1 -> KumikoUI.Core.Models.KumikoLayoutStateOperation
+KumikoUI.Core.Models.KumikoLayoutStateOperation.Save = 2 -> KumikoUI.Core.Models.KumikoLayoutStateOperation
 KumikoUI.Core.Models.KumikoRemoveResult
 KumikoUI.Core.Models.KumikoRemoveResult.NotSupportedSource = 2 -> KumikoUI.Core.Models.KumikoRemoveResult
 KumikoUI.Core.Models.KumikoRemoveResult.NothingToRemove = 1 -> KumikoUI.Core.Models.KumikoRemoveResult

@@ -27,6 +27,13 @@ public partial class KumikoSource
     public event EventHandler<KumikoColumnsChangedEventArgs>? ColumnsChanged;
 
     /// <summary>
+    /// Raised when a column's <see cref="KumikoColumn.Width"/> was set (a resize drag raises it for every step). Public
+    /// <see cref="ColumnsChanged"/> deliberately leaves width out; the automatic layout save (#411) listens here and
+    /// debounces.
+    /// </summary>
+    internal event EventHandler? ColumnWidthChanged;
+
+    /// <summary>
     /// Incremented by every change a column list drawn from <see cref="Columns"/> must follow: the columns replaced or
     /// moved, or any column property changed (a header, visibility, freeze mode, <see cref="KumikoColumn.ShowInChooser"/>).
     /// </summary>
@@ -189,6 +196,7 @@ public partial class KumikoSource
     private void OnColumnLayoutPropertyChanged(KumikoColumn column, string? propertyName)
     {
         ColumnsVersion++;
+        if (propertyName == nameof(KumikoColumn.Width)) ColumnWidthChanged?.Invoke(this, EventArgs.Empty);
         if (propertyName == nameof(KumikoColumn.IsVisible))
             RaiseColumnsChanged(new KumikoColumnsChangedEventArgs(KumikoColumnsChangeKind.Visibility, column));
         else if (propertyName == nameof(KumikoColumn.FreezeMode))

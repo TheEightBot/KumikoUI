@@ -164,6 +164,7 @@ public partial class KumikoDataGrid
     {
         if (_syncingFromSource) return; // the grid is copying the source summary rows in (ApplyLayoutState)
         _dataSource.SetGroupSummaryRows(GroupSummaryRows);
+        NotifyLayoutSummariesChanged();
         Invalidate();
     }
 

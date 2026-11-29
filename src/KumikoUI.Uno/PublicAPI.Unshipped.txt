@@ -59,6 +59,15 @@ KumikoUI.Uno.KumikoDataGrid.IsRefreshing.get -> bool
 KumikoUI.Uno.KumikoDataGrid.IsRefreshing.set -> void
 KumikoUI.Uno.KumikoDataGrid.IsRowMenuEnabled.get -> bool
 KumikoUI.Uno.KumikoDataGrid.IsRowMenuEnabled.set -> void
+KumikoUI.Uno.KumikoDataGrid.LayoutSaveDelay.get -> System.TimeSpan
+KumikoUI.Uno.KumikoDataGrid.LayoutSaveDelay.set -> void
+KumikoUI.Uno.KumikoDataGrid.LayoutStateError -> System.EventHandler<KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.LayoutStateKey.get -> string?
+KumikoUI.Uno.KumikoDataGrid.LayoutStateKey.set -> void
+KumikoUI.Uno.KumikoDataGrid.LayoutStateOptions.get -> KumikoUI.Core.Models.KumikoLayoutCaptureOptions?
+KumikoUI.Uno.KumikoDataGrid.LayoutStateOptions.set -> void
+KumikoUI.Uno.KumikoDataGrid.LayoutStateStore.get -> KumikoUI.Core.Models.IKumikoLayoutStore?
+KumikoUI.Uno.KumikoDataGrid.LayoutStateStore.set -> void
 KumikoUI.Uno.KumikoDataGrid.LeadingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
 KumikoUI.Uno.KumikoDataGrid.LoadMoreAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 KumikoUI.Uno.KumikoDataGrid.LoadMoreBatchSize.get -> int
@@ -96,6 +105,7 @@ KumikoUI.Uno.KumikoDataGrid.RowsDeleted -> System.EventHandler<KumikoUI.Core.Inp
 KumikoUI.Uno.KumikoDataGrid.RowsDeleting -> System.EventHandler<KumikoUI.Core.Input.KumikoRowsDeletingEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.RowsDeletingCommand.get -> System.Windows.Input.ICommand?
 KumikoUI.Uno.KumikoDataGrid.RowsDeletingCommand.set -> void
+KumikoUI.Uno.KumikoDataGrid.SaveLayoutStateAsync() -> System.Threading.Tasks.Task!
 KumikoUI.Uno.KumikoDataGrid.SearchChanged -> System.EventHandler?
 KumikoUI.Uno.KumikoDataGrid.SearchFiltersRows.get -> bool
 KumikoUI.Uno.KumikoDataGrid.SearchFiltersRows.set -> void
@@ -160,6 +170,10 @@ static readonly KumikoUI.Uno.KumikoDataGrid.IsLoadingMoreProperty -> Microsoft.U
 static readonly KumikoUI.Uno.KumikoDataGrid.IsPullToRefreshEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.IsRefreshingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.IsRowMenuEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.LayoutSaveDelayProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.LayoutStateKeyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.LayoutStateOptionsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.LayoutStateStoreProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.LoadMoreBatchSizeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.LoadMoreCommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.LoadMoreCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!

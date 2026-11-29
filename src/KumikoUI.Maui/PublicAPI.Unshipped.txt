@@ -59,6 +59,15 @@ KumikoUI.Maui.KumikoDataGrid.IsRefreshing.get -> bool
 KumikoUI.Maui.KumikoDataGrid.IsRefreshing.set -> void
 KumikoUI.Maui.KumikoDataGrid.IsRowMenuEnabled.get -> bool
 KumikoUI.Maui.KumikoDataGrid.IsRowMenuEnabled.set -> void
+KumikoUI.Maui.KumikoDataGrid.LayoutSaveDelay.get -> System.TimeSpan
+KumikoUI.Maui.KumikoDataGrid.LayoutSaveDelay.set -> void
+KumikoUI.Maui.KumikoDataGrid.LayoutStateError -> System.EventHandler<KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.LayoutStateKey.get -> string?
+KumikoUI.Maui.KumikoDataGrid.LayoutStateKey.set -> void
+KumikoUI.Maui.KumikoDataGrid.LayoutStateOptions.get -> KumikoUI.Core.Models.KumikoLayoutCaptureOptions?
+KumikoUI.Maui.KumikoDataGrid.LayoutStateOptions.set -> void
+KumikoUI.Maui.KumikoDataGrid.LayoutStateStore.get -> KumikoUI.Core.Models.IKumikoLayoutStore?
+KumikoUI.Maui.KumikoDataGrid.LayoutStateStore.set -> void
 KumikoUI.Maui.KumikoDataGrid.LeadingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
 KumikoUI.Maui.KumikoDataGrid.LoadMoreAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 KumikoUI.Maui.KumikoDataGrid.LoadMoreBatchSize.get -> int
@@ -96,6 +105,7 @@ KumikoUI.Maui.KumikoDataGrid.RowsDeleted -> System.EventHandler<KumikoUI.Core.In
 KumikoUI.Maui.KumikoDataGrid.RowsDeleting -> System.EventHandler<KumikoUI.Core.Input.KumikoRowsDeletingEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.RowsDeletingCommand.get -> System.Windows.Input.ICommand?
 KumikoUI.Maui.KumikoDataGrid.RowsDeletingCommand.set -> void
+KumikoUI.Maui.KumikoDataGrid.SaveLayoutStateAsync() -> System.Threading.Tasks.Task!
 KumikoUI.Maui.KumikoDataGrid.SearchChanged -> System.EventHandler?
 KumikoUI.Maui.KumikoDataGrid.SearchFiltersRows.get -> bool
 KumikoUI.Maui.KumikoDataGrid.SearchFiltersRows.set -> void
@@ -160,6 +170,10 @@ static readonly KumikoUI.Maui.KumikoDataGrid.IsLoadingMoreProperty -> Microsoft.
 static readonly KumikoUI.Maui.KumikoDataGrid.IsPullToRefreshEnabledProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.IsRefreshingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.IsRowMenuEnabledProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.LayoutSaveDelayProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.LayoutStateKeyProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.LayoutStateOptionsProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.LayoutStateStoreProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.LoadMoreBatchSizeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.LoadMoreCommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.LoadMoreCommandProperty -> Microsoft.Maui.Controls.BindableProperty!
