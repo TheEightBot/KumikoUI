@@ -541,6 +541,20 @@ public class KumikoDataGridMappingTests
         Assert.Null(grid.EditSession.CellValidator);
     }
 
+    [Fact]
+    public void AnnotationValidation_DefaultsToOff_AndReachesTheEditSession()
+    {
+        var grid = new KumikoDataGrid();
+        Assert.Equal(KumikoAnnotationValidation.Off, grid.AnnotationValidation);
+        Assert.Equal(KumikoAnnotationValidation.Off, grid.EditSession.AnnotationValidation);
+
+        grid.AnnotationValidation = KumikoAnnotationValidation.On;
+        Assert.Equal(KumikoAnnotationValidation.On, grid.EditSession.AnnotationValidation);
+
+        grid.AnnotationValidation = KumikoAnnotationValidation.Off;
+        Assert.Equal(KumikoAnnotationValidation.Off, grid.EditSession.AnnotationValidation);
+    }
+
     // ── Scrolling ────────────────────────────────────────────────
 
     [Fact]

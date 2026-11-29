@@ -168,6 +168,14 @@ KumikoUI.Core.Data.IKumikoColumnMetadataProvider.GetColumns(System.Type! itemTyp
 KumikoUI.Core.Data.IKumikoIncrementalSource
 KumikoUI.Core.Data.IKumikoIncrementalSource.HasMoreItems.get -> bool
 KumikoUI.Core.Data.IKumikoIncrementalSource.LoadMoreItemsAsync(int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+KumikoUI.Core.Data.IKumikoPropertyValidator
+KumikoUI.Core.Data.IKumikoPropertyValidator.Validate(object! item, object? value, KumikoUI.Core.Models.KumikoStrings! strings) -> KumikoUI.Core.Editing.CellValidationResult?
+KumikoUI.Core.Data.KumikoAnnotationValidator
+KumikoUI.Core.Data.KumikoAnnotationValidator.Attributes.get -> System.Collections.Generic.IReadOnlyList<System.ComponentModel.DataAnnotations.ValidationAttribute!>!
+KumikoUI.Core.Data.KumikoAnnotationValidator.DisplayName.get -> string!
+KumikoUI.Core.Data.KumikoAnnotationValidator.KumikoAnnotationValidator(string! memberName, System.Func<string!>? displayName, params System.ComponentModel.DataAnnotations.ValidationAttribute?[]! attributes) -> void
+KumikoUI.Core.Data.KumikoAnnotationValidator.MemberName.get -> string!
+KumikoUI.Core.Data.KumikoAnnotationValidator.Validate(object! item, object? value, KumikoUI.Core.Models.KumikoStrings! strings) -> KumikoUI.Core.Editing.CellValidationResult?
 KumikoUI.Core.Data.KumikoColumnMetadata
 KumikoUI.Core.Data.KumikoColumnMetadata.AutoGenerate.get -> bool
 KumikoUI.Core.Data.KumikoColumnMetadata.AutoGenerate.init -> void
@@ -243,6 +251,13 @@ KumikoUI.Core.Data.KumikoLoadMoreTrigger.Keyboard = 1 -> KumikoUI.Core.Data.Kumi
 KumikoUI.Core.Data.KumikoLoadMoreTrigger.NearEnd = 0 -> KumikoUI.Core.Data.KumikoLoadMoreTrigger
 KumikoUI.Core.Data.KumikoLoadMoreTrigger.Programmatic = 3 -> KumikoUI.Core.Data.KumikoLoadMoreTrigger
 KumikoUI.Core.Data.KumikoLoadMoreTrigger.Tap = 2 -> KumikoUI.Core.Data.KumikoLoadMoreTrigger
+KumikoUI.Core.Data.KumikoPropertyAccessor.KumikoPropertyAccessor(string! name, System.Type! propertyType, System.Func<object!, object?>? getter, System.Action<object!, object?>? setter, KumikoUI.Core.Data.IKumikoPropertyValidator? validator) -> void
+KumikoUI.Core.Data.KumikoPropertyAccessor.Validator.get -> KumikoUI.Core.Data.IKumikoPropertyValidator?
+KumikoUI.Core.Editing.EditSession.AnnotationValidation.get -> KumikoUI.Core.Editing.KumikoAnnotationValidation
+KumikoUI.Core.Editing.EditSession.AnnotationValidation.set -> void
+KumikoUI.Core.Editing.KumikoAnnotationValidation
+KumikoUI.Core.Editing.KumikoAnnotationValidation.Off = 0 -> KumikoUI.Core.Editing.KumikoAnnotationValidation
+KumikoUI.Core.Editing.KumikoAnnotationValidation.On = 1 -> KumikoUI.Core.Editing.KumikoAnnotationValidation
 KumikoUI.Core.Export.IKumikoExporter
 KumikoUI.Core.Export.IKumikoExporter.ExportAsync(KumikoUI.Core.Models.KumikoSource! source, System.IO.Stream! destination, KumikoUI.Core.Export.KumikoExportOptions? options = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 KumikoUI.Core.Export.IKumikoExporter.FileExtension.get -> string!

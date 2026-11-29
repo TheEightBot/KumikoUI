@@ -293,6 +293,25 @@ public partial class KumikoDataGrid
         set => SetValue(CellValidatorProperty, value);
     }
 
+    /// <summary>Identifies the <see cref="AnnotationValidation"/> dependency property.</summary>
+    public static readonly DependencyProperty AnnotationValidationProperty =
+        DependencyProperty.Register(
+            nameof(AnnotationValidation), typeof(KumikoAnnotationValidation), typeof(KumikoDataGrid),
+            new PropertyMetadata(KumikoAnnotationValidation.Off, (d, e) =>
+                ((KumikoDataGrid)d)._editSession.AnnotationValidation = (KumikoAnnotationValidation)e.NewValue));
+
+    /// <summary>
+    /// Whether a commit or a Boolean toggle is checked against the DataAnnotations validation attributes of the edited
+    /// property (<c>[Required]</c>, <c>[Range]</c>, <c>[StringLength]</c>, <c>[RegularExpression]</c>, custom
+    /// <c>ValidationAttribute</c> subclasses) before the value is written. Default
+    /// <see cref="KumikoAnnotationValidation.Off"/>. Forwarded to <see cref="EditSession.AnnotationValidation"/>.
+    /// </summary>
+    public KumikoAnnotationValidation AnnotationValidation
+    {
+        get => (KumikoAnnotationValidation)GetValue(AnnotationValidationProperty);
+        set => SetValue(AnnotationValidationProperty, value);
+    }
+
     // ── Commands ──
 
     /// <summary>Identifies the <see cref="RowTappedCommand"/> dependency property.</summary>
@@ -475,7 +494,7 @@ public partial class KumikoDataGrid
         remove => _inputController.ColumnResized -= value;
     }
 
-    /// <summary>Raised when an edit is rejected or flagged by validation (a failed conversion or the <see cref="CellValidator"/>).</summary>
+    /// <summary>Raised when an edit is rejected or flagged by validation (a failed conversion, the <see cref="CellValidator"/>, or a validation attribute with <see cref="AnnotationValidation"/> on).</summary>
     public event EventHandler<CellValidationEventArgs>? ValidationFailed
     {
         add => _editSession.ValidationFailed += value;

@@ -123,6 +123,33 @@ internal sealed class KumikoValuePath
         }
     }
 
+    /// <summary>
+    /// Finds the object that declares the last segment and its accessor (for <c>"Address.City"</c>, the address and
+    /// the <c>City</c> accessor). False for an empty path, a null intermediate value or an unknown property.
+    /// </summary>
+    public bool TryGetLastSegment(object item, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out object? target,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out KumikoPropertyAccessor? accessor)
+    {
+        target = null;
+        accessor = null;
+        if (_names.Length == 0) return false;
+
+        object? parent = item;
+        for (int i = 0; i < _names.Length - 1; i++)
+        {
+            if (parent is null) return false;
+            var segment = Accessor(i, parent);
+            if (segment is null) return false;
+            parent = segment.GetValue(parent);
+        }
+        if (parent is null) return false;
+
+        accessor = Accessor(_names.Length - 1, parent);
+        if (accessor is null) return false;
+        target = parent;
+        return true;
+    }
+
     private KumikoPropertyAccessor? Accessor(int index, object instance) =>
         _accessors[index] ?? KumikoAccessorRegistry.GetSegmentAccessor(instance.GetType(), _names[index]);
 }
