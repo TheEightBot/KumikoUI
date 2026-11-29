@@ -80,6 +80,12 @@
             Route="ExportPage" />
 
         <ShellContent
+            Title="Data Table"
+            Icon="icon_data.png"
+            ContentTemplate="{DataTemplate local:DataTablePage}"
+            Route="DataTablePage" />
+
+        <ShellContent
             Title="Events"
             Icon="icon_events.png"
             ContentTemplate="{DataTemplate local:EventsPage}"

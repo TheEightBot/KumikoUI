@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dg="clr-namespace:KumikoUI.Maui;assembly=KumikoUI.Maui"
+             x:Class="SampleApp.Maui.DataTablePage"
+             Title="Data Table">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="0">
+        <Label Text="Data table: a DataTable bound through its DataView (KumikoUI.Data)"
+               FontSize="16"
+               FontAttributes="Bold"
+               Padding="16,12,16,4"
+               Grid.Row="0" />
+
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Padding="16,4" Spacing="8">
+                <!-- Changes made to the table in code: the grid hears them through the view's ListChanged -->
+                <Button Text="Add order" Clicked="OnAddClicked" />
+                <Button Text="Delete selected" Clicked="OnDeleteClicked" />
+                <Button Text="Qty +1 (in code)" Clicked="OnIncrementClicked" />
+                <Button x:Name="sortButton" Text="View sort: none" Clicked="OnSortClicked" />
+                <Button Text="Reject changes" Clicked="OnRejectClicked" />
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <Label x:Name="statusLabel"
+               FontSize="13"
+               Padding="16,0,16,4"
+               Grid.Row="2" />
+
+        <!-- Columns come from KumikoDataTable.ColumnsFor(table) in code-behind. Edit a cell: the read-only Order #,
+             a duplicate or empty value, or text in a number column is refused with the table's message; a negative
+             Qty is accepted and shown as the row's column error. -->
+        <dg:KumikoDataGrid x:Name="kumiko"
+                           Grid.Row="3"
+                           AllowSorting="True"
+                           AllowFiltering="True"
+                           GridDescription="Orders from a DataTable"
+                           HorizontalOptions="Fill"
+                           VerticalOptions="Fill" />
+    </Grid>
+</ContentPage>

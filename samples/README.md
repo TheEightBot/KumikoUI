@@ -60,6 +60,7 @@ grid scrolls the edited cell into view (see [docs/TEXT-INPUT.md](../docs/TEXT-IN
 | **Images** (`ImagesPage`) | `Image` columns from app assets, `ImageSource` or `BitmapImage` and web URLs over 10,000 rows, the bounded `ImageCache` | Images |
 | **Styling** (`StylingPage`) | An image column, switching `KumikoStyle.IconProvider` between the built-in set and `KumikoFontIconProvider`, `CellStyleResolver`, `RowStyleResolver`, `AlternateRowBackground` | Images, Icons, Per-cell and per-row styles |
 | **Events** (`EventsPage`) | A log of `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `RowDoubleTapped`, `CellValueChanged`, `ValidationFailed` and `SelectionChanged`; the four selection modes; a `CellValidator`; `KumikoLayoutState` save and restore; `Culture` and `Strings`; `ScrollSettings`; `ClipboardCopyIncludesHeaders` | Host Properties, Commands and Events, Selection, Validation, Localization, Scrolling, Saving and restoring the layout |
+| **Data Table** (`DataTablePage` / Data Table) | A `DataTable` bound through its `DataView` with `KumikoUI.Data`: columns from `KumikoDataTable.ColumnsFor`, rows added, deleted and edited in code, the view's own `Sort`, edits the table refuses (read-only, unique and non-null columns, text in a number column) and a column error for a negative quantity | Live Data (DataTable and DataView) |
 
 ## Checking the MAUI sample with DevFlow
 
