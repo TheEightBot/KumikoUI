@@ -158,6 +158,13 @@ public class LocalizationTests
         AnnounceColumnMoved = "{0} an Position {1} von {2} verschoben",
         AnnounceAllColumnsShown = "Alle Spalten eingeblendet",
         AnnounceColumnLayoutReset = "Spaltenlayout zurückgesetzt",
+        EditFormTitle = "Bearbeiten",
+        EditFormNewTitle = "Neu",
+        EditFormSave = "Speichern",
+        EditFormCancel = "Abbrechen",
+        EditFormNoValue = "(keiner)",
+        EditFormCannotAdd = "Der Datensatz konnte nicht hinzugefügt werden.",
+        AnnounceEditFormSaved = "Gespeichert",
     };
 
     private static IEnumerable<PropertyInfo> StringProperties =>

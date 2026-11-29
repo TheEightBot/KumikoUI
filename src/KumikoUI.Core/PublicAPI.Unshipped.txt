@@ -243,6 +243,83 @@ KumikoUI.Core.Data.KumikoLoadMoreTrigger.Keyboard = 1 -> KumikoUI.Core.Data.Kumi
 KumikoUI.Core.Data.KumikoLoadMoreTrigger.NearEnd = 0 -> KumikoUI.Core.Data.KumikoLoadMoreTrigger
 KumikoUI.Core.Data.KumikoLoadMoreTrigger.Programmatic = 3 -> KumikoUI.Core.Data.KumikoLoadMoreTrigger
 KumikoUI.Core.Data.KumikoLoadMoreTrigger.Tap = 2 -> KumikoUI.Core.Data.KumikoLoadMoreTrigger
+KumikoUI.Core.Editing.EditSession.CreateEditForm(KumikoUI.Core.Models.KumikoSource! dataSource, object! item, bool isNewItem = false) -> KumikoUI.Core.Editing.KumikoEditForm!
+KumikoUI.Core.Editing.EditSession.EditFormRequested -> System.EventHandler<KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs!>?
+KumikoUI.Core.Editing.EditSession.EditMode.get -> KumikoUI.Core.Editing.KumikoEditMode
+KumikoUI.Core.Editing.EditSession.EditMode.set -> void
+KumikoUI.Core.Editing.KumikoEditForm
+KumikoUI.Core.Editing.KumikoEditForm.Cancel() -> void
+KumikoUI.Core.Editing.KumikoEditForm.CancelCommand.get -> System.Windows.Input.ICommand!
+KumikoUI.Core.Editing.KumikoEditForm.Closed -> System.EventHandler<KumikoUI.Core.Editing.KumikoEditFormClosedEventArgs!>?
+KumikoUI.Core.Editing.KumikoEditForm.DataSource.get -> KumikoUI.Core.Models.KumikoSource!
+KumikoUI.Core.Editing.KumikoEditForm.Error.get -> string?
+KumikoUI.Core.Editing.KumikoEditForm.Fields.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Editing.KumikoEditFormField!>!
+KumikoUI.Core.Editing.KumikoEditForm.FirstEditableField.get -> KumikoUI.Core.Editing.KumikoEditFormField?
+KumikoUI.Core.Editing.KumikoEditForm.GetField(string! propertyName) -> KumikoUI.Core.Editing.KumikoEditFormField?
+KumikoUI.Core.Editing.KumikoEditForm.HasErrors.get -> bool
+KumikoUI.Core.Editing.KumikoEditForm.IsNewItem.get -> bool
+KumikoUI.Core.Editing.KumikoEditForm.IsOpen.get -> bool
+KumikoUI.Core.Editing.KumikoEditForm.Item.get -> object!
+KumikoUI.Core.Editing.KumikoEditForm.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+KumikoUI.Core.Editing.KumikoEditForm.SaveCommand.get -> System.Windows.Input.ICommand!
+KumikoUI.Core.Editing.KumikoEditForm.Title.get -> string!
+KumikoUI.Core.Editing.KumikoEditForm.TryCommit() -> bool
+KumikoUI.Core.Editing.KumikoEditForm.TryCommit(out System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Editing.KumikoEditFormField!>! invalidFields) -> bool
+KumikoUI.Core.Editing.KumikoEditForm.this[string! propertyName].get -> KumikoUI.Core.Editing.KumikoEditFormField?
+KumikoUI.Core.Editing.KumikoEditFormChoice
+KumikoUI.Core.Editing.KumikoEditFormChoice.KumikoEditFormChoice(string! label, object? value) -> void
+KumikoUI.Core.Editing.KumikoEditFormChoice.Label.get -> string!
+KumikoUI.Core.Editing.KumikoEditFormChoice.Value.get -> object?
+KumikoUI.Core.Editing.KumikoEditFormClosedEventArgs
+KumikoUI.Core.Editing.KumikoEditFormClosedEventArgs.Committed.get -> bool
+KumikoUI.Core.Editing.KumikoEditFormClosedEventArgs.Form.get -> KumikoUI.Core.Editing.KumikoEditForm!
+KumikoUI.Core.Editing.KumikoEditFormClosedEventArgs.KumikoEditFormClosedEventArgs(KumikoUI.Core.Editing.KumikoEditForm! form, bool committed) -> void
+KumikoUI.Core.Editing.KumikoEditFormField
+KumikoUI.Core.Editing.KumikoEditFormField.Choices.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Editing.KumikoEditFormChoice!>!
+KumikoUI.Core.Editing.KumikoEditFormField.Column.get -> KumikoUI.Core.Models.KumikoColumn!
+KumikoUI.Core.Editing.KumikoEditFormField.Error.get -> string?
+KumikoUI.Core.Editing.KumikoEditFormField.HasError.get -> bool
+KumikoUI.Core.Editing.KumikoEditFormField.IsDirty.get -> bool
+KumikoUI.Core.Editing.KumikoEditFormField.IsReadOnly.get -> bool
+KumikoUI.Core.Editing.KumikoEditFormField.IsThreeState.get -> bool
+KumikoUI.Core.Editing.KumikoEditFormField.Kind.get -> KumikoUI.Core.Editing.KumikoEditFormFieldKind
+KumikoUI.Core.Editing.KumikoEditFormField.Label.get -> string!
+KumikoUI.Core.Editing.KumikoEditFormField.MaxDate.get -> System.DateTime?
+KumikoUI.Core.Editing.KumikoEditFormField.MinDate.get -> System.DateTime?
+KumikoUI.Core.Editing.KumikoEditFormField.OriginalValue.get -> object?
+KumikoUI.Core.Editing.KumikoEditFormField.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+KumikoUI.Core.Editing.KumikoEditFormField.SelectedChoiceIndex.get -> int
+KumikoUI.Core.Editing.KumikoEditFormField.SelectedChoiceIndex.set -> void
+KumikoUI.Core.Editing.KumikoEditFormField.Text.get -> string!
+KumikoUI.Core.Editing.KumikoEditFormField.Text.set -> void
+KumikoUI.Core.Editing.KumikoEditFormField.Use24HourTime.get -> bool
+KumikoUI.Core.Editing.KumikoEditFormField.Value.get -> object?
+KumikoUI.Core.Editing.KumikoEditFormField.Value.set -> void
+KumikoUI.Core.Editing.KumikoEditFormFieldKind
+KumikoUI.Core.Editing.KumikoEditFormFieldKind.Boolean = 2 -> KumikoUI.Core.Editing.KumikoEditFormFieldKind
+KumikoUI.Core.Editing.KumikoEditFormFieldKind.Choice = 6 -> KumikoUI.Core.Editing.KumikoEditFormFieldKind
+KumikoUI.Core.Editing.KumikoEditFormFieldKind.Date = 3 -> KumikoUI.Core.Editing.KumikoEditFormFieldKind
+KumikoUI.Core.Editing.KumikoEditFormFieldKind.DateTime = 4 -> KumikoUI.Core.Editing.KumikoEditFormFieldKind
+KumikoUI.Core.Editing.KumikoEditFormFieldKind.Numeric = 1 -> KumikoUI.Core.Editing.KumikoEditFormFieldKind
+KumikoUI.Core.Editing.KumikoEditFormFieldKind.Text = 0 -> KumikoUI.Core.Editing.KumikoEditFormFieldKind
+KumikoUI.Core.Editing.KumikoEditFormFieldKind.Time = 5 -> KumikoUI.Core.Editing.KumikoEditFormFieldKind
+KumikoUI.Core.Editing.KumikoEditFormOpeningEventArgs
+KumikoUI.Core.Editing.KumikoEditFormOpeningEventArgs.Cancel.get -> bool
+KumikoUI.Core.Editing.KumikoEditFormOpeningEventArgs.Cancel.set -> void
+KumikoUI.Core.Editing.KumikoEditFormOpeningEventArgs.Form.get -> KumikoUI.Core.Editing.KumikoEditForm!
+KumikoUI.Core.Editing.KumikoEditFormOpeningEventArgs.Handled.get -> bool
+KumikoUI.Core.Editing.KumikoEditFormOpeningEventArgs.Handled.set -> void
+KumikoUI.Core.Editing.KumikoEditFormOpeningEventArgs.KumikoEditFormOpeningEventArgs(KumikoUI.Core.Editing.KumikoEditForm! form) -> void
+KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs
+KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
+KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.ColumnIndex.get -> int
+KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.DataSource.get -> KumikoUI.Core.Models.KumikoSource!
+KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.Item.get -> object!
+KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.KumikoEditFormRequestedEventArgs(int rowIndex, int columnIndex, KumikoUI.Core.Models.KumikoColumn! column, object! item, KumikoUI.Core.Models.KumikoSource! dataSource) -> void
+KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.RowIndex.get -> int
+KumikoUI.Core.Editing.KumikoEditMode
+KumikoUI.Core.Editing.KumikoEditMode.Form = 1 -> KumikoUI.Core.Editing.KumikoEditMode
+KumikoUI.Core.Editing.KumikoEditMode.InCell = 0 -> KumikoUI.Core.Editing.KumikoEditMode
 KumikoUI.Core.Export.IKumikoExporter
 KumikoUI.Core.Export.IKumikoExporter.ExportAsync(KumikoUI.Core.Models.KumikoSource! source, System.IO.Stream! destination, KumikoUI.Core.Export.KumikoExportOptions? options = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 KumikoUI.Core.Export.IKumikoExporter.FileExtension.get -> string!
@@ -615,6 +692,8 @@ KumikoUI.Core.Models.KumikoStrings.AnnounceColumnMoved.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnMoved.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnShown.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnShown.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceEditFormSaved.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceEditFormSaved.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceLoadMoreCompleted.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceLoadMoreCompleted.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceLoadMoreFailed.get -> string!
@@ -679,6 +758,18 @@ KumikoUI.Core.Models.KumikoStrings.ColumnMenuName.get -> string!
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuName.init -> void
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuUngroup.get -> string!
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuUngroup.init -> void
+KumikoUI.Core.Models.KumikoStrings.EditFormCancel.get -> string!
+KumikoUI.Core.Models.KumikoStrings.EditFormCancel.init -> void
+KumikoUI.Core.Models.KumikoStrings.EditFormCannotAdd.get -> string!
+KumikoUI.Core.Models.KumikoStrings.EditFormCannotAdd.init -> void
+KumikoUI.Core.Models.KumikoStrings.EditFormNewTitle.get -> string!
+KumikoUI.Core.Models.KumikoStrings.EditFormNewTitle.init -> void
+KumikoUI.Core.Models.KumikoStrings.EditFormNoValue.get -> string!
+KumikoUI.Core.Models.KumikoStrings.EditFormNoValue.init -> void
+KumikoUI.Core.Models.KumikoStrings.EditFormSave.get -> string!
+KumikoUI.Core.Models.KumikoStrings.EditFormSave.init -> void
+KumikoUI.Core.Models.KumikoStrings.EditFormTitle.get -> string!
+KumikoUI.Core.Models.KumikoStrings.EditFormTitle.init -> void
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoItems.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoItems.init -> void
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoMatches.get -> string!
@@ -968,6 +1059,7 @@ override KumikoUI.Core.Components.DrawnTimePicker.OnDraw(KumikoUI.Core.Rendering
 override KumikoUI.Core.Components.DrawnTimePicker.OnKeyDown(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> bool
 override KumikoUI.Core.Components.DrawnTimePicker.OnPointerDown(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
 override KumikoUI.Core.Components.DrawnTimePicker.OnPointerUp(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
+override KumikoUI.Core.Editing.KumikoEditFormChoice.ToString() -> string!
 override KumikoUI.Core.Export.KumikoCsvOptions.Equals(object? obj) -> bool
 override KumikoUI.Core.Export.KumikoCsvOptions.GetHashCode() -> int
 override KumikoUI.Core.Export.KumikoCsvOptions.ToString() -> string!
