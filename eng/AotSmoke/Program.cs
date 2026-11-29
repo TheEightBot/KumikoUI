@@ -160,6 +160,44 @@ Check(generatedColumns[0].Header == "Pay" && generatedColumns[0].Format == "C0" 
 Check(generatedColumns[3].ColumnType == KumikoColumnType.DateTime && generatedColumns[4].ColumnType == KumikoColumnType.Boolean,
     "generated DateTime and Boolean columns");
 
+// Dictionary, ExpandoObject and DynamicObject rows (#361): read by key through the built-in reflection-free providers
+// (reflection property access is off in this publish), with columns built by FromDictionaries.
+Check(!KumikoAccessorRegistry.IsReflectionPropertyAccessSupported, "reflection property access is off under Native AOT");
+var expandoRow = new System.Dynamic.ExpandoObject();
+var expandoEntries = (IDictionary<string, object?>)expandoRow;
+expandoEntries["Product"] = "Widget";
+expandoEntries["Qty"] = 7;
+expandoEntries["Price"] = 2.5m;
+var dictionaryRows = new List<object>
+{
+    new Dictionary<string, object?> { ["Product"] = "Bolt", ["Qty"] = 40, ["Price"] = 0.25m },
+    new Dictionary<string, object?> { ["Product"] = "Nut", ["Qty"] = 12 },
+    expandoRow,
+    new SmokeBag { ["Product"] = "Gear", ["Qty"] = 3, ["Price"] = 9m },
+};
+var dictionaryColumns = KumikoColumnFactory.FromDictionaries(dictionaryRows);
+Check(dictionaryColumns.Select(c => c.PropertyName).SequenceEqual(new[] { "Product", "Qty", "Price" }), "FromDictionaries finds the keys in order");
+Check(dictionaryColumns[1].ColumnType == KumikoColumnType.Numeric, "FromDictionaries infers a numeric column");
+var dictionarySource = new KumikoSource();
+dictionarySource.SetColumns(dictionaryColumns);
+dictionarySource.SetItems(dictionaryRows);
+var qtyColumn = dictionaryColumns[1];
+dictionarySource.SetSort(qtyColumn, KumikoSortDirection.Descending);
+Check(Equals(dictionarySource.GetCellValue(0, dictionaryColumns[0]), "Bolt"), "dictionary rows sort by a key");
+Check(dictionarySource.SetCellValue(0, qtyColumn, "41") && Equals(((Dictionary<string, object?>)dictionaryRows[0])["Qty"], 41),
+    "an edit converts text to the entry's type");
+qtyColumn.ValueType = typeof(int);
+int gearRow = dictionarySource.IndexOfItem(dictionaryRows[3]);
+Check(dictionarySource.SetCellValue(gearRow, qtyColumn, "5") && Equals(((SmokeBag)dictionaryRows[3])["Qty"], 5),
+    "a DynamicObject member is written through TrySetMember");
+Check(Equals(dictionarySource.GetCellValue(dictionarySource.IndexOfItem(expandoRow), dictionaryColumns[0]), "Widget"),
+    "an ExpandoObject row reads by key");
+dictionarySource.SetColumnFilter(qtyColumn, new FilterDescription(qtyColumn)
+{
+    Condition1 = new FilterCondition { NumericOperator = NumericFilterOperator.GreaterThan, Value = 6.0 },
+});
+Check(dictionarySource.RowCount == 3, "dictionary rows filter by a numeric key");
+
 Console.WriteLine($"AOT smoke OK: {source.RowCount} visible rows, {distinct.Count}+ distinct colors in the frame.");
 return 0;
 
@@ -187,4 +225,36 @@ internal sealed class Employee
     public DateTime Hired { get; set; }
 
     public bool Active { get; set; }
+}
+
+/// <summary>A DynamicObject property bag, read through TryGetMember/TrySetMember without call sites.</summary>
+internal sealed class SmokeBag : System.Dynamic.DynamicObject
+{
+    private readonly Dictionary<string, object?> _members = new();
+
+    // The framework marks the DynamicObject constructor RequiresDynamicCode because a DynamicObject is usually used
+    // through `dynamic` call sites. This row never is: KumikoUI calls TryGetMember/TrySetMember directly, which this
+    // smoke test proves under Native AOT. An app with DynamicObject rows makes the same call for its own type.
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050",
+        Justification = "The row is only read through TryGetMember/TrySetMember, never through dynamic call sites.")]
+    public SmokeBag()
+    {
+    }
+
+    public object? this[string name]
+    {
+        get => _members[name];
+        set => _members[name] = value;
+    }
+
+    public override IEnumerable<string> GetDynamicMemberNames() => _members.Keys;
+
+    public override bool TryGetMember(System.Dynamic.GetMemberBinder binder, out object? result) =>
+        _members.TryGetValue(binder.Name, out result);
+
+    public override bool TrySetMember(System.Dynamic.SetMemberBinder binder, object? value)
+    {
+        _members[binder.Name] = value;
+        return true;
+    }
 }
