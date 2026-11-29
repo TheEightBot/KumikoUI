@@ -5,7 +5,13 @@
       xmlns:core="using:KumikoUI.Core.Models"
       xmlns:render="using:KumikoUI.Core.Rendering"
       xmlns:editing="using:KumikoUI.Core.Editing"
+      xmlns:shared="using:SampleApp.Shared"
       Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Page.Resources>
+        <!-- A value computer shared by columns (#378): the years since an employee's hire date -->
+        <shared:TenureYearsComputer x:Key="TenureYears" />
+    </Page.Resources>
 
     <Grid Padding="0">
         <Grid.RowDefinitions>
@@ -88,6 +94,31 @@
                                      Format="C0"
                                      ColumnType="Numeric"
                                      TextAlignment="Right" />
+
+                <!-- EXPRESSION column (#378): computed from the item's properties, refreshed when Salary changes,
+                     sortable, filterable and groupable like a bound column (named by its Key) -->
+                <core:KumikoColumn Header="Monthly"
+                                     Key="Monthly"
+                                     Expression="Salary / 12"
+                                     Width="110"
+                                     Format="C0"
+                                     ColumnType="Numeric"
+                                     TextAlignment="Right" />
+
+                <!-- VALUE COMPUTER column: a reusable computation declared as a page resource -->
+                <core:KumikoColumn Header="Tenure"
+                                     Key="Tenure"
+                                     ValueComputer="{StaticResource TenureYears}"
+                                     Width="80"
+                                     Format="0 'yr'"
+                                     ColumnType="Numeric"
+                                     TextAlignment="Right" />
+
+                <!-- UNBOUND column: a scratch note per row, kept by the grid rather than the model -->
+                <core:KumikoColumn Header="Note"
+                                     Key="Note"
+                                     IsUnbound="True"
+                                     Width="140" />
 
                 <!-- DATE column — calendar picker editor -->
                 <core:KumikoColumn Header="Hire Date"

@@ -328,6 +328,53 @@ Each column is a `KumikoColumn`. Its `ColumnType` picks the cell renderer and th
 
 Column settings can be changed from code at any time: `KumikoColumn` raises `PropertyChanged` and the grid repaints and lays out again without `Refresh()`. Sort and filter state (`SortDirection`, `SortOrder`, `ActiveFilter`) belongs to the data source and is read-only on the column. Other per-column switches: `IsVisible`, `AllowSorting`, `AllowFiltering`, `AllowResize`, `AllowReorder`, `CustomComparer`, `CellStyle` and `HeaderCellStyle` (a `KumikoCellStyle`).
 
+### Computed and unbound columns
+
+A column can show a value the item does not have as a property, declared in XAML: an `Expression` over the item's properties, a reusable `ValueComputer`, or `IsUnbound` storage the grid keeps per row. Give such a column a `Key`: it names the column in saved layouts, group descriptions and summary descriptions.
+
+```xml
+<core:KumikoColumn Header="Total" Key="Total" Expression="Quantity * UnitPrice"
+                   ColumnType="Numeric" Format="C" TextAlignment="Right" />
+<core:KumikoColumn Header="Customer" Key="Customer" Expression="FirstName + ' ' + LastName" />
+<core:KumikoColumn Header="Stock" Key="Stock" Expression="OnHand &lt; 10 ? 'Reorder' : 'OK'" />
+<core:KumikoColumn Header="Note" Key="Note" IsUnbound="True" />
+```
+
+An expression supports property paths (`Address.City`, or `[Address.City]` for a name that is also a keyword), numeric and quoted string literals, `true`, `false`, `null`, parentheses and, from highest to lowest precedence: unary `-` `!`/`not`; `*` `/` `%`; `+` `-`; `<` `<=` `>` `>=`; `==` `!=`; `&&`/`and`; `||`/`or`; `??`; `?:`. In XAML write `<` as `&lt;` and `&&` as `and`. Numbers of any type mix (exact `decimal` arithmetic unless an operand is floating-point), arithmetic with null gives null, `+` with a string concatenates, and dates subtract to a `TimeSpan`. The expression is parsed when it is set, so a syntax error throws `KumikoExpressionException` with the position while the page loads; it is evaluated by walking the parsed tree with properties read through the generated or registered accessors, so it works under Native AOT and full trimming. An error for one item (an unknown property, a type mismatch, a division by zero) is not thrown: the cell reads as null and `KumikoSource.UnboundValueRequested` reports it, and its handler may supply the value.
+
+Computed and unbound columns sort, filter, group, summarize, search, copy and export like bound ones, including in background rebuilds. An expression cell refreshes when the item raises `PropertyChanged` for a property the expression reads, and a sort, filter or grouping by it is reapplied then; other property changes leave it alone. Expression columns are read-only unless a `ValueSetter` or a computer's write-back is set. The value sources take precedence in this order: `ValueAccessor`, `ValueComputer`, `Expression`, unbound storage, `PropertyName`.
+
+A value computer implements `IKumikoValueComputer` and is typically a page resource (`ValueComputer="{StaticResource AgeFromBirthDate}"`); it may be called from a background build, so it must only read the item. Implement `CanSetValue` and `TrySetValue` to make it editable:
+
+```csharp
+public sealed class AgeFromBirthDate : IKumikoValueComputer
+{
+    public object? Compute(object item, KumikoColumn column) =>
+        item is Person p ? (int)((DateTime.Today - p.BirthDate).TotalDays / 365.25) : null;
+}
+
+public sealed class Person
+{
+    public DateTime BirthDate { get; set; }
+}
+```
+
+Unbound values are typed by the user (they are editable, converted by `ColumnType`, and raise `CellValueChanged`), kept by item reference, and survive sorting, filtering and regrouping. Read and write them from code to save them with your own data; a saved layout does not include them. Value-type items cannot hold unbound values. `UnboundValueRequested` with no `Error` asks for a row's first value, which is then stored.
+
+```csharp
+var note = kumiko.Columns.First(c => c.Key == "Note");
+note.SetUnboundValue(employees[0], "Call back on Monday");
+object? text = note.GetUnboundValue(employees[0]);
+
+kumiko.DataSource.UnboundValueRequested += (sender, e) =>
+{
+    if (e.Error != null) e.Value = "n/a";   // an expression or computer that failed for this item
+    else if (e.Column.Key == "Note") e.Value = ""; // the first value of an unbound cell
+};
+```
+
+To show a table or group summary under a computed column, also set its `PropertyName` to a name (it is not read) and use that name in the `SummaryColumnDescription`.
+
 ### Generated columns
 
 Set `AutoGenerateColumns` and the grid builds the columns from the properties of its items, so a quick screen needs no column list:
@@ -904,7 +951,7 @@ The same members are on `KumikoInputController` in Core (`HitRegion.SwipeItem` i
 
 Tap a column header to sort. The first tap depends on the column type: Boolean columns sort checked rows first and Date columns newest first (both `Descending`); text, numeric, ComboBox and Picker columns sort ascending. The next tap sorts the other way, and the third removes the sort. Set `KumikoColumn.InitialSortDirection` to choose a column's first direction; `KumikoColumn.FirstSortDirection` reports the one in effect.
 
-Shift-tap or Ctrl-tap a header to add it to a multi-column sort (the header shows each column's place in the chain). Template and Image columns, and columns with neither a `PropertyName` nor a `ValueAccessor`, are not sortable unless you set `AllowSorting`.
+Shift-tap or Ctrl-tap a header to add it to a multi-column sort (the header shows each column's place in the chain). Template and Image columns, and columns with neither a `PropertyName` nor a `ValueAccessor`, `ValueComputer`, `Expression` or `IsUnbound`, are not sortable unless you set `AllowSorting`.
 
 Sort state belongs to the data source (a column's `SortDirection` and `SortOrder` are read-only):
 
@@ -2774,7 +2821,7 @@ kumiko.GridStyle = style; // assigning the edited style repaints
 
 All KumikoUI packages are marked `IsAotCompatible` and build with no trimming or Native AOT analyzer warnings. The grid reads and writes the item properties named by `PropertyName` through, in order:
 
-1. **Column delegates**: `ValueAccessor` and `ValueSetter` on `KumikoColumn` (and `EditorDisplaySelector` / `EditorValueSelector` for ComboBox items).
+1. **Column delegates**: `ValueAccessor` and `ValueSetter` on `KumikoColumn` (and `EditorDisplaySelector` / `EditorValueSelector` for ComboBox items). A `ValueComputer` is called directly too, and an `Expression` reads its properties through tiers 2 to 4, with no runtime code generation (see [Computed and unbound columns](#computed-and-unbound-columns)).
 2. **Generated accessors** for types marked `[KumikoGridItem]` (`KumikoUI.Core.Data`). The `KumikoUI.Core` package includes the source generator, which registers the accessors when the assembly loads.
 3. **Registered providers**: `KumikoAccessorRegistry.Register(type, provider)` or `AddProvider(provider)` with your own `IKumikoAccessorProvider`, for example to read dictionary entries.
 4. **Reflection**, for everything else. It is turned off automatically for `PublishAot=true` and `TrimMode=full`, because those publishes remove the metadata it reads; partial trimming (the .NET MAUI default) keeps it on. Set the `KumikoReflectionPropertyAccess` MSBuild property to `true` or `false` to override.

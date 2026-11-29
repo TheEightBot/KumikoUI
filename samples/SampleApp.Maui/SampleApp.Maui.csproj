@@ -127,6 +127,7 @@
 		<Compile Include="../Shared/AutoColumnsData.cs" Link="Shared/AutoColumnsData.cs" />
 		<Compile Include="../Shared/SubtitleHeaderRenderer.cs" Link="Shared/SubtitleHeaderRenderer.cs" />
 		<Compile Include="../Shared/SignedSummaryCellRenderer.cs" Link="Shared/SignedSummaryCellRenderer.cs" />
+		<Compile Include="../Shared/TenureYearsComputer.cs" Link="Shared/TenureYearsComputer.cs" />
 	</ItemGroup>
 
 </Project>
