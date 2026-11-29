@@ -1003,6 +1003,8 @@ Filters the app knows in advance ("Over 100K", "Overdue") can be offered as one-
 ```
 
 ```csharp
+var source = kumiko.DataSource;
+var salaryColumn = source.Columns.First(c => c.PropertyName == "Salary");
 salaryColumn.PredefinedFilters.Add(new KumikoPredefinedFilter
 {
     Name = "low", Text = "Under 20K",
