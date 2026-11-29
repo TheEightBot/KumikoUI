@@ -1,1 +1,14 @@
 KumikoUI.SkiaSharp.SkiaDrawingContext.MeasureText(string! text, int start, int length, KumikoUI.Core.Rendering.KumikoPaint! paint) -> KumikoUI.Core.Rendering.KumikoSize
+KumikoUI.SkiaSharp.SkiaDrawingContext.DrawArc(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.DrawCircle(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.DrawLine(float x1, float y1, float x2, float y2, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.DrawRotatedText(string! text, float x, float y, float degrees, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.FillArc(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle, bool useCenter, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.FillCircle(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.FillPath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoGradient! gradient) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.FillPath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.FillRect(KumikoUI.Core.Rendering.KumikoRect rect, KumikoUI.Core.Rendering.KumikoGradient! gradient) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.Rotate(float degrees) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.SaveLayer(float opacity) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.Scale(float scaleX, float scaleY) -> void
+KumikoUI.SkiaSharp.SkiaDrawingContext.StrokePath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
