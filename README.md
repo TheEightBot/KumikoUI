@@ -723,9 +723,9 @@ Set `LayoutStateKey` and the grid does the file or preferences glue for you (MAU
 ```csharp
 // Optional: more than the columns and the grouping, a different store, a longer delay
 kumiko.LayoutStateOptions = new KumikoLayoutCaptureOptions { Parts = KumikoLayoutParts.Default | KumikoLayoutParts.GroupExpansion };
-kumiko.LayoutStateStore = new SqliteLayoutStore();     // your IKumikoLayoutStore; null uses the platform store
+kumiko.LayoutStateStore = null;                        // or your IKumikoLayoutStore; null uses the platform store
 kumiko.LayoutSaveDelay = TimeSpan.FromSeconds(1);      // default 500 ms
-kumiko.LayoutStateError += (_, e) => logger.LogWarning(e.Exception, "Layout {Operation} failed", e.Operation);
+kumiko.LayoutStateError += (_, e) => Console.WriteLine($"Layout {e.Operation} failed: {e.Exception.Message}");
 
 await kumiko.SaveLayoutStateAsync();                   // save now, for example before the app suspends
 ```
