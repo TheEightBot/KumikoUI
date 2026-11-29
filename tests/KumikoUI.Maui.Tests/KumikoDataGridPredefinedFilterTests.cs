@@ -50,6 +50,7 @@ public class KumikoDataGridPredefinedFilterTests
 
         var state = KumikoLayoutState.Capture(grid.DataSource);
 
+        Assert.NotNull(state.Columns);
         var saved = Assert.Single(state.Columns, c => c.Filter != null);
         Assert.Equal(new[] { "young" }, saved.Filter!.PredefinedFilters);
     }
