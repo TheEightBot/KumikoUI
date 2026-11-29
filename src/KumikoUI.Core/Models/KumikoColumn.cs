@@ -680,8 +680,8 @@ public class KumikoColumn : INotifyPropertyChanged
     /// precedence over <see cref="EditorDescriptor"/>.
     /// </summary>
     public Func<Editing.CellEditorContext, Components.DrawnComponent?>? EditorFactory { get; set; }
-    private List<KumikoPredefinedFilter>? _predefinedFilters;
 
+    private List<KumikoPredefinedFilter>? _predefinedFilters;
 
     /// <summary>
     /// The filters the app defines for this column, shown as toggles above the value list in the filter popup (#409). A
