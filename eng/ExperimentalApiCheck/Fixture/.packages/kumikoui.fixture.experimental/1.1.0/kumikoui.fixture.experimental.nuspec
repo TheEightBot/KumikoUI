@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+    <id>KumikoUI.Fixture.Experimental</id>
+    <version>1.1.0</version>
+    <authors>KumikoUI.Fixture.Experimental</authors>
+    <description>Package Description</description>
+    <repository type="git" commit="a8d94bcad13ed590ab2e629f5b1727c79c0f371a" />
+    <dependencies>
+      <group targetFramework="net10.0" />
+    </dependencies>
+  </metadata>
+</package>
