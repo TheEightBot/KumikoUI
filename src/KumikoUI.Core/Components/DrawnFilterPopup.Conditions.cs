@@ -15,7 +15,7 @@ namespace KumikoUI.Core.Components;
 public sealed partial class DrawnFilterPopup : INestedPopupHost
 {
     /// <summary>A place the keyboard can be in the popup; Tab and Shift+Tab move through those the page shows.</summary>
-    internal enum FocusStop { ModeSwitch, Search, Operator1, Value1, Combination, Operator2, Value2, Ok, Cancel, Clear }
+    internal enum FocusStop { ModeSwitch, Quick, Search, Operator1, Value1, Combination, Operator2, Value2, Ok, Cancel, Clear }
 
     private const float ModeSwitchHeight = 26f;
     private const float ConditionRowHeight = 28f;
@@ -596,6 +596,7 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
     {
         int n = 0;
         if (HasConditionPage) stops[n++] = FocusStop.ModeSwitch;
+        if (_quick.Length > 0) stops[n++] = FocusStop.Quick;
         if (_mode == KumikoFilterPopupMode.Values)
         {
             stops[n++] = FocusStop.Search;
@@ -617,7 +618,7 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
     /// <summary>Tab (+1) or Shift+Tab (-1): the next stop the page shows, wrapping.</summary>
     private void MoveStop(int direction)
     {
-        Span<FocusStop> stops = stackalloc FocusStop[10];
+        Span<FocusStop> stops = stackalloc FocusStop[11];
         int n = Stops(stops);
         int at = -1;
         for (int i = 0; i < n; i++)
@@ -660,6 +661,7 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
     private string StopName(FocusStop stop) => stop switch
     {
         FocusStop.ModeSwitch => _mode == KumikoFilterPopupMode.Values ? Strings.FilterValuesTab : Strings.FilterConditionsTab,
+        FocusStop.Quick => _quick.Length > 0 ? _quick[_quickFocus].Text : string.Empty,
         FocusStop.Search => _search.Text.Length > 0 ? _search.Text : Strings.FilterSearchPlaceholder,
         FocusStop.Operator1 => _operators[0].SelectedText,
         FocusStop.Operator2 => _operators[1].SelectedText,
@@ -691,6 +693,9 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
                     : _mode == KumikoFilterPopupMode.Values ? KumikoFilterPopupMode.Conditions : KumikoFilterPopupMode.Values,
                     announce: true);
                 return true;
+
+            case FocusStop.Quick:
+                return HandleQuickKey(e);
 
             case FocusStop.Combination when toggle:
                 SetCombination(e.Key == KumikoKey.Left ? FilterCombination.And

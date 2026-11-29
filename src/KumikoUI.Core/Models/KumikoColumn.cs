@@ -680,6 +680,19 @@ public class KumikoColumn : INotifyPropertyChanged
     /// precedence over <see cref="EditorDescriptor"/>.
     /// </summary>
     public Func<Editing.CellEditorContext, Components.DrawnComponent?>? EditorFactory { get; set; }
+    private List<KumikoPredefinedFilter>? _predefinedFilters;
+
+
+    /// <summary>
+    /// The filters the app defines for this column, shown as toggles above the value list in the filter popup (#409). A
+    /// row passes the column filter when any checked one passes; the value list and conditions must pass too. The list
+    /// is created on first access, so XAML can add to it; a change shows the next time the popup opens or a filter is
+    /// applied. See <see cref="KumikoPredefinedFilter"/>.
+    /// </summary>
+    public IList<KumikoPredefinedFilter> PredefinedFilters => _predefinedFilters ??= new List<KumikoPredefinedFilter>();
+
+    /// <summary>The predefined filters, or null when there are none (no list is created).</summary>
+    internal IList<KumikoPredefinedFilter>? PredefinedFiltersOrNull => _predefinedFilters is { Count: > 0 } ? _predefinedFilters : null;
 
     /// <summary>
     /// XAML-declarable editor descriptor for Template columns.

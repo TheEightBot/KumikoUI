@@ -32,9 +32,33 @@ public sealed class FilterDescription
     /// </summary>
     public FilterCombination Combination { get; set; } = FilterCombination.And;
 
-    /// <summary>Whether this filter has any active criteria.</summary>
+    /// <summary>
+    /// The checked predefined filters of the column (<see cref="KumikoColumn.PredefinedFilters"/>), by
+    /// <see cref="KumikoPredefinedFilter.Name"/>. A row passes when any of them passes (or when none of the names is
+    /// one the column defines) and the value list and the conditions pass too. Null or empty: none checked. Names the
+    /// column does not define are ignored. The comparison is ordinal.
+    /// </summary>
+    public ISet<string>? PredefinedFilterNames { get; set; }
+
+    /// <summary>
+    /// Whether this filter has any active criteria: a value list, a condition, or a checked predefined filter that the
+    /// column defines.
+    /// </summary>
     public bool IsActive =>
-        SelectedValues != null || Condition1 != null;
+        SelectedValues != null || Condition1 != null || HasPredefined;
+
+    /// <summary>Whether a checked name is one of the column's predefined filters.</summary>
+    private bool HasPredefined
+    {
+        get
+        {
+            if (PredefinedFilterNames is not { Count: > 0 } names || Column.PredefinedFiltersOrNull is not { } defined)
+                return false;
+            foreach (var filter in defined)
+                if (names.Contains(filter.Name)) return true;
+            return false;
+        }
+    }
 
     /// <summary>Creates an empty filter (no criteria) for a column.</summary>
     /// <param name="column">Column the filter applies to.</param>
@@ -62,7 +86,50 @@ public sealed class FilterDescription
         Condition1 = Condition1?.Clone(),
         Condition2 = Condition2?.Clone(),
         Combination = Combination,
+        PredefinedFilterNames = PredefinedFilterNames,
+        _predefinedSnapshot = SnapshotPredefined(),
     };
+
+    // The checked predefined filters as of the copy; null on a live description, which reads the column.
+    private PredefinedFilterSpec[]? _predefinedSnapshot;
+
+    /// <summary>The checked predefined filters the column defines, copied (conditions cloned, predicates by reference).</summary>
+    private PredefinedFilterSpec[] SnapshotPredefined()
+    {
+        List<PredefinedFilterSpec>? checkedFilters = null;
+        if (PredefinedFilterNames is { Count: > 0 } names && Column.PredefinedFiltersOrNull is { } defined)
+            foreach (var filter in defined)
+                if (names.Contains(filter.Name))
+                    (checkedFilters ??= new()).Add(PredefinedFilterSpec.From(filter));
+        return checkedFilters?.ToArray() ?? Array.Empty<PredefinedFilterSpec>();
+    }
+
+    /// <summary>
+    /// Whether the checked predefined filters let a cell value through: any checked one that passes, or true when none
+    /// the column defines is checked.
+    /// </summary>
+    private bool PassesPredefined(object? cellValue, KumikoComparer comparer)
+    {
+        if (_predefinedSnapshot is { } snapshot)
+        {
+            if (snapshot.Length == 0) return true;
+            foreach (var spec in snapshot)
+                if (PredefinedFilterSpec.Passes(spec.Condition, spec.Predicate, cellValue, Column.ColumnType, comparer))
+                    return true;
+            return false;
+        }
+
+        if (PredefinedFilterNames is not { Count: > 0 } names || Column.PredefinedFiltersOrNull is not { } defined)
+            return true;
+        bool any = false;
+        foreach (var filter in defined)
+        {
+            if (!names.Contains(filter.Name)) continue;
+            any = true;
+            if (filter.Passes(cellValue, Column.ColumnType, comparer)) return true;
+        }
+        return !any;
+    }
 
     /// <summary>
     /// Evaluate with a source's text rules: <paramref name="values"/> is <see cref="SelectedValues"/> as a set
@@ -72,6 +139,10 @@ public sealed class FilterDescription
     {
         // Value list filter (Excel-style checkboxes)
         if (values != null && !values.Contains(displayText))
+            return false;
+
+        // Predefined filters: any checked one
+        if (!PassesPredefined(cellValue, comparer))
             return false;
 
         // Condition filter
