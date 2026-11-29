@@ -267,10 +267,10 @@ public sealed partial class KumikoInputController
             });
         }
 
-        if (!string.IsNullOrEmpty(column.ValueName)) // a property, or the Key of a computed column (#378)
+        if (!string.IsNullOrEmpty(column.PropertyName))
         {
             AddSeparator(items);
-            string property = column.ValueName;
+            string property = column.PropertyName;
             if (IsGroupedBy(dataSource, property))
             {
                 items.Add(new DrawnMenuItem(KumikoColumnMenuItems.Ungroup, strings.ColumnMenuUngroup, () =>
