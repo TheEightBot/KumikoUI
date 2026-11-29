@@ -36,7 +36,7 @@ public static class CellEditorFactory
             KumikoColumnType.Date or KumikoColumnType.DateTime => CreateDateEditor(column, currentValue, cellBounds, initialCharacter, culture),
             KumikoColumnType.Time => CreateTimeEditor(column, currentValue, cellBounds, initialCharacter, culture),
             KumikoColumnType.Boolean => null, // Toggled directly, no overlay editor
-            KumikoColumnType.ComboBox => CreateComboBoxEditor(column, currentValue, cellBounds, initialCharacter),
+            KumikoColumnType.ComboBox => CreateComboBoxEditor(column, currentValue, cellBounds, initialCharacter, culture),
             KumikoColumnType.Picker => CreatePickerEditor(column, currentValue, cellBounds),
             KumikoColumnType.Image => null, // Not editable
             KumikoColumnType.ProgressBar => null, // Read-only display
@@ -296,26 +296,37 @@ public static class CellEditorFactory
     }
 
     private static DrawnComboBox CreateComboBoxEditor(
-        KumikoColumn column, object? value, KumikoRect cellBounds, char? initialCharacter)
+        KumikoColumn column, object? value, KumikoRect cellBounds, char? initialCharacter, CultureInfo culture)
     {
         var comboBox = new DrawnComboBox
         {
             Bounds = cellBounds,
             IsVisible = true,
-            IsFilterable = column.EditorIsFilterable
+            IsFilterable = column.EditorIsFilterable,
+            AllowsFreeText = column.EditorAllowsFreeText,
+            MinimumSearchLength = column.EditorMinimumSearchLength,
+            SearchDelay = column.EditorSearchDelay,
+            Comparer = new KumikoComparer(culture),
         };
 
-        if (column.EditorItems != null)
-        {
-            // Paths and selectors first: SetItemsFromSource reads them while it builds the items.
-            comboBox.DisplayMemberPath = column.EditorDisplayMemberPath;
-            comboBox.ValueMemberPath = column.EditorValueMemberPath;
-            comboBox.DisplaySelector = column.EditorDisplaySelector;
-            comboBox.ValueSelector = column.EditorValueSelector;
-            comboBox.SetItemsFromSource(column.EditorItems);
-        }
+        // Paths, selectors and columns first: the items (and an items provider's results) are read with them.
+        comboBox.DisplayMemberPath = column.EditorDisplayMemberPath;
+        comboBox.ValueMemberPath = column.EditorValueMemberPath;
+        comboBox.DisplaySelector = column.EditorDisplaySelector;
+        comboBox.ValueSelector = column.EditorValueSelector;
+        foreach (var dropdownColumn in column.EditorDropdownColumns)
+            comboBox.DropdownColumns.Add(dropdownColumn);
 
-        if (value != null)
+        if (column.EditorItems != null)
+            comboBox.SetItemsFromSource(column.EditorItems);
+
+        comboBox.ItemsProvider = column.EditorItemsProvider;
+
+        // An auto-complete or free-text editor keeps the cell's value even when no item has it (the items come from a
+        // search, or the value was typed): it commits unchanged unless the user picks or types something else.
+        if (value != null && (column.EditorItemsProvider != null || column.EditorAllowsFreeText))
+            comboBox.SetSelectedValue(value, FormatForEditing(value, culture));
+        else if (value != null)
             comboBox.SetSelectedValue(value);
 
         // Auto-open the dropdown when the editor is created (like DatePicker.OpenCalendar)

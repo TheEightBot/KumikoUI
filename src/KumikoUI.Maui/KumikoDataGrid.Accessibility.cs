@@ -70,6 +70,7 @@ public partial class KumikoDataGrid
         _editSession.CellBeginEdit += OnAccessibilityCellBeginEdit;
         _editSession.CellEndEdit += OnAccessibilityCellEndEdit;
         _editSession.ValidationFailed += OnAccessibilityValidationFailed;
+        _editSession.EditorAnnouncementRequested += Announce;
     }
 
     private void UnsubscribeAccessibility()
@@ -79,6 +80,7 @@ public partial class KumikoDataGrid
         _editSession.CellBeginEdit -= OnAccessibilityCellBeginEdit;
         _editSession.CellEndEdit -= OnAccessibilityCellEndEdit;
         _editSession.ValidationFailed -= OnAccessibilityValidationFailed;
+        _editSession.EditorAnnouncementRequested -= Announce;
         if (_announceTimer != null)
         {
             _announceTimer.Stop();

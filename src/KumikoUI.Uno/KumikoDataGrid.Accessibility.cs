@@ -70,6 +70,8 @@ public partial class KumikoDataGrid
         _editSession.CellBeginEdit += OnAccessibilityCellBeginEdit;
         _editSession.CellEndEdit += OnAccessibilityCellEndEdit;
         _editSession.ValidationFailed += OnAccessibilityValidationFailed;
+        // The combo box editor's highlighted item (its column texts) and its search results (#377)
+        _editSession.EditorAnnouncementRequested += text => Announce(text, important: false);
         Unloaded += (_, _) => StopAnnounceTimer();
     }
 
