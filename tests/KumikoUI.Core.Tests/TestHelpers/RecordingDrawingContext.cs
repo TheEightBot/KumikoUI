@@ -373,6 +373,7 @@ internal sealed class RecordingDrawingContext : IVectorDrawingContext
     {
         var size = MeasureText(text, paint);
         RecordVector(VectorOp(DrawOpKind.RotatedText, Map(new KumikoRect(x, y - size.Height, size.Width, size.Height)), paint)
-            with { Text = text, Angle = degrees });
+            with
+        { Text = text, Angle = degrees });
     }
 }
