@@ -12,8 +12,8 @@ namespace SampleApp.Uno;
 /// <summary>
 /// Export to CSV (#323), Excel (#324) and PDF (#340, ← SampleApp.Maui ExportPage): the grid's rows as the user sees
 /// them, written through <c>ExportToCsvAsync</c>, <c>ExportToExcelAsync</c> (the KumikoUI.Export.Excel package) or
-/// <c>ExportToPdfAsync</c> (KumikoUI.SkiaSharp) to the file the user picks in the platform's save dialog. Select rows or
-/// group the grid and export again.
+/// <c>ExportToPdfAsync</c> (KumikoUI.SkiaSharp) to the file the user picks in the platform's save dialog. Print (#386)
+/// sends the same PDF to the platform's print dialog. Select rows or group the grid and export or print again.
 /// </summary>
 public sealed partial class ExportPage : Page
 {
@@ -39,7 +39,37 @@ public sealed partial class ExportPage : Page
 
     private void OnExportPdfClicked(object sender, RoutedEventArgs e) => _ = ExportAsync(Format.Pdf);
 
-    private async Task ExportAsync(Format format)
+    /// <summary>
+    /// Print (#386): the same PDF, handed to the platform's print dialog through <c>KumikoDataGrid.PrintAsync</c> (iOS,
+    /// Android, Windows and the browser). The desktop head has no print service, so the button reports that.
+    /// </summary>
+    private async void OnPrintClicked(object sender, RoutedEventArgs e)
+    {
+        if (!kumiko.CanPrint)
+        {
+            statusLabel.Text = "Printing is not available on this platform.";
+            return;
+        }
+
+        try
+        {
+            var progress = new Progress<KumikoExportProgress>(p => statusLabel.Text = $"{p.RowsWritten} of {p.TotalRows} rows");
+            var result = await kumiko.PrintAsync(Options(), PdfOptions(), progress: progress);
+            statusLabel.Text = result switch
+            {
+                KumikoPrintResult.Printed => "Sent to the printer.",
+                KumikoPrintResult.Canceled => "Printing canceled.",
+                KumikoPrintResult.NotSupported => "Printing is not available on this platform.",
+                _ => "Printing failed.",
+            };
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            statusLabel.Text = "Printing failed: " + ex.Message;
+        }
+    }
+
+    private KumikoExportOptions Options()
     {
         var options = new KumikoExportOptions();
         if (selectedCheck.IsChecked == true)
@@ -50,6 +80,20 @@ public sealed partial class ExportPage : Page
                 Selection = KumikoExportSelection.FromSelection(kumiko.Selection),
             };
         }
+        return options;
+    }
+
+    // Paginated A4 pages in the grid's fonts and colors: the header row and open groups repeat on every page.
+    private KumikoPdfOptions PdfOptions() => new()
+    {
+        Header = "{title} - {date}",
+        Metadata = new KumikoPdfMetadata { Title = "Employees" },
+        Style = KumikoPdfStyle.FromGridStyle(kumiko.GridStyle),
+    };
+
+    private async Task ExportAsync(Format format)
+    {
+        var options = Options();
 
         try
         {
@@ -86,14 +130,7 @@ public sealed partial class ExportPage : Page
                     await kumiko.DataSource.ExportToExcelAsync(stream, options, xlsx, progress);
                     break;
                 case Format.Pdf:
-                    // Paginated A4 pages in the grid's fonts and colors: the header row and open groups repeat on every page.
-                    var pdf = new KumikoPdfOptions
-                    {
-                        Header = "{title} - {date}",
-                        Metadata = new KumikoPdfMetadata { Title = "Employees" },
-                        Style = KumikoPdfStyle.FromGridStyle(kumiko.GridStyle),
-                    };
-                    await kumiko.DataSource.ExportToPdfAsync(stream, options, pdf, progress);
+                    await kumiko.DataSource.ExportToPdfAsync(stream, options, PdfOptions(), progress);
                     break;
                 default:
                     await kumiko.DataSource.ExportToCsvAsync(stream, options, progress: progress);

@@ -131,6 +131,11 @@
     <ProjectReference Include="../KumikoUI.SkiaSharp/KumikoUI.SkiaSharp.csproj" UndefineProperties="TargetFramework;TargetFrameworks" />
   </ItemGroup>
 
+  <!-- The platform print services (#386), shared with KumikoUI.Maui: each file compiles only for its platform. -->
+  <ItemGroup>
+    <Compile Include="../Shared/Printing/*.cs" LinkBase="Printing" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- Lets the Uno test project exercise internal, platform-parameterised mapping overloads. -->
     <InternalsVisibleTo Include="KumikoUI.Uno.Tests" />

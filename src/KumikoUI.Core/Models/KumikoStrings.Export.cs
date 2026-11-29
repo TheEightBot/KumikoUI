@@ -1,6 +1,9 @@
 namespace KumikoUI.Core.Models;
 
-/// <summary>The texts an export writes on its own (#340): the paged formats' group continuation and page footer.</summary>
+/// <summary>
+/// The texts an export writes on its own (#340): the paged formats' group continuation and page footer, and the default
+/// name of a print job (#386).
+/// </summary>
 public sealed partial record KumikoStrings
 {
     /// <summary>
@@ -20,4 +23,10 @@ public sealed partial record KumikoStrings
     /// height depends on wrapped text). Default: "Page {page}".
     /// </summary>
     public string ExportPageFooterWithoutCount { get; init; } = "Page {page}";
+
+    /// <summary>
+    /// The name of a print job started with the grid's <c>PrintAsync</c> (#386) when no job name is given and the PDF
+    /// options carry no document title. Shown in the print dialog and the print queue. Default: "Data grid".
+    /// </summary>
+    public string PrintJobName { get; init; } = "Data grid";
 }

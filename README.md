@@ -1436,7 +1436,7 @@ source.Strings = KumikoStrings.Default with
 };
 ```
 
-`KumikoStrings` is a record: start from `KumikoStrings.Default` (English) and replace what you need. It covers the grouping panel label and the group for empty values, the default summary labels, the filter popup (including its type-aware sort rows, its `FilterValuesTab` and `FilterConditionsTab`, `FilterAnd`, `FilterOr`, `FilterValuePlaceholder` and one string per condition operator: `FilterText*`, `FilterNumber*` and `FilterDate*`), the search panel, the empty view (`EmptyViewNoItems` and `EmptyViewNoMatches`), the PDF export's "(continued)" and page footer (`ExportGroupContinued`, `ExportPageFooter`, `ExportPageFooterWithoutCount`) and the validation messages. A message with `{0}` is a format string; keep the placeholder. Setting `Strings` or `Culture` rebuilds the view, so group headers and summaries follow.
+`KumikoStrings` is a record: start from `KumikoStrings.Default` (English) and replace what you need. It covers the grouping panel label and the group for empty values, the default summary labels, the filter popup (including its type-aware sort rows, its `FilterValuesTab` and `FilterConditionsTab`, `FilterAnd`, `FilterOr`, `FilterValuePlaceholder` and one string per condition operator: `FilterText*`, `FilterNumber*` and `FilterDate*`), the search panel, the empty view (`EmptyViewNoItems` and `EmptyViewNoMatches`), the PDF export's "(continued)" and page footer (`ExportGroupContinued`, `ExportPageFooter`, `ExportPageFooterWithoutCount`), the default print job name (`PrintJobName`) and the validation messages. A message with `{0}` is a format string; keep the placeholder. Setting `Strings` or `Culture` rebuilds the view, so group headers and summaries follow.
 
 ---
 
@@ -1660,6 +1660,24 @@ await kumiko.DataSource.ExportToPdfAsync(document, pdf: new KumikoPdfOptions
 ```
 
 The column header repeats on every page, and a group that runs onto the next page repeats its header with "(continued)" (`KumikoStrings.ExportGroupContinued`). Wide grids turn the page to landscape and shrink to fit (`ColumnFitting`: `ShrinkToFit`, `SplitColumns` with repeated key columns, or `Fixed`); `WrapText` grows rows to fit their text. Embedding a font redistributes it, so check its license. Save the file with MAUI's `FileSaver` or Uno's `FileSavePicker` as for CSV. See [docs/EXPORT.md](docs/EXPORT.md#pdf).
+
+To print, `PrintAsync` on either host writes the same PDF to a temporary file, opens the platform's print dialog for it and deletes the file afterwards (on success, cancellation and failure):
+
+```csharp
+using KumikoUI.Core.Export;
+using KumikoUI.SkiaSharp.Export;
+
+if (kumiko.CanPrint)
+{
+    KumikoPrintResult result = await kumiko.PrintAsync(pdf: new KumikoPdfOptions
+    {
+        Metadata = new KumikoPdfMetadata { Title = "Pick list" }, // also the job name in the print queue
+    });
+    // Printed, Canceled (the user closed the dialog), NotSupported or Failed
+}
+```
+
+iOS and Mac Catalyst print through `UIPrintInteractionController`, Android through `PrintManager`, Windows (MAUI and the Uno WinAppSDK head) through WinUI printing with each page rasterized, and the Uno WebAssembly head through the browser's print dialog. The Uno desktop head has no print API common to its systems: `CanPrint` is false there and `PrintAsync` returns `NotSupported` rather than throwing, unless you assign your own `IKumikoPrintService` to `PrintService`. Both hosts also have a `PrintCommand` for a toolbar button. See [docs/EXPORT.md](docs/EXPORT.md#printing).
 
 ---
 

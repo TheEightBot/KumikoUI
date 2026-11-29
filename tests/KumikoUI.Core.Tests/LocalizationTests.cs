@@ -161,6 +161,7 @@ public class LocalizationTests
         ExportGroupContinued = "(Fortsetzung)",
         ExportPageFooter = "Seite {page} von {pages}",
         ExportPageFooterWithoutCount = "Seite {page}",
+        PrintJobName = "Datentabelle",
     };
 
     private static IEnumerable<PropertyInfo> StringProperties =>

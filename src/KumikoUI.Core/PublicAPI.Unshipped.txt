@@ -248,6 +248,9 @@ KumikoUI.Core.Export.IKumikoExporter.ExportAsync(KumikoUI.Core.Models.KumikoSour
 KumikoUI.Core.Export.IKumikoExporter.FileExtension.get -> string!
 KumikoUI.Core.Export.IKumikoExporter.FormatName.get -> string!
 KumikoUI.Core.Export.IKumikoExporter.MediaType.get -> string!
+KumikoUI.Core.Export.IKumikoPrintService
+KumikoUI.Core.Export.IKumikoPrintService.IsSupported.get -> bool
+KumikoUI.Core.Export.IKumikoPrintService.PrintPdfAsync(System.IO.Stream! pdf, string! jobName, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<KumikoUI.Core.Export.KumikoPrintResult>!
 KumikoUI.Core.Export.KumikoCsvExporter
 KumikoUI.Core.Export.KumikoCsvExporter.ExportAsync(KumikoUI.Core.Models.KumikoSource! source, System.IO.Stream! destination, KumikoUI.Core.Export.KumikoExportOptions? options = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 KumikoUI.Core.Export.KumikoCsvExporter.FileExtension.get -> string!
@@ -374,6 +377,12 @@ KumikoUI.Core.Export.KumikoExportValueMode.RawValue = 2 -> KumikoUI.Core.Export.
 KumikoUI.Core.Export.KumikoFormulaInjection
 KumikoUI.Core.Export.KumikoFormulaInjection.None = 1 -> KumikoUI.Core.Export.KumikoFormulaInjection
 KumikoUI.Core.Export.KumikoFormulaInjection.Prefix = 0 -> KumikoUI.Core.Export.KumikoFormulaInjection
+KumikoUI.Core.Export.KumikoPrintExtensions
+KumikoUI.Core.Export.KumikoPrintResult
+KumikoUI.Core.Export.KumikoPrintResult.Canceled = 1 -> KumikoUI.Core.Export.KumikoPrintResult
+KumikoUI.Core.Export.KumikoPrintResult.Failed = 3 -> KumikoUI.Core.Export.KumikoPrintResult
+KumikoUI.Core.Export.KumikoPrintResult.NotSupported = 2 -> KumikoUI.Core.Export.KumikoPrintResult
+KumikoUI.Core.Export.KumikoPrintResult.Printed = 0 -> KumikoUI.Core.Export.KumikoPrintResult
 KumikoUI.Core.Input.HitRegion.HeaderMenuButton = 17 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.HorizontalScrollBarThumb = 15 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.HorizontalScrollBarTrack = 16 -> KumikoUI.Core.Input.HitRegion
@@ -749,6 +758,8 @@ KumikoUI.Core.Models.KumikoStrings.LoadMoreLoading.get -> string!
 KumikoUI.Core.Models.KumikoStrings.LoadMoreLoading.init -> void
 KumikoUI.Core.Models.KumikoStrings.LoadMoreRetry.get -> string!
 KumikoUI.Core.Models.KumikoStrings.LoadMoreRetry.init -> void
+KumikoUI.Core.Models.KumikoStrings.PrintJobName.get -> string!
+KumikoUI.Core.Models.KumikoStrings.PrintJobName.init -> void
 KumikoUI.Core.Models.KumikoStrings.RowMenuCollapseAllGroups.get -> string!
 KumikoUI.Core.Models.KumikoStrings.RowMenuCollapseAllGroups.init -> void
 KumikoUI.Core.Models.KumikoStrings.RowMenuCopy.get -> string!
@@ -999,6 +1010,7 @@ static KumikoUI.Core.Export.KumikoExportSelection.FromItems(System.Collections.G
 static KumikoUI.Core.Export.KumikoExportSelection.FromRows(System.Collections.Generic.IEnumerable<int>! visibleRows) -> KumikoUI.Core.Export.KumikoExportSelection!
 static KumikoUI.Core.Export.KumikoExportSelection.FromSelection(KumikoUI.Core.Models.KumikoSelectionModel! selection) -> KumikoUI.Core.Export.KumikoExportSelection!
 static KumikoUI.Core.Export.KumikoExportSnapshot.Create(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Export.KumikoExportOptions? options = null, KumikoUI.Core.Export.KumikoExportValueMode autoValueMode = KumikoUI.Core.Export.KumikoExportValueMode.DisplayText) -> KumikoUI.Core.Export.KumikoExportSnapshot!
+static KumikoUI.Core.Export.KumikoPrintExtensions.PrintAsync(this KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Export.IKumikoPrintService? printService, KumikoUI.Core.Export.IKumikoExporter! exporter, string! jobName, KumikoUI.Core.Export.KumikoExportOptions? options = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<KumikoUI.Core.Export.KumikoPrintResult>!
 static KumikoUI.Core.Input.KumikoShortcut.operator !=(KumikoUI.Core.Input.KumikoShortcut left, KumikoUI.Core.Input.KumikoShortcut right) -> bool
 static KumikoUI.Core.Input.KumikoShortcut.operator ==(KumikoUI.Core.Input.KumikoShortcut left, KumikoUI.Core.Input.KumikoShortcut right) -> bool
 static KumikoUI.Core.Layout.KumikoScroller.GetRowHeight(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoStyle! style, int row) -> float

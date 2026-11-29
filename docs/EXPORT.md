@@ -7,7 +7,8 @@ format-neutral core (`IKumikoExporter`, `KumikoExportOptions`, `KumikoExportSnap
 the same column order and escaping.
 
 The exporter writes to a `Stream` and never touches the file system or shows a dialog: choosing where the bytes go
-is the app's job (see [Saving the file](#saving-the-file)).
+is the app's job (see [Saving the file](#saving-the-file)). Only the grids' `PrintAsync` writes a temporary file, for
+the platform's print dialog (see [Printing](#printing)).
 
 ## Contents
 
@@ -18,6 +19,7 @@ is the app's job (see [Saving the file](#saving-the-file)).
 - [Formula injection](#formula-injection)
 - [Excel](#excel)
 - [PDF](#pdf)
+- [Printing](#printing)
 - [Async, cancellation and progress](#async-cancellation-and-progress)
 - [Saving the file](#saving-the-file)
 - [Writing another format](#writing-another-format)
@@ -222,6 +224,52 @@ writes. Skia keeps a little state per page until the document ends (the page tre
 why `MaxPages` exists. Cancellation is checked between pages and every 256 rows.
 
 **RTL.** Pages are laid out left to right; right-to-left layout follows the grid's own RTL support.
+
+## Printing
+
+`PrintAsync` on the MAUI and Uno `KumikoDataGrid` prints the PDF above through the platform's print dialog, so an
+app does not write the platform plumbing itself:
+
+```csharp
+if (grid.CanPrint)
+{
+    var result = await grid.PrintAsync(
+        options: null,                                       // what the grid shows; or KumikoExportOptions
+        pdf: new KumikoPdfOptions { Metadata = new KumikoPdfMetadata { Title = "Pick list" } },
+        jobName: null,                                       // the PDF title, else KumikoStrings.PrintJobName
+        progress: progress,
+        cancellationToken: token);
+}
+```
+
+The grid exports the PDF to a temporary file in `Path.GetTempPath()` (a large report never sits in memory), hands it
+to its `PrintService` (`IKumikoPrintService`) and deletes the file when the service is done, on success, cancellation
+and failure. `progress` covers the export; the dialog is modal and reports only its outcome, a `KumikoPrintResult`:
+`Printed`, `Canceled` (the user closed the dialog), `NotSupported` or `Failed`. The job name is `jobName`, else the
+PDF's `Metadata.Title`, else `KumikoStrings.PrintJobName` ("Data grid"), so it follows the localization.
+
+| Platform | Print service | Notes |
+|---|---|---|
+| iOS, Mac Catalyst (MAUI), iOS (Uno) | `UIPrintInteractionController` | The PDF file is the printing item. On iPad and the Mac the panel opens from the grid's bounds. |
+| Android (MAUI, Uno) | `PrintManager` | A `PrintDocumentAdapter` copies the PDF to the print framework, which paginates and previews it. No permission or manifest entry. |
+| Windows (MAUI, Uno WinAppSDK) | WinUI printing (`PrintManager`, `PrintDocument`) | WinUI prints XAML elements, not documents, so each page is rasterized with `Windows.Data.Pdf` at 150 dpi when the preview or the printer asks for it. |
+| Uno WebAssembly | The browser's print dialog | The PDF is loaded into a hidden frame from a blob URL and printed with the browser's PDF viewer. The browser does not say whether the user printed, so the result is `Printed` once the dialog opened. A Content Security Policy must allow `data:` module scripts (the print script is imported from one). |
+| Uno desktop (Skia on Windows, macOS, Linux) | none | No print API is common to the three systems: `PrintService` is `null`, `CanPrint` is `false` and `PrintAsync` returns `NotSupported`. |
+
+`NotSupported` is returned, never thrown. Assign your own `IKumikoPrintService` to `PrintService` to print where
+there is no default (for example by opening the PDF in the desktop's viewer) or another way (a server print queue),
+or `null` to turn printing off. `CanPrint` is `PrintService?.IsSupported == true`; read it when you show a Print
+button, since the answer can change when the grid moves to another window. `PrintCommand` (`ICommand`, parameter
+ignored) prints with the default options for a toolbar button bound in XAML and can execute while `CanPrint`.
+
+- **Threading.** Call `PrintAsync` on the UI thread, as any export: the rows are copied there, and the service is
+  called back on the same context, because print dialogs belong to the UI thread.
+- **Cancellation.** The token cancels the export (`OperationCanceledException`). Once the dialog is open it cannot be
+  closed from code; the task completes with the user's choice.
+- **Preview.** The macOS, Windows and Android dialogs show their own preview; the grid adds no preview UI.
+- **Without a grid.** `KumikoSource.PrintAsync(printService, exporter, jobName, ...)` (`KumikoPrintExtensions` in
+  KumikoUI.Core) is the same flow with any `IKumikoExporter` and service.
+- The PDF options (see the table above) apply to the printed pages too.
 
 ## Async, cancellation and progress
 
