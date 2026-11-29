@@ -1212,9 +1212,9 @@ A column's aggregates can be added and removed while the grid runs, by the app o
 To let users choose, add the ready-made check items to the column menu from its opening event:
 
 ```csharp
-grid.IsColumnMenuEnabled = true;
-grid.ColumnMenuOpening += (_, e) =>
-    { foreach (var item in KumikoSummaryMenu.CreateItems(grid.DataSource, e.Column)) e.Items.Add(item); };
+kumiko.IsColumnMenuEnabled = true;
+kumiko.ColumnMenuOpening += (_, e) =>
+    { foreach (var item in KumikoSummaryMenu.CreateItems(kumiko.DataSource, e.Column)) e.Items.Add(item); };
 ```
 
 Choices are not saved in `KumikoLayoutState` yet (#354), and applying a layout leaves them in place. A built-in "Summaries" entry in the header menu is planned.
