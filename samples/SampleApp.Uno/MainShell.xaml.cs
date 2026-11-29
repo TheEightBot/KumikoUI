@@ -81,6 +81,7 @@ public sealed partial class MainShell : Page
             "SelectionColumn" => typeof(SelectionColumnPage),
             "AutoColumns" => typeof(AutoColumnsPage),
             "EmptyView" => typeof(EmptyViewPage),
+            "EditForm" => typeof(EditFormPage),
             "Export" => typeof(ExportPage),
             "SwipeActions" => typeof(SwipeActionsPage),
             _ => null,

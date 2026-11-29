@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dg="clr-namespace:KumikoUI.Maui;assembly=KumikoUI.Maui"
+             xmlns:core="clr-namespace:KumikoUI.Core.Models;assembly=KumikoUI.Core"
+             x:Class="SampleApp.Maui.EditFormPage"
+             Title="Edit Form">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="0">
+        <Label x:Name="statusLabel"
+               Text="Double-tap a row, or press Enter or F2, to edit it in a form"
+               FontSize="16"
+               Padding="16,12"
+               Grid.Row="0" />
+
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Padding="16,4" Spacing="12">
+                <Button Text="Edit selected" Clicked="OnEditClicked" />
+                <Button Text="Add person" Clicked="OnAddClicked" />
+                <HorizontalStackLayout VerticalOptions="Center">
+                    <CheckBox x:Name="formModeCheck" IsChecked="True" CheckedChanged="OnFormModeChanged" />
+                    <Label Text="Edit triggers open the form" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <dg:KumikoDataGrid x:Name="kumiko"
+                           Grid.Row="2"
+                           EditMode="Form"
+                           GridDescription="People, edited in a form"
+                           HorizontalOptions="Fill"
+                           VerticalOptions="Fill">
+            <dg:KumikoDataGrid.Columns>
+                <core:KumikoColumn Header="Name" PropertyName="Name" Width="160" />
+                <core:KumikoColumn Header="City" PropertyName="City" Width="120" ColumnType="ComboBox" EditorItemsString="Oslo,Rome,Lima,Kyiv" />
+                <core:KumikoColumn Header="Age" PropertyName="Age" Width="80" ColumnType="Numeric" />
+                <core:KumikoColumn Header="Active" PropertyName="Active" Width="80" ColumnType="Boolean" />
+                <core:KumikoColumn Header="Joined" PropertyName="Joined" Width="120" ColumnType="Date" Format="d" />
+                <core:KumikoColumn Header="Id" PropertyName="Id" Width="70" ColumnType="Numeric" IsReadOnly="True" />
+            </dg:KumikoDataGrid.Columns>
+        </dg:KumikoDataGrid>
+    </Grid>
+
+</ContentPage>

@@ -43,6 +43,7 @@
             <NavigationViewItem Content="Selection Column" Tag="SelectionColumn" />
             <NavigationViewItem Content="Auto Columns" Tag="AutoColumns" />
             <NavigationViewItem Content="Empty View" Tag="EmptyView" />
+            <NavigationViewItem Content="Edit Form" Tag="EditForm" />
             <NavigationViewItem Content="Export" Tag="Export" />
             <NavigationViewItem Content="Swipe Actions" Tag="SwipeActions" />
         </NavigationView.MenuItems>
