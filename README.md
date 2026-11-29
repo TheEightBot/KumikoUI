@@ -1205,6 +1205,21 @@ public static class SummaryCellSetup
 
 `Sum` and `Average` of `decimal` values are exact (a `decimal` result); integers and floating-point numbers give a `double`. Values that are not numbers (text, dates, booleans, nulls) are skipped. `Min` and `Max` use the grid's comparer. Summary values are formatted in `DataSource.Culture`. Read computed values with `DataSource.ComputedTopSummaries`, `ComputedBottomSummaries` and `GetGroupSummaries(groupPath)`: `Values` (text) and `RawValues` are keyed by property, and `Aggregates` / `GetRawValue(property, type)` give each aggregate when a property has several.
 
+### Choosing summaries at runtime
+
+A column's aggregates can be added and removed while the grid runs, by the app or by the user. `DataSource.SetColumnSummary(column, SummaryType.Average, true)` adds an aggregate to the editable table summary row (`DataSource.EditableSummaryRowName`, or the first bottom row, created when there is none) and shows it at once; `false` removes it, `ReplaceColumnSummaries(column, types)` and `ClearColumnSummaries(column)` change several as one step, and `HasColumnSummary` / `GetColumnSummaries` read the state. `DataSource.SummaryChanged` reports each change. `KumikoColumn.AllowedSummaries` (a `KumikoSummaryTypes` flag set) limits what a column offers; by default numbers offer every aggregate, dates `Count`, `Min`, `Max` and `DistinctCount`, other columns `Count` and `DistinctCount`, and a column without a `PropertyName` none (summaries find their column by property). The MAUI and Uno grids add a row that the data source creates to `TableSummaryRows`, so later edits of that collection keep it.
+
+To let users choose, add the ready-made check items to the column menu from its opening event:
+
+```csharp
+grid.IsColumnMenuEnabled = true;
+grid.ColumnMenuOpening += (_, e) =>
+    { foreach (var item in KumikoSummaryMenu.CreateItems(grid.DataSource, e.Column)) e.Items.Add(item); };
+```
+
+Choices are not saved in `KumikoLayoutState` yet (#354), and applying a layout leaves them in place. A built-in "Summaries" entry in the header menu is planned.
+
+
 ---
 
 ## Editing

@@ -33,6 +33,8 @@ public class LocalizationTests
         SummaryVar = "Varianz: ",
         SummaryVarPop = "Varianz (Grundges.): ",
         SummaryDistinctCount = "Verschieden: ",
+        SummaryMenu = "Zusammenfassungen",
+        SummaryNone = "Keine",
         FilterBlanks = "(Leere)",
         FilterSearchPlaceholder = "Suchen…",
         FilterSelectAll = "Alle auswählen",

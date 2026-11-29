@@ -1038,3 +1038,47 @@ virtual KumikoUI.Core.Rendering.TextSummaryCellRenderer.Render(KumikoUI.Core.Ren
 ~override KumikoUI.Core.Export.KumikoExportProgress.ToString() -> string
 ~override KumikoUI.Core.Input.KumikoShortcut.Equals(object obj) -> bool
 ~override KumikoUI.Core.Input.KumikoShortcut.ToString() -> string
+KumikoUI.Core.Components.KumikoSummaryMenu
+KumikoUI.Core.Models.KumikoColumn.AllowedSummaries.get -> KumikoUI.Core.Models.KumikoSummaryTypes?
+KumikoUI.Core.Models.KumikoColumn.AllowedSummaries.set -> void
+KumikoUI.Core.Models.KumikoColumn.EffectiveAllowedSummaries.get -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSource.ClearColumnSummaries(KumikoUI.Core.Models.KumikoColumn! column) -> bool
+KumikoUI.Core.Models.KumikoSource.EditableSummaryRowName.get -> string?
+KumikoUI.Core.Models.KumikoSource.EditableSummaryRowName.set -> void
+KumikoUI.Core.Models.KumikoSource.GetColumnSummaries(KumikoUI.Core.Models.KumikoColumn! column) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.SummaryType>!
+KumikoUI.Core.Models.KumikoSource.HasColumnSummary(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.SummaryType type) -> bool
+KumikoUI.Core.Models.KumikoSource.ReplaceColumnSummaries(KumikoUI.Core.Models.KumikoColumn! column, System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.SummaryType>! types) -> bool
+KumikoUI.Core.Models.KumikoSource.SetColumnSummary(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.SummaryType type, bool enabled) -> bool
+KumikoUI.Core.Models.KumikoSource.SummaryChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoSummaryChangedEventArgs!>?
+KumikoUI.Core.Models.KumikoStrings.SummaryMenu.get -> string!
+KumikoUI.Core.Models.KumikoStrings.SummaryMenu.init -> void
+KumikoUI.Core.Models.KumikoStrings.SummaryNone.get -> string!
+KumikoUI.Core.Models.KumikoStrings.SummaryNone.init -> void
+KumikoUI.Core.Models.KumikoSummaryChangedEventArgs
+KumikoUI.Core.Models.KumikoSummaryChangedEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
+KumikoUI.Core.Models.KumikoSummaryChangedEventArgs.Enabled.get -> bool
+KumikoUI.Core.Models.KumikoSummaryChangedEventArgs.KumikoSummaryChangedEventArgs(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.SummaryType type, bool enabled, KumikoUI.Core.Models.TableSummaryRow! row, bool rowCreated = false, bool rowRemoved = false) -> void
+KumikoUI.Core.Models.KumikoSummaryChangedEventArgs.Row.get -> KumikoUI.Core.Models.TableSummaryRow!
+KumikoUI.Core.Models.KumikoSummaryChangedEventArgs.RowCreated.get -> bool
+KumikoUI.Core.Models.KumikoSummaryChangedEventArgs.RowName.get -> string!
+KumikoUI.Core.Models.KumikoSummaryChangedEventArgs.RowRemoved.get -> bool
+KumikoUI.Core.Models.KumikoSummaryChangedEventArgs.Type.get -> KumikoUI.Core.Models.SummaryType
+KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.All = KumikoUI.Core.Models.KumikoSummaryTypes.Sum | KumikoUI.Core.Models.KumikoSummaryTypes.Average | KumikoUI.Core.Models.KumikoSummaryTypes.Count | KumikoUI.Core.Models.KumikoSummaryTypes.Min | KumikoUI.Core.Models.KumikoSummaryTypes.Max | KumikoUI.Core.Models.KumikoSummaryTypes.StdDev | KumikoUI.Core.Models.KumikoSummaryTypes.StdDevPop | KumikoUI.Core.Models.KumikoSummaryTypes.Var | KumikoUI.Core.Models.KumikoSummaryTypes.VarPop | KumikoUI.Core.Models.KumikoSummaryTypes.DistinctCount -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.Average = 2 -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.Count = 4 -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.DistinctCount = 512 -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.Max = 16 -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.Min = 8 -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.None = 0 -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.StdDev = 32 -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.StdDevPop = 64 -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.Sum = 1 -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.Var = 128 -> KumikoUI.Core.Models.KumikoSummaryTypes
+KumikoUI.Core.Models.KumikoSummaryTypes.VarPop = 256 -> KumikoUI.Core.Models.KumikoSummaryTypes
+const KumikoUI.Core.Components.KumikoSummaryMenu.CaptionKey = "Summaries" -> string!
+const KumikoUI.Core.Components.KumikoSummaryMenu.KeyPrefix = "Summary." -> string!
+const KumikoUI.Core.Components.KumikoSummaryMenu.NoneKey = "SummaryNone" -> string!
+const KumikoUI.Core.Models.KumikoSource.DefaultEditableSummaryRowName = "Summaries" -> string!
+static KumikoUI.Core.Components.KumikoSummaryMenu.CreateItems(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoColumn! column) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Components.DrawnMenuItem!>!
+static KumikoUI.Core.Components.KumikoSummaryMenu.KeyFor(KumikoUI.Core.Models.SummaryType type) -> string!
