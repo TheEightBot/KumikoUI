@@ -266,6 +266,13 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         return true;
     }
 
+    /// <summary>
+    /// What a host announces after a refused commit: the form's <see cref="Error"/>, else the first refused field's label
+    /// and message ("Age: Enter a number."), else null.
+    /// </summary>
+    internal string? DescribeRefusal(IReadOnlyList<KumikoEditFormField> invalidFields) =>
+        _error ?? (invalidFields.Count > 0 ? $"{invalidFields[0].Label}: {invalidFields[0].Error}" : null);
+
     /// <summary>Closes the form without writing anything. Does nothing when it is already closed.</summary>
     public void Cancel()
     {

@@ -1,4 +1,5 @@
 #nullable enable
+KumikoUI.Maui.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
 KumikoUI.Maui.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Maui.KumikoDataGrid.AllowDeleting.set -> void
 KumikoUI.Maui.KumikoDataGrid.AllowSearchPanel.get -> bool
@@ -26,6 +27,12 @@ KumikoUI.Maui.KumikoDataGrid.ColumnMenuOpening -> System.EventHandler<KumikoUI.C
 KumikoUI.Maui.KumikoDataGrid.ColumnsChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoColumnsChangedEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.DeleteRows(System.Collections.Generic.IEnumerable<object!>! items) -> bool
 KumikoUI.Maui.KumikoDataGrid.DeleteSelectedRows() -> bool
+KumikoUI.Maui.KumikoDataGrid.EditFormClosed -> System.EventHandler<KumikoUI.Core.Editing.KumikoEditFormClosedEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.EditFormOpening -> System.EventHandler<KumikoUI.Core.Editing.KumikoEditFormOpeningEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.EditFormTemplate.get -> Microsoft.Maui.Controls.DataTemplate?
+KumikoUI.Maui.KumikoDataGrid.EditFormTemplate.set -> void
+KumikoUI.Maui.KumikoDataGrid.EditMode.get -> KumikoUI.Core.Editing.KumikoEditMode
+KumikoUI.Maui.KumikoDataGrid.EditMode.set -> void
 KumikoUI.Maui.KumikoDataGrid.EmptyViewRenderer.get -> KumikoUI.Core.Rendering.IKumikoEmptyViewRenderer?
 KumikoUI.Maui.KumikoDataGrid.EmptyViewRenderer.set -> void
 KumikoUI.Maui.KumikoDataGrid.EmptyViewText.get -> string?
@@ -110,8 +117,10 @@ KumikoUI.Maui.KumikoDataGrid.ShowColumnChooserCommand.get -> System.Windows.Inpu
 KumikoUI.Maui.KumikoDataGrid.ShowColumnMenu(KumikoUI.Core.Models.KumikoColumn! column) -> bool
 KumikoUI.Maui.KumikoDataGrid.ShowColumnMenuButton.get -> bool
 KumikoUI.Maui.KumikoDataGrid.ShowColumnMenuButton.set -> void
+KumikoUI.Maui.KumikoDataGrid.ShowEditForm(object! item) -> bool
 KumikoUI.Maui.KumikoDataGrid.ShowEmptyView.get -> bool?
 KumikoUI.Maui.KumikoDataGrid.ShowEmptyView.set -> void
+KumikoUI.Maui.KumikoDataGrid.ShowNewItemForm(object! newItem) -> bool
 KumikoUI.Maui.KumikoDataGrid.ShowSearchPanel() -> void
 KumikoUI.Maui.KumikoDataGrid.ShowSelectionColumn.get -> bool
 KumikoUI.Maui.KumikoDataGrid.ShowSelectionColumn.set -> void
@@ -145,6 +154,8 @@ static readonly KumikoUI.Maui.KumikoDataGrid.AutoGenerateColumnsProperty -> Micr
 static readonly KumikoUI.Maui.KumikoDataGrid.BusyIndicatorDelayProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.CellVerticalPaddingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.ColumnChooserOnHeaderContextProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.EditFormTemplateProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.EditModeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.EmptyViewRendererProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.EmptyViewTextProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.FullSwipeModeProperty -> Microsoft.Maui.Controls.BindableProperty!

@@ -1,4 +1,5 @@
 #nullable enable
+KumikoUI.Uno.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowSearchPanel.get -> bool
@@ -26,6 +27,12 @@ KumikoUI.Uno.KumikoDataGrid.ColumnMenuOpening -> System.EventHandler<KumikoUI.Co
 KumikoUI.Uno.KumikoDataGrid.ColumnsChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoColumnsChangedEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.DeleteRows(System.Collections.Generic.IEnumerable<object!>! items) -> bool
 KumikoUI.Uno.KumikoDataGrid.DeleteSelectedRows() -> bool
+KumikoUI.Uno.KumikoDataGrid.EditFormClosed -> System.EventHandler<KumikoUI.Core.Editing.KumikoEditFormClosedEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.EditFormOpening -> System.EventHandler<KumikoUI.Core.Editing.KumikoEditFormOpeningEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.EditFormTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+KumikoUI.Uno.KumikoDataGrid.EditFormTemplate.set -> void
+KumikoUI.Uno.KumikoDataGrid.EditMode.get -> KumikoUI.Core.Editing.KumikoEditMode
+KumikoUI.Uno.KumikoDataGrid.EditMode.set -> void
 KumikoUI.Uno.KumikoDataGrid.EmptyViewRenderer.get -> KumikoUI.Core.Rendering.IKumikoEmptyViewRenderer?
 KumikoUI.Uno.KumikoDataGrid.EmptyViewRenderer.set -> void
 KumikoUI.Uno.KumikoDataGrid.EmptyViewText.get -> string?
@@ -110,8 +117,10 @@ KumikoUI.Uno.KumikoDataGrid.ShowColumnChooserCommand.get -> System.Windows.Input
 KumikoUI.Uno.KumikoDataGrid.ShowColumnMenu(KumikoUI.Core.Models.KumikoColumn! column) -> bool
 KumikoUI.Uno.KumikoDataGrid.ShowColumnMenuButton.get -> bool
 KumikoUI.Uno.KumikoDataGrid.ShowColumnMenuButton.set -> void
+KumikoUI.Uno.KumikoDataGrid.ShowEditForm(object! item) -> bool
 KumikoUI.Uno.KumikoDataGrid.ShowEmptyView.get -> bool?
 KumikoUI.Uno.KumikoDataGrid.ShowEmptyView.set -> void
+KumikoUI.Uno.KumikoDataGrid.ShowNewItemForm(object! newItem) -> bool
 KumikoUI.Uno.KumikoDataGrid.ShowSearchPanel() -> void
 KumikoUI.Uno.KumikoDataGrid.ShowSelectionColumn.get -> bool
 KumikoUI.Uno.KumikoDataGrid.ShowSelectionColumn.set -> void
@@ -145,6 +154,8 @@ static readonly KumikoUI.Uno.KumikoDataGrid.AutoGenerateColumnsProperty -> Micro
 static readonly KumikoUI.Uno.KumikoDataGrid.BusyIndicatorDelayProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.CellVerticalPaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.ColumnChooserOnHeaderContextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.EditFormTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.EditModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.EmptyViewRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.EmptyViewTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.FullSwipeModeProperty -> Microsoft.UI.Xaml.DependencyProperty!

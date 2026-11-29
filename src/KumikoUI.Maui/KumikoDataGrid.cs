@@ -151,6 +151,7 @@ public partial class KumikoDataGrid : ContentView
         InitializePullToRefresh(); // KumikoDataGrid.PullToRefresh.cs
         InitializeSwipe(); // KumikoDataGrid.Swipe.cs (#329)
         InitializeRowMenu(); // KumikoDataGrid.RowMenu.cs (#331)
+        InitializeEditForm(); // KumikoDataGrid.EditForm.cs (#364)
 
         // Wire edit session to input controller
         _inputController.EditSession = _editSession;

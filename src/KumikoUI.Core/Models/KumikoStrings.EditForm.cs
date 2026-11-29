@@ -21,6 +21,12 @@ public sealed partial record KumikoStrings
     /// </summary>
     public string EditFormNoValue { get; init; } = "(none)";
 
+    /// <summary>The checked entry of a three-state check box shown as a list. Default: "Checked".</summary>
+    public string EditFormChecked { get; init; } = "Checked";
+
+    /// <summary>The unchecked entry of a three-state check box shown as a list. Default: "Unchecked".</summary>
+    public string EditFormUnchecked { get; init; } = "Unchecked";
+
     /// <summary>
     /// The form's message when a new record cannot be added to the items source (an array, a read-only list).
     /// Default: "The record could not be added.".

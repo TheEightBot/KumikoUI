@@ -163,6 +163,8 @@ public class LocalizationTests
         EditFormSave = "Speichern",
         EditFormCancel = "Abbrechen",
         EditFormNoValue = "(keiner)",
+        EditFormChecked = "Aktiviert",
+        EditFormUnchecked = "Deaktiviert",
         EditFormCannotAdd = "Der Datensatz konnte nicht hinzugefügt werden.",
         AnnounceEditFormSaved = "Gespeichert",
     };

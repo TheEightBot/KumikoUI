@@ -762,6 +762,8 @@ KumikoUI.Core.Models.KumikoStrings.EditFormCancel.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormCancel.init -> void
 KumikoUI.Core.Models.KumikoStrings.EditFormCannotAdd.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormCannotAdd.init -> void
+KumikoUI.Core.Models.KumikoStrings.EditFormChecked.get -> string!
+KumikoUI.Core.Models.KumikoStrings.EditFormChecked.init -> void
 KumikoUI.Core.Models.KumikoStrings.EditFormNewTitle.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormNewTitle.init -> void
 KumikoUI.Core.Models.KumikoStrings.EditFormNoValue.get -> string!
@@ -770,6 +772,8 @@ KumikoUI.Core.Models.KumikoStrings.EditFormSave.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormSave.init -> void
 KumikoUI.Core.Models.KumikoStrings.EditFormTitle.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormTitle.init -> void
+KumikoUI.Core.Models.KumikoStrings.EditFormUnchecked.get -> string!
+KumikoUI.Core.Models.KumikoStrings.EditFormUnchecked.init -> void
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoItems.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoItems.init -> void
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoMatches.get -> string!
