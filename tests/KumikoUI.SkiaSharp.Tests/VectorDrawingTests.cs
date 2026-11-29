@@ -37,7 +37,7 @@ public sealed class VectorDrawingTests : IDisposable
         using var cache = new SkiaResourceCache();
         using (var ctx = cache.CreateContext(canvas))
         {
-            Assert.True(((IDrawingContext)ctx).TryGetVectorContext(out var vector));
+            Assert.True(ctx.TryGetVectorContext(out var vector));
             draw(vector);
         }
 
@@ -58,7 +58,7 @@ public sealed class VectorDrawingTests : IDisposable
             }
         }
 
-        return (double)inked / (bitmap.Width * bitmap.Height);
+        return inked / ((double)bitmap.Width * bitmap.Height);
     }
 
     private void AssertGolden(string name, Action<IVectorDrawingContext> draw)
@@ -190,15 +190,79 @@ public sealed class VectorDrawingTests : IDisposable
         ctx.Restore();
     });
 
-    [Fact]
-    public void RotatedText_MatchesTheGolden() => AssertGolden("vector-rotated-text", ctx =>
+    // Rotated text has no golden image: each OS rasterizes glyphs with its own scaler, and in a small image of
+    // mostly text that noise exceeds the golden tolerance (measured on CI: 2.9% of the blocks on Linux, 5% on Windows,
+    // against 1%). These checks hold on every platform instead.
+
+    private static readonly KumikoPaint s_text = new() { Color = KumikoColor.Black, Font = new KumikoFont(TestFonts.Latin, 18) };
+
+    /// <summary>The bounding box of the non-white pixels.</summary>
+    private static SKRectI InkBounds(SKBitmap bitmap)
     {
-        var paint = new KumikoPaint { Color = KumikoColor.Black, Font = new KumikoFont(TestFonts.Latin, 18) };
-        ctx.DrawRotatedText("Revenue", 30, 140, -90, paint);
-        ctx.DrawRotatedText("Q1 2026", 70, 30, 30, paint);
-        ctx.DrawRotatedText("Upside", 220, 150, 180, paint);
-        ctx.DrawText("Level", 120, 80, paint); // unrotated, for reference
-    });
+        int left = int.MaxValue, top = int.MaxValue, right = -1, bottom = -1;
+        for (int y = 0; y < bitmap.Height; y++)
+        {
+            for (int x = 0; x < bitmap.Width; x++)
+            {
+                var p = bitmap.GetPixel(x, y);
+                if (p.Red >= 240 && p.Green >= 240 && p.Blue >= 240)
+                    continue;
+                left = Math.Min(left, x);
+                top = Math.Min(top, y);
+                right = Math.Max(right, x);
+                bottom = Math.Max(bottom, y);
+            }
+        }
+
+        return right < 0 ? SKRectI.Empty : new SKRectI(left, top, right + 1, bottom + 1);
+    }
+
+    [Theory]
+    [InlineData(-90f)]
+    [InlineData(30f)]
+    [InlineData(180f)]
+    public void RotatedText_DrawsTheSamePixelsAsRotatingTheCanvasAboutTheOrigin(float degrees)
+    {
+        using var rotated = Render(ctx => ctx.DrawRotatedText("Revenue", 120, 80, degrees, s_text));
+        using var reference = Render(ctx =>
+        {
+            ctx.Save();
+            ctx.Translate(120, 80);
+            ctx.Rotate(degrees);
+            ctx.DrawText("Revenue", 0, 0, s_text);
+            ctx.Restore();
+        });
+
+        Assert.True(InkedFraction(rotated) > 0.005, "The rotated text drew nothing.");
+        Assert.Equal(reference.Bytes, rotated.Bytes);
+    }
+
+    [Fact]
+    public void RotatedText_TurnsItsInkAboutTheBaselineOrigin()
+    {
+        using var level = Render(ctx => ctx.DrawText("Revenue", 120, 80, s_text));
+        using var upward = Render(ctx => ctx.DrawRotatedText("Revenue", 120, 80, -90, s_text));
+        using var upsideDown = Render(ctx => ctx.DrawRotatedText("Revenue", 120, 80, 180, s_text));
+        var l = InkBounds(level);
+        var u = InkBounds(upward);
+        var d = InkBounds(upsideDown);
+
+        // Level text runs right from x 120 and sits above the baseline at y 80.
+        Assert.True(l.Width > 2 * l.Height, $"level ink {l}");
+        Assert.InRange(l.Left, 118, 124);
+        Assert.InRange(l.Bottom, 76, 86);
+
+        // At -90 degrees it runs up from y 80 and sits left of x 120: the same box, turned.
+        Assert.True(u.Height > 2 * u.Width, $"upward ink {u}");
+        Assert.InRange(u.Bottom, 76, 84);
+        Assert.InRange(u.Right, 116, 126);
+        Assert.InRange(u.Height, l.Width - 3, l.Width + 3);
+
+        // At 180 degrees it runs left from x 120 and hangs below the baseline.
+        Assert.InRange(d.Right, 116, 122);
+        Assert.InRange(d.Top, 74, 84);
+        Assert.InRange(d.Width, l.Width - 3, l.Width + 3);
+    }
 
     [Fact]
     public void OpacityLayer_FadesTheOverlapAsOneShape()
@@ -252,21 +316,18 @@ public sealed class VectorDrawingTests : IDisposable
     {
         using var bitmap = new SKBitmap(Width, Height);
         using var canvas = new SKCanvas(bitmap);
-        var cache = new SkiaResourceCache();
         var released = new List<object>();
-        cache.ResourceReleased = released.Add;
         var path = new KumikoPath();
         path.AddRect(new KumikoRect(0, 0, 10, 10));
-
-        using (var ctx = cache.CreateContext(canvas))
+        using (var cache = new SkiaResourceCache())
         {
+            cache.ResourceReleased = released.Add;
+            using var ctx = cache.CreateContext(canvas);
             ctx.FillPath(path, new KumikoLinearGradient(new KumikoPoint(0, 0), new KumikoPoint(10, 0), Blue, Orange));
             ctx.StrokePath(path, Paint(Blue), KumikoStrokeStyle.Dashed(1, 1));
             ctx.SaveLayer(0.5f);
             ctx.Restore();
-        }
-
-        cache.Dispose();
+        } // disposes the context (ending the frame), then the cache
 
         Assert.Contains(released, r => r is SKPath);
         Assert.Contains(released, r => r is SKShader);

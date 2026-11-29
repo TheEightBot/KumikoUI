@@ -151,7 +151,7 @@ public sealed partial class SkiaResourceCache
             return SKShader.CreateColor(colors[0]);
         return gradient switch
         {
-            KumikoLinearGradient linear when linear.Start.X != linear.End.X || linear.Start.Y != linear.End.Y =>
+            KumikoLinearGradient linear when LengthSquared(linear.Start, linear.End) > 0 =>
                 SKShader.CreateLinearGradient(new SKPoint(linear.Start.X, linear.Start.Y), new SKPoint(linear.End.X, linear.End.Y),
                     colors, positions, SKShaderTileMode.Clamp),
             KumikoRadialGradient radial when radial.Radius > 0 =>
@@ -159,6 +159,12 @@ public sealed partial class SkiaResourceCache
                     colors, positions, SKShaderTileMode.Clamp),
             _ => SKShader.CreateColor(colors[^1]), // a zero-length gradient: the end color everywhere
         };
+    }
+
+    private static float LengthSquared(KumikoPoint a, KumikoPoint b)
+    {
+        float dx = b.X - a.X, dy = b.Y - a.Y;
+        return dx * dx + dy * dy;
     }
 
     // SkiaSharp 4 marks SKPath's mutators obsolete in favor of SKPathBuilder, whose Detach/Snapshot create a new SKPath

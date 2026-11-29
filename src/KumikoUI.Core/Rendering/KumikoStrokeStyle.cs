@@ -61,7 +61,7 @@ public sealed class KumikoStrokeStyle
     public KumikoStrokeStyle(KumikoStrokeCap cap, KumikoStrokeJoin join, float miterLimit, IEnumerable<float> dashPattern, float dashPhase)
     {
         ArgumentNullException.ThrowIfNull(dashPattern);
-        if (!(miterLimit >= 1) || !float.IsFinite(miterLimit))
+        if (!float.IsFinite(miterLimit) || miterLimit < 1)
             throw new ArgumentOutOfRangeException(nameof(miterLimit), miterLimit, "The miter limit must be a finite number of at least 1.");
         _dashPattern = dashPattern.ToArray();
         if (_dashPattern.Length > 0)
@@ -71,12 +71,12 @@ public sealed class KumikoStrokeStyle
             float sum = 0;
             foreach (float length in _dashPattern)
             {
-                if (!(length >= 0) || !float.IsFinite(length))
+                if (!float.IsFinite(length) || length < 0)
                     throw new ArgumentException("Dash and gap lengths must be finite and not negative.", nameof(dashPattern));
                 sum += length;
             }
 
-            if (!(sum > 0))
+            if (sum <= 0)
                 throw new ArgumentException("A dash pattern must have a positive total length.", nameof(dashPattern));
         }
 

@@ -111,7 +111,7 @@ public sealed class VectorDrawingTests
     public void Gradients_RejectEmptyOrUnorderedStops()
     {
         var p = new KumikoPoint(0, 0);
-        Assert.Throws<ArgumentNullException>(() => new KumikoLinearGradient(p, p, (IEnumerable<KumikoGradientStop>)null!));
+        Assert.Throws<ArgumentNullException>(() => new KumikoLinearGradient(p, p, null!));
         Assert.Throws<ArgumentException>(() => new KumikoLinearGradient(p, p, Array.Empty<KumikoGradientStop>()));
         Assert.Throws<ArgumentException>(() => new KumikoRadialGradient(p, 1, new[]
         {
@@ -152,7 +152,8 @@ public sealed class VectorDrawingTests
         Assert.Null(none);
         Assert.True(recording.TryGetVectorContext(out var vector));
         Assert.Same(recording, vector);
-        Assert.Throws<ArgumentNullException>(() => ((IDrawingContext)null!).TryGetVectorContext(out _));
+        IDrawingContext missing = null!;
+        Assert.Throws<ArgumentNullException>(() => missing.TryGetVectorContext(out _));
     }
 
     // ---- the recording context -----------------------------------------------------------------------------
