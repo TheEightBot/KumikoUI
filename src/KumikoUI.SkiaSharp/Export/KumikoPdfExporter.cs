@@ -103,9 +103,17 @@ public sealed class KumikoPdfExporter : IKumikoExporter
         using var cache = new SkiaResourceCache();
         using var measureBitmap = new SKBitmap(1, 1);
         using var measureCanvas = new SKCanvas(measureBitmap);
-        using var measure = new SkiaDrawingContext(measureCanvas, cache);
-        var layout = PdfLayout.Create(snapshot, columns, pdf, measure, hasHeader, hasFooter, groupLevels);
+        // A measuring context is a frame of the cache: it is only open while measuring, so text runs the cache evicts
+        // are released as the export goes instead of piling up until the end.
+        PdfLayout layout;
+        using (var measure = cache.CreateContext(measureCanvas))
+            layout = PdfLayout.Create(snapshot, columns, pdf, measure, hasHeader, hasFooter, groupLevels);
         var measurePaint = new KumikoPaint();
+        float MeasureRow(KumikoExportRow row)
+        {
+            using var measure = cache.CreateContext(measureCanvas);
+            return PdfPageWriter.MeasureWrapped(layout, measure, row, measurePaint);
+        }
 
         int? pageCount = null;
         if (!pdf.WrapText)
@@ -126,7 +134,7 @@ public sealed class KumikoPdfExporter : IKumikoExporter
             await snapshot.ForEachRowAsync(row =>
             {
                 if (row.Kind == KumikoExportRowKind.Header) return;
-                counter.Add(row.Kind, row.Level, PdfPageWriter.MeasureWrapped(layout, measure, row, measurePaint), null);
+                counter.Add(row.Kind, row.Level, MeasureRow(row), null);
             }, flushAsync: null, progress: null, cancellationToken).ConfigureAwait(onCaller);
             counter.Finish();
             pageCount = checked(counter.Slices * layout.Bands.Count);
@@ -154,7 +162,7 @@ public sealed class KumikoPdfExporter : IKumikoExporter
             {
                 if (row.Kind == KumikoExportRowKind.Header) return; // the header row is printed from the columns
                 writer.Current = row;
-                float height = pdf.WrapText ? PdfPageWriter.MeasureWrapped(layout, measure, row, measurePaint) : layout.RowHeight;
+                float height = pdf.WrapText ? MeasureRow(row) : layout.RowHeight;
                 paginator.Add(row.Kind, row.Level, height, row.Kind == KumikoExportRowKind.GroupHeader ? row.Cells[0].Text : null);
                 writer.Current = null;
             },

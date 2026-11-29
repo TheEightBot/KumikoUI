@@ -231,10 +231,6 @@ internal sealed class PdfLayout
         };
     }
 
-    /// <summary>The number of rows of <see cref="RowHeight"/> a page holds below the header row and <paramref name="continued"/> repeated group headers.</summary>
-    public int RowsPerPage(int continued = 0) =>
-        (int)MathF.Floor((BodyBottom - BodyTop - HeaderRowHeight - continued * RowHeight + 0.001f) / RowHeight);
-
     /// <summary>
     /// Scales the widths down so they sum to at most <paramref name="content"/>, no column below its minimum, and
     /// returns the text scale (the overall width ratio, at least <paramref name="minFontScale"/>). False when the

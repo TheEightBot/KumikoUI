@@ -49,8 +49,8 @@ Apple M4 Max (16 cores), macOS 27.2, .NET SDK 10.0.403 / runtime 10.0.14, Arm64 
 | `ObservableCollection` insert and remove in the middle, 100K rows | 178 µs | 432 B |
 | 100 `PropertyChanged` of a summed property, 100K rows (Sum summary) | 24 µs | 100 KB |
 | 100 `PropertyChanged` of a property with a Max summary, one batch, 100K rows | 1.9 ms | 2.3 MB |
-| PDF export, 100K rows × 6 columns, A4 (#340, `--job short`, 2026-11-29) | 1.84 s | 175 MB |
-| PDF export, same, grouped with a group summary | 2.05 s | 196 MB |
+| PDF export, 100K rows × 6 columns, A4 (#340, `--job short`, 2026-11-29) | 1.9 s | 167 MB |
+| PDF export, same, grouped with a group summary | 1.9 s | 188 MB |
 
 At 60 fps a frame has 16.7 ms; the render loop itself uses well under 1% of that for a 30 × 10 viewport. What a user sees also includes the drawing backend (SkiaSharp), which these benchmarks leave out by drawing into a no-op context, so per-device frame rates must be measured on the device with the frame-time overlay (below).
 

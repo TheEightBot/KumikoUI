@@ -321,8 +321,8 @@ The Excel writer streams the same way: each row is written as XML into a buffer 
 `ZipArchive` entry whenever it passes about 64 KB, so memory stays flat whatever the row count, and the destination
 need not be seekable. The style sheet is built from the columns before the first row, not from the data.
 
-The PDF writer holds one page of rows at a time. 100,000 rows × 6 columns on A4 (1,924 pages) take about 1.9 s and
-allocate about 175 MB in all (the cell texts and the encoded pages, none of it retained); the process's working set
-grew by 10 to 35 MB during the export (Skia's per-document state; more with grouping), against 4 MB for 10,000 rows
-(`PdfExportBenchmarks` and `dotnet run -c Release --project bench/KumikoUI.Benchmarks -- pdf-memory`, Apple M4 Max).
-The growth follows the page count, which `MaxPages` bounds.
+The PDF writer holds one page of rows at a time. 100,000 rows × 6 columns on A4 (1,924 pages) take about 1.8 s and
+allocate about 167 MB in all (the cell texts and the encoded pages, none of it retained); the process's working set
+grew by 3 to 10 MB during the export (Skia's per-document state; the upper end with grouping), and by less than 1 MB
+for 10,000 rows (`PdfExportBenchmarks` and `dotnet run -c Release --project bench/KumikoUI.Benchmarks -- pdf-memory`,
+Apple M4 Max). The growth follows the page count, which `MaxPages` bounds.
