@@ -482,6 +482,8 @@ KumikoUI.Core.Input.KumikoSwipeStartingEventArgs.DataItem.get -> object!
 KumikoUI.Core.Input.KumikoSwipeStartingEventArgs.Direction.get -> KumikoUI.Core.Input.KumikoSwipeDirection
 KumikoUI.Core.Input.KumikoSwipeStartingEventArgs.KumikoSwipeStartingEventArgs(object! dataItem, int rowIndex, KumikoUI.Core.Input.KumikoSwipeDirection direction) -> void
 KumikoUI.Core.Input.KumikoSwipeStartingEventArgs.RowIndex.get -> int
+KumikoUI.Core.KumikoRenderer.AutoFitColumns(System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>! columns, KumikoUI.Core.Models.KumikoSource! dataSource, KumikoUI.Core.Rendering.IDrawingContext! measuringContext, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoAutoFitScope scope) -> int
+KumikoUI.Core.KumikoRenderer.AutoFitColumnsAsync(System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>! columns, KumikoUI.Core.Models.KumikoSource! dataSource, KumikoUI.Core.Rendering.IDrawingContext! measuringContext, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoAutoFitScope scope, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 KumikoUI.Core.KumikoRenderer.EmptyViewRenderer.get -> KumikoUI.Core.Rendering.IKumikoEmptyViewRenderer?
 KumikoUI.Core.KumikoRenderer.EmptyViewRenderer.set -> void
 KumikoUI.Core.KumikoRenderer.EmptyViewText.get -> string?
@@ -497,12 +499,16 @@ KumikoUI.Core.KumikoRenderer.ShowColumnMenuButton.get -> bool
 KumikoUI.Core.KumikoRenderer.ShowColumnMenuButton.set -> void
 KumikoUI.Core.KumikoRenderer.SummaryCellRenderer.get -> KumikoUI.Core.Rendering.ISummaryCellRenderer?
 KumikoUI.Core.KumikoRenderer.SummaryCellRenderer.set -> void
+KumikoUI.Core.Layout.KumikoLayoutEngine.CalculateAutoFitWidth(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.KumikoSource! dataSource, KumikoUI.Core.Rendering.IDrawingContext! ctx, KumikoUI.Core.Models.KumikoStyle! style, int firstVisibleRow, int lastVisibleRow, KumikoUI.Core.Models.KumikoAutoFitScope scope) -> float
 KumikoUI.Core.Layout.KumikoLayoutEngine.GetContentHeight(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoStyle! style) -> float
 KumikoUI.Core.Layout.KumikoLayoutEngine.GetFrozenRowHeight(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoStyle! style) -> float
 KumikoUI.Core.Layout.KumikoLayoutEngine.GetVisibleRowRangeWithOffset(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! source, float topOffset) -> (int First, int Last)
 KumikoUI.Core.Models.GroupDescription.CustomHeaderRenderer.get -> KumikoUI.Core.Rendering.IGroupHeaderRenderer?
 KumikoUI.Core.Models.GroupDescription.CustomHeaderRenderer.set -> void
 KumikoUI.Core.Models.GroupHeaderInfo.GetCaptionValue(string! propertyName, KumikoUI.Core.Models.SummaryType type) -> object?
+KumikoUI.Core.Models.KumikoAutoFitScope
+KumikoUI.Core.Models.KumikoAutoFitScope.AllRows = 1 -> KumikoUI.Core.Models.KumikoAutoFitScope
+KumikoUI.Core.Models.KumikoAutoFitScope.Sampled = 0 -> KumikoUI.Core.Models.KumikoAutoFitScope
 KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode
 KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode.Auto = 1 -> KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode
 KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode.Merge = 2 -> KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode

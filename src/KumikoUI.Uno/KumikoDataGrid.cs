@@ -189,14 +189,11 @@ public partial class KumikoDataGrid : UserControl
 
     private void OnAutoFitColumnRequested(object? sender, AutoFitColumnEventArgs e)
     {
-        // Use a throwaway 1x1 Skia surface for text measurement (mirrors MAUI).
-        using var bitmap = new SKBitmap(1, 1);
-        using var canvas = new SKCanvas(bitmap);
-        using var measureCtx = ResourceCache.CreateContext(canvas);
+        using var measurer = new AutoFitMeasurer(ResourceCache);
 
         // Samples the rows on screen plus the first and last rows of the view, never every row (#24); a Star or
         // Auto column becomes Fixed at the fitted width so it keeps it.
-        _renderer.AutoFitColumn(e.Column, _dataSource, measureCtx, _style);
+        _renderer.AutoFitColumn(e.Column, _dataSource, measurer.Context, _style);
         InvalidateSurface();
     }
 
