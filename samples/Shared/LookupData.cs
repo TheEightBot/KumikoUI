@@ -49,7 +49,7 @@ public sealed class DirectoryPerson
 /// </summary>
 public sealed class PeopleDirectory
 {
-    private static readonly string[] First = { "Ada", "Alan", "Barbara", "Claude", "Dennis", "Edsger", "Frances", "Grace", "Hedy", "Ivan", "Jean", "Ken", "Linus", "Margaret", "Niklaus", "Radia", "Tim", "Vint" };
+    private static readonly string[] First = { "Ada", "Alan", "Barbara", "Carl", "Dennis", "Edsger", "Frances", "Grace", "Hedy", "Ivan", "Jean", "Ken", "Linus", "Margaret", "Niklaus", "Radia", "Tim", "Vint" };
     private static readonly string[] Last = { "Allen", "Backus", "Cerf", "Dijkstra", "Engelbart", "Hamilton", "Hopper", "Kay", "Knuth", "Lamarr", "Liskov", "Lovelace", "Perlman", "Ritchie", "Shannon", "Sutherland", "Thompson", "Turing", "Wirth" };
     private static readonly string[] Teams = { "Platform", "Mobile", "Data", "Design", "Security", "Support" };
 
