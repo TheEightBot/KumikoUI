@@ -95,6 +95,7 @@ public partial class KumikoDataGrid : UserControl
         InitializeLoadMore(); // KumikoDataGrid.LoadMore.cs
         InitializeBusy(); // KumikoDataGrid.Busy.cs (#327)
         InitializeSearch(); // grid-wide search, its panel and announcements (KumikoDataGrid.Search.cs, #317)
+        InitializeFilterExpression(); // the cross-column filter expression (KumikoDataGrid.FilterExpression.cs, #408)
 
         // Default accessible name + hint refresh (KumikoDataGrid.Accessibility.cs)
         InitializeAccessibility();

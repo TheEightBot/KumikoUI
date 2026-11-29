@@ -987,6 +987,10 @@ public sealed partial class KumikoSource : IDisposable
         if (SearchFilterReads(propName))
             return PropertyImpact.Rows;
 
+        // A column the cross-column filter expression reads (#408)
+        if (FilterExpressionReadsProperty(propName))
+            return PropertyImpact.Rows;
+
         // A sorted or filtered column (several columns can share a property)
         foreach (var col in _columns)
         {
@@ -1058,7 +1062,8 @@ public sealed partial class KumikoSource : IDisposable
         if (_disposed || _detached) return;
         VerifyAccess(); // column settings follow the source's UI-thread contract
         if (sender is KumikoColumn changed) OnColumnLayoutPropertyChanged(changed, e.PropertyName); // ColumnsChanged
-        if (SearchFilterAffectedBy(e.PropertyName)) // which rows the search keeps (#317)
+        if (SearchFilterAffectedBy(e.PropertyName) || // which rows the search keeps (#317)
+            sender is KumikoColumn referenced && FilterExpressionAffectedBy(referenced, e.PropertyName)) // #408
         {
             RequestRebuild();
             return;
@@ -1673,16 +1678,20 @@ public sealed partial class KumikoSource : IDisposable
     }
 
     /// <summary>
-    /// Clear all column filters.
+    /// Clear all column filters, the filter predicate (<see cref="SetFilter"/>) and the cross-column filter
+    /// expression (<see cref="SetFilterExpression"/>, which raises <see cref="FilterExpressionChanged"/>).
     /// </summary>
     public void ClearAllFilters()
     {
         VerifyAccess();
-        if (_filterPredicate == null && _columns.All(c => c.ActiveFilter == null)) return;
+        if (_filterPredicate == null && _filterExpression == null && _columns.All(c => c.ActiveFilter == null)) return;
         foreach (var col in _columns)
             col.ActiveFilter = null;
         _filterPredicate = null;
+        var oldExpression = StoreFilterExpression(null);
         RequestRebuild();
+        if (oldExpression != null)
+            FilterExpressionChanged?.Invoke(this, new KumikoFilterExpressionChangedEventArgs(oldExpression, null));
     }
 
     /// <summary>
@@ -1695,6 +1704,7 @@ public sealed partial class KumikoSource : IDisposable
         var values = new HashSet<string>(_comparer.TextComparer);
         var filters = PrepareFilters(column);
         var search = CaptureSearchFilter(_comparer);
+        var expression = CaptureFilterExpression(_comparer); // #408
         for (int i = 0; i < _sourceItems.Count; i++)
         {
             if (_sourceItems[i] is not { } item)
@@ -1702,7 +1712,7 @@ public sealed partial class KumikoSource : IDisposable
 
             // Apply other column filters (exclude this column) so the value list
             // only shows values that are reachable with other filters applied
-            if (!PassesFilters(item, filters, search))
+            if (!PassesFilters(item, filters, search, expression))
                 continue;
 
             var cellValue = ReadColumnValue(item, column);
@@ -2121,10 +2131,11 @@ public sealed partial class KumikoSource : IDisposable
     }
 
     /// <summary>
-    /// Check if an item passes the global filter predicate and the prepared per-column filters.
+    /// Check if an item passes the global filter predicate, the prepared per-column filters, the search (in filter
+    /// mode) and the captured filter expression.
     /// </summary>
-    private bool PassesFilters(object item, FilterSpec[] filters, SearchSpec? search) =>
-        ViewBuilder.Passes(item, _filterPredicate, filters, _comparer, search);
+    private bool PassesFilters(object item, FilterSpec[] filters, SearchSpec? search, FilterExpressionSpec? expression) =>
+        ViewBuilder.Passes(item, _filterPredicate, filters, _comparer, search, expression);
 
     /// <summary>
     /// Read a column's value from an item: <see cref="KumikoColumn.ValueAccessor"/> when it is set,
@@ -2326,10 +2337,11 @@ public sealed partial class KumikoSource : IDisposable
             // The new items get rows, in source order, only if they pass the filter predicate and the column filters.
             var filters = PrepareFilters(comparer: _comparer);
             var search = CaptureSearchFilter(_comparer); // the grid-wide search hides rows too when it filters (#317)
+            var expression = CaptureFilterExpression(_comparer); // and the cross-column filter expression (#408)
             int visible = 0;
             for (int i = 0; i < added; i++)
             {
-                if (newItems[i] is { } item && PassesFilters(item, filters, search))
+                if (newItems[i] is { } item && PassesFilters(item, filters, search, expression))
                     indices.Insert(insertAt + visible++, sourceIndex + i);
             }
 
@@ -2482,6 +2494,7 @@ public sealed partial class KumikoSource : IDisposable
             Predicate = _filterPredicate,
             Filters = PrepareFilters(comparer: comparer, forWorker: forWorker),
             Search = CaptureSearchFilter(comparer), // #317
+            Expression = CaptureFilterExpression(comparer, forWorker), // #408
             // A first background build allocates the buffer the next copy reuses (see CopyItems).
             AllocateSpareItems = forWorker && _spareItems == null && _view.Items is not ItemBuffer,
             Sorts = sorts,

@@ -30,6 +30,9 @@ KumikoUI.Uno.KumikoDataGrid.EmptyViewRenderer.get -> KumikoUI.Core.Rendering.IKu
 KumikoUI.Uno.KumikoDataGrid.EmptyViewRenderer.set -> void
 KumikoUI.Uno.KumikoDataGrid.EmptyViewText.get -> string?
 KumikoUI.Uno.KumikoDataGrid.EmptyViewText.set -> void
+KumikoUI.Uno.KumikoDataGrid.FilterExpression.get -> KumikoUI.Core.Models.KumikoFilterExpression?
+KumikoUI.Uno.KumikoDataGrid.FilterExpression.set -> void
+KumikoUI.Uno.KumikoDataGrid.FilterExpressionChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoFilterExpressionChangedEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.FindNext() -> bool
 KumikoUI.Uno.KumikoDataGrid.FindPrevious() -> bool
 KumikoUI.Uno.KumikoDataGrid.FullSwipeMode.get -> KumikoUI.Core.Input.KumikoFullSwipeMode
@@ -147,6 +150,7 @@ static readonly KumikoUI.Uno.KumikoDataGrid.CellVerticalPaddingProperty -> Micro
 static readonly KumikoUI.Uno.KumikoDataGrid.ColumnChooserOnHeaderContextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.EmptyViewRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.EmptyViewTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.FilterExpressionProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.FullSwipeModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.GroupHeaderRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.HeaderCellRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!

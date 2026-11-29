@@ -125,6 +125,8 @@ public partial class KumikoDataGrid : ContentView
         InitializeBusy(); // KumikoDataGrid.Busy.cs (#327)
         // Grid-wide search, its panel and its announcements (KumikoDataGrid.Search.cs, #317)
         InitializeSearch();
+        // The cross-column filter expression follows the source (KumikoDataGrid.FilterExpression.cs, #408)
+        InitializeFilterExpression();
 
         // Large sources sort, filter and group on a worker; the new view is swapped in on the UI thread, which raises
         // ViewChanged and then ViewUpdated (#254). Below the threshold rebuilds stay synchronous. The property's

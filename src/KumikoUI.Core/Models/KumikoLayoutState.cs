@@ -3,8 +3,8 @@ using System.Text.Json;
 namespace KumikoUI.Core.Models;
 
 /// <summary>
-/// A grid's user-adjustable layout: column order, width, visibility and freeze mode, the sort, the column filters
-/// and the grouping. Take one with <see cref="Capture"/> (or the hosts' <c>GetLayoutState()</c>), store it with
+/// A grid's user-adjustable layout: column order, width, visibility and freeze mode, the sort, the column filters,
+/// the cross-column filter expression and the grouping. Take one with <see cref="Capture"/> (or the hosts' <c>GetLayoutState()</c>), store it with
 /// <see cref="ToJson"/>, and put it back with <see cref="FromJson"/> and <see cref="ApplyTo"/> (or the hosts'
 /// <c>ApplyLayoutState()</c>).
 /// </summary>
@@ -41,6 +41,14 @@ public sealed class KumikoLayoutState
     /// as it is.
     /// </summary>
     public List<KumikoGroupLayoutState>? Groups { get; set; } = new();
+
+    /// <summary>
+    /// The cross-column filter expression (<see cref="KumikoSource.FilterExpression"/>, #408). <see cref="Capture"/>
+    /// writes an empty group when the source has none, which clears the expression when the layout is applied; null
+    /// (a layout saved before expressions existed) leaves it as it is. Conditions name their columns by key, so a
+    /// condition on a column the grid no longer has is inactive.
+    /// </summary>
+    public KumikoFilterExpressionLayoutState? FilterExpression { get; set; }
 
     /// <summary>Take the current layout of <paramref name="source"/>.</summary>
     /// <param name="source">The data source whose columns and grouping to read.</param>
@@ -81,13 +89,15 @@ public sealed class KumikoLayoutState
                 SortDirection = group.GroupSortDirection,
             });
         }
+        state.FilterExpression = KumikoFilterExpressionLayoutState.From(source.FilterExpression);
         return state;
     }
 
     /// <summary>
     /// Apply this layout to <paramref name="source"/> as one change (one rebuild, one
     /// <see cref="KumikoSource.ViewChanged"/>): the matched columns take the saved order among themselves (the
-    /// others keep their places), visibility, freeze mode, sizing and filter; the sort and the grouping are replaced.
+    /// others keep their places), visibility, freeze mode, sizing and filter; the sort, the grouping and the filter
+    /// expression are replaced.
     /// </summary>
     /// <remarks>
     /// The sort is set with <see cref="KumikoSource.SetSort"/> and the filters with
@@ -108,6 +118,12 @@ public sealed class KumikoLayoutState
                 ApplyColumns(source, Columns);
             if (Groups != null)
                 ApplyGroups(source, Groups);
+            if (FilterExpression != null)
+            {
+                var expression = FilterExpression.ToExpression();
+                if (expression != null || source.FilterExpression != null)
+                    source.SetFilterExpression(expression); // raises FilterExpressionChanged
+            }
         }
         finally
         {

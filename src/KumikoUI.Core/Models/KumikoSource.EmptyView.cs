@@ -37,7 +37,8 @@ public partial class KumikoSource
 
     /// <summary>
     /// Whether anything can hide rows right now: a column filter that is active, a filter predicate
-    /// (<see cref="SetFilter"/>), or a search that filters rows (<see cref="SearchFiltersRows"/> with a
+    /// (<see cref="SetFilter"/>), a filter expression with a condition on a current column
+    /// (<see cref="SetFilterExpression"/>), or a search that filters rows (<see cref="SearchFiltersRows"/> with a
     /// <see cref="SearchText"/>). Reading it allocates nothing.
     /// </summary>
     public bool IsFiltered
@@ -45,6 +46,7 @@ public partial class KumikoSource
         get
         {
             if (_filterPredicate != null || (_searchFiltersRows && _searchText.Length > 0)) return true;
+            if (IsFilterExpressionActive) return true; // #408
             for (int i = 0; i < _columns.Count; i++)
             {
                 if (_columns[i].ActiveFilter is { IsActive: true }) return true;
