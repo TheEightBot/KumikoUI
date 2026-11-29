@@ -632,10 +632,11 @@ column.CustomHeaderRenderer = new SubtitleHeaderRenderer { Subtitle = "USD per y
 **Fit every column at once.** `AutoFitColumns(scope, columns)` (both hosts; `KumikoRenderer.AutoFitColumns` in Core) fits every visible column, or only the ones you pass, to its header and its content in one redraw, and returns `false` before the grid has a size. The widths become explicit and a Star or Auto column switches to `Fixed`, as a double-click on a resize grip does, so they stay put and `GetLayoutState` saves them; unlike `SizeMode="Auto"` nothing moves afterwards, so call it again after loading data or changing the font. `KumikoAutoFitScope.Sampled` (the default) measures the rows on screen plus the first and last 100 rows, the same cells as the double-click, and costs the same on any number of rows. `KumikoAutoFitScope.AllRows` measures every data row of the view (group header and summary rows are skipped) through the cell text cache, so the text is what is drawn; it is one text measurement per cell, rows times columns (100,000 rows in 20 columns is two million), so for a large view use `await grid.AutoFitColumnsAsync(scope, columns, cancellationToken)`. It measures about 2,000 cells at a time and yields to the UI thread between chunks, then applies all the widths at once: a canceled fit leaves every width as it was, and if the view is rebuilt while measuring it restarts once and then gives up (it returns `false`). Call it on the UI thread. A Boolean, image, progress bar or selection column, or one with a custom cell renderer, fits its header only, and a column with wrapped text fits its longest line.
 
 ```csharp
-grid.ItemsSource = items;
+using var cts = new CancellationTokenSource();
+kumiko.ItemsSource = employees;
 // after the first frame, so the grid has a size
-grid.AutoFitColumns();                                                // the double-click widths, for every column
-await grid.AutoFitColumnsAsync(KumikoAutoFitScope.AllRows, cancellationToken: cts.Token); // every row, kept responsive
+kumiko.AutoFitColumns();                                                // the double-click widths, for every column
+await kumiko.AutoFitColumnsAsync(KumikoAutoFitScope.AllRows, cancellationToken: cts.Token); // every row, kept responsive
 ```
 
 ### Resizing and hover cursors
