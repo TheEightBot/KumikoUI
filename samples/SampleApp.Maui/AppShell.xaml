@@ -98,6 +98,12 @@
             Route="AutoColumnsPage" />
 
         <ShellContent
+            Title="Dictionary Rows"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:DictionaryRowsPage}"
+            Route="DictionaryRowsPage" />
+
+        <ShellContent
             Title="Swipe Actions"
             Icon="icon_actions.png"
             ContentTemplate="{DataTemplate local:SwipeActionsPage}"

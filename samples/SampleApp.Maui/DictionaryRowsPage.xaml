@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dg="clr-namespace:KumikoUI.Maui;assembly=KumikoUI.Maui"
+             x:Class="SampleApp.Maui.DictionaryRowsPage"
+             Title="Dictionary Rows">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="0">
+        <Label Text="Dictionary rows: Dictionary and ExpandoObject rows read by key, columns from FromDictionaries"
+               FontSize="16"
+               FontAttributes="Bold"
+               Padding="16,12,16,4"
+               Grid.Row="0" />
+
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+        <FlexLayout Wrap="NoWrap" JustifyContent="Start" AlignSelf="Start" Padding="16,4">
+            <!-- A new key in the data: the columns are built again from the rows -->
+            <Button x:Name="addKey" Text="Add a Rating key" Clicked="OnAddKeyClicked" Margin="4,0,0,4" />
+        </FlexLayout>
+        </ScrollView>
+
+        <!-- The columns are added in code, from the keys of the rows -->
+        <dg:KumikoDataGrid x:Name="kumiko"
+                           Grid.Row="2"
+                           GridDescription="Dictionary rows sample grid"
+                           HorizontalOptions="Fill"
+                           VerticalOptions="Fill" />
+    </Grid>
+</ContentPage>
