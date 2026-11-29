@@ -55,7 +55,14 @@ internal sealed record GroupSpec(
     IComparer KeyComparer,
     Func<object?, object?>? KeySelector,
     Func<object?, string>? DisplayTextSelector,
-    KumikoSortDirection SortDirection);
+    KumikoSortDirection SortDirection,
+    GroupSortSummarySpec? SortSummary = null);
+
+/// <summary>
+/// The aggregate a group level sorts its groups by (#405), captured for one build: a reader for the aggregated
+/// property (null for Count, which ignores it) and a private copy of the description.
+/// </summary>
+internal sealed record GroupSortSummarySpec(ItemReader? Reader, SummaryColumnDescription Description);
 
 /// <summary>A table or group summary row definition, captured for one build.</summary>
 internal sealed record SummaryRowSpec(
@@ -280,6 +287,9 @@ internal sealed class ViewBuilder
         public readonly Dictionary<object, int> Map = new(new GroupKeyComparer(text));
         public readonly List<int> Order = new();
         public readonly Dictionary<string, int> Texts = new(StringComparer.Ordinal);
+
+        /// <summary>One aggregate per bucket while the level sorts its groups by a summary (#405).</summary>
+        public readonly List<PropertyAggregate> Aggregates = new();
     }
 
     private void Group()
@@ -391,6 +401,9 @@ internal sealed class ViewBuilder
         buffers.Map.Clear();
         buffers.Texts.Clear();
         int nullBucket = -1;
+        var sortSummary = spec.SortSummary;
+        var aggregates = buffers.Aggregates;
+        aggregates.Clear();
 
         // Group the positions by key: groups are the distinct keys (strings by the text rules, other keys by
         // Equals/GetHashCode), whatever their display text; a null key is a group of its own.
@@ -419,6 +432,19 @@ internal sealed class ViewBuilder
             }
             _groupOf[i] = bucket;
             CollectionsMarshal.AsSpan(buckets)[bucket].Count++;
+
+            // The group's sort value: one more read of the item, through the same accumulators as the summaries
+            if (sortSummary != null)
+            {
+                if (bucket == aggregates.Count)
+                {
+                    var aggregate = new PropertyAggregate(sortSummary.Description.PropertyName);
+                    aggregate.Require(sortSummary.Description.SummaryType);
+                    aggregate.Begin();
+                    aggregates.Add(aggregate);
+                }
+                aggregates[bucket].Add(sortSummary.Reader?.Read(item), _s.Comparer);
+            }
         }
 
         // Order groups by their key (numbers numerically, dates chronologically), through the column's comparer
@@ -430,11 +456,20 @@ internal sealed class ViewBuilder
         {
             var comparer = _s.Comparer;
             int direction = spec.SortDirection == KumikoSortDirection.Descending ? -1 : 1;
+            object?[]? sortValues = null;
+            if (sortSummary != null)
+            {
+                sortValues = new object?[aggregates.Count];
+                for (int b = 0; b < sortValues.Length; b++)
+                    sortValues[b] = aggregates[b].Result(sortSummary.Description);
+            }
             order.Sort((a, b) =>
             {
                 var x = buckets[a];
                 var y = buckets[b];
-                int result = spec.KeyComparer.Compare(x.Key, y.Key);
+                int result = sortValues != null ? comparer.Compare(sortValues[a], sortValues[b]) : 0;
+                if (result != 0) return result * direction;
+                result = spec.KeyComparer.Compare(x.Key, y.Key);
                 if (result == 0) result = comparer.CompareText(x.DisplayText, y.DisplayText);
                 return result != 0 ? result * direction : a.CompareTo(b);
             });

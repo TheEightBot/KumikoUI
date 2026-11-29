@@ -1044,7 +1044,29 @@ kumiko.DataSource.CollapseAllGroups();
 kumiko.DataSource.ClearGroupDescriptions();
 ```
 
-The grid's `GroupDescriptions` and `GroupSummaryRows` replace whatever grouping was set on `DataSource` directly, so use one or the other. `GroupDescription` also has `Header`, `KeySelector` (group by a computed key), `DisplayTextSelector` and `GroupSortDirection`. Groups are ordered by their key (1, 2, 10; dates chronologically) and expanded by default. `GroupExpanding` and `GroupExpandedChanged` report expand and collapse. Dragging a row doesn't reorder it while grouping is active.
+The grid's `GroupDescriptions` and `GroupSummaryRows` replace whatever grouping was set on `DataSource` directly, so use one or the other. `GroupDescription` also has `Header`, `KeySelector` (group by a computed key), `DisplayTextSelector`, `GroupSortDirection` and `SortBySummary` ([sort groups by a summary](#sort-groups-by-a-summary)). Groups are ordered by their key (1, 2, 10; dates chronologically) and expanded by default. `GroupExpanding` and `GroupExpandedChanged` report expand and collapse. Dragging a row doesn't reorder it while grouping is active.
+
+### Sort groups by a summary
+
+Groups sort by their key unless a level sorts by an aggregate over the group's rows: customers by total revenue, departments by head count. Set `SortBySummary` to a `SummaryColumnDescription` (only `PropertyName`, `SummaryType` and, for `Custom`, `CustomAggregate` are used; `Count` counts the group's rows and ignores the property):
+
+```csharp
+kumiko.GroupDescriptions.Add(new GroupDescription("Customer")
+{
+    SortBySummary = new SummaryColumnDescription("Revenue", SummaryType.Sum),
+    GroupSortDirection = KumikoSortDirection.Descending, // largest total first
+});
+```
+
+```xml
+<core:GroupDescription PropertyName="Customer" GroupSortDirection="Descending">
+    <core:GroupDescription.SortBySummary>
+        <core:SummaryColumnDescription PropertyName="Revenue" SummaryType="Sum" />
+    </core:GroupDescription.SortBySummary>
+</core:GroupDescription>
+```
+
+The aggregate is computed like a visible summary (numbers numerically, dates chronologically, null values skipped) over the rows that pass the filters, then compared in `GroupSortDirection`. A tap on the level's chip in the grouping panel still flips that direction, so it turns "largest first" into "smallest first". Groups with equal values fall back to key order (in the same direction), then to first appearance. Nested levels sort independently. Changing the sort property of an item reorders the groups, and expanded state is kept. A `Custom` aggregate runs on a worker thread for a large source, so it must only read. The saved layout (`KumikoLayoutState`) keeps the property and type of the summary; a custom function is not saved.
 
 ### Sticky group headers
 

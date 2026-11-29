@@ -502,6 +502,8 @@ KumikoUI.Core.Layout.KumikoLayoutEngine.GetFrozenRowHeight(KumikoUI.Core.Models.
 KumikoUI.Core.Layout.KumikoLayoutEngine.GetVisibleRowRangeWithOffset(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! source, float topOffset) -> (int First, int Last)
 KumikoUI.Core.Models.GroupDescription.CustomHeaderRenderer.get -> KumikoUI.Core.Rendering.IGroupHeaderRenderer?
 KumikoUI.Core.Models.GroupDescription.CustomHeaderRenderer.set -> void
+KumikoUI.Core.Models.GroupDescription.SortBySummary.get -> KumikoUI.Core.Models.SummaryColumnDescription?
+KumikoUI.Core.Models.GroupDescription.SortBySummary.set -> void
 KumikoUI.Core.Models.GroupHeaderInfo.GetCaptionValue(string! propertyName, KumikoUI.Core.Models.SummaryType type) -> object?
 KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode
 KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode.Auto = 1 -> KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode
@@ -551,6 +553,10 @@ KumikoUI.Core.Models.KumikoEmptyViewKind
 KumikoUI.Core.Models.KumikoEmptyViewKind.NoItems = 0 -> KumikoUI.Core.Models.KumikoEmptyViewKind
 KumikoUI.Core.Models.KumikoEmptyViewKind.NoMatches = 1 -> KumikoUI.Core.Models.KumikoEmptyViewKind
 KumikoUI.Core.Models.KumikoFilterValueKind.Time = 5 -> KumikoUI.Core.Models.KumikoFilterValueKind
+KumikoUI.Core.Models.KumikoGroupLayoutState.SortSummaryPropertyName.get -> string?
+KumikoUI.Core.Models.KumikoGroupLayoutState.SortSummaryPropertyName.set -> void
+KumikoUI.Core.Models.KumikoGroupLayoutState.SortSummaryType.get -> KumikoUI.Core.Models.SummaryType?
+KumikoUI.Core.Models.KumikoGroupLayoutState.SortSummaryType.set -> void
 KumikoUI.Core.Models.KumikoRemoveResult
 KumikoUI.Core.Models.KumikoRemoveResult.NotSupportedSource = 2 -> KumikoUI.Core.Models.KumikoRemoveResult
 KumikoUI.Core.Models.KumikoRemoveResult.NothingToRemove = 1 -> KumikoUI.Core.Models.KumikoRemoveResult

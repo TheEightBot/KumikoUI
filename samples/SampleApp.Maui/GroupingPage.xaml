@@ -19,6 +19,7 @@
             <Button Text="Group by Department" Clicked="OnGroupByDepartmentClicked" Margin="4,0,0,4" />
             <Button Text="Group by Level" Clicked="OnGroupByLevelClicked" Margin="4,0,0,4" />
             <Button Text="Group by Both" Clicked="OnGroupByBothClicked" Margin="4,0,0,4" />
+            <Button Text="Largest Departments First" Clicked="OnLargestGroupsFirstClicked" Margin="4,0,0,4" />
             <Button Text="Clear Groups" Clicked="OnClearGroupsClicked" Margin="4,0,0,4" />
             <Button Text="Expand All" Clicked="OnExpandAllClicked" Margin="4,0,0,4" />
             <Button Text="Collapse All" Clicked="OnCollapseAllClicked" Margin="4,0,0,4" />

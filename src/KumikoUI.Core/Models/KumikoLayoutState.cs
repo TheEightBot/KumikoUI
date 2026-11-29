@@ -79,6 +79,8 @@ public sealed class KumikoLayoutState
                 PropertyName = group.PropertyName,
                 Header = group.Header,
                 SortDirection = group.GroupSortDirection,
+                SortSummaryPropertyName = group.SortBySummary?.PropertyName,
+                SortSummaryType = group.SortBySummary?.SummaryType,
             });
         }
         return state;
@@ -197,6 +199,17 @@ public sealed class KumikoLayoutState
             }
             group ??= new GroupDescription(state.PropertyName) { Header = state.Header };
             group.GroupSortDirection = state.SortDirection;
+            if (state.SortSummaryType is { } type && type != SummaryType.Custom)
+            {
+                // Keep the live description when it is the same aggregate, so its other settings survive
+                if (group.SortBySummary is not { } live || live.SummaryType != type ||
+                    !string.Equals(live.PropertyName, state.SortSummaryPropertyName ?? "", StringComparison.Ordinal))
+                    group.SortBySummary = new SummaryColumnDescription(state.SortSummaryPropertyName ?? "", type);
+            }
+            else if (state.SortSummaryType == null && group.SortBySummary is not { SummaryType: SummaryType.Custom })
+            {
+                group.SortBySummary = null; // saved sorted by key (a code-set custom aggregate is not saved, so it stays)
+            }
             groups.Add(group);
         }
         source.SetGroupDescriptions(groups);
