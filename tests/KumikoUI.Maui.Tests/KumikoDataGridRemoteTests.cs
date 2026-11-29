@@ -62,7 +62,7 @@ public class KumikoDataGridRemoteTests
     }
 
     [Fact]
-    public void RemoteQueryFailed_IsRaisedWithTheGridAsSender_AndReloadRetries()
+    public async Task RemoteQueryFailed_IsRaisedWithTheGridAsSender_AndReloadRetries()
     {
         var grid = Grid();
         var server = new PendingRemoteSource();
@@ -78,7 +78,7 @@ public class KumikoDataGridRemoteTests
         var reload = grid.ReloadRemoteAsync();
         Assert.Equal(2, server.Calls.Count);
         server.Calls[1].Pending.SetResult(new KumikoRemoteResult());
-        Assert.True(reload.Wait(2000));
+        await reload.WaitAsync(TimeSpan.FromSeconds(2));
         Assert.Equal(KumikoRemoteState.Idle, grid.RemoteState);
     }
 }

@@ -251,7 +251,7 @@ public class RemoteViewTests
     }
 
     [Fact]
-    public void ACompletionOnAnotherThread_IsAppliedOnTheSourcesThread()
+    public async Task ACompletionOnAnotherThread_IsAppliedOnTheSourcesThread()
     {
         using var ui = new TestUiThread();
         var server = new FakeRemoteSource(ServerQuery);
@@ -266,7 +266,7 @@ public class RemoteViewTests
         int appliedOn = 0;
         ui.Invoke(() => { source.Remote.ResultApplied += (_, _) => appliedOn = Environment.CurrentManagedThreadId; return 0; });
 
-        Task.Run(() => server.Last.Return(Orders(4, 5))).Wait();
+        await Task.Run(() => server.Last.Return(Orders(4, 5)));
         var ids = ui.Invoke(() => RowIds(source));
 
         Assert.Equal(new[] { 4, 5 }, ids);
@@ -295,7 +295,7 @@ public class RemoteViewTests
     }
 
     [Fact]
-    public void AFailure_KeepsTheRows_RaisesQueryFailed_AndReloadRetries()
+    public async Task AFailure_KeepsTheRows_RaisesQueryFailed_AndReloadRetries()
     {
         var (source, id, _, _) = CreateSource();
         var server = new FakeRemoteSource(ServerQuery);
@@ -324,7 +324,7 @@ public class RemoteViewTests
         Assert.Equal(KumikoRemoteRequestReason.Load, server.Last.Request.Reason);
         server.Last.Return(Orders(2, 1));
 
-        Assert.True(reload.Wait(2000));
+        await reload.WaitAsync(TimeSpan.FromSeconds(2));
         Assert.Equal(new[] { 2, 1 }, RowIds(source));
         Assert.Equal(KumikoRemoteState.Idle, source.Remote.State);
         Assert.Null(source.Remote.LastError);
@@ -441,14 +441,14 @@ public class RemoteViewTests
     }
 
     [Fact]
-    public void IncrementalLoading_IsInactiveWhileARemoteSourceIsSet()
+    public async Task IncrementalLoading_IsInactiveWhileARemoteSourceIsSet()
     {
         var (source, _, _, _) = CreateSource();
         int loads = 0;
         source.IncrementalSource = new CountingIncrementalSource(() => loads++);
         source.RemoteSource = new FakeRemoteSource(ServerQuery);
 
-        Assert.Equal(0, source.IncrementalLoading.LoadMoreAsync().Result);
+        Assert.Equal(0, await source.IncrementalLoading.LoadMoreAsync());
         Assert.Equal(0, loads);
     }
 
