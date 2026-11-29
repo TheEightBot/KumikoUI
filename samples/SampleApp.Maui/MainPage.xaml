@@ -5,6 +5,7 @@
              xmlns:core="clr-namespace:KumikoUI.Core.Models;assembly=KumikoUI.Core"
              xmlns:render="clr-namespace:KumikoUI.Core.Rendering;assembly=KumikoUI.Core"
              xmlns:editing="clr-namespace:KumikoUI.Core.Editing;assembly=KumikoUI.Core"
+             xmlns:components="clr-namespace:KumikoUI.Core.Components;assembly=KumikoUI.Core"
              x:Class="SampleApp.Maui.MainPage"
              Title="SkiaSharp KumikoUI — All Components">
 
@@ -142,11 +143,38 @@
                     </core:KumikoColumn.EditorDescriptor>
                 </core:KumikoColumn>
 
-                <!-- TEXT column (frozen right) -->
+                <!-- COMBOBOX column, auto-complete: typing searches a directory of thousands of people (the items provider is
+                     set in code-behind); a pause in typing starts the search, a newer search cancels the older one -->
+                <core:KumikoColumn Header="Mentor"
+                                     PropertyName="Mentor"
+                                     Width="200"
+                                     ColumnType="ComboBox"
+                                     EditorDisplayMemberPath="Name"
+                                     EditorValueMemberPath="Name"
+                                     EditorMinimumSearchLength="2">
+                    <core:KumikoColumn.EditorDropdownColumns>
+                        <components:DrawnComboBoxColumn Header="Name" MemberPath="Name" Width="0" />
+                        <components:DrawnComboBoxColumn Header="Team" MemberPath="Team" Width="90" />
+                        <components:DrawnComboBoxColumn Header="Office" MemberPath="Office" Width="80" />
+                    </core:KumikoColumn.EditorDropdownColumns>
+                </core:KumikoColumn>
+
+                <!-- COMBOBOX column, multi-column lookup (frozen right): the drop-down shows code, city and state; typing
+                     filters across the code and the city (the items are the offices, set in code-behind) -->
                 <core:KumikoColumn Header="City"
                                      PropertyName="City"
                                      Width="130"
-                                     FreezeMode="Right" />
+                                     FreezeMode="Right"
+                                     ColumnType="ComboBox"
+                                     EditorDisplayMemberPath="City"
+                                     EditorValueMemberPath="City"
+                                     EditorIsFilterable="True">
+                    <core:KumikoColumn.EditorDropdownColumns>
+                        <components:DrawnComboBoxColumn Header="Code" MemberPath="Code" Width="80" />
+                        <components:DrawnComboBoxColumn Header="City" MemberPath="City" Width="0" />
+                        <components:DrawnComboBoxColumn Header="State" MemberPath="State" Width="110" IsSearchable="False" />
+                    </core:KumikoColumn.EditorDropdownColumns>
+                </core:KumikoColumn>
             </dg:KumikoDataGrid.Columns>
 
             <!-- Table summary rows -->

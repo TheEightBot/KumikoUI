@@ -41,6 +41,7 @@ public sealed partial class BasicGridPage : Page
         StartupTrace.Mark("BasicGridPage InitializeComponent done");
         DataContext = _viewModel;
         LoadSampleData();
+        ConfigureLookupColumns();
         StartupTrace.Mark("BasicGridPage data loaded");
 
         // Rows can be dragged by their handle, as on the MAUI sample's main page (the Row Drag button cycles the modes)
@@ -70,6 +71,18 @@ public sealed partial class BasicGridPage : Page
             _themeMode = kumiko.ActualTheme == ElementTheme.Dark ? KumikoThemeMode.Dark : KumikoThemeMode.Light;
             themeToggle.Content = $"Theme: {_themeMode}";
         };
+    }
+
+    // ── Lookup columns (#377) ──
+
+    // The City column's drop-down lists the offices in three columns; the Mentor column searches the directory as the user
+    // types (the provider is asynchronous: it never blocks the UI thread, and a newer search cancels the older one)
+    private readonly SampleApp.Shared.PeopleDirectory _directory = new();
+
+    private void ConfigureLookupColumns()
+    {
+        kumiko.Columns.First(c => c.PropertyName == nameof(Employee.City)).EditorItems = SampleApp.Shared.Office.All;
+        kumiko.Columns.First(c => c.PropertyName == nameof(Employee.Mentor)).EditorItemsProvider = _directory.SearchAsync;
     }
 
     // ── Column menu ──
@@ -139,6 +152,7 @@ public sealed partial class BasicGridPage : Page
                 Approved = _random.Next(3) switch { 0 => true, 1 => false, _ => null },
                 City = Cities[_random.Next(Cities.Length)],
                 Level = Levels[_random.Next(Levels.Length)],
+                Mentor = $"{FirstNames[_random.Next(FirstNames.Length)]} {LastNames[_random.Next(LastNames.Length)]}",
                 Performance = Math.Round(_random.NextDouble() * 100, 1),
                 Rating = _random.Next(1, 6)
             });

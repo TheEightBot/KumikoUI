@@ -31,6 +31,7 @@ public partial class MainPage : ContentPage
 		InitializeComponent();
 		BindingContext = _viewModel;
 		LoadSampleData();
+		ConfigureLookupColumns();
 
 		// Enable drag handle by default
 		var style = kumiko.GridStyle;
@@ -57,6 +58,18 @@ public partial class MainPage : ContentPage
 		// The Delete key (Command+Backspace on a Mac keyboard) removes the selected rows, after a confirmation for several
 		kumiko.AllowDeleting = true;
 		kumiko.RowsDeleting += OnRowsDeleting;
+	}
+
+	// ── Lookup columns (#377) ──
+
+	// The City column's drop-down lists the offices in three columns; the Mentor column searches the directory as the user
+	// types (the provider is asynchronous: it never blocks the UI thread, and a newer search cancels the older one)
+	private readonly SampleApp.Shared.PeopleDirectory _directory = new();
+
+	private void ConfigureLookupColumns()
+	{
+		kumiko.Columns.First(c => c.PropertyName == nameof(Employee.City)).EditorItems = SampleApp.Shared.Office.All;
+		kumiko.Columns.First(c => c.PropertyName == nameof(Employee.Mentor)).EditorItemsProvider = _directory.SearchAsync;
 	}
 
 	// ── Deleting rows ──
@@ -133,6 +146,7 @@ public partial class MainPage : ContentPage
 				Approved = _random.Next(3) switch { 0 => true, 1 => false, _ => null },
 				City = Cities[_random.Next(Cities.Length)],
 				Level = Levels[_random.Next(Levels.Length)],
+				Mentor = $"{FirstNames[_random.Next(FirstNames.Length)]} {LastNames[_random.Next(LastNames.Length)]}",
 				Performance = Math.Round(_random.NextDouble() * 100, 1),
 				Rating = _random.Next(1, 6)
 			});
@@ -357,6 +371,7 @@ public class Employee : INotifyPropertyChanged
 	private bool? _approved;
 	private string _city = string.Empty;
 	private string _level = string.Empty;
+	private string _mentor = string.Empty;
 	private double _performance;
 	private int _rating;
 
@@ -423,6 +438,13 @@ public class Employee : INotifyPropertyChanged
 	{
 		get => _city;
 		set { _city = value; OnPropertyChanged(); }
+	}
+
+	/// <summary>ComboBox column, auto-complete: searched in a directory as the user types.</summary>
+	public string Mentor
+	{
+		get => _mentor;
+		set { _mentor = value; OnPropertyChanged(); }
 	}
 
 	/// <summary>Picker column — scroll-wheel selector.</summary>

@@ -308,7 +308,7 @@ Each column is a `KumikoColumn`. Its `ColumnType` picks the cell renderer and th
 | `Date` | Formatted date | `DrawnDatePicker` (opens its calendar) | `DateTime`, `DateTimeOffset` and `DateOnly` values; the time of day of a value is kept, not edited |
 | `Time` | Time of day (`t`, the culture's short time, unless `Format` is set) | `DrawnTimePicker` (hour, minute and AM/PM) | `TimeOnly`, `TimeSpan` within a day or the time part of a `DateTime`; see [Time and date-time columns](#time-and-date-time-columns) |
 | `DateTime` | Date and time (`g`, the culture's short date and time, unless `Format` is set) | `DrawnDatePicker` with a time row | `DateTime` and `DateTimeOffset` values; see [Time and date-time columns](#time-and-date-time-columns) |
-| `ComboBox` | Text | `DrawnComboBox` (opens its list) | Items from `EditorItems` or `EditorItemsString`; `EditorDisplayMemberPath` / `EditorValueMemberPath` or the selector delegates for objects; `EditorIsFilterable` makes the list searchable |
+| `ComboBox` | Text | `DrawnComboBox` (opens its list) | Items from `EditorItems` or `EditorItemsString`; `EditorDisplayMemberPath` / `EditorValueMemberPath` or the selector delegates for objects; `EditorIsFilterable` makes the list searchable; `EditorDropdownColumns` and `EditorItemsProvider` make a multi-column or auto-complete lookup (see [Lookup columns](#lookup-columns-multi-column-drop-downs-and-auto-complete)) |
 | `Picker` | Text | `DrawnScrollPicker` (scroll wheel) | Items from `EditorItems` or `EditorItemsString` |
 | `Image` | Image, centered in a square | none | A URL, file or asset name, bytes, a stream or a host image source, loaded off the UI thread; see [Images](#images) |
 | `ProgressBar` | Progress bar | none (read-only) | A number between `ProgressMinimum` (default 0) and `ProgressMaximum` (default 100); see [Progress bars](#progress-bars) |
@@ -1272,6 +1272,39 @@ The Picker's scroll wheel coasts and snaps, and confirms an item on Enter, on a 
 The date picker and the numeric up/down are culture-aware and accept typed entry, validated through the edit session. The calendar follows the culture's first day of the week, month and day names and date order; the date shows in the culture's short date format. Held +/- buttons and the arrow keys repeat with acceleration, and minimum and maximum limits are enforced (disabled days draw dimmed).
 
 Editors draw with the grid's cell font (or the column's `CellStyle` font). ComboBox dropdowns, calendars and the filter popup open above the cell when there is no room below, and slide into the viewport; a dropdown shrinks and scrolls in a short grid.
+
+### Lookup columns: multi-column drop-downs and auto-complete
+
+A ComboBox column can show several texts per choice ("ACME-001 | Acme Corp | Seattle") with `EditorDropdownColumns`: the drop-down draws a header row and one cell per column for each item, and typing in a filterable editor (`EditorIsFilterable`) matches every column whose `IsSearchable` is true (the default), using the grid's culture and case rules. A column reads its text with `MemberPath` (through the accessor registry, so `[KumikoGridItem]` types stay trimming-safe) or the reflection-free `Selector`; `Width` of zero or less shares the width the others leave. The drop-down is as wide as the cell, or as its columns (`DrawnComboBox.DropdownMinWidth`) when that is wider, within the viewport. The cell still shows the item's display text, and the header row is never highlighted or picked. A screen reader hears the highlighted item's texts with their headers ("Code: ACME-001, Name: Acme Corp", `KumikoStrings.ComboBoxColumnText`).
+
+<!-- snippet: maui -->
+```xml
+<core:KumikoColumn xmlns:components="clr-namespace:KumikoUI.Core.Components;assembly=KumikoUI.Core"
+                   Header="Customer" PropertyName="CustomerId" ColumnType="ComboBox"
+                   EditorValueMemberPath="Id" EditorDisplayMemberPath="Name" EditorIsFilterable="True">
+  <core:KumikoColumn.EditorDropdownColumns>
+    <components:DrawnComboBoxColumn Header="Code" MemberPath="Code" Width="80" />
+    <components:DrawnComboBoxColumn Header="Name" MemberPath="Name" Width="0" />
+    <components:DrawnComboBoxColumn Header="City" MemberPath="City" Width="100" IsSearchable="False" />
+  </core:KumikoColumn.EditorDropdownColumns>
+</core:KumikoColumn>
+```
+
+In Uno the `components` prefix is `using:KumikoUI.Core.Components`; the rest is the same. In code, add `DrawnComboBoxColumn`s to `EditorDropdownColumns`.
+
+A lookup too large to load up front (thousands of products, a server-side customer search) sets `EditorItemsProvider` instead: an asynchronous search called with the typed text once typing pauses for `EditorSearchDelay` (250 ms) and the text has `EditorMinimumSearchLength` characters (1; 0 also searches when the editor opens). Its results replace the list, read with the same member paths, selectors and drop-down columns. Typing again or ending the edit cancels the search's token, and an answer that is no longer the latest is dropped, so a slow reply never replaces a newer one. The search is started on the UI thread and its results come back to it through the UI thread's `SynchronizationContext` (MAUI and Uno, WebAssembly included), so do the slow work asynchronously. The list shows "Searching..." while it waits and "No matches" when nothing was found or the provider failed (`KumikoStrings.ComboBoxSearching`, `ComboBoxNoMatches`; the exception is written to `Trace`).
+
+```csharp
+var customers = new List<string> { "Acme Corp", "Globex", "Initech" };
+var customer = kumiko.Columns.First(c => c.PropertyName == "Customer");
+customer.EditorItemsProvider = async (text, cancellationToken) =>
+{
+    await Task.Delay(200, cancellationToken); // a server call in a real app
+    return customers.Where(c => c.Contains(text, StringComparison.CurrentCultureIgnoreCase)).ToList();
+};
+```
+
+The cell's value survives opening the editor although it is not among the results yet: the editor shows it and commits it unchanged until the user picks an item. Enter with typed text and no item to pick keeps the editor open with an error border; with `EditorAllowsFreeText` the typed text is committed instead (converted to the property type), unless it equals an item's display text, which commits that item's value.
 
 ### Committing and canceling
 
