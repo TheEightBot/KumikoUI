@@ -17,7 +17,7 @@
                    FontWeight="Bold"
                    Padding="16,12,16,0"
                    Grid.Row="0" />
-        <TextBlock Text="Open the filter of State (codes shown as names), Status (Active first, Internal hidden) or Amount (the app's own range list)."
+        <TextBlock Text="Open the filter of State (codes shown as names) or Status (Active first, Internal hidden)."
                    TextWrapping="Wrap"
                    Padding="16,4,16,8"
                    Grid.Row="1" />
@@ -31,7 +31,7 @@
                 <core:KumikoColumn Header="Name" PropertyName="Name" Width="170" />
                 <core:KumikoColumn Header="State" PropertyName="State" Width="130" />
                 <core:KumikoColumn Header="Status" PropertyName="Status" Width="130" />
-                <core:KumikoColumn x:Name="amountColumn" Header="Amount" PropertyName="Amount" Width="110" ColumnType="Numeric" />
+                <core:KumikoColumn Header="Amount" PropertyName="Amount" Width="110" ColumnType="Numeric" />
             </kumiko:KumikoDataGrid.Columns>
         </kumiko:KumikoDataGrid>
     </Grid>

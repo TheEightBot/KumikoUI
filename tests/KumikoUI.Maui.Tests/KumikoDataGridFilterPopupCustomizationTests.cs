@@ -6,8 +6,7 @@ using KumikoUI.Core.Models;
 namespace KumikoUI.Maui.Tests;
 
 /// <summary>
-/// The MAUI grid's filter popup customization (#353): <c>FilterValuesLoading</c> re-surfaces the source's event and
-/// <c>FilterPopupShown</c> the input controller's, so the same names work on both hosts.
+/// The MAUI grid's filter popup customization (#353): <c>FilterValuesLoading</c> re-surfaces the source's event.
 /// </summary>
 public class KumikoDataGridFilterPopupCustomizationTests
 {
@@ -25,17 +24,15 @@ public class KumikoDataGridFilterPopupCustomizationTests
     }
 
     [Fact]
-    public void FilterValuesLoading_AndFilterPopupShown_AreRaisedWhenTheFilterOpens()
+    public void FilterValuesLoading_IsRaisedWhenTheFilterOpens_AndRelabelsTheList()
     {
         var grid = Grid();
         var loading = new List<KumikoFilterValuesLoadingEventArgs>();
-        var shown = new List<KumikoFilterPopupEventArgs>();
         grid.FilterValuesLoading += (_, e) =>
         {
             loading.Add(e);
             e.Values.Single(v => v.Value == "NY").DisplayText = "New York";
         };
-        grid.FilterPopupShown += (_, e) => shown.Add(e);
 
         var scroll = new ScrollState { ViewportWidth = 600, ViewportHeight = 600 };
         foreach (var action in new[] { InputAction.Pressed, InputAction.Released })
@@ -45,22 +42,19 @@ public class KumikoDataGridFilterPopupCustomizationTests
                 scroll, grid.Selection, grid.GridStyle, grid.DataSource);
         }
 
-        var popup = Assert.IsType<DrawnFilterPopup>(Assert.Single(shown).Popup);
+        var popup = Assert.IsType<DrawnFilterPopup>(grid.InputController.ActivePopup);
         Assert.Single(loading);
         Assert.Equal(new[] { "LA", "New York" }, popup.VisibleDisplayTexts);
     }
 
     [Fact]
-    public void TheEvents_CanBeUnsubscribed()
+    public void TheEvent_CanBeUnsubscribed()
     {
         var grid = Grid();
         int calls = 0;
         EventHandler<KumikoFilterValuesLoadingEventArgs> loading = (_, _) => calls++;
-        EventHandler<KumikoFilterPopupEventArgs> shown = (_, _) => calls++;
         grid.FilterValuesLoading += loading;
-        grid.FilterPopupShown += shown;
         grid.FilterValuesLoading -= loading;
-        grid.FilterPopupShown -= shown;
 
         grid.DataSource.GetFilterValues(grid.Columns[0]);
 

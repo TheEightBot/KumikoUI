@@ -5,8 +5,7 @@ namespace SampleApp.Uno;
 
 /// <summary>
 /// Customizing the filter popup (#353, ← SampleApp.Maui FilterPopupPage): <c>FilterValuesLoading</c> relabels the State
-/// codes and reorders and hides Status values, and the Amount column's <c>FilterPopupFactory</c> replaces the popup with a
-/// list of ranges.
+/// codes and reorders and hides Status values.
 /// </summary>
 public sealed partial class FilterPopupPage : Page
 {
@@ -15,6 +14,5 @@ public sealed partial class FilterPopupPage : Page
         this.InitializeComponent();
         kumiko.ItemsSource = FilterPopupDemo.CreateRows();
         kumiko.FilterValuesLoading += FilterPopupDemo.OnFilterValuesLoading;
-        amountColumn.FilterPopupFactory = FilterPopupDemo.CreateRangePopup;
     }
 }
