@@ -26,6 +26,7 @@
                 <Button Content="Export Excel" Click="OnExportExcelClicked" />
                 <Button Content="Export PDF" Click="OnExportPdfClicked" />
                 <CheckBox x:Name="selectedCheck" Content="Selected rows only" />
+                <CheckBox x:Name="maskCheck" Content="Mask names, keep colors" IsChecked="True" />
                 <CheckBox x:Name="groupCheck" Content="Group by department" Checked="OnGroupChanged" Unchecked="OnGroupChanged" />
                 <TextBlock x:Name="statusLabel" VerticalAlignment="Center" />
             </StackPanel>

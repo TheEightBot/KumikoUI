@@ -7,6 +7,7 @@ using KumikoUI.Export.Excel.Internal;
 
 namespace KumikoUI.Export.Excel.Tests;
 
+[Collection(nameof(XlsxMemoryCollection))]
 public class XlsxExportingCellTests
 {
     private static readonly XNamespace Ns = Xlsx.Ns;
@@ -423,5 +424,84 @@ public class XlsxExportingCellTests
         });
         Xlsx.AssertValid(stream.ToArray());
         Assert.False(stream.Disposed);
+    }
+
+    [Fact]
+    public async Task HundredThousandRowsByTenColumnsWithACallbackAndStyles_StayWithinTheStreamingMemoryBound()
+    {
+        const int rows = 100_000;
+        var items = Enumerable.Range(0, rows).Select(i => new Person { Name = "Person " + i, Dept = "Dept " + i % 50, Salary = i * 1.25m, Hired = new DateTime(2020, 1, 1).AddDays(i % 1000), Active = i % 2 == 0 }).ToList();
+        // A source belongs to the thread that creates it, and the test continues on another one after an await.
+        KumikoSource Make()
+        {
+            var source = new KumikoSource { Culture = CultureInfo.InvariantCulture };
+            var columns = new List<KumikoColumn>();
+            for (int c = 0; c < 10; c++)
+            {
+                int k = c % 5;
+                columns.Add(new KumikoColumn
+                {
+                    Header = "C" + c,
+                    Format = k switch { 2 => "N2", 3 => "yyyy-MM-dd", _ => null },
+                    ValueAccessor = k switch
+                    {
+                        0 => i => ((Person)i).Name,
+                        1 => i => ((Person)i).Dept,
+                        2 => i => ((Person)i).Salary,
+                        3 => i => ((Person)i).Hired,
+                        _ => i => ((Person)i).Active,
+                    },
+                });
+            }
+
+            source.SetColumns(columns);
+            source.SetItems(items);
+            return source;
+        }
+
+        var red = new KumikoCellStyle { BackgroundColor = Rgb(255, 0, 0), TextColor = Rgb(255, 255, 255) };
+        var bold = new KumikoCellStyle { Font = new KumikoFont("Arial", 14, bold: true) };
+        long calls = 0;
+        var options = new KumikoExportOptions
+        {
+            ApplyCellStyles = true,
+            CellStyleResolver = (item, column) => ((Person)item).Active ? red : null,
+            RowStyleResolver = item => null,
+            ExportingCell = cell =>
+            {
+                calls++;
+                if (cell.RowKind == KumikoExportRowKind.Data && cell.ColumnIndex % 5 == 0) cell.Text = "***";
+                else if (cell.RowKind == KumikoExportRowKind.Data && cell.ColumnIndex % 5 == 1) cell.Style = bold;
+            },
+        };
+
+        long baseline = GC.GetTotalMemory(true);
+        long peak = 0;
+        var counting = new ForwardOnlyStream { Keep = false };
+        await Make().ExportToExcelAsync(counting, options,
+            progress: new SyncProgress(_ => peak = Math.Max(peak, GC.GetTotalMemory(true))));
+        Assert.Equal((long)(rows + 1) * 10, calls);
+        Assert.True(counting.BytesWritten > 1_000_000, $"output was {counting.BytesWritten} bytes");
+        Assert.True(peak - baseline < 60_000_000, $"peak {peak - baseline} above the baseline");
+        Assert.True(GC.GetTotalMemory(true) - baseline < 8_000_000, "memory retained after the export");
+
+        // The callback adds no allocation per cell: the same export without it allocates about the same.
+        long Allocated(KumikoExportOptions? o)
+        {
+            var source = Make();
+            long before = GC.GetTotalAllocatedBytes(true);
+            source.ExportToExcelAsync(new ForwardOnlyStream { Keep = false }, o).GetAwaiter().GetResult();
+            return GC.GetTotalAllocatedBytes(true) - before;
+        }
+
+        long plain = await Task.Run(() => Allocated(new KumikoExportOptions()));
+        long hooked = await Task.Run(() => Allocated(options));
+        // 1,000,010 callbacks: well under one byte each on average once the styles and fonts are made.
+        Assert.True(hooked - plain < 2_000_000, $"the callback and styles added {hooked - plain} bytes");
+    }
+
+    private sealed class SyncProgress(Action<KumikoExportProgress> action) : IProgress<KumikoExportProgress>
+    {
+        public void Report(KumikoExportProgress value) => action(value);
     }
 }

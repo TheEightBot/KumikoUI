@@ -101,6 +101,18 @@ public static class ShowcaseData
         style.RowStyleResolver = item => item is ShowcaseRow { IsActive: false } ? InactiveRowStyle : null;
     }
 
+    /// <summary>
+    /// The export page's <c>ExportingCell</c> callback: shows only the first letter of each name in the exported Name
+    /// column (data rows), the rest as asterisks. It runs on the thread that reads the values, so it keeps no state.
+    /// </summary>
+    /// <param name="cell">The cell about to be written.</param>
+    public static void MaskName(KumikoUI.Core.Export.KumikoExportingCell cell)
+    {
+        if (cell.RowKind == KumikoUI.Core.Export.KumikoExportRowKind.Data
+            && cell.Column?.PropertyName == nameof(ShowcaseRow.Name) && cell.Text.Length > 1)
+            cell.Text = string.Concat(cell.Text.AsSpan(0, 1), new string('*', cell.Text.Length - 1));
+    }
+
     /// <summary>Removes the style resolvers installed by <see cref="Apply"/>.</summary>
     /// <param name="style">The style to change; assign it back to the grid's <c>GridStyle</c>.</param>
     public static void Clear(KumikoStyle style)

@@ -16,6 +16,7 @@ is the app's job (see [Saving the file](#saving-the-file)).
 - [CSV options](#csv-options)
 - [Culture and values](#culture-and-values)
 - [Formula injection](#formula-injection)
+- [Per-cell control and styles](#per-cell-control-and-styles)
 - [Excel](#excel)
 - [PDF](#pdf)
 - [Async, cancellation and progress](#async-cancellation-and-progress)
@@ -101,6 +102,74 @@ The cost is a visible `'` on a legitimate string such as a phone number `+49 171
 `FormulaInjection.None` for a consumer that is not a spreadsheet. There is deliberately no "looks like a number"
 heuristic: guessing would weaken a security control.
 
+## Per-cell control and styles
+
+The options so far choose rows, columns and column-level formats. For one cell at a time (mask an account number,
+write "N/A" for an empty value, skip a cell, keep the red background a `CellStyleResolver` puts on an overdue
+invoice) `KumikoExportOptions` has four more members:
+
+```csharp
+var options = new KumikoExportOptions
+{
+    // Run for every cell of every kind of row, just before a format writes it.
+    ExportingCell = cell =>
+    {
+        if (cell.RowKind == KumikoExportRowKind.Data && cell.Column?.PropertyName == "Account")
+            cell.Text = "****" + cell.Text[^4..];                 // the masked text, in every format
+        if (cell.RowKind == KumikoExportRowKind.Data && cell.Column?.PropertyName == "Notes" && cell.Text.Length == 0)
+            cell.Text = "N/A";
+    },
+    // Carry the grid's own conditional colors into the Excel and PDF files.
+    ApplyCellStyles = true,
+    CellStyleResolver = grid.GridStyle.CellStyleResolver,
+    RowStyleResolver = grid.GridStyle.RowStyleResolver,
+};
+await grid.DataSource.ExportToExcelAsync(file, options);
+```
+
+`KumikoExportingCell` is one instance reused for every cell of an export, so a million cells allocate nothing for it:
+
+| Member | Meaning |
+|---|---|
+| `RowKind`, `Item`, `Column`, `ColumnIndex`, `FormatName` | What is being written: the row's kind (`Header`, `Data`, `GroupHeader`, `GroupSummary`, `TableSummary`), the item of a data row, the grid column (`null` for a group key column and a group header's title), the index in `KumikoExportSnapshot.Columns`, and `"CSV"`, `"Excel"` or `"PDF"`. |
+| `Value`, `Text` | What the cell holds; assign to change it (see below). |
+| `Style` | The cell's `KumikoCellStyle` (background, text color, font, alignment; padding is not written). Only used with `ApplyCellStyles`, by Excel and PDF. |
+| `Skip` | Write an empty cell. The row and column structure does not change, so Excel's used range and the PDF's column bands stay as planned. A style still paints the empty cell. |
+
+**Value versus text.** Excel in the default raw mode writes `Value` as a typed cell; CSV, PDF and display-text Excel
+write `Text`. Set only `Value` and the text is recomputed from it (invariant text in raw mode, the column's `Format`
+otherwise). Set only `Text` and the cell becomes a text cell with that text, even in raw mode, so `cell.Text = "N/A"`
+on a number column writes the string. Set both and both are written as given. A cell whose value you change is no longer
+the summary the grid computed, so it takes Excel's General format.
+
+**Which cells.** Every cell of the header, data, group summary and table summary rows, empty ones included (so an empty
+summary cell can be filled). A group header row has one cell, the title, in the first column. With
+`GroupLayout = Columns` the leading key columns have no grid column (`Column` is `null`).
+
+**Styles.** `ApplyCellStyles` is off by default; CSV ignores styles either way. With it on, a data cell's starting
+`Style` is what the grid would draw: the cell resolver's style over the column's `CellStyle`, with the row resolver's
+background, text color and font under both (the order the screen uses). A `KumikoSource` does not hold the style, so the
+resolvers are passed in the options (`grid.GridStyle.CellStyleResolver` and `RowStyleResolver`; a host can also read them
+from its `GridStyle` property). The callback can replace the style, merge with it (`KumikoCellStyle.Merge`) or set `null`;
+the starting instance can be shared, so assign a new one instead of changing it. The header, group and summary rows start
+without a style and keep their own look unless the callback sets one.
+
+- **Excel.** Background becomes the cell's fill, text color and font the font (family, size in points as grid pixels times
+  0.75, bold, italic), alignment the alignment, on top of the column's number format, so a styled number is still a number.
+  Equal styles share one cell format. Because the formats are only known after the sheet has been streamed, the style
+  sheet (`xl/styles.xml`) is written after the sheet in the package when `ApplyCellStyles` is on; readers do not care
+  about the order, and the Open XML SDK validator passes. Excel allows 512 fonts and 64,000 cell formats in a workbook; a
+  cell whose style would pass a limit keeps the look of its column and kind of row (the export does not fail).
+- **PDF.** Background, text color, font and alignment are drawn over the table's own look. Cell fonts are in grid pixels
+  and scaled by `GridUnitScale` and the column shrink, like the column `CellStyle`. Rows have one fixed height (from the
+  style's fonts): a larger cell font is clipped unless `WrapText` is on.
+
+**Threading.** The callback and the resolvers run where the values are read: on a thread-pool thread by default, and on
+the calling thread with `ReadOnCallerThread`. A callback or resolver that touches UI state or objects that are not
+thread-safe must set `ReadOnCallerThread`. They are called once per cell and pass over the rows; the PDF exporter reads
+the rows twice with `WrapText` and `MeasurePageCount`, so keep them deterministic. An exception from either surfaces
+from the export call unchanged.
+
 ## Excel
 
 The `KumikoUI.Export.Excel` package adds `ExportToExcelAsync` and `KumikoXlsxExporter` (an `IKumikoExporter`, so code
@@ -181,7 +250,9 @@ no scrolling):
   row of a page.
 - Group and table summary rows are printed in their own colors; a summary title runs on over the empty cells after it.
 - A column's `TextAlignment` is honored, and a left-aligned numeric column is printed right-aligned. A column's static
-  `CellStyle` (font, text and background color, alignment) applies to its data cells; host-side resolvers do not.
+  `CellStyle` (font, text and background color, alignment) applies to its data cells. The grid's cell and row style
+  resolvers apply with `ApplyCellStyles`, and `ExportingCell` can restyle any cell
+  ([Per-cell control and styles](#per-cell-control-and-styles)).
 - Image, Template and Selection columns (as for every format), ProgressBar columns and action-button columns are
   skipped unless listed in `KumikoExportOptions.Columns`.
 - Text that does not fit its cell ends with an ellipsis, unless `WrapText` is on; then rows grow to fit their text.
@@ -286,7 +357,7 @@ An exporter implements `IKumikoExporter` (`FormatName`, `FileExtension`, `MediaT
 public async Task ExportAsync(KumikoSource source, Stream destination, KumikoExportOptions? options = null,
     IProgress<KumikoExportProgress>? progress = null, CancellationToken cancellationToken = default)
 {
-    var snapshot = KumikoExportSnapshot.Create(source, options, autoValueMode: KumikoExportValueMode.RawValue);
+    var snapshot = KumikoExportSnapshot.CreateForFormat(source, options, KumikoExportValueMode.RawValue, FormatName);
     // snapshot.Columns: header, Format, Width, TextAlignment, ColumnType, IsFrozen; group key columns come first
     await snapshot.ForEachRowAsync(row =>
     {
@@ -306,7 +377,10 @@ public async Task ExportAsync(KumikoSource source, Stream destination, KumikoExp
   chunks.
 - `FormatDisplayText(value, column)` gives the display text of a value, for a typed writer whose number format cannot
   express the column's `Format`.
-- `snapshot.TotalRows`, `FrozenColumnCount`, `Culture` and `Options` complete the picture. `GetRowKind(i)` and
+- `snapshot.TotalRows`, `FrozenColumnCount`, `Culture` and `Options` complete the picture. A writer that wants
+  `ExportingCell` to know its name creates the snapshot with `KumikoExportSnapshot.CreateForFormat(source, options,
+  autoValueMode, FormatName)`; the callback and the styles are applied as the rows are enumerated, so a cell's `Text`,
+  `Value`, `IsSkipped` and `Style` are already final when the writer reads them. `GetRowKind(i)` and
   `GetRowLevel(i)` give the shape of a row (header row not counted) without reading a value, for a paged writer that
   counts its pages before writing the first one.
 
@@ -319,7 +393,10 @@ stream over a `MemoryStream` for very large exports so the output is not held ei
 
 The Excel writer streams the same way: each row is written as XML into a buffer that is compressed into the
 `ZipArchive` entry whenever it passes about 64 KB, so memory stays flat whatever the row count, and the destination
-need not be seekable. The style sheet is built from the columns before the first row, not from the data.
+need not be seekable. The style sheet is built from the columns before the first row, not from the data (with
+`ApplyCellStyles` the cell formats the data needs are added while the sheet streams, and the style sheet follows the
+sheet; a cell callback adds no allocation per cell, and the unit tests bound the memory of a 100,000-row by 10-column
+export with a callback and styles).
 
 The PDF writer holds one page of rows at a time. 100,000 rows × 6 columns on A4 (1,924 pages) take about 1.8 s and
 allocate about 167 MB in all (the cell texts and the encoded pages, none of it retained); the process's working set
