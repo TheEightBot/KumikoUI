@@ -36,7 +36,7 @@ public sealed partial class KumikoInputController
         if (column.FilterPopupFactory is not { } factory) return false;
 
         DrawnComponent? component = null;
-        var context = new KumikoFilterPopupContext(column, dataSource, () =>
+        var context = new KumikoFilterPopupContext(column, dataSource, style, () =>
         {
             if (component != null && ReferenceEquals(component, _customFilterPopup))
             {

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dg="clr-namespace:KumikoUI.Maui;assembly=KumikoUI.Maui"
+             xmlns:core="clr-namespace:KumikoUI.Core.Models;assembly=KumikoUI.Core"
+             x:Class="SampleApp.Maui.FilterPopupPage"
+             Title="Filter Popup">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="0">
+        <Label Text="Filter Popup"
+               FontSize="20"
+               FontAttributes="Bold"
+               Padding="16,12,16,0"
+               Grid.Row="0" />
+        <Label Text="Open the filter of State (codes shown as names), Status (Active first, Internal hidden) or Amount (the app's own range list)."
+               Padding="16,4,16,8"
+               Grid.Row="1" />
+
+        <dg:KumikoDataGrid x:Name="kumiko"
+                           Grid.Row="2"
+                           AllowSorting="True"
+                           AllowFiltering="True"
+                           GridDescription="Customers, with a customized filter popup"
+                           HorizontalOptions="Fill"
+                           VerticalOptions="Fill">
+            <dg:KumikoDataGrid.Columns>
+                <core:KumikoColumn Header="Name" PropertyName="Name" Width="170" />
+                <core:KumikoColumn Header="State" PropertyName="State" Width="130" />
+                <core:KumikoColumn Header="Status" PropertyName="Status" Width="130" />
+                <core:KumikoColumn x:Name="amountColumn" Header="Amount" PropertyName="Amount" Width="110" ColumnType="Numeric" />
+            </dg:KumikoDataGrid.Columns>
+        </dg:KumikoDataGrid>
+    </Grid>
+
+</ContentPage>

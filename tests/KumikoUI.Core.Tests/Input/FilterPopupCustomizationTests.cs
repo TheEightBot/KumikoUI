@@ -337,6 +337,7 @@ public class FilterPopupCustomizationTests
         var ctx = Assert.Single(contexts);
         Assert.Same(g.Amount, ctx.Column);
         Assert.Same(g.Source, ctx.Source);
+        Assert.Same(g.Style, ctx.Style);
         Assert.Null(ctx.ActiveFilter);
         Assert.True(popup.IsFocused);
         Assert.Equal(1, g.Opened);

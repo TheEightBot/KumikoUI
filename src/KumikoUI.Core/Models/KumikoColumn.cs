@@ -685,7 +685,8 @@ public class KumikoColumn : INotifyPropertyChanged
     /// Replaces the content of the column's filter popup. When set, opening the filter calls it with a
     /// <see cref="Components.KumikoFilterPopupContext"/>; a returned component is shown instead of the built-in
     /// <see cref="Components.DrawnFilterPopup"/>, below the header, with the grid's theme applied
-    /// (<see cref="Editing.CellEditorFactory.ApplyThemeToEditor"/>), keyboard focus (the grid routes every key to it
+    /// (<see cref="Editing.CellEditorFactory.ApplyThemeToEditor"/>; a component of your own reads
+    /// <see cref="Components.KumikoFilterPopupContext.Style"/>), keyboard focus (the grid routes every key to it
     /// first, so it handles Enter and Escape itself) and a press outside closing it. The component sets the filter with <see cref="Components.KumikoFilterPopupContext.Apply"/>
     /// and closes with <see cref="Components.KumikoFilterPopupContext.Close"/>. Returning null shows the built-in
     /// popup. Give the component a size (<see cref="Components.DrawnComponent.Bounds"/>) before returning it.

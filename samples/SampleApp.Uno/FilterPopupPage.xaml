@@ -1,0 +1,38 @@
+<Page x:Class="SampleApp.Uno.FilterPopupPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:kumiko="using:KumikoUI.Uno"
+      xmlns:core="using:KumikoUI.Core.Models"
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid Padding="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Filter Popup"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   Padding="16,12,16,0"
+                   Grid.Row="0" />
+        <TextBlock Text="Open the filter of State (codes shown as names), Status (Active first, Internal hidden) or Amount (the app's own range list)."
+                   TextWrapping="Wrap"
+                   Padding="16,4,16,8"
+                   Grid.Row="1" />
+
+        <kumiko:KumikoDataGrid x:Name="kumiko"
+                               Grid.Row="2"
+                               AllowSorting="True"
+                               AllowFiltering="True"
+                               GridDescription="Customers, with a customized filter popup">
+            <kumiko:KumikoDataGrid.Columns>
+                <core:KumikoColumn Header="Name" PropertyName="Name" Width="170" />
+                <core:KumikoColumn Header="State" PropertyName="State" Width="130" />
+                <core:KumikoColumn Header="Status" PropertyName="Status" Width="130" />
+                <core:KumikoColumn x:Name="amountColumn" Header="Amount" PropertyName="Amount" Width="110" ColumnType="Numeric" />
+            </kumiko:KumikoDataGrid.Columns>
+        </kumiko:KumikoDataGrid>
+    </Grid>
+</Page>

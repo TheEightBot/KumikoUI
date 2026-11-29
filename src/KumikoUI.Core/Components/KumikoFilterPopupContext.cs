@@ -14,15 +14,18 @@ public sealed class KumikoFilterPopupContext
     /// <summary>Initializes a new instance of the <see cref="KumikoFilterPopupContext"/> class.</summary>
     /// <param name="column">The column being filtered.</param>
     /// <param name="source">The data source the filter is set on.</param>
+    /// <param name="style">The grid's style, for the component to theme itself with.</param>
     /// <param name="close">Closes the popup.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
-    public KumikoFilterPopupContext(KumikoColumn column, KumikoSource source, Action close)
+    public KumikoFilterPopupContext(KumikoColumn column, KumikoSource source, KumikoStyle style, Action close)
     {
         ArgumentNullException.ThrowIfNull(column);
         ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(close);
         Column = column;
         Source = source;
+        Style = style;
         _close = close;
         ActiveFilter = column.ActiveFilter;
     }
@@ -32,6 +35,13 @@ public sealed class KumikoFilterPopupContext
 
     /// <summary>The data source the filter is set on.</summary>
     public KumikoSource Source { get; }
+
+    /// <summary>
+    /// The grid's style when the popup opened. The grid themes the known components itself
+    /// (<see cref="Editing.CellEditorFactory.ApplyThemeToEditor"/>); a component of your own takes its colors,
+    /// fonts and icons from here, for example <see cref="KumikoStyle.AccentColor"/> and <see cref="KumikoStyle.IconProvider"/>.
+    /// </summary>
+    public KumikoStyle Style { get; }
 
     /// <summary>The filter the column had when the popup opened, or null when it had none.</summary>
     public FilterDescription? ActiveFilter { get; }

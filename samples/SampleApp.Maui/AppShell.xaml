@@ -74,6 +74,12 @@
             Route="EmptyViewPage" />
 
         <ShellContent
+            Title="Filter Popup"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:FilterPopupPage}"
+            Route="FilterPopupPage" />
+
+        <ShellContent
             Title="Export"
             Icon="icon_data.png"
             ContentTemplate="{DataTemplate local:ExportPage}"

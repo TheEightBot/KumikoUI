@@ -156,8 +156,9 @@ KumikoUI.Core.Components.KumikoFilterPopupContext.ActiveFilter.get -> KumikoUI.C
 KumikoUI.Core.Components.KumikoFilterPopupContext.Apply(KumikoUI.Core.Models.FilterDescription? filter) -> void
 KumikoUI.Core.Components.KumikoFilterPopupContext.Close() -> void
 KumikoUI.Core.Components.KumikoFilterPopupContext.Column.get -> KumikoUI.Core.Models.KumikoColumn!
-KumikoUI.Core.Components.KumikoFilterPopupContext.KumikoFilterPopupContext(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.KumikoSource! source, System.Action! close) -> void
+KumikoUI.Core.Components.KumikoFilterPopupContext.KumikoFilterPopupContext(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoStyle! style, System.Action! close) -> void
 KumikoUI.Core.Components.KumikoFilterPopupContext.Source.get -> KumikoUI.Core.Models.KumikoSource!
+KumikoUI.Core.Components.KumikoFilterPopupContext.Style.get -> KumikoUI.Core.Models.KumikoStyle!
 KumikoUI.Core.Components.KumikoFilterPopupEventArgs
 KumikoUI.Core.Components.KumikoFilterPopupEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
 KumikoUI.Core.Components.KumikoFilterPopupEventArgs.KumikoFilterPopupEventArgs(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Components.DrawnComponent! popup) -> void
