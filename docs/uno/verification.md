@@ -185,6 +185,21 @@ this work lists where.
     pointer click and arrow keys (`xdotool` in the same session) its description stayed "200 rows, 11 columns" (no
     current cell) and no focused state appeared, unlike Windows (note 26); that may be an input effect of the
     window-manager-less Xvfb session and was not investigated further. Orca was not run.
+34. **AT-SPI on Linux, current cell and causes (2026-11-29, #287).** The same run as note 33 on `main`. The
+    missing current cell in note 33 was not an Xvfb effect: the grid took no pointer input at all on Uno 7, because
+    its root panel had no background and Uno 7's Skia surface element is not hit-testable (#496, fixed by giving the
+    panel a transparent background). With that fix, a click on a cell makes the grid's AT-SPI description follow
+    the current cell ("200 rows, 13 columns, current cell row 5 column 2"), so the help-text path
+    (`RaisePropertyChangedEvent(HelpText)` → Uno's `UpdateHelpText` → `accessible-description` change) works. What is
+    left is in Uno's X11 bridge (`src/Uno.UI.Runtime.X11/Accessibility/`, unchanged on Uno's main branch on
+    2026-11-29):
+    - **Role.** `AtspiRoleMap.GetRole` has no entry for `AutomationControlType.DataGrid` or `Table`, so both fall
+      back to `panel`. Uno would need `DataGrid`/`Table` → `ATSPI_ROLE_TABLE` (55); KumikoUI cannot pick the role.
+    - **Focus.** Keyboard focus is on the grid's hidden proxy `TextBox`, which is Raw. `X11Accessibility.SetNativeFocus`
+      does not publish Raw elements and clears the focused node instead of moving focus to the nearest published
+      ancestor (the grid), so the grid never reports `focused`. Windows' bridge reports the grid as focused (note 26).
+    - **Cells.** Table, Selection and per-cell children need the per-cell accessibility tree (spec #79), planned with
+      the shared accessibility model (#456).
 
 ## Fixed during the pass
 
@@ -289,9 +304,10 @@ Each open item has an issue; repro steps are against `samples/SampleApp.Uno`.
   Orca sees nothing of the app, the grid included (note 27). **Rechecked on Uno 7.0.65 (note 33): the bridge now
   exists** (upstream [unoplatform/uno#24380](https://github.com/unoplatform/uno/issues/24380), PR
   [#24381](https://github.com/unoplatform/uno/pull/24381), merged 2026-11-04), so the app, its window and the
-  grid are in the tree. What is left is on the KumikoUI side: the grid is one `panel` with no table, selection or
+  grid are in the tree. As of note 33, the grid is one `panel` with no table, selection or
   action interface, its description does not follow the current cell, and it did not report a focus state in the
-  probe (note 33).
+  probe (note 33). Rechecked on 2026-11-29 (note 34): with #496 fixed the description follows the current
+  cell; the table role and the focused state need changes in Uno's X11 bridge, and the cells need #79.
 
 ## Recommendation and decision: KumikoUI.Uno ships in 1.0.0
 
