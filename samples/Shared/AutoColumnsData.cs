@@ -10,7 +10,9 @@ public enum AutoOrderStatus { Open, Shipped, Delivered, Returned }
 /// <summary>
 /// A row of the Auto Columns page. The grid generates its columns from these properties: the DataAnnotations
 /// attributes set the headers, order, formats and read-only columns, and <c>[KumikoGridItem]</c> lets the source
-/// generator emit that metadata, so generation needs no reflection (Native AOT and full trimming).
+/// generator emit that metadata, so generation needs no reflection (Native AOT and full trimming). The validation
+/// attributes refuse invalid edits when the grid's <c>AnnotationValidation</c> is on (#352); the generator emits them
+/// too, so validation needs no reflection either.
 /// </summary>
 [KumikoGridItem]
 public class AutoOrder
@@ -20,7 +22,9 @@ public class AutoOrder
     [Editable(false)]
     public int Id { get; set; }
 
-    /// <summary>The customer's name.</summary>
+    /// <summary>The customer's name: required, at most 20 characters.</summary>
+    [Required(ErrorMessage = "Enter the customer's name.")]
+    [StringLength(20)]
     public string Customer { get; set; } = "";
 
     /// <summary>When the order was placed; the short name is the header.</summary>
@@ -32,10 +36,12 @@ public class AutoOrder
     [DisplayFormat(DataFormatString = "{0:C2}")]
     public decimal Total { get; set; }
 
-    /// <summary>The number of items.</summary>
+    /// <summary>The number of items, from 1 to 99.</summary>
+    [Range(1, 99)]
     public int Quantity { get; set; }
 
-    /// <summary>Whether the order is paid: a check box column.</summary>
+    /// <summary>Whether the order is paid: a check box column. A delivered order stays paid (a custom rule).</summary>
+    [PaidWhenDelivered]
     public bool Paid { get; set; }
 
     /// <summary>The order state: a drop-down column with the enum's values.</summary>
@@ -55,8 +61,9 @@ public class AutoOrder
 [KumikoGridItem]
 public class AutoProduct
 {
-    /// <summary>The stock keeping unit.</summary>
+    /// <summary>The stock keeping unit: "KU-" and four digits.</summary>
     [Display(Name = "SKU")]
+    [RegularExpression(@"^KU-\d{4}$", ErrorMessage = "{0} is KU- and four digits.")]
     public string Sku { get; set; } = "";
 
     /// <summary>The product name.</summary>
@@ -64,6 +71,7 @@ public class AutoProduct
 
     /// <summary>The unit price.</summary>
     [DisplayFormat(DataFormatString = "{0:C2}")]
+    [Range(0.01, 10_000.0, ErrorMessage = "{0} is between {1} and {2}.")]
     public decimal Price { get; set; }
 
     /// <summary>Whether the product can be ordered.</summary>
@@ -72,6 +80,20 @@ public class AutoProduct
     /// <summary>A hidden property.</summary>
     [Browsable(false)]
     public string Supplier { get; set; } = "";
+}
+
+/// <summary>A custom validation rule: a delivered order cannot be marked unpaid.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class PaidWhenDeliveredAttribute : ValidationAttribute
+{
+    /// <summary>Creates the rule with its default message.</summary>
+    public PaidWhenDeliveredAttribute() : base("A delivered order stays paid.") { }
+
+    /// <inheritdoc />
+    protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) =>
+        value is false && validationContext.ObjectInstance is AutoOrder { Status: AutoOrderStatus.Delivered }
+            ? new ValidationResult(FormatErrorMessage(validationContext.DisplayName))
+            : ValidationResult.Success;
 }
 
 /// <summary>Sample data for the Auto Columns page.</summary>

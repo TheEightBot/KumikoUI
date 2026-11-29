@@ -1379,12 +1379,13 @@ A custom editor's value is committed when it implements `IValueEditor` (`Value`,
 
 An edit is written only when the user changed the value. Opening an editor and leaving it never touches the cell: a combo box or picker whose cell value isn't in its list opens with nothing selected, and a date picker opens empty on an empty cell and keeps the cell's time of day when a new date is picked.
 
-When a changed value is committed (Enter, Tab, leaving the cell), it goes through four steps:
+When a changed value is committed (Enter, Tab, leaving the cell), it goes through these steps:
 
 1. **Conversion** to the property's type, in `DataSource.Culture`: every numeric type (whole numbers only for integer types, and in range), `decimal` at full precision, `bool`, `char`, `Guid`, enums (by name, or by a defined number), `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `string`, and the nullable form of each. Blank text clears a nullable property and is an error for a non-nullable one. Text that doesn't convert is an error ("Enter a number.", "Enter a whole number.", "Enter a valid date.", ...). The conversion is `KumikoValueConverter.TryConvert`, which you can call yourself.
 2. **The grid's validator**, `CellValidator` (a host property, also on `EditSession`), with the converted value.
-3. **The write.** A setter that throws is an error, and its exception message is shown.
-4. **The item's own validation.** `IDataErrorInfo` and `INotifyDataErrorInfo` are checked with the new value in place; an error writes the original value back.
+3. **The property's validation attributes**, with `AnnotationValidation="On"` (see [Validation attributes](#validation-attributes)).
+4. **The write.** A setter that throws is an error, and its exception message is shown.
+5. **The item's own validation.** `IDataErrorInfo` and `INotifyDataErrorInfo` are checked with the new value in place; an error writes the original value back.
 
 ```csharp
 kumiko.CellValidator = (row, column, value) => value switch
@@ -1406,6 +1407,36 @@ kumiko.ValidationFailed += (_, e) =>
 | Info (`Severity = ValidationSeverity.Info`) | closes | written | raised, `Committed = true` |
 
 Changing the value in the editor clears the message. While a value is refused, the gestures that would end the edit (sorting, filtering, grouping, a tap or long press on another cell, Tab, Enter, the navigation keys) are ignored and the editor stays focused. The editor shows numbers and dates in the grid's culture (`3,5` under `de-DE`), so the text parses back to the same value. `DataSource.SetCellValue` converts the same way and returns whether the value was written.
+
+### Validation attributes
+
+Models that already declare their rules with `System.ComponentModel.DataAnnotations` attributes need not restate them in a `CellValidator`. Set `AnnotationValidation` (`KumikoAnnotationValidation`, a host property, also on `EditSession`) to `On`, and a commit or a check box toggle is refused, before the item is written, when a validation attribute of the edited property rejects the converted value: `[Required]`, `[Range]`, `[StringLength]`, `[RegularExpression]`, `[EmailAddress]` and the others, and your own `ValidationAttribute` subclasses. The default is `Off`, so models that carry attributes for another framework behave as before.
+
+```csharp
+using System.ComponentModel.DataAnnotations;
+using KumikoUI.Core.Data;
+
+[KumikoGridItem]
+public class Order
+{
+    [Required(ErrorMessage = "Enter the customer's name.")]
+    [StringLength(20)]
+    public string Customer { get; set; } = "";
+
+    [Range(1, 99)]
+    [Display(Name = "Quantity ordered")] // "The field Quantity ordered must be between 1 and 99."
+    public int Quantity { get; set; }
+}
+```
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Orders}" AnnotationValidation="On" />
+```
+
+- **Messages** come from the attribute: its `ErrorMessage`, its resource-based message (`ErrorMessageResourceType` and `ErrorMessageResourceName`), or the framework's default message, formatted with the display name from `[Display(Name = ...)]` (read from its `ResourceType` in the current culture) or the property name. A refused value is shown and reported like any other error (`CurrentValidation`, `ValidationFailed`, the screen reader announcement), and `Required` runs first.
+- **Order.** The check runs after `CellValidator` and before the write, so an invalid value never reaches the item (unlike the item's own validation, nothing is written back). A toggle is refused the same way, with `CellEndEdit` reporting `Committed = false`.
+- **Scope.** Only property attributes are checked. For a nested path (`Address.City`) the rules of the last segment run on the object that declares it. Columns written through `ValueSetter` are not checked. Class-level rules (`IValidatableObject`, a class `[CustomValidation]`) are not part of cell validation.
+- **Native AOT and trimming.** For `[KumikoGridItem]` types the source generator emits code that constructs each attribute with its arguments and calls `ValidationAttribute.GetValidationResult` with a `ValidationContext` that names the property, so no attribute is read through reflection. An attribute whose constructor requires unreferenced code (`[MaxLength]`, `[MinLength]`, `[Length]`, `[Compare]`, `[Range(typeof(...), ...)]`) is checked only while reflection property access is supported, and the generator says so (`KUMIKO004`, info); one it cannot construct (an attribute type the generated code cannot name) is reported as `KUMIKO003` and not checked. Other types are validated through reflection while it is supported; with it off, their attributes are ignored and a warning is traced once per type. A hand-written `IKumikoAccessorProvider` states the rules with the `KumikoPropertyAccessor` constructor that takes an `IKumikoPropertyValidator` (for example a `KumikoAnnotationValidator`); passing null there means "no rules".
 
 ---
 
@@ -1925,6 +1956,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `EditTextSelectionMode` | `EditTextSelectionMode` | `SelectAll` | Text selection when editing starts. |
 | `DismissKeyboardOnEnter` | `bool` | true | Enter ends editing; false keeps editing on the next row. |
 | `CellValidator` | `Func<int, int, object?, CellValidationResult>` | null | Validates a converted value before it is written (row, column, value). |
+| `AnnotationValidation` | `KumikoAnnotationValidation` | `Off` | `On` checks commits and toggles against the property's DataAnnotations validation attributes ([Validation attributes](#validation-attributes)). |
 | `ShowHorizontalGridLines` | `bool?` | null (style: on) | Lines between rows. |
 | `ShowVerticalGridLines` | `bool?` | null (style: on) | Lines between columns. |
 | `AlternateRowBackground` | `Color?` | null (style) | Color of alternate rows; setting it also turns shading on. |
@@ -2781,7 +2813,7 @@ All KumikoUI packages are marked `IsAotCompatible` and build with no trimming or
 
 With reflection off, a property that no tier can serve reads as `null`, edits to it are ignored, and a warning naming the type and property is traced once.
 
-[Generated columns](#generated-columns) follow the same rule: `[KumikoGridItem]` also emits the list of properties with their DataAnnotations attributes, read at compile time, and `KumikoColumnMetadataRegistry.Register(type, provider)` takes your own `IKumikoColumnMetadataProvider`. Without either, and with reflection off, a type generates no columns and a warning is traced once.
+[Generated columns](#generated-columns) follow the same rule: `[KumikoGridItem]` also emits the list of properties with their DataAnnotations attributes, read at compile time, and `KumikoColumnMetadataRegistry.Register(type, provider)` takes your own `IKumikoColumnMetadataProvider`. Without either, and with reflection off, a type generates no columns and a warning is traced once. [Validation attributes](#validation-attributes) work the same way: the generator emits each property's validators, so `AnnotationValidation` needs no reflection either.
 
 ```csharp
 using KumikoUI.Core.Data;
@@ -2815,7 +2847,7 @@ public static class CustomerColumns
 
 CI publishes a Native AOT console smoke app (Linux, Windows and macOS) and the MAUI sample with Native AOT (iOS and Mac Catalyst), and the Uno WebAssembly sample trimmed. The sample row types use `[KumikoGridItem]` accessors.
 
-The generator reports `KUMIKO001` for generic types and `KUMIKO002` for types it can't reference (private, protected or file-local); use delegates or a provider for those. Generated and delegate reads are measured in `bench/KumikoUI.Benchmarks` (`PropertyAccessBenchmarks`).
+The generator reports `KUMIKO001` for generic types and `KUMIKO002` for types it can't reference (private, protected or file-local); use delegates or a provider for those. `KUMIKO003` (warning) names a validation attribute it cannot construct, and `KUMIKO004` (info) one that is checked only while reflection is on. Generated and delegate reads are measured in `bench/KumikoUI.Benchmarks` (`PropertyAccessBenchmarks`).
 
 ---
 
