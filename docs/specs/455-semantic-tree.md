@@ -21,7 +21,7 @@ This spec splits #79's design into two layers that do not know about each other'
 
 Host adapters consume only the tree, so one adapter per host serves every control. The tree is virtualized: only realized nodes exist, totals are always stated, and any item can be produced on demand.
 
-Type and member names in this spec are proposals. Every new public type is marked experimental under the accessibility diagnostic id that #459 assigns, and nothing in `PublicAPI.Shipped.txt` changes.
+Type and member names in this spec are proposals. Every new public type, and every member this spec adds to a shipped type, is marked `[Experimental("KUMIKOEXP001")]`, the kernel and host kit id of the [experimental API policy](../VERSIONING.md#experimental-api) (#459), and nothing in `PublicAPI.Shipped.txt` changes.
 
 ## 2. Why a new spec instead of rewriting #79
 
@@ -759,14 +759,14 @@ UIA: `DataItem` rows with ExpandCollapse and the level, position-in-set and size
 | 7 | A designatable row-header column | **Partly answered** | The model has a `RowHeader` role (the pivot grid and the scheduler need it). Adding `KumikoColumn.IsRowHeader` to the datagrid is a public API decision. Owner: maintainer. |
 | 8 | iOS data table row 0: header in the row range or only through header elements | **Deferred** | Owner: #456 (iOS adapter step, #79 I1). |
 | 9 | Link MAUI's iOS and Android adapters into `KumikoUI.Uno` for non-Skia mobile heads | **Answered** | No. Uno's mobile heads wait for upstream Skia accessibility (#79 U1). Revisit only if the Uno host gains a native-renderer mobile head. |
-| 10 | Public or internal surface | **Answered** | Public, because new control assemblies (`KumikoUI.Charts`, `KumikoUI.Scheduling`, `KumikoUI.Gantt`) must implement element sources without `InternalsVisibleTo` (research D.3). Every type is marked experimental under #459's accessibility diagnostic id and graduates with the first control that leaves experimental; the shipped API is not touched. |
+| 10 | Public or internal surface | **Answered** | Public, because new control assemblies (`KumikoUI.Charts`, `KumikoUI.Scheduling`, `KumikoUI.Gantt`) must implement element sources without `InternalsVisibleTo` (research D.3). Every type is marked experimental under `KUMIKOEXP001` (#459) and graduates with the first control that leaves experimental; the shipped API is not touched. |
 | 11 | Non-drag column resize | **Answered** | Yes: `Grow` and `Shrink` actions on resizable column headers (one step = the keyboard resize step), with labels from `KumikoStrings`. The same actions serve splitters, appointments and task bars. |
 
 ### 11.2 New questions
 
 | # | Question | Owner |
 |---|---|---|
-| N1 | The accessibility diagnostic id, and whether experimental marking on members added to shipped types (`KumikoColumn`, `KumikoStrings`) is needed or only on new types | #459 |
+| N1 | ~~The accessibility diagnostic id, and whether members added to shipped types (`KumikoColumn`, `KumikoStrings`) are marked too~~ **Answered by #459:** `KUMIKOEXP001` (kernel and host kit), and members a family adds to a shipped type carry the attribute too | #459 |
 | N2 | One UIA peer source set for WinUI and WPF with namespace aliases, or two copies | #439 (WPF host comes first) |
 | N3 | Blazor mirror driven by interop payloads or by the render tree | #442 |
 | N4 | Avalonia provider coverage for grid, table, level and set position | #441 (spike) |
