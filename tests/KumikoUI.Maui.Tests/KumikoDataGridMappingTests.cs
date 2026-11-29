@@ -478,6 +478,53 @@ public class KumikoDataGridMappingTests
     }
 
     [Fact]
+    public void ApplyLayoutState_WithParts_RestoresExpansionSelectionScrollAndSummaries()
+    {
+        var options = new KumikoLayoutCaptureOptions
+        {
+            Parts = KumikoLayoutParts.All,
+            ItemKeySelector = item => ((Person)item).Name,
+        };
+        var grid = GridWithColumns(out _, out _);
+        grid.GroupDescriptions.Add(new GroupDescription("Age"));
+        grid.DataSource.ToggleGroupExpansion(2); // the second group is collapsed (row 0 and 2 are headers)
+        grid.TableSummaryRows.Add(new TableSummaryRow("Totals") { Columns = { new SummaryColumnDescription("Age", SummaryType.Sum) } });
+        grid.Selection.SetSelectedItems(new[] { grid.DataSource.GetItem(1) });
+        string json = grid.GetLayoutState(options).ToJson();
+
+        var restored = GridWithColumns(out _, out _);
+        restored.ApplyLayoutState(KumikoLayoutState.FromJson(json), options);
+
+        Assert.Single(restored.GroupDescriptions);
+        var headers = Enumerable.Range(0, restored.DataSource.RowCount)
+            .Select(restored.DataSource.GetGroupHeaderInfo).Where(info => info != null).ToList();
+        Assert.Contains(headers, info => !info!.IsExpanded);
+        Assert.Single(restored.TableSummaryRows);                  // the bound collection follows the source
+        Assert.Single(restored.DataSource.TableSummaryRows);
+        Assert.Equal("P0", ((Person)Assert.Single(restored.Selection.SelectedItems)).Name);
+
+        // A later change of the bound collection does not bring the old rows back
+        restored.TableSummaryRows.Clear();
+        Assert.Empty(restored.DataSource.TableSummaryRows);
+    }
+
+    [Fact]
+    public void ApplyLayoutState_WithoutOptions_LeavesTheNewPartsAlone()
+    {
+        var options = new KumikoLayoutCaptureOptions { Parts = KumikoLayoutParts.All, ItemKeySelector = item => ((Person)item).Name };
+        var grid = GridWithColumns(out _, out _);
+        grid.TableSummaryRows.Add(new TableSummaryRow("Totals") { Columns = { new SummaryColumnDescription("Age", SummaryType.Sum) } });
+        var state = grid.GetLayoutState(options);
+
+        var other = GridWithColumns(out _, out _);
+        other.ApplyLayoutState(state);
+
+        Assert.Empty(other.TableSummaryRows);
+        Assert.Equal(KumikoLayoutState.LatestVersion, grid.GetLayoutState().Version);
+        Assert.Null(grid.GetLayoutState().TableSummaryRows);
+    }
+
+    [Fact]
     public void TableSummaryRows_AddAndRemove_AreMirroredInTheDataSource()
     {
         var grid = new KumikoDataGrid();

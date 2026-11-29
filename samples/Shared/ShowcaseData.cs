@@ -61,6 +61,16 @@ public static class ShowcaseData
 
     private static readonly KumikoRowStyle InactiveRowStyle = new() { TextColor = KumikoColor.Gray };
 
+    /// <summary>
+    /// The layout options of the Events page: every part of the grid state (columns, grouping, expanded groups,
+    /// selection, scroll position and summary rows), with rows named by their number.
+    /// </summary>
+    public static KumikoLayoutCaptureOptions LayoutOptions { get; } = new()
+    {
+        Parts = KumikoLayoutParts.All,
+        ItemKeySelector = item => item is ShowcaseRow row ? row.Id.ToString(CultureInfo.InvariantCulture) : null,
+    };
+
     /// <summary>Creates deterministic rows.</summary>
     /// <param name="count">How many rows.</param>
     /// <param name="avatarPath">Maps an avatar number (1 to 8) to the host's app package path of that image.</param>

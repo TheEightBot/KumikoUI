@@ -3,7 +3,7 @@ using KumikoUI.Core.Models;
 namespace KumikoUI.Uno;
 
 /// <summary>
-/// Column order and saved layouts: <see cref="GetLayoutState"/> and <see cref="ApplyLayoutState"/>, and keeping
+/// Column order and saved layouts: <see cref="GetLayoutState()"/> and <see cref="ApplyLayoutState(KumikoLayoutState)"/>, and keeping
 /// <see cref="Columns"/> and <see cref="GroupDescriptions"/> in step when the data source changes their order.
 /// </summary>
 public partial class KumikoDataGrid
@@ -17,20 +17,50 @@ public partial class KumikoDataGrid
     /// and the grouping. Save it with <see cref="KumikoLayoutState.ToJson"/>.
     /// </summary>
     /// <returns>A new <see cref="KumikoLayoutState"/>, independent of the grid.</returns>
-    public KumikoLayoutState GetLayoutState() => KumikoLayoutState.Capture(_dataSource);
+    public KumikoLayoutState GetLayoutState() => GetLayoutState(null);
 
     /// <summary>
-    /// Restore a layout taken with <see cref="GetLayoutState"/> (or read with
+    /// The grid's current layout with the parts that <paramref name="options"/> picks: besides the columns and the
+    /// grouping, which groups are expanded, the selection and current cell, the scroll position and the summary rows
+    /// (see <see cref="KumikoLayoutParts"/>). The selection needs <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/>.
+    /// </summary>
+    /// <param name="options">The parts to take; null takes <see cref="KumikoLayoutParts.Default"/>, as
+    /// <see cref="GetLayoutState()"/> does.</param>
+    /// <returns>A new <see cref="KumikoLayoutState"/>, independent of the grid.</returns>
+    public KumikoLayoutState GetLayoutState(KumikoLayoutCaptureOptions? options) =>
+        KumikoLayoutState.Capture(_dataSource, _selection, _scroll, _style, options);
+
+    /// <summary>
+    /// Restore a layout taken with <see cref="GetLayoutState()"/> (or read with
     /// <see cref="KumikoLayoutState.FromJson"/>), as one change. Columns are matched by
     /// <see cref="KumikoColumn.Key"/> or <see cref="KumikoColumn.PropertyName"/>; see
-    /// <see cref="KumikoLayoutState.ApplyTo"/>. <see cref="Columns"/> and <see cref="GroupDescriptions"/> follow.
+    /// <see cref="KumikoLayoutState.ApplyTo(KumikoSource)"/>. <see cref="Columns"/> and <see cref="GroupDescriptions"/> follow.
     /// </summary>
     /// <param name="state">The layout to apply.</param>
-    public void ApplyLayoutState(KumikoLayoutState state)
+    public void ApplyLayoutState(KumikoLayoutState state) => ApplyLayoutState(state, null);
+
+    /// <summary>
+    /// Restore the parts of a layout that <paramref name="options"/> picks, as one change to the data source (one
+    /// rebuild): columns and grouping, then the expanded groups and summary rows, then the selection and the scroll
+    /// position. A part the layout does not hold is left alone. The selection and the scroll position wait for the
+    /// rebuild when it runs in the background (<see cref="KumikoSource.BackgroundRebuildThreshold"/>), and scrolling
+    /// can be done before the first layout pass. <see cref="Columns"/>, <see cref="GroupDescriptions"/>,
+    /// <see cref="TableSummaryRows"/> and <see cref="GroupSummaryRows"/> follow. See
+    /// <see cref="KumikoLayoutState.ApplyTo(KumikoSource, KumikoSelectionModel?, KumikoLayoutCaptureOptions?)"/>.
+    /// </summary>
+    /// <param name="state">The layout to apply.</param>
+    /// <param name="options">The parts to apply and the item key selector; null applies
+    /// <see cref="KumikoLayoutParts.Default"/>, as <see cref="ApplyLayoutState(KumikoLayoutState)"/> does.</param>
+    public void ApplyLayoutState(KumikoLayoutState state, KumikoLayoutCaptureOptions? options)
     {
         ArgumentNullException.ThrowIfNull(state);
-        state.ApplyTo(_dataSource);
+        var parts = options?.Parts ?? KumikoLayoutParts.Default;
+        state.ApplyTo(_dataSource, _selection, options);
         SyncGroupDescriptionsFromSource();
+        if ((parts & KumikoLayoutParts.Summaries) != 0)
+            SyncSummaryRowsFromSource();
+        if ((parts & KumikoLayoutParts.Scroll) != 0)
+            state.Scroll?.ApplyTo(_scroll, _dataSource, _style, options);
         Invalidate();
     }
 
@@ -72,6 +102,32 @@ public partial class KumikoDataGrid
             groups.Clear();
             foreach (var group in _dataSource.GroupDescriptions)
                 groups.Add(group);
+        }
+        finally
+        {
+            _syncingFromSource = false;
+        }
+    }
+
+    // A layout replaced the data source's summary rows: the bound collections follow, so a later change of one of them
+    // does not put the old rows back.
+    private void SyncSummaryRowsFromSource()
+    {
+        _syncingFromSource = true;
+        try
+        {
+            if (!TableSummaryRows.SequenceEqual(_dataSource.TableSummaryRows))
+            {
+                TableSummaryRows.Clear();
+                foreach (var row in _dataSource.TableSummaryRows)
+                    TableSummaryRows.Add(row);
+            }
+            if (!GroupSummaryRows.SequenceEqual(_dataSource.GroupSummaryRows))
+            {
+                GroupSummaryRows.Clear();
+                foreach (var row in _dataSource.GroupSummaryRows)
+                    GroupSummaryRows.Add(row);
+            }
         }
         finally
         {
