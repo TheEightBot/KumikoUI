@@ -1023,3 +1023,78 @@ virtual KumikoUI.Core.Rendering.TextSummaryCellRenderer.Render(KumikoUI.Core.Ren
 ~override KumikoUI.Core.Export.KumikoExportProgress.ToString() -> string
 ~override KumikoUI.Core.Input.KumikoShortcut.Equals(object obj) -> bool
 ~override KumikoUI.Core.Input.KumikoShortcut.ToString() -> string
+KumikoUI.Core.Hierarchy.KumikoHierarchyBinding
+KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
+KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind.Replace = 1 -> KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
+KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind.Reset = 0 -> KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
+KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs
+KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.InsertedCount.get -> int
+KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.Kind.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
+KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.KumikoHierarchyChangedEventArgs(KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind kind, int startIndex, int removedCount, int insertedCount) -> void
+KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.RemovedCount.get -> int
+KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.StartIndex.get -> int
+KumikoUI.Core.Hierarchy.KumikoHierarchyIssue
+KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.Item.get -> object!
+KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.Kind.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.Cycle = 1 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.DuplicateId = 3 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.DuplicateItem = 2 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.Orphan = 0 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+KumikoUI.Core.Hierarchy.KumikoHierarchyNode
+KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Children.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyNode!>!
+KumikoUI.Core.Hierarchy.KumikoHierarchyNode.HasChildren.get -> bool
+KumikoUI.Core.Hierarchy.KumikoHierarchyNode.IsExpanded.get -> bool
+KumikoUI.Core.Hierarchy.KumikoHierarchyNode.IsMatch.get -> bool
+KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Item.get -> object!
+KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Level.get -> int
+KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Parent.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyNode?
+KumikoUI.Core.Hierarchy.KumikoHierarchyNode.RowIndex.get -> int
+KumikoUI.Core.Hierarchy.KumikoHierarchyRow
+KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Equals(KumikoUI.Core.Hierarchy.KumikoHierarchyRow other) -> bool
+KumikoUI.Core.Hierarchy.KumikoHierarchyRow.HasChildren.get -> bool
+KumikoUI.Core.Hierarchy.KumikoHierarchyRow.IsExpanded.get -> bool
+KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Item.get -> object?
+KumikoUI.Core.Hierarchy.KumikoHierarchyRow.KumikoHierarchyRow() -> void
+KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Level.get -> int
+KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Node.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyNode?
+KumikoUI.Core.Hierarchy.KumikoHierarchyShape
+KumikoUI.Core.Hierarchy.KumikoHierarchyShape.ChildCollection = 0 -> KumikoUI.Core.Hierarchy.KumikoHierarchyShape
+KumikoUI.Core.Hierarchy.KumikoHierarchyShape.ParentId = 1 -> KumikoUI.Core.Hierarchy.KumikoHierarchyShape
+KumikoUI.Core.Hierarchy.KumikoHierarchySource
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.Binding.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.CollapseAll() -> void
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.Dispose() -> void
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.ExpandAll() -> void
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.ExpandTo(object! item) -> bool
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.Filter.get -> System.Predicate<object!>?
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.Filter.set -> void
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.FindNode(object! item) -> KumikoUI.Core.Hierarchy.KumikoHierarchyNode?
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.IsExpanded(object! item) -> bool
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.IsExpandedByDefault.get -> bool
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.IsExpandedByDefault.set -> void
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.Issues.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyIssue!>!
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.ItemsSource.get -> System.Collections.IEnumerable?
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.ItemsSource.set -> void
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.KumikoHierarchySource(KumikoUI.Core.Hierarchy.KumikoHierarchyBinding! binding) -> void
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.Refresh() -> void
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.RefreshAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.Roots.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyNode!>!
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.Rows.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyRow>!
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.RowsChanged -> System.EventHandler<KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs!>?
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.SetExpanded(object! item, bool expanded) -> void
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.SortComparer.get -> System.Collections.Generic.IComparer<object!>?
+KumikoUI.Core.Hierarchy.KumikoHierarchySource.SortComparer.set -> void
+abstract KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.Shape.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyShape
+override KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.ToString() -> string!
+override KumikoUI.Core.Hierarchy.KumikoHierarchyNode.ToString() -> string!
+override KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Equals(object? obj) -> bool
+override KumikoUI.Core.Hierarchy.KumikoHierarchyRow.GetHashCode() -> int
+static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromChildren(System.Func<object!, System.Collections.IEnumerable?>! childrenSelector) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromChildrenProperty(string! propertyName) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentId(System.Func<object!, object?>! idSelector, System.Func<object!, object?>! parentIdSelector) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentId(System.Func<object!, object?>! idSelector, System.Func<object!, object?>! parentIdSelector, System.Collections.Generic.IEqualityComparer<object!>? idComparer) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentIdProperties(string! idPropertyName, string! parentIdPropertyName) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentIdProperties(string! idPropertyName, string! parentIdPropertyName, System.Collections.Generic.IEqualityComparer<object!>? idComparer) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+static KumikoUI.Core.Hierarchy.KumikoHierarchyRow.operator !=(KumikoUI.Core.Hierarchy.KumikoHierarchyRow left, KumikoUI.Core.Hierarchy.KumikoHierarchyRow right) -> bool
+static KumikoUI.Core.Hierarchy.KumikoHierarchyRow.operator ==(KumikoUI.Core.Hierarchy.KumikoHierarchyRow left, KumikoUI.Core.Hierarchy.KumikoHierarchyRow right) -> bool
