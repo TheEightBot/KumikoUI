@@ -5,6 +5,7 @@ using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
 using KumikoUI.Export.Excel;
 using KumikoUI.SkiaSharp;
+using KumikoUI.SkiaSharp.Export;
 using SkiaSharp;
 
 // Exercises the grid engine end to end under Native AOT: columns resolved through generated accessors, sorting,
@@ -104,6 +105,23 @@ using (var zip = new System.IO.Compression.ZipArchive(new MemoryStream(xlsxStrea
     Check(sheetXml.Contains("t=\"b\"", StringComparison.Ordinal), "booleans are typed");
     Check(sheetXml.Contains("state=\"frozen\"", StringComparison.Ordinal) && sheetXml.Contains("<autoFilter ", StringComparison.Ordinal),
         "the header is frozen and filterable");
+}
+
+// PDF export (#340): the same rows as paginated PDF pages drawn through SkiaSharp's PDF backend.
+using (var pdfStream = new MemoryStream())
+{
+    source.ExportToPdfAsync(pdfStream, pdf: new KumikoPdfOptions
+    {
+        Header = "{title}",
+        Metadata = new KumikoPdfMetadata { Title = "AOT smoke" },
+        Style = KumikoPdfStyle.FromGridStyle(new KumikoStyle()),
+    }).GetAwaiter().GetResult();
+    byte[] pdfBytes = pdfStream.ToArray();
+    string pdfText = System.Text.Encoding.Latin1.GetString(pdfBytes);
+    Check(pdfText.StartsWith("%PDF-", StringComparison.Ordinal), "the PDF starts with its header");
+    Check(pdfText.TrimEnd().EndsWith("%%EOF", StringComparison.Ordinal), "the PDF is complete");
+    Check(pdfText.Contains("/Type /Page", StringComparison.Ordinal) && pdfText.Contains("/FontFile", StringComparison.Ordinal),
+        "the PDF has pages with an embedded font");
 }
 
 // Save the layout as JSON (System.Text.Json source generation) and restore it onto a fresh source.

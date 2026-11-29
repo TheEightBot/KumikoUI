@@ -359,6 +359,8 @@ KumikoUI.Core.Export.KumikoExportSnapshot.Culture.get -> System.Globalization.Cu
 KumikoUI.Core.Export.KumikoExportSnapshot.ForEachRowAsync(System.Action<KumikoUI.Core.Export.KumikoExportRow!>! onRow, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>? flushAsync = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 KumikoUI.Core.Export.KumikoExportSnapshot.FormatDisplayText(object? value, KumikoUI.Core.Export.KumikoExportColumn! column) -> string!
 KumikoUI.Core.Export.KumikoExportSnapshot.FrozenColumnCount.get -> int
+KumikoUI.Core.Export.KumikoExportSnapshot.GetRowKind(int index) -> KumikoUI.Core.Export.KumikoExportRowKind
+KumikoUI.Core.Export.KumikoExportSnapshot.GetRowLevel(int index) -> int
 KumikoUI.Core.Export.KumikoExportSnapshot.IncludeHeaders.get -> bool
 KumikoUI.Core.Export.KumikoExportSnapshot.Options.get -> KumikoUI.Core.Export.KumikoExportOptions!
 KumikoUI.Core.Export.KumikoExportSnapshot.ReadOnCallerThread.get -> bool
@@ -683,6 +685,12 @@ KumikoUI.Core.Models.KumikoStrings.EmptyViewNoItems.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoItems.init -> void
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoMatches.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoMatches.init -> void
+KumikoUI.Core.Models.KumikoStrings.ExportGroupContinued.get -> string!
+KumikoUI.Core.Models.KumikoStrings.ExportGroupContinued.init -> void
+KumikoUI.Core.Models.KumikoStrings.ExportPageFooter.get -> string!
+KumikoUI.Core.Models.KumikoStrings.ExportPageFooter.init -> void
+KumikoUI.Core.Models.KumikoStrings.ExportPageFooterWithoutCount.get -> string!
+KumikoUI.Core.Models.KumikoStrings.ExportPageFooterWithoutCount.init -> void
 KumikoUI.Core.Models.KumikoStrings.FilterAnd.get -> string!
 KumikoUI.Core.Models.KumikoStrings.FilterAnd.init -> void
 KumikoUI.Core.Models.KumikoStrings.FilterConditionsTab.get -> string!

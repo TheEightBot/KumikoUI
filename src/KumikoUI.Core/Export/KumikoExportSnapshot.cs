@@ -208,6 +208,34 @@ public sealed class KumikoExportSnapshot
     }
 
     /// <summary>
+    /// The kind of the row at <paramref name="index"/> of the rows after the header (0 to <see cref="TotalRows"/> - 1),
+    /// without reading any value: what a paged writer needs to count its pages before writing the first one.
+    /// </summary>
+    /// <param name="index">The row index, not counting the header row.</param>
+    /// <returns>The row's kind, the same as <see cref="KumikoExportRow.Kind"/> when the row is enumerated.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="TotalRows"/>.</exception>
+    public KumikoExportRowKind GetRowKind(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _entries.Length);
+        return _entries[index].Kind;
+    }
+
+    /// <summary>
+    /// The outline depth of the row at <paramref name="index"/> of the rows after the header (0 to
+    /// <see cref="TotalRows"/> - 1), without reading any value.
+    /// </summary>
+    /// <param name="index">The row index, not counting the header row.</param>
+    /// <returns>The row's level, the same as <see cref="KumikoExportRow.Level"/> when the row is enumerated.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="TotalRows"/>.</exception>
+    public int GetRowLevel(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _entries.Length);
+        return _entries[index].Level;
+    }
+
+    /// <summary>
     /// The display text of <paramref name="value"/> for <paramref name="column"/>: its format applied in
     /// <see cref="Culture"/>. A typed writer uses it as the text of a cell whose format it cannot express.
     /// </summary>
