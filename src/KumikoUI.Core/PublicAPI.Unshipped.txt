@@ -543,7 +543,7 @@ KumikoUI.Core.Models.KumikoColumn.EditorMask.get -> string?
 KumikoUI.Core.Models.KumikoColumn.EditorMask.set -> void
 KumikoUI.Core.Models.KumikoColumn.EditorMaskIncludesLiterals.get -> bool
 KumikoUI.Core.Models.KumikoColumn.EditorMaskIncludesLiterals.set -> void
-KumikoUI.Core.Models.KumikoColumn.EditorMaskPromptChar.get -> char
+KumikoUI.Core.Models.KumikoColumn.EditorMaskPromptChar.get -> string!
 KumikoUI.Core.Models.KumikoColumn.EditorMaskPromptChar.set -> void
 KumikoUI.Core.Models.KumikoColumn.EditorMaxLength.get -> int
 KumikoUI.Core.Models.KumikoColumn.EditorMaxLength.set -> void

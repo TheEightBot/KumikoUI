@@ -664,8 +664,12 @@ public class KumikoColumn : INotifyPropertyChanged
     /// </summary>
     public bool EditorMaskIncludesLiterals { get; set; }
 
-    /// <summary>The character that stands for an unfilled position of <see cref="EditorMask"/> while editing. Default '_'.</summary>
-    public char EditorMaskPromptChar { get; set; } = '_';
+    /// <summary>
+    /// The character that stands for an unfilled position of <see cref="EditorMask"/> while editing, written as a
+    /// one-character string so XAML on both hosts can set it (<c>EditorMaskPromptChar="."</c>). Default <c>"_"</c>.
+    /// Only the first character is used; an empty string means the default.
+    /// </summary>
+    public string EditorMaskPromptChar { get; set; } = "_";
 
     /// <summary>The most characters (UTF-16 code units) the editor of a Text or Numeric column takes; 0 (the default) for no limit.</summary>
     public int EditorMaxLength { get; set; }

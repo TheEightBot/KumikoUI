@@ -85,7 +85,8 @@
                 <core:KumikoColumn Header="Phone"
                                      PropertyName="Phone"
                                      Width="150"
-                                     EditorMask="(###) ###-####" />
+                                     EditorMask="(###) ###-####"
+                                     EditorMaskPromptChar="." />
 
                 <!-- NUMERIC column with currency format -->
                 <core:KumikoColumn Header="Salary"

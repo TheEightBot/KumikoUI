@@ -159,7 +159,7 @@ public static class CellEditorFactory
     {
         textBox.InputMask = column.EditorMask;
         textBox.InputMaskIncludesLiterals = column.EditorMaskIncludesLiterals;
-        textBox.MaskPromptChar = column.EditorMaskPromptChar;
+        textBox.MaskPromptChar = column.EditorMaskPromptChar is { Length: > 0 } prompt ? prompt[0] : '_';
         textBox.MaxLength = column.EditorMaxLength;
         textBox.InputValidator = column.EditorInputValidator;
         textBox.OutputFormatter = column.EditorOutputFormatter;
