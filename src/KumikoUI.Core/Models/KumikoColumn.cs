@@ -86,6 +86,22 @@ public class KumikoColumn : INotifyPropertyChanged
     }
     private Action<object, object?>? _valueSetter;
 
+    /// <summary>
+    /// The type an edited value is converted to when the property's own type is not known, as for dictionary,
+    /// <see cref="System.Dynamic.ExpandoObject"/> and <see cref="System.Dynamic.DynamicObject"/> rows (whose accessors
+    /// report <see cref="object"/>) and for columns written through <see cref="ValueSetter"/>. Null (the default): convert
+    /// to the type of the cell's current value, or store the edited value as it is when the cell is empty. A property
+    /// with a declared type other than <see cref="object"/> always converts to that type. A nullable type, such as
+    /// <c>int?</c>, takes empty text as null; invalid text is refused with the converter's message
+    /// (<see cref="Data.KumikoValueConverter"/>).
+    /// </summary>
+    public Type? ValueType
+    {
+        get => _valueType;
+        set => SetField(ref _valueType, value);
+    }
+    private Type? _valueType;
+
     // The path resolved for the last item type seen, so a cell read costs no registry lookup.
     private Data.KumikoValuePath? _resolvedPath;
 

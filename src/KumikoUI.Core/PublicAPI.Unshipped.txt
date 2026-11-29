@@ -189,6 +189,10 @@ KumikoUI.Core.Data.KumikoColumnMetadata.PropertyType.get -> System.Type!
 KumikoUI.Core.Data.KumikoColumnMetadata.ShortName.get -> string?
 KumikoUI.Core.Data.KumikoColumnMetadata.ShortName.init -> void
 KumikoUI.Core.Data.KumikoColumnMetadataRegistry
+KumikoUI.Core.Data.KumikoDictionaryAccessorProvider
+KumikoUI.Core.Data.KumikoDictionaryAccessorProvider.GetAccessor(System.Type! itemType, string! propertyName) -> KumikoUI.Core.Data.KumikoPropertyAccessor?
+KumikoUI.Core.Data.KumikoDynamicObjectAccessorProvider
+KumikoUI.Core.Data.KumikoDynamicObjectAccessorProvider.GetAccessor(System.Type! itemType, string! propertyName) -> KumikoUI.Core.Data.KumikoPropertyAccessor?
 KumikoUI.Core.Data.KumikoIncrementalCollection<T>
 KumikoUI.Core.Data.KumikoIncrementalCollection<T>.AddRange(System.Collections.Generic.IReadOnlyList<T>! items) -> void
 KumikoUI.Core.Data.KumikoIncrementalCollection<T>.HasMoreItems.get -> bool
@@ -532,6 +536,8 @@ KumikoUI.Core.Models.KumikoColumn.TimeMinuteStep.get -> int
 KumikoUI.Core.Models.KumikoColumn.TimeMinuteStep.set -> void
 KumikoUI.Core.Models.KumikoColumn.Use24HourTime.get -> bool?
 KumikoUI.Core.Models.KumikoColumn.Use24HourTime.set -> void
+KumikoUI.Core.Models.KumikoColumn.ValueType.get -> System.Type?
+KumikoUI.Core.Models.KumikoColumn.ValueType.set -> void
 KumikoUI.Core.Models.KumikoColumnFactory
 KumikoUI.Core.Models.KumikoColumnType.DateTime = 11 -> KumikoUI.Core.Models.KumikoColumnType
 KumikoUI.Core.Models.KumikoColumnType.Selection = 9 -> KumikoUI.Core.Models.KumikoColumnType
@@ -948,6 +954,7 @@ const KumikoUI.Core.Components.KumikoRowMenuItems.Delete = "Delete" -> string!
 const KumikoUI.Core.Components.KumikoRowMenuItems.Edit = "Edit" -> string!
 const KumikoUI.Core.Components.KumikoRowMenuItems.ExpandAllGroups = "ExpandAllGroups" -> string!
 const KumikoUI.Core.Components.KumikoRowMenuItems.SwipeItemKeyPrefix = "Swipe:" -> string!
+const KumikoUI.Core.Data.KumikoAccessorRegistry.DictionaryRowsSwitchName = "KumikoUI.Core.IsDictionaryRowAccessSupported" -> string!
 const KumikoUI.Core.Models.KumikoSelectionColumn.DefaultSelectionWidth = 44 -> float
 override KumikoUI.Core.Components.DrawnColumnChooser.OnDraw(KumikoUI.Core.Rendering.IDrawingContext! ctx) -> void
 override KumikoUI.Core.Components.DrawnColumnChooser.OnKeyDown(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> bool
@@ -977,8 +984,11 @@ override KumikoUI.Core.Export.KumikoExportOptions.ToString() -> string!
 override KumikoUI.Core.Export.KumikoExportProgress.GetHashCode() -> int
 override KumikoUI.Core.Input.KumikoShortcut.GetHashCode() -> int
 static KumikoUI.Core.Components.DrawnMenuItem.Separator() -> KumikoUI.Core.Components.DrawnMenuItem!
+static KumikoUI.Core.Data.KumikoAccessorRegistry.IsDictionaryRowAccessSupported.get -> bool
 static KumikoUI.Core.Data.KumikoColumnMetadataRegistry.GetColumns(System.Type! itemType) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoColumnMetadata!>!
 static KumikoUI.Core.Data.KumikoColumnMetadataRegistry.Register(System.Type! itemType, KumikoUI.Core.Data.IKumikoColumnMetadataProvider! provider) -> void
+static KumikoUI.Core.Data.KumikoDictionaryAccessorProvider.Instance.get -> KumikoUI.Core.Data.KumikoDictionaryAccessorProvider!
+static KumikoUI.Core.Data.KumikoDynamicObjectAccessorProvider.Instance.get -> KumikoUI.Core.Data.KumikoDynamicObjectAccessorProvider!
 static KumikoUI.Core.Export.KumikoCsvOptions.operator !=(KumikoUI.Core.Export.KumikoCsvOptions? left, KumikoUI.Core.Export.KumikoCsvOptions? right) -> bool
 static KumikoUI.Core.Export.KumikoCsvOptions.operator ==(KumikoUI.Core.Export.KumikoCsvOptions? left, KumikoUI.Core.Export.KumikoCsvOptions? right) -> bool
 static KumikoUI.Core.Export.KumikoExportExtensions.ExportToCsvAsync(this KumikoUI.Core.Models.KumikoSource! source, System.IO.Stream! destination, KumikoUI.Core.Export.KumikoExportOptions? options = null, KumikoUI.Core.Export.KumikoCsvOptions? csv = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
@@ -1013,6 +1023,7 @@ static KumikoUI.Core.Models.KumikoAnnouncements.SearchMatch(KumikoUI.Core.Models
 static KumikoUI.Core.Models.KumikoAnnouncements.SearchMatchCount(KumikoUI.Core.Models.KumikoStrings! strings, int matchCount) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.SelectionBox(KumikoUI.Core.Models.KumikoStrings! strings, bool isSelected) -> string!
 static KumikoUI.Core.Models.KumikoColumnFactory.Create(KumikoUI.Core.Data.KumikoColumnMetadata! metadata) -> KumikoUI.Core.Models.KumikoColumn?
+static KumikoUI.Core.Models.KumikoColumnFactory.FromDictionaries(System.Collections.Generic.IEnumerable<object?>! rows, int sampleSize = 100) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>!
 static KumikoUI.Core.Models.KumikoColumnFactory.FromType(System.Type! itemType) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>!
 static KumikoUI.Core.Rendering.TextCellRenderer.DrawSearchHighlight(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) -> void
 virtual KumikoUI.Core.Models.KumikoRowHeightResolver.Invoke(in KumikoUI.Core.Models.KumikoRowHeightContext context) -> float?
