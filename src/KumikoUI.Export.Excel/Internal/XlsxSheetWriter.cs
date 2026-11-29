@@ -12,6 +12,8 @@ internal sealed class XlsxSheetWriter
     private readonly XlsxLayout _layout;
     private readonly KumikoExportSnapshot _snapshot;
     private readonly bool _raw;
+    private readonly bool _styled;
+    private KumikoCellStyle? _cellStyle;
     private int _rowNumber;
 
     public XlsxSheetWriter(XlsxLayout layout, KumikoExportSnapshot snapshot)
@@ -19,6 +21,7 @@ internal sealed class XlsxSheetWriter
         _layout = layout;
         _snapshot = snapshot;
         _raw = snapshot.ValueMode == KumikoExportValueMode.RawValue;
+        _styled = snapshot.Options.ApplyCellStyles;
     }
 
     public void WriteStart(XmlText x)
@@ -92,15 +95,17 @@ internal sealed class XlsxSheetWriter
             var cell = cells[c];
             var xfs = _layout.ColumnXfs[c];
             object? value = cell.Value;
+            // The cell's own style (ApplyCellStyles) goes on top of the format of its column and kind of row.
+            _cellStyle = _styled && cell.Style is { HasOverrides: true } own ? own : null;
             if (value == null || (value is string s && s.Length == 0))
             {
-                if (paintEmpty) Start(x, c, number, xfs[styleBase]).Raw("/>");
+                if (paintEmpty || _cellStyle != null) Start(x, c, number, Xf(xfs, styleBase)).Raw("/>");
                 continue;
             }
 
             if (!_raw || row.Kind is KumikoExportRowKind.Header or KumikoExportRowKind.GroupHeader)
             {
-                WriteText(x, c, number, xfs[styleBase], cell.Text);
+                WriteText(x, c, number, Xf(xfs, styleBase), cell.Text);
                 continue;
             }
 
@@ -128,27 +133,27 @@ internal sealed class XlsxSheetWriter
         switch (value)
         {
             case string text:
-                WriteText(x, c, number, xfs[styleBase], text);
+                WriteText(x, c, number, Xf(xfs, styleBase), text);
                 return;
             case bool b:
-                Start(x, c, number, xfs[styleBase + (int)XlsxValueKind.General]).Raw(" t=\"b\"><v>").Raw(b ? "1" : "0").Raw("</v></c>");
+                Start(x, c, number, Xf(xfs, styleBase + (int)XlsxValueKind.General)).Raw(" t=\"b\"><v>").Raw(b ? "1" : "0").Raw("</v></c>");
                 return;
             case DateTime dateTime:
-                WriteSerial(x, c, number, XlsxDates.FromDateTime(dateTime), xfs[styleBase + (int)XlsxValueKind.DateTime], xfs[styleBase], value, column);
+                WriteSerial(x, c, number, XlsxDates.FromDateTime(dateTime), Xf(xfs, styleBase + (int)XlsxValueKind.DateTime), Xf(xfs, styleBase), value, column);
                 return;
             case DateTimeOffset offset:
                 // The clock time in the value's own offset: what the grid shows for it.
-                WriteSerial(x, c, number, XlsxDates.FromDateTime(offset.DateTime), xfs[styleBase + (int)XlsxValueKind.DateTime], xfs[styleBase], value, column);
+                WriteSerial(x, c, number, XlsxDates.FromDateTime(offset.DateTime), Xf(xfs, styleBase + (int)XlsxValueKind.DateTime), Xf(xfs, styleBase), value, column);
                 return;
             case DateOnly date:
-                WriteSerial(x, c, number, XlsxDates.FromDateTime(date.ToDateTime(TimeOnly.MinValue)), xfs[styleBase + (int)XlsxValueKind.Date], xfs[styleBase], value, column);
+                WriteSerial(x, c, number, XlsxDates.FromDateTime(date.ToDateTime(TimeOnly.MinValue)), Xf(xfs, styleBase + (int)XlsxValueKind.Date), Xf(xfs, styleBase), value, column);
                 return;
             case TimeOnly time:
-                WriteSerial(x, c, number, XlsxDates.TimeFraction(time.Ticks), xfs[styleBase + (int)XlsxValueKind.Time], xfs[styleBase], value, column);
+                WriteSerial(x, c, number, XlsxDates.TimeFraction(time.Ticks), Xf(xfs, styleBase + (int)XlsxValueKind.Time), Xf(xfs, styleBase), value, column);
                 return;
             case TimeSpan span:
                 WriteSerial(x, c, number, span.Ticks >= 0 ? (double)span.Ticks / TimeSpan.TicksPerDay : null,
-                    xfs[styleBase + (int)XlsxValueKind.Duration], xfs[styleBase], value, column);
+                    Xf(xfs, styleBase + (int)XlsxValueKind.Duration), Xf(xfs, styleBase), value, column);
                 return;
         }
 
@@ -166,14 +171,14 @@ internal sealed class XlsxSheetWriter
                 break;
             default:
                 // Text, enums, infinities, NaN and other types: the text the grid shows.
-                WriteText(x, c, number, xfs[styleBase], DisplayText(value, column));
+                WriteText(x, c, number, Xf(xfs, styleBase), DisplayText(value, column));
                 return;
         }
 
-        int xf = xfs[styleBase + (int)(generalSummary ? XlsxValueKind.General : XlsxValueKind.Number)];
+        int xf = Xf(xfs, styleBase + (int)(generalSummary ? XlsxValueKind.General : XlsxValueKind.Number));
         if (xf < 0 || (!generalSummary && !integer && _layout.IntegerOnly[c]))
         {
-            WriteText(x, c, number, xfs[styleBase], DisplayText(value, column));
+            WriteText(x, c, number, Xf(xfs, styleBase), DisplayText(value, column));
             return;
         }
 
@@ -207,6 +212,13 @@ internal sealed class XlsxSheetWriter
         }
 
         Start(x, c, number, xf).Raw("><v>").Number(days).Raw("</v></c>");
+    }
+
+    /// <summary>The cell format at <paramref name="index"/> of a column's formats, with the current cell's own style on top; -1 stays -1.</summary>
+    private int Xf(int[] xfs, int index)
+    {
+        int xf = xfs[index];
+        return xf < 0 || _cellStyle == null ? xf : _layout.Styles.Derive(xf, _cellStyle);
     }
 
     private string DisplayText(object value, KumikoExportColumn column) =>
