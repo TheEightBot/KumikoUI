@@ -143,6 +143,6 @@ internal static class KumikoStringsDe
         AnnounceColumnMoved = "{0} an Position {1} von {2} verschoben",
         AnnounceAllColumnsShown = "Alle Spalten eingeblendet",
         AnnounceColumnLayoutReset = "Spaltenlayout zurückgesetzt",
-    
+
     };
 }
