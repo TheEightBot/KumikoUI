@@ -9,7 +9,7 @@ namespace KumikoUI.Core.Rendering;
 /// The paints are shared and never modified after they are handed out, so a drawing context or a recording may keep
 /// one. A bounded ring: when more than <see cref="Capacity"/> distinct paints are asked for, the oldest is dropped.
 /// </remarks>
-internal sealed class PaintMemo
+public sealed class PaintMemo
 {
     /// <summary>Most distinct paints kept.</summary>
     public const int Capacity = 48;

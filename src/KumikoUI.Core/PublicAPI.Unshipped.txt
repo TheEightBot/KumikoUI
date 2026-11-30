@@ -1068,3 +1068,76 @@ KumikoUI.Core.Kernel.KumikoGridEngine.Source.get -> KumikoUI.Core.Models.KumikoS
 KumikoUI.Core.Kernel.KumikoGridEngine.Style.get -> KumikoUI.Core.Models.KumikoStyle!
 KumikoUI.Core.Kernel.KumikoGridEngine.Style.set -> void
 KumikoUI.Core.Kernel.KumikoGridEngine.Tick(float frameIntervalMs) -> bool
+KumikoUI.Core.Components.DrawnComponent.Paints.get -> KumikoUI.Core.Rendering.PaintMemo!
+KumikoUI.Core.Components.DrawnFocusManager
+KumikoUI.Core.Components.DrawnFocusManager.ClearFocus() -> void
+KumikoUI.Core.Components.DrawnFocusManager.DispatchKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> bool
+KumikoUI.Core.Components.DrawnFocusManager.DispatchPointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
+KumikoUI.Core.Components.DrawnFocusManager.DrawnFocusManager() -> void
+KumikoUI.Core.Components.DrawnFocusManager.FocusChanged -> System.EventHandler<KumikoUI.Core.Components.KumikoFocusChangedEventArgs!>?
+KumikoUI.Core.Components.DrawnFocusManager.FocusNext() -> void
+KumikoUI.Core.Components.DrawnFocusManager.FocusPrevious() -> void
+KumikoUI.Core.Components.DrawnFocusManager.FocusedComponent.get -> KumikoUI.Core.Components.DrawnComponent?
+KumikoUI.Core.Components.DrawnFocusManager.Register(KumikoUI.Core.Components.DrawnComponent! component) -> void
+KumikoUI.Core.Components.DrawnFocusManager.SetFocus(KumikoUI.Core.Components.DrawnComponent? component) -> void
+KumikoUI.Core.Components.DrawnFocusManager.Unregister(KumikoUI.Core.Components.DrawnComponent! component) -> void
+KumikoUI.Core.Components.KumikoFocusChangedEventArgs
+KumikoUI.Core.Components.KumikoFocusChangedEventArgs.KumikoFocusChangedEventArgs(KumikoUI.Core.Components.DrawnComponent? oldFocus, KumikoUI.Core.Components.DrawnComponent? newFocus) -> void
+KumikoUI.Core.Components.KumikoFocusChangedEventArgs.NewFocus.get -> KumikoUI.Core.Components.DrawnComponent?
+KumikoUI.Core.Components.KumikoFocusChangedEventArgs.OldFocus.get -> KumikoUI.Core.Components.DrawnComponent?
+KumikoUI.Core.Components.PopupManager
+KumikoUI.Core.Components.PopupManager.Close(KumikoUI.Core.Components.DrawnComponent! component) -> void
+KumikoUI.Core.Components.PopupManager.CloseAll() -> void
+KumikoUI.Core.Components.PopupManager.DrawPopups(KumikoUI.Core.Rendering.IDrawingContext! ctx) -> void
+KumikoUI.Core.Components.PopupManager.HandleKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> bool
+KumikoUI.Core.Components.PopupManager.HandlePointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
+KumikoUI.Core.Components.PopupManager.HasActivePopups.get -> bool
+KumikoUI.Core.Components.PopupManager.HitTest(float x, float y) -> KumikoUI.Core.Components.DrawnComponent?
+KumikoUI.Core.Components.PopupManager.IsPointOutsideAllPopups(float x, float y) -> bool
+KumikoUI.Core.Components.PopupManager.NeedsRedraw -> System.Action?
+KumikoUI.Core.Components.PopupManager.PopupClosed -> System.Action<KumikoUI.Core.Components.DrawnComponent!>?
+KumikoUI.Core.Components.PopupManager.PopupManager() -> void
+KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, KumikoUI.Core.Rendering.KumikoRect anchor, KumikoUI.Core.Components.PopupPlacement placement) -> void
+KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, KumikoUI.Core.Rendering.KumikoRect anchor) -> void
+KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, System.Func<KumikoUI.Core.Rendering.KumikoRect>! anchor, KumikoUI.Core.Components.PopupPlacement placement) -> void
+KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, System.Func<KumikoUI.Core.Rendering.KumikoRect>! anchor, KumikoUI.Core.Components.PopupPlacement placement, bool modeless) -> void
+KumikoUI.Core.Components.PopupManager.TopPopup.get -> KumikoUI.Core.Components.DrawnComponent?
+KumikoUI.Core.Components.PopupManager.TryGetVisibleBounds(out KumikoUI.Core.Rendering.KumikoRect bounds) -> bool
+KumikoUI.Core.Components.PopupManager.UpdateAnchors() -> void
+KumikoUI.Core.Components.PopupManager.Viewport.get -> KumikoUI.Core.Rendering.KumikoRect
+KumikoUI.Core.Components.PopupManager.Viewport.set -> void
+KumikoUI.Core.Components.PopupPlacement
+KumikoUI.Core.Components.PopupPlacement.Above = 1 -> KumikoUI.Core.Components.PopupPlacement
+KumikoUI.Core.Components.PopupPlacement.Below = 0 -> KumikoUI.Core.Components.PopupPlacement
+KumikoUI.Core.Components.PopupPlacement.Left = 2 -> KumikoUI.Core.Components.PopupPlacement
+KumikoUI.Core.Components.PopupPlacement.Right = 3 -> KumikoUI.Core.Components.PopupPlacement
+KumikoUI.Core.Input.KumikoInputController.PopupManager.get -> KumikoUI.Core.Components.PopupManager!
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.ActivePressed.get -> TTarget
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.BeginPress(TTarget target, float x, float y) -> bool
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.ClearHover() -> bool
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.EndPress() -> bool
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.Hover.get -> TTarget
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.IsNone(TTarget target) -> bool
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.IsPressedOver.get -> bool
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.KumikoPointerFeedback(TTarget none) -> void
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.None.get -> TTarget
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.PointerX.get -> float
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.PointerY.get -> float
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.Pressed.get -> TTarget
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.SetHover(TTarget target, float x, float y) -> bool
+KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.TrackPress(TTarget under, float x, float y) -> bool
+KumikoUI.Core.Input.KumikoTransition
+KumikoUI.Core.Input.KumikoTransition.DurationMs.get -> float
+KumikoUI.Core.Input.KumikoTransition.IsRunning.get -> bool
+KumikoUI.Core.Input.KumikoTransition.KumikoTransition(float durationMs) -> void
+KumikoUI.Core.Input.KumikoTransition.Progress.get -> float
+KumikoUI.Core.Input.KumikoTransition.Start() -> void
+KumikoUI.Core.Input.KumikoTransition.Stop() -> void
+KumikoUI.Core.Input.KumikoTransition.Update(float frameIntervalMs) -> bool
+KumikoUI.Core.Rendering.PaintMemo
+KumikoUI.Core.Rendering.PaintMemo.Get(KumikoUI.Core.Rendering.KumikoColor? color = null, float strokeWidth = 1, KumikoUI.Core.Rendering.KumikoFont? font = null, bool isAntiAlias = true) -> KumikoUI.Core.Rendering.KumikoPaint!
+KumikoUI.Core.Rendering.PaintMemo.PaintMemo() -> void
+const KumikoUI.Core.Rendering.PaintMemo.Capacity = 48 -> int
+static KumikoUI.Core.Input.KumikoTransition.EaseOut(float t) -> float
+KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, System.Func<KumikoUI.Core.Rendering.KumikoRect>! anchor) -> void
