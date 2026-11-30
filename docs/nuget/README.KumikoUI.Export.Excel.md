@@ -10,7 +10,7 @@ KumikoUI.Export.Excel writes a KumikoUI grid's data as an Excel workbook (`.xlsx
 
 The workbook is written row by row with the BCL's `ZipArchive`, so a 100,000-row export does not hold the file in memory and the destination stream need not be seekable. There is no third-party dependency and no reflection: the package is trimming and Native AOT safe.
 
-Use the same version as your other KumikoUI packages: they are released together. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md).
+Use the same version as your other KumikoUI packages: they are released together. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md). New controls and hosts can ship in a stable release marked experimental: using one needs a one-line suppression of its `KUMIKOEXP` id, and its API can change in any minor release ([experimental API](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#experimental-api)).
 
 ## Quick start
 

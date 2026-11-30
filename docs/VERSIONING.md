@@ -25,9 +25,73 @@ Prerelease versions (`1.0.0-preview.1`, `0.2.0-alpha.0.8`, or a later `1.1.0-pre
 - Documented behavior: defaults, event order, rendering and input semantics described in the README or XML docs.
 - The supported platforms and minimum versions in the README.
 
-Not covered: members marked internal or experimental, sample code, and pixel-exact rendering output (anti-aliasing can change with SkiaSharp updates).
+Not covered: members marked internal or experimental (see [Experimental API](#experimental-api)), sample code, and pixel-exact rendering output (anti-aliasing can change with SkiaSharp updates).
 
 From 1.0, the public surface is tracked with API analyzers and package validation, so an unintended breaking change fails the build.
+
+## Experimental API
+
+New controls and new hosts ship inside stable minor releases before their API is final: the packages are versioned in lockstep, so a control cannot be a prerelease while the data grid in the same package is stable. Until it graduates, such API is marked experimental and is not covered by the compatibility promise above.
+
+### How API is marked
+
+Every public type of a control family, and every public member a family adds to an existing stable type, carries [`ExperimentalAttribute`](https://learn.microsoft.com/dotnet/api/system.diagnostics.codeanalysis.experimentalattribute) with the family's diagnostic id:
+
+```csharp
+[Experimental("KUMIKOEXP003", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
+public class KumikoChart { }
+```
+
+Members of a marked type are experimental with it. The C# compiler reports the id as an error wherever an app uses experimental API, with a link to the id below, until the app suppresses it ([experimental attribute](https://learn.microsoft.com/dotnet/csharp/language-reference/attributes/general#experimental-attributes)). Stable API never exposes an experimental type in its signatures, so an app that uses only stable API never needs a suppression.
+
+### Diagnostic ids
+
+One id per control family or host. An id is retired when its family graduates and is never reused.
+
+| Id | Family | Graduates when |
+|---|---|---|
+| <a id="KUMIKOEXP001"></a>`KUMIKOEXP001` | Control kernel and host kit: the public contracts a control is built on (engine contract, popup and focus managers, theme tokens, gesture recognizer, viewport, drawing companion interface, semantic accessibility tree) | In the minor release in which the first control built on it graduates |
+| <a id="KUMIKOEXP002"></a>`KUMIKOEXP002` | Tree grid (`KumikoTreeGrid` and its types) | Its complete tier is done and the semantic accessibility tree is implemented for it |
+| <a id="KUMIKOEXP003"></a>`KUMIKOEXP003` | Charts (`KumikoUI.Charts` and the chart controls) | The same |
+| <a id="KUMIKOEXP004"></a>`KUMIKOEXP004` | Scheduler (`KumikoUI.Scheduling` and the scheduler controls) | The same |
+| <a id="KUMIKOEXP005"></a>`KUMIKOEXP005` | Pivot grid | The same |
+| <a id="KUMIKOEXP006"></a>`KUMIKOEXP006` | Gantt (`KumikoUI.Gantt` and the Gantt controls) | The same |
+| <a id="KUMIKOEXP101"></a>`KUMIKOEXP101` | WPF host | Its milestone's verification pass and accessibility adapter are done |
+| <a id="KUMIKOEXP102"></a>`KUMIKOEXP102` | WinUI host | The same |
+| <a id="KUMIKOEXP103"></a>`KUMIKOEXP103` | Avalonia host | The same |
+| <a id="KUMIKOEXP104"></a>`KUMIKOEXP104` | Blazor WebAssembly host | The same |
+
+The complete tier of each control is listed on its milestone's tracking issue ([roadmap](ROADMAP.md)); the semantic tree is specified in `docs/specs`. A control that runs on a host which is itself experimental is used under both ids there. A new family gets the next free id in this table in the pull request that adds its first public type.
+
+### Using experimental API in an app
+
+Suppress the family's id for the project, in the `.csproj`:
+
+```xml
+<PropertyGroup>
+  <NoWarn>$(NoWarn);KUMIKOEXP003</NoWarn>
+</PropertyGroup>
+```
+
+or around the code that uses it:
+
+```csharp
+#pragma warning disable KUMIKOEXP003 // KumikoChart is experimental
+var chart = new KumikoChart();
+#pragma warning restore KUMIKOEXP003
+```
+
+`eng/ExperimentalApiCheck/Fixture/App` is a compiled example, and CI checks that it fails without the suppression.
+
+### What can change
+
+Experimental API can change or be removed in any minor or patch release, without an `[Obsolete]` cycle. Each such change is listed in the [CHANGELOG](../CHANGELOG.md) under **Changed** with an **Experimental:** prefix and the id. Graduation removes the attribute in a minor release and is listed under **Changed**; from then on the family's API follows the rules above like any other.
+
+### How the build treats it
+
+- **Public API files.** The public API analyzer writes experimental members with the id in front, `[KUMIKOEXP003]KumikoUI.Charts.KumikoChart.Title.get -> string!`, in `PublicAPI.Unshipped.txt`, and they move to `PublicAPI.Shipped.txt` at a release like any other line. A `Shipped` line that starts with a `KUMIKOEXP` id may be changed or removed by hand when that API changes; any other `Shipped` line may not (CONTRIBUTING.md).
+- **Package validation** compares each package with the last stable release and does not exempt experimental API: changing an experimental member that has shipped fails the pack. Record the change with `dotnet pack /p:GenerateCompatibilitySuppressionFile=true` and check in the generated `CompatibilitySuppressions.xml`. CI then runs `eng/ExperimentalApiCheck`, which fails when a baseline suppression in that file targets API that is not marked experimental in the baseline package, so the file cannot hide a break of stable API.
+- **Proof.** The `Check experimental API rule` CI job runs `eng/ExperimentalApiCheck/Fixture/verify.sh`: it packs a throwaway library at 1.0.0 and 1.1.0 with a changed experimental member and shows that the pack fails without the suppression, passes with it, that the check accepts that suppression and rejects one for a stable member, and that an app needs the suppression above.
 
 ## Deprecation
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Must be rejected by eng/ExperimentalApiCheck: it suppresses a change to a stable member (../verify.sh expects exit 1).
+-->
+<Suppressions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:KumikoUI.Fixture.FixtureStable.get_Value</Target>
+    <Left>lib/net10.0/KumikoUI.Fixture.Experimental.dll</Left>
+    <Right>lib/net10.0/KumikoUI.Fixture.Experimental.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+</Suppressions>

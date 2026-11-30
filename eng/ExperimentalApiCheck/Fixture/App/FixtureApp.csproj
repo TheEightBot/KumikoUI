@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    An app that uses the experimental type of the fixture package, with the suppression docs/VERSIONING.md tells
+    apps to add. ../verify.sh also builds it with FixtureSuppress=false and expects error KUMIKOEXP001.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <FixtureSuppress Condition="'$(FixtureSuppress)' == ''">true</FixtureSuppress>
+  </PropertyGroup>
+
+  <!-- The suppression an app needs to use an experimental KumikoUI control (one id per control family). -->
+  <PropertyGroup Condition="'$(FixtureSuppress)' == 'true'">
+    <NoWarn>$(NoWarn);KUMIKOEXP001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="KumikoUI.Fixture.Experimental" />
+  </ItemGroup>
+
+</Project>

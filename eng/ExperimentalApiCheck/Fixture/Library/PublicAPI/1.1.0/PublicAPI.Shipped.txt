@@ -1,0 +1,7 @@
+#nullable enable
+KumikoUI.Fixture.FixtureStable
+KumikoUI.Fixture.FixtureStable.FixtureStable() -> void
+KumikoUI.Fixture.FixtureStable.Value.get -> int
+KumikoUI.Fixture.FixtureStable.Value.set -> void
+[KUMIKOEXP001]KumikoUI.Fixture.FixtureChart
+[KUMIKOEXP001]KumikoUI.Fixture.FixtureChart.FixtureChart() -> void

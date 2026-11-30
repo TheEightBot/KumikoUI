@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A throwaway library with one stable and one experimental type, packed twice by ../verify.sh:
+      FixtureVersion=1.0.0  the baseline release.
+      FixtureVersion=1.1.0  changes a member of the experimental type and validates against 1.0.0. The change is
+                            recorded in CompatibilitySuppressions.1.1.0.xml, which eng/ExperimentalApiCheck accepts
+                            because every suppressed API is experimental.
+    The PublicAPI files of each version are in PublicAPI/<version>/, as the analyzer sees them in that release.
+  -->
+  <PropertyGroup>
+    <FixtureVersion Condition="'$(FixtureVersion)' == ''">1.0.0</FixtureVersion>
+    <PackageId>KumikoUI.Fixture.Experimental</PackageId>
+    <Version>$(FixtureVersion)</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(FixtureVersion)' == '1.1.0'">
+    <DefineConstants>$(DefineConstants);FIXTURE_1_1</DefineConstants>
+    <PackageValidationBaselineVersion>1.0.0</PackageValidationBaselineVersion>
+    <!-- verify.sh packs once with FixtureSuppress=false to prove package validation catches the change. -->
+    <CompatibilitySuppressionFilePath Condition="'$(FixtureSuppress)' != 'false'">CompatibilitySuppressions.1.1.0.xml</CompatibilitySuppressionFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI/$(FixtureVersion)/PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI/$(FixtureVersion)/PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+</Project>

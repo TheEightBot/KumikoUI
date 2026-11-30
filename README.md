@@ -111,7 +111,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | [`KumikoUI.Core`](https://www.nuget.org/packages/KumikoUI.Core) | Data, layout, rendering, input and editing engine; models and themes; the `[KumikoGridItem]` source generator | always (the other packages reference it); it has no UI framework or SkiaSharp dependency |
 | [`KumikoUI.Export.Excel`](https://www.nuget.org/packages/KumikoUI.Export.Excel) | `KumikoXlsxExporter`, `ExportToExcelAsync` (new in 1.1) | you export the grid to Excel (`.xlsx`), see [Exporting](#exporting) |
 
-All the packages share one version, and each depends on the exact version of the others. The current version is `1.0.0`, the first stable release. From 1.0.0 on, the public API follows the compatibility rules in [docs/VERSIONING.md](docs/VERSIONING.md): a breaking change waits for the next major. Release notes are in the [CHANGELOG](CHANGELOG.md) and [docs/release/1.0.0-release-notes.md](docs/release/1.0.0-release-notes.md).
+All the packages share one version, and each depends on the exact version of the others. The current version is `1.0.0`, the first stable release. From 1.0.0 on, the public API follows the compatibility rules in [docs/VERSIONING.md](docs/VERSIONING.md): a breaking change waits for the next major. New controls and hosts can ship in a stable release before their API is final: they are marked experimental, using one needs a one-line suppression of its `KUMIKOEXP` id, and their API can change in any minor release ([experimental API](docs/VERSIONING.md#experimental-api)). Release notes are in the [CHANGELOG](CHANGELOG.md) and [docs/release/1.0.0-release-notes.md](docs/release/1.0.0-release-notes.md).
 
 ---
 
