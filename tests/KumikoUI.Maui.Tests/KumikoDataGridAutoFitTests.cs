@@ -147,7 +147,8 @@ public class KumikoDataGridAutoFitTests
                 context.Complete();
             }, TaskScheduler.Default);
             context.Run();
-        }) { IsBackground = true };
+        })
+        { IsBackground = true };
         thread.Start();
         return done.Task;
     }
