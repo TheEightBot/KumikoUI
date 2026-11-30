@@ -1,0 +1,90 @@
+FillRect [0,0 420x300] KumikoColor(255, 255, 255, 255)
+FillRect [0,18 420x36] KumikoColor(245, 245, 245, 255) clip[0,40 420x260]
+TextInRect [-67,18 94x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "N03" Left cliprect font Default 13
+TextInRect [43,18 54x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "23" Left cliprect font Default 13
+TextInRect [113,18 84x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Rome" Left cliprect font Default 13
+TextInRect [213,18 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Eng" Left cliprect font Default 13
+TextInRect [303,18 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "30" Left cliprect font Default 13
+DrawRect [412,28 16x16] KumikoColor(220, 220, 220, 255) w1.5 clip[0,40 420x260]
+FillRect [0,54 420x36] KumikoColor(255, 255, 255, 255) clip[0,40 420x260]
+TextInRect [-67,54 94x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "N04" Left cliprect font Default 13
+TextInRect [43,54 54x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "24" Left cliprect font Default 13
+TextInRect [113,54 84x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Oslo" Left cliprect font Default 13
+TextInRect [213,54 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Ops" Left cliprect font Default 13
+TextInRect [303,54 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "40" Left cliprect font Default 13
+DrawRect [412,64 16x16] KumikoColor(220, 220, 220, 255) w1.5 clip[0,40 420x260]
+Polyline [415.2,68 9.6x8] KumikoColor(0, 120, 215, 255) w2 clip[0,40 420x260] 415.2,72 418.4,76 424.8,68
+FillRect [0,90 420x36] KumikoColor(245, 245, 245, 255) clip[0,40 420x260]
+TextInRect [-67,90 94x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "N05" Left cliprect font Default 13
+TextInRect [43,90 54x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "20" Left cliprect font Default 13
+TextInRect [113,90 84x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Rome" Left cliprect font Default 13
+TextInRect [213,90 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Ops" Left cliprect font Default 13
+TextInRect [303,90 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "50" Left cliprect font Default 13
+DrawRect [412,100 16x16] KumikoColor(220, 220, 220, 255) w1.5 clip[0,40 420x260]
+FillRect [0,126 420x36] KumikoColor(255, 255, 255, 255) clip[0,40 420x260]
+TextInRect [-67,126 94x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "N06" Left cliprect font Default 13
+TextInRect [43,126 54x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "21" Left cliprect font Default 13
+TextInRect [113,126 84x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Oslo" Left cliprect font Default 13
+TextInRect [213,126 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Eng" Left cliprect font Default 13
+TextInRect [303,126 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "60" Left cliprect font Default 13
+DrawRect [412,136 16x16] KumikoColor(220, 220, 220, 255) w1.5 clip[0,40 420x260]
+FillRect [0,162 420x36] KumikoColor(245, 245, 245, 255) clip[0,40 420x260]
+TextInRect [-67,162 94x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "N07" Left cliprect font Default 13
+TextInRect [43,162 54x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "22" Left cliprect font Default 13
+TextInRect [113,162 84x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Rome" Left cliprect font Default 13
+TextInRect [213,162 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Ops" Left cliprect font Default 13
+TextInRect [303,162 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "70" Left cliprect font Default 13
+DrawRect [412,172 16x16] KumikoColor(220, 220, 220, 255) w1.5 clip[0,40 420x260]
+FillRect [0,198 420x36] KumikoColor(255, 255, 255, 255) clip[0,40 420x260]
+TextInRect [-67,198 94x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "N08" Left cliprect font Default 13
+TextInRect [43,198 54x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "23" Left cliprect font Default 13
+TextInRect [113,198 84x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Oslo" Left cliprect font Default 13
+TextInRect [213,198 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Ops" Left cliprect font Default 13
+TextInRect [303,198 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "80" Left cliprect font Default 13
+DrawRect [412,208 16x16] KumikoColor(220, 220, 220, 255) w1.5 clip[0,40 420x260]
+Polyline [415.2,212 9.6x8] KumikoColor(0, 120, 215, 255) w2 clip[0,40 420x260] 415.2,216 418.4,220 424.8,212
+FillRect [0,234 420x36] KumikoColor(245, 245, 245, 255) clip[0,40 420x260]
+TextInRect [-67,234 94x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "N09" Left cliprect font Default 13
+TextInRect [43,234 54x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "24" Left cliprect font Default 13
+TextInRect [113,234 84x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Rome" Left cliprect font Default 13
+TextInRect [213,234 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Eng" Left cliprect font Default 13
+TextInRect [303,234 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "90" Left cliprect font Default 13
+DrawRect [412,244 16x16] KumikoColor(220, 220, 220, 255) w1.5 clip[0,40 420x260]
+FillRect [0,270 420x36] KumikoColor(255, 255, 255, 255) clip[0,40 420x260]
+TextInRect [-67,270 94x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "N10" Left cliprect font Default 13
+TextInRect [43,270 54x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "20" Left cliprect font Default 13
+TextInRect [113,270 84x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Oslo" Left cliprect font Default 13
+TextInRect [213,270 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "Ops" Left cliprect font Default 13
+TextInRect [303,270 74x36] KumikoColor(30, 30, 30, 255) clip[0,40 420x260] "100" Left cliprect font Default 13
+DrawRect [412,280 16x16] KumikoColor(220, 220, 220, 255) w1.5 clip[0,40 420x260]
+Line [0,18 420x0] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (0,18)-(420,18)
+Line [0,54 420x0] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (0,54)-(420,54)
+Line [0,90 420x0] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (0,90)-(420,90)
+Line [0,126 420x0] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (0,126)-(420,126)
+Line [0,162 420x0] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (0,162)-(420,162)
+Line [0,198 420x0] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (0,198)-(420,198)
+Line [0,234 420x0] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (0,234)-(420,234)
+Line [0,270 420x0] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (0,270)-(420,270)
+Line [0,306 420x0] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (0,306)-(420,306)
+Line [35,0 0x300] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (35,0)-(35,300)
+Line [105,0 0x300] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (105,0)-(105,300)
+Line [205,0 0x300] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (205,0)-(205,300)
+Line [295,0 0x300] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (295,0)-(295,300)
+Line [385,0 0x300] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (385,0)-(385,300)
+Line [455,0 0x300] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (455,0)-(455,300)
+FillRect [0,0 420x40] KumikoColor(230, 230, 230, 255) clip[0,0 420x300]
+Line [0,40 420x0] KumikoColor(200, 200, 200, 255) clip[0,0 420x300] (0,40)-(420,40)
+TextInRect [-67,0 80x40] KumikoColor(0, 0, 0, 255) clip[0,0 420x300] "Name" Left cliprect font Default 14
+TextInRect [43,0 40x40] KumikoColor(0, 0, 0, 255) clip[0,0 420x300] "Age" Left cliprect font Default 14
+TextInRect [113,0 70x40] KumikoColor(0, 0, 0, 255) clip[0,0 420x300] "City" Left cliprect font Default 14
+TextInRect [213,0 60x40] KumikoColor(0, 0, 0, 255) clip[0,0 420x300] "Dept" Left cliprect font Default 14
+TextInRect [303,0 60x40] KumikoColor(0, 0, 0, 255) clip[0,0 420x300] "Score" Left cliprect font Default 14
+TextInRect [393,0 40x40] KumikoColor(0, 0, 0, 255) clip[0,0 420x300] "Active" Left cliprect font Default 14
+Polyline [17,15 10x10] KumikoColor(140, 140, 140, 255) clip[0,0 420x300] 17,15 27,15 23.5,19.5 23.5,25 20.5,25 20.5,19.5 17,15
+Polyline [87,15 10x10] KumikoColor(140, 140, 140, 255) clip[0,0 420x300] 87,15 97,15 93.5,19.5 93.5,25 90.5,25 90.5,19.5 87,15
+Polyline [187,15 10x10] KumikoColor(140, 140, 140, 255) clip[0,0 420x300] 187,15 197,15 193.5,19.5 193.5,25 190.5,25 190.5,19.5 187,15
+Polyline [277,15 10x10] KumikoColor(140, 140, 140, 255) clip[0,0 420x300] 277,15 287,15 283.5,19.5 283.5,25 280.5,25 280.5,19.5 277,15
+Polyline [367,15 10x10] KumikoColor(140, 140, 140, 255) clip[0,0 420x300] 367,15 377,15 373.5,19.5 373.5,25 370.5,25 370.5,19.5 367,15
+Polyline [437,15 10x10] KumikoColor(140, 140, 140, 255) clip[0,0 420x300] 437,15 447,15 443.5,19.5 443.5,25 440.5,25 440.5,19.5 437,15
+FillRoundRect [414,62.569 4x45.139] KumikoColor(0, 0, 0, 110)
+FillRoundRect [58.019,294 324.906x4] KumikoColor(0, 0, 0, 110)
