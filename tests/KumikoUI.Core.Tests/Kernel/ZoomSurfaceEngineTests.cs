@@ -85,8 +85,8 @@ public class ZoomSurfaceEngineTests
         host.Pointer(InputAction.Pressed, 200, 300, 1001, touch, pointerId: 2);
         for (int i = 1; i <= 6; i++)
         {
-            host.Pointer(InputAction.Moved, 100, 300 - 30 * i, 1000 + 16 * i, touch, pointerId: 1);
-            host.Pointer(InputAction.Moved, 200, 300 - 30 * i, 1001 + 16 * i, touch, pointerId: 2);
+            host.Pointer(InputAction.Moved, 100, 300f - 30f * i, 1000L + 16L * i, touch, pointerId: 1);
+            host.Pointer(InputAction.Moved, 200, 300f - 30f * i, 1001L + 16L * i, touch, pointerId: 2);
         }
         host.Pointer(InputAction.Released, 100, 120, 1100, touch, pointerId: 1);
         float atRelease = engine.OffsetY;
