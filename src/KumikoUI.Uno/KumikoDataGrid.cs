@@ -1,3 +1,4 @@
+using KumikoUI.Core.Kernel;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections;
 using System.Collections.ObjectModel;
@@ -48,11 +49,10 @@ public partial class KumikoDataGrid : UserControl
     private readonly EditSession _editSession = new();
     private KumikoStyle _style = new();
 
-    // Native Skia objects (paints, fonts, typefaces) reused across frames (#62). Created on first
-    // use, disposed in OnUnloaded and created again on the next frame after OnLoaded.
-    private SkiaResourceCache? _resourceCache;
-
-    private SkiaResourceCache ResourceCache => _resourceCache ??= new SkiaResourceCache();
+    // The host kit's base control (#452): surface, frame loop, pointer, cursor, haptics; it draws the grid's engine
+    private readonly KumikoControlHost _host;
+    // The grid as a kernel engine (#444), over the renderer, controller and state above
+    private readonly KumikoGridEngine _engine;
 
     /// <summary>
     /// Creates a new <see cref="KumikoDataGrid"/>, adds the Skia surface child, and
@@ -65,9 +65,10 @@ public partial class KumikoDataGrid : UserControl
         _selection = new KumikoSelectionModel(_dataSource);
         InitializeSelectionBinding();
 
-        // Layout: the drawing surface fills the grid (mirrors MAUI's LayoutOptions.Fill); see
-        // KumikoDataGrid.Rendering.cs for how the surface is chosen.
-        InitializeSurface();
+        // Layout: the drawing surface fills the grid; the host kit's base control owns it and draws the grid's engine
+        // (KumikoDataGrid.Rendering.cs, KumikoDataGrid.Hosting.cs). The grid manages its own clipboard (Clipboard).
+        _engine = new KumikoGridEngine(_renderer, _inputController, _dataSource, _scroll, _selection, _editSession, _style);
+        _host = new KumikoControlHost(this, _root, _engine, RenderMode) { Clipboard = null };
         Content = _root;
         UseSystemFocusVisuals = false; // the grid draws its own focus (the current cell)
         // Focusable, so it takes part in tab navigation and receives KeyDown. Set once: a consumer's
@@ -116,14 +117,10 @@ public partial class KumikoDataGrid : UserControl
         _dataSource.GroupDescriptionsChanged += OnDataSourceGroupDescriptionsChanged;
 
         _inputController.NeedsRedraw += OnInputControllerNeedsRedraw;
-        _renderer.RedrawRequested += OnRendererRedrawRequested;
         _inputController.ColumnReordered += OnColumnReordered;
         _inputController.AutoFitColumnRequested += OnAutoFitColumnRequested;
-        _inputController.KeyboardFocusRequested += OnKeyboardFocusRequested;
         _inputController.FilterPopupOpened += OnFilterPopupOpened;
         _inputController.FilterPopupClosed += OnFilterPopupClosed;
-        _inputController.CursorChanged += OnInputControllerCursorChanged;
-        _inputController.HapticFeedbackRequested += OnHapticFeedbackRequested; // KumikoDataGrid.Haptics.cs
         InitializeColumnMenu(); // KumikoDataGrid.ColumnMenu.cs
         InitializeColumnChooser(); // KumikoDataGrid.ColumnChooser.cs (#335)
         InitializeDeleting(); // KumikoDataGrid.Deleting.cs
@@ -202,13 +199,6 @@ public partial class KumikoDataGrid : UserControl
 
     // ── Core → platform callbacks (input wiring lives in KumikoDataGrid.Input.cs) ──
 
-    /// <summary>
-    /// Core asks for keyboard focus (e.g. editing began, or a filter popup opened on mobile where
-    /// the input pane must be shown). Delegates to <see cref="FocusKeyboardInput"/> which mirrors the
-    /// active text input into the hidden TextBox proxy and focuses it — on iOS/Android that summons the
-    /// soft keyboard; on every head it routes subsequent keys and text to the proxy (which forwards to Core).
-    /// </summary>
-    private void OnKeyboardFocusRequested(object? sender, EventArgs e) => FocusKeyboardInput();
 
     /// <summary>A filter popup opened: start the cursor-blink repaint timer so its search caret blinks.</summary>
     private void OnFilterPopupOpened(object? sender, EventArgs e)
@@ -343,9 +333,8 @@ public partial class KumikoDataGrid : UserControl
     {
         // Re-attach the surface's renderer, DPI tracking and any pending frame work (redraws at the
         // current DPI) in case Unloaded detached them on a prior navigation. Idempotent.
-        AttachSurface();
-        _renderer.RedrawRequested -= OnRendererRedrawRequested;
-        _renderer.RedrawRequested += OnRendererRedrawRequested;
+        SyncReducedMotion(); // KumikoDataGrid.Motion.cs
+        _host.Attach(); // the engine, surface, frame loop, DPI tracking and pointer handlers
         ConnectImages();
 
         _isUnloaded = false;
@@ -359,7 +348,7 @@ public partial class KumikoDataGrid : UserControl
         _selectionBinder.Attach();
 
         // (Re)attach pointer + keyboard handlers and enable focusability. Idempotent —
-        // see AttachInputHandlers in KumikoDataGrid.Input.cs.
+        // see AttachInputHandlers in KumikoDataGrid.Input.cs (pointer input is the host's, attached above).
         AttachInputHandlers();
     }
 
@@ -369,7 +358,7 @@ public partial class KumikoDataGrid : UserControl
         // the caret timer and DPI tracking, and release the surface's renderer. The Core redraw-signal
         // subscriptions target owned objects (this control owns _dataSource/_inputController/
         // _editSession), so they don't leak the page.
-        DetachSurface();
+        _host.Detach();
 
         // Stop observing the app's collection and its items so they do not keep this grid's source alive;
         // OnLoaded re-attaches (the control can be reloaded, so the source is detached, not disposed).
@@ -385,17 +374,12 @@ public partial class KumikoDataGrid : UserControl
 
         // Stop listening to action-button commands (a cell renderer can outlive this grid). The renderer
         // re-attaches to them on the next paint after a reload.
-        _renderer.RedrawRequested -= OnRendererRedrawRequested;
         _renderer.Dispose();
-
-        // Release the cached native Skia objects; the first frame after OnLoaded creates a new cache.
-        _resourceCache?.Dispose();
-        _resourceCache = null;
 
         // Cancel image loads and dispose the cached images; the first frame after OnLoaded loads them again.
         DisconnectImages();
 
-        // Detach pointer + keyboard handlers — see DetachInputHandlers in KumikoDataGrid.Input.cs.
+        // Detach the keyboard and text-input handlers (pointer handlers go with the host) — see DetachInputHandlers.
         DetachInputHandlers();
     }
 }
