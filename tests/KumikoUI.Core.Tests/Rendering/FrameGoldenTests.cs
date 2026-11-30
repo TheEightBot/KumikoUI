@@ -88,12 +88,15 @@ public class FrameGoldenTests
         try
         {
             string actual = Build(scenario);
-            string path = GoldenPath(scenario);
             if (Environment.GetEnvironmentVariable("KUMIKO_UPDATE_GOLDENS") == "1")
             {
-                File.WriteAllText(path, actual);
+                // Rewrites the source files (a local, non-deterministic build has the real source path)
+                File.WriteAllText(GoldenPath(scenario), actual);
                 return;
             }
+
+            // The goldens are copied next to the test assembly (the csproj); CI's deterministic build maps source paths
+            string path = Path.Combine(AppContext.BaseDirectory, "Rendering", "FrameGoldens", scenario + ".txt");
 
             Assert.True(File.Exists(path), $"Missing golden {path}; run with KUMIKO_UPDATE_GOLDENS=1.");
             string expected = File.ReadAllText(path).ReplaceLineEndings("\n");
