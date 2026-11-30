@@ -113,8 +113,8 @@ public interface IKumikoIncrementalSource
 
 MAUI's `ItemsView` has `RemainingItemsThreshold` (int, `-1` disables), `RemainingItemsThresholdReached` and
 `RemainingItemsThresholdReachedCommand`; `RefreshView` pairs a `Command` with a two-way `IsRefreshing` the view
-model clears when it finishes. DevExpress's MAUI grid exposes `IsLoadMoreEnabled` + `LoadMoreCommand`;
-Syncfusion and Telerik document "load more" / "load on demand" equivalents (report 07, row "Incremental / load-more").
+model clears when it finishes. Other MAUI grids commonly expose a load-more switch plus a `LoadMoreCommand`, or
+document "load more" / "load on demand" equivalents (report 07, row "Incremental / load-more").
 
 - Pros: no interface to implement; binds from XAML; familiar to the MAUI market the grid competes in.
 - Cons: `ICommand.Execute` is fire-and-forget, so completion and failure must come back through bindings;

@@ -271,6 +271,12 @@ dotnet run --project eng/DocsIdentifiers -c Release
 
 Run it after you rename or remove a type or member, or edit one of those documents. Fix the document; when a name is not code (a platform API, an example name in a template), add it to `eng/DocsIdentifiers/allowlist.txt` with a reason: an allowlist entry that no document uses is itself an error. It is a word check, not a compiler: it does not tell a public member from a private one or notice a changed signature, so it complements, and does not replace, the compiled snippets above. CI (`Check documentation identifiers`) runs it on every pull request that changes code or one of those documents.
 
+### Naming other products
+
+Recorded project material (docs, specs, code comments, commit messages, issues, pull requests, milestones and the website) does not name third-party control vendors, their products or third-party control libraries, and does not link their documentation. Describe the behavior instead: "other grids commonly offer a load-more command", "two of the five compared grids ship it on MAUI". Research that compares products keeps the names in working notes outside the repository and records counts.
+
+These may be named and linked: the UI frameworks and platforms KumikoUI runs on (.NET MAUI, Uno Platform, WPF, WinUI, Windows Forms, Avalonia, Blazor) and their own controls and toolkits where KumikoUI has to interoperate with them (for example the packages in [Public type names](#public-type-names)); SkiaSharp and KumikoUI's other dependencies; Broadside; and assistive technologies. Cite only first-party framework documentation and W3C and IETF specifications.
+
 ### Pull requests
 
 1. Rebase on the latest `main`, build the projects you touched and run the tests.

@@ -4,7 +4,7 @@ Status: draft for review. Blocked by #44 (clipboard, PR #211). Related: #74 (fon
 
 ## 1. Problem and goals
 
-The grid cannot export what it shows. Four of the seven competitors in the release-readiness research ship export (Syncfusion MAUI: Excel and PDF; DevExpress: many formats; Syncfusion WinUI: Excel; WinUI.TableView: CSV). CSV is cheap and dependency-free; Excel and PDF need an explicit library decision.
+The grid cannot export what it shows. Four of the seven grids compared in the release-readiness research ship export (Excel and PDF, many formats, Excel only, and CSV only). CSV is cheap and dependency-free; Excel and PDF need an explicit library decision.
 
 Goals:
 

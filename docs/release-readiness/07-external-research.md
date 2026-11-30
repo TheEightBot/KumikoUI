@@ -23,89 +23,85 @@ Source facts that change the gap analysis (local repo, `src/KumikoUI.Core`):
 
 ## 1. Feature parity matrix
 
-### 1.1 Status of each comparison grid (important context)
+Rewritten on 2026-11-29 without product names (#472): the per-product columns, the evidence column and the product links were replaced by counts. The original is in git history.
 
-| Product | Status found on primary source |
-|---|---|
-| Syncfusion .NET MAUI SfDataGrid | Active; overview lists 8 feature groups; Globalization table rates localization, RTL and keyboard navigation "fully supported", screen reader "partial". https://help.syncfusion.com/maui/datagrid/overview |
-| Telerik UI for .NET MAUI DataGrid | Active; docs moved to telerik.com (301 from docs.telerik.com). Supports Android, iOS, macOS, Windows; keyboard navigation "available on WinUI and Mac Catalyst". https://www.telerik.com/maui-ui/documentation/controls/datagrid/overview |
-| DevExpress .NET MAUI DataGridView | Active, docs at V26.1 (NuGet 26.1.5). https://docs.devexpress.com/MAUI/DevExpress.Maui.DataGrid.DataGridView |
-| Avalonia `Avalonia.Controls.DataGrid` | **Deprecated.** Docs banner: "DataGrid is deprecated! For read-only tabular data, we recommend using TableView. For advanced editing, we recommend using TreeDataGrid." https://docs.avaloniaui.net/docs/reference/controls/datagrid/ — repo README: "`DataGrid` is deprecated and only receives bug fixes." https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid — TableView is read-only, in core `Avalonia.Controls` from Avalonia 12.1, virtualizes rows but "does **not** virtualize columns", "does not provide in-place editing". https://docs.avaloniaui.net/controls/data-display/structured-data/tableview — TreeDataGrid OSS repo "has been archived and is no longer actively maintained… moving to Avalonia Accelerate as a commercially supported component." https://github.com/AvaloniaUI/Avalonia.Controls.TreeDataGrid |
-| Windows Community Toolkit DataGrid | **Deprecated / archived.** "not available in the current version of the Windows Community Toolkit… The DataGrid control has been deprecated in favor of alternatives. For new development, we recommend using the `DataTable` or `WinUI.TableView` component." https://learn.microsoft.com/en-us/dotnet/communitytoolkit/archive/windows/datagrid — last NuGet release `CommunityToolkit.WinUI.UI.Controls.DataGrid` 7.1.2, 2021-11-18. https://www.nuget.org/packages/CommunityToolkit.WinUI.UI.Controls.DataGrid |
-| Uno Platform | No first-party DataGrid. Uno ships a port of the WCT **7.x** DataGrid (`Uno.CommunityToolkit.WinUI.UI.Controls.DataGrid`, 7.1.200 for non-Windows heads; Windows uses Microsoft's 7.1.2). https://platform.uno/docs/articles/uno-community-toolkit-v7.html — the community **WinUI.TableView** (MIT) "is a lightweight and fast data grid control made for WinUI apps and now supports the Uno Platform." https://github.com/w-ahmad/WinUI.TableView |
-| Syncfusion WinUI SfDataGrid | Active; 14 feature bullets on overview. https://help.syncfusion.com/winui/datagrid/overview |
+### 1.1 The comparison grids
 
-### 1.2 Matrix (K = KumikoUI; SF-M = Syncfusion MAUI; TK = Telerik MAUI; DX = DevExpress MAUI; AV = Avalonia DataGrid; WCT = Windows Community Toolkit DataGrid 7.1; UNO = best available on Uno (WCT port / WinUI.TableView); SF-W = Syncfusion WinUI)
+Seven data grids were compared: three commercial .NET MAUI grids, one commercial WinUI grid, the data grid of a UI framework (deprecated by that framework in favor of other controls), an archived community toolkit data grid, and the best data grid available on Uno (a port of that toolkit grid, or a community table control). Two of them were deprecated or archived at the time, and Uno shipped no data grid of its own.
 
-| Feature | K | SF-M | TK | DX | AV | WCT | UNO | SF-W | Evidence (competitors) |
-|---|---|---|---|---|---|---|---|---|---|
-| Virtualization | ✓ | ✓ | ✓ | ✓ | ? | ? | ◐ | ✓ | SF-M "Performance and virtualization" (overview); TK "High Performance & UI Virtualization" (https://www.telerik.com/maui-ui/datagrid); DX "infinite scrolling" (class page); SF-W "Data virtualization" (https://www.syncfusion.com/winui-controls/datagrid); TableView virtualizes rows only (tableview page) |
-| Column types (text/number/bool/date/combo/image/template) | ✓ | ✓ | ✓ | ✓ | ◐ | ◐ | ◐ | ✓ | SF-M "text, numbers, and dates to checkboxes, images, dropdowns, pickers, and custom templates" (overview); TK "text, boolean, numeric, combo box, date, time, and template" + SKIAColumn (overview, product); DX Text, MultilineText, Number, Date, Time, CheckBox, ComboBox, Picker, AutoComplete, Image, Template (class page); AV Text/CheckBox/Template only (datagrid page); WCT text/checkbox/combobox/template (WCT page); SF-W "combo box, checkbox, date, and text box" (product) |
-| Multi-column sorting | ✓ | ✓ | ✓ | ✓ | ◐ | ◐ | ◐ | ✓ | DX `SortMode` "multiple columns or only one" (members page); SF-W "sort one or more columns" (overview); TK sort descriptor collection (overview); AV/WCT header-click sort documented, multi not stated |
-| Filtering UI | ✓ | ◐ | ✓ | ✓ | ✗ | ◐ | ✓ | ✓ | TK "built-in UI" (overview); DX `ShowAutoFilterRow`, `ShowFilterIcon`, `FilteringUITemplate` (members); SF-W "Excel-inspired filtering UI" (product); WinUI.TableView "Excel-like Column Filter" (repo); WCT filtering via LINQ (WCT page); SF-M overview says "narrowing" only — UI not verified |
-| Grouping (drag-to-group UI) | ✓ | ◐ | ✓ | ◐ | ✗ | ◐ | ◐ | ✓ | TK "Grouping UI" (product); SF-W "group drop area" (product); SF-M grouping listed, drag UI not verified; DX grouping via API (members); WinUI.TableView grouping "Windows only" (repo) |
-| Summaries / aggregates | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | SF-M "totals"; TK "Aggregates", "Column and Group Footers"; DX "Summaries"; SF-W "Summaries" |
-| Editing | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | all cited overview pages; AV via `IsReadOnly` false (datagrid page); TableView: no editing — WinUI.TableView: editing by double-tap (repo) |
-| Validation (error UI) | ◐ (undocumented) | ✓ | ✓ | ✓ | ? | ✓ | ✓ | ✓ | SF-M `ValidationMode` InEdit/InView with error icons (https://help.syncfusion.com/maui/datagrid/data-validation); TK validation command with `INotifyDataErrorInfo` (https://www.telerik.com/maui-ui/documentation/controls/datagrid/commands/validation); DX "Data Validation" topic (https://docs.devexpress.com/MAUI/403255/data-grid); WCT "Editing and input validation" guide (WCT page); SF-W "Built-in data error indication and validation" (product) |
-| Selection modes (single/multi/extended; row/cell) | ✓ | ✓ | ✓ | ◐ | ? | ✓ | ✓ | ✓ | TK "Single or multiple… cells or rows" (overview); WCT `Single`/`Extended` (keyboard page); DX `SelectionMode` (members); SF-W rows or cells (overview); WinUI.TableView cell selection (repo) |
-| Keyboard navigation | ✓ | ◐ | ◐ | ✗ | ? | ✓ | ✓ | ✓ | SF-M fully supported per Globalization table but product page scopes it to Windows; TK "WinUI and Mac Catalyst" (overview); WCT full key table (keyboard page); DX no keyboard property found (members) |
-| Row drag & drop | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | SF-M `AllowDraggingRow` (https://help.syncfusion.com/maui/datagrid/row-drag-and-drop); DX `AllowDragDropRows` (https://docs.devexpress.com/MAUI/404493/data-grid/drag-and-drop); SF-W "Row drag and drop" (product) |
-| Frozen columns / rows | ✓ | ✓ | ✓ | ◐ | ? | ? | ? | ✓ | SF-M "frozen panes"; TK "Frozen/Pinned Columns Support" (product); DX fixed columns (`FixedColumnSeparatorThickness`, `FixedStyle`) (members); SF-W `FrozenColumnsCount`/`FrozenFooterColumnsCount` (https://help.syncfusion.com/winui/datagrid/columns) |
-| Column resizing | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | SF-M "Resizing" (product); TK "Column Resizing" (product); AV `CanUserResizeColumns`; WCT `CanUserResizeColumns` (keyboard page); TableView `CanUserResizeColumns`; SF-W `AllowResizingColumns`; DX: no resizing property found in members list **[UNVERIFIED]** |
-| **Column reordering (drag headers)** | ◐ (implemented, undocumented) | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | SF-M `AllowDraggingColumn` (https://help.syncfusion.com/maui/datagrid/column-drag-and-drop); TK `CanUserReorderColumns` default true (https://www.telerik.com/maui-ui/documentation/controls/datagrid/columns/reordering); AV `CanUserReorderColumns` (default false); WCT `CanUserReorderColumns` (keyboard page); WinUI.TableView "drag and rearrange columns at runtime"; SF-W `AllowDraggingColumns` (columns page); DX not found in members/drag-drop pages |
-| Column chooser / visibility UI | ◐ (`IsVisible` API only) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ◐ | SF-W `GridColumn.Hidden` + hidden-column resize indicator (columns page); no chooser UI found for any product; a 2022 Syncfusion forum reply said MAUI lacked a column chooser **[UNVERIFIED now]** |
-| Row details / master-detail | ✗ | ✓ | ✓ | ✗ | ? | ✓ | ✓ | ✓ | SF-M "master-detail layouts" (overview); TK "Row Details" (product); WCT "drop-down details section" (WCT page); SF-W "Master-details view" (product); DX has "Multi-Row Layout" instead (data-grid topic) |
-| Hierarchical / tree grid | ✗ | ✗ | ◐ (separate TreeDataGrid product) | ✗ | ◐ (TreeDataGrid, now commercial) | ✗ | ✗ | ✗ | Telerik treedatagrid docs exist (search result https://www.telerik.com/maui-ui/documentation/controls/treedatagrid/columns/reordering); Avalonia TreeDataGrid archived/commercial (repo) |
-| Paging | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | SF-M "Paging" (product); TK "Uses the separate DataPager control" (overview) |
-| Incremental / load-more | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | SF-M "Loading more items"; TK "Load on Demand"; DX `IsLoadMoreEnabled`, `LoadMoreCommand` (members) |
-| Export (CSV / Excel / PDF) | ✗ | ✓ (Excel, PDF) | ✗ | ✓ (PDF, XLSX, XLS, DOCX, RTF, CSV, text, HTML, MHT, image) | ✗ | ✗ | ◐ (TableView CSV) | ◐ (Excel) | SF-M "Exports to Excel and PDF" (overview); DX export extension methods (class page); SF-W "Excel exporting" (product); WinUI.TableView "export data to CSV" (repo) |
-| Clipboard copy / paste | ✗ | ✓ | ✗ | ✗ | ✗ | ? | ✓ | ✓ | SF-M "uses the clipboard" (overview); SF-W "Clipboard operations (cut, copy, and paste)" (product); WinUI.TableView copy rows/cells with or without headers (repo); WCT `ClipboardCopyMode` **[UNVERIFIED]** |
-| Printing | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | not found on any fetched page |
-| Cell merging | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | SF-W "Merge cells" (product) |
-| Conditional formatting | ✓ (`CellStyleResolver`) | ✓ | ✓ | ◐ | ? | ✓ | ? | ✓ | SF-M "rule-based formatting", "Conditional styling"; TK "style selectors"; DX appearance types / `CustomCellAppearanceEventArgs`; WCT style/template properties; SF-W "Conditional formatting" |
-| Row / cell templates | ✓ (Template column) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | all cited pages (template columns; TK row details template; AV `CellTemplate`/`CellEditingTemplate`) |
-| Header templates | ? | ? | ? | ? | ✓ (`HeaderTemplate`) | ? | ? | ? | AV datagrid page lists `HeaderTemplate`; others not checked |
-| Unbound / computed columns | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | SF-M "unbound rows and columns" (overview); SF-W "unbound columns" (overview) |
-| DataTable source | ✗ | ✓ | ✓ | ? | ✗ | ✗ | ✗ | ? | SF-M "collections, tables" (overview); TK "DataTable Support" (product) |
-| Context menu | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | SF-M context menu page (https://help.syncfusion.com/maui/datagrid/context-menu); SF-W "Context menu" (product) |
-| Tooltips | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | not found on any fetched page |
-| Multi-select checkbox column | ✗ | ? | ? | ? | ? | ? | ? | ? | not verified for any product |
-| Swipe actions (mobile) | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | SF-M "Swiping"; DX swipe items (members) |
-| Pull-to-refresh | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | SF-M "Pull to refresh"; DX `IsPullToRefreshEnabled` |
-| Search / find (grid-wide) | ◐ (per-column search in filter popup) | ? | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | TK "Search as You Type" (product/overview) |
-| Autoscroll during drag | ? | ✓ (column drag `CanAutoScroll`) | ? | ? | ? | ? | ? | ? | SF-M column-drag page |
-| RTL | ✗ | ✓ | ✗ | ✗ | ? | ? | ? | ✓ | SF-M Globalization table; SF-W "Right to left (RTL)" (product) |
-| Localization of built-in strings | ✗ (hard-coded) | ✓ | ✓ | ✓ | ? | ? | ✓ | ✓ | SF-M localization page (https://help.syncfusion.com/maui/datagrid/localization); TK "Localization" (overview); DX `GridLocalizer`/`GridStringId` (class page); WinUI.TableView "multiple languages" (repo); SF-W "Localization" |
-| Accessibility (screen reader) | ✗ | ◐ ("partial") | ✗ | ✗ | ? | ✓ (Narrator) | ✓ (WCT port) | ✗ | SF-M Globalization table; WCT "built-in support for Narrator and Touch Narrator" (WCT page) |
-| Theming | ✓ | ✓ | ✓ | ◐ | ✓ | ✓ | ✓ | ✓ | SF-M "theme support"; TK "built-in themes"; DX appearance; AV Fluent theme include; SF-W light/dark |
-| Animations / momentum | ✓ | ? | ? | ? | ? | ? | ? | ? | not checked for competitors |
-| Column auto-size to content | ✓ | ✓ | ? | ? | ✓ | ? | ? | ✓ | SF-M "Column sizing"; AV auto-size when no width set; SF-W `ColumnWidthMode.Auto` |
-| Stacked headers | ✗ | ✓ | ✗ | ◐ (multi-row layout) | ✗ | ✗ | ✗ | ✓ | SF-M "Stacked headers"; SF-W "Stacked Headers"; DX "Multi-Row Layout" |
-| Row/column spanning | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ◐ (merge) | SF-W merge cells |
-| Auto / variable row height | ✗ (uniform) | ✓ | ✓ | ◐ | ? | ? | ? | ✓ | SF-M "Row height"; TK "sized automatically to content by default" (overview); SF-W "auto fit the row height"; DX `GroupRowHeight` only |
-| Text wrapping | ✗ | ? | ? | ◐ (MultilineTextColumn) | ? | ? | ? | ? | DX column list |
-| Image columns | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ? | SF-M overview; DX `ImageColumn` |
-| Hyperlink columns | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | not found on fetched pages **[UNVERIFIED for Syncfusion]** |
-| Date/time columns | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | as above |
-| Enum / combobox columns | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | as above |
-| Numeric formatting | ✓ (Numeric column) | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | as above (format-string API not verified for K) |
+### 1.2 Matrix
 
-### 1.3 Ranked: features most commonly present across competitors that KumikoUI lacks (or does not document)
+**Built in** counts the comparison grids (of 7) where the feature is documented on the fetched official page (✓); **partial** counts those with caveats (◐). Unchecked and not-found cells are not counted.
 
-Count = number of the 7 comparison products where the feature is documented on the fetched official page (◐ counted as ½).
+| Feature | KumikoUI | Built in (of 7) | Partial |
+|---|---|---|---|
+| Virtualization | ✓ | 4 | 1 |
+| Column types (text/number/bool/date/combo/image/template) | ✓ | 4 | 3 |
+| Multi-column sorting | ✓ | 4 | 3 |
+| Filtering UI | ✓ | 4 | 2 |
+| Grouping (drag-to-group UI) | ✓ | 2 | 4 |
+| Summaries / aggregates | ✓ | 4 | 0 |
+| Editing | ✓ | 7 | 0 |
+| Validation (error UI) | ◐ (undocumented) | 6 | 0 |
+| Selection modes (single/multi/extended; row/cell) | ✓ | 5 | 1 |
+| Keyboard navigation | ✓ | 3 | 2 |
+| Row drag & drop | ✓ | 3 | 0 |
+| Frozen columns / rows | ✓ | 3 | 1 |
+| Column resizing | ✓ | 6 | 0 |
+| **Column reordering (drag headers)** | ◐ (implemented, undocumented) | 6 | 0 |
+| Column chooser / visibility UI | ◐ (`IsVisible` API only) | 0 | 1 |
+| Row details / master-detail | ✗ | 5 | 0 |
+| Hierarchical / tree grid | ✗ | 0 | 2 |
+| Paging | ✗ | 2 | 0 |
+| Incremental / load-more | ✗ | 3 | 0 |
+| Export (CSV / Excel / PDF) | ✗ | 2 | 2 |
+| Clipboard copy / paste | ✗ | 3 | 0 |
+| Printing | ✗ | 0 | 0 |
+| Cell merging | ✗ | 1 | 0 |
+| Conditional formatting | ✓ (`CellStyleResolver`) | 4 | 1 |
+| Row / cell templates | ✓ (Template column) | 7 | 0 |
+| Header templates | ? | 1 | 0 |
+| Unbound / computed columns | ✗ | 2 | 0 |
+| DataTable source | ✗ | 2 | 0 |
+| Context menu | ✗ | 2 | 0 |
+| Tooltips | ✗ | 0 | 0 |
+| Multi-select checkbox column | ✗ | 0 | 0 |
+| Swipe actions (mobile) | ✗ | 2 | 0 |
+| Pull-to-refresh | ✗ | 2 | 0 |
+| Search / find (grid-wide) | ◐ (per-column search in filter popup) | 1 | 0 |
+| Autoscroll during drag | ? | 1 | 0 |
+| RTL | ✗ | 2 | 0 |
+| Localization of built-in strings | ✗ (hard-coded) | 5 | 0 |
+| Accessibility (screen reader) | ✗ | 2 | 1 |
+| Theming | ✓ | 6 | 1 |
+| Animations / momentum | ✓ | 0 | 0 |
+| Column auto-size to content | ✓ | 3 | 0 |
+| Stacked headers | ✗ | 2 | 1 |
+| Row/column spanning | ✗ | 0 | 1 |
+| Auto / variable row height | ✗ (uniform) | 3 | 1 |
+| Text wrapping | ✗ | 0 | 1 |
+| Image columns | ✓ | 2 | 0 |
+| Hyperlink columns | ✗ | 0 | 0 |
+| Date/time columns | ✓ | 4 | 0 |
+| Enum / combobox columns | ✓ | 6 | 0 |
+| Numeric formatting | ✓ (Numeric column) | 4 | 0 |
 
-1. **Column reordering by dragging headers — 6/7** (all but DevExpress, where it was not found). KumikoUI has the code (`AllowReorder`, `ColumnReordered`, `ReorderColumn`) but the README does not document it. Action: document, test, and expose on both hosts (API + event). Sources: Syncfusion MAUI column-drag page, Telerik reordering page, Avalonia datagrid page, WCT keyboard page, WinUI.TableView README, Syncfusion WinUI columns page (URLs above).
-2. **Validation UI (error indication tied to `INotifyDataErrorInfo`/`IDataErrorInfo`) — 6/7.** KumikoUI's `EditSession` already consults both interfaces; what is missing is a documented, visible error-state contract (error icon/tooltip/border per cell, commit blocking). Sources: Syncfusion MAUI data-validation page, Telerik validation page, DevExpress data-grid topic, WCT page, Syncfusion WinUI product page.
-3. **Row details / master-detail — 5/7** (Syncfusion MAUI, Telerik, WCT, Uno-WCT, Syncfusion WinUI).
-4. **Localization of built-in strings — 5/7** (Syncfusion MAUI, Telerik, DevExpress, WinUI.TableView, Syncfusion WinUI). KumikoUI hard-codes "Search...", "Select All", "OK", "Cancel", "Clear".
+### 1.3 Ranked: features most commonly present in the other grids that KumikoUI lacks (or does not document)
+
+Count = number of the 7 comparison grids where the feature is documented on the fetched official page (◐ counted as ½).
+
+1. **Column reordering by dragging headers — 6/7.** KumikoUI has the code (`AllowReorder`, `ColumnReordered`, `ReorderColumn`) but the README does not document it. Action: document, test, and expose on both hosts (API + event).
+2. **Validation UI (error indication tied to `INotifyDataErrorInfo`/`IDataErrorInfo`) — 6/7.** KumikoUI's `EditSession` already consults both interfaces; what is missing is a documented, visible error-state contract (error icon/tooltip/border per cell, commit blocking).
+3. **Row details / master-detail — 5/7.**
+4. **Localization of built-in strings — 5/7.** KumikoUI hard-codes "Search...", "Select All", "OK", "Cancel", "Clear".
 5. **Conditional formatting — 5/7**: KumikoUI already has `CellStyleResolver`; only row-level and header-level resolvers/documentation are missing (treat as a documentation/API-completeness item, not a gap).
-6. **Export — 4/7 (Excel/PDF/CSV)**: Syncfusion MAUI (Excel, PDF), DevExpress (many), Syncfusion WinUI (Excel), WinUI.TableView (CSV). A CSV exporter is cheap and dependency-free; Excel/PDF require third-party libraries.
-7. **Load-more / incremental loading — 3/7, but 3/3 of the MAUI-market vendors** (Syncfusion MAUI, Telerik, DevExpress). This is table-stakes in the mobile-DataGrid segment KumikoUI competes in.
-8. **Clipboard copy (rows/cells, with/without headers) — 3/7** (Syncfusion MAUI, Syncfusion WinUI, WinUI.TableView); desktop users expect Ctrl+C.
-9. **Auto / variable row height — 3/7** (Syncfusion MAUI, Telerik default, Syncfusion WinUI). KumikoUI's uniform `style.RowHeight` is baked into the virtual-scroll math, so this is architecturally expensive; schedule post-1.0 unless text wrapping is a 1.0 goal.
-10. **Screen-reader accessibility — 2–3/7 among competitors** (WCT/Uno-WCT ✓, Syncfusion MAUI partial), but it is a compliance requirement rather than a parity item; see §4.
-11. **Mobile idioms: pull-to-refresh and swipe actions — 2/7 each (Syncfusion MAUI, DevExpress)**; paging — 2/7 (Syncfusion MAUI, Telerik); DataTable binding — 2/7 (Syncfusion MAUI, Telerik); RTL — 2/7 (both Syncfusion); context menu — 2/7 (both Syncfusion); stacked headers — 2/7 (both Syncfusion); unbound columns — 2/7 (both Syncfusion).
-12. **Grid-wide search-as-you-type — 1/7** (Telerik); **cell merging — 1/7** (Syncfusion WinUI); **tree/hierarchical — 0/7 in-grid** (separate products at Telerik and Avalonia); **printing, tooltips, column-chooser UI, hyperlink columns — 0/7 verified**. These are not parity blockers.
+6. **Export — 4/7 (Excel/PDF/CSV).** A CSV exporter is cheap and dependency-free; Excel/PDF require third-party libraries.
+7. **Load-more / incremental loading — 3/7, but all three commercial MAUI grids.** This is table-stakes in the mobile-DataGrid segment KumikoUI competes in.
+8. **Clipboard copy (rows/cells, with/without headers) — 3/7**; desktop users expect Ctrl+C.
+9. **Auto / variable row height — 3/7.** KumikoUI's uniform `style.RowHeight` is baked into the virtual-scroll math, so this is architecturally expensive; schedule post-1.0 unless text wrapping is a 1.0 goal.
+10. **Screen-reader accessibility — 2–3/7**, but it is a compliance requirement rather than a parity item; see §4.
+11. **Mobile idioms: pull-to-refresh and swipe actions — 2/7 each**; paging — 2/7; DataTable binding — 2/7; RTL — 2/7; context menu — 2/7; stacked headers — 2/7; unbound columns — 2/7.
+12. **Grid-wide search-as-you-type — 1/7**; **cell merging — 1/7**; **tree/hierarchical — 0/7 in-grid** (two are separate products); **printing, tooltips, column-chooser UI, hyperlink columns — 0/7 verified**. These are not parity blockers.
 
 ---
 
@@ -196,48 +192,25 @@ What each platform requires to expose content that is drawn, not composed of nat
 
 - Apple modern reference pages for `UIAccessibilityElement` / `UIAccessibilityContainer` (body not fetchable; archive guide used instead).
 - Android `ExploreByTouchHelper` reference body (fetch returned navigation only; quotes come from the search index of that page).
-- DevExpress MAUI column resizing/reordering (not present in the first 100 K chars of the members page; absence not proven).
-- Telerik MAUI export, RTL, accessibility, context menu (not found on overview/product pages).
-- Syncfusion WinUI printing, column chooser, PDF/CSV export, paging, hyperlink column (not on the fetched overview/product/columns pages; these may exist on other doc pages).
-- WCT DataGrid `ClipboardCopyMode` and `FrozenColumnCount` (not on fetched pages).
+- Several features of individual comparison grids that were not on the fetched overview, product or member pages (resizing and reordering, export, RTL, accessibility, context menu, printing, column chooser, paging, hyperlink columns, clipboard mode, frozen columns); absence not proven.
 - Whether Uno.Sdk 6.6/6.7 changed the default SkiaSharp major from 3.x to 4.x (6.7 post silent; June 2026 post says 3.x default).
 - `SKPath`→`SKPathBuilder` obsoletions in SkiaSharp 4.152 (community PR claim; official notes say no breaking changes).
 - KumikoUI `NUGET_API_KEY` usage in publish.yml (only first 80 lines read) and `KumikoUI.*` prefix reservation.
-- Multi-select checkbox column, tooltips, text wrapping, header templates, animations for most competitors (not checked).
+- Multi-select checkbox column, tooltips, text wrapping, header templates, animations for most comparison grids (not checked).
 
 ---
 
 ## Sources
 
-Competitors
-- https://help.syncfusion.com/maui/datagrid/overview
-- https://www.syncfusion.com/maui-controls/maui-datagrid
-- https://help.syncfusion.com/maui/datagrid/column-drag-and-drop
-- https://help.syncfusion.com/maui/datagrid/row-drag-and-drop
-- https://help.syncfusion.com/maui/datagrid/data-validation
-- https://help.syncfusion.com/maui/datagrid/context-menu
-- https://help.syncfusion.com/maui/datagrid/localization
-- https://www.telerik.com/maui-ui/documentation/controls/datagrid/overview (301 from https://docs.telerik.com/devtools/maui/controls/datagrid/overview)
-- https://www.telerik.com/maui-ui/datagrid
-- https://www.telerik.com/maui-ui/documentation/controls/datagrid/columns/reordering
-- https://www.telerik.com/maui-ui/documentation/controls/datagrid/commands/validation
-- https://docs.devexpress.com/MAUI/DevExpress.Maui.DataGrid.DataGridView
-- https://docs.devexpress.com/MAUI/403255/data-grid
-- https://docs.devexpress.com/MAUI/DevExpress.Maui.DataGrid.DataGridView._members
-- https://docs.devexpress.com/MAUI/404493/data-grid/drag-and-drop
+Comparison grids (framework and toolkit documentation only; the commercial product links were removed by #472)
 - https://docs.avaloniaui.net/docs/reference/controls/datagrid/
 - https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid
-- https://docs.avaloniaui.net/controls/data-display/structured-data/tableview
 - https://github.com/AvaloniaUI/Avalonia.Controls.TreeDataGrid
 - https://learn.microsoft.com/en-us/windows/communitytoolkit/controls/datagrid
 - https://learn.microsoft.com/en-us/windows/communitytoolkit/controls/datagrid_guidance/keyboard_navigation_selection
 - https://learn.microsoft.com/en-us/dotnet/communitytoolkit/archive/windows/datagrid
 - https://www.nuget.org/packages/CommunityToolkit.WinUI.UI.Controls.DataGrid
-- https://github.com/w-ahmad/WinUI.TableView
 - https://platform.uno/docs/articles/uno-community-toolkit-v7.html
-- https://help.syncfusion.com/winui/datagrid/overview
-- https://www.syncfusion.com/winui-controls/datagrid
-- https://help.syncfusion.com/winui/datagrid/columns
 
 Ecosystem
 - https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core
@@ -315,11 +288,11 @@ Local repository files read: `README.md`, `Directory.Build.props`, `src/*/*.cspr
 
 1. **Move off .NET 9 before shipping 1.0.** .NET 9 support ends 2026-11-10 (19 days away); .NET MAUI 9 already ended 2026-05-12; Uno says .NET 9 mobile workloads ended 2026-05-12. Retarget `KumikoUI.Core`/`KumikoUI.SkiaSharp` to `net10.0` (keep `net9.0` only if you accept an unsupported TFM) and the Uno heads to `net10.0-*` on Uno.Sdk 6.4+ (default .NET 10, max .NET 10). https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core , https://dotnet.microsoft.com/en-us/platform/support/policy/maui , https://platform.uno/docs/articles/net-version-support.html
 2. **Decide the SkiaSharp 3→4 story now, because 1.0 freezes the public surface.** 4.148.0 (2026-06-22) is stable with compile-breaking `SKPaint` text changes and `SKFont` defaults; 4.153.1 is current. Either ship 1.0 on 4.x (audit text/typeface code first) or ship on 3.119.2 and declare 2.0 for the 4.x move. Uno still defaults to 3.x via `SkiaSharpVersion`, so a 4.x KumikoUI.Uno forces consumers to override. https://mono.github.io/SkiaSharp/docs/releases/4.148.0.html , https://platform.uno/blog/announcing-skiasharp-4-0/
-3. **Document (and test) column header drag-reorder** — it is the single most common competitor feature (6/7) and it already exists in `GridInputController`/`DataGridColumn.AllowReorder` but is absent from the README. Add it to the feature table, sample app, and both hosts' public API.
-4. **Surface validation as a first-class, documented feature** (6/7 competitors): `EditSession` already honours `IDataErrorInfo`/`INotifyDataErrorInfo`; add a visible error state per cell, commit-blocking semantics, and docs. https://help.syncfusion.com/maui/datagrid/data-validation
+3. **Document (and test) column header drag-reorder** — it is the single most common feature of the comparison grids (6/7) and it already exists in `GridInputController`/`DataGridColumn.AllowReorder` but is absent from the README. Add it to the feature table, sample app, and both hosts' public API.
+4. **Surface validation as a first-class, documented feature** (6/7 comparison grids): `EditSession` already honours `IDataErrorInfo`/`INotifyDataErrorInfo`; add a visible error state per cell, commit-blocking semantics, and docs.
 5. **Fix the NuGet README before the first stable push.** nuget.org will not render relative `images/*.png` paths and does not list raw HTML among supported features; use absolute `raw.githubusercontent.com` URLs or a dedicated package README. Each fix needs a new package version. https://learn.microsoft.com/en-us/nuget/nuget-org/package-readme-on-nuget-org
-6. **Add the mobile-market table stakes: load-more/incremental loading first** (all three MAUI vendors), then pull-to-refresh and swipe actions (Syncfusion, DevExpress), and row details/master-detail (5/7).
-7. **Externalize built-in strings** ("Search...", "Select All", "OK", "Cancel", "Clear") into a localizable resource/provider; 5/7 competitors document localization and RTL follows the same seam. https://help.syncfusion.com/maui/datagrid/localization
+6. **Add the mobile-market table stakes: load-more/incremental loading first** (all three commercial MAUI grids), then pull-to-refresh and swipe actions (2/7), and row details/master-detail (5/7).
+7. **Externalize built-in strings** ("Search...", "Select All", "OK", "Cancel", "Clear") into a localizable resource/provider; 5/7 comparison grids document localization and RTL follows the same seam.
 8. **Plan accessibility as a virtual accessibility tree + four adapters**, and state the current gap honestly in the README. Expect WinUI (`AutomationPeer` + `IGridProvider`/`ITableProvider`), iOS (`UIAccessibilityContainer`), Android (`ExploreByTouchHelper`), WASM (Uno semantic DOM/ARIA) work; note that Uno's Skia accessibility on Android/iOS is still "Work in progress". https://learn.microsoft.com/en-us/windows/apps/design/accessibility/custom-automation-peers , https://platform.uno/docs/articles/features/accessibility/index.html
 9. **Lock the API with tooling at 1.0.0:** add `Microsoft.CodeAnalysis.PublicApiAnalyzers` (`PublicAPI.Shipped.txt`) now, then `EnablePackageValidation` + `PackageValidationBaselineVersion=1.0.0` on the first post-1.0 build; use `CompatibilitySuppressions.xml` for intentional breaks. https://github.com/dotnet/roslyn-analyzers/blob/main/src/PublicApiAnalyzers/Microsoft.CodeAnalysis.PublicApiAnalyzers.md , https://learn.microsoft.com/en-us/dotnet/fundamentals/apicompat/package-validation/baseline-version-validator
 10. **Mark the libraries trimmable/AOT-compatible** (`IsTrimmable`, `IsAotCompatible`, which auto-enables the trim/AOT/single-file analyzers) and add a `PublishTrimmed` test app; iOS/Mac Catalyst/WASM consumers trim by default and "introducing trim analysis warnings is a breaking change". https://learn.microsoft.com/en-us/dotnet/core/deploying/trimming/prepare-libraries-for-trimming , https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/

@@ -497,7 +497,7 @@ wrappers, so reading `PinnedTopItems` doesn't allocate.
 **Non-goals**
 
 - Sorting or filtering by a band. A band header has no built-in tap action.
-- Multi-row *leaf* layouts (DevExpress "multi-row layout", where one data row is drawn on two lines).
+- Multi-row *leaf* layouts (a "multi-row layout", where one data row is drawn on two lines).
 - Bands in the row-group panel, and dragging a band to the group panel.
 - Collapsible bands (show/hide a band's columns from its header). See Q9.
 - Variable band row heights or wrapped band text (the band row is one line, ellipsized).
@@ -888,7 +888,7 @@ already settable in XAML.
 
 **Declarative vs resolver.** Equal-value merging is the common case (reports, pivots, schedules) and it is
 cheap with an index (§7.4), so it is a column property. The resolver covers everything else (a "Total" cell
-spanning three columns, a calendar event spanning hours) the way Syncfusion's `QueryCoveredRange` does. Per cell
+spanning three columns, a calendar event spanning hours) the way other grids' covered-range queries do. Per cell
 the resolver wins; when it returns false the column's mode applies. See Q12.
 
 ### 7.3 Model: logical ranges and pieces

@@ -93,13 +93,13 @@ These are the root causes behind most findings. Fixing them is cheaper than fixi
 
 ## 6. Competitive position (report 07)
 
-Against Syncfusion (MAUI and WinUI), Telerik, DevExpress, Avalonia, the archived Windows Community Toolkit grid and WinUI.TableView, KumikoUI already covers the core table-stakes. Ranked by how many competitors document a feature KumikoUI lacks or does not document:
+Against seven comparison grids (three commercial MAUI grids, a commercial WinUI grid, a framework's own data grid, an archived toolkit grid and the best available on Uno), KumikoUI already covers the core table-stakes. Ranked by how many of them document a feature KumikoUI lacks or does not document:
 
 1. Column header drag-reorder (6/7) — **already implemented, undocumented** (`DataGridColumn.AllowReorder`, `ColumnReordered`).
 2. Validation error UI (6/7) — plumbing exists (`IDataErrorInfo`, `INotifyDataErrorInfo`), no visible contract or docs.
 3. Row details / master-detail (5/7).
-4. Localisation of built-in strings (5/7).
-5. Export (4/7); load-more (3/7, but all three MAUI vendors); clipboard copy (3/7); variable row height (3/7).
+4. Localization of built-in strings (5/7).
+5. Export (4/7); load-more (3/7, but all three commercial MAUI grids); clipboard copy (3/7); variable row height (3/7).
 
 Items 1 and 2 are documentation and polish; items 3 to 5 are roadmap features, not 1.0 blockers unless the maintainer decides otherwise (§7, Q13).
 
