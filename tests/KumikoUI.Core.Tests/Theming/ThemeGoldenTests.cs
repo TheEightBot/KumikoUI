@@ -119,13 +119,15 @@ public class ThemeGoldenTests
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         try
         {
-            string path = GoldenPath(name);
             if (Environment.GetEnvironmentVariable("KUMIKO_UPDATE_GOLDENS") == "1")
             {
-                File.WriteAllText(path, actual);
+                // Rewrites the source files (a local, non-deterministic build has the real source path)
+                File.WriteAllText(SourceGoldenPath(name), actual);
                 return;
             }
 
+            // The goldens are copied next to the test assembly (the csproj); CI's deterministic build maps source paths
+            string path = Path.Combine(AppContext.BaseDirectory, "Theming", "ThemeGoldens", name);
             Assert.True(File.Exists(path), $"Missing golden {path}; run with KUMIKO_UPDATE_GOLDENS=1.");
             var e = File.ReadAllText(path).ReplaceLineEndings("\n").Split('\n');
             var a = actual.Split('\n');
@@ -140,6 +142,6 @@ public class ThemeGoldenTests
         }
     }
 
-    private static string GoldenPath(string name, [CallerFilePath] string source = "") =>
+    private static string SourceGoldenPath(string name, [CallerFilePath] string source = "") =>
         Path.Combine(Path.GetDirectoryName(source)!, "ThemeGoldens", name);
 }
