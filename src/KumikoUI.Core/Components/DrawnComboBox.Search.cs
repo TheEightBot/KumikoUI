@@ -123,7 +123,7 @@ public sealed partial class DrawnComboBox
         {
             return;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not (OutOfMemoryException or InsufficientExecutionStackException))
         {
             CompleteSearch(generation, null, ex);
             return;
@@ -186,7 +186,7 @@ public sealed partial class DrawnComboBox
             {
                 AddItemsFromSource(results);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not (OutOfMemoryException or InsufficientExecutionStackException))
             {
                 _items.Clear();
                 _searchFailed = true;

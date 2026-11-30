@@ -388,8 +388,10 @@ public sealed partial class DrawnComboBox : DrawnComponent, IValueEditor
         {
             _filteredItems = new List<DrawnComboBoxItem>();
             foreach (var item in _items)
-                if (Matches(item, _filterText))
-                    _filteredItems.Add(item);
+            {
+                if (!Matches(item, _filterText)) continue;
+                _filteredItems.Add(item);
+            }
         }
 
         return _filteredItems;

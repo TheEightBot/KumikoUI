@@ -81,7 +81,7 @@ public class ComboBoxLookupEditorTests
         public void BeginEdit(int column, char? typed = null)
         {
             Selection.SetCurrentCell(0, column);
-            Assert.True(Edit.BeginEdit(0, column, Source.Columns[column], Source, new KumikoRect(column * 200, 40, 200, 32), typed));
+            Assert.True(Edit.BeginEdit(0, column, Source.Columns[column], Source, new KumikoRect(column * 200f, 40, 200, 32), typed));
             Selection.IsEditing = true;
         }
 
