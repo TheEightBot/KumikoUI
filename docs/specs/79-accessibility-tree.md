@@ -4,11 +4,14 @@
 |---|---|
 | Issue | [#79](https://github.com/TheEightBot/KumikoUI/issues/79) (plan key L3, Epic L — Accessibility) |
 | Milestone | 1.x – Fast follow-ons |
-| Status | Draft for review |
+| Status | Superseded in part by [#455](455-semantic-tree.md). This spec remains the design of the datagrid's element source. |
+| Superseded by | [#455 control-neutral semantic tree](455-semantic-tree.md): the Core types (§5.1, §5.3 handle map), virtualization rules (§6), change pipeline (§7), host adapters (§11), public API (§13), delivery plan (§15) and open questions (§16). See #455 §9 for the section-by-section status. |
 | Blocked by | #77 MAUI quick wins (PR #192), #78 Uno quick wins (PR #190) |
 | Builds on | #56 programmatic scrolling (PR #198, `KumikoScroller`), #65 Uno render surface (PR #209), #39 text-input contract (shipped), #40–#43 text-input adapters |
 | Coordinates with | #108 cell selection unit (spec in progress), #50 column change notification, #80 right-to-left layout, #103 row details, #84 host tests |
 | Findings | A11Y-01, MAUI-09, UNO-03, UNO-04, research §4 ([02](../release-readiness/02-core-components-editing-input.md), [03](../release-readiness/03-skiasharp-maui.md), [04](../release-readiness/04-uno.md), [07](../release-readiness/07-external-research.md#4-accessibility-for-a-canvas-drawn-grid)) |
+
+> **Note.** [#455](455-semantic-tree.md) generalizes the Core model of this spec so every suite control and every host share one tree and one adapter per host. The grid-specific design below (tree shape, indexing, names, bounds, states, actions, editors, popups, tests) still applies to the datagrid's element source. Where the two specs disagree, #455 wins.
 
 ## 1. Summary
 
