@@ -12,7 +12,7 @@ public sealed partial class KumikoStyle
     public bool ShowEmptyView { get; set => Set(ref field, value); } = true;
 
     /// <summary>Color of the empty view's text. Default: a muted gray; each built-in theme sets its own.</summary>
-    public KumikoColor EmptyViewTextColor { get; set => Set(ref field, value); } = new(110, 110, 110);
+    public KumikoColor EmptyViewTextColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.TextSecondary;
 
     /// <summary>Font of the empty view's text. <c>null</c> (the default) uses <see cref="CellFont"/>.</summary>
     public KumikoFont? EmptyViewFont { get; set => Set(ref field, value); }

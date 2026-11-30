@@ -22,13 +22,63 @@ public sealed partial class KumikoStyle
         Version++;
     }
 
+    // ── Theme tokens (#447) ───────────────────────────────────────
+
+    /// <summary>
+    /// Creates a style whose token-backed members come from <paramref name="tokens"/> (see <see cref="ApplyTokens"/>)
+    /// and whose other members have their defaults.
+    /// </summary>
+    /// <param name="tokens">The suite's theme tokens.</param>
+    /// <returns>A new style.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tokens"/> is null.</exception>
+    public static KumikoStyle FromTokens(KumikoThemeTokens tokens)
+    {
+        var style = new KumikoStyle();
+        style.ApplyTokens(tokens);
+        return style;
+    }
+
+    /// <summary>
+    /// Sets the members this style takes from the suite's theme tokens: <see cref="BackgroundColor"/>
+    /// (<see cref="KumikoThemeTokens.Surface"/>), <see cref="HeaderBackgroundColor"/>
+    /// (<see cref="KumikoThemeTokens.SurfaceVariant"/>), <see cref="CellTextColor"/> (<see cref="KumikoThemeTokens.Text"/>),
+    /// <see cref="EmptyViewTextColor"/> (<see cref="KumikoThemeTokens.TextSecondary"/>), <see cref="AccentColor"/>,
+    /// <see cref="GridLineColor"/> and <see cref="GridLineWidth"/> (<see cref="KumikoThemeTokens.Border"/>,
+    /// <see cref="KumikoThemeTokens.BorderWidth"/>), <see cref="SelectionColor"/>, <see cref="CurrentCellBorderColor"/>
+    /// and <see cref="CurrentCellBorderWidth"/> (<see cref="KumikoThemeTokens.Focus"/>,
+    /// <see cref="KumikoThemeTokens.FocusWidth"/>), <see cref="LoadMoreErrorTextColor"/>
+    /// (<see cref="KumikoThemeTokens.Error"/>), <see cref="CellPadding"/>, <see cref="CellFont"/> and
+    /// <see cref="HeaderFont"/> (<see cref="KumikoThemeTokens.HeadingFont"/>). The grid-specific members (alternate
+    /// rows, frozen panes, group rows, summaries) are left as they are.
+    /// </summary>
+    /// <param name="tokens">The suite's theme tokens.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="tokens"/> is null.</exception>
+    public void ApplyTokens(KumikoThemeTokens tokens)
+    {
+        ArgumentNullException.ThrowIfNull(tokens);
+        BackgroundColor = tokens.Surface;
+        HeaderBackgroundColor = tokens.SurfaceVariant;
+        CellTextColor = tokens.Text;
+        EmptyViewTextColor = tokens.TextSecondary;
+        AccentColor = tokens.Accent;
+        GridLineColor = tokens.Border;
+        GridLineWidth = tokens.BorderWidth;
+        SelectionColor = tokens.Selection;
+        CurrentCellBorderColor = tokens.Focus;
+        CurrentCellBorderWidth = tokens.FocusWidth;
+        LoadMoreErrorTextColor = tokens.Error;
+        CellPadding = tokens.Padding;
+        CellFont = tokens.Font;
+        HeaderFont = tokens.HeadingFont;
+    }
+
     // ── Sizing ───────────────────────────────────────────────────
     /// <summary>Height of the header row in pixels. Default: 40.</summary>
     public float HeaderHeight { get; set => Set(ref field, value); } = 40f;
     /// <summary>Height of each data row in pixels. Default: 36.</summary>
     public float RowHeight { get; set => Set(ref field, value); } = 36f;
     /// <summary>Horizontal padding inside data cells in pixels. Default: 8.</summary>
-    public float CellPadding { get; set => Set(ref field, value); } = 8f;
+    public float CellPadding { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Padding;
 
     // ── Row height (#320) ────────────────────────────────────────
     /// <summary>
@@ -74,22 +124,22 @@ public sealed partial class KumikoStyle
 
     // ── Colors ───────────────────────────────────────────────────
     /// <summary>Background color of the grid canvas.</summary>
-    public KumikoColor BackgroundColor { get; set => Set(ref field, value); } = KumikoColor.White;
+    public KumikoColor BackgroundColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Surface;
     /// <summary>Background color of the header row.</summary>
-    public KumikoColor HeaderBackgroundColor { get; set => Set(ref field, value); } = new(230, 230, 230);
+    public KumikoColor HeaderBackgroundColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.SurfaceVariant;
     /// <summary>Text color for header cells.</summary>
     public KumikoColor HeaderTextColor { get; set => Set(ref field, value); } = KumikoColor.Black;
     /// <summary>Default text color for data cells.</summary>
-    public KumikoColor CellTextColor { get; set => Set(ref field, value); } = new(30, 30, 30);
+    public KumikoColor CellTextColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Text;
     /// <summary>Color of horizontal and vertical grid lines.</summary>
-    public KumikoColor GridLineColor { get; set => Set(ref field, value); } = new(220, 220, 220);
+    public KumikoColor GridLineColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Border;
     /// <summary>
     /// Color of the outline of a Boolean cell's check box. <c>null</c> (the default) draws it in
     /// <see cref="GridLineColor"/>; set it when the grid lines are too faint to outline an unchecked box.
     /// </summary>
     public KumikoColor? CheckBoxBorderColor { get; set => Set(ref field, value); }
     /// <summary>Fill color of selected row/cell highlights.</summary>
-    public KumikoColor SelectionColor { get; set => Set(ref field, value); } = new(0, 120, 215, 60);
+    public KumikoColor SelectionColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Selection;
     /// <summary>
     /// Text color of cells in selected rows, drawn over <see cref="SelectionColor"/>. A text color set by
     /// <see cref="CellStyleResolver"/>, the column's <see cref="KumikoColumn.CellStyle"/> or
@@ -106,12 +156,12 @@ public sealed partial class KumikoStyle
     /// <summary>Color of the sort direction indicator arrow in the header.</summary>
     public KumikoColor SortIndicatorColor { get; set => Set(ref field, value); } = new(100, 100, 100);
     /// <summary>Border color of the current (focused) cell.</summary>
-    public KumikoColor CurrentCellBorderColor { get; set => Set(ref field, value); } = new(0, 120, 215);
+    public KumikoColor CurrentCellBorderColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Focus;
     /// <summary>Border width of the current cell indicator in pixels.</summary>
-    public float CurrentCellBorderWidth { get; set => Set(ref field, value); } = 2f;
+    public float CurrentCellBorderWidth { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.FocusWidth;
 
     /// <summary>General accent color used for interactive elements (checkmarks, etc.).</summary>
-    public KumikoColor AccentColor { get; set => Set(ref field, value); } = new(0, 120, 215);
+    public KumikoColor AccentColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Accent;
 
     // ── Search (#317) ────────────────────────────────────────────
     /// <summary>
@@ -127,9 +177,9 @@ public sealed partial class KumikoStyle
 
     // ── Fonts ────────────────────────────────────────────────────
     /// <summary>Font used for header cell text.</summary>
-    public KumikoFont HeaderFont { get; set => Set(ref field, value); } = new("Default", 14, bold: true);
+    public KumikoFont HeaderFont { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.HeadingFont;
     /// <summary>Font used for data cell text.</summary>
-    public KumikoFont CellFont { get; set => Set(ref field, value); } = new("Default", 13);
+    public KumikoFont CellFont { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Font;
 
     // ── Header ───────────────────────────────────────────────────
     /// <summary>Border color drawn below the header row.</summary>
@@ -139,7 +189,7 @@ public sealed partial class KumikoStyle
 
     // ── Grid lines ───────────────────────────────────────────────
     /// <summary>Width of grid lines in pixels. Default: 1.</summary>
-    public float GridLineWidth { get; set => Set(ref field, value); } = 1f;
+    public float GridLineWidth { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.BorderWidth;
     /// <summary>Whether to draw horizontal grid lines between rows.</summary>
     public bool ShowHorizontalGridLines { get; set => Set(ref field, value); } = true;
     /// <summary>Whether to draw vertical grid lines between columns.</summary>
