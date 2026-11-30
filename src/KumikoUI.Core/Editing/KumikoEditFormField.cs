@@ -111,13 +111,17 @@ public sealed class KumikoEditFormField : INotifyPropertyChanged
     /// </summary>
     public string Text
     {
-        get => _value switch
+        get
         {
-            null => string.Empty,
-            string text => text,
-            IFormattable formattable => formattable.ToString(null, _culture),
-            var other => other.ToString() ?? string.Empty,
-        };
+            var value = _value;
+            return value switch
+            {
+                null => string.Empty,
+                string text => text,
+                IFormattable formattable => formattable.ToString(null, _culture),
+                _ => value.ToString() ?? string.Empty,
+            };
+        }
         set => Value = value ?? string.Empty;
     }
 

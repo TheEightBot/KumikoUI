@@ -13,7 +13,7 @@ internal sealed class KumikoEditFormPage : ContentPage
 {
     private readonly KumikoEditForm _form;
     private readonly Label _formError;
-    private View? _firstEditor;
+    private readonly View? _firstEditor;
 
     public KumikoEditFormPage(KumikoEditForm form, KumikoStyle style, DataTemplate? template)
     {

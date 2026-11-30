@@ -26,7 +26,7 @@ public partial class EditFormPage : ContentPage
             City = Cities[i % Cities.Length],
             Age = 20 + i % 40,
             Active = i % 3 != 0,
-            Joined = new DateTime(2020, 1, 1).AddDays(i * 37),
+            Joined = new DateTime(2020, 1, 1).AddDays(i * 37.0),
         }));
         kumiko.ItemsSource = _people;
         kumiko.CellValidator = (_, _, value) =>

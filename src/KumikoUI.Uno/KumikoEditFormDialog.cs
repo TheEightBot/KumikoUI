@@ -20,7 +20,7 @@ internal sealed class KumikoEditFormDialog : ContentDialog
 {
     private readonly KumikoEditForm _form;
     private readonly TextBlock _formError;
-    private Control? _firstEditor;
+    private readonly Control? _firstEditor;
 
     public KumikoEditFormDialog(KumikoEditForm form, KumikoStyle style, DataTemplate? template)
     {
