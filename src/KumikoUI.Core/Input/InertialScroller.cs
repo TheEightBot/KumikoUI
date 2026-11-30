@@ -24,6 +24,12 @@ public sealed class InertialScroller
     /// <summary>Is inertial scroll currently animating?</summary>
     public bool IsActive => _isActive;
 
+    /// <summary>The horizontal velocity tracked from the pan, or of the fling while it coasts, in pixels per second.</summary>
+    public float VelocityX => _velocityX;
+
+    /// <summary>The vertical velocity tracked from the pan, or of the fling while it coasts, in pixels per second.</summary>
+    public float VelocityY => _velocityY;
+
     /// <summary>
     /// Number of velocity samples ignored since the last <see cref="Reset"/> because their timestamp was missing
     /// (zero or negative), duplicated, or earlier than the previous sample. A host that never sets the pointer
