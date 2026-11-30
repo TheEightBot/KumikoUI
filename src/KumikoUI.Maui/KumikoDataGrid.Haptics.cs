@@ -27,40 +27,4 @@ public partial class KumikoDataGrid
         get => (bool)GetValue(EnableHapticsProperty);
         set => SetValue(EnableHapticsProperty, value);
     }
-
-    private void OnHapticFeedbackRequested(object? sender, KumikoHapticEventArgs e)
-    {
-        if (!EnableHaptics) return;
-        try
-        {
-#if IOS
-            var style = e.Kind == KumikoHapticKind.Drop ? UIKit.UIImpactFeedbackStyle.Light : UIKit.UIImpactFeedbackStyle.Medium;
-            if (OperatingSystem.IsIOSVersionAtLeast(17, 5))
-            {
-                // iOS 17.5 obsoleted the constructor: the generator belongs to a view (the one the haptic is for)
-                if (_canvasView.Handler?.PlatformView is UIKit.UIView view)
-                {
-                    using var generator = UIKit.UIImpactFeedbackGenerator.GetFeedbackGenerator(style, view);
-                    generator.ImpactOccurred();
-                }
-            }
-            else
-            {
-                using var generator = new UIKit.UIImpactFeedbackGenerator(style);
-                generator.ImpactOccurred();
-            }
-#elif ANDROID
-            if (_canvasView.Handler?.PlatformView is Android.Views.View view)
-            {
-                view.PerformHapticFeedback(e.Kind == KumikoHapticKind.Drop
-                    ? Android.Views.FeedbackConstants.VirtualKey
-                    : Android.Views.FeedbackConstants.LongPress);
-            }
-#endif
-        }
-        catch (Exception)
-        {
-            // A device without haptics: nothing to give
-        }
-    }
 }

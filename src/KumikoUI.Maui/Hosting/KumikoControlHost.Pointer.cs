@@ -564,7 +564,7 @@ internal sealed partial class KumikoControlHost
     }
 
     /// <summary>Modifier keys held now (SkiaSharp's touch event carries none).</summary>
-    private static InputModifiers GetPointerModifiers()
+    internal static InputModifiers GetPointerModifiers()
     {
         var keys = Windows.System.VirtualKeyModifiers.None;
         if (IsKeyDown(Windows.System.VirtualKey.Shift)) keys |= Windows.System.VirtualKeyModifiers.Shift;

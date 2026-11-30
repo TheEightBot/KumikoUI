@@ -178,6 +178,7 @@ public partial class KumikoDataGrid
     private void SetStyle(KumikoStyle style)
     {
         _style = style;
+        _engine.Style = style; // also gives it to the edit session
         ApplyStyleOptions();
         _editSession.Style = style;
         InvalidateSurface();

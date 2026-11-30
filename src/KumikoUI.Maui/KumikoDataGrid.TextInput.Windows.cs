@@ -30,7 +30,7 @@ namespace KumikoUI.Maui;
 /// <c>CharacterReceived</c> (<see cref="WindowsCharacterInput"/>), so typing, dead keys and text committed by an
 /// input method's own window still work, without in-place composition.</item>
 /// </list>
-/// Pointer modifiers are the live keyboard state on every pointer event (<c>KumikoDataGrid.Pointer.cs</c>).
+/// Pointer modifiers are the live keyboard state on every pointer event (<c>KumikoControlHost.Pointer.cs</c>).
 /// </remarks>
 public partial class KumikoDataGrid
 {
@@ -126,7 +126,7 @@ public partial class KumikoDataGrid
     {
         if (!ReferenceEquals(e.OriginalSource, _keyboardElement) || !_inputController.IsEnabled) return;
 
-        var modifiers = GetPointerModifiers(); // the live keyboard state
+        var modifiers = KumikoControlHost.GetPointerModifiers(); // the live keyboard state
         var key = WindowsKeyInput.ToKumikoKey((int)e.Key, modifiers);
         // Text keys, and a space typed into an editor, arrive as text (text services or CharacterReceived)
         if (key == KumikoKey.None || (key == KumikoKey.Space && _editSession.IsEditing))
@@ -151,7 +151,7 @@ public partial class KumikoDataGrid
     private void OnNativePreviewKeyUp(object sender, KeyRoutedEventArgs e)
     {
         if (!ReferenceEquals(e.OriginalSource, _keyboardElement) || !_editSession.IsEditing) return;
-        var modifiers = GetPointerModifiers();
+        var modifiers = KumikoControlHost.GetPointerModifiers();
         var key = WindowsKeyInput.ToKumikoKey((int)e.Key, modifiers);
         if (key == KumikoKey.None) return;
         _inputController.HandleKey(new KumikoKeyEventArgs { Key = key, Modifiers = modifiers, IsKeyDown = false },
