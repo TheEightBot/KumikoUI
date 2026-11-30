@@ -29,19 +29,22 @@ KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, ed
 │ B. FillRect(PaintCache.Background)                                          │
 │ C. DrawGroupingPanel (when grouped), above everything else                  │
 │    Save · Translate below the panel                                         │
-│    CaptureTransitions · PinnedGroupHeaders.Compute · PrepareCellTextCache   │
-│ D. Pass 1, scrolling columns (clipped to the pane)                          │
+│    LayoutPanes: pane extents and columns, data area, row range,             │
+│      RowViewport · CaptureTransitions · PinnedGroupHeaders.Compute ·        │
+│      PrepareCellTextCache (all into the frame's GridFrame, no drawing)      │
+│ D. PaintPane, scrolling columns (KumikoPaneClip to the pane)                │
 │      DrawPaneRows (DrawRowBand: DrawRows → DrawCurrentCellBorder →          │
-│      DrawGridLines) → DrawHeader → DrawSortIndicators → DrawFilterIcons →   │
-│      DrawFrozenRows                                                         │
-│ E. Pass 2, left-frozen columns: FillRect(FrozenColumnBackground), the same  │
-│      five calls in the pane's clip, then DrawFrozenColumnDivider            │
-│ F. Pass 3, right-frozen columns: DrawRightFrozenBackground, the same five   │
-│      calls, then DrawRightFrozenColumnDivider                               │
+│      DrawGridLines) → PaintHeaderBand (DrawHeader → DrawSortIndicators →    │
+│      DrawFilterIcons → DrawColumnMenuButtons) → DrawFrozenRows              │
+│ E. PaintPane, left-frozen columns: FillRect(FrozenColumnBackground), the    │
+│      same bands in the pane's clip, then DrawFrozenColumnDivider            │
+│ F. PaintPane, right-frozen columns: DrawRightFrozenBackground, the same     │
+│      bands, then DrawRightFrozenColumnDivider                               │
 │ G. DrawFrozenRowDivider                                                     │
 │ G2. DrawSwipedRow (#329): the row a finger swipes, drawn again moved by     │
 │      its offset in every pane, and the items it uncovers                    │
-│ H. DrawTableSummaryRows: top summaries, and bottom ones that scroll         │
+│ H. PaintFullWidthBands, H to L:                                             │
+│    DrawTableSummaryRows: top summaries, and bottom ones that scroll         │
 │ I. Full-width rows, clipped to the data area:                               │
 │      DrawGroupHeaderRow / DrawGroupSummaryRow for each visible group row    │
 │ J. Sticky group headers: DrawGroupHeaderRow for each PinnedGroupHeaders     │
@@ -49,7 +52,8 @@ KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, ed
 │ K. DrawDragHandleColumn (when the row drag handle is on)                    │
 │ L. DrawTableSummaryRows again for the pinned bottom summary (the footer),   │
 │      when PinBottomSummaryRows                                              │
-│ M. DrawColumnDragOverlay (a lifted or dropping header), DrawRowDragOverlay  │
+│ M. PaintOverlays: DrawColumnDragOverlay (a lifted or dropping header),      │
+│      DrawRowDragOverlay                                                     │
 │    Restore                                                                  │
 │    ScrollBarRenderer.Draw: the scroll bars, from ScrollBarGeometry          │
 │ N. EditSession.PlaceEditor + DrawEditor (absolute coordinates)              │
@@ -57,6 +61,10 @@ KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, ed
 │ P. KumikoFrameStats overlay (when ShowFrameStats)                           │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
+
+**Painters** (#446). The frame is composed from painters in `KumikoRenderer.Frame.cs`. `LayoutPanes` fills one reused `GridFrame` with everything the painters draw from (pane extents and their columns, the data area and its clip, the row range, the band heights); `PaintPane` draws one column pane, `PaintHeaderBand` its header band, `PaintFullWidthBands` everything that spans the panes and `PaintOverlays` the drag ghosts, each from the frame it is given. The recorded-drawing tests in `tests/KumikoUI.Core.Tests/Rendering/FrameGoldens` hold every drawing call of thirteen frames as the monolithic frame drew them, and the split draws the same calls.
+
+**Sibling panes.** A pane drawn beside the grid on the same surface (a Gantt chart's bars, a pivot grid's row headers) shares the grid's vertical scrolling and row virtualization: it shares the grid's `ScrollState`, reads `KumikoRenderer.RowViewport` (a `KumikoRowViewport`: the rows on screen, the frozen rows, `GetRowTop`, `GetRowHeight` and the data area's top and bottom, as the last frame laid them out) and clips itself with `KumikoPaneClip`. Scrolling either pane moves the shared offset, and the next frame lays both out from it (`SharedRowScrollTests`).
 
 Hit testing mirrors this order. `KumikoHitTester` resolves a point against the same geometry (panes, frozen rows, sticky headers, the pinned footer), and `InteractionGeometry` holds the sizes both sides share (filter icon, resize grip, group chevron, chips). The scroll bars come from one helper, `ScrollBarGeometry`, which the renderer, the hit tester and the input controller all read; a mouse or pen lands on a bar before the cells under it, a finger never does. What a frame measured while drawing, the grouping panel's chips, goes to the hit tester through `RenderedHitRegions` (`BeginGroupPanel`, `AddChip`), so a hit lands on what was drawn. A change to where something is drawn changes its hit region too.
 

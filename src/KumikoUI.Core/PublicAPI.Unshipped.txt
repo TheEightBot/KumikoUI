@@ -1068,3 +1068,20 @@ KumikoUI.Core.Kernel.KumikoGridEngine.Source.get -> KumikoUI.Core.Models.KumikoS
 KumikoUI.Core.Kernel.KumikoGridEngine.Style.get -> KumikoUI.Core.Models.KumikoStyle!
 KumikoUI.Core.Kernel.KumikoGridEngine.Style.set -> void
 KumikoUI.Core.Kernel.KumikoGridEngine.Tick(float frameIntervalMs) -> bool
+KumikoUI.Core.KumikoRenderer.RowViewport.get -> KumikoUI.Core.Rendering.KumikoRowViewport!
+KumikoUI.Core.Rendering.KumikoPaneClip
+KumikoUI.Core.Rendering.KumikoPaneClip.Dispose() -> void
+KumikoUI.Core.Rendering.KumikoPaneClip.KumikoPaneClip() -> void
+KumikoUI.Core.Rendering.KumikoRowViewport
+KumikoUI.Core.Rendering.KumikoRowViewport.FirstRow.get -> int
+KumikoUI.Core.Rendering.KumikoRowViewport.FrozenRowCount.get -> int
+KumikoUI.Core.Rendering.KumikoRowViewport.GetRowHeight(int row) -> float
+KumikoUI.Core.Rendering.KumikoRowViewport.GetRowTop(int row) -> float
+KumikoUI.Core.Rendering.KumikoRowViewport.IsValid.get -> bool
+KumikoUI.Core.Rendering.KumikoRowViewport.LastRow.get -> int
+KumikoUI.Core.Rendering.KumikoRowViewport.OffsetY.get -> float
+KumikoUI.Core.Rendering.KumikoRowViewport.RowCount.get -> int
+KumikoUI.Core.Rendering.KumikoRowViewport.RowsBottom.get -> float
+KumikoUI.Core.Rendering.KumikoRowViewport.RowsTop.get -> float
+KumikoUI.Core.Rendering.KumikoRowViewport.ScrollingRowsTop.get -> float
+static KumikoUI.Core.Rendering.KumikoPaneClip.Begin(KumikoUI.Core.Rendering.IDrawingContext! context, KumikoUI.Core.Rendering.KumikoRect pane) -> KumikoUI.Core.Rendering.KumikoPaneClip
