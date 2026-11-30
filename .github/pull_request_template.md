@@ -25,3 +25,4 @@ Closes #
 - [ ] Public API changes have XML docs; breaking changes are marked with `!` and noted in the CHANGELOG
 - [ ] `CHANGELOG.md` updated (`Unreleased`) for user-visible changes
 - [ ] Docs/README/samples updated if behaviour or API changed
+- [ ] Code copied or adapted from another project (such as Broadside) is listed in `THIRD-PARTY-NOTICES.md` and the ported files carry the source notice ([rule](../CONTRIBUTING.md#code-from-other-projects))
