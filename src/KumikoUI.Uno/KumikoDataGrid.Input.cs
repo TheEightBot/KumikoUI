@@ -34,7 +34,7 @@ public partial class KumikoDataGrid
     // late to stamp ClickCount on that release (and would mis-count a later third click). So we
     // detect it on Pressed via press timing + distance and carry it to the matching Released so
     // both report ClickCount=2 — exactly how the MAUI control does it in OnCanvasTouch.
-    private PointerGestures.TapTracker _tapTracker;
+    private KumikoTapTracker _tapTracker;
     private int _pendingClickCount = 1;
 
     // ── Touch-vs-mouse tracking ──
@@ -55,10 +55,10 @@ public partial class KumikoDataGrid
     // A 500 ms / 15 px timer started on a touch or pen press, as in the MAUI host. WinUI's Holding event is only a
     // fallback (touch only, and not raised on every head); the tracker fires once per press from whichever comes first
     // and swallows the release that ends it, so a long press on a Boolean cell toggles once and does not raise RowTapped.
-    private LongPressTracker? _longPress;
+    private KumikoLongPressTracker? _longPress;
     private KumikoPointerDeviceType _pressedDeviceType;
 
-    private LongPressTracker LongPress => _longPress ??= new LongPressTracker(new DispatcherLongPressTimer(), OnLongPressFired);
+    private KumikoLongPressTracker LongPress => _longPress ??= new KumikoLongPressTracker(new DispatcherLongPressTimer(), OnLongPressFired);
 
     /// <summary>
     /// Attaches pointer + keyboard handlers. Called from <c>OnLoaded</c>. Idempotent — every
@@ -378,7 +378,7 @@ public partial class KumikoDataGrid
     /// A long press fired (timer or <c>Holding</c>): Touch long-press → <see cref="InputAction.LongPress"/> (starts a row
     /// drag with <c>AllowRowDragDrop</c> or on a drag handle; the LongPress edit trigger).
     /// </summary>
-    private void OnLongPressFired(uint pointerId, float x, float y)
+    private void OnLongPressFired(long pointerId, float x, float y)
     {
         if (_pressedPointerId != pointerId) return; // the press already ended
         var evt = new KumikoPointerEventArgs

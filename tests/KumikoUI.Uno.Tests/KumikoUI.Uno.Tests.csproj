@@ -54,6 +54,9 @@
   <ItemGroup>
     <!-- System under test. -->
     <ProjectReference Include="../../src/KumikoUI.Uno/KumikoUI.Uno.csproj" />
+    <Using Include="KumikoUI.Hosting" />
+    <!-- The tests every host runs against its copy of the shared host pieces (#450). -->
+    <Compile Include="../Shared/Hosting/**/*.cs" LinkBase="SharedTests" />
   </ItemGroup>
 
 </Project>

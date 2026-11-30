@@ -1,10 +1,9 @@
-using KumikoUI.Maui.Rendering;
 
-namespace KumikoUI.Maui.Tests;
+namespace KumikoUI.Hosting.Tests;
 
 /// <summary>
 /// Unit tests for <see cref="KumikoCaretBlink"/>: the caret redraw lands just after each blink transition, so the host
-/// redraws twice per blink cycle instead of every frame (#71, as on Uno, #65).
+/// redraws twice per blink cycle instead of every frame (#65).
 /// </summary>
 public class KumikoCaretBlinkTests
 {

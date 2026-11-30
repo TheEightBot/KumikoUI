@@ -6,8 +6,8 @@ Every timing, distance and target size the grid uses to read a gesture or play f
 
 | What | Value | Where | Notes |
 |---|---|---|---|
-| Double tap / double click | 400 ms, 20 px | MAUI `KumikoDataGrid` (`DoubleTapThresholdMs`, `DoubleTapDistanceThreshold`), Uno `PointerGestures` | The second press within the time and distance of the first reports `ClickCount` 2 on its press and release. A third tap starts over. |
-| Long press | 500 ms, 15 px | MAUI `KumikoDataGrid` (`LongPressThresholdMs`, `LongPressMoveTolerance`), Uno `LongPressTracker` | Moving farther cancels it. On Uno, WinUI's `Holding` event is a fallback for touch; whichever fires first wins. A mouse long press is a slow click (the secondary button asks for the menu). |
+| Double tap / double click | 400 ms, 20 px | Hosts' shared `KumikoTapTracker` (`ThresholdMs`, `DistanceThreshold`) | The second press within the time and distance of the first reports `ClickCount` 2 on its press and release. A third tap starts over. |
+| Long press | 500 ms, 15 px | Hosts' shared `KumikoLongPressTracker` (`ThresholdMs`, `MoveTolerance`) | Moving farther cancels it. On Uno, WinUI's `Holding` event is a fallback for touch; whichever fires first wins. A mouse long press is a slow click (the secondary button asks for the menu). |
 | Pan threshold | 10 px | Core `KumikoInputController` (`PanThreshold`) | Movement from the press before a drag scrolls the grid. |
 | Drag threshold | 8 px | Core `KumikoInputController` (`DragThreshold`) | Movement before a header drag reorders a column (mostly horizontal) or a mouse or pen drag on a cell reorders a row (mostly vertical, with `AllowRowDragDrop`). |
 | Drag handle slop | 2 px | Core `KumikoInputController` (`HandleDragSlop`) | A press on a row's drag handle starts the drag after this little movement, in any direction. |

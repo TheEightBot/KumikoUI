@@ -1,10 +1,9 @@
-using KumikoUI.Maui.Rendering;
 
-namespace KumikoUI.Maui.Tests;
+namespace KumikoUI.Hosting.Tests;
 
 /// <summary>
-/// Unit tests for <see cref="KumikoFrameScheduler"/>, the state machine behind the MAUI host's
-/// platform frame loop (#71, mirrored from the Uno host's, #65): when the loop starts and stops, how redraw requests
+/// Unit tests for <see cref="KumikoFrameScheduler"/>, the state machine behind every host's frame loop (#65, #71;
+/// compiled once into each host and run by each host's test project, #450): when the loop starts and stops, how redraw requests
 /// coalesce, and how far an animation advances per frame.
 /// </summary>
 public class KumikoFrameSchedulerTests

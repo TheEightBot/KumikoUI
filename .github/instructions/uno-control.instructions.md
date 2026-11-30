@@ -18,7 +18,7 @@ notes in `docs/uno/plan/` are history, not instructions.
   `KumikoDataGrid.Properties.cs` here and `KumikoDataGrid.cs` in `src/KumikoUI.Maui`.
 - **Logic that does not need WinUI is internal and unit-tested** in `tests/KumikoUI.Uno.Tests` without a running app
   (`UnoTestRuntime` lets a test create a `DependencyObject`): `InputMapping`, `PointerMapping`, `PointerGestures`,
-  `LongPressTracker`, `KumikoFrameScheduler`, `KumikoTextInputAdapter`. Only the event wiring stays in the control.
+  `KumikoLongPressTracker` and `KumikoFrameScheduler` (shared by every host, in `src/KumikoUI.Hosting/`), `KumikoTextInputAdapter`. Only the event wiring stays in the control.
 - **Compile for every head.** The library targets `net10.0`, `net10.0-desktop`, `net10.0-browserwasm`, `net10.0-ios`,
   `net10.0-android` and (on Windows) `net10.0-windows10.0.26100`. Code that exists only on the Skia heads is under
   `#if HAS_UNO`; the Windows App SDK head has `SKXamlCanvas` only. Build the desktop head locally; read the others carefully.
@@ -97,7 +97,7 @@ clipboard, images, haptics, motion, keyboard avoidance, action buttons, renderer
 - **Lifecycle.** Input handlers attach in `OnLoaded` and detach in `OnUnloaded`, which also stops the frame loop and caret
   timer and disposes the `SkiaResourceCache`, so nothing roots the page across navigation. Handlers must be
   idempotent: Uno raises `Loaded` again on navigation back.
-- **Pointer** (`KumikoDataGrid.Input.cs`; `PointerMapping`, `PointerGestures`, `LongPressTracker` in `src/KumikoUI.Uno/Input/`): positions
+- **Pointer** (`KumikoDataGrid.Input.cs`; `PointerMapping` and `PointerGestures` in `src/KumikoUI.Uno/Input/`, `KumikoTapTracker` and `KumikoLongPressTracker` in `src/KumikoUI.Hosting/`): positions
   are logical DIPs relative to the drawing surface, already the renderer's space. Double click 400 ms and 20 px,
   long press 500 ms and 15 px (the grid's own timer, `Holding` as a fallback). Wheel deltas differ per head (120ths of a
   notch, pixels, lines) and are normalized before they reach Core.
