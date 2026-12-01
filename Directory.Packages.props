@@ -54,8 +54,12 @@
       the Microsoft.Maui.Cli tool version (eng/devflow/verify.sh checks they match); both are experimental previews.
     -->
     <MauiDevFlowVersion>0.1.0-preview.14.26555.2</MauiDevFlowVersion>
-    <!-- The Microsoft.Maui.Core version that DevFlow agent requires; the sample's Controls follows it while DevFlow is on. -->
-    <MauiDevFlowMauiVersion>10.0.41</MauiDevFlowMauiVersion>
+    <!--
+      The MAUI version the sample's Microsoft.Maui.Controls uses while DevFlow is on. It must satisfy both the
+      agent's Microsoft.Maui.Core floor (10.0.41) and MauiVersion, the floor SkiaSharp.Views.Maui.Controls also
+      requires; anything lower is an NU1605 downgrade in Debug restores (#534).
+    -->
+    <MauiDevFlowMauiVersion>10.0.110</MauiDevFlowMauiVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Rendering (SkiaSharp)">
