@@ -5,7 +5,7 @@
              x:Class="SampleApp.Maui.AutoColumnsPage"
              Title="Auto Columns">
 
-    <Grid RowDefinitions="Auto,Auto,*" Padding="0">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="0">
         <Label Text="Auto columns: generated from the item type and its DataAnnotations attributes"
                FontSize="16"
                FontAttributes="Bold"
@@ -19,10 +19,19 @@
         </FlexLayout>
         </ScrollView>
 
+        <!-- The last edit the validation attributes refused -->
+        <Label x:Name="validationStatus"
+               Text="Edits are checked against the [Required], [StringLength], [Range], [RegularExpression] and custom attributes."
+               FontSize="12"
+               Padding="16,0,16,4"
+               Grid.Row="2" />
+
         <!-- No Columns declared: AutoGenerateColumns="Auto" builds them when the items arrive -->
+        <!-- AnnotationValidation="On": the models' validation attributes refuse invalid edits -->
         <dg:KumikoDataGrid x:Name="kumiko"
-                           Grid.Row="2"
+                           Grid.Row="3"
                            AutoGenerateColumns="Auto"
+                           AnnotationValidation="On"
                            AutoGeneratingColumn="OnAutoGeneratingColumn"
                            GridDescription="Auto-generated columns sample grid"
                            HorizontalOptions="Fill"

@@ -9,6 +9,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -28,10 +29,20 @@
             </StackPanel>
         </ScrollViewer>
 
+        <!-- The last edit the validation attributes refused -->
+        <TextBlock x:Name="validationStatus"
+                   Text="Edits are checked against the [Required], [StringLength], [Range], [RegularExpression] and custom attributes."
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Padding="16,0,16,4"
+                   Grid.Row="2" />
+
         <!-- No columns declared: AutoGenerateColumns="Auto" builds them when the items arrive -->
+        <!-- AnnotationValidation="On": the models' validation attributes refuse invalid edits -->
         <kumiko:KumikoDataGrid x:Name="kumiko"
-                               Grid.Row="2"
+                               Grid.Row="3"
                                AutoGenerateColumns="Auto"
+                               AnnotationValidation="On"
                                AutoGeneratingColumn="OnAutoGeneratingColumn"
                                GridDescription="Auto-generated columns sample grid" />
     </Grid>

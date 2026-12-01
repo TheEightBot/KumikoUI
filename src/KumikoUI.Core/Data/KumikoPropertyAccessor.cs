@@ -25,11 +25,42 @@ public sealed class KumikoPropertyAccessor
         _setter = setter;
     }
 
+    /// <summary>Creates an accessor that states the property's validation rules.</summary>
+    /// <param name="name">The property name.</param>
+    /// <param name="propertyType">The declared property type; values are converted to it before they are set.</param>
+    /// <param name="getter">Reads the property from an item, or null when the property is write-only.</param>
+    /// <param name="setter">Writes the property on an item, or null when the property is read-only.</param>
+    /// <param name="validator">
+    /// Validates a value before it is written when <see cref="Editing.EditSession.AnnotationValidation"/> is on, or
+    /// null when the property has no validation rules. Either way the accessor is authoritative: the grid does not look
+    /// for the property's attributes through reflection.
+    /// </param>
+    public KumikoPropertyAccessor(string name, Type propertyType,
+        Func<object, object?>? getter, Action<object, object?>? setter, IKumikoPropertyValidator? validator)
+        : this(name, propertyType, getter, setter)
+    {
+        Validator = validator;
+        DeclaresValidator = true;
+    }
+
     /// <summary>The property name.</summary>
     public string Name { get; }
 
     /// <summary>The declared property type.</summary>
     public Type PropertyType { get; }
+
+    /// <summary>
+    /// Validates a value before it is written (when <see cref="Editing.EditSession.AnnotationValidation"/> is on), or
+    /// null when the property has no validation rules or the accessor was created without stating them. The
+    /// <c>[KumikoGridItem]</c> source generator sets it from the property's DataAnnotations validation attributes.
+    /// </summary>
+    public IKumikoPropertyValidator? Validator { get; }
+
+    /// <summary>
+    /// Whether the accessor was created with the constructor that states the validator (so a null
+    /// <see cref="Validator"/> means "no rules"); otherwise the registry may read the attributes through reflection.
+    /// </summary>
+    internal bool DeclaresValidator { get; }
 
     /// <summary>Whether the property can be read.</summary>
     public bool CanRead => _getter != null;

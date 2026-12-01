@@ -119,8 +119,8 @@ public class KumikoGridItemGeneratorTests
             Assert.DoesNotContain($"[\"{name}\"]", code);
 
         // Read-only for code outside the type: init-only and private setters.
-        Assert.Contains("[\"InitOnly\"] = new global::KumikoUI.Core.Data.KumikoPropertyAccessor(\"InitOnly\", typeof(string),\n                    static item => ((global::Demo.Item)item).InitOnly,\n                    null)", Normalize(code));
-        Assert.Contains("(\"PrivateSet\", typeof(string),\n                    static item => ((global::Demo.Item)item).PrivateSet,\n                    null)", Normalize(code));
+        Assert.Contains("[\"InitOnly\"] = new global::KumikoUI.Core.Data.KumikoPropertyAccessor(\"InitOnly\", typeof(string),\n                    static item => ((global::Demo.Item)item).InitOnly,\n                    null,\n                    null)", Normalize(code));
+        Assert.Contains("(\"PrivateSet\", typeof(string),\n                    static item => ((global::Demo.Item)item).PrivateSet,\n                    null,\n                    null)", Normalize(code));
         // Write-only for code outside the type: a protected getter.
         Assert.Contains("(\"ProtectedGet\", typeof(string),\n                    null,", Normalize(code));
         // Types are fully qualified, without nullable annotations; dynamic is object.
@@ -138,7 +138,7 @@ public class KumikoGridItemGeneratorTests
         var code = GeneratedFor(Generate(Models).Run, "Demo_Point");
 
         Assert.Contains("global::System.Runtime.CompilerServices.Unsafe.Unbox<global::Demo.Point>(item).X = ", code);
-        Assert.Contains("(\"Length\", typeof(int),\n                    static item => ((global::Demo.Point)item).Length,\n                    null)", Normalize(code));
+        Assert.Contains("(\"Length\", typeof(int),\n                    static item => ((global::Demo.Point)item).Length,\n                    null,\n                    null)", Normalize(code));
     }
 
     [Fact]
@@ -255,6 +255,158 @@ public class KumikoGridItemGeneratorTests
         Assert.Contains("EnumValues = new object[] { global::Demo.Status.Open, global::Demo.Status.Closed }", code);
         Assert.Contains("KumikoColumnMetadata(\"Previous\", typeof(global::Demo.Status?)) { EnumValues = new object[] { global::Demo.Status.Open, global::Demo.Status.Closed } }", code);
         Assert.DoesNotContain("KumikoColumnMetadata(\"WriteOnly\"", code); // nothing to show
+    }
+
+    private const string ValidatedModels = """
+        using System;
+        using System.ComponentModel.DataAnnotations;
+        using KumikoUI.Core.Data;
+
+        namespace Demo;
+
+        public enum Mode { Lenient, Strict = 4 }
+
+        internal static class Labels
+        {
+            public static string Title => "Localized title";
+        }
+
+        [AttributeUsage(AttributeTargets.Property)]
+        public sealed class EvenAttribute : ValidationAttribute
+        {
+            public EvenAttribute(Mode mode, Type kind, params int[] except) { Mode = mode; Kind = kind; Except = except; }
+            public Mode Mode { get; }
+            public Type Kind { get; }
+            public int[] Except { get; }
+            public double Factor { get; set; } = 1;
+            public char Marker { get; set; }
+            protected override ValidationResult? IsValid(object? value, ValidationContext context) =>
+                value is int n && n % 2 != 0 && Array.IndexOf(Except, n) < 0
+                    ? new ValidationResult(FormatErrorMessage(context.DisplayName))
+                    : ValidationResult.Success;
+        }
+
+        public class BaseRow
+        {
+            [Required, StringLength(10)] public virtual string Code { get; set; } = "";
+        }
+
+        [KumikoGridItem]
+        public class Row : BaseRow
+        {
+            [Required(ErrorMessage = "A name is required.")]
+            [StringLength(20, MinimumLength = 2)]
+            [Display(Name = "Full name")]
+            public string Name { get; set; } = "";
+
+            [Range(1, 100, ErrorMessage = "{0} must be between {1} and {2}.")]
+            [Display(Name = nameof(Labels.Title), ResourceType = typeof(Labels))]
+            public int Quantity { get; set; }
+
+            [RegularExpression(@"^[A-Z]{3}$")] public string Currency { get; set; } = "";
+
+            [Even(Mode.Strict, typeof(int), 3, 5, Factor = -0.5, Marker = '\'', ErrorMessage = "{0} must be even.")]
+            public int Count { get; set; }
+
+            [MaxLength(5)] public string Short { get; set; } = "";
+
+            [StringLength(4)] public override string Code { get; set; } = "";
+
+            public string Plain { get; set; } = "";
+
+            private sealed class SecretAttribute : ValidationAttribute { }
+            [Secret, Required] public string Hidden { get; set; } = "";
+        }
+        """;
+
+    [Fact]
+    public void Validators_AreEmittedFromValidationAttributes_AndCompileCleanly()
+    {
+        var (output, diagnostics, run) = Generate(ValidatedModels);
+
+        AssertCompilesCleanly(output);
+        string code = Normalize(GeneratedFor(run, "Demo_Row"));
+
+        // Constructor and named arguments, with the display name read from [Display(Name)]
+        Assert.Contains("new global::KumikoUI.Core.Data.KumikoAnnotationValidator(\"Name\", static () => \"Full name\",", code);
+        Assert.Contains("new global::System.ComponentModel.DataAnnotations.RequiredAttribute() { ErrorMessage = (string)(\"A name is required.\") }", code);
+        Assert.Contains("new global::System.ComponentModel.DataAnnotations.StringLengthAttribute((int)(20)) { MinimumLength = (int)(2) }", code);
+        // A display name from a resource type is read when a message is formatted, so it follows the culture
+        Assert.Contains("KumikoAnnotationValidator(\"Quantity\", static () => global::Demo.Labels.Title,", code);
+        Assert.Contains("new global::System.ComponentModel.DataAnnotations.RangeAttribute((int)(1), (int)(100))", code);
+        Assert.Contains("KumikoAnnotationValidator(\"Currency\", null,", code);
+        Assert.Contains("RegularExpressionAttribute((string)(\"^[A-Z]{3}$\"))", code);
+        // Enum, typeof, params array, negative double and escaped char arguments
+        Assert.Contains("new global::Demo.EvenAttribute((global::Demo.Mode)((global::Demo.Mode)(4)), (global::System.Type)(typeof(int)), (int[])new int[] { (int)(3), (int)(5) })", code);
+        Assert.Contains("Factor = (double)(-0.5d)", code);
+        Assert.Contains("Marker = (char)('\\'')", code);
+        // An override's own attribute replaces the inherited one of the same type; the others are inherited
+        Assert.Contains("KumikoAnnotationValidator(\"Code\", null,\n                        new global::System.ComponentModel.DataAnnotations.StringLengthAttribute((int)(4)),\n                        new global::System.ComponentModel.DataAnnotations.RequiredAttribute())", code);
+        // No attributes: no validator
+        Assert.Contains("static item => ((global::Demo.Row)item).Plain,\n                    static (item, value) => ((global::Demo.Row)item).Plain = value is null ? default! : (string)value,\n                    null)", code);
+    }
+
+    [Fact]
+    public void AnAttributeThatNeedsUnreferencedCode_IsGuardedByTheReflectionSwitch()
+    {
+        var (_, diagnostics, run) = Generate(ValidatedModels);
+        string code = GeneratedFor(run, "Demo_Row");
+
+        Assert.Contains("global::KumikoUI.Core.Data.KumikoAccessorRegistry.IsReflectionPropertyAccessSupported ? new global::System.ComponentModel.DataAnnotations.MaxLengthAttribute((int)(5)) : null", code);
+        var info = Assert.Single(diagnostics, d => d.Id == "KUMIKO004");
+        Assert.Equal(DiagnosticSeverity.Info, info.Severity);
+        Assert.Contains("[MaxLength] on 'Row.Short'", info.GetMessage(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void AnAttributeGeneratedCodeCannotName_IsLeftOut_WithAWarning()
+    {
+        var (output, diagnostics, run) = Generate(ValidatedModels);
+        string code = Normalize(GeneratedFor(run, "Demo_Row"));
+
+        var warning = Assert.Single(diagnostics, d => d.Id == "KUMIKO003");
+        Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
+        Assert.Contains("[Secret] on 'Row.Hidden'", warning.GetMessage(System.Globalization.CultureInfo.InvariantCulture));
+        Assert.NotEqual(Location.None, warning.Location); // points at the attribute
+        // The other attributes of the property are still emitted
+        Assert.Contains("KumikoAnnotationValidator(\"Hidden\", null,\n                        new global::System.ComponentModel.DataAnnotations.RequiredAttribute())", code);
+        Assert.Equal(2, diagnostics.Length);
+        AssertCompilesCleanly(output);
+    }
+
+    [Fact]
+    public void EmittedValidators_RunWithoutReflection()
+    {
+        var (output, _, _) = Generate(ValidatedModels);
+        using var stream = new MemoryStream();
+        var emit = output.Emit(stream);
+        Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
+
+        var context = new System.Runtime.Loader.AssemblyLoadContext("validators", isCollectible: true);
+        try
+        {
+            var assembly = context.LoadFromStream(new MemoryStream(stream.ToArray()));
+            var rowType = assembly.GetType("Demo.Row")!;
+            var provider = (IKumikoAccessorProvider)Activator.CreateInstance(assembly.GetType("KumikoUI.Generated.__KumikoAccessors_Demo_Row")!)!;
+            var row = Activator.CreateInstance(rowType)!;
+            var strings = KumikoUI.Core.Models.KumikoStrings.Default;
+            string? Check(string property, object? value) => provider.GetAccessor(rowType, property)!.Validator?.Validate(row, value, strings)?.ErrorMessage;
+
+            Assert.Equal("A name is required.", Check("Name", ""));
+            Assert.Equal("The field Full name must be a string with a minimum length of 2 and a maximum length of 20.", Check("Name", "x"));
+            Assert.Null(Check("Name", "Ada"));
+            Assert.Equal("Localized title must be between 1 and 100.", Check("Quantity", 0));
+            Assert.Null(Check("Quantity", 50));
+            Assert.Equal("The field Currency must match the regular expression '^[A-Z]{3}$'.", Check("Currency", "usd"));
+            Assert.Equal("Count must be even.", Check("Count", 7));
+            Assert.Null(Check("Count", 5)); // excepted by the params argument
+            Assert.Equal("The Code field is required.", Check("Code", ""));
+            Assert.Null(provider.GetAccessor(rowType, "Plain")!.Validator);
+        }
+        finally
+        {
+            context.Unload();
+        }
     }
 
     private static string Normalize(string code) => code.Replace("\r\n", "\n");
