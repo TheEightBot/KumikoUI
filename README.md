@@ -1063,6 +1063,15 @@ Each column header with `AllowFiltering` (the default) shows a filter icon. Tapp
 
 OK applies both pages, combined with And: the checked values and the conditions. A page you did not change keeps what the filter had, so OK on Values keeps the conditions and OK on Conditions keeps the checked values, and the tab of the page not shown has a dot while it holds criteria. A value that does not parse keeps the popup open with the `EnterNumber` or `EnterDate` message. The popup opens on Conditions when the column's filter has a condition. Set `KumikoColumn.AllowConditionFilter` to false to show only the values for a column; Boolean, Image and Template columns have no Conditions page.
 
+Shape the conditions per column with `KumikoColumn` settings. `AllowedFilterOperatorsString="Equals,StartsWith"` (or `AllowedTextFilterOperators`, `AllowedNumericFilterOperators`, `AllowedDateFilterOperators` from code) limits the operators the popup lists, in that order; `DefaultTextFilterOperator`, `DefaultNumericFilterOperator` and `DefaultDateFilterOperator` choose the operator a new condition starts with (`CreateDefaultFilterCondition()` builds one); and `FilterCompareOptions="None"` makes that column's conditions and value list case-sensitive while other columns keep the grid's `StringCompareOptions`. The operator lists restrict the popup only: a condition set from code with another operator still applies.
+
+```xml
+<core:KumikoColumn Header="Code" PropertyName="Code"
+                   AllowedFilterOperatorsString="Equals,StartsWith"
+                   DefaultTextFilterOperator="StartsWith"
+                   FilterCompareOptions="None" />
+```
+
 The value list scrolls by drag, mouse wheel, its scrollbar, and Up/Down, Page Up/Page Down, Space, Enter and Escape. Tab and Shift+Tab move between the switch (Left/Right change the page), the search box or the operators and values, And/Or (Space switches) and the buttons; Enter applies, and Escape closes an open operator list or calendar before the popup, as does a tap outside it. The value boxes take text like the search box (input methods, the soft keyboard, the clipboard), and a screen reader hears the page, the operator and where Tab moved (with the grid's `AnnounceChanges` on). Filters on several columns combine. The filter icon is drawn in `FilterActiveIconColor` while the column has a filter.
 
 From code, filter by predicate or per column:

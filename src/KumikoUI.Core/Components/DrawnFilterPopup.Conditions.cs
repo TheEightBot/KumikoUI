@@ -146,8 +146,15 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
 
         if (_kind == FilterConditionKind.None) return;
 
+        // The column's allowed operators, plus those of conditions it already has (set from code, #373).
+        var existing = _column.ActiveFilter;
+        _operatorChoices = FilterConditionTypes.Operators(_kind, _column, new[]
+        {
+            existing?.Condition1 is { } c1 ? FilterConditionTypes.OperatorOf(_kind, c1) : null,
+            existing?.Condition2 is { } c2 ? FilterConditionTypes.OperatorOf(_kind, c2) : null,
+        });
         var items = new List<DrawnComboBoxItem>();
-        foreach (var op in FilterConditionTypes.Operators(_kind))
+        foreach (var op in _operatorChoices)
             items.Add(new DrawnComboBoxItem(Strings.FilterOperatorLabel(op), op));
         _operators[0].SetItems(items);
         _operators[1].SetItems(items);
@@ -159,6 +166,9 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
             _stop = FocusStop.Operator1;
         }
     }
+
+    /// <summary>The operators the drop-downs list: the column's allowed ones and those of conditions it already has.</summary>
+    private IReadOnlyList<object> _operatorChoices = Array.Empty<object>();
 
     /// <summary>Shows the column's conditions: the first in row 1, the second in row 2, each with the default operator when absent.</summary>
     private void LoadConditions()
@@ -173,8 +183,10 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
 
     private void LoadRow(int row, FilterCondition? condition)
     {
-        var operators = FilterConditionTypes.Operators(_kind);
-        object? op = condition != null ? FilterConditionTypes.OperatorOf(_kind, condition) : null;
+        var operators = _operatorChoices;
+        object? op = condition != null
+            ? FilterConditionTypes.OperatorOf(_kind, condition)
+            : FilterConditionTypes.DefaultOperator(_kind, _column);
         int index = 0;
         for (int i = 0; i < operators.Count; i++)
             if (Equals(operators[i], op)) index = i;
