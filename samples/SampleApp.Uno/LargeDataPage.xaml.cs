@@ -119,6 +119,7 @@ public sealed partial class LargeDataPage : Page
         btn100K.IsEnabled = enabled;
         btnClear.IsEnabled = enabled;
         btnUpdateRandom.IsEnabled = enabled;
+        btnAutoFitAll.IsEnabled = enabled;
     }
 
     // ── Grid-wide search (#317) ──
@@ -149,6 +150,24 @@ public sealed partial class LargeDataPage : Page
         sw.Stop();
         statusLabel.Text = $"Cleared in {sw.ElapsedMilliseconds:N0}ms";
         Debug.WriteLine($"[LargeDataPage] Clear: {sw.ElapsedMilliseconds}ms");
+    }
+
+    private async void OnAutoFitAllClicked(object sender, RoutedEventArgs e)
+    {
+        // Measures every row of the view in chunks, so the grid keeps scrolling; the widths apply at the end
+        btnAutoFitAll.IsEnabled = false;
+        var sw = Stopwatch.StartNew();
+        try
+        {
+            bool fitted = await kumiko.AutoFitColumnsAsync(KumikoAutoFitScope.AllRows);
+            statusLabel.Text = fitted
+                ? $"Fitted every column to all rows in {sw.ElapsedMilliseconds:N0}ms"
+                : "Not fitted: the grid has no size yet or its view kept changing";
+        }
+        finally
+        {
+            btnAutoFitAll.IsEnabled = true;
+        }
     }
 
     private void OnUpdateRandomClicked(object sender, RoutedEventArgs e)

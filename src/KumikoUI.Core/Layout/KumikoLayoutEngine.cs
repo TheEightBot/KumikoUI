@@ -669,4 +669,71 @@ public sealed class KumikoLayoutEngine
             firstVisibleRow, lastVisibleRow);
         return Clamp(ContentFit(column, headerWidth, textWidth, style), column.MinWidth, column.MaxWidth);
     }
+
+    /// <summary>
+    /// Calculate the optimal auto-fit width for a column as
+    /// <see cref="CalculateAutoFitWidth(KumikoColumn, KumikoSource, IDrawingContext, KumikoStyle, int, int)"/> does,
+    /// measuring the rows <paramref name="scope"/> names: <see cref="KumikoAutoFitScope.Sampled"/> the rows on screen
+    /// plus the first and last <see cref="AutoFitSampleRows"/> rows, <see cref="KumikoAutoFitScope.AllRows"/> every
+    /// data row of the view (one text measurement per cell; group header and group summary rows are skipped). A
+    /// column whose cells are not text (Boolean, image, progress bar and selection columns, and columns with a custom
+    /// cell renderer) fits its header only, whatever the scope.
+    /// </summary>
+    /// <param name="column">The column to fit.</param>
+    /// <param name="dataSource">The rows to measure.</param>
+    /// <param name="ctx">Measures header and cell text.</param>
+    /// <param name="style">The grid style (fonts and padding).</param>
+    /// <param name="firstVisibleRow">The first row on screen, used by the sampled scope.</param>
+    /// <param name="lastVisibleRow">The last row on screen (inclusive); below <paramref name="firstVisibleRow"/> for none.</param>
+    /// <param name="scope">Which rows to measure.</param>
+    /// <returns>The width, in pixels, within the column's minimum and maximum.</returns>
+    public float CalculateAutoFitWidth(
+        KumikoColumn column,
+        KumikoSource dataSource,
+        IDrawingContext ctx,
+        KumikoStyle style,
+        int firstVisibleRow,
+        int lastVisibleRow,
+        KumikoAutoFitScope scope)
+    {
+        float textWidth = 0f;
+        if (HasMeasurableText(column))
+        {
+            textWidth = scope == KumikoAutoFitScope.AllRows
+                ? MeasureAllRowsText(column, dataSource, ctx, style, 0, dataSource.RowCount - 1, 0f)
+                : MeasureSampledCellText(column, dataSource, ctx, CellFont(column, style), firstVisibleRow, lastVisibleRow);
+        }
+        return FinishAutoFitWidth(column, textWidth, ctx, style);
+    }
+
+    /// <summary>Whether auto-fit measures the cell text of <paramref name="column"/> (see the scope overload of CalculateAutoFitWidth).</summary>
+    internal static bool HasMeasurableText(KumikoColumn column) =>
+        column.ColumnType is not (KumikoColumnType.Boolean or KumikoColumnType.Image or KumikoColumnType.ProgressBar
+            or KumikoColumnType.Selection) && column.CustomCellRenderer is null;
+
+    /// <summary>
+    /// The widest display text of <paramref name="column"/> among the data rows <paramref name="startRow"/> to
+    /// <paramref name="endRow"/> (inclusive, clamped to the view), at least <paramref name="widest"/>. Feed the result
+    /// back as <paramref name="widest"/> to measure a long view in chunks.
+    /// </summary>
+    internal float MeasureAllRowsText(KumikoColumn column, KumikoSource dataSource, IDrawingContext ctx,
+        KumikoStyle style, int startRow, int endRow, float widest)
+    {
+        _cellMeasurePaint.Font = CellFont(column, style);
+        endRow = Math.Min(endRow, dataSource.RowCount - 1);
+        for (int row = Math.Max(0, startRow); row <= endRow; row++)
+        {
+            if (dataSource.IsNonDataRow(row)) continue;
+            var displayText = dataSource.GetCellDisplayText(row, column);
+            if (string.IsNullOrEmpty(displayText)) continue;
+
+            float width = ctx.MeasureText(displayText, _cellMeasurePaint).Width;
+            if (width > widest) widest = width;
+        }
+        return widest;
+    }
+
+    /// <summary>The fitted width of <paramref name="column"/> for a widest cell text of <paramref name="textWidth"/>.</summary>
+    internal float FinishAutoFitWidth(KumikoColumn column, float textWidth, IDrawingContext ctx, KumikoStyle style) =>
+        Clamp(ContentFit(column, MeasureHeaderFitWidth(column, ctx, style), textWidth, style), column.MinWidth, column.MaxWidth);
 }
