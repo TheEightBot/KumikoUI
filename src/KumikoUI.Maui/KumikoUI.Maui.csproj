@@ -36,6 +36,11 @@
 		<PackageReference Include="SkiaSharp.Views.Maui.Controls" />
 	</ItemGroup>
 
+	<!-- The platform print services (#386), shared with KumikoUI.Uno: each file compiles only for its platform. -->
+	<ItemGroup>
+	  <Compile Include="../Shared/Printing/*.cs" LinkBase="Printing" />
+	</ItemGroup>
+
 	<ItemGroup>
 	  <ProjectReference Include="../KumikoUI.Core/KumikoUI.Core.csproj" />
 	  <ProjectReference Include="../KumikoUI.SkiaSharp/KumikoUI.SkiaSharp.csproj" />

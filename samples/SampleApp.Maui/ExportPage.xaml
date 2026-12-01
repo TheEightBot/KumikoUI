@@ -18,6 +18,7 @@
                 <Button Text="Export CSV" Clicked="OnExportClicked" />
                 <Button Text="Export Excel" Clicked="OnExportExcelClicked" />
                 <Button Text="Export PDF" Clicked="OnExportPdfClicked" />
+                <Button Text="Print" Clicked="OnPrintClicked" />
                 <HorizontalStackLayout VerticalOptions="Center">
                     <CheckBox x:Name="selectedCheck" />
                     <Label Text="Selected rows only" VerticalOptions="Center" />
