@@ -169,6 +169,8 @@ KumikoUI.Core.Components.KumikoRowMenuOpeningEventArgs.Region.get -> KumikoUI.Co
 KumikoUI.Core.Components.KumikoRowMenuOpeningEventArgs.RowIndex.get -> int
 KumikoUI.Core.Data.IKumikoColumnMetadataProvider
 KumikoUI.Core.Data.IKumikoColumnMetadataProvider.GetColumns(System.Type! itemType) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoColumnMetadata!>?
+KumikoUI.Core.Data.IKumikoDistinctValuesSource
+KumikoUI.Core.Data.IKumikoDistinctValuesSource.GetDistinctValuesAsync(string! propertyName, KumikoUI.Core.Data.KumikoQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 KumikoUI.Core.Data.IKumikoIncrementalSource
 KumikoUI.Core.Data.IKumikoIncrementalSource.HasMoreItems.get -> bool
 KumikoUI.Core.Data.IKumikoIncrementalSource.LoadMoreItemsAsync(int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
@@ -180,6 +182,9 @@ KumikoUI.Core.Data.KumikoAnnotationValidator.DisplayName.get -> string!
 KumikoUI.Core.Data.KumikoAnnotationValidator.KumikoAnnotationValidator(string! memberName, System.Func<string!>? displayName, params System.ComponentModel.DataAnnotations.ValidationAttribute?[]! attributes) -> void
 KumikoUI.Core.Data.KumikoAnnotationValidator.MemberName.get -> string!
 KumikoUI.Core.Data.KumikoAnnotationValidator.Validate(object! item, object? value, KumikoUI.Core.Models.KumikoStrings! strings) -> KumikoUI.Core.Editing.CellValidationResult?
+KumikoUI.Core.Data.IKumikoRemoteSource
+KumikoUI.Core.Data.IKumikoRemoteSource.Capabilities.get -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.IKumikoRemoteSource.QueryAsync(KumikoUI.Core.Data.KumikoRemoteRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<KumikoUI.Core.Data.KumikoRemoteResult!>!
 KumikoUI.Core.Data.KumikoColumnMetadata
 KumikoUI.Core.Data.KumikoColumnMetadata.AutoGenerate.get -> bool
 KumikoUI.Core.Data.KumikoColumnMetadata.AutoGenerate.init -> void
@@ -262,6 +267,112 @@ KumikoUI.Core.Editing.EditSession.AnnotationValidation.set -> void
 KumikoUI.Core.Editing.KumikoAnnotationValidation
 KumikoUI.Core.Editing.KumikoAnnotationValidation.Off = 0 -> KumikoUI.Core.Editing.KumikoAnnotationValidation
 KumikoUI.Core.Editing.KumikoAnnotationValidation.On = 1 -> KumikoUI.Core.Editing.KumikoAnnotationValidation
+KumikoUI.Core.Data.KumikoQuery
+KumikoUI.Core.Data.KumikoQuery.Filters.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.FilterDescription!>!
+KumikoUI.Core.Data.KumikoQuery.FindFilter(string! propertyName) -> KumikoUI.Core.Models.FilterDescription?
+KumikoUI.Core.Data.KumikoQuery.Groups.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.GroupDescription!>!
+KumikoUI.Core.Data.KumikoQuery.IsEmpty.get -> bool
+KumikoUI.Core.Data.KumikoQuery.KumikoQuery(System.Collections.Generic.IEnumerable<KumikoUI.Core.Data.KumikoSortDescriptor>? sorts, System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.FilterDescription!>? filters, System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.GroupDescription!>? groups) -> void
+KumikoUI.Core.Data.KumikoQuery.Sorts.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoSortDescriptor>!
+KumikoUI.Core.Data.KumikoQueryChangedEventArgs
+KumikoUI.Core.Data.KumikoQueryChangedEventArgs.Changes.get -> KumikoUI.Core.Data.KumikoQueryChanges
+KumikoUI.Core.Data.KumikoQueryChangedEventArgs.KumikoQueryChangedEventArgs(KumikoUI.Core.Data.KumikoQuery! query, KumikoUI.Core.Data.KumikoQueryChanges changes) -> void
+KumikoUI.Core.Data.KumikoQueryChangedEventArgs.Query.get -> KumikoUI.Core.Data.KumikoQuery!
+KumikoUI.Core.Data.KumikoQueryChanges
+KumikoUI.Core.Data.KumikoQueryChanges.Filter = 2 -> KumikoUI.Core.Data.KumikoQueryChanges
+KumikoUI.Core.Data.KumikoQueryChanges.Group = 4 -> KumikoUI.Core.Data.KumikoQueryChanges
+KumikoUI.Core.Data.KumikoQueryChanges.None = 0 -> KumikoUI.Core.Data.KumikoQueryChanges
+KumikoUI.Core.Data.KumikoQueryChanges.Sort = 1 -> KumikoUI.Core.Data.KumikoQueryChanges
+KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteCapabilities.DistinctValues = 32 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteCapabilities.Filter = 2 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteCapabilities.Group = 4 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteCapabilities.None = 0 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteCapabilities.Sort = 1 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteCapabilities.Summaries = 8 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteCapabilities.TotalCount = 16 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteGroup
+KumikoUI.Core.Data.KumikoRemoteGroup.<Clone>$() -> KumikoUI.Core.Data.KumikoRemoteGroup!
+KumikoUI.Core.Data.KumikoRemoteGroup.Deconstruct(out object? Key, out int ItemCount, out System.Collections.Generic.IReadOnlyDictionary<string!, object?>? Summaries) -> void
+KumikoUI.Core.Data.KumikoRemoteGroup.Equals(KumikoUI.Core.Data.KumikoRemoteGroup? other) -> bool
+KumikoUI.Core.Data.KumikoRemoteGroup.ItemCount.get -> int
+KumikoUI.Core.Data.KumikoRemoteGroup.ItemCount.init -> void
+KumikoUI.Core.Data.KumikoRemoteGroup.Key.get -> object?
+KumikoUI.Core.Data.KumikoRemoteGroup.Key.init -> void
+KumikoUI.Core.Data.KumikoRemoteGroup.KumikoRemoteGroup(object? Key, int ItemCount, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? Summaries = null) -> void
+KumikoUI.Core.Data.KumikoRemoteGroup.Summaries.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>?
+KumikoUI.Core.Data.KumikoRemoteGroup.Summaries.init -> void
+KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs
+KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs.Error.get -> System.Exception!
+KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs.ErrorText.get -> string?
+KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs.ErrorText.set -> void
+KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs.KumikoRemoteQueryFailedEventArgs(KumikoUI.Core.Data.KumikoRemoteRequest! request, System.Exception! error) -> void
+KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs.Request.get -> KumikoUI.Core.Data.KumikoRemoteRequest!
+KumikoUI.Core.Data.KumikoRemoteRequest
+KumikoUI.Core.Data.KumikoRemoteRequest.GroupLevel.get -> int
+KumikoUI.Core.Data.KumikoRemoteRequest.GroupPath.get -> System.Collections.Generic.IReadOnlyList<object?>?
+KumikoUI.Core.Data.KumikoRemoteRequest.IncludeTotalCount.get -> bool
+KumikoUI.Core.Data.KumikoRemoteRequest.KumikoRemoteRequest(KumikoUI.Core.Data.KumikoQuery! query, int skip, int take, System.Collections.Generic.IReadOnlyList<object?>? groupPath = null, System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.SummaryColumnDescription!>? summaries = null, bool includeTotalCount = false, KumikoUI.Core.Data.KumikoRemoteRequestReason reason = KumikoUI.Core.Data.KumikoRemoteRequestReason.Load, bool returnsGroups = false) -> void
+KumikoUI.Core.Data.KumikoRemoteRequest.Query.get -> KumikoUI.Core.Data.KumikoQuery!
+KumikoUI.Core.Data.KumikoRemoteRequest.Reason.get -> KumikoUI.Core.Data.KumikoRemoteRequestReason
+KumikoUI.Core.Data.KumikoRemoteRequest.ReturnsGroups.get -> bool
+KumikoUI.Core.Data.KumikoRemoteRequest.Skip.get -> int
+KumikoUI.Core.Data.KumikoRemoteRequest.Summaries.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.SummaryColumnDescription!>!
+KumikoUI.Core.Data.KumikoRemoteRequest.Take.get -> int
+KumikoUI.Core.Data.KumikoRemoteRequestReason
+KumikoUI.Core.Data.KumikoRemoteRequestReason.GroupExpanded = 3 -> KumikoUI.Core.Data.KumikoRemoteRequestReason
+KumikoUI.Core.Data.KumikoRemoteRequestReason.Load = 0 -> KumikoUI.Core.Data.KumikoRemoteRequestReason
+KumikoUI.Core.Data.KumikoRemoteRequestReason.QueryChanged = 1 -> KumikoUI.Core.Data.KumikoRemoteRequestReason
+KumikoUI.Core.Data.KumikoRemoteRequestReason.WindowChanged = 2 -> KumikoUI.Core.Data.KumikoRemoteRequestReason
+KumikoUI.Core.Data.KumikoRemoteResult
+KumikoUI.Core.Data.KumikoRemoteResult.Groups.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoRemoteGroup!>?
+KumikoUI.Core.Data.KumikoRemoteResult.Groups.init -> void
+KumikoUI.Core.Data.KumikoRemoteResult.Items.get -> System.Collections.Generic.IReadOnlyList<object!>!
+KumikoUI.Core.Data.KumikoRemoteResult.Items.init -> void
+KumikoUI.Core.Data.KumikoRemoteResult.KumikoRemoteResult() -> void
+KumikoUI.Core.Data.KumikoRemoteResult.Summaries.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>?
+KumikoUI.Core.Data.KumikoRemoteResult.Summaries.init -> void
+KumikoUI.Core.Data.KumikoRemoteResult.TotalCount.get -> int?
+KumikoUI.Core.Data.KumikoRemoteResult.TotalCount.init -> void
+KumikoUI.Core.Data.KumikoRemoteSource
+KumikoUI.Core.Data.KumikoRemoteSource.Capabilities.get -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteSource.GetDistinctValuesAsync(string! propertyName, KumikoUI.Core.Data.KumikoQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+KumikoUI.Core.Data.KumikoRemoteSource.KumikoRemoteSource(KumikoUI.Core.Data.KumikoRemoteCapabilities capabilities, System.Func<KumikoUI.Core.Data.KumikoRemoteRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<KumikoUI.Core.Data.KumikoRemoteResult!>!>! query, System.Func<string!, KumikoUI.Core.Data.KumikoQuery!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!>? distinctValues = null) -> void
+KumikoUI.Core.Data.KumikoRemoteSource.QueryAsync(KumikoUI.Core.Data.KumikoRemoteRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<KumikoUI.Core.Data.KumikoRemoteResult!>!
+KumikoUI.Core.Data.KumikoRemoteState
+KumikoUI.Core.Data.KumikoRemoteState.Failed = 2 -> KumikoUI.Core.Data.KumikoRemoteState
+KumikoUI.Core.Data.KumikoRemoteState.Idle = 0 -> KumikoUI.Core.Data.KumikoRemoteState
+KumikoUI.Core.Data.KumikoRemoteState.Loading = 1 -> KumikoUI.Core.Data.KumikoRemoteState
+KumikoUI.Core.Data.KumikoRemoteView
+KumikoUI.Core.Data.KumikoRemoteView.Capabilities.get -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteView.ErrorText.get -> string?
+KumikoUI.Core.Data.KumikoRemoteView.GetDistinctValuesAsync(KumikoUI.Core.Models.KumikoColumn! column, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+KumikoUI.Core.Data.KumikoRemoteView.IsActive.get -> bool
+KumikoUI.Core.Data.KumikoRemoteView.IsLoading.get -> bool
+KumikoUI.Core.Data.KumikoRemoteView.LastError.get -> System.Exception?
+KumikoUI.Core.Data.KumikoRemoteView.LastRequest.get -> KumikoUI.Core.Data.KumikoRemoteRequest?
+KumikoUI.Core.Data.KumikoRemoteView.QueryFailed -> System.EventHandler<KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs!>?
+KumikoUI.Core.Data.KumikoRemoteView.ReloadAsync() -> System.Threading.Tasks.Task!
+KumikoUI.Core.Data.KumikoRemoteView.ResultApplied -> System.EventHandler?
+KumikoUI.Core.Data.KumikoRemoteView.SetWindow(int start, int size) -> void
+KumikoUI.Core.Data.KumikoRemoteView.Source.get -> KumikoUI.Core.Data.IKumikoRemoteSource?
+KumikoUI.Core.Data.KumikoRemoteView.State.get -> KumikoUI.Core.Data.KumikoRemoteState
+KumikoUI.Core.Data.KumikoRemoteView.StateChanged -> System.EventHandler?
+KumikoUI.Core.Data.KumikoRemoteView.Summaries.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>?
+KumikoUI.Core.Data.KumikoRemoteView.TotalCount.get -> int?
+KumikoUI.Core.Data.KumikoRemoteView.WhenIdleAsync() -> System.Threading.Tasks.Task!
+KumikoUI.Core.Data.KumikoRemoteView.WindowSize.get -> int
+KumikoUI.Core.Data.KumikoRemoteView.WindowSize.set -> void
+KumikoUI.Core.Data.KumikoRemoteView.WindowStart.get -> int
+KumikoUI.Core.Data.KumikoSortDescriptor
+KumikoUI.Core.Data.KumikoSortDescriptor.Deconstruct(out string! PropertyName, out KumikoUI.Core.Models.KumikoSortDirection Direction) -> void
+KumikoUI.Core.Data.KumikoSortDescriptor.Direction.get -> KumikoUI.Core.Models.KumikoSortDirection
+KumikoUI.Core.Data.KumikoSortDescriptor.Direction.init -> void
+KumikoUI.Core.Data.KumikoSortDescriptor.Equals(KumikoUI.Core.Data.KumikoSortDescriptor other) -> bool
+KumikoUI.Core.Data.KumikoSortDescriptor.KumikoSortDescriptor() -> void
+KumikoUI.Core.Data.KumikoSortDescriptor.KumikoSortDescriptor(string! PropertyName, KumikoUI.Core.Models.KumikoSortDirection Direction) -> void
+KumikoUI.Core.Data.KumikoSortDescriptor.PropertyName.get -> string!
+KumikoUI.Core.Data.KumikoSortDescriptor.PropertyName.init -> void
 KumikoUI.Core.Export.IKumikoExporter
 KumikoUI.Core.Export.IKumikoExporter.ExportAsync(KumikoUI.Core.Models.KumikoSource! source, System.IO.Stream! destination, KumikoUI.Core.Export.KumikoExportOptions? options = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 KumikoUI.Core.Export.IKumikoExporter.FileExtension.get -> string!
@@ -734,6 +845,7 @@ KumikoUI.Core.Models.KumikoSource.ColumnsChanged -> System.EventHandler<KumikoUI
 KumikoUI.Core.Models.KumikoSource.DataRowCount.get -> int
 KumikoUI.Core.Models.KumikoSource.FilterValuesLoading -> System.EventHandler<KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs!>?
 KumikoUI.Core.Models.KumikoSource.GetFilterValues(KumikoUI.Core.Models.KumikoColumn! column) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoFilterValue!>!
+KumikoUI.Core.Models.KumikoSource.GetQuery() -> KumikoUI.Core.Data.KumikoQuery!
 KumikoUI.Core.Models.KumikoSource.IncrementalLoading.get -> KumikoUI.Core.Data.KumikoIncrementalLoader!
 KumikoUI.Core.Models.KumikoSource.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?
 KumikoUI.Core.Models.KumikoSource.IncrementalSource.set -> void
@@ -743,6 +855,10 @@ KumikoUI.Core.Models.KumikoSource.IsFiltered.get -> bool
 KumikoUI.Core.Models.KumikoSource.IsSearchActive.get -> bool
 KumikoUI.Core.Models.KumikoSource.ItemCount.get -> int
 KumikoUI.Core.Models.KumikoSource.MarkDefaultColumnLayout() -> void
+KumikoUI.Core.Models.KumikoSource.QueryChanged -> System.EventHandler<KumikoUI.Core.Data.KumikoQueryChangedEventArgs!>?
+KumikoUI.Core.Models.KumikoSource.Remote.get -> KumikoUI.Core.Data.KumikoRemoteView!
+KumikoUI.Core.Models.KumikoSource.RemoteSource.get -> KumikoUI.Core.Data.IKumikoRemoteSource?
+KumikoUI.Core.Models.KumikoSource.RemoteSource.set -> void
 KumikoUI.Core.Models.KumikoSource.RemoveItems(System.Collections.Generic.IReadOnlyList<object!>! items) -> KumikoUI.Core.Models.KumikoRemoveResult
 KumikoUI.Core.Models.KumikoSource.ResetColumnLayout() -> void
 KumikoUI.Core.Models.KumikoSource.SearchChanged -> System.EventHandler?
@@ -786,6 +902,12 @@ KumikoUI.Core.Models.KumikoStrings.AnnounceRefreshed.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceRefreshed.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceRefreshing.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceRefreshing.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceRemoteLoadFailed.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceRemoteLoadFailed.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceRemoteLoaded.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceRemoteLoaded.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceRemoteLoading.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceRemoteLoading.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceRowCopied.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceRowCopied.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceRowDeleted.get -> string!
@@ -904,6 +1026,8 @@ KumikoUI.Core.Models.KumikoStrings.LoadMoreRetry.get -> string!
 KumikoUI.Core.Models.KumikoStrings.LoadMoreRetry.init -> void
 KumikoUI.Core.Models.KumikoStrings.PrintJobName.get -> string!
 KumikoUI.Core.Models.KumikoStrings.PrintJobName.init -> void
+KumikoUI.Core.Models.KumikoStrings.RemoteLoadFailed.get -> string!
+KumikoUI.Core.Models.KumikoStrings.RemoteLoadFailed.init -> void
 KumikoUI.Core.Models.KumikoStrings.RowMenuCollapseAllGroups.get -> string!
 KumikoUI.Core.Models.KumikoStrings.RowMenuCollapseAllGroups.init -> void
 KumikoUI.Core.Models.KumikoStrings.RowMenuCopy.get -> string!
@@ -1134,6 +1258,7 @@ const KumikoUI.Core.Components.KumikoRowMenuItems.Edit = "Edit" -> string!
 const KumikoUI.Core.Components.KumikoRowMenuItems.ExpandAllGroups = "ExpandAllGroups" -> string!
 const KumikoUI.Core.Components.KumikoRowMenuItems.SwipeItemKeyPrefix = "Swipe:" -> string!
 const KumikoUI.Core.Models.KumikoLayoutState.LatestVersion = 2 -> int
+const KumikoUI.Core.Data.KumikoRemoteView.DefaultWindowSize = 200 -> int
 const KumikoUI.Core.Models.KumikoSelectionColumn.DefaultSelectionWidth = 44 -> float
 override KumikoUI.Core.Components.DrawnColumnChooser.OnDraw(KumikoUI.Core.Rendering.IDrawingContext! ctx) -> void
 override KumikoUI.Core.Components.DrawnColumnChooser.OnKeyDown(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> bool
@@ -1154,6 +1279,10 @@ override KumikoUI.Core.Components.DrawnTimePicker.OnDraw(KumikoUI.Core.Rendering
 override KumikoUI.Core.Components.DrawnTimePicker.OnKeyDown(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> bool
 override KumikoUI.Core.Components.DrawnTimePicker.OnPointerDown(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
 override KumikoUI.Core.Components.DrawnTimePicker.OnPointerUp(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
+override KumikoUI.Core.Data.KumikoRemoteGroup.Equals(object? obj) -> bool
+override KumikoUI.Core.Data.KumikoRemoteGroup.GetHashCode() -> int
+override KumikoUI.Core.Data.KumikoRemoteGroup.ToString() -> string!
+override KumikoUI.Core.Data.KumikoSortDescriptor.GetHashCode() -> int
 override KumikoUI.Core.Export.KumikoCsvOptions.Equals(object? obj) -> bool
 override KumikoUI.Core.Export.KumikoCsvOptions.GetHashCode() -> int
 override KumikoUI.Core.Export.KumikoCsvOptions.ToString() -> string!
@@ -1166,6 +1295,13 @@ override KumikoUI.Core.Models.KumikoFilterValue.ToString() -> string!
 static KumikoUI.Core.Components.DrawnMenuItem.Separator() -> KumikoUI.Core.Components.DrawnMenuItem!
 static KumikoUI.Core.Data.KumikoColumnMetadataRegistry.GetColumns(System.Type! itemType) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoColumnMetadata!>!
 static KumikoUI.Core.Data.KumikoColumnMetadataRegistry.Register(System.Type! itemType, KumikoUI.Core.Data.IKumikoColumnMetadataProvider! provider) -> void
+static KumikoUI.Core.Data.KumikoQuery.Empty.get -> KumikoUI.Core.Data.KumikoQuery!
+static KumikoUI.Core.Data.KumikoRemoteGroup.operator !=(KumikoUI.Core.Data.KumikoRemoteGroup? left, KumikoUI.Core.Data.KumikoRemoteGroup? right) -> bool
+static KumikoUI.Core.Data.KumikoRemoteGroup.operator ==(KumikoUI.Core.Data.KumikoRemoteGroup? left, KumikoUI.Core.Data.KumikoRemoteGroup? right) -> bool
+static KumikoUI.Core.Data.KumikoRemoteResult.SummaryKey(KumikoUI.Core.Models.SummaryColumnDescription! description) -> string!
+static KumikoUI.Core.Data.KumikoRemoteResult.SummaryKey(string! propertyName, KumikoUI.Core.Models.SummaryType type) -> string!
+static KumikoUI.Core.Data.KumikoSortDescriptor.operator !=(KumikoUI.Core.Data.KumikoSortDescriptor left, KumikoUI.Core.Data.KumikoSortDescriptor right) -> bool
+static KumikoUI.Core.Data.KumikoSortDescriptor.operator ==(KumikoUI.Core.Data.KumikoSortDescriptor left, KumikoUI.Core.Data.KumikoSortDescriptor right) -> bool
 static KumikoUI.Core.Export.KumikoCsvOptions.operator !=(KumikoUI.Core.Export.KumikoCsvOptions? left, KumikoUI.Core.Export.KumikoCsvOptions? right) -> bool
 static KumikoUI.Core.Export.KumikoCsvOptions.operator ==(KumikoUI.Core.Export.KumikoCsvOptions? left, KumikoUI.Core.Export.KumikoCsvOptions? right) -> bool
 static KumikoUI.Core.Export.KumikoExportExtensions.ExportToCsvAsync(this KumikoUI.Core.Models.KumikoSource! source, System.IO.Stream! destination, KumikoUI.Core.Export.KumikoExportOptions? options = null, KumikoUI.Core.Export.KumikoCsvOptions? csv = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
@@ -1196,6 +1332,7 @@ static KumikoUI.Core.Models.KumikoAnnouncements.LoadMoreStarted(KumikoUI.Core.Mo
 static KumikoUI.Core.Models.KumikoAnnouncements.MenuItem(KumikoUI.Core.Models.KumikoStrings! strings, KumikoUI.Core.Components.DrawnMenuItem! item) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.MenuOpened(KumikoUI.Core.Models.KumikoStrings! strings, string! menuName, int itemCount) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.RefreshStateChanged(KumikoUI.Core.Models.KumikoStrings! strings, bool isRefreshing) -> string!
+static KumikoUI.Core.Models.KumikoAnnouncements.RemoteStateChanged(KumikoUI.Core.Models.KumikoStrings! strings, KumikoUI.Core.Data.KumikoRemoteView! remote, int loadedRowCount, System.Globalization.CultureInfo? culture = null) -> string?
 static KumikoUI.Core.Models.KumikoAnnouncements.RowsCopied(KumikoUI.Core.Models.KumikoStrings! strings, int rowCount, System.Globalization.CultureInfo? culture = null) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.RowsDeleted(KumikoUI.Core.Models.KumikoStrings! strings, int rowCount, System.Globalization.CultureInfo? culture = null) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.SearchMatch(KumikoUI.Core.Models.KumikoStrings! strings, KumikoUI.Core.Models.KumikoColumn! column, int columnIndex, int rowIndex, string? cellText) -> string!
@@ -1210,6 +1347,8 @@ virtual KumikoUI.Core.Models.KumikoRowHeightResolver.Invoke(in KumikoUI.Core.Mod
 virtual KumikoUI.Core.Rendering.TextCellRenderer.MeasureHeight(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) -> float?
 virtual KumikoUI.Core.Rendering.TextHeaderCellRenderer.Render(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.HeaderCellRenderContext context) -> void
 virtual KumikoUI.Core.Rendering.TextSummaryCellRenderer.Render(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.SummaryCellRenderContext context) -> void
+~override KumikoUI.Core.Data.KumikoSortDescriptor.Equals(object obj) -> bool
+~override KumikoUI.Core.Data.KumikoSortDescriptor.ToString() -> string
 ~override KumikoUI.Core.Export.KumikoExportProgress.Equals(object obj) -> bool
 ~override KumikoUI.Core.Export.KumikoExportProgress.ToString() -> string
 ~override KumikoUI.Core.Input.KumikoShortcut.Equals(object obj) -> bool

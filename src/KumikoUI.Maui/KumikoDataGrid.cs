@@ -95,6 +95,7 @@ public partial class KumikoDataGrid : ContentView
 
         // Incremental "load more" loading (KumikoDataGrid.LoadMore.cs)
         InitializeLoadMore();
+        InitializeRemote(); // KumikoDataGrid.Remote.cs (#359)
         InitializeBusy(); // KumikoDataGrid.Busy.cs (#327)
         InitializeLayoutAutoSave(); // KumikoDataGrid.LayoutAutoSave.cs (#411)
         // Grid-wide search, its panel and its announcements (KumikoDataGrid.Search.cs, #317)

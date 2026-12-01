@@ -102,6 +102,13 @@ KumikoUI.Uno.KumikoDataGrid.RefreshCommand.set -> void
 KumikoUI.Uno.KumikoDataGrid.RefreshCommandParameter.get -> object?
 KumikoUI.Uno.KumikoDataGrid.RefreshCommandParameter.set -> void
 KumikoUI.Uno.KumikoDataGrid.Refreshing -> System.EventHandler?
+KumikoUI.Uno.KumikoDataGrid.ReloadRemoteAsync() -> System.Threading.Tasks.Task!
+KumikoUI.Uno.KumikoDataGrid.RemoteQueryFailed -> System.EventHandler<KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.RemoteSource.get -> KumikoUI.Core.Data.IKumikoRemoteSource?
+KumikoUI.Uno.KumikoDataGrid.RemoteSource.set -> void
+KumikoUI.Uno.KumikoDataGrid.RemoteState.get -> KumikoUI.Core.Data.KumikoRemoteState
+KumikoUI.Uno.KumikoDataGrid.RemoteWindowSize.get -> int
+KumikoUI.Uno.KumikoDataGrid.RemoteWindowSize.set -> void
 KumikoUI.Uno.KumikoDataGrid.ResetLoadMore() -> void
 KumikoUI.Uno.KumikoDataGrid.RowHeightMode.get -> KumikoUI.Core.Models.KumikoRowHeightMode
 KumikoUI.Uno.KumikoDataGrid.RowHeightMode.set -> void
@@ -194,6 +201,9 @@ static readonly KumikoUI.Uno.KumikoDataGrid.MaxRowHeightProperty -> Microsoft.UI
 static readonly KumikoUI.Uno.KumikoDataGrid.MinRowHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RefreshCommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RefreshCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.RemoteSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.RemoteStateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.RemoteWindowSizeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RowHeightModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RowHeightResolverProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RowsDeletingCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!

@@ -68,6 +68,12 @@
             Route="LoadMorePage" />
 
         <ShellContent
+            Title="Remote Data"
+            Icon="icon_data.png"
+            ContentTemplate="{DataTemplate local:RemoteDataPage}"
+            Route="RemoteDataPage" />
+
+        <ShellContent
             Title="Empty View"
             Icon="icon_grid.png"
             ContentTemplate="{DataTemplate local:EmptyViewPage}"
