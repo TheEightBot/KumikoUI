@@ -6,8 +6,14 @@
              xmlns:render="clr-namespace:KumikoUI.Core.Rendering;assembly=KumikoUI.Core"
              xmlns:editing="clr-namespace:KumikoUI.Core.Editing;assembly=KumikoUI.Core"
              xmlns:components="clr-namespace:KumikoUI.Core.Components;assembly=KumikoUI.Core"
+             xmlns:shared="clr-namespace:SampleApp.Shared"
              x:Class="SampleApp.Maui.MainPage"
              Title="SkiaSharp KumikoUI — All Components">
+
+    <ContentPage.Resources>
+        <!-- A value computer shared by columns (#378): the years since an employee's hire date -->
+        <shared:TenureYearsComputer x:Key="TenureYears" />
+    </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,Auto,*" Padding="0">
         <Label Text="SkiaSharp KumikoUI — All Components"
@@ -89,6 +95,31 @@
                                      Format="C0"
                                      ColumnType="Numeric"
                                      TextAlignment="Right" />
+
+                <!-- EXPRESSION column (#378): computed from the item's properties, refreshed when Salary changes,
+                     sortable, filterable and groupable like a bound column (named by its Key) -->
+                <core:KumikoColumn Header="Monthly"
+                                     Key="Monthly"
+                                     Expression="Salary / 12"
+                                     Width="110"
+                                     Format="C0"
+                                     ColumnType="Numeric"
+                                     TextAlignment="Right" />
+
+                <!-- VALUE COMPUTER column: a reusable computation declared as a page resource -->
+                <core:KumikoColumn Header="Tenure"
+                                     Key="Tenure"
+                                     ValueComputer="{StaticResource TenureYears}"
+                                     Width="80"
+                                     Format="0 'yr'"
+                                     ColumnType="Numeric"
+                                     TextAlignment="Right" />
+
+                <!-- UNBOUND column: a scratch note per row, kept by the grid rather than the model -->
+                <core:KumikoColumn Header="Note"
+                                     Key="Note"
+                                     IsUnbound="True"
+                                     Width="140" />
 
                 <!-- DATE column — calendar picker editor -->
                 <core:KumikoColumn Header="Hire Date"

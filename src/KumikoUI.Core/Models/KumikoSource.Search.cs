@@ -113,9 +113,8 @@ public partial class KumikoSource
         if (!_searchFiltersRows || _searchText.Length == 0) return false;
         foreach (var col in _columns.Where(c => c.IsSearchable))
         {
-            // A value accessor or the item itself (empty path) may depend on any property.
-            if (col.ValueAccessor != null || string.IsNullOrEmpty(col.PropertyName) ||
-                PropertyPathAffected(col.PropertyName, propName))
+            // A value accessor, a computer or the item itself (empty path) may depend on any property (#378).
+            if (col.ValueDependsOn(propName))
                 return true;
         }
         return false;
@@ -126,6 +125,7 @@ public partial class KumikoSource
         _searchFiltersRows && _searchText.Length > 0 &&
         columnProperty is nameof(KumikoColumn.AllowSearching) or nameof(KumikoColumn.IsVisible)
             or nameof(KumikoColumn.Format) or nameof(KumikoColumn.PropertyName) or nameof(KumikoColumn.ValueAccessor)
+            or nameof(KumikoColumn.ValueComputer) or nameof(KumikoColumn.Expression) or nameof(KumikoColumn.IsUnbound)
             or nameof(KumikoColumn.ColumnType) or nameof(KumikoColumn.CustomCellRenderer);
 
     // ── Match count ──────────────────────────────────────────────

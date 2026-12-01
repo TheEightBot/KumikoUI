@@ -134,6 +134,7 @@
 		<Compile Include="../Shared/SignedSummaryCellRenderer.cs" Link="Shared/SignedSummaryCellRenderer.cs" />
 		<Compile Include="../Shared/FilterPopupDemo.cs" Link="Shared/FilterPopupDemo.cs" />
 		<Compile Include="../Shared/DataTableData.cs" Link="Shared/DataTableData.cs" />
+		<Compile Include="../Shared/TenureYearsComputer.cs" Link="Shared/TenureYearsComputer.cs" />
 	</ItemGroup>
 
 </Project>

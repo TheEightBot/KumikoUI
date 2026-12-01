@@ -26,7 +26,7 @@ internal static class KumikoExportColumns
     {
         if (column.ColumnType is KumikoColumnType.Image or KumikoColumnType.Template or KumikoColumnType.Selection) return false;
         // A column drawn by a custom renderer with nothing to read has no value to write.
-        if (column.CustomCellRenderer != null && column.ValueAccessor == null && string.IsNullOrEmpty(column.PropertyName))
+        if (column.CustomCellRenderer != null && column.EffectiveAccessor == null && string.IsNullOrEmpty(column.PropertyName))
             return false;
         return true;
     }

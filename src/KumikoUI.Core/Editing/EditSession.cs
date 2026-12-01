@@ -239,6 +239,7 @@ public sealed partial class EditSession
         if (rowIndex < 0 || rowIndex >= dataSource.RowCount || dataSource.IsNonDataRow(rowIndex)) return false;
 
         var item = dataSource.GetItem(rowIndex);
+        if (column.IsComputedReadOnly(item)) return false; // an expression or computer without a write-back (#378)
         var cellValue = dataSource.GetCellValue(rowIndex, column);
 
         // Raise begin-edit event (cancelable)
@@ -342,7 +343,7 @@ public sealed partial class EditSession
         // IValueEditor), nothing chosen (a combo box whose value isn't in its list, an empty date), no change
         // by the user, or a column with nothing to write to. The cell keeps its value and the edit just ends.
         if (_activeEditor is not IValueEditor { HasValue: true, IsDirty: true } ||
-            column.ValueSetter == null && string.IsNullOrEmpty(column.PropertyName))
+            !column.HasWriteTarget)
             return EndUnchanged(editedCell, column);
 
         // A masked editor with unfilled positions has no value yet; an empty one clears the cell
@@ -453,7 +454,7 @@ public sealed partial class EditSession
     /// </summary>
     internal static Type? TargetType(object item, KumikoColumn column, object? originalValue)
     {
-        if (column.ValueSetter == null && !string.IsNullOrEmpty(column.PropertyName) &&
+        if (column.WritesToPropertyPath &&
             column.ResolvePath(item.GetType()).ValueType is { } declared && declared != typeof(object))
             return declared;
         if (column.ValueType != null)
@@ -519,6 +520,7 @@ public sealed partial class EditSession
         if (rowIndex >= dataSource.RowCount || dataSource.IsNonDataRow(rowIndex)) return;
 
         var item = dataSource.GetItem(rowIndex);
+        if (column.IsComputedReadOnly(item)) return; // an expression or computer without a write-back (#378)
         var currentValue = dataSource.GetCellValue(rowIndex, column);
         var newValue = NextBooleanValue(currentValue, column.IsThreeState);
 

@@ -53,7 +53,9 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// Property path on the data item (supports nested: "Address.City"; empty means the item itself).
     /// Resolved through <see cref="Data.KumikoAccessorRegistry"/>: accessors generated for types marked
     /// <see cref="Data.KumikoGridItemAttribute"/>, registered providers, then reflection where it is
-    /// supported. <see cref="ValueAccessor"/> and <see cref="ValueSetter"/> take precedence.
+    /// supported. <see cref="ValueAccessor"/>, <see cref="ValueSetter"/>, <see cref="ValueComputer"/>,
+    /// <see cref="Expression"/> and <see cref="IsUnbound"/> storage take precedence; a computed or unbound column does
+    /// not read it, and may set it only to name the column (for summaries shown under it, and group descriptions).
     /// </summary>
     public string PropertyName
     {
@@ -332,12 +334,13 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// Can the user sort this column (header taps)? By default, true unless the column has nothing meaningful
     /// to order by: <see cref="KumikoColumnType.Template"/> and <see cref="KumikoColumnType.Image"/> columns,
     /// and columns that show the whole row item (empty <see cref="PropertyName"/> without a
-    /// <see cref="ValueAccessor"/>). Setting it overrides the default.
+    /// <see cref="ValueAccessor"/>, <see cref="ValueComputer"/>, <see cref="Expression"/> or <see cref="IsUnbound"/>).
+    /// Setting it overrides the default.
     /// </summary>
     public bool AllowSorting
     {
         get => _allowSorting ?? (ColumnType is not (KumikoColumnType.Template or KumikoColumnType.Image)
-                                 && (!string.IsNullOrEmpty(PropertyName) || ValueAccessor != null));
+                                 && (!string.IsNullOrEmpty(PropertyName) || ValueAccessor != null || HasComputedValue));
         set
         {
             if (_allowSorting == value) return;
@@ -516,7 +519,10 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// The stable name that identifies this column in a saved layout (<see cref="KumikoLayoutState"/>), or null (the
     /// default) to use <see cref="PropertyName"/>. Set it for a column without a property name, such as a template
     /// column, for two columns bound to the same property, and to keep a saved layout working after renaming the
-    /// property. A column with neither is left out of saved layouts.
+    /// property. A column with neither is left out of saved layouts. An <see cref="IsUnbound"/> column, or an
+    /// <see cref="Expression"/> or <see cref="ValueComputer"/> column without a property name, needs a key: it is also
+    /// the name group descriptions (<see cref="GroupDescription.PropertyName"/>) and summary descriptions
+    /// (<see cref="SummaryColumnDescription.PropertyName"/>) use for the column.
     /// </summary>
     public string? Key { get; set; }
 

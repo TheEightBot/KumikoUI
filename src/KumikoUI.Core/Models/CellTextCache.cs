@@ -9,7 +9,8 @@ namespace KumikoUI.Core.Models;
 /// </summary>
 /// <remarks>
 /// The cache is built for one value path and format: a change to the column's <see cref="KumikoColumn.PropertyName"/>,
-/// <see cref="KumikoColumn.ValueAccessor"/> or <see cref="KumikoColumn.Format"/>, or to the registered accessors,
+/// <see cref="KumikoColumn.ValueAccessor"/> (or its computer, expression or unbound setting) or
+/// <see cref="KumikoColumn.Format"/>, or to the registered accessors,
 /// replaces it.
 /// </remarks>
 internal sealed class CellTextCache
@@ -26,7 +27,7 @@ internal sealed class CellTextCache
     {
         Owner = owner;
         PropertyName = column.PropertyName;
-        Accessor = column.ValueAccessor;
+        Accessor = column.EffectiveAccessor;
         Format = column.DisplayFormat;
         AccessorVersion = Data.KumikoAccessorRegistry.Version;
         LayoutVersion = layoutVersion;
@@ -53,7 +54,7 @@ internal sealed class CellTextCache
         ReferenceEquals(Owner, owner)
         && LayoutVersion == layoutVersion
         && ReferenceEquals(PropertyName, column.PropertyName)
-        && ReferenceEquals(Accessor, column.ValueAccessor)
+        && ReferenceEquals(Accessor, column.EffectiveAccessor)
         && ReferenceEquals(Format, column.DisplayFormat)
         && AccessorVersion == Data.KumikoAccessorRegistry.Version;
 
