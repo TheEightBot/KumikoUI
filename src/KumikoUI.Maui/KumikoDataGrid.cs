@@ -1,3 +1,4 @@
+using KumikoUI.Core.Kernel;
 using System.Diagnostics.CodeAnalysis;
 using KumikoUI.Core;
 using KumikoUI.Core.Editing;
@@ -39,8 +40,10 @@ namespace KumikoUI.Maui;
 public partial class KumikoDataGrid : ContentView
 {
     private readonly Grid _root = new();
-    // The view of the drawing surface (an SKCanvasView or an SKGLView, see RenderMode); replaced when the mode changes
-    private View _canvasView = null!;
+    // The host kit's base control (#451): surface, frame loop, pointer, cursor, haptics; it draws the grid's engine
+    private readonly KumikoControlHost _host;
+    // The grid as a kernel engine (#444), over the renderer, controller and state below
+    private readonly KumikoGridEngine _engine;
     private readonly KumikoRenderer _renderer = new();
     private readonly KumikoSource _dataSource = new();
     private readonly ScrollState _scroll = new();
@@ -52,38 +55,11 @@ public partial class KumikoDataGrid : ContentView
     // A filter popup is open (its search box's caret blinks; KumikoDataGrid.Rendering.cs)
     private bool _filterPopupActive;
 
-    // Double-tap detection (shared by every host, #450)
-    private KumikoTapTracker _tapTracker;
-    private int _pendingClickCount = 1; // Carries click count from Pressed to Released
-
-    // Long press detection (shared by every host, #450); created on the first press, when the dispatcher exists
-    private KumikoLongPressTracker? _longPress;
-    private KumikoLongPressTracker LongPress =>
-        _longPress ??= new KumikoLongPressTracker(new MauiLongPressTimer(Dispatcher), OnLongPressFired);
-
-    // The pointer (SKTouchEventArgs.Id) whose press is in progress, and when it was last heard from. Core ignores
-    // other pointers by id; the host keeps them out of its click-count and long-press bookkeeping too. A press
-    // after the pressed pointer has been silent for a second takes over, in case its release was lost (as Core).
-    private long? _pressedPointerId;
-    private long _pressedPointerLastMs;
-    private const long StalePointerMs = 1000;
-
-    // The device of the press in progress, for the long press synthesized from it
-    private KumikoPointerDeviceType _pressedDeviceType;
-
     // Track whether Cleanup has been called so Reconnect knows to re-wire
     private bool _wasCleanedUp;
 
-    // Native Skia objects (paints, fonts, typefaces) reused across frames (#62). Created on first
-    // use, disposed in Cleanup and created again on the next frame after Reconnect.
-    private SkiaResourceCache? _resourceCache;
-
-    private SkiaResourceCache ResourceCache => _resourceCache ??= new SkiaResourceCache();
-
 #if MACCATALYST || IOS
     private KeyInputResponder? _nativeKeyInput;
-    private UIPanGestureRecognizer? _nativeScrollGesture;
-    private UITapGestureRecognizer? _nativeSecondaryClickGesture;
     private bool _useNativeKeyInput;
 #endif
 
@@ -94,8 +70,10 @@ public partial class KumikoDataGrid : ContentView
         _selection = new KumikoSelectionModel(_dataSource);
         InitializeSelectionBinding();
 
-        // Layout: the drawing surface fills the grid (KumikoDataGrid.Rendering.cs)
-        InitializeSurface();
+        // Layout: the drawing surface fills the grid; the host kit's base control owns it and draws the grid's engine
+        // (KumikoDataGrid.Rendering.cs, KumikoDataGrid.Hosting.cs). The grid manages its own clipboard (Clipboard).
+        _engine = new KumikoGridEngine(_renderer, _inputController, _dataSource, _scroll, _selection, _editSession, _style);
+        _host = new KumikoControlHost(this, _root, _engine, RenderMode) { Clipboard = null };
         InitializeAccessibility();
         Content = _root;
         _contentSealed = true;
@@ -132,14 +110,10 @@ public partial class KumikoDataGrid : ContentView
         _dataSource.GroupDescriptionsChanged += OnDataSourceGroupDescriptionsChanged;
 
         _inputController.NeedsRedraw += OnInputControllerNeedsRedraw;
-        _renderer.RedrawRequested += OnRendererRedrawRequested;
         _inputController.ColumnReordered += OnColumnReordered;
         _inputController.AutoFitColumnRequested += OnAutoFitColumnRequested;
-        _inputController.KeyboardFocusRequested += OnKeyboardFocusRequested;
         _inputController.FilterPopupOpened += OnFilterPopupOpened;
         _inputController.FilterPopupClosed += OnFilterPopupClosed;
-        _inputController.CursorChanged += OnInputControllerCursorChanged;
-        _inputController.HapticFeedbackRequested += OnHapticFeedbackRequested; // KumikoDataGrid.Haptics.cs
         InitializeColumnMenu(); // KumikoDataGrid.ColumnMenu.cs
         InitializeColumnChooser(); // KumikoDataGrid.ColumnChooser.cs (#335)
         InitializeDeleting(); // KumikoDataGrid.Deleting.cs
@@ -168,7 +142,6 @@ public partial class KumikoDataGrid : ContentView
 #if MACCATALYST || IOS
         // Set up native keyboard input and scroll gesture after the view is loaded
         this.HandlerChanged += OnHandlerChanged_SetupNativeKeyboard;
-        this.HandlerChanged += OnHandlerChanged_SetupNativeScroll;
 #endif
 
 #if ANDROID
@@ -186,7 +159,7 @@ public partial class KumikoDataGrid : ContentView
     {
         base.OnPropertyChanged(propertyName);
         if (propertyName == IsEnabledProperty.PropertyName)
-            SyncIsEnabled();
+            _host.SyncIsEnabled(IsEnabled);
         if (_contentSealed && propertyName == ContentProperty.PropertyName && !ReferenceEquals(Content, _root))
         {
             Content = _root;
@@ -224,13 +197,14 @@ public partial class KumikoDataGrid : ContentView
             _wasCleanedUp = false;
             Reconnect();
         }
-        if (Handler != null) AttachRendering();
-#if WINDOWS
         if (Handler != null)
         {
-            AttachNativeWheel();
-            AttachNativeKeyboard();
+            SyncReducedMotion(); // KumikoDataGrid.Motion.cs
+            _host.Attach(); // the engine, surface, frame loop and native pointer hooks
         }
+#if WINDOWS
+        if (Handler != null)
+            AttachNativeKeyboard();
 #endif
     }
 
@@ -717,197 +691,6 @@ public partial class KumikoDataGrid : ContentView
             _dataSource.AddTableSummaryRow(row);
     }
 
-    // ── Touch / Input ────────────────────────────────────────────
-
-    private void OnCanvasTouch(object? sender, SKTouchEventArgs e)
-    {
-        // A move with no contact is a mouse hover (Windows); entering in contact (a drag coming back) is
-        // nothing to act on.
-        if (e.ActionType == SKTouchAction.Entered && e.InContact)
-            return;
-#if WINDOWS
-        // The wheel is read from WinUI directly (KumikoDataGrid.Pointer.cs), which knows its axis.
-        if (e.ActionType == SKTouchAction.WheelChanged && _nativeWheelView != null)
-            return;
-#endif
-        // A disabled grid takes no input (and leaves the event to the page).
-        if (!_inputController.IsEnabled)
-            return;
-
-        // Before the first layout and paint the touch has no grid position (MAUI-26).
-        if (!TryGetTouchScale(out float scale))
-            return;
-
-        var action = MapAction(e.ActionType, e.InContact);
-        var deviceType = MapDeviceType(e.DeviceType);
-        var button = action is InputAction.Hover or InputAction.Exited ? PointerButton.None : GetPointerButton(e);
-        float x = e.Location.X / scale;
-        float y = e.Location.Y / scale;
-
-        // A second finger while one is down: Core ignores it by id (and marks it handled). It must not restart the
-        // click count or the long-press timer, or take the keyboard focus.
-        long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        bool fromPressedPointer = _pressedPointerId == null || _pressedPointerId == e.Id ||
-            (e.ActionType == SKTouchAction.Pressed && nowMs - _pressedPointerLastMs > StalePointerMs);
-        if (!fromPressedPointer && action is InputAction.Pressed or InputAction.Moved or InputAction.Released or InputAction.Cancelled)
-        {
-            var ignored = new KumikoPointerEventArgs
-            {
-                X = x, Y = y, Action = action, PointerId = e.Id, DeviceType = deviceType, TimestampMs = nowMs,
-            };
-            _inputController.HandlePointer(ignored, _scroll, _selection, _style, _dataSource);
-            e.Handled = ignored.Handled;
-            return;
-        }
-        if (e.ActionType == SKTouchAction.Pressed)
-        {
-            _pressedPointerId = e.Id;
-            _pressedDeviceType = deviceType;
-        }
-        else if (e.ActionType is SKTouchAction.Released or SKTouchAction.Cancelled)
-            _pressedPointerId = null;
-        if (action != InputAction.Hover) _pressedPointerLastMs = nowMs;
-
-        // On desktop platforms, focus keyboard input on press so we can capture
-        // key events for grid navigation (arrow keys, Tab, etc.).
-        // On mobile (iOS/Android), we do NOT focus here because it would
-        // show the software keyboard during scrolling and other non-edit interactions.
-        // Mobile keyboard focus is handled in OnEditSessionCellBeginEdit instead.
-        if (e.ActionType == SKTouchAction.Pressed)
-        {
-#if WINDOWS || MACCATALYST
-            FocusKeyboardInput();
-#elif ANDROID
-            FocusAndroidTextInputForKeys(x, y); // focus for a hardware keyboard; no soft keyboard
-#endif
-        }
-#if ANDROID
-        else if (e.ActionType == SKTouchAction.Released)
-            ReshowAndroidSoftInput(); // a tap during an edit brings back a dismissed soft keyboard
-#endif
-
-        // Detect double-tap — store on Pressed so Released also gets ClickCount=2
-        int clickCount = 1;
-        bool releaseAfterLongPress = false;
-        if (e.ActionType == SKTouchAction.Pressed)
-        {
-            clickCount = _tapTracker.RegisterPress(nowMs, x, y);
-            _pendingClickCount = clickCount;
-
-            // Start long press detection (a right or middle button held down is not a long press: its release
-            // must still reach Core, which raises the context menu on it)
-            if (button == PointerButton.Primary)
-                LongPress.Press(e.Id, x, y);
-            else
-                _longPress?.Reset();
-        }
-        else if (e.ActionType == SKTouchAction.Released)
-        {
-            // Carry the click count from the preceding Pressed event
-            clickCount = _pendingClickCount;
-            _pendingClickCount = 1;
-            // If the long press already fired, the release must not also tap
-            releaseAfterLongPress = _longPress?.ConsumeRelease() ?? false;
-        }
-        else if (action == InputAction.Moved)
-        {
-            // Cancel long press if finger moved too far
-            _longPress?.Move(e.Id, x, y);
-        }
-        else if (e.ActionType == SKTouchAction.Cancelled)
-        {
-            _longPress?.Cancel();
-        }
-
-        // After a long press, Core is told the press was canceled, which ends it without acting on it. A drag in
-        // progress (a long press starts a row drag on touch) is dropped by the release as usual.
-        bool dragging = _inputController.DragRowIndex >= 0 || _inputController.DragColumnIndex >= 0;
-        if (releaseAfterLongPress && !dragging)
-        {
-            var cancel = new KumikoPointerEventArgs
-            {
-                X = x, Y = y, Action = InputAction.Cancelled, PointerId = e.Id, DeviceType = deviceType,
-                TimestampMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            };
-            _inputController.HandlePointer(cancel, _scroll, _selection, _style, _dataSource);
-            e.Handled = true;
-            return;
-        }
-
-        var gridEvent = new KumikoPointerEventArgs
-        {
-            X = x,
-            Y = y,
-            Action = action,
-            Button = button,
-            Modifiers = GetPointerModifiers(),
-            PointerId = e.Id,
-            DeviceType = deviceType,
-            // Only Windows reports the wheel here (when the native hook is missing): 120ths of a notch
-            ScrollDeltaY = e.ActionType == SKTouchAction.WheelChanged ? e.WheelDelta / 120f : 0,
-            TimestampMs = nowMs,
-            ClickCount = clickCount
-        };
-
-        _inputController.HandlePointer(gridEvent, _scroll, _selection, _style, _dataSource);
-        if (action == InputAction.Moved)
-            ReassertPlatformCursor(); // keeps the resize cursor through a drag on Catalyst
-
-        // Start the frame loop for a fling (the grid coasting, or a scroll picker editor coasting and snapping
-        // to an item) on release, or for edge autoscroll (a row drag held at an edge)
-        if (((e.ActionType == SKTouchAction.Released || e.ActionType == SKTouchAction.Cancelled)
-             && (_inputController.IsInertialScrolling || _editSession.IsAnimating)) || _inputController.IsAutoScrolling)
-            StartFrameAnimation();
-        else if (_editSession.IsAnimating)
-            StartFrameAnimation(); // a spin button pressed and held repeats from the frame loop
-
-        e.Handled = gridEvent.Handled;
-    }
-
-    /// <summary>The Core device type of a SkiaSharp touch event: a finger, a pen, or else a mouse.</summary>
-    private static KumikoPointerDeviceType MapDeviceType(SKTouchDeviceType deviceType) => deviceType switch
-    {
-        SKTouchDeviceType.Touch => KumikoPointerDeviceType.Touch,
-        SKTouchDeviceType.Pen => KumikoPointerDeviceType.Pen,
-        _ => KumikoPointerDeviceType.Mouse,
-    };
-
-    private static InputAction MapAction(SKTouchAction action, bool inContact) => action switch
-    {
-        SKTouchAction.Pressed => InputAction.Pressed,
-        SKTouchAction.Released => InputAction.Released,
-        // Hover (no button down) only updates the cursor and hover feedback; it never pans
-        SKTouchAction.Moved => inContact ? InputAction.Moved : InputAction.Hover,
-        SKTouchAction.Entered => InputAction.Hover,
-        // Leaving resets the cursor; it does not cancel a drag (the pointer may come back)
-        SKTouchAction.Exited => InputAction.Exited,
-        SKTouchAction.Cancelled => InputAction.Cancelled,
-        SKTouchAction.WheelChanged => InputAction.Scroll,
-        _ => InputAction.Cancelled
-    };
-
-    // ── Long press detection ─────────────────────────────────────
-
-    /// <summary>The shared tracker fired: synthesize a LongPress event for the input controller, from the press in progress.</summary>
-    private void OnLongPressFired(long firedPointerId, float x, float y)
-    {
-        if (_pressedPointerId is not { } pointerId || pointerId != firedPointerId) return; // the press already ended
-
-        var gridEvent = new KumikoPointerEventArgs
-        {
-            X = x,
-            Y = y,
-            Action = InputAction.LongPress,
-            Button = PointerButton.Primary,
-            PointerId = pointerId,
-            DeviceType = _pressedDeviceType,
-            TimestampMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            ClickCount = 1
-        };
-
-        _inputController.HandlePointer(gridEvent, _scroll, _selection, _style, _dataSource);
-    }
-
     // ── Column reorder event ──
 
     private void OnColumnReordered(object? sender, KumikoColumnReorderedEventArgs e)
@@ -963,15 +746,6 @@ public partial class KumikoDataGrid : ContentView
 #endif
     }
 
-    // An action button's command raised CanExecuteChanged: that can happen on any thread.
-    private void OnRendererRedrawRequested(object? sender, EventArgs e)
-    {
-        if (Dispatcher.IsDispatchRequired)
-            Dispatcher.Dispatch(RequestRedraw);
-        else
-            RequestRedraw();
-    }
-
     private void OnEditSessionCellBeginEdit(object? sender, CellBeginEditEventArgs e)
     {
         if (!e.Cancel)
@@ -982,8 +756,6 @@ public partial class KumikoDataGrid : ContentView
             FocusKeyboardInput();
         }
     }
-
-    private void OnKeyboardFocusRequested(object? sender, EventArgs e) => FocusKeyboardInput();
 
     private void OnFilterPopupOpened(object? sender, EventArgs e)
     {
@@ -1021,9 +793,9 @@ public partial class KumikoDataGrid : ContentView
         _wasCleanedUp = true;
         DisconnectTheming();
 
-        // Stop the frame loop and timers first (they capture 'this' via their callbacks), and release the surface
-        DetachRendering();
-        _longPress?.Reset();
+        // Stop the frame loop and timers first (they capture 'this' via their callbacks), release the surface, the
+        // native pointer hooks and the Skia resources, and detach the engine (the host kit's base control, #451)
+        _host.Detach();
 
         // Stop observing the app's collection and its items (the source lives on; Reconnect re-attaches it)
         _dataSource.Detach();
@@ -1034,30 +806,19 @@ public partial class KumikoDataGrid : ContentView
         _dataSource.ViewChanged -= OnDataSourceViewChanged;
         _dataSource.ViewUpdated -= OnDataSourceViewUpdated;
         _inputController.NeedsRedraw -= OnInputControllerNeedsRedraw;
-        _renderer.RedrawRequested -= OnRendererRedrawRequested;
         _renderer.Dispose();
         _inputController.ColumnReordered -= OnColumnReordered;
         _inputController.AutoFitColumnRequested -= OnAutoFitColumnRequested;
-        _inputController.KeyboardFocusRequested -= OnKeyboardFocusRequested;
         _inputController.FilterPopupOpened -= OnFilterPopupOpened;
         _inputController.FilterPopupClosed -= OnFilterPopupClosed;
-        _inputController.HapticFeedbackRequested -= OnHapticFeedbackRequested;
-        _inputController.CursorChanged -= OnInputControllerCursorChanged;
         _editSession.NeedsRedraw -= OnEditSessionNeedsRedraw;
         _editSession.CellBeginEdit -= OnEditSessionCellBeginEdit;
         _editSession.CellEndEdit -= OnEditSessionCellEndEdit;
         UnsubscribeAccessibility();
 
 #if WINDOWS
-        DetachNativeWheel();
         DetachNativeKeyboard();
 #endif
-        _longPress?.Reset();
-        _pressedPointerId = null;
-
-        // Release the cached native Skia objects; the next frame after Reconnect creates a new cache.
-        _resourceCache?.Dispose();
-        _resourceCache = null;
 
         // Cancel image loads and dispose the cached images; the next frame after Reconnect loads them again.
         DisconnectImages();
@@ -1078,24 +839,8 @@ public partial class KumikoDataGrid : ContentView
             _useNativeKeyInput = false;
         }
 
-        // Remove native scroll gesture recognizer
-        if (_nativeScrollGesture != null)
-        {
-            if (Handler?.PlatformView is UIView platformView)
-                platformView.RemoveGestureRecognizer(_nativeScrollGesture);
-            _nativeScrollGesture = null;
-        }
-        if (_nativeSecondaryClickGesture != null)
-        {
-            if (Handler?.PlatformView is UIView platformView)
-                platformView.RemoveGestureRecognizer(_nativeSecondaryClickGesture);
-            _nativeSecondaryClickGesture = null;
-        }
-        TeardownNativeHover(Handler?.PlatformView as UIView);
-
         // Unsubscribe handler changed (prevent duplicate native setup on re-attach)
         this.HandlerChanged -= OnHandlerChanged_SetupNativeKeyboard;
-        this.HandlerChanged -= OnHandlerChanged_SetupNativeScroll;
 #endif
 
 #if ANDROID
@@ -1120,25 +865,19 @@ public partial class KumikoDataGrid : ContentView
         ResubscribeObservedCollections();
         _selectionBinder.Attach();
         _inputController.NeedsRedraw += OnInputControllerNeedsRedraw;
-        _renderer.RedrawRequested += OnRendererRedrawRequested;
         _inputController.ColumnReordered += OnColumnReordered;
         _inputController.AutoFitColumnRequested += OnAutoFitColumnRequested;
-        _inputController.KeyboardFocusRequested += OnKeyboardFocusRequested;
         _inputController.FilterPopupOpened += OnFilterPopupOpened;
-        _inputController.HapticFeedbackRequested += OnHapticFeedbackRequested;
         _inputController.FilterPopupClosed += OnFilterPopupClosed;
-        _inputController.CursorChanged += OnInputControllerCursorChanged;
         _editSession.NeedsRedraw += OnEditSessionNeedsRedraw;
         _editSession.CellBeginEdit += OnEditSessionCellBeginEdit;
         _editSession.CellEndEdit += OnEditSessionCellEndEdit;
         SubscribeAccessibility();
         ConnectImages();
 
-        ConnectSurface();
 
 #if MACCATALYST || IOS
         this.HandlerChanged += OnHandlerChanged_SetupNativeKeyboard;
-        this.HandlerChanged += OnHandlerChanged_SetupNativeScroll;
 #endif
 
 #if ANDROID
@@ -1258,7 +997,7 @@ public partial class KumikoDataGrid : ContentView
 
     private void SendKeyEvent(KumikoKeyEventArgs keyEvent)
     {
-        _inputController.HandleKey(keyEvent, _scroll, _selection, _style, _dataSource);
+        _engine.HandleKey(keyEvent);
         if (_editSession.IsAnimating)
             StartFrameAnimation(); // a held arrow key repeats a spin button from the frame loop
         RestartCursorBlinkTimer(); // a key restarts the caret's blink
@@ -1279,33 +1018,6 @@ public partial class KumikoDataGrid : ContentView
             platformView.AddSubview(_nativeKeyInput);
             _useNativeKeyInput = true;
             ObserveKeyboardFrame(); // keeps the edited cell above the on-screen keyboard (#258)
-        }
-    }
-
-    private void OnHandlerChanged_SetupNativeScroll(object? sender, EventArgs e)
-    {
-        // Mouse and trackpad hover (hover highlights; the cursor on Catalyst): SKCanvasView only reports touches
-        if (Handler?.PlatformView is UIView hoverView)
-            SetupNativeHover(hoverView);
-
-        // Guard against duplicate setup
-        if (_nativeScrollGesture != null) return;
-
-        if (Handler?.PlatformView is UIView platformView)
-        {
-            // Add a pan gesture recognizer that captures indirect input
-            // (trackpad scroll, mouse wheel) on Mac Catalyst
-            _nativeScrollGesture = new UIPanGestureRecognizer(HandleNativeScrollGesture);
-            _nativeScrollGesture.AllowedScrollTypesMask = UIScrollTypeMask.Continuous | UIScrollTypeMask.Discrete;
-            _nativeScrollGesture.MaximumNumberOfTouches = 0; // Only indirect (trackpad/mouse wheel)
-            platformView.AddGestureRecognizer(_nativeScrollGesture);
-
-            // A secondary (right) click reaches no touch handler, SkiaSharp's included: it needs its own recognizer
-            _nativeSecondaryClickGesture = new UITapGestureRecognizer(HandleNativeSecondaryClick)
-            {
-                ButtonMaskRequired = UIEventButtonMask.Secondary,
-            };
-            platformView.AddGestureRecognizer(_nativeSecondaryClickGesture);
         }
     }
 #endif

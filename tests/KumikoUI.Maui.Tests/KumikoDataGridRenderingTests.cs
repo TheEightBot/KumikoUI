@@ -159,8 +159,8 @@ public class KumikoDataGridRenderingTests
 
     private static TestDispatcher.ManualTimer BlinkTimer(KumikoDataGrid grid)
     {
-        var field = typeof(KumikoDataGrid).GetField("_caretBlinkTimer", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        return Assert.IsType<TestDispatcher.ManualTimer>(field.GetValue(grid));
+        var field = typeof(KumikoControlHost).GetField("_caretBlinkTimer", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        return Assert.IsType<TestDispatcher.ManualTimer>(field.GetValue(grid.Host));
     }
 
     // Header 40, rows 36: row 0 (the edited one) spans y 40-76, row 6 spans 256-292.

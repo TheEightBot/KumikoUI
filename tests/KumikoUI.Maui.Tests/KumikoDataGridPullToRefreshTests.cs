@@ -184,7 +184,7 @@ public class KumikoDataGridPullToRefreshTests
     // ── Frames ──
 
     private static T Field<T>(KumikoDataGrid grid, string name) =>
-        (T)typeof(KumikoDataGrid).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(grid)!;
+        (T)typeof(KumikoControlHost).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(grid.Host)!;
 
     private static bool FrameLoopAnimating(KumikoDataGrid grid)
     {
@@ -197,11 +197,12 @@ public class KumikoDataGridPullToRefreshTests
     {
         object frames = Field<object>(grid, "_frames");
         frames.GetType().GetMethod("Attach")!.Invoke(frames, null);
+        grid.Host.Engine.Attach(grid.Host); // the engine asks the host for frames, as once the handler connects
     }
 
     private static void Frame(KumikoDataGrid grid, TimeSpan time) =>
-        typeof(KumikoDataGrid).GetMethod("OnFrame", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(grid, new object[] { time });
+        typeof(KumikoControlHost).GetMethod("OnFrame", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(grid.Host, new object[] { time });
 
     /// <summary>Paints the grid's software surface as its handler would (no layout).</summary>
     private static void Paint(KumikoDataGrid grid)

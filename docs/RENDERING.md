@@ -12,7 +12,7 @@ RequestRedraw()  (coalesced to one paint per frame, see "Surfaces and Frame Loop
 the surface paints                          MAUI: SKGLView / SKCanvasView PaintSurface
                                             Uno:  SKCanvasElement.RenderOverride / SKXamlCanvas.PaintSurface
   ↓
-KumikoDataGrid.RenderFrame(canvas, w, h)    using var ctx = ResourceCache.CreateContext(canvas)
+KumikoControlHost.RenderFrame(canvas, w, h) using var ctx = ResourceCache.CreateContext(canvas)
   ↓
 KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, editSession, popupManager)
 ```
