@@ -57,6 +57,7 @@ public class LocalizationTests
         EnterIdentifier = "Geben Sie eine gültige Kennung ein.",
         EnterOneOf = "Geben Sie einen dieser Werte ein: {0}.",
         EnterValidValue = "Geben Sie einen gültigen Wert ein.",
+        EnterCompleteValue = "Geben Sie einen vollständigen Wert ein.",
         ValueCouldNotBeSaved = "Der Wert konnte nicht gespeichert werden.",
         AccessibleGridName = "Datentabelle",
         AccessibleGridHint = "{0} Zeilen, {1} Spalten",

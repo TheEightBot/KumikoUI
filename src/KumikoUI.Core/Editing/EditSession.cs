@@ -297,6 +297,8 @@ public sealed partial class EditSession
     /// <list type="number">
     /// <item>nothing is written when the editor has no value (<see cref="IValueEditor.HasValue"/>), the user
     /// didn't change it (<see cref="IValueEditor.IsDirty"/>), or it converts to the original value;</item>
+    /// <item>a masked text editor (<see cref="KumikoColumn.EditorMask"/>) with unfilled positions is an error
+    /// (<see cref="KumikoStrings.EnterCompleteValue"/>); an empty one is a cleared value;</item>
     /// <item>the editor's value is converted to the property type in the source's culture
     /// (<see cref="KumikoValueConverter"/>); text that doesn't convert is an error;</item>
     /// <item><see cref="CellValidator"/> checks the converted value;</item>
@@ -329,6 +331,10 @@ public sealed partial class EditSession
         if (_activeEditor is not IValueEditor { HasValue: true, IsDirty: true } ||
             column.ValueSetter == null && string.IsNullOrEmpty(column.PropertyName))
             return EndUnchanged(editedCell, column);
+
+        // A masked editor with unfilled positions has no value yet; an empty one clears the cell
+        if (_activeEditor is DrawnTextBox { IsMaskComplete: false, Text.Length: > 0 } masked)
+            return Refuse(CellValidationResult.Error(dataSource.Strings.EnterCompleteValue), masked.Text);
 
         var editorValue = CellEditorFactory.GetEditorValue(_activeEditor, column);
 

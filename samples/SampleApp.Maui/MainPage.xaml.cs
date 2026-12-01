@@ -125,6 +125,7 @@ public partial class MainPage : ContentPage
 				Id = i,
 				Name = $"{FirstNames[_random.Next(FirstNames.Length)]} {LastNames[_random.Next(LastNames.Length)]}",
 				Department = Departments[_random.Next(Departments.Length)],
+				Phone = $"555{_random.Next(100, 1000)}{_random.Next(1000, 10000)}",
 				Salary = _random.Next(45000, 180000),
 				HireDate = DateTime.Today.AddDays(-_random.Next(100, 3000)),
 				ShiftStart = new TimeOnly(_random.Next(6, 12), _random.Next(0, 4) * 15),
@@ -349,6 +350,7 @@ public class Employee : INotifyPropertyChanged
 	private int _id;
 	private string _name = string.Empty;
 	private string _department = string.Empty;
+	private string _phone = string.Empty;
 	private decimal _salary;
 	private DateTime _hireDate;
 	private TimeOnly _shiftStart = new(9, 0);
@@ -377,6 +379,13 @@ public class Employee : INotifyPropertyChanged
 	{
 		get => _department;
 		set { _department = value; OnPropertyChanged(); }
+	}
+
+	/// <summary>Text column with an input mask (<c>(###) ###-####</c>): stored as digits only.</summary>
+	public string Phone
+	{
+		get => _phone;
+		set { _phone = value; OnPropertyChanged(); }
 	}
 
 	public decimal Salary

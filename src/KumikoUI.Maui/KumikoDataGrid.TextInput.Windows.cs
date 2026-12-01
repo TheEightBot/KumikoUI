@@ -197,7 +197,7 @@ public partial class KumikoDataGrid
         if (context == null) return;
         try
         {
-            context.InputScope = wanted is DrawnTextBox { NumericOnly: true } ? CoreTextInputScope.Number : CoreTextInputScope.Text;
+            context.InputScope = wanted is DrawnTextBox { PrefersNumericKeyboard: true } ? CoreTextInputScope.Number : CoreTextInputScope.Text;
             context.IsReadOnly = wanted.IsReadOnly;
             context.NotifyFocusEnter();
         }

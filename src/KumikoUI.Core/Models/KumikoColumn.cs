@@ -666,6 +666,44 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// </summary>
     public DateTime? EditorMaxDate { get; set; }
 
+    /// <summary>
+    /// An input mask for the editor of a <see cref="KumikoColumnType.Text"/> or <see cref="KumikoColumnType.Numeric"/>
+    /// column, or null for none: <c>#</c> is a digit, <c>A</c> a letter, <c>*</c> any character, <c>\</c> makes the next
+    /// character a literal (<c>\#</c> is a '#'), and any other character is a literal. The editor inserts the literals
+    /// itself while the user types, pastes or composes, shows the unfilled positions as
+    /// <see cref="EditorMaskPromptChar"/>, and refuses to commit a value with unfilled positions
+    /// (<see cref="KumikoStrings.EnterCompleteValue"/>); an empty value clears the cell. Example: <c>(###) ###-####</c>.
+    /// </summary>
+    public string? EditorMask { get; set; }
+
+    /// <summary>
+    /// Whether a masked editor (<see cref="EditorMask"/>) hands the value over with the mask's literals
+    /// (<c>(555) 123-4567</c>, true) or only the characters the user typed (<c>5551234567</c>, false, the default). Without
+    /// the literals a numeric property gets its digits.
+    /// </summary>
+    public bool EditorMaskIncludesLiterals { get; set; }
+
+    /// <summary>
+    /// The character that stands for an unfilled position of <see cref="EditorMask"/> while editing, written as a
+    /// one-character string so XAML on both hosts can set it (<c>EditorMaskPromptChar="."</c>). Default <c>"_"</c>.
+    /// Only the first character is used; an empty string means the default.
+    /// </summary>
+    public string EditorMaskPromptChar { get; set; } = "_";
+
+    /// <summary>The most characters (UTF-16 code units) the editor of a Text or Numeric column takes; 0 (the default) for no limit.</summary>
+    public int EditorMaxLength { get; set; }
+
+    /// <summary>
+    /// Checks the text of a Text or Numeric column's editor on each insertion, paste and committed composition: it receives the
+    /// text the edit would leave (with a mask, including its literals) and returns false to refuse the input. Null for none.
+    /// </summary>
+    public Func<string, bool>? EditorInputValidator { get; set; }
+
+    /// <summary>
+    /// Rewrites the text of a Text or Numeric column's editor when it loses focus (trim, upper case, ...). Null for none.
+    /// </summary>
+    public Func<string, string>? EditorOutputFormatter { get; set; }
+
     /// <summary>Property path for display text in ComboBox and Picker editor items.</summary>
     public string? EditorDisplayMemberPath { get; set; }
 

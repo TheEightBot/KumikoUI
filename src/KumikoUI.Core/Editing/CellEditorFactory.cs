@@ -137,15 +137,54 @@ public static class CellEditorFactory
                 : selectionMode
         };
 
-        textBox.Text = FormatForEditing(value, culture);
+        ApplyInputRules(textBox, column);
+        textBox.Text = FormatForEditing(value, culture, textBox);
         if (initialCharacter.HasValue)
         {
             // The typed character replaces the value: a change by the user
-            textBox.StartTrackingChanges();
-            textBox.Text = initialCharacter.Value.ToString();
+            if (HasInputRules(textBox))
+                ReplaceWithTyped(textBox, initialCharacter.Value);
+            else
+            {
+                textBox.StartTrackingChanges();
+                textBox.Text = initialCharacter.Value.ToString();
+            }
         }
 
         return textBox;
+    }
+
+    /// <summary>The column's input mask, maximum length, input validator and output formatter on a text box.</summary>
+    private static void ApplyInputRules(DrawnTextBox textBox, KumikoColumn column)
+    {
+        textBox.InputMask = column.EditorMask;
+        textBox.InputMaskIncludesLiterals = column.EditorMaskIncludesLiterals;
+        textBox.MaskPromptChar = column.EditorMaskPromptChar is { Length: > 0 } prompt ? prompt[0] : '_';
+        textBox.MaxLength = column.EditorMaxLength;
+        textBox.InputValidator = column.EditorInputValidator;
+        textBox.OutputFormatter = column.EditorOutputFormatter;
+    }
+
+    /// <summary>Whether a character typed to open the edit must go through the box's input rules.</summary>
+    private static bool HasInputRules(DrawnTextBox textBox) =>
+        !string.IsNullOrEmpty(textBox.InputMask) || textBox.MaxLength > 0 || textBox.InputValidator != null;
+
+    /// <summary>
+    /// The typed character replaces the text, through the input rules: one the mask, the validator or the length refuses
+    /// leaves the value as it was and the edit unchanged.
+    /// </summary>
+    internal static void ReplaceWithTyped(DrawnTextBox textBox, char typed)
+    {
+        textBox.StartTrackingChanges();
+        textBox.SetSelection(0, textBox.Text.Length);
+        textBox.InsertText(typed.ToString());
+    }
+
+    /// <summary>The text of a value in an editor: as <see cref="FormatForEditing(object?, CultureInfo)"/>, laid out by the editor's mask.</summary>
+    private static string FormatForEditing(object? value, CultureInfo culture, DrawnTextBox textBox)
+    {
+        string text = FormatForEditing(value, culture);
+        return string.IsNullOrEmpty(textBox.InputMask) ? text : textBox.ApplyInputMask(text);
     }
 
     private static DrawnTextBox CreateNumericEditor(
@@ -164,7 +203,9 @@ public static class CellEditorFactory
                 : selectionMode
         };
 
+        ApplyInputRules(textBox, column);
         var number = culture.NumberFormat;
+        textBox.Text = FormatForEditing(value, culture, textBox);
         if (initialCharacter.HasValue &&
             (char.IsDigit(initialCharacter.Value) ||
              initialCharacter.Value == '-' ||
@@ -173,13 +214,13 @@ public static class CellEditorFactory
              number.NegativeSign.Contains(initialCharacter.Value)))
         {
             // The typed character replaces the value: a change by the user
-            textBox.Text = FormatForEditing(value, culture);
-            textBox.StartTrackingChanges();
-            textBox.Text = initialCharacter.Value.ToString();
-        }
-        else
-        {
-            textBox.Text = FormatForEditing(value, culture);
+            if (HasInputRules(textBox))
+                ReplaceWithTyped(textBox, initialCharacter.Value);
+            else
+            {
+                textBox.StartTrackingChanges();
+                textBox.Text = initialCharacter.Value.ToString();
+            }
         }
 
         return textBox;

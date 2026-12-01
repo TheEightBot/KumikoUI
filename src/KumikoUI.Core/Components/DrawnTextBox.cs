@@ -12,7 +12,7 @@ namespace KumikoUI.Core.Components;
 /// input-method composition (<see cref="ITextInputSession"/>), undo/redo, word and line selection by
 /// double and triple click, drag selection, clipboard requests and horizontal scrolling.
 /// </summary>
-public sealed class DrawnTextBox : DrawnComponent, ITextInputSession, IValueEditor
+public sealed partial class DrawnTextBox : DrawnComponent, ITextInputSession, IValueEditor
 {
     private const int MaxUndoDepth = 200;
     private const long MultiClickTimeMs = 500;
@@ -197,7 +197,10 @@ public sealed class DrawnTextBox : DrawnComponent, ITextInputSession, IValueEdit
 
     /// <summary>
     /// Optional input mask/pattern (e.g., "###-##-####" for SSN).
-    /// '#' = digit, 'A' = letter, '*' = any. Other chars are literal.
+    /// '#' = digit, 'A' = letter, '*' = any character, '\' makes the next character a literal (so <c>\#</c> is a
+    /// literal '#'). Other characters are literals. The box inserts the literals itself as the user types, pastes
+    /// or commits a composition, and drops typed characters that do not fit the next position. See
+    /// <see cref="MaskPromptChar"/> and <see cref="InputMaskIncludesLiterals"/>.
     /// </summary>
     public string? InputMask { get; set; }
 
@@ -414,6 +417,15 @@ public sealed class DrawnTextBox : DrawnComponent, ITextInputSession, IValueEdit
             phPaint.Color = PlaceholderColor;
             phPaint.Font = Font;
             ctx.DrawText(Placeholder, innerX, textBaseline, phPaint);
+        }
+
+        // The unfilled part of an input mask, in the placeholder color (drawing only, not part of the text)
+        if (IsFocused && !IsReadOnly && _compositionStart < 0 && GetMaskPrompt() is { Length: > 0 } prompt)
+        {
+            var promptPaint = _placeholderPaint;
+            promptPaint.Color = PlaceholderColor;
+            promptPaint.Font = Font;
+            ctx.DrawText(prompt, innerX + XAt(_text.Length), textBaseline, promptPaint);
         }
 
         // Composition (marked text) underline
@@ -779,6 +791,12 @@ public sealed class DrawnTextBox : DrawnComponent, ITextInputSession, IValueEdit
         else if (_caret > 0)
         {
             int previous = TextElements.Previous(Boundaries, _caret);
+            // With a mask, a literal is not deleted on its own: Backspace goes on to the input before it
+            if (GetMaskSlots() != null && (previous = MaskInputAtOrBefore(previous)) < 0)
+            {
+                Finish(snap);
+                return;
+            }
             DeleteRange(previous, _caret - previous, EditKind.DeletingBackward);
         }
         Finish(snap);
@@ -794,6 +812,16 @@ public sealed class DrawnTextBox : DrawnComponent, ITextInputSession, IValueEdit
         else if (_caret < _text.Length)
         {
             int next = TextElements.Next(Boundaries, _caret);
+            if (GetMaskSlots() != null)
+            {
+                int input = MaskInputAtOrAfter(_caret);
+                if (input < 0)
+                {
+                    Finish(snap);
+                    return;
+                }
+                next = input + 1;
+            }
             DeleteRange(_caret, next - _caret, EditKind.DeletingForward);
         }
         Finish(snap);
@@ -875,6 +903,9 @@ public sealed class DrawnTextBox : DrawnComponent, ITextInputSession, IValueEdit
     private bool TryReplaceSelection(string requested, EditKind kind, bool forceNewStep)
     {
         int start = Selection.Start, length = Selection.Length;
+        if (GetMaskSlots() != null)
+            return TryReplaceMasked(requested, start, length, kind, forceNewStep);
+
         string remaining = _text.Remove(start, length);
         string text = FitMaxLength(remaining.Length, Sanitize(requested));
         if (text.Length == 0 && (length == 0 || requested.Length > 0)) return false;
@@ -891,16 +922,21 @@ public sealed class DrawnTextBox : DrawnComponent, ITextInputSession, IValueEdit
     private void DeleteRange(int start, int length, EditKind kind)
     {
         if (length <= 0) return;
+        string result = _text.Remove(start, length);
+        int caret = start;
+        if (GetMaskSlots() != null)
+        {
+            // The text that follows moves up to fill the gap, so the mask is applied again to what is left
+            if (!TryMaskedReplace(start, length, string.Empty, out result, out caret, out _)) return;
+            if (result == _text) return; // only literals were in the range
+        }
         RecordUndo(new TextState(_text, _anchor, _caret), kind, forceNewStep: false);
-        SetTextCore(_text.Remove(start, length));
-        _caret = _anchor = start;
+        SetTextCore(result);
+        _caret = _anchor = caret;
     }
 
     private bool Accepts(string candidate)
     {
-        if (InputMask != null && !ValidateAgainstMask(candidate))
-            return false;
-
         if (InputValidator != null)
         {
             if (!InputValidator(candidate))
@@ -959,38 +995,6 @@ public sealed class DrawnTextBox : DrawnComponent, ITextInputSession, IValueEdit
             format.NegativeSign.Contains(c);
 
         return string.Concat(text.Where(IsNumeric));
-    }
-
-    /// <summary>Validate text against the InputMask pattern.</summary>
-    private bool ValidateAgainstMask(string text)
-    {
-        if (InputMask == null) return true;
-
-        // Allow partial input (text can be shorter than mask)
-        for (int i = 0; i < text.Length; i++)
-        {
-            if (i >= InputMask.Length) return false;
-
-            char maskChar = InputMask[i];
-            char textChar = text[i];
-
-            switch (maskChar)
-            {
-                case '#': // Digit only
-                    if (!char.IsDigit(textChar)) return false;
-                    break;
-                case 'A': // Letter only
-                    if (!char.IsLetter(textChar)) return false;
-                    break;
-                case '*': // Any character
-                    break;
-                default: // Literal match
-                    if (textChar != maskChar) return false;
-                    break;
-            }
-        }
-
-        return true;
     }
 
     private void RecordUndo(TextState state, EditKind kind, bool forceNewStep)
@@ -1261,7 +1265,7 @@ public sealed class DrawnTextBox : DrawnComponent, ITextInputSession, IValueEdit
 
     // ── IValueEditor ────────────────────────────────────────────
 
-    object? IValueEditor.Value => _text;
+    object? IValueEditor.Value => GetMaskSlots() != null && !InputMaskIncludesLiterals ? MaskValue : _text;
 
     bool IValueEditor.HasValue => true;
 

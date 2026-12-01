@@ -89,7 +89,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | Filtering | Filter popup per column with search, a value checklist (customizable per column), sort rows and OK / Cancel / Clear; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
 | Grouping | Nested groups, expand and collapse, sticky group headers, a grouping panel with chips |
 | Summaries | Table (top or bottom, bottom pinned as a footer by default), group and caption summaries: Sum, Average, Count, Min, Max, Custom |
-| Editing | Text, numeric, date, combo box, picker and custom editors; edit triggers per grid and per column; typed conversion and validation with messages |
+| Editing | Text, numeric, date, combo box, picker and custom editors; input masks, validators and formatters on text editors; edit triggers per grid and per column; typed conversion and validation with messages |
 | Selection | None, Single, Multiple, Extended; item-based, so it survives sort, filter and regrouping; MVVM-bindable |
 | Rows | Drag and drop reorder by handle or by row; fixed or auto row height sized to wrapped text, with a per-row height resolver ([Row height](#row-height)) |
 | Interaction | Hover and pressed feedback, short transitions (group expand and collapse, column drag), momentum presets for iOS, Android and desktop, optional haptics, and a context-menu event; every timing is listed in [docs/INTERACTION.md](docs/INTERACTION.md) |
@@ -1423,6 +1423,19 @@ A column's `EditTriggers` overrides the grid's (#6); `null`, the default, inheri
 ```
 
 Read-only columns (`IsReadOnly="True"`) never open an editor or toggle.
+
+### Input masks, validators and formatters
+
+The editor of a Text or Numeric column can take a fixed format (#376). `EditorMask` is a small pattern language: `#` is a digit, `A` a letter, `*` any character, `\` makes the next character a literal (`\#` is a '#'), and every other character is a literal. The editor inserts the literals itself while the user types, pastes or commits an input-method composition (`555` then `1` is `555-1` in `###-####`), drops characters that do not fit the next position, and Backspace over a literal deletes the input character before it. While editing, unfilled positions are drawn with `EditorMaskPromptChar` (default `_`) in the placeholder color; the prompt is drawing only and never part of the text.
+
+```xml
+<core:KumikoColumn Header="Phone" PropertyName="Phone" EditorMask="(###) ###-####" />
+<core:KumikoColumn Header="Part" PropertyName="Part" EditorMask="AA-####" EditorMaskPromptChar="." />
+```
+
+The stored value is the typed characters without the literals (`5551234567`), so a numeric property receives its digits; set `EditorMaskIncludesLiterals="True"` to store `(555) 123-4567` instead. A masked value with unfilled positions fails validation with `KumikoStrings.EnterCompleteValue` ("Enter a complete value.") before it is converted, and an emptied editor clears the cell. A stored value opens laid out by the mask, and a character typed to open the editor goes through the mask too. A mask of only `#` asks the soft keyboard for numbers (`DrawnTextBox.PrefersNumericKeyboard`).
+
+`EditorMaxLength` limits the text (0, the default, is unlimited), `EditorInputValidator` (`Func<string, bool>`) receives the text each insertion, paste or committed composition would leave (with a mask, including its literals) and refuses the input by returning false, and `EditorOutputFormatter` (`Func<string, string>`) rewrites the text when the editor loses focus. A Template column declared with a `TextEditorDescriptor` takes `Mask` and `MaxLength` the same way. Regular expression masks are not supported.
 
 ### Boolean cells
 

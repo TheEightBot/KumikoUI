@@ -126,6 +126,9 @@ public sealed partial record KumikoStrings
     /// <summary>The message for a value that cannot be converted to the property type. Default: "Enter a valid value.".</summary>
     public string EnterValidValue { get; init; } = "Enter a valid value.";
 
+    /// <summary>The message for masked input (<see cref="KumikoColumn.EditorMask"/>) with unfilled positions. Default: "Enter a complete value.".</summary>
+    public string EnterCompleteValue { get; init; } = "Enter a complete value.";
+
     /// <summary>The message when writing an edited value fails without a reason. Default: "The value could not be saved.".</summary>
     public string ValueCouldNotBeSaved { get; init; } = "The value could not be saved.";
 
