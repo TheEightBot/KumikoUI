@@ -11,6 +11,9 @@ namespace KumikoUI.Maui.Tests;
 /// </summary>
 internal static class TestDispatcher
 {
+    /// <summary>Every timer the dispatcher created, so a test can find the one a grid started (by its interval) and fire it.</summary>
+    internal static readonly System.Collections.Concurrent.ConcurrentBag<ManualTimer> Timers = new();
+
     [ModuleInitializer]
     internal static void Install() => DispatcherProvider.SetCurrent(new InlineDispatcherProvider());
 
@@ -37,7 +40,12 @@ internal static class TestDispatcher
             return true;
         }
 
-        public IDispatcherTimer CreateTimer() => new ManualTimer();
+        public IDispatcherTimer CreateTimer()
+        {
+            var timer = new ManualTimer();
+            Timers.Add(timer);
+            return timer;
+        }
     }
 
     /// <summary>

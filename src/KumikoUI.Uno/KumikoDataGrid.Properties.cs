@@ -145,6 +145,7 @@ public partial class KumikoDataGrid
         if (ShowSelectionColumn || _ownedSelectionColumn != null) { UpdateSelectionColumn(); return; }
         _dataSource.SetColumns(Columns);
         SyncActionButtonDefinitions();
+        NotifyLayoutColumnsAvailable(); // a restore may be waiting for columns (KumikoDataGrid.LayoutAutoSave.cs)
         Invalidate();
     }
 
@@ -196,6 +197,7 @@ public partial class KumikoDataGrid
     {
         if (_syncingFromSource) return; // the grid is copying the source summary rows in (ApplyLayoutState)
         SyncTableSummaryRows(TableSummaryRows);
+        NotifyLayoutSummariesChanged();
     }
 
     private void SyncTableSummaryRows(IEnumerable<TableSummaryRow> rows)

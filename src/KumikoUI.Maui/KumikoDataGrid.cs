@@ -96,6 +96,7 @@ public partial class KumikoDataGrid : ContentView
         // Incremental "load more" loading (KumikoDataGrid.LoadMore.cs)
         InitializeLoadMore();
         InitializeBusy(); // KumikoDataGrid.Busy.cs (#327)
+        InitializeLayoutAutoSave(); // KumikoDataGrid.LayoutAutoSave.cs (#411)
         // Grid-wide search, its panel and its announcements (KumikoDataGrid.Search.cs, #317)
         InitializeSearch();
 
@@ -199,6 +200,7 @@ public partial class KumikoDataGrid : ContentView
         }
         if (Handler != null)
         {
+            AttachLayoutAutoSave(); // restore before the first frame (KumikoDataGrid.LayoutAutoSave.cs)
             SyncReducedMotion(); // KumikoDataGrid.Motion.cs
             _host.Attach(); // the engine, surface, frame loop and native pointer hooks
         }
@@ -634,6 +636,7 @@ public partial class KumikoDataGrid : ContentView
         if (ShowSelectionColumn || _ownedSelectionColumn != null) { UpdateSelectionColumn(); return; }
         _dataSource.SetColumns(Columns);
         SyncActionButtonDefinitions();
+        NotifyLayoutColumnsAvailable(); // a restore may be waiting for columns (KumikoDataGrid.LayoutAutoSave.cs)
         InvalidateSurface();
     }
 
@@ -683,6 +686,7 @@ public partial class KumikoDataGrid : ContentView
     {
         if (_syncingFromSource) return; // the grid is copying the source summary rows in (ApplyLayoutState)
         SyncTableSummaryRows(TableSummaryRows);
+        NotifyLayoutSummariesChanged();
     }
 
     private void SyncTableSummaryRows(IEnumerable<TableSummaryRow> rows)
@@ -792,6 +796,7 @@ public partial class KumikoDataGrid : ContentView
     private void Cleanup()
     {
         _wasCleanedUp = true;
+        DetachLayoutAutoSave(); // flush a pending save while the source is still attached
         DisconnectTheming();
 
         // Stop the frame loop and timers first (they capture 'this' via their callbacks), release the surface, the

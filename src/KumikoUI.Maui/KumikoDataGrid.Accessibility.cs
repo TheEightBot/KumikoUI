@@ -98,7 +98,7 @@ public partial class KumikoDataGrid
 
     private void Announce(string message)
     {
-        if (!AnnounceChanges || string.IsNullOrEmpty(message)) return;
+        if (!AnnounceChanges || string.IsNullOrEmpty(message) || _restoringLayoutState) return; // a restored layout is silent (#411)
         if (Dispatcher.IsDispatchRequired)
             Dispatcher.Dispatch(() => SemanticScreenReader.Announce(message));
         else

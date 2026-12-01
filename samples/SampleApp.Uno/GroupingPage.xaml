@@ -46,6 +46,7 @@
                              ShowHorizontalGridLines="True"
                              ShowVerticalGridLines="False"
                              GridDescription="Grouped employee data grid"
+                             LayoutStateKey="Samples.Grouping"
                              HorizontalAlignment="Stretch"
                              VerticalAlignment="Stretch">
                 <core:KumikoColumn Header="Id" PropertyName="Id" Width="72"

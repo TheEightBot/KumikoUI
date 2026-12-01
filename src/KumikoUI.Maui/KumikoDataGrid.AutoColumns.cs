@@ -64,6 +64,7 @@ public partial class KumikoDataGrid
         {
             _dataSource.SetColumns(columns);
             SyncActionButtonDefinitions();
+            NotifyLayoutColumnsAvailable(); // a restore may be waiting for the generated columns
             InvalidateSurface();
         }
 
