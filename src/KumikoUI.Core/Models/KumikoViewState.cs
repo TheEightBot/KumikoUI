@@ -170,6 +170,8 @@ public sealed class KumikoViewState : INotifyPropertyChanged
                 PropertyName = group.PropertyName,
                 Header = group.Header,
                 SortDirection = group.GroupSortDirection,
+                SortSummaryPropertyName = group.SortBySummary?.PropertyName, // #405
+                SortSummaryType = group.SortBySummary?.SummaryType,
             });
         }
         return layout;
@@ -219,7 +221,15 @@ public sealed class KumikoViewState : INotifyPropertyChanged
             {
                 Replace(Groups, groups
                     .Where(g => g is not null && !string.IsNullOrEmpty(g.PropertyName))
-                    .Select(g => new GroupDescription(g.PropertyName) { Header = g.Header, GroupSortDirection = g.SortDirection })
+                    .Select(g => new GroupDescription(g.PropertyName)
+                    {
+                        Header = g.Header,
+                        GroupSortDirection = g.SortDirection,
+                        // #405; a Custom aggregate is code and is not restored, as in KumikoLayoutState.ApplyTo
+                        SortBySummary = g.SortSummaryType is { } type && type != SummaryType.Custom
+                            ? new SummaryColumnDescription(g.SortSummaryPropertyName ?? "", type)
+                            : null,
+                    })
                     .ToList());
             }
         }
