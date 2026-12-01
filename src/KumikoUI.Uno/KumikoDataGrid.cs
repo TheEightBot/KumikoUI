@@ -98,6 +98,7 @@ public partial class KumikoDataGrid : UserControl
         InitializeBusy(); // KumikoDataGrid.Busy.cs (#327)
         InitializeLayoutAutoSave(); // KumikoDataGrid.LayoutAutoSave.cs (#411)
         InitializeSearch(); // grid-wide search, its panel and announcements (KumikoDataGrid.Search.cs, #317)
+        InitializeFilterExpression(); // the cross-column filter expression (KumikoDataGrid.FilterExpression.cs, #408)
 
         // Default accessible name + hint refresh (KumikoDataGrid.Accessibility.cs)
         InitializeAccessibility();
@@ -110,6 +111,7 @@ public partial class KumikoDataGrid : UserControl
             BackgroundRebuildThreshold = int.MaxValue;
         else
             _dataSource.BackgroundRebuildThreshold = KumikoSource.DefaultBackgroundRebuildThreshold;
+        InitializeCrossThread(); // KumikoDataGrid.CrossThread.cs (#410)
 
         // Core "invalidate" signals → request a single canvas repaint.
         _dataSource.ViewChanged += OnDataSourceViewChanged;

@@ -23,6 +23,8 @@ KumikoUI.Maui.KumikoDataGrid.CellVerticalPadding.set -> void
 KumikoUI.Maui.KumikoDataGrid.CloseColumnChooser() -> void
 KumikoUI.Maui.KumikoDataGrid.CloseSearchPanel() -> void
 KumikoUI.Maui.KumikoDataGrid.CloseSwipe() -> void
+KumikoUI.Maui.KumikoDataGrid.CollectionSyncRoot.get -> object?
+KumikoUI.Maui.KumikoDataGrid.CollectionSyncRoot.set -> void
 KumikoUI.Maui.KumikoDataGrid.ColumnChooserClosed -> System.EventHandler?
 KumikoUI.Maui.KumikoDataGrid.ColumnChooserOnHeaderContext.get -> bool
 KumikoUI.Maui.KumikoDataGrid.ColumnChooserOnHeaderContext.set -> void
@@ -31,6 +33,10 @@ KumikoUI.Maui.KumikoDataGrid.ColumnChooserShortcut.get -> KumikoUI.Core.Input.Ku
 KumikoUI.Maui.KumikoDataGrid.ColumnChooserShortcut.set -> void
 KumikoUI.Maui.KumikoDataGrid.ColumnMenuOpening -> System.EventHandler<KumikoUI.Core.Components.KumikoColumnMenuOpeningEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.ColumnsChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoColumnsChangedEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.CrossThreadChanges.get -> KumikoUI.Core.Models.KumikoCrossThreadChanges
+KumikoUI.Maui.KumikoDataGrid.CrossThreadChanges.set -> void
+KumikoUI.Maui.KumikoDataGrid.CrossThreadUpdateInterval.get -> System.TimeSpan
+KumikoUI.Maui.KumikoDataGrid.CrossThreadUpdateInterval.set -> void
 KumikoUI.Maui.KumikoDataGrid.DeleteRows(System.Collections.Generic.IEnumerable<object!>! items) -> bool
 KumikoUI.Maui.KumikoDataGrid.DeleteSelectedRows() -> bool
 KumikoUI.Maui.KumikoDataGrid.EditFormClosed -> System.EventHandler<KumikoUI.Core.Editing.KumikoEditFormClosedEventArgs!>?
@@ -44,6 +50,9 @@ KumikoUI.Maui.KumikoDataGrid.EmptyViewRenderer.set -> void
 KumikoUI.Maui.KumikoDataGrid.EmptyViewText.get -> string?
 KumikoUI.Maui.KumikoDataGrid.EmptyViewText.set -> void
 KumikoUI.Maui.KumikoDataGrid.FilterValuesLoading -> System.EventHandler<KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.FilterExpression.get -> KumikoUI.Core.Models.KumikoFilterExpression?
+KumikoUI.Maui.KumikoDataGrid.FilterExpression.set -> void
+KumikoUI.Maui.KumikoDataGrid.FilterExpressionChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoFilterExpressionChangedEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.FindNext() -> bool
 KumikoUI.Maui.KumikoDataGrid.FindPrevious() -> bool
 KumikoUI.Maui.KumikoDataGrid.FullSwipeMode.get -> KumikoUI.Core.Input.KumikoFullSwipeMode
@@ -162,6 +171,8 @@ KumikoUI.Maui.KumikoDataGrid.SwipeStarting -> System.EventHandler<KumikoUI.Core.
 KumikoUI.Maui.KumikoDataGrid.TrailingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
 KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibility.set -> void
+KumikoUI.Maui.KumikoDataGrid.ViewState.get -> KumikoUI.Core.Models.KumikoViewState?
+KumikoUI.Maui.KumikoDataGrid.ViewState.set -> void
 KumikoUI.Maui.MauiRowMenuItem
 KumikoUI.Maui.MauiRowMenuItem.Action.get -> System.Action?
 KumikoUI.Maui.MauiRowMenuItem.Action.set -> void
@@ -183,11 +194,15 @@ static readonly KumikoUI.Maui.KumikoDataGrid.AnnotationValidationProperty -> Mic
 static readonly KumikoUI.Maui.KumikoDataGrid.AutoGenerateColumnsProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.BusyIndicatorDelayProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.CellVerticalPaddingProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.CollectionSyncRootProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.ColumnChooserOnHeaderContextProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.EditFormTemplateProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.EditModeProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.CrossThreadChangesProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.CrossThreadUpdateIntervalProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.EmptyViewRendererProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.EmptyViewTextProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.FilterExpressionProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.FullSwipeModeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.GroupHeaderRendererProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.HeaderCellRendererProperty -> Microsoft.Maui.Controls.BindableProperty!
@@ -230,6 +245,7 @@ static readonly KumikoUI.Maui.KumikoDataGrid.ShowSelectionColumnProperty -> Micr
 static readonly KumikoUI.Maui.KumikoDataGrid.SummaryCellRendererProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.SwipeItemWidthProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibilityProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.ViewStateProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.MauiRowMenuItem.CommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.MauiRowMenuItem.CommandProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.MauiRowMenuItem.IsEnabledProperty -> Microsoft.Maui.Controls.BindableProperty!

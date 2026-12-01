@@ -97,7 +97,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | Clipboard | Ctrl/Cmd+C copies the selected rows as tab-separated text; copy, cut and paste work in editors |
 | Theming | Light, Dark and HighContrast presets, bindable, following the system light/dark setting by default; every color, font and size on `KumikoStyle`; per-cell and per-row style resolvers |
 | Icons | Every built-in glyph (sort arrows, filter buttons, chevrons, check marks, editor buttons) drawn by a replaceable icon provider: the built-in vector set, an icon font such as Material Icons, or your own drawing ([Icons](#icons)) |
-| Localization | `KumikoStrings` for every built-in text, `Culture` for formatting, parsing and ordering |
+| Localization | `KumikoStrings` for every built-in text (translations for 8 languages included), `Culture` for formatting, parsing and ordering |
 | Data | `ObservableCollection` and `INotifyPropertyChanged`, nested property paths, heterogeneous item types |
 | AOT | Packages are `IsAotCompatible`; source-generated accessors (`[KumikoGridItem]`) or per-column delegates |
 
@@ -729,7 +729,7 @@ kumiko.DataSource.SetDisplayIndex(total, 0); // first in its pane
 
 ### Saving and restoring the layout
 
-`GetLayoutState()` takes what the user can change: column order, width, visibility and freeze mode, the sort, the column filters and the grouping. `KumikoLayoutState.ToJson()` turns it into a string to keep in a file or in preferences (MAUI's `Preferences`, Uno's `ApplicationData.Current.LocalSettings`), and `ApplyLayoutState` puts it back:
+`GetLayoutState()` takes what the user can change: column order, width, visibility and freeze mode, the sort, the column filters, the filter expression and the grouping. `KumikoLayoutState.ToJson()` turns it into a string to keep in a file or in preferences (MAUI's `Preferences`, Uno's `ApplicationData.Current.LocalSettings`), and `ApplyLayoutState` puts it back:
 
 ```csharp
 string layoutPath = Path.Combine(
@@ -745,7 +745,7 @@ if (File.Exists(layoutPath))
 
 The JSON comes from a System.Text.Json source generator, so it works with Native AOT and full trimming. `FromJson` ignores properties it does not know and throws a `JsonException` for text that is not a layout.
 
-Columns are matched by name: `KumikoColumn.Key` when you set it, otherwise `PropertyName`. Give a column a `Key` when it has no property name (a template or action column) or when two columns show the same property; a column with neither is not saved. Saved layouts survive changes to the columns: a saved column the grid no longer has is ignored, and a column the layout does not mention keeps its place and settings. The sort and the grouping are replaced as a whole. Restoring is one change (one rebuild); it raises the sort and filter events. A predicate set with `DataSource.SetFilter` and delegates such as `GroupDescription.KeySelector` are not saved; a saved group whose property is already grouped by keeps your `GroupDescription` with its selectors. Without a host control, `KumikoLayoutState.Capture(source)` and `state.ApplyTo(source)` do the same on a `KumikoSource`.
+Columns are matched by name: `KumikoColumn.Key` when you set it, otherwise `PropertyName`. Give a column a `Key` when it has no property name (a template or action column) or when two columns show the same property; a column with neither is not saved. Saved layouts survive changes to the columns: a saved column the grid no longer has is ignored, and a column the layout does not mention keeps its place and settings. The sort, the grouping and the filter expression are replaced as a whole (a layout saved before filter expressions existed has none and leaves the current one in place). Restoring is one change (one rebuild); it raises the sort and filter events and `FilterExpressionChanged`. A predicate set with `DataSource.SetFilter` and delegates such as `GroupDescription.KeySelector` are not saved; a saved group whose property is already grouped by keeps your `GroupDescription` with its selectors. Without a host control, `KumikoLayoutState.Capture(source)` and `state.ApplyTo(source)` do the same on a `KumikoSource`.
 
 By default a layout holds the columns and the grouping, as in version 1. Version 2 of the format can also hold which groups are expanded, the selection, the scroll position and the summary rows. Ask for them with `KumikoLayoutCaptureOptions`, when you save and again when you restore:
 
@@ -812,6 +812,8 @@ The default stores:
 | Uno | `ApplicationData.Current.LocalSettings`, and a file in `ApplicationData.Current.LocalFolder` when the layout is longer than about 3800 characters (the 8 KB per value limit) | `ApplicationData` needs package identity on WinAppSDK: an unpackaged Windows app has none, so set `LayoutStateStore` there. Windows, desktop (Skia), Android, iOS and WebAssembly use Uno's own implementation of the same API |
 
 Restoring needs the columns: add them before the grid is attached, or let them generate (a restore that finds no columns waits for them). The expansion, selection and scroll parts need the items, so bind `ItemsSource` before the grid is attached (or restore those parts yourself with `ApplyLayoutState` once the items arrive).
+
+To keep only the view (sort, filters, grouping) in a view model instead, bind a [`KumikoViewState`](#keeping-the-view-in-the-view-model): its `ToLayoutState()` and `KumikoViewState.FromLayoutState(...)` use this JSON format, and `FromLayoutState` reads the view part of a whole layout from `GetLayoutState()`. With a `ViewState` bound, `ApplyLayoutState` also writes the restored sort, filters and grouping into it.
 
 ### Choosing columns
 
@@ -1215,6 +1217,71 @@ kumiko.FilterValuesLoading += (_, e) =>
 
 The Filter Popup page of both sample apps shows a relabeled State list and a reordered Status list.
 
+#### Filter expressions across columns
+
+Column filters each narrow the rows on their own. For "Region is West **or** Revenue over 1M", or "(Status is Open **and** Priority is High) **or** Owner is me", set a filter expression: a tree of groups (all of, any of, optionally negated) of conditions on columns. A row must pass it as well as the column filters and the predicate. Set it with the grid's `FilterExpression` property (bindable on MAUI, a dependency property on Uno, two-way) or `DataSource.SetFilterExpression`:
+
+```csharp
+// (Status is Open AND Priority over 2) OR Owner is me, and NOT Region is North
+kumiko.FilterExpression = KumikoFilterExpression.And(
+    KumikoFilterExpression.Or(
+        KumikoFilterExpression.And(
+            KumikoFilterExpression.Where("Status", new FilterCondition { TextOperator = TextFilterOperator.Equals, Value = "Open" }),
+            KumikoFilterExpression.Where("Priority", new FilterCondition { NumericOperator = NumericFilterOperator.GreaterThan, Value = 2d })),
+        KumikoFilterExpression.Where("Owner", new FilterCondition { TextOperator = TextFilterOperator.Equals, Value = "me" })),
+    KumikoFilterExpression.Not(
+        KumikoFilterExpression.Where("Region", new FilterCondition { TextOperator = TextFilterOperator.Equals, Value = "North" })));
+
+// Change it: the grid holds a read-only copy, so edit a clone and set that
+var edited = kumiko.FilterExpression!.Clone();
+edited.Children.RemoveAt(1);
+kumiko.FilterExpression = edited;
+
+kumiko.FilterExpressionChanged += (_, e) => Console.WriteLine(e.NewExpression is null ? "cleared" : "changed");
+kumiko.FilterExpression = null; // or DataSource.ClearAllFilters(), which clears it with the column filters
+```
+
+A condition names its column by `KumikoColumn.Key`, else `PropertyName` (as saved layouts do), and is evaluated by the column's type, with the operators and values of the filter popup's conditions; on a Boolean column it matches the cells equal to its `Value`. Columns are matched at every rebuild, so an expression set before the columns exist (generated ones, say) applies once they do; a condition on a column the grid does not have is inactive, and so is a group with no active conditions (an empty group keeps every row). The expression is not limited to columns that allow filtering. Unlike `SetFilter`, it is saved with the layout, it runs on the background worker for large sources, and only changes to the properties its columns read rebuild the view. Trees are at most `KumikoFilterExpression.MaxDepth` (16) levels deep. A drawn editor for expressions is planned; apps that filter on a server can read `FilterExpression` and translate it.
+
+### Keeping the view in the view model
+
+`ViewState` (both hosts) lets a view model own the sort, the column filters, a filter predicate and the grouping as a `KumikoViewState`. The grid applies it when it is bound and whenever it changes, and writes the user's changes (a header tap, the filter popup, a grouping panel chip) back into it. Because the state lives in the view model, a page that is built again after navigation, a tab switch or a rotation shows the same view, and the view model can change the sort without touching the control:
+
+```csharp
+public sealed class OrdersViewModel
+{
+    public ObservableCollection<Employee> Orders { get; } = new();
+
+    // Bound to the grid's ViewState. Keep the view model (or just this object) alive across navigation.
+    public KumikoViewState OrdersView { get; } = new();
+
+    public void ShowTopEngineeringSalaries()
+    {
+        // One batch: the grid rebuilds once
+        using (OrdersView.DeferChanges())
+        {
+            OrdersView.Sorts.Clear();
+            OrdersView.Sorts.Add(new KumikoSortState("Salary", KumikoSortDirection.Descending));
+            OrdersView.Filters.Add(KumikoColumnFilterState.FromValues("Department", new[] { "Engineering" }));
+            OrdersView.Groups.Add(new GroupDescription("Level"));
+        }
+    }
+}
+```
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Orders}"
+                       ViewState="{Binding OrdersView, Mode=TwoWay}" />
+```
+
+- **Columns by name.** `KumikoSortState` and `KumikoColumnFilterState` name a column by `KumikoColumn.Key`, else `PropertyName` (the rule saved layouts use), so the view model never needs the column objects. An entry for a column the grid does not have is kept and ignored until the column appears (for example when columns are generated after the items arrive). `Sorts` is in priority order (first = primary). A filter is a `KumikoFilterLayoutState`, the shape a saved layout uses; `KumikoColumnFilterState.FromValues` and `FromCondition` build one from display values or from `FilterCondition`s.
+- **One rebuild per change.** Each change to the state raises `Changed` and is applied as one rebuild (in the background above `BackgroundRebuildThreshold`); `DeferChanges()` groups several. Parts that already match are left alone, so an unchanged state costs nothing.
+- **Write-back without loops.** A user change is written into the state once per rebuild and is not applied again. `SortChanging` and `FilterChanging` still run for the user's gestures, and a canceled change writes nothing. The grid changes the state's contents, never the `ViewState` property itself (MAUI binds it two-way by default).
+- **Sharing.** Bind one state to several grids and a change in one reaches the others; `Version` tells each grid which change it already shows, so nothing ping-pongs.
+- **Grouping.** While a state is bound, the grid's `GroupDescriptions` collection mirrors `KumikoViewState.Groups`, and a change to either reaches the other.
+- **Not watched.** The grid observes the collections and `Predicate`, not the objects inside them: replace an entry to change it. Like `KumikoSource`, the state is used from the UI thread. Setting `ViewState` to null keeps the current view and stops following the state.
+- **Saving it.** `ToLayoutState()` and `KumikoViewState.FromLayoutState(...)` (or `LoadLayoutState` on an existing state) use the saved-layout JSON format; the predicate and `GroupDescription` delegates are not saved. `FromLayoutState` also reads the view part of a whole grid layout from `GetLayoutState()`.
+
 ### Searching
 
 `SearchText` searches every column at once: each cell whose display text contains it (the value formatted as the cell shows it, under the source's `Culture` and `StringCompareOptions`, so case is ignored by default) gets a highlight behind the matching characters, and the current cell's match a stronger one. By default every row stays; `SearchFiltersRows` also hides the rows with no match, combined with the column filters. `FindNext` and `FindPrevious` move the current cell from match to match in reading order (the columns in their on-screen order, as Tab moves), wrapping at the end, skipping group header and summary rows, expanding a collapsed group that holds the match and scrolling it into view.
@@ -1273,7 +1340,31 @@ kumiko.DataSource.CollapseAllGroups();
 kumiko.DataSource.ClearGroupDescriptions();
 ```
 
-The grid's `GroupDescriptions` and `GroupSummaryRows` replace whatever grouping was set on `DataSource` directly, so use one or the other. `GroupDescription` also has `Header`, `KeySelector` (group by a computed key), `DisplayTextSelector` and `GroupSortDirection`. Groups are ordered by their key (1, 2, 10; dates chronologically) and expanded by default. `GroupExpanding` and `GroupExpandedChanged` report expand and collapse. Dragging a row doesn't reorder it while grouping is active.
+The grid's `GroupDescriptions` and `GroupSummaryRows` replace whatever grouping was set on `DataSource` directly, so use one or the other. With a bound [`ViewState`](#keeping-the-view-in-the-view-model), `GroupDescriptions` mirrors the state's `Groups`, and the grouping panel's chips (remove, reverse) write back into the state. `GroupDescription` also has `Header`, `KeySelector` (group by a computed key), `DisplayTextSelector`, `GroupSortDirection` and `SortBySummary` ([sort groups by a summary](#sort-groups-by-a-summary)). Groups are ordered by their key (1, 2, 10; dates chronologically) and expanded by default. `GroupExpanding` and `GroupExpandedChanged` report expand and collapse. Dragging a row doesn't reorder it while grouping is active.
+
+### Sort groups by a summary
+
+Groups sort by their key unless a level sorts by an aggregate over the group's rows: customers by total revenue, departments by head count. Set `SortBySummary` to a `SummaryColumnDescription` (only `PropertyName`, `SummaryType` and, for `Custom`, `CustomAggregate` are used; `Count` counts the group's rows and ignores the property):
+
+```csharp
+kumiko.GroupDescriptions.Add(new GroupDescription("Customer")
+{
+    SortBySummary = new SummaryColumnDescription("Revenue", SummaryType.Sum),
+    GroupSortDirection = KumikoSortDirection.Descending, // largest total first
+});
+```
+
+```xml
+<kumiko:KumikoDataGrid.GroupDescriptions>
+    <core:GroupDescription PropertyName="Customer" GroupSortDirection="Descending">
+        <core:GroupDescription.SortBySummary>
+            <core:SummaryColumnDescription PropertyName="Revenue" SummaryType="Sum" />
+        </core:GroupDescription.SortBySummary>
+    </core:GroupDescription>
+</kumiko:KumikoDataGrid.GroupDescriptions>
+```
+
+The aggregate is computed like a visible summary (numbers numerically, dates chronologically, null values skipped) over the rows that pass the filters, then compared in `GroupSortDirection`. A tap on the level's chip in the grouping panel still flips that direction, so it turns "largest first" into "smallest first". Groups with equal values fall back to key order (in the same direction), then to first appearance. Nested levels sort independently. Changing the sort property of an item reorders the groups, and expanded state is kept. A `Custom` aggregate runs on a worker thread for a large source, so it must only read. The saved layout (`KumikoLayoutState`) keeps the property and type of the summary; a custom function is not saved.
 
 ### Sticky group headers
 
@@ -1763,6 +1854,19 @@ public class Order
 ---
 
 ## Localization
+
+KumikoUI ships a table of its own text (labels, filter popup, validation messages and screen-reader announcements) for eight languages: German (`de`), Spanish (`es`), French (`fr`), Italian (`it`), Japanese (`ja`), Korean (`ko`), Brazilian Portuguese (`pt-BR`) and Simplified Chinese (`zh-Hans`). Any other culture gets English. Pick a table with `KumikoStrings.ForCulture`, which falls back through the parent cultures (`de-AT` uses `de`), or let the data source follow its culture:
+
+```csharp
+// One language, chosen by you
+kumiko.DataSource.Strings = KumikoStrings.ForCulture(CultureInfo.GetCultureInfo("ja-JP"));
+
+// Strings follows Culture (CurrentUICulture while Culture is null), until you assign Strings
+kumiko.DataSource.UseCultureStrings = true;
+kumiko.DataSource.Culture = CultureInfo.GetCultureInfo("fr-FR");
+```
+
+`UseCultureStrings` is off by default, so an app that already sets `Culture` keeps its text until it opts in. `KumikoStrings.AvailableCultures` lists the shipped names. The translations are machine drafts that still need a native-speaker review, so check the ones you show; a table is a record, so `KumikoStrings.ForCulture(culture) with { FilterOk = "Go" }` corrects one string. The sample apps' Events page has a language picker. To add or fix a language, see [Contributing a translation](CONTRIBUTING.md#contributing-a-translation).
 
 Two settings on the data source localize the grid:
 
@@ -2303,6 +2407,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `AutoGenerateColumns` | `KumikoAutoGenerateColumnsMode` | `None` | Build columns from the item properties: `Auto` when none is declared, `Merge` for unbound properties ([Generated columns](#generated-columns)). |
 | `TableSummaryRows` | `ObservableCollection<TableSummaryRow>` | empty | Table summary rows. |
 | `GroupDescriptions` | `ObservableCollection<GroupDescription>` | empty | Grouping, outermost first; synced to `DataSource`. |
+| `ViewState` | `KumikoViewState?` | null | The sort, filters, predicate and grouping owned by a view model; applied by the grid and written back on user changes ([Keeping the view in the view model](#keeping-the-view-in-the-view-model)). |
 | `GroupSummaryRows` | `ObservableCollection<GroupSummaryRow>` | empty | Summary rows after each group; synced to `DataSource`. |
 | `GridSelectionMode` | `KumikoSelectionMode` | `Extended` | None, Single, Multiple or Extended. |
 | `SelectedItem`, `SelectedItems`, `SelectedIndex`, `CurrentCell` | see [Selection in MVVM](#selection-in-mvvm) | | Selection state. |
@@ -3113,7 +3218,7 @@ Screen readers: while the view is empty, the grid's hint (unless `GridHint` is s
 - **Keep custom renderers and style resolvers allocation-free.** They run for every visible cell on every frame; create paints, fonts and styles once and reuse them.
 - **Batch changes.** Wrap several sort, filter or grouping changes, or a loop of collection changes under an active sort or grouping, in `using (DataSource.BeginUpdate()) { ... }` to rebuild once.
 - **Know when a change rebuilds the view.** A sort, filter or grouping change rebuilds the whole view. From 10,000 rows up the rebuild runs on a worker and the UI thread only swaps the result in ([Threading](#threading)); below that it runs on the UI thread, and is short. Measure on your target devices with your own data.
-- **Make collection and property changes on the UI thread.** The grid throws for a change raised on any other thread ([Threading](#threading)).
+- **Make collection and property changes on the UI thread.** The grid throws for a change raised on any other thread, unless `CrossThreadChanges` is `Marshal` ([Threading](#threading)).
 - **Implement `INotifyPropertyChanged`** so the grid re-reads only the changed cells, or call `DataSource.Refresh()` after changing items that don't.
 - **Use generated accessors** (`[KumikoGridItem]`) or column delegates for large data; see [Native AOT and Trimming](#native-aot-and-trimming).
 
@@ -3269,6 +3374,38 @@ _ = Task.Run(() =>
 ```
 
 For many changes at once, post one callback that makes them inside `using (kumiko.DataSource.BeginUpdate()) { ... }`, or build a new collection in the background and assign it to `ItemsSource` on the UI thread.
+
+**Accepting changes from a background feed.** For data that arrives on background threads at a high rate (a socket, a message bus, a polling loop), set `CrossThreadChanges` to `Marshal` (on the grid, or `DataSource.CrossThreadChanges`). A collection change or `PropertyChanged` raised on another thread then no longer throws: the grid notes it and, at most once per `CrossThreadUpdateInterval` (100 ms by default), copies the items on the UI thread and rebuilds the view from the copy, so a burst of changes costs one rebuild. Between updates the grid draws, hit-tests and selects from its copy, never from the collection that is being changed.
+
+```csharp
+var feedLock = new object();
+kumiko.CollectionSyncRoot = feedLock;                         // the lock your background code holds
+kumiko.CrossThreadChanges = KumikoCrossThreadChanges.Marshal;
+kumiko.ItemsSource = employees;
+
+_ = Task.Run(async () =>
+{
+    using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(20));
+    while (await timer.WaitForNextTickAsync())
+    {
+        var hire = new Employee { Name = "Dana" };            // background work
+        lock (feedLock)
+        {
+            employees.Add(hire);                              // the change itself, on this thread
+            if (employees.Count > 5_000) employees.RemoveAt(0);
+        }
+    }
+});
+```
+
+What to know before using it:
+
+- **Hold `CollectionSyncRoot` while you change the collection.** The grid takes the same lock while it copies the items, and while it removes or moves items itself (row deletion, row drag). `List<T>` and `ObservableCollection<T>` are not thread-safe: without the lock a copy taken during a change can miss or repeat items (the grid then copies again at the next update).
+- **Values can be torn.** The grid reads item properties on the UI thread while your thread may be writing them. A value wider than a machine word, such as a `decimal`, a `DateTime` on a 32-bit device or a large struct, can be read half written. The grid cannot prevent this; set such properties before the item is added, or under your own lock that the getter takes too.
+- **Every off-thread change is a full rebuild** (no incremental insert or removal), once per interval, in the background for large sources. Selection, the current cell and an open edit follow their items; there is no extra screen-reader announcement. Changes made on the UI thread are handled as before.
+- An item added from another thread is observed for `PropertyChanged` from the next update on.
+- The update is posted to the UI thread's `SynchronizationContext`, or to the grid's dispatcher when there is none. A `KumikoSource` without either (a headless test) applies pending changes on the next `DataSource.Refresh()`.
+- The default, `Reject`, keeps the rule above: posting your own changes to the UI thread stays the simplest and most predictable model.
 
 **Large sources rebuild in the background.** From `DataSource.BackgroundRebuildThreshold` items up (10,000 in the MAUI and Uno grids; a `KumikoSource` you create stays synchronous), sorting, filtering, grouping and summaries run on a worker. Requests made in one UI turn start one rebuild, and a newer one cancels a running one. The grid keeps drawing the current rows until the new view is swapped in on the UI thread (`ViewChanged`, then `ViewUpdated`); selection, the current cell and an open edit follow their items. `DataSource.IsViewUpdatePending` tells whether a rebuild is under way, and `await DataSource.WhenViewUpdatedAsync()` waits for the new order. While a rebuild runs, the worker reads item properties and calls your comparers, filter predicate, group selectors and custom aggregates, so these must only read.
 

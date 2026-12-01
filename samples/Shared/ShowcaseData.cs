@@ -144,28 +144,33 @@ public static class ShowcaseData
         _ => CellValidationResult.Valid,
     };
 
-    /// <summary>The German strings of the localization demo (the rest keep the English defaults).</summary>
-    public static readonly KumikoStrings GermanStrings = KumikoStrings.Default with
+    /// <summary>The languages of the localization demo: the name shown in the picker and the culture it selects.</summary>
+    public static readonly (string Name, string Culture)[] Languages =
     {
-        GroupPanelLabel = "Gruppiert nach:",
-        BlankGroupText = "(Leer)",
-        SummarySum = "Summe: ",
-        FilterSelectAll = "Alle ausw\u00e4hlen",
-        FilterOk = "\u00dcbernehmen",
-        FilterCancel = "Abbrechen",
-        EnterNumber = "Geben Sie eine Zahl ein.",
+        ("English", "en-US"),
+        ("Deutsch", "de-DE"),
+        ("Fran\u00e7ais", "fr-FR"),
+        ("Espa\u00f1ol", "es-ES"),
+        ("Italiano", "it-IT"),
+        ("Portugu\u00eas (Brasil)", "pt-BR"),
+        ("\u65e5\u672c\u8a9e", "ja-JP"),
+        ("\u7b80\u4f53\u4e2d\u6587", "zh-CN"),
+        ("\ud55c\uad6d\uc5b4", "ko-KR"),
     };
 
     /// <summary>Scroll settings of the scrolling demo: a heavy fling that stops sooner, and a fast wheel.</summary>
     public static ScrollSettings HeavyScrolling => new() { Friction = 0.85f, WheelScrollMultiplier = 6f };
 
-    /// <summary>Switches a data source between English and German (culture and strings).</summary>
+    /// <summary>
+    /// Switches a data source to one of <see cref="Languages"/>: the culture formats numbers and dates, and
+    /// <see cref="KumikoSource.UseCultureStrings"/> makes the grid's own text (and announcements) follow it.
+    /// </summary>
     /// <param name="source">The grid's data source.</param>
-    /// <param name="german">True for <c>de-DE</c>, false for the English defaults.</param>
-    public static void SetLanguage(KumikoSource source, bool german)
+    /// <param name="index">The index into <see cref="Languages"/>.</param>
+    public static void SetLanguage(KumikoSource source, int index)
     {
-        source.Culture = CultureInfo.GetCultureInfo(german ? "de-DE" : "en-US");
-        source.Strings = german ? GermanStrings : KumikoStrings.Default;
+        source.Culture = CultureInfo.GetCultureInfo(Languages[index].Culture);
+        source.UseCultureStrings = true;
     }
 
     /// <summary>Describes a cell tap for the event log.</summary>

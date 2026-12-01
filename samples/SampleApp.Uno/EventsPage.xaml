@@ -33,8 +33,8 @@
                 <!-- KumikoLayoutState with every part: GetLayoutState(options).ToJson() and ApplyLayoutState(FromJson(...), options) -->
                 <Button x:Name="saveLayoutButton" Content="Save Layout" Click="OnSaveLayoutClicked" />
                 <Button x:Name="restoreLayoutButton" Content="Restore Layout" Click="OnRestoreLayoutClicked" />
-                <!-- KumikoSource.Culture and Strings: the language of numbers, dates and the grid's own text -->
-                <Button x:Name="languageToggle" Content="Language: English" Click="OnToggleLanguageClicked" />
+                <!-- KumikoSource.Culture and UseCultureStrings: the language of numbers, dates and the grid's own text -->
+                <ComboBox x:Name="languagePicker" Header="Language" Width="170" SelectionChanged="OnLanguageChanged" />
                 <!-- KumikoDataGrid.ScrollSettings -->
                 <Button x:Name="scrollToggle" Content="Scrolling: Default" Click="OnToggleScrollClicked" />
                 <Button Content="Clear Log" Click="OnClearLogClicked" />

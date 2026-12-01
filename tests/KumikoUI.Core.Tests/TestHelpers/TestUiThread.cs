@@ -64,6 +64,13 @@ internal sealed class TestUiThread : IDisposable
     /// <summary>Run <paramref name="action"/> on the thread, after everything queued before it.</summary>
     public void Invoke(Action action) => Invoke(() => { action(); return 0; });
 
+    /// <summary>Queue <paramref name="action"/> on the thread without waiting for it (a dispatcher's post).</summary>
+    public bool Post(Action action)
+    {
+        _queue.Add((_ => action(), null));
+        return true;
+    }
+
     public void Dispose()
     {
         _queue.CompleteAdding();

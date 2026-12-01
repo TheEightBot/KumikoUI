@@ -60,7 +60,14 @@ internal sealed record GroupSpec(
     IComparer KeyComparer,
     Func<object?, object?>? KeySelector,
     Func<object?, string>? DisplayTextSelector,
-    KumikoSortDirection SortDirection);
+    KumikoSortDirection SortDirection,
+    GroupSortSummarySpec? SortSummary = null);
+
+/// <summary>
+/// The aggregate a group level sorts its groups by (#405), captured for one build: a reader for the aggregated
+/// property (null for Count, which ignores it) and a private copy of the description.
+/// </summary>
+internal sealed record GroupSortSummarySpec(ItemReader? Reader, SummaryColumnDescription Description);
 
 /// <summary>A table or group summary row definition, captured for one build.</summary>
 internal sealed record SummaryRowSpec(
@@ -90,6 +97,9 @@ internal sealed class ViewBuildSettings
 
     /// <summary>The grid-wide search, when it hides rows that do not match (#317); null otherwise.</summary>
     public SearchSpec? Search { get; init; }
+
+    /// <summary>The cross-column filter expression, when it has an active condition (#408); null otherwise.</summary>
+    public FilterExpressionSpec? Expression { get; init; }
     public required SortSpec[] Sorts { get; init; }
     public required GroupSpec[] Groups { get; init; }
     public required IReadOnlyDictionary<GroupKeyPath, bool> ExpandedState { get; init; }
@@ -200,19 +210,24 @@ internal sealed partial class ViewBuilder
         var filters = _s.Filters;
         var predicate = _s.Predicate;
         var search = _s.Search;
+        var expression = _s.Expression;
         for (int i = 0; i < _items.Count; i++)
         {
             Check(i);
             if (_items[i] is not { } item)
                 continue; // null items never become rows
-            if (predicate == null && filters.Length == 0 && search == null || Passes(item, predicate, filters, _s.Comparer, search))
+            if (predicate == null && filters.Length == 0 && search == null && expression == null ||
+                Passes(item, predicate, filters, _s.Comparer, search, expression))
                 indices.Add(i);
         }
     }
 
-    /// <summary>Whether an item passes the filter predicate, the grid-wide search (in filter mode) and the column filters.</summary>
+    /// <summary>
+    /// Whether an item passes the filter predicate, the grid-wide search (in filter mode), the column filters and the
+    /// cross-column filter expression (#408).
+    /// </summary>
     public static bool Passes(object item, Func<object, bool>? predicate, FilterSpec[] filters, KumikoComparer comparer,
-        SearchSpec? search = null)
+        SearchSpec? search = null, FilterExpressionSpec? expression = null)
     {
         if (predicate != null && !predicate(item))
             return false;
@@ -229,7 +244,7 @@ internal sealed partial class ViewBuilder
                 return false;
         }
 
-        return true;
+        return expression == null || expression.Evaluate(item);
     }
 
     // ── Sort ─────────────────────────────────────────────────────
@@ -304,6 +319,9 @@ internal sealed partial class ViewBuilder
         public readonly Dictionary<object, int> Map = new(new GroupKeyComparer(text));
         public readonly List<int> Order = new();
         public readonly Dictionary<string, int> Texts = new(StringComparer.Ordinal);
+
+        /// <summary>One aggregate per bucket while the level sorts its groups by a summary (#405).</summary>
+        public readonly List<PropertyAggregate> Aggregates = new();
     }
 
     private void Group()
@@ -415,6 +433,9 @@ internal sealed partial class ViewBuilder
         buffers.Map.Clear();
         buffers.Texts.Clear();
         int nullBucket = -1;
+        var sortSummary = spec.SortSummary;
+        var aggregates = buffers.Aggregates;
+        aggregates.Clear();
 
         // Group the positions by key: groups are the distinct keys (strings by the text rules, other keys by
         // Equals/GetHashCode), whatever their display text; a null key is a group of its own.
@@ -443,6 +464,19 @@ internal sealed partial class ViewBuilder
             }
             _groupOf[i] = bucket;
             CollectionsMarshal.AsSpan(buckets)[bucket].Count++;
+
+            // The group's sort value: one more read of the item, through the same accumulators as the summaries
+            if (sortSummary != null)
+            {
+                if (bucket == aggregates.Count)
+                {
+                    var aggregate = new PropertyAggregate(sortSummary.Description.PropertyName);
+                    aggregate.Require(sortSummary.Description.SummaryType);
+                    aggregate.Begin();
+                    aggregates.Add(aggregate);
+                }
+                aggregates[bucket].Add(sortSummary.Reader?.Read(item), _s.Comparer);
+            }
         }
 
         // Order groups by their key (numbers numerically, dates chronologically), through the column's comparer
@@ -454,11 +488,20 @@ internal sealed partial class ViewBuilder
         {
             var comparer = _s.Comparer;
             int direction = spec.SortDirection == KumikoSortDirection.Descending ? -1 : 1;
+            object?[]? sortValues = null;
+            if (sortSummary != null)
+            {
+                sortValues = new object?[aggregates.Count];
+                for (int b = 0; b < sortValues.Length; b++)
+                    sortValues[b] = aggregates[b].Result(sortSummary.Description);
+            }
             order.Sort((a, b) =>
             {
                 var x = buckets[a];
                 var y = buckets[b];
-                int result = spec.KeyComparer.Compare(x.Key, y.Key);
+                int result = sortValues != null ? comparer.Compare(sortValues[a], sortValues[b]) : 0;
+                if (result != 0) return result * direction;
+                result = spec.KeyComparer.Compare(x.Key, y.Key);
                 if (result == 0) result = comparer.CompareText(x.DisplayText, y.DisplayText);
                 return result != 0 ? result * direction : a.CompareTo(b);
             });
