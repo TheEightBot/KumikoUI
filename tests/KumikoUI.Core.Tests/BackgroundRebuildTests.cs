@@ -594,6 +594,55 @@ public class BackgroundRebuildTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public async Task GroupsSortedByASummary_BuiltInTheBackground_MatchTheSynchronousOrder()
+    {
+        using var ui = new TestUiThread();
+        var items = NewItems(4000);
+        void Configure(KumikoSource s)
+        {
+            s.BeginUpdate();
+            s.AddGroupDescription(new GroupDescription(nameof(Item.City))
+            {
+                SortBySummary = new SummaryColumnDescription(nameof(Item.Quantity), SummaryType.Sum),
+                GroupSortDirection = KumikoSortDirection.Descending,
+            });
+            s.AddGroupDescription(new GroupDescription(nameof(Item.Quantity))
+            {
+                KeySelector = q => (int)q! / 250,
+                SortBySummary = new SummaryColumnDescription(nameof(Item.Quantity), SummaryType.Custom)
+                {
+                    CustomAggregate = values => values.Count * 1000 - values.Count(v => (int)v! > 500),
+                },
+            });
+            s.EndUpdate();
+        }
+
+        var background = ui.Invoke(() => NewSource(items, threshold: 1000, out _));
+        await Updated(ui, background);
+        ui.Invoke(() => Configure(background));
+        await Updated(ui, background);
+        var synchronous = ui.Invoke(() =>
+        {
+            var s = NewSource(items, threshold: int.MaxValue, out _);
+            Configure(s);
+            return s;
+        });
+
+        string Describe(KumikoSource s) => string.Join(",", Enumerable.Range(0, s.RowCount)
+            .Select(row => s.GetGroupHeaderInfo(row)).Where(h => h != null).Select(h => $"{h!.GroupPath}:{h.ItemCount}"));
+
+        string expected = ui.Invoke(() => Describe(synchronous));
+        Assert.Equal(expected, ui.Invoke(() => Describe(background)));
+        Assert.True(ui.Invoke(() => background.BackgroundBuildsStarted) > 0);
+
+        // The City level really is ordered by its total, largest first
+        var totals = Cities.ToDictionary(c => c, c => items.Where(i => i.City == c).Sum(i => i.Quantity));
+        var shown = ui.Invoke(() => Enumerable.Range(0, background.RowCount)
+            .Select(row => background.GetGroupHeaderInfo(row)).Where(h => h is { Level: 0 }).Select(h => h!.DisplayText).ToList());
+        Assert.Equal(Cities.OrderByDescending(c => totals[c]), shown);
+    }
+
+    [Fact]
     public async Task ExpandToItem_WhileABuildIsPending_RebuildsSynchronously()
     {
         using var ui = new TestUiThread();

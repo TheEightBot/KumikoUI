@@ -813,6 +813,8 @@ KumikoUI.Core.Models.FilterDescription.PredefinedFilterNames.get -> System.Colle
 KumikoUI.Core.Models.FilterDescription.PredefinedFilterNames.set -> void
 KumikoUI.Core.Models.GroupDescription.CustomHeaderRenderer.get -> KumikoUI.Core.Rendering.IGroupHeaderRenderer?
 KumikoUI.Core.Models.GroupDescription.CustomHeaderRenderer.set -> void
+KumikoUI.Core.Models.GroupDescription.SortBySummary.get -> KumikoUI.Core.Models.SummaryColumnDescription?
+KumikoUI.Core.Models.GroupDescription.SortBySummary.set -> void
 KumikoUI.Core.Models.GroupHeaderInfo.GetCaptionValue(string! propertyName, KumikoUI.Core.Models.SummaryType type) -> object?
 KumikoUI.Core.Models.IKumikoLayoutStore
 KumikoUI.Core.Models.IKumikoLayoutStore.LoadAsync(string! key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
@@ -999,6 +1001,10 @@ KumikoUI.Core.Models.KumikoLayoutStateOperation
 KumikoUI.Core.Models.KumikoLayoutStateOperation.Load = 0 -> KumikoUI.Core.Models.KumikoLayoutStateOperation
 KumikoUI.Core.Models.KumikoLayoutStateOperation.Restore = 1 -> KumikoUI.Core.Models.KumikoLayoutStateOperation
 KumikoUI.Core.Models.KumikoLayoutStateOperation.Save = 2 -> KumikoUI.Core.Models.KumikoLayoutStateOperation
+KumikoUI.Core.Models.KumikoGroupLayoutState.SortSummaryPropertyName.get -> string?
+KumikoUI.Core.Models.KumikoGroupLayoutState.SortSummaryPropertyName.set -> void
+KumikoUI.Core.Models.KumikoGroupLayoutState.SortSummaryType.get -> KumikoUI.Core.Models.SummaryType?
+KumikoUI.Core.Models.KumikoGroupLayoutState.SortSummaryType.set -> void
 KumikoUI.Core.Models.KumikoRemoveResult
 KumikoUI.Core.Models.KumikoRemoveResult.NotSupportedSource = 2 -> KumikoUI.Core.Models.KumikoRemoveResult
 KumikoUI.Core.Models.KumikoRemoveResult.NothingToRemove = 1 -> KumikoUI.Core.Models.KumikoRemoveResult
