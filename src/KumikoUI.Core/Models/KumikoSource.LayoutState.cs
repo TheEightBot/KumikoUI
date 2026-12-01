@@ -5,8 +5,8 @@ namespace KumikoUI.Core.Models;
 // The group expansion and the item scan a saved layout (KumikoLayoutState) needs from the source.
 public partial class KumikoSource
 {
-    /// <summary>The bound items (every item, whether or not a filter shows it), for scanning.</summary>
-    internal IList SourceItems => _sourceItems;
+    /// <summary>The bound items (every item, whether or not a filter shows it), for scanning; in Marshal mode the view's copy (#410).</summary>
+    internal IList SourceItems => ReadItems;
 
     /// <summary>
     /// The expanded or collapsed state the user chose, as saved paths: every group whose state differs from
@@ -127,7 +127,7 @@ public partial class KumikoSource
 
         var keyComparer = new GroupKeyComparer(_comparer.TextComparer);
         var resolved = new List<(GroupKeyPath Path, bool Expanded)>();
-        var items = _sourceItems;
+        var items = ReadItems; // the view's copy while other threads may change the collection (#410)
         for (int i = 0; i < items.Count && resolved.Count < wanted; i++)
         {
             var item = items[i];

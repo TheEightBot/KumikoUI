@@ -19,7 +19,9 @@ namespace KumikoUI.Core.Models;
 /// thread, such as <c>items.Add(...)</c> in a <c>Task.Run</c> continuation, throws an
 /// <see cref="InvalidOperationException"/> to the code that made it, before the view is touched; the source then
 /// re-reads the collection on its own thread (posted to that context, or on the next <see cref="Refresh"/>).
-/// Marshal background changes with the platform dispatcher.
+/// Marshal background changes with the platform dispatcher, or set <see cref="CrossThreadChanges"/> to
+/// <see cref="KumikoCrossThreadChanges.Marshal"/> to have the source accept them and apply them on its thread at a
+/// throttled interval (#410).
 /// </para>
 /// <para>
 /// <b>Background rebuilds.</b> Sorting, filtering and grouping a large source rebuild the view on a worker when
@@ -607,6 +609,7 @@ public sealed partial class KumikoSource : IDisposable
         _detached = false;
         CaptureOwner();
         _needsResync = false;
+        Interlocked.Exchange(ref _crossThreadPending, 0); // everything is read again
         _collectionVersion++;
 
         // Unsubscribe from previous observable collection
@@ -684,6 +687,7 @@ public sealed partial class KumikoSource : IDisposable
         _detached = false;
         CaptureOwner();
         _needsResync = false;
+        Interlocked.Exchange(ref _crossThreadPending, 0); // everything is read again
         _collectionVersion++; // the collection may have changed while detached
         SubscribeToColumns();
         if (_sourceItems is INotifyCollectionChanged incc)
@@ -727,6 +731,7 @@ public sealed partial class KumikoSource : IDisposable
         _pendingStructural = false;
         _pendingSummaries = false;
         _needsResync = false;
+        Interlocked.Exchange(ref _crossThreadPending, 0);
         _ownerContext = null;
         CancelBackgroundRebuild();
         _spareItems = null;
@@ -795,7 +800,7 @@ public sealed partial class KumikoSource : IDisposable
     private void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (_disposed || _detached) return;
-        if (!CheckAccess()) RejectForeignThreadChange();
+        if (IsForeignThreadChange()) return; // rejected (throws) or marshaled to the source's thread (#410)
         ContentVersion++;
         _collectionVersion++;
         // A view over the bound collection must follow it now; a view over a copy of the items (one built while
@@ -876,7 +881,9 @@ public sealed partial class KumikoSource : IDisposable
         bool rowsChanged = true;
         // A view over a copy follows a single add or remove only while no rebuild is pending, which would not
         // include the change.
+        // Nor while changes from another thread wait for their update (#410): the collection holds more than they say.
         bool incremental = !_viewStale && !(copyView && (IsViewUpdatePending || _pendingRebuild)) &&
+                           !IsCrossThreadUpdatePending &&
                            TryIncrementalUpdate(e, out viewIndex, out rowCountChanged, out rowsChanged);
         OnRowLayoutCollectionChanged(e, incremental, viewIndex, rowCountChanged, rowsChanged);
         if (incremental)
@@ -925,15 +932,6 @@ public sealed partial class KumikoSource : IDisposable
 
     // ── Item property change support ─────────────────────────────
 
-    private void SubscribeToItemPropertyChanged()
-    {
-        for (int i = 0; i < _sourceItems.Count; i++)
-        {
-            if (_sourceItems[i] is INotifyPropertyChanged inpc)
-                TrackItem(inpc);
-        }
-    }
-
     private void UnsubscribeFromItemPropertyChanged()
     {
         foreach (var inpc in _trackedItems)
@@ -978,7 +976,7 @@ public sealed partial class KumikoSource : IDisposable
     private void OnItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (_disposed || _detached) return;
-        if (!CheckAccess()) RejectForeignThreadChange();
+        if (IsForeignThreadChange()) return; // rejected (throws) or marshaled to the source's thread (#410)
         OnItemValueChanged(sender, e.PropertyName);
     }
 
@@ -1249,20 +1247,23 @@ public sealed partial class KumikoSource : IDisposable
         if (IsColumnSortActive()) return KumikoReorderResult.NotSupportedSorted;
         if (!AreInSameGroup(fromVisibleRow, toVisibleRow)) return KumikoReorderResult.NotSupportedAcrossGroups;
 
-        int sourceFrom = GetLiveSourceIndex(fromVisibleRow);
-        int sourceTo = GetLiveSourceIndex(toVisibleRow);
-        if (sourceFrom < 0 || sourceTo < 0) return KumikoReorderResult.OutOfRange; // no longer in the collection
+        using (LockCollection()) // CollectionSyncRoot, while another thread may change the collection (#410)
+        {
+            int sourceFrom = GetLiveSourceIndex(fromVisibleRow);
+            int sourceTo = GetLiveSourceIndex(toVisibleRow);
+            if (sourceFrom < 0 || sourceTo < 0) return KumikoReorderResult.OutOfRange; // no longer in the collection
 
-        _isReordering = true;
-        try
-        {
-            var item = _sourceItems[sourceFrom];
-            _sourceItems.RemoveAt(sourceFrom);
-            _sourceItems.Insert(sourceTo, item);
-        }
-        finally
-        {
-            _isReordering = false;
+            _isReordering = true;
+            try
+            {
+                var item = _sourceItems[sourceFrom];
+                _sourceItems.RemoveAt(sourceFrom);
+                _sourceItems.Insert(sourceTo, item);
+            }
+            finally
+            {
+                _isReordering = false;
+            }
         }
 
         // Rebuild the view to reflect the new order
@@ -1281,7 +1282,8 @@ public sealed partial class KumikoSource : IDisposable
     private int GetLiveSourceIndex(int visibleRow)
     {
         int index = GetSourceIndex(visibleRow);
-        if (!_view.ItemsAreCopy || _view.CollectionVersion == _collectionVersion) return index;
+        if (!_view.ItemsAreCopy || _view.CollectionVersion == _collectionVersion && !IsCrossThreadUpdatePending)
+            return index;
         var item = _view.Items[index];
         for (int i = 0; i < _sourceItems.Count; i++)
             if (ReferenceEquals(_sourceItems[i], item)) return i;
@@ -1804,9 +1806,10 @@ public sealed partial class KumikoSource : IDisposable
         var filters = PrepareFilters(column);
         var search = CaptureSearchFilter(_comparer);
         var expression = CaptureFilterExpression(_comparer); // #408
-        for (int i = 0; i < _sourceItems.Count; i++)
+        var all = ReadItems; // the view's copy while other threads may change the collection (#410)
+        for (int i = 0; i < all.Count; i++)
         {
-            if (_sourceItems[i] is not { } item)
+            if (all[i] is not { } item)
                 continue; // null items are skipped, like any item a filter rejects
 
             // Apply other column filters (exclude this column) so the value list
@@ -2133,6 +2136,12 @@ public sealed partial class KumikoSource : IDisposable
     public void Refresh()
     {
         VerifyAccess();
+        if (IsCrossThreadUpdatePending)
+        {
+            _needsResync = false; // the update re-reads everything
+            ApplyCrossThreadChanges();
+            return;
+        }
         if (_needsResync)
         {
             Resync();
@@ -2515,7 +2524,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         _viewStale = false;
         CancelBackgroundRebuild();
-        bool copy = BackgroundRebuildsEnabled;
+        bool copy = BackgroundRebuildsEnabled || MarshalsCrossThreadChanges; // #410: never read a collection another thread changes
         var oldItems = _view.Items as ItemBuffer;
         var settings = CaptureBuildSettings(copy ? CopyItems() : _sourceItems, copy, forWorker: false);
         PublishView(ViewBuilder.Build(settings, _view, CancellationToken.None));

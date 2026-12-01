@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using KumikoUI.Core.Models;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using SampleApp.Shared;
 
 namespace SampleApp.Uno;
 
@@ -25,6 +26,7 @@ public sealed partial class LargeDataPage : Page
 
     private readonly LargeDataViewModel _viewModel = new();
     private readonly Random _random = new(99);
+    private readonly BackgroundFeed<LargeDataItem> _feed = new();
 
     public LargeDataPage()
     {
@@ -38,6 +40,9 @@ public sealed partial class LargeDataPage : Page
         // Busy indicator: sorting or filtering 100K rows runs in the background and the grid shows its bar meanwhile
         busyKindCombo.ItemsSource = Enum.GetValues<KumikoBusyIndicatorKind>();
         busyKindCombo.SelectedItem = kumiko.GridStyle.BusyIndicatorKind;
+
+        // The feed must not outlive the page (#410).
+        Unloaded += async (_, _) => await StopFeedAsync();
     }
 
     private void OnBusyKindChanged(object sender, SelectionChangedEventArgs e)
@@ -57,6 +62,7 @@ public sealed partial class LargeDataPage : Page
 
     private async void LoadData(int count)
     {
+        await StopFeedAsync(); // the feed changes the collection being replaced
         statusLabel.Text = $"Generating {count:N0} rows...";
 
         // Disable buttons during load to prevent double-taps.
@@ -143,8 +149,9 @@ public sealed partial class LargeDataPage : Page
     private void OnLoad50KClicked(object sender, RoutedEventArgs e) => LoadData(50_000);
     private void OnLoad100KClicked(object sender, RoutedEventArgs e) => LoadData(100_000);
 
-    private void OnClearClicked(object sender, RoutedEventArgs e)
+    private async void OnClearClicked(object sender, RoutedEventArgs e)
     {
+        await StopFeedAsync();
         var sw = Stopwatch.StartNew();
         _viewModel.Items = new ObservableCollection<LargeDataItem>();
         sw.Stop();
@@ -187,6 +194,69 @@ public sealed partial class LargeDataPage : Page
         sw.Stop();
         statusLabel.Text = $"Updated {updateCount} rows in {sw.ElapsedMilliseconds:N0}ms";
         Debug.WriteLine($"[LargeDataPage] UpdateRandom({updateCount}): {sw.ElapsedMilliseconds}ms");
+    }
+
+    // ── Background feed (#410) ──
+
+    private async void OnFeedToggled(object sender, RoutedEventArgs e)
+    {
+        if (feedSwitch.IsOn) StartFeed();
+        else await StopFeedAsync();
+    }
+
+    private void StartFeed()
+    {
+        var items = _viewModel.Items;
+        if (items.Count == 0)
+        {
+            feedSwitch.IsOn = false;
+            statusLabel.Text = "Load data first, then start the feed";
+            return;
+        }
+
+        // Accept changes made on the feed's thread: the grid applies them on the UI thread at most every 100 ms, as one
+        // rebuild, from a copy of the items it takes while holding the feed's lock.
+        kumiko.CollectionSyncRoot = _feed.SyncRoot;
+        kumiko.CrossThreadUpdateInterval = TimeSpan.FromMilliseconds(100);
+        kumiko.CrossThreadChanges = KumikoCrossThreadChanges.Marshal;
+
+        int nextRow = items.Count + 1;
+        _feed.Start(items, TimeSpan.FromMilliseconds(20), (list, random) =>
+        {
+            // Edit a few rows. Only double values are written here: a decimal (Amount) written on this thread could be
+            // read half written by the UI thread.
+            for (int i = 0; i < 10; i++)
+            {
+                var item = list[random.Next(list.Count)];
+                item.Value = Math.Round(random.NextDouble() * 1000, 2);
+                item.Score = Math.Round(random.NextDouble() * 100, 1);
+            }
+
+            // Add a row and drop the oldest, so the row count stays the same.
+            list.Add(new LargeDataItem
+            {
+                RowNumber = nextRow++,
+                FullName = $"{FirstNames[random.Next(FirstNames.Length)]} {LastNames[random.Next(LastNames.Length)]}",
+                Category = Categories[random.Next(Categories.Length)],
+                Value = Math.Round(random.NextDouble() * 1000, 2),
+                Amount = random.Next(100, 500000), // set before the item is added, so it is never read half written
+                CreatedDate = DateTime.Today,
+                IsEnabled = true,
+                Region = Regions[random.Next(Regions.Length)],
+                Score = Math.Round(random.NextDouble() * 100, 1),
+                Notes = "From the feed",
+            });
+            list.RemoveAt(0);
+        });
+        statusLabel.Text = "Feed: 10 edits, 1 add and 1 removal every 20 ms on a worker; applied every 100 ms";
+    }
+
+    private async Task StopFeedAsync()
+    {
+        feedSwitch.IsOn = false;
+        await _feed.StopAsync(); // its last change is made before this returns
+        // Back to the UI-thread-only contract. An update that is still pending applies all the same.
+        kumiko.CrossThreadChanges = KumikoCrossThreadChanges.Reject;
     }
 }
 

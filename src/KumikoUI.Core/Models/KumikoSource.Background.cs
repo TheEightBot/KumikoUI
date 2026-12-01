@@ -286,9 +286,18 @@ public partial class KumikoSource
     /// </summary>
     private ItemBuffer CopyItems()
     {
+        if (_crossThreadCopy is { } taken)
+        {
+            _crossThreadCopy = null; // the copy a cross-thread update just took (#410)
+            return taken;
+        }
         var spare = _spareItems;
         _spareItems = null;
-        return ItemBuffer.CopyOf(_sourceItems, spare);
+        if (TryCopyLiveItems(spare, out var copy)) return copy;
+        // Another thread changed the collection during the copy (no CollectionSyncRoot): keep the rows of the current
+        // view until the next cross-thread update copies again.
+        MarkCrossThreadChange();
+        return ItemBuffer.CopyOf(_view.ItemsAreCopy ? _view.Items : Array.Empty<object>());
     }
 
     /// <summary>Keep <paramref name="buffer"/> (no longer read by any view or build) for the next copy.</summary>

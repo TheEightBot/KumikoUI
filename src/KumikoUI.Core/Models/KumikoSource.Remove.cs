@@ -45,21 +45,24 @@ public sealed partial class KumikoSource
 
         // One pass finds where the items are; they are removed from the end so the earlier indices stay valid.
         var indices = new List<int>(wanted.Count);
-        for (int i = 0; i < _sourceItems.Count; i++)
-        {
-            if (_sourceItems[i] is { } candidate && wanted.Contains(candidate)) indices.Add(i);
-        }
-        if (indices.Count == 0) return KumikoRemoveResult.NothingToRemove;
-
-        var removed = new List<object>(indices.Count);
+        var removed = new List<object>();
         _isRemoving = true;
         try
         {
-            for (int i = indices.Count - 1; i >= 0; i--)
+            using (LockCollection()) // CollectionSyncRoot, while another thread may change the collection (#410)
             {
-                var item = _sourceItems[indices[i]]!;
-                _sourceItems.RemoveAt(indices[i]);
-                removed.Add(item);
+                for (int i = 0; i < _sourceItems.Count; i++)
+                {
+                    if (_sourceItems[i] is { } candidate && wanted.Contains(candidate)) indices.Add(i);
+                }
+                if (indices.Count == 0) return KumikoRemoveResult.NothingToRemove;
+
+                for (int i = indices.Count - 1; i >= 0; i--)
+                {
+                    var item = _sourceItems[indices[i]]!;
+                    _sourceItems.RemoveAt(indices[i]);
+                    removed.Add(item);
+                }
             }
         }
         finally

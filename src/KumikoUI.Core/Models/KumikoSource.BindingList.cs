@@ -51,7 +51,7 @@ public sealed partial class KumikoSource
     private void OnBindingListChanged(object? sender, ListChangedEventArgs e)
     {
         if (_disposed || _detached || _bindingList is not { } list) return;
-        if (!CheckAccess()) RejectForeignThreadChange();
+        if (IsForeignThreadChange()) return; // rejected (throws) or marshaled to the source's thread (#410)
 
         int count = list.Count;
         int previous = _bindingListCount;

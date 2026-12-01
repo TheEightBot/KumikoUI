@@ -21,7 +21,8 @@ public sealed partial class KumikoSource
 
         try
         {
-            _sourceItems.Add(item);
+            using (LockCollection()) // CollectionSyncRoot, while another thread may change the collection (#410)
+                _sourceItems.Add(item);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidCastException or NotSupportedException)
         {
