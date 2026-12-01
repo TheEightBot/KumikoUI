@@ -54,6 +54,12 @@ public sealed partial record KumikoStrings
     /// <summary>The default label of a <see cref="SummaryType.DistinctCount"/> summary. Default: "Distinct: ".</summary>
     public string SummaryDistinctCount { get; init; } = "Distinct: ";
 
+    /// <summary>The caption of the summary choices a column menu offers (#407). Default: "Summaries".</summary>
+    public string SummaryMenu { get; init; } = "Summaries";
+
+    /// <summary>The menu entry that removes all of a column's summaries (#407). Default: "None".</summary>
+    public string SummaryNone { get; init; } = "None";
+
     /// <summary>The filter popup's entry for empty values. Default: "(Blanks)".</summary>
     public string FilterBlanks { get; init; } = "(Blanks)";
 

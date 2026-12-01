@@ -195,7 +195,7 @@ public partial class KumikoDataGrid
 
     private void OnTableSummaryRowsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (_syncingFromSource) return; // the grid is copying the source summary rows in (ApplyLayoutState)
+        if (_syncingFromSource || _syncingSummaryRows) return; // copying the source summary rows in (ApplyLayoutState), or a row the data source created or removed (#407)
         SyncTableSummaryRows(TableSummaryRows);
         NotifyLayoutSummariesChanged();
     }
