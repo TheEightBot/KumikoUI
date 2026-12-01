@@ -73,27 +73,27 @@ Two traps:
 |---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
 | Render on launch (grid, frozen rows/columns, summaries, sample shell) | ✅ ¹⁷ | ✅ ¹ | ⚠️ ² | ⚠️ ² | ✅ ¹⁸ | ✅ ¹⁹ | ❌ ²⁰ |
 | Touch scroll and fling (momentum) | n/a | n/a | ✅ | ✅ | n/a | n/a | ❌ ²⁰ |
-| Mouse wheel / trackpad, vertical and horizontal | ◻ ³ | ✅ | n/a | n/a | ✅ (3 rows a notch, horizontal too) | ◻ ²¹ | ❌ ²⁰ |
-| Selection (click/tap, current cell) | ◻ ³ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ ²⁰ |
-| Editing: text (begin with double click/tap, F2, typing; commit with Enter) | ◻ ³ | ✅ | ❌ ⁴ (typing over a selection) | ✅ after fix ⁴ | ✅ (double click, typing over the selection, Enter) | ✅ (double click, F2 + End to append, typing to start an edit, Enter) | ❌ ²⁰ |
-| Editing: IME / composition | ◻ ³ | ◻ ⁵ | ◻ ⁵ | ✅ after fix ⁴ (Gboard composing text, suggestions) | ◻ ²² | ◻ ²² | ❌ ²⁰ |
-| Editing: combo box | ◻ ³ | ✅ ⁶ | ◻ | ◻ | ✅ | ✅ | ❌ ²⁰ |
-| Editing: date picker | ◻ ³ | ✅ | ◻ | ◻ | ✅ | ✅ | ❌ ²⁰ |
-| Keyboard navigation (arrows, Tab between cells) | ◻ ³ | ✅ | n/a | n/a | ✅ | ✅ | ❌ ²⁰ |
-| Tab out of the grid (no keyboard trap) | ◻ ³ | ✅ | n/a | n/a | ✅ (both ends) | ✅ (both ends) | ❌ ²⁰ |
-| Filter popup (open, check list, search, OK) | ◻ ³ | ✅ after fix ⁷ | ✅ | ✅ ⁸ | ✅ ²⁸ (search narrows the list, OK filters) | ✅ (search narrows the list, OK filters, Clear) | ❌ ²⁰ |
-| Column resize (drag the header border) | ◻ ³ | ✅ | ◻ | ✅ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
-| Column reorder (drag a header) | ◻ ³ | ✅ | ◻ | ✅ ⁹ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
-| Row drag (handle) | ◻ ³ | ◻ ¹⁰ | ◻ ¹⁰ | ✅ (after the sample fix) | ✅ ²⁸ | ✅ | ❌ ²⁰ |
-| Grouping (group buttons, chips, remove chip, expand/collapse) | ◻ ³ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
-| Theme switch: sample button (Light → Dark → High Contrast) | ◻ ³ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
+| Mouse wheel / trackpad, vertical and horizontal | ✅ ²⁹ (vertical and horizontal) | ✅ | n/a | n/a | ✅ (3 rows a notch, horizontal too) | ◻ ²¹ | ❌ ²⁰ |
+| Selection (click/tap, current cell) | ✅ ²⁹ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ ²⁰ |
+| Editing: text (begin with double click/tap, F2, typing; commit with Enter) | ✅ ²⁹ (double click, Cmd+A and typing, Enter) | ✅ | ❌ ⁴ (typing over a selection) | ✅ after fix ⁴ | ✅ (double click, typing over the selection, Enter) | ✅ (double click, F2 + End to append, typing to start an edit, Enter) | ❌ ²⁰ |
+| Editing: IME / composition | ◻ ²⁹ | ◻ ⁵ | ◻ ⁵ | ✅ after fix ⁴ (Gboard composing text, suggestions) | ◻ ²² | ◻ ²² | ❌ ²⁰ |
+| Editing: combo box | ✅ ²⁹ | ✅ ⁶ | ◻ | ◻ | ✅ | ✅ | ❌ ²⁰ |
+| Editing: date picker | ✅ ²⁹ | ✅ | ◻ | ◻ | ✅ | ✅ | ❌ ²⁰ |
+| Keyboard navigation (arrows, Tab between cells) | ✅ ²⁹ | ✅ | n/a | n/a | ✅ | ✅ | ❌ ²⁰ |
+| Tab out of the grid (no keyboard trap) | ✅ ²⁹ (Shift+Tab from the first cell) | ✅ | n/a | n/a | ✅ (both ends) | ✅ (both ends) | ❌ ²⁰ |
+| Filter popup (open, check list, search, OK) | ✅ ²⁹ | ✅ after fix ⁷ | ✅ | ✅ ⁸ | ✅ ²⁸ (search narrows the list, OK filters) | ✅ (search narrows the list, OK filters, Clear) | ❌ ²⁰ |
+| Column resize (drag the header border) | ✅ ²⁹ | ✅ | ◻ | ✅ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
+| Column reorder (drag a header) | ✅ ²⁹ | ✅ | ◻ | ✅ ⁹ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
+| Row drag (handle) | ✅ ²⁹ | ◻ ¹⁰ | ◻ ¹⁰ | ✅ (after the sample fix) | ✅ ²⁸ | ✅ | ❌ ²⁰ |
+| Grouping (group buttons, chips, remove chip, expand/collapse) | ✅ ²⁹ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
+| Theme switch: sample button (Light → Dark → High Contrast) | ✅ ²⁹ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
 | Theme switch: follows the system light/dark change live | ✅ (dark at launch) | ✅ | ◻ | ✅ after fix ¹¹ | ✅ ²⁸ (dark to light, live) | ◻ ²⁴ | ❌ ²⁰ |
 | DPI / scale change | ◻ ¹² | ◻ ¹² | n/a | n/a | ◻ ²⁴ (correct at 200% from launch) | ⚠️ ²⁵ | ❌ ²⁰ |
 | Keyboard avoidance (edited bottom row stays above the soft keyboard) | n/a | n/a | ✅ | ✅ | n/a | n/a | n/a |
-| Hover feedback (headers, chips, chevrons) | ◻ ³ | ✅ | n/a | n/a | ✅ ²⁸ (headers) | ✅ (headers) | ❌ ²⁰ |
+| Hover feedback (headers, chips, chevrons) | ✅ ²⁹ (headers) | ✅ | n/a | n/a | ✅ ²⁸ (headers) | ✅ (headers) | ❌ ²⁰ |
 | Pressed feedback and transitions (group slide, header lift/drop, selection fade) | ◻ ³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ❌ ²⁰ |
-| Large data (100,000 rows: load, scroll) | ◻ | ✅ (load 514 ms, 3.8 ms frames) | ◻ | ◻ | ✅ ²⁸ (load 61 ms, Ctrl+End to row 100,000) | ✅ (load 73 ms, Ctrl+End to row 100,000) | ❌ ²⁰ |
-| CJK and icon fonts (Custom Fonts page) | ◻ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
+| Large data (100,000 rows: load, scroll) | ✅ ²⁹ (load 35 ms, Ctrl+End to row 100,000) | ✅ (load 514 ms, 3.8 ms frames) | ◻ | ◻ | ✅ ²⁸ (load 61 ms, Ctrl+End to row 100,000) | ✅ (load 73 ms, Ctrl+End to row 100,000) | ❌ ²⁰ |
+| CJK and icon fonts (Custom Fonts page) | ❌ ²⁹ (icons draw as "?" boxes, #540) | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
 | Screen reader smoke test | ❌ ¹⁴ | ✅ ¹⁵ | ◻ | ✅ ¹⁶ | ✅ ²⁶ (UI Automation) | ❌ ²⁷ | ❌ ²⁰ |
 
 ### Notes
@@ -255,6 +255,19 @@ Two traps:
     mode to light repainted the grid light without a restart (the setting was switched back afterwards). The pass
     stopped there, before the IME and DPI rows: another app's window came over the sample, so no more input was sent.
 
+29. **macOS, 2026-12-01:** the Release desktop output wrapped in a minimal `.app` (so it has a bundle identifier) and
+    driven with real pointer and keyboard input while it was in front. Background accessibility presses do not reach
+    the drawn grid, which is why the first pass could not deliver input (note 3). A click selected a cell, arrows and
+    Tab moved the current cell (Tab opens the next cell's editor when its edit triggers allow, by design), Shift+Tab from
+    the first cell moved focus to the toolbar, a double click with Cmd+A and typing replaced a name and Enter committed
+    it, the Department combo and the Hire Date calendar committed new values, the wheel and a horizontal swipe scrolled,
+    the Name border resized its column, the Phone header dropped before Department, row 6 moved by its handle, the
+    filter's search narrowed Department to Sales and OK left 41 rows, Group: Both nested Level, a Level group collapsed
+    and its chip ungrouped it, the theme button went to High Contrast, headers highlighted under the pointer, and
+    100,000 rows loaded in 35 ms with Ctrl+End reaching the last row. The Custom Fonts page drew its Japanese text but
+    every MaterialIcons glyph as a "?" box (#540); copying `Assets` into the bundle's `Resources` changed nothing. IME
+    and DPI change were not tried: both need the Mac's own input-source and display settings changed.
+
 ## Fixed during the pass
 
 | Fix | Heads | Commit |
@@ -277,8 +290,8 @@ Each open item has an issue; repro steps are against `samples/SampleApp.Uno`.
   on macOS, Windows and Linux and walk every row of the matrix. Nothing in this run suggests a problem, but no input
   reached the macOS app. *Partly done on 2026-11-17:* Linux walked every row a container allows, Windows the rows up
   to the filter popup (notes 18 to 26). Windows finished on 2026-12-01
-  apart from IME and DPI (note 28). Still open: every interactive row on macOS (the app has to be in front, note 3),
-  the Windows App SDK head (note 20: #537, #538), and IME and DPI change on a real desktop.
+  apart from IME and DPI (note 28). macOS walked on 2026-12-01 too (note 29; icon fonts fail there, #540).
+  Still open: the Windows App SDK head (note 20: #537, #538), and IME and DPI change on a real desktop.
 - **F2. Android: the filter popup's search box gets no soft keyboard.** *Closed: not reproduced on 1.0.0-preview.1*
   ([#275](https://github.com/TheEightBot/KumikoUI/issues/275)). On the Android emulator and the iOS simulator the
   keyboard appears when the popup opens and again when the search box is tapped after the keyboard was dismissed,
