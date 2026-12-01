@@ -131,6 +131,7 @@ public sealed partial class BasicGridPage : Page
                 Id = i,
                 Name = $"{FirstNames[_random.Next(FirstNames.Length)]} {LastNames[_random.Next(LastNames.Length)]}",
                 Department = Departments[_random.Next(Departments.Length)],
+                Phone = $"555{_random.Next(100, 1000)}{_random.Next(1000, 10000)}",
                 Salary = _random.Next(45000, 180000),
                 HireDate = DateTime.Today.AddDays(-_random.Next(100, 3000)),
                 ShiftStart = new TimeOnly(_random.Next(6, 12), _random.Next(0, 4) * 15),

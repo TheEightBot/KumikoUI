@@ -90,7 +90,7 @@ internal sealed class AppleTextInputBridge
     public bool HasText => Session is not { } s || s.Text.Length > 0;
 
     /// <summary>Whether the open text editor takes only numbers (for the keyboard type).</summary>
-    public bool IsNumeric => Session is DrawnTextBox { NumericOnly: true };
+    public bool IsNumeric => Session is DrawnTextBox { PrefersNumericKeyboard: true };
 
     /// <summary>
     /// Whether a hardware key must go to UIKit's text system rather than to the grid: every key while an input method

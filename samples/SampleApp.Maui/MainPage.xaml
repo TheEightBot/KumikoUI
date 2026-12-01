@@ -74,6 +74,13 @@
                                      ColumnType="ComboBox"
                                      EditorItemsString="Engineering,Marketing,Sales,HR,Finance,Design,Support" />
 
+                <!-- TEXT column with an input mask — the editor inserts the literals as you type and stores the digits only -->
+                <core:KumikoColumn Header="Phone"
+                                     PropertyName="Phone"
+                                     Width="150"
+                                     EditorMask="(###) ###-####"
+                                     EditorMaskPromptChar="." />
+
                 <!-- NUMERIC column with currency format -->
                 <core:KumikoColumn Header="Salary"
                                      PropertyName="Salary"
