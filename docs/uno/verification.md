@@ -26,6 +26,47 @@ The desktop columns were walked again on 2026-11-17 on `main` after `1.0.0-previ
 Screenshots of the run were kept outside the repository (they are large and machine-specific); the final report of
 this work lists where.
 
+### Building and installing the Android head
+
+Use one of these to put `samples/SampleApp.Uno` on an emulator or phone for a device check (#292). Each was checked on
+2026-11-29 on the `KumikoUI-Uno-Android` AVD (Android 15, 8 GB data partition); the sizes are for that build.
+
+1. **Release APK (recommended for checks).** Closest to what apps ship, and the smallest file (about 54 MB):
+
+   ```bash
+   dotnet build samples/SampleApp.Uno -f net10.0-android -c Release
+   adb install -r samples/SampleApp.Uno/bin/Release/net10.0-android/com.eightbot.kumikoui.sampleapp.uno-Signed.apk
+   ```
+
+2. **Debug, installed by the build.** For debugging; the build deploys the assemblies itself (Fast Deployment), so
+   use the `Install` target rather than `adb install`:
+
+   ```bash
+   dotnet build samples/SampleApp.Uno -f net10.0-android -c Debug -t:Install
+   ```
+
+3. **Debug APK for `adb install`.** Only when the APK has to be copied to another machine or device. Embed the
+   assemblies, which makes the file large (about 132 MB):
+
+   ```bash
+   dotnet build samples/SampleApp.Uno -f net10.0-android -c Debug -p:EmbedAssembliesIntoApk=true
+   adb install -r samples/SampleApp.Uno/bin/Debug/net10.0-android/com.eightbot.kumikoui.sampleapp.uno-Signed.apk
+   ```
+
+Then start it from the launcher. With several devices attached, set `ANDROID_SERIAL=<serial>` (from `adb devices`)
+in the environment first; both `adb` and the `Install` target use it.
+
+Two traps:
+
+- **A plain Debug APK installed with `adb install` crashes at launch.** The build leaves the assemblies out of the APK
+  for Fast Deployment, so the app exits at once and logcat shows `No assemblies found in
+  '/data/user/0/com.eightbot.kumikoui.sampleapp.uno/files/.__override__/arm64-v8a' ... Assuming this is part of Fast
+  Deployment. Exiting...`. Use option 1, 2 or 3 instead.
+- **`INSTALL_FAILED_INSUFFICIENT_STORAGE` on an emulator.** The Debug APK with embedded assemblies is about 132 MB, and
+  an AVD with a small data partition (about 400 MB free) cannot take it. Install the Release APK, uninstall old copies
+  (`adb uninstall com.eightbot.kumikoui.sampleapp.uno`), or give the AVD a larger data partition (Device Manager → Edit
+  → Advanced → Internal Storage, or `disk.dataPartition.size` in the AVD's `config.ini`) and cold boot it.
+
 ## Matrix
 
 | Check | Desktop (macOS) | WebAssembly (Chromium) | iOS simulator | Android emulator | Desktop (Windows) | Desktop (Linux, X11) | WinAppSDK |
