@@ -23,6 +23,10 @@
                     <Label Text="Selected rows only" VerticalOptions="Center" />
                 </HorizontalStackLayout>
                 <HorizontalStackLayout VerticalOptions="Center">
+                    <CheckBox x:Name="maskCheck" IsChecked="True" />
+                    <Label Text="Mask names, keep colors" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout VerticalOptions="Center">
                     <CheckBox x:Name="groupCheck" CheckedChanged="OnGroupChanged" />
                     <Label Text="Group by department" VerticalOptions="Center" />
                 </HorizontalStackLayout>

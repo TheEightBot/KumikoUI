@@ -16,10 +16,39 @@ internal enum PdfLineKind
     TableSummary,
 }
 
+/// <summary>
+/// The look of one cell that its own style sets (<see cref="KumikoExportOptions.ApplyCellStyles"/>), copied out of the
+/// export row because the style instance may be reused for the next row.
+/// </summary>
+internal struct PdfLook
+{
+    public KumikoColor? Background;
+    public KumikoColor? TextColor;
+    public KumikoFont? Font;
+    public KumikoTextAlignment? Alignment;
+
+    public static PdfLook From(KumikoCellStyle? style) => style == null
+        ? default
+        : new PdfLook
+        {
+            Background = style.BackgroundColor is { A: > 0 } background ? background : null,
+            TextColor = style.TextColor,
+            Font = style.Font,
+            Alignment = style.TextAlignment,
+        };
+}
+
 /// <summary>One placed line of a page slice, with the texts copied out of the reused export row.</summary>
 internal sealed class PdfLine
 {
-    public PdfLine(int columns) => Texts = new string[columns];
+    public PdfLine(int columns, bool styled)
+    {
+        Texts = new string[columns];
+        if (styled) Looks = new PdfLook[columns];
+    }
+
+    /// <summary>One look per column of <see cref="PdfLayout.Columns"/> when the export carries cell styles, otherwise <c>null</c>.</summary>
+    public PdfLook[]? Looks { get; }
 
     public PdfLineKind Kind { get; set; }
     public int Level { get; set; }
@@ -48,6 +77,9 @@ internal sealed class PdfPageWriter : IPdfPageSink
     private readonly PdfPageText _pageText;
     private readonly string _continued;
     private readonly bool _wrap;
+    private readonly bool _styled;
+    private string[]? _headerTexts;
+    private PdfLook[]? _headerLooks;
     private readonly int _maxPages;
     private readonly CancellationToken _cancellationToken;
     private readonly List<PdfLine> _lines = [];
@@ -58,8 +90,10 @@ internal sealed class PdfPageWriter : IPdfPageSink
     private int _dataRows;
 
     public PdfPageWriter(PdfLayout layout, SkiaResourceCache cache, Func<float, float, SKCanvas> beginPage, Action endPage,
-        PdfPageText pageText, string continued, bool wrap, int maxPages, CancellationToken cancellationToken)
+        PdfPageText pageText, string continued, bool wrap, int maxPages, CancellationToken cancellationToken,
+        bool styled = false)
     {
+        _styled = styled;
         _layout = layout;
         _cache = cache;
         _beginPage = beginPage;
@@ -75,6 +109,26 @@ internal sealed class PdfPageWriter : IPdfPageSink
 
     /// <summary>The row being added to the paginator; <see cref="PlaceRow"/> copies its texts.</summary>
     public KumikoExportRow? Current { get; set; }
+
+    /// <summary>
+    /// Takes the texts and styles of the export's header row, so a callback that changed a header cell shows on every page.
+    /// Without it the header is printed from the columns.
+    /// </summary>
+    public void CaptureHeader(KumikoExportRow row)
+    {
+        var columns = _layout.Columns;
+        var texts = new string[columns.Count];
+        var looks = _styled ? new PdfLook[columns.Count] : null;
+        for (int i = 0; i < columns.Count; i++)
+        {
+            var cell = row.Cells[columns[i].SnapshotIndex];
+            texts[i] = cell.Text;
+            if (looks != null) looks[i] = PdfLook.From(cell.Style);
+        }
+
+        _headerTexts = texts;
+        _headerLooks = looks;
+    }
 
     /// <summary>The number of pages written.</summary>
     public int PagesWritten { get; private set; }
@@ -94,7 +148,11 @@ internal sealed class PdfPageWriter : IPdfPageSink
     public void PlaceHeader(float y, float height)
     {
         var line = Rent(PdfLineKind.ColumnHeader, 0, y, height);
-        for (int i = 0; i < _layout.Columns.Count; i++) line.Texts[i] = _layout.Columns[i].Source.Header;
+        for (int i = 0; i < _layout.Columns.Count; i++)
+        {
+            line.Texts[i] = _headerTexts?[i] ?? _layout.Columns[i].Source.Header;
+            if (line.Looks != null && _headerLooks != null) line.Looks[i] = _headerLooks[i];
+        }
     }
 
     public void PlaceContinued(string? title, int level, float y, float height)
@@ -117,12 +175,17 @@ internal sealed class PdfPageWriter : IPdfPageSink
         if (kind == PdfLineKind.GroupHeader)
         {
             line.Texts[0] = row.Cells[0].Text;
+            if (line.Looks != null) line.Looks[0] = PdfLook.From(row.Cells[0].Style);
             return;
         }
 
         var columns = _layout.Columns;
         var cells = row.Cells;
-        for (int i = 0; i < columns.Count; i++) line.Texts[i] = cells[columns[i].SnapshotIndex].Text;
+        for (int i = 0; i < columns.Count; i++)
+        {
+            line.Texts[i] = cells[columns[i].SnapshotIndex].Text;
+            if (line.Looks != null) line.Looks[i] = PdfLook.From(cells[columns[i].SnapshotIndex].Style);
+        }
         if (kind == PdfLineKind.Data) line.DataIndex = _dataRows++;
     }
 
@@ -160,7 +223,9 @@ internal sealed class PdfPageWriter : IPdfPageSink
             var column = layout.Columns[i];
             string text = cells[column.SnapshotIndex].Text;
             if (text.Length == 0) continue;
-            paint.Font = summary ? layout.SummaryFont : column.CellFont;
+            paint.Font = cells[column.SnapshotIndex].Style?.Font is { } own
+                ? ScaleFont(layout, own)
+                : summary ? layout.SummaryFont : column.CellFont;
             float width = Math.Max(1f, column.Width - 2 * style.CellPadding - Indent(layout, i, row.Level));
             height = Math.Max(height, measure.MeasureText(text, paint, width, KumikoTextWrap.Word).Height + vpad);
         }
@@ -178,8 +243,10 @@ internal sealed class PdfPageWriter : IPdfPageSink
         }
         else
         {
-            line = new PdfLine(Math.Max(1, _layout.Columns.Count));
+            line = new PdfLine(Math.Max(1, _layout.Columns.Count), _styled);
         }
+
+        if (line.Looks != null) Array.Clear(line.Looks);
 
         line.Kind = kind;
         line.Level = level;
@@ -189,6 +256,10 @@ internal sealed class PdfPageWriter : IPdfPageSink
         _lines.Add(line);
         return line;
     }
+
+    /// <summary>A font of a cell style (in grid pixels) at the size the page uses: points, and shrunk with the columns.</summary>
+    private static KumikoFont ScaleFont(PdfLayout layout, KumikoFont font) =>
+        font with { Size = font.Size * layout.Style.GridUnitScale * layout.FontScale };
 
     private static float Indent(PdfLayout layout, int column, int level) =>
         column == 0 ? level * layout.Style.GroupIndent : 0f;
@@ -234,9 +305,11 @@ internal sealed class PdfPageWriter : IPdfPageSink
             case PdfLineKind.GroupHeader:
             case PdfLineKind.ContinuedGroupHeader:
                 Fill(context, rowRect, style.GroupHeaderBackgroundColor);
+                var groupLook = line.Looks?[0] ?? default;
+                if (groupLook.Background is { } groupBackground) Fill(context, rowRect, groupBackground);
                 float indent = line.Level * style.GroupIndent + style.CellPadding;
-                _text.Font = layout.GroupHeaderFont;
-                _text.Color = style.GroupHeaderTextColor;
+                _text.Font = groupLook.Font is { } groupFont ? ScaleFont(layout, groupFont) : layout.GroupHeaderFont;
+                _text.Color = groupLook.TextColor ?? style.GroupHeaderTextColor;
                 context.DrawTextInRect(line.Texts[0] ?? string.Empty,
                     new KumikoRect(left + indent, line.Y, Math.Max(0, band.Width - indent - style.CellPadding), line.Height),
                     _text, KumikoTextAlignment.Left, KumikoVerticalAlignment.Center, clip: true);
@@ -263,6 +336,7 @@ internal sealed class PdfPageWriter : IPdfPageSink
             var column = columns[index];
             var cellRect = new KumikoRect(left + band.X[k], line.Y, column.Width, line.Height);
             string text = line.Texts[index] ?? string.Empty;
+            var look = line.Looks?[index] ?? default;
             KumikoColor color;
             KumikoFont font;
             switch (line.Kind)
@@ -280,14 +354,18 @@ internal sealed class PdfPageWriter : IPdfPageSink
                     color = style.SummaryTextColor;
                     break;
                 default:
-                    font = column.CellFont;
-                    color = column.CellStyle?.TextColor ?? style.TextColor;
-                    if (column.CellStyle?.BackgroundColor is { } background) Fill(context, cellRect, background);
+                    // With cell styles the cell's own look already holds the column's style (and the row's).
+                    font = _styled ? layout.CellFont : column.CellFont;
+                    color = _styled ? style.TextColor : column.CellStyle?.TextColor ?? style.TextColor;
+                    if (!_styled && column.CellStyle?.BackgroundColor is { } background) Fill(context, cellRect, background);
                     break;
             }
 
+            if (look.Background is { } cellBackground) Fill(context, cellRect, cellBackground);
+            if (look.TextColor is { } ownColor) color = ownColor;
+            if (look.Font is { } ownFont) font = ScaleFont(layout, ownFont);
             if (text.Length == 0) continue;
-            var alignment = column.Alignment;
+            var alignment = look.Alignment ?? column.Alignment;
             float width = cellRect.Width;
             if (IsSummary(line.Kind))
             {

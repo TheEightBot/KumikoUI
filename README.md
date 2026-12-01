@@ -1661,6 +1661,8 @@ await kumiko.DataSource.ExportToPdfAsync(document, pdf: new KumikoPdfOptions
 
 The column header repeats on every page, and a group that runs onto the next page repeats its header with "(continued)" (`KumikoStrings.ExportGroupContinued`). Wide grids turn the page to landscape and shrink to fit (`ColumnFitting`: `ShrinkToFit`, `SplitColumns` with repeated key columns, or `Fixed`); `WrapText` grows rows to fit their text. Embedding a font redistributes it, so check its license. Save the file with MAUI's `FileSaver` or Uno's `FileSavePicker` as for CSV. See [docs/EXPORT.md](docs/EXPORT.md#pdf).
 
+For per-cell control, `KumikoExportOptions.ExportingCell` is called for every cell of every kind of row just before a format writes it: change `Value` or `Text` (mask an account number, write "N/A" for an empty value), set `Skip` to leave the cell empty, or set `Style`. With `ApplyCellStyles = true`, the grid's own colors travel into the Excel and PDF files: pass `kumiko.GridStyle.CellStyleResolver` and `RowStyleResolver` as `CellStyleResolver` and `RowStyleResolver` and the background, text color, font and alignment of each cell are written (CSV ignores styles). The callback and the resolvers run where the values are read, a pool thread unless `ReadOnCallerThread` is set, so a callback that touches UI state must set it. See [docs/EXPORT.md](docs/EXPORT.md#per-cell-control-and-styles).
+
 ---
 
 ## Row Drag and Drop

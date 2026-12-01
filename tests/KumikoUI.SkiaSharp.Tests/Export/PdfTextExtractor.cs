@@ -108,8 +108,9 @@ internal sealed partial class PdfTextExtractor
             contents.AddRange(RefRegex().Matches(array.Groups[1].Value).Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)));
 
         var texts = new List<PdfText>();
-        foreach (int c in contents) ReadText(Encoding.Latin1.GetString(_streams[c]), fonts, texts);
-        pages.Add(new PdfPage(width, height, texts));
+        var fills = new List<PdfFill>();
+        foreach (int c in contents) ReadText(Encoding.Latin1.GetString(_streams[c]), fonts, texts, fills);
+        pages.Add(new PdfPage(width, height, texts, fills));
     }
 
     private Dictionary<int, string> ToUnicode(int font)
@@ -151,9 +152,12 @@ internal sealed partial class PdfTextExtractor
     /// Collects the text of every text object (<c>BT</c> to <c>ET</c>): what its <c>Tj</c> and <c>TJ</c> operators show,
     /// decoded with the current font. Skia draws a cell's run in one text object, so a cell's text is one item.
     /// </summary>
-    private static void ReadText(string content, Dictionary<string, PdfFont> fonts, List<PdfText> texts)
+    private static void ReadText(string content, Dictionary<string, PdfFont> fonts, List<PdfText> texts, List<PdfFill> fills)
     {
         PdfFont? font = null;
+        string color = "000000";
+        var saved = new Stack<string>();
+        float[]? rect = null;
         var operands = new List<string>();
         var current = new StringBuilder();
         float x = 0, y = 0, size = 0;
@@ -161,7 +165,39 @@ internal sealed partial class PdfTextExtractor
         foreach (Match token in TokenRegex().Matches(content))
         {
             string t = token.Value;
-            if (t == "Tf")
+            if (t == "q")
+            {
+                saved.Push(color);
+                operands.Clear();
+            }
+            else if (t == "Q")
+            {
+                if (saved.Count > 0) color = saved.Pop();
+                operands.Clear();
+            }
+            else if (t == "rg" && operands.Count >= 3)
+            {
+                color = string.Concat(operands.Skip(operands.Count - 3).Select(o =>
+                    ((int)Math.Round(float.Parse(o, CultureInfo.InvariantCulture) * 255)).ToString("X2", CultureInfo.InvariantCulture)));
+                operands.Clear();
+            }
+            else if (t == "re" && operands.Count >= 4)
+            {
+                rect = operands.Skip(operands.Count - 4).Select(o => float.Parse(o, CultureInfo.InvariantCulture)).ToArray();
+                operands.Clear();
+            }
+            else if (t is "W" or "W*")
+            {
+                rect = null; // a clip, not a fill
+                operands.Clear();
+            }
+            else if (t is "f" or "f*" or "F")
+            {
+                if (rect != null) fills.Add(new PdfFill(rect[0], rect[1], rect[2], rect[3], color));
+                rect = null;
+                operands.Clear();
+            }
+            else if (t == "Tf")
             {
                 if (operands.Count >= 2 && operands[^2].StartsWith('/'))
                 {
@@ -196,7 +232,7 @@ internal sealed partial class PdfTextExtractor
             }
             else if (t == "ET")
             {
-                texts.Add(new PdfText(current.ToString(), x, y, size));
+                texts.Add(new PdfText(current.ToString(), x, y, size, color));
                 current.Clear();
                 operands.Clear();
             }
@@ -268,8 +304,11 @@ internal sealed partial class PdfTextExtractor
 internal sealed record PdfFont(Dictionary<int, string> Map, int BytesPerCode);
 
 /// <summary>One page: its size in points and the text items it shows, in drawing order.</summary>
-internal sealed record PdfPage(float Width, float Height, IReadOnlyList<PdfText> Items)
+internal sealed record PdfPage(float Width, float Height, IReadOnlyList<PdfText> Items, IReadOnlyList<PdfFill>? FillList = null)
 {
+    /// <summary>The filled rectangles in drawing order, from the page's top-left, with the fill color as RRGGBB hex.</summary>
+    public IReadOnlyList<PdfFill> Fills => FillList ?? [];
+
     /// <summary>The text of every item, in drawing order.</summary>
     public IReadOnlyList<string> Texts => Items.Select(i => i.Text).ToList();
 
@@ -281,4 +320,7 @@ internal sealed record PdfPage(float Width, float Height, IReadOnlyList<PdfText>
 }
 
 /// <summary>One text object: its text, where it starts (from the page's top-left, in points) and its font size.</summary>
-internal sealed record PdfText(string Text, float X, float Y, float Size);
+internal sealed record PdfText(string Text, float X, float Y, float Size, string Color = "000000");
+
+/// <summary>A filled rectangle: its top-left corner, size and RRGGBB fill color.</summary>
+internal sealed record PdfFill(float X, float Y, float Width, float Height, string Color);

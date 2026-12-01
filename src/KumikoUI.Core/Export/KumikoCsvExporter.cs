@@ -42,7 +42,7 @@ public sealed class KumikoCsvExporter : IKumikoExporter
         cancellationToken.ThrowIfCancellationRequested();
 
         // The snapshot reads the source: this runs on the caller's thread, before the first await.
-        var snapshot = KumikoExportSnapshot.Create(source, options, KumikoExportValueMode.DisplayText);
+        var snapshot = KumikoExportSnapshot.CreateForFormat(source, options, KumikoExportValueMode.DisplayText, FormatName);
         var formatter = new CsvRowFormatter(_csv, Delimiter(_csv, snapshot.Culture));
         var sink = new CsvStreamSink(destination, _csv, canBlock: !snapshot.ReadOnCallerThread, cancellationToken);
 
@@ -63,7 +63,7 @@ public sealed class KumikoCsvExporter : IKumikoExporter
     {
         ArgumentNullException.ThrowIfNull(source);
         ValidateCsvOptions(_csv);
-        var snapshot = KumikoExportSnapshot.Create(source, options, KumikoExportValueMode.DisplayText);
+        var snapshot = KumikoExportSnapshot.CreateForFormat(source, options, KumikoExportValueMode.DisplayText, FormatName);
         var formatter = new CsvRowFormatter(_csv, Delimiter(_csv, snapshot.Culture));
         var buffer = new CharBuffer();
         foreach (var row in snapshot.Rows) formatter.WriteRow(row, buffer);
