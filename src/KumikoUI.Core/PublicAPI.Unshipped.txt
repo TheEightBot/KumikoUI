@@ -1320,3 +1320,40 @@ static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentIdProperties(str
 static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentIdProperties(string! idPropertyName, string! parentIdPropertyName, System.Collections.Generic.IEqualityComparer<object!>? idComparer) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
 static KumikoUI.Core.Hierarchy.KumikoHierarchyRow.operator !=(KumikoUI.Core.Hierarchy.KumikoHierarchyRow left, KumikoUI.Core.Hierarchy.KumikoHierarchyRow right) -> bool
 static KumikoUI.Core.Hierarchy.KumikoHierarchyRow.operator ==(KumikoUI.Core.Hierarchy.KumikoHierarchyRow left, KumikoUI.Core.Hierarchy.KumikoHierarchyRow right) -> bool
+KumikoUI.Core.Layout.KumikoViewport
+KumikoUI.Core.Layout.KumikoViewport.ApplyTo(KumikoUI.Core.Models.ScrollState! state) -> void
+KumikoUI.Core.Layout.KumikoViewport.CentersSmallContent.get -> bool
+KumikoUI.Core.Layout.KumikoViewport.Clamp() -> KumikoUI.Core.Layout.KumikoViewport
+KumikoUI.Core.Layout.KumikoViewport.ContentSize.get -> KumikoUI.Core.Rendering.KumikoSize
+KumikoUI.Core.Layout.KumikoViewport.ContentToViewport(KumikoUI.Core.Rendering.KumikoPoint contentPoint) -> KumikoUI.Core.Rendering.KumikoPoint
+KumikoUI.Core.Layout.KumikoViewport.ContentToViewport(KumikoUI.Core.Rendering.KumikoRect contentRect) -> KumikoUI.Core.Rendering.KumikoRect
+KumikoUI.Core.Layout.KumikoViewport.Equals(KumikoUI.Core.Layout.KumikoViewport other) -> bool
+KumikoUI.Core.Layout.KumikoViewport.KumikoViewport() -> void
+KumikoUI.Core.Layout.KumikoViewport.KumikoViewport(KumikoUI.Core.Rendering.KumikoPoint offset, float scale, KumikoUI.Core.Rendering.KumikoSize viewportSize, KumikoUI.Core.Rendering.KumikoSize contentSize, float minScale, float maxScale, bool centersSmallContent) -> void
+KumikoUI.Core.Layout.KumikoViewport.KumikoViewport(KumikoUI.Core.Rendering.KumikoSize viewportSize, KumikoUI.Core.Rendering.KumikoSize contentSize) -> void
+KumikoUI.Core.Layout.KumikoViewport.MaxOffset.get -> KumikoUI.Core.Rendering.KumikoPoint
+KumikoUI.Core.Layout.KumikoViewport.MaxScale.get -> float
+KumikoUI.Core.Layout.KumikoViewport.MinScale.get -> float
+KumikoUI.Core.Layout.KumikoViewport.Offset.get -> KumikoUI.Core.Rendering.KumikoPoint
+KumikoUI.Core.Layout.KumikoViewport.PanBy(float dx, float dy) -> KumikoUI.Core.Layout.KumikoViewport
+KumikoUI.Core.Layout.KumikoViewport.Reanchor(KumikoUI.Core.Rendering.KumikoPoint contentPoint, KumikoUI.Core.Rendering.KumikoPoint viewportAnchor) -> KumikoUI.Core.Layout.KumikoViewport
+KumikoUI.Core.Layout.KumikoViewport.Scale.get -> float
+KumikoUI.Core.Layout.KumikoViewport.ScrollTo(KumikoUI.Core.Rendering.KumikoPoint offset) -> KumikoUI.Core.Layout.KumikoViewport
+KumikoUI.Core.Layout.KumikoViewport.ViewportSize.get -> KumikoUI.Core.Rendering.KumikoSize
+KumikoUI.Core.Layout.KumikoViewport.ViewportToContent(KumikoUI.Core.Rendering.KumikoPoint viewportPoint) -> KumikoUI.Core.Rendering.KumikoPoint
+KumikoUI.Core.Layout.KumikoViewport.VisibleBounds.get -> KumikoUI.Core.Rendering.KumikoRect
+KumikoUI.Core.Layout.KumikoViewport.VisibleHeight.get -> float
+KumikoUI.Core.Layout.KumikoViewport.VisibleWidth.get -> float
+KumikoUI.Core.Layout.KumikoViewport.WithCentersSmallContent(bool centersSmallContent) -> KumikoUI.Core.Layout.KumikoViewport
+KumikoUI.Core.Layout.KumikoViewport.WithContentSize(KumikoUI.Core.Rendering.KumikoSize contentSize) -> KumikoUI.Core.Layout.KumikoViewport
+KumikoUI.Core.Layout.KumikoViewport.WithScaleLimits(float minScale, float maxScale) -> KumikoUI.Core.Layout.KumikoViewport
+KumikoUI.Core.Layout.KumikoViewport.WithViewportSize(KumikoUI.Core.Rendering.KumikoSize viewportSize) -> KumikoUI.Core.Layout.KumikoViewport
+KumikoUI.Core.Layout.KumikoViewport.ZoomAt(float scale, KumikoUI.Core.Rendering.KumikoPoint viewportAnchor) -> KumikoUI.Core.Layout.KumikoViewport
+KumikoUI.Core.Layout.KumikoViewport.ZoomBy(float factor, KumikoUI.Core.Rendering.KumikoPoint viewportAnchor) -> KumikoUI.Core.Layout.KumikoViewport
+override KumikoUI.Core.Layout.KumikoViewport.Equals(object? obj) -> bool
+override KumikoUI.Core.Layout.KumikoViewport.GetHashCode() -> int
+override KumikoUI.Core.Layout.KumikoViewport.ToString() -> string!
+static KumikoUI.Core.Layout.KumikoViewport.FromScrollState(KumikoUI.Core.Models.ScrollState! state) -> KumikoUI.Core.Layout.KumikoViewport
+static KumikoUI.Core.Layout.KumikoViewport.operator !=(KumikoUI.Core.Layout.KumikoViewport left, KumikoUI.Core.Layout.KumikoViewport right) -> bool
+static KumikoUI.Core.Layout.KumikoViewport.operator ==(KumikoUI.Core.Layout.KumikoViewport left, KumikoUI.Core.Layout.KumikoViewport right) -> bool
+KumikoUI.Core.Layout.KumikoViewport.Relayout(KumikoUI.Core.Rendering.KumikoSize contentSize, KumikoUI.Core.Rendering.KumikoSize viewportSize, KumikoUI.Core.Rendering.KumikoPoint relativeAnchor) -> KumikoUI.Core.Layout.KumikoViewport
