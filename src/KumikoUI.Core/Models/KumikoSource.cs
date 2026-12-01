@@ -2140,7 +2140,7 @@ public sealed partial class KumikoSource : IDisposable
             }
             else
             {
-                written = column.ResolvePath(item.GetType()).TrySetValue(item, value, _comparer.Culture, _strings, out error);
+                written = column.ResolvePath(item.GetType()).TrySetValue(item, value, column.ValueType, _comparer.Culture, _strings, out error);
             }
 
             if (written)

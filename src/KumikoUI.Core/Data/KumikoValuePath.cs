@@ -85,7 +85,17 @@ internal sealed class KumikoValuePath
     /// <see cref="TrySetValue(object, object?, System.Globalization.CultureInfo, out string?)"/>, with the
     /// conversion's messages taken from <paramref name="strings"/>.
     /// </summary>
-    public bool TrySetValue(object item, object? value, System.Globalization.CultureInfo culture, KumikoUI.Core.Models.KumikoStrings strings, out string? error)
+    public bool TrySetValue(object item, object? value, System.Globalization.CultureInfo culture, KumikoUI.Core.Models.KumikoStrings strings, out string? error) =>
+        TrySetValue(item, value, valueType: null, culture, strings, out error);
+
+    /// <summary>
+    /// Writes <paramref name="value"/> at the path like
+    /// <see cref="TrySetValue(object, object?, System.Globalization.CultureInfo, KumikoUI.Core.Models.KumikoStrings, out string?)"/>.
+    /// When the last segment's accessor reports <see cref="object"/> (dictionary, dynamic and data rows), the value is
+    /// converted to <paramref name="valueType"/> (the column's <see cref="KumikoUI.Core.Models.KumikoColumn.ValueType"/>)
+    /// when it is set, else to the runtime type of the current value, else stored as it is; null is stored as it is.
+    /// </summary>
+    public bool TrySetValue(object item, object? value, Type? valueType, System.Globalization.CultureInfo culture, KumikoUI.Core.Models.KumikoStrings strings, out string? error)
     {
         error = null;
         if (_names.Length == 0) return false;
@@ -103,10 +113,16 @@ internal sealed class KumikoValuePath
         var last = Accessor(_names.Length - 1, parent);
         if (last is null || !last.CanWrite) return false;
 
-        if (!(value is null ? !last.PropertyType.IsValueType || Nullable.GetUnderlyingType(last.PropertyType) != null
-                            : last.PropertyType.IsInstanceOfType(value)))
+        // An object-typed slot (a dictionary entry, a dynamic member) takes null as it is, and converts other values
+        // to the column's ValueType, else to the type of the value it holds, else stores them as they are.
+        var targetType = last.PropertyType;
+        if (targetType == typeof(object) && value is not null)
+            targetType = valueType ?? (last.CanRead ? last.GetValue(parent)?.GetType() : null) ?? typeof(object);
+
+        if (!(value is null ? !targetType.IsValueType || Nullable.GetUnderlyingType(targetType) != null
+                            : targetType.IsInstanceOfType(value)))
         {
-            if (!KumikoValueConverter.TryConvert(value, last.PropertyType, culture, strings, out value, out error))
+            if (!KumikoValueConverter.TryConvert(value, targetType, culture, strings, out value, out error))
                 return false;
         }
 

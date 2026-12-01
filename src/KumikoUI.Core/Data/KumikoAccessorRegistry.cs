@@ -14,6 +14,9 @@ namespace KumikoUI.Core.Data;
 /// <item>providers registered for the item's type or one of its base types (<see cref="Register"/>),
 /// including the ones the <c>[KumikoGridItem]</c> source generator registers;</item>
 /// <item>providers added for every type (<see cref="AddProvider"/>);</item>
+/// <item>the built-in row providers, while <see cref="IsDictionaryRowAccessSupported"/> is true: dictionary entries by
+/// key (<see cref="KumikoDictionaryAccessorProvider"/>), then the dynamic members of a <see cref="System.Dynamic.DynamicObject"/>
+/// (<see cref="KumikoDynamicObjectAccessorProvider"/>; a CLR property that reflection finds comes first for those);</item>
 /// <item>reflection, when <see cref="IsReflectionPropertyAccessSupported"/> is true.</item>
 /// </list>
 /// A column's <see cref="Models.KumikoColumn.ValueAccessor"/> and <see cref="Models.KumikoColumn.ValueSetter"/>
@@ -28,6 +31,14 @@ public static class KumikoAccessorRegistry
     /// MSBuild property.
     /// </summary>
     public const string ReflectionSwitchName = "KumikoUI.Core.IsReflectionPropertyAccessSupported";
+
+    /// <summary>
+    /// The <see cref="AppContext"/> switch (and <c>RuntimeHostConfigurationOption</c>) that turns the built-in
+    /// dictionary and <see cref="System.Dynamic.DynamicObject"/> row providers off. They are on by default; set the
+    /// <c>KumikoDictionaryRowAccess</c> MSBuild property to false to bind a dictionary type's own CLR properties (such as
+    /// <c>Count</c>) instead of its entries.
+    /// </summary>
+    public const string DictionaryRowsSwitchName = "KumikoUI.Core.IsDictionaryRowAccessSupported";
 
     private static readonly object s_gate = new();
     private static readonly Dictionary<Type, IKumikoAccessorProvider> s_typeProviders = new();
@@ -52,6 +63,17 @@ public static class KumikoAccessorRegistry
                         "partial trimming keeps app types' metadata, which the reflection path reads.")]
     public static bool IsReflectionPropertyAccessSupported =>
         !AppContext.TryGetSwitch(ReflectionSwitchName, out bool enabled) || enabled;
+
+    /// <summary>
+    /// Whether rows that are string-keyed dictionaries (including <see cref="System.Dynamic.ExpandoObject"/>) or
+    /// <see cref="System.Dynamic.DynamicObject"/>s are read by key through <see cref="KumikoDictionaryAccessorProvider"/>
+    /// and <see cref="KumikoDynamicObjectAccessorProvider"/>. True unless the <see cref="DictionaryRowsSwitchName"/>
+    /// switch is false. Both providers are reflection-free, so they answer whatever
+    /// <see cref="IsReflectionPropertyAccessSupported"/> is.
+    /// </summary>
+    [FeatureSwitchDefinition(DictionaryRowsSwitchName)]
+    public static bool IsDictionaryRowAccessSupported =>
+        !AppContext.TryGetSwitch(DictionaryRowsSwitchName, out bool enabled) || enabled;
 
     /// <summary>
     /// Registers the accessor provider for <paramref name="itemType"/> and the types derived from it.
@@ -161,6 +183,20 @@ public static class KumikoAccessorRegistry
                 return accessor;
         }
 
+        if (IsDictionaryRowAccessSupported)
+        {
+            if (KumikoDictionaryAccessorProvider.Instance.GetAccessor(type, name) is { } entry)
+                return entry;
+
+            if (KumikoDynamicObjectAccessorProvider.Handles(type))
+            {
+                // As with the language runtime, an ordinary member of the dynamic object wins over a dynamic one.
+                if (IsReflectionPropertyAccessSupported && ReflectionAccessorFactory.Create(type, name) is { } clr)
+                    return clr;
+                return KumikoDynamicObjectAccessorProvider.Instance.GetAccessor(type, name);
+            }
+        }
+
         if (IsReflectionPropertyAccessSupported)
             return ReflectionAccessorFactory.Create(type, name);
 
@@ -171,6 +207,15 @@ public static class KumikoAccessorRegistry
     private static void ReportMissing(Type type, string name)
     {
         if (!s_reportedMissing.TryAdd((type, name), true)) return;
+        if (typeof(System.Dynamic.IDynamicMetaObjectProvider).IsAssignableFrom(type) &&
+            !KumikoDynamicObjectAccessorProvider.Handles(type))
+        {
+            Trace.TraceWarning(
+                $"KumikoUI: no accessor for member '{name}' of {type.FullName}: dynamic objects other than " +
+                "System.Dynamic.DynamicObject need the dynamic language runtime, which is not used. Set " +
+                "KumikoColumn.ValueAccessor/ValueSetter, copy the rows into dictionaries, or register an IKumikoAccessorProvider.");
+            return;
+        }
         Trace.TraceWarning(
             $"KumikoUI: no accessor for property '{name}' of {type.FullName}, and reflection property access is " +
             $"disabled ({ReflectionSwitchName}=false, the default for Native AOT and full trimming). Mark the type " +

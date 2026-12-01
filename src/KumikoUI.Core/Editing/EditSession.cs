@@ -417,14 +417,17 @@ public sealed class EditSession
     }
 
     /// <summary>
-    /// The type an edited value converts to: the property's declared type, else the type of the value
-    /// being replaced, else one implied by the column type; null to write the editor's value as it is.
+    /// The type an edited value converts to: the property's declared type, else the column's
+    /// <see cref="KumikoColumn.ValueType"/>, else the type of the value being replaced, else one implied by the
+    /// column type; null to write the editor's value as it is.
     /// </summary>
     private static Type? TargetType(object item, KumikoColumn column, object? originalValue)
     {
         if (column.ValueSetter == null && !string.IsNullOrEmpty(column.PropertyName) &&
             column.ResolvePath(item.GetType()).ValueType is { } declared && declared != typeof(object))
             return declared;
+        if (column.ValueType != null)
+            return column.ValueType;
         if (originalValue != null)
             return originalValue.GetType();
         return column.ColumnType switch

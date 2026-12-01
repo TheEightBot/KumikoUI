@@ -45,6 +45,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 - [Supported platforms](#supported-platforms)
 - [Getting Started](#getting-started)
 - [Columns](#columns)
+- [Row Sources](#row-sources)
 - [Action Button Columns](#action-button-columns)
 - [Sorting and Filtering](#sorting-and-filtering)
 - [Grouping](#grouping)
@@ -796,6 +797,47 @@ Pin the first rows so they stay visible while the rest scroll:
 ```xml
 <kumiko:KumikoDataGrid FrozenRowCount="2" />
 ```
+
+---
+
+## Row Sources
+
+Rows do not need CLR properties. Rows held as `Dictionary<string, object?>`, `ExpandoObject` (JSON from an API, CSV imports, user-defined fields) or a `DynamicObject` property bag bind by key with no app code: a column's `PropertyName` names the key, and display, sorting, filtering, grouping, summaries and editing work as for properties.
+
+| Row type | Read | Write |
+|---|---|---|
+| `IDictionary<string, object?>`: `Dictionary`, `ExpandoObject`, the concurrent and sorted dictionaries | yes | yes; writing a missing key adds it |
+| `IReadOnlyDictionary<string, object?>` | yes | no |
+| The non-generic `IDictionary` with string keys: `Hashtable`, `Dictionary<string, int>` and other boxed values | yes | yes |
+| `DynamicObject` subclasses, through `TryGetMember` / `TrySetMember` | yes | when the row accepts it |
+
+A key is matched exactly first, then ignoring case. A missing key reads as null. A dotted path reads through nested dictionaries (`"Address.City"`); a key that itself contains a dot needs a `ValueAccessor`. These accessors report `object`, so an edit converts to the type of the value the cell holds; set `KumikoColumn.ValueType` to choose the type, which also covers empty cells (a nullable type such as `int?` takes empty text as null, and invalid text is refused with the usual localized message):
+
+<!-- snippet: maui -->
+```xml
+<core:KumikoColumn Header="Qty" PropertyName="Qty" ColumnType="Numeric" ValueType="{x:Type x:Int32}" />
+```
+
+When the keys are only known at run time, `KumikoColumnFactory.FromDictionaries` builds the columns: the union of the keys of the first 100 rows (`sampleSize`) in the order they are first seen, with the column type and alignment taken from each key's first non-null value, using the same mapping as [generated columns](#generated-columns):
+
+```csharp
+var rows = new ObservableCollection<object>
+{
+    new Dictionary<string, object?> { ["Product"] = "Bolt", ["Qty"] = 40, ["Price"] = 0.25m },
+    new Dictionary<string, object?> { ["Product"] = "Nut", ["Qty"] = 12 },
+};
+foreach (var column in KumikoColumnFactory.FromDictionaries(rows))
+{
+    if (column.PropertyName == "Price")
+        column.Format = "C2";
+    kumiko.Columns.Add(column);
+}
+kumiko.ItemsSource = rows;
+```
+
+`ExpandoObject` raises `PropertyChanged`, so its cells update by themselves. Plain dictionaries raise nothing: after changing their entries in code, call `kumiko.DataSource.Refresh()`. A `DynamicObject`'s ordinary CLR properties win over its dynamic members while reflection can see them, as with `dynamic` in C#. Other `IDynamicMetaObjectProvider` objects, such as those of other dynamic languages, are not read: copy them into dictionaries or use `ValueAccessor`.
+
+The dictionary and `DynamicObject` providers (`KumikoDictionaryAccessorProvider`, `KumikoDynamicObjectAccessorProvider`) are reflection-free and work under Native AOT and full trimming. They run after your own providers and before reflection (see [Native AOT and Trimming](#native-aot-and-trimming)), so a provider you register for a dictionary type wins. They are on by default; to bind a dictionary type's own properties (`Count`, `Keys`) instead of its entries, set the `KumikoDictionaryRowAccess` MSBuild property to `false` (the `KumikoUI.Core.IsDictionaryRowAccessSupported` runtime switch).
 
 ---
 
@@ -3073,8 +3115,9 @@ All KumikoUI packages are marked `IsAotCompatible` and build with no trimming or
 
 1. **Column delegates**: `ValueAccessor` and `ValueSetter` on `KumikoColumn` (and `EditorDisplaySelector` / `EditorValueSelector` for ComboBox items).
 2. **Generated accessors** for types marked `[KumikoGridItem]` (`KumikoUI.Core.Data`). The `KumikoUI.Core` package includes the source generator, which registers the accessors when the assembly loads.
-3. **Registered providers**: `KumikoAccessorRegistry.Register(type, provider)` or `AddProvider(provider)` with your own `IKumikoAccessorProvider`, for example to read dictionary entries.
-4. **Reflection**, for everything else. It is turned off automatically for `PublishAot=true` and `TrimMode=full`, because those publishes remove the metadata it reads; partial trimming (the .NET MAUI default) keeps it on. Set the `KumikoReflectionPropertyAccess` MSBuild property to `true` or `false` to override.
+3. **Registered providers**: `KumikoAccessorRegistry.Register(type, provider)` or `AddProvider(provider)` with your own `IKumikoAccessorProvider`.
+4. **Built-in row providers** for dictionary, `ExpandoObject` and `DynamicObject` rows ([Row Sources](#row-sources)), which need no reflection. `DynamicObject` rows are read without the dynamic language runtime, but the framework marks the `DynamicObject` constructor as needing dynamic code, so a Native AOT app that defines its own `DynamicObject` row type sees `IL3050` there and suppresses it for that type.
+5. **Reflection**, for everything else. It is turned off automatically for `PublishAot=true` and `TrimMode=full`, because those publishes remove the metadata it reads; partial trimming (the .NET MAUI default) keeps it on. Set the `KumikoReflectionPropertyAccess` MSBuild property to `true` or `false` to override.
 
 With reflection off, a property that no tier can serve reads as `null`, edits to it are ignored, and a warning naming the type and property is traced once.
 

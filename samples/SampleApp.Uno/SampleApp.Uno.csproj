@@ -146,6 +146,7 @@
     <Compile Include="../Shared/RemoteOrders.cs" Link="Shared/RemoteOrders.cs" />
     <Compile Include="../Shared/RemoteQueryOrders.cs" Link="Shared/RemoteQueryOrders.cs" />
     <Compile Include="../Shared/AutoColumnsData.cs" Link="Shared/AutoColumnsData.cs" />
+    <Compile Include="../Shared/DictionaryRowsData.cs" Link="Shared/DictionaryRowsData.cs" />
     <Compile Include="../Shared/SubtitleHeaderRenderer.cs" Link="Shared/SubtitleHeaderRenderer.cs" />
     <Compile Include="../Shared/SignedSummaryCellRenderer.cs" Link="Shared/SignedSummaryCellRenderer.cs" />
     <Compile Include="../Shared/FilterPopupDemo.cs" Link="Shared/FilterPopupDemo.cs" />
