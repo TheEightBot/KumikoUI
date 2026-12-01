@@ -197,7 +197,13 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
                 Refuse(field, warning, invalid);
                 continue;
             }
-            // DataAnnotations (#352) join here once they land: the column's attributes check newValue.
+            // The property's validation attributes (#352), before anything is written, as a cell commit does
+            if (_session.AnnotationValidation == KumikoAnnotationValidation.On &&
+                EditSession.CheckAnnotations(Item, field.Column, newValue, strings) is { IsValid: false } annotation)
+            {
+                Refuse(field, annotation.ErrorMessage ?? strings.EnterValidValue, invalid);
+                continue;
+            }
             changes.Add((field, newValue));
         }
         if (invalid.Count > 0)
