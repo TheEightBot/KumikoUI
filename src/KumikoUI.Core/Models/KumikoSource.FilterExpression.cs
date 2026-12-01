@@ -19,7 +19,7 @@ public partial class KumikoSource
 
     /// <summary>
     /// Raised on the source's thread after <see cref="FilterExpression"/> changed: through
-    /// <see cref="SetFilterExpression"/>, <see cref="ClearAllFilters"/> or <see cref="KumikoLayoutState.ApplyTo"/>.
+    /// <see cref="SetFilterExpression"/>, <see cref="ClearAllFilters"/> or <see cref="KumikoLayoutState.ApplyTo(KumikoSource)"/>.
     /// </summary>
     public event EventHandler<KumikoFilterExpressionChangedEventArgs>? FilterExpressionChanged;
 
@@ -95,9 +95,9 @@ public partial class KumikoSource
         foreach (var col in _columns)
         {
             if (!_filterExpressionKeys.Contains(col.LayoutKey)) continue;
-            // A value accessor or the item itself (empty path) may depend on any property.
-            if (col.ValueAccessor != null || string.IsNullOrEmpty(col.PropertyName) ||
-                PropertyPathAffected(col.PropertyName, propName))
+            // A value accessor, a computer or the item itself (empty path) may depend on any property; an expression
+            // column on the properties it reads; unbound storage on its own name (#378).
+            if (col.ValueDependsOn(propName))
                 return true;
         }
         return false;
@@ -111,7 +111,9 @@ public partial class KumikoSource
         {
             // The key the column is matched by may have changed, to or from a referenced one.
             nameof(KumikoColumn.Key) or nameof(KumikoColumn.PropertyName) => true,
-            nameof(KumikoColumn.ValueAccessor) or nameof(KumikoColumn.ColumnType) => FilterExpressionReads(column),
+            nameof(KumikoColumn.ValueAccessor) or nameof(KumikoColumn.ColumnType)
+                or nameof(KumikoColumn.ValueComputer) or nameof(KumikoColumn.Expression) or nameof(KumikoColumn.IsUnbound) // #378
+                or nameof(KumikoColumn.FilterCompareOptions) => FilterExpressionReads(column), // #373
             _ => false,
         };
     }
@@ -193,11 +195,12 @@ internal sealed class FilterExpressionSpec
     }
 
     /// <summary>
-    /// The comparer a condition on <paramref name="column"/> uses: the build's. This is the one place to give a
-    /// column its own text rules (case sensitivity per column), so the expression compares as the column's own
-    /// filter does.
+    /// The comparer a condition on <paramref name="column"/> uses: the column's filter comparer
+    /// (<see cref="KumikoColumn.FilterCompareOptions"/>, #373), else the build's, so the expression compares as the
+    /// column's own filter does.
     /// </summary>
-    private static KumikoComparer ConditionComparer(KumikoColumn column, KumikoComparer comparer) => comparer;
+    private static KumikoComparer ConditionComparer(KumikoColumn column, KumikoComparer comparer) =>
+        column.ResolveFilterComparer(comparer);
 
     /// <summary>Whether <paramref name="item"/> passes this node.</summary>
     public bool Evaluate(object item)

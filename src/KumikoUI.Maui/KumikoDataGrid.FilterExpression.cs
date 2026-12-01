@@ -21,7 +21,7 @@ public partial class KumikoDataGrid
     /// column filters and the predicate set with <see cref="KumikoSource.SetFilter"/>. Setting it calls
     /// <see cref="KumikoSource.SetFilterExpression"/>, which keeps a read-only copy; the property then holds that copy,
     /// and follows the source when the expression changes there (<see cref="KumikoSource.ClearAllFilters"/>, a layout
-    /// applied with <see cref="ApplyLayoutState"/>). Two-way. To change the expression, assign a new tree (or a
+    /// applied with <see cref="ApplyLayoutState(KumikoLayoutState)"/>). Two-way. To change the expression, assign a new tree (or a
     /// changed <see cref="KumikoFilterExpression.Clone"/>).
     /// </summary>
     public KumikoFilterExpression? FilterExpression
