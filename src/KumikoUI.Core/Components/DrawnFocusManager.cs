@@ -3,10 +3,11 @@ using KumikoUI.Core.Input;
 namespace KumikoUI.Core.Components;
 
 /// <summary>
-/// Manages keyboard focus among drawn components.
-/// Only one component at a time can have focus.
+/// Manages keyboard focus among drawn components: only one at a time has focus. Any drawn control can own one,
+/// register its components, and route keys and pointer presses through <see cref="DispatchKey"/> and
+/// <see cref="DispatchPointer"/>.
 /// </summary>
-internal class DrawnFocusManager
+public sealed class DrawnFocusManager
 {
     private readonly List<DrawnComponent> _components = new();
     private DrawnComponent? _focused;

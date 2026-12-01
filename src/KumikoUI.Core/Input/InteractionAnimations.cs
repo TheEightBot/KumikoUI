@@ -211,8 +211,6 @@ internal sealed class InteractionAnimations
     private float Progress(float start, float duration)
     {
         if (float.IsNaN(start)) return 1f;
-        float t = Math.Clamp((_now - start) / duration, 0f, 1f);
-        float inverse = 1f - t;
-        return 1f - inverse * inverse * inverse;
+        return KumikoTransition.EaseOut((_now - start) / duration);
     }
 }

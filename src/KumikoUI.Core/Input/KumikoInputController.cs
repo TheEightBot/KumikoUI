@@ -254,8 +254,12 @@ public sealed partial class KumikoInputController
     /// <summary>Raised on the second tap of a double-tap on a data cell.</summary>
     public event EventHandler<RowTappedEventArgs>? RowDoubleTapped;
 
-    /// <summary>The popup manager the hosts draw overlays from.</summary>
-    internal PopupManager PopupManager => _popupManager;
+    /// <summary>
+    /// The grid's popup stack (filter popups, editor drop-downs, menus, the column chooser and the search panel). A
+    /// host passes it to the frame so popups draw on top, and reads <see cref="PopupManager.TryGetVisibleBounds"/> to
+    /// redraw only the popups' area while a caret blinks. The grid opens and closes its popups itself.
+    /// </summary>
+    public PopupManager PopupManager => _popupManager;
 
     /// <summary>
     /// The popup the grid has open on top of its cells, such as a column's <see cref="DrawnFilterPopup"/>, or null
