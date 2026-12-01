@@ -201,7 +201,7 @@ public sealed class KumikoIncrementalLoader
     {
         get
         {
-            if (_source is not { } source) return LoadMoreRowKind.None;
+            if (_source is not { } source || _owner.IsRemoteActive) return LoadMoreRowKind.None; // inactive in remote mode (#359)
             return _state switch
             {
                 KumikoLoadMoreState.Loading => LoadMoreRowKind.Loading,
@@ -305,7 +305,7 @@ public sealed class KumikoIncrementalLoader
     /// <param name="viewportHeight">The viewport height.</param>
     internal void ObserveFrame(int lastVisibleRow, int rowCount, int rowsPerViewport, float offsetY, float viewportHeight)
     {
-        if (_disposed || _source is not { } source || _owner.IsDetachedOrDisposed) return;
+        if (_disposed || _source is not { } source || _owner.IsDetachedOrDisposed || _owner.IsRemoteActive) return;
         _context ??= SynchronizationContext.Current;
         _rowsPerViewport = rowsPerViewport;
 
@@ -354,7 +354,7 @@ public sealed class KumikoIncrementalLoader
 
     private Task<int> Start(KumikoLoadMoreTrigger trigger)
     {
-        if (_disposed || _source is not { } source) return Task.FromResult(0);
+        if (_disposed || _source is not { } source || _owner.IsRemoteActive) return Task.FromResult(0);
         if (_state == KumikoLoadMoreState.Loading) return _inflight ?? Task.FromResult(0);
         if (!source.HasMoreItems)
         {

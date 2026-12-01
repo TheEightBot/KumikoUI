@@ -97,6 +97,18 @@ internal sealed class ViewBuildSettings
     public required Dictionary<string, ItemReader> SummaryReaders { get; init; }
 
     /// <summary>
+    /// The groups a remote source returned (#359), drawn instead of grouping the items locally: each group's rows are
+    /// the items from its <see cref="RemoteGroupNode.ItemStart"/>. Null when the server does not group.
+    /// </summary>
+    public List<RemoteGroupNode>? RemoteGroups { get; init; }
+
+    /// <summary>The server's table summaries, shown instead of aggregating the rows (#359); null to aggregate.</summary>
+    public IReadOnlyDictionary<string, object?>? RemoteTableSummaries { get; init; }
+
+    /// <summary>Whether the group and caption summaries of <see cref="RemoteGroups"/> come from the server (#359).</summary>
+    public bool RemoteGroupSummaries { get; init; }
+
+    /// <summary>
     /// Build the row keys, the row-key index and the item index too, so publishing the view on the source's thread
     /// costs no pass over the rows (background builds).
     /// </summary>
@@ -112,7 +124,7 @@ internal sealed class ViewBuildSettings
 /// and caption summaries. Pure: it reads only the settings and the items, so it runs on the source's thread for a
 /// synchronous rebuild and on a worker for a background one (#254). Checks <see cref="CancellationToken"/> as it goes.
 /// </summary>
-internal sealed class ViewBuilder
+internal sealed partial class ViewBuilder
 {
     private const int CheckMask = 0x3FF; // check for cancellation every 1024 rows
 
@@ -151,10 +163,17 @@ internal sealed class ViewBuilder
         view.CollectionVersion = settings.CollectionVersion;
 
         var builder = new ViewBuilder(settings, view, ct);
-        builder.Filter();
-        builder.Sort();
-        if (settings.Groups.Length > 0)
-            builder.Group();
+        if (settings.RemoteGroups is { } remoteGroups && settings.Groups.Length > 0)
+        {
+            builder.BuildRemoteGroups(remoteGroups); // the server grouped, sorted and filtered (#359)
+        }
+        else
+        {
+            builder.Filter();
+            builder.Sort();
+            if (settings.Groups.Length > 0)
+                builder.Group();
+        }
         ComputeTableSummaries(view, settings, ct);
         if (settings.BuildLookups)
             builder.BuildLookups();
@@ -614,6 +633,20 @@ internal sealed class ViewBuilder
         view.TopSummaries.Clear();
         view.BottomSummaries.Clear();
         view.TableSummarySlots.Clear();
+
+        if (settings.RemoteTableSummaries is { } remote)
+        {
+            // The server's values over the whole query (#359): nothing is aggregated, nothing updates in place.
+            view.TableAggregates.Clear();
+            foreach (var row in settings.TableSummaries)
+            {
+                var list = row.Position == SummaryPosition.Top ? view.TopSummaries : view.BottomSummaries;
+                view.TableSummarySlots.Add(new TableSummarySlot(row.Name, row.Title, row.Columns, list, list.Count));
+                list.Add(SummaryText.BuildRowFromValues(row.Name, row.Title, row.Columns,
+                    d => KumikoRemoteResult.Lookup(remote, d), settings.Comparer.Culture, settings.Strings));
+            }
+            return;
+        }
 
         // One aggregate per property for every table summary row: they all cover the visible rows.
         var aggregates = view.TableAggregates;
