@@ -28,7 +28,9 @@
             <StackPanel Orientation="Horizontal" Padding="16,4" Spacing="8">
                 <!-- KumikoDataGrid.GridSelectionMode: None, Single, Multiple, Extended -->
                 <Button x:Name="modeToggle" Content="Selection: Extended" Click="OnToggleModeClicked" />
-                <!-- KumikoLayoutState: GetLayoutState().ToJson() and ApplyLayoutState(FromJson(...)) -->
+                <!-- KumikoDataGrid.GroupDescriptions: group by department, collapse a group, then save the layout -->
+                <Button x:Name="groupToggle" Content="Group: Off" Click="OnToggleGroupClicked" />
+                <!-- KumikoLayoutState with every part: GetLayoutState(options).ToJson() and ApplyLayoutState(FromJson(...), options) -->
                 <Button x:Name="saveLayoutButton" Content="Save Layout" Click="OnSaveLayoutClicked" />
                 <Button x:Name="restoreLayoutButton" Content="Restore Layout" Click="OnRestoreLayoutClicked" />
                 <!-- KumikoSource.Culture and Strings: the language of numbers, dates and the grid's own text -->

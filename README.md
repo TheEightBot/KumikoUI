@@ -685,7 +685,32 @@ if (File.Exists(layoutPath))
 
 The JSON comes from a System.Text.Json source generator, so it works with Native AOT and full trimming. `FromJson` ignores properties it does not know and throws a `JsonException` for text that is not a layout.
 
-Columns are matched by name: `KumikoColumn.Key` when you set it, otherwise `PropertyName`. Give a column a `Key` when it has no property name (a template or action column) or when two columns show the same property; a column with neither is not saved. Saved layouts survive changes to the columns: a saved column the grid no longer has is ignored, and a column the layout does not mention keeps its place and settings. The sort and the grouping are replaced as a whole. Restoring is one change (one rebuild); it raises the sort and filter events. A predicate set with `DataSource.SetFilter`, delegates such as `GroupDescription.KeySelector` and which groups are expanded are not saved; a saved group whose property is already grouped by keeps your `GroupDescription` with its selectors. Without a host control, `KumikoLayoutState.Capture(source)` and `state.ApplyTo(source)` do the same on a `KumikoSource`.
+Columns are matched by name: `KumikoColumn.Key` when you set it, otherwise `PropertyName`. Give a column a `Key` when it has no property name (a template or action column) or when two columns show the same property; a column with neither is not saved. Saved layouts survive changes to the columns: a saved column the grid no longer has is ignored, and a column the layout does not mention keeps its place and settings. The sort and the grouping are replaced as a whole. Restoring is one change (one rebuild); it raises the sort and filter events. A predicate set with `DataSource.SetFilter` and delegates such as `GroupDescription.KeySelector` are not saved; a saved group whose property is already grouped by keeps your `GroupDescription` with its selectors. Without a host control, `KumikoLayoutState.Capture(source)` and `state.ApplyTo(source)` do the same on a `KumikoSource`.
+
+By default a layout holds the columns and the grouping, as in version 1. Version 2 of the format can also hold which groups are expanded, the selection, the scroll position and the summary rows. Ask for them with `KumikoLayoutCaptureOptions`, when you save and again when you restore:
+
+```csharp
+var options = new KumikoLayoutCaptureOptions
+{
+    Parts = KumikoLayoutParts.All,                       // or a mix, such as Default | GroupExpansion | Scroll
+    ItemKeySelector = item => ((Employee)item).Id.ToString() // a stable name for a row; needed for Selection and the scroll anchor
+};
+
+string layoutPath = Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "orders-grid-layout.json");
+File.WriteAllText(layoutPath, kumiko.GetLayoutState(options).ToJson());
+kumiko.ApplyLayoutState(KumikoLayoutState.FromJson(File.ReadAllText(layoutPath)), options);
+```
+
+| Part (`KumikoLayoutParts`) | What is saved | On restore |
+|---|---|---|
+| `Columns`, `Grouping` (the default) | As above | As above |
+| `GroupExpansion` | `DefaultGroupExpanded` and every group whose state differs from it, named by the keys of its path (`ExpandedGroups`), so nested groups work and keys of any type (numbers, dates, booleans, enums, text) come back as themselves | Replaces the expanded state before the one rebuild, so a background rebuild builds it straight away. Groups that no longer exist are ignored. Group keys made by a `GroupDescription.KeySelector` match only when the selector gives the same values |
+| `Selection` | The selected items and the current cell, by `ItemKeySelector` key | Waits for the rebuild when it runs in the background. Keys that no item has, and items a filter hides, are dropped. Skipped, with one trace warning, when there is no selector |
+| `Scroll` | `OffsetX`, `OffsetY` and, with a selector, the key of the first visible item | Goes through `ScrollToItem` and the scroller (the first visible item to the top, so variable row heights and changed data keep the same rows on screen), falling back to the offset, clamped to the content; works before the first layout pass |
+| `Summaries` | The table and group summary rows: name, position or levels, title and each aggregate's property, type, format and label | Replaces the rows (the host's `TableSummaryRows` and `GroupSummaryRows` collections follow). A `Custom` aggregate function and a custom cell renderer are code: they are kept from the grid's row of the same name, and a `Custom` aggregate with none is left out |
+
+A part is applied only when both the options ask for it and the layout holds it (`GetLayoutState` leaves the others `null`), so a layout saved by version 1 loads unchanged and `ApplyLayoutState(state)` without options behaves as before. Still not saved: the filter predicate, key and display text selectors, the caption summary, and the content of cells. `KumikoLayoutState.CurrentVersion` stays 1 (a shipped constant); `LatestVersion` is the version `GetLayoutState` writes.
 
 ### Choosing columns
 

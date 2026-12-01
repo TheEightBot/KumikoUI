@@ -38,7 +38,7 @@ public partial class KumikoDataGrid
     /// <summary>
     /// Raised when a column was shown, hidden, frozen or moved, by the user (the chooser, a header drag, the column menu)
     /// or in code, and once for a Reset; see <see cref="KumikoSource.ColumnsChanged"/>. Save the layout
-    /// (<see cref="GetLayoutState"/>) from here to keep what the user chose.
+    /// (<see cref="GetLayoutState()"/>) from here to keep what the user chose.
     /// </summary>
     public event EventHandler<KumikoColumnsChangedEventArgs>? ColumnsChanged;
 

@@ -62,6 +62,9 @@ public sealed partial class KumikoSelectionModel
     /// <summary>The data item of the current cell, or null when there is none or it is on a group row.</summary>
     public object? CurrentItem => _currentKey is GroupRowKey ? null : _currentKey;
 
+    /// <summary>The column of the current cell, or null (a saved layout names it).</summary>
+    internal KumikoColumn? CurrentColumn => _currentColumn;
+
     /// <summary>
     /// Whether a cell editor is open. The input controller and the host controls keep it in step with the
     /// <see cref="Editing.EditSession"/>; it is read-only for application code.
