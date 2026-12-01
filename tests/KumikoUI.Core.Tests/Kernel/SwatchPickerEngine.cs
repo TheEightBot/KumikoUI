@@ -97,7 +97,7 @@ internal sealed class SwatchPickerEngine : IKumikoControlEngine
 
     internal void OpenSwatches(SwatchButton from)
     {
-        OpenPopup = new SwatchPopup(this) { Bounds = new KumikoRect(0, 0, 90, 30 * Swatches.Length) };
+        OpenPopup = new SwatchPopup(this) { Bounds = new KumikoRect(0, 0, 90, 30f * Swatches.Length) };
         Popups.Show(OpenPopup, from.Bounds);
         _host?.InvalidateFrame();
     }
@@ -142,7 +142,7 @@ internal sealed class SwatchPickerEngine : IKumikoControlEngine
         public override void OnDraw(IDrawingContext ctx)
         {
             for (int i = 0; i < Swatches.Length; i++)
-                ctx.FillRect(new KumikoRect(Bounds.X, Bounds.Y + 30 * i, Bounds.Width, 30), Paints.Get(Swatches[i]));
+                ctx.FillRect(new KumikoRect(Bounds.X, Bounds.Y + 30f * i, Bounds.Width, 30), Paints.Get(Swatches[i]));
         }
 
         public override bool OnPointerDown(KumikoPointerEventArgs e)

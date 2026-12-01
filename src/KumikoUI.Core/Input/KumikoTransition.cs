@@ -14,7 +14,7 @@ public sealed class KumikoTransition
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="durationMs"/> is not greater than zero.</exception>
     public KumikoTransition(float durationMs)
     {
-        if (!(durationMs > 0)) throw new ArgumentOutOfRangeException(nameof(durationMs), "The duration must be greater than zero.");
+        if (float.IsNaN(durationMs) || durationMs <= 0) throw new ArgumentOutOfRangeException(nameof(durationMs), "The duration must be greater than zero.");
         DurationMs = durationMs;
     }
 
