@@ -43,6 +43,7 @@
             <NavigationViewItem Content="Remote Data" Tag="RemoteData" />
             <NavigationViewItem Content="Selection Column" Tag="SelectionColumn" />
             <NavigationViewItem Content="Auto Columns" Tag="AutoColumns" />
+            <NavigationViewItem Content="Dictionary Rows" Tag="DictionaryRows" />
             <NavigationViewItem Content="Empty View" Tag="EmptyView" />
             <NavigationViewItem Content="Filter Popup" Tag="FilterPopup" />
             <NavigationViewItem Content="Export" Tag="Export" />

@@ -61,6 +61,7 @@ grid scrolls the edited cell into view (see [docs/TEXT-INPUT.md](../docs/TEXT-IN
 | **Styling** (`StylingPage`) | An image column, switching `KumikoStyle.IconProvider` between the built-in set and `KumikoFontIconProvider`, `CellStyleResolver`, `RowStyleResolver`, `AlternateRowBackground` | Images, Icons, Per-cell and per-row styles |
 | **Auto Columns** (`AutoColumnsPage`) | Columns generated from `[KumikoGridItem]` models and their DataAnnotations attributes, `AutoGeneratingColumn`, switching the item type; `AnnotationValidation="On"` refuses edits that break the models' `[Required]`, `[StringLength]`, `[Range]`, `[RegularExpression]` and custom attributes | Generated columns, Validation attributes |
 | **Events** (`EventsPage`) | A log of `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `RowDoubleTapped`, `CellValueChanged`, `ValidationFailed` and `SelectionChanged`; the four selection modes; a `CellValidator`; `KumikoLayoutState` save and restore; `Culture` and `Strings`; `ScrollSettings`; `ClipboardCopyIncludesHeaders` | Host Properties, Commands and Events, Selection, Validation, Localization, Scrolling, Saving and restoring the layout |
+| **Dictionary Rows** (`DictionaryRowsPage`) | `Dictionary<string, object?>` and `ExpandoObject` rows read, sorted, filtered and edited by key with no accessor code; columns built by `KumikoColumnFactory.FromDictionaries`, with `ValueType` set so edits convert in empty cells; a key added at run time | Row sources |
 
 ## Checking the MAUI sample with DevFlow
 

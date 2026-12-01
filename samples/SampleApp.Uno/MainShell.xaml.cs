@@ -81,6 +81,7 @@ public sealed partial class MainShell : Page
             "RemoteData" => typeof(RemoteDataPage),
             "SelectionColumn" => typeof(SelectionColumnPage),
             "AutoColumns" => typeof(AutoColumnsPage),
+            "DictionaryRows" => typeof(DictionaryRowsPage),
             "EmptyView" => typeof(EmptyViewPage),
             "FilterPopup" => typeof(FilterPopupPage),
             "Export" => typeof(ExportPage),

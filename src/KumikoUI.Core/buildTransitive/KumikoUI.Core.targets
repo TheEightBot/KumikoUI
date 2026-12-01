@@ -20,4 +20,18 @@
                                       Trim="true" />
     </ItemGroup>
   </Target>
+
+  <!--
+    Dictionary, ExpandoObject and DynamicObject rows are read by key through built-in, reflection-free providers.
+    They are on by default (AOT and trimming safe); set the KumikoDictionaryRowAccess MSBuild property to false to
+    turn them off and bind such a type's own CLR properties (Count, Keys) instead.
+  -->
+  <Target Name="KumikoConfigureDictionaryRowAccess"
+          BeforeTargets="GenerateRuntimeConfigurationFiles;PrepareForILLink;_ComputeIlcCompileInputs">
+    <ItemGroup Condition="'$(KumikoDictionaryRowAccess)' != '' and '@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'KumikoUI.Core.IsDictionaryRowAccessSupported'))' == ''">
+      <RuntimeHostConfigurationOption Include="KumikoUI.Core.IsDictionaryRowAccessSupported"
+                                      Value="$(KumikoDictionaryRowAccess)"
+                                      Trim="true" />
+    </ItemGroup>
+  </Target>
 </Project>

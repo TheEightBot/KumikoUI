@@ -43,6 +43,67 @@ public static class KumikoColumnFactory
     }
 
     /// <summary>
+    /// Returns a column for every key of dictionary rows (string-keyed dictionaries, including
+    /// <see cref="System.Dynamic.ExpandoObject"/>) and every dynamic member of <see cref="System.Dynamic.DynamicObject"/>
+    /// rows, for schema-less data whose keys are only known at run time.
+    /// </summary>
+    /// <remarks>
+    /// The keys are the union of the keys of the first <paramref name="sampleSize"/> rows, in the order they are first
+    /// seen; rows of other types and null rows are skipped (and count toward the sample). Each column's header and
+    /// <see cref="KumikoColumn.PropertyName"/> are the key. The runtime type of the first non-null value of a key picks
+    /// <see cref="KumikoColumn.ColumnType"/> and alignment with the mapping in the remarks of
+    /// <see cref="KumikoColumnFactory"/>; a key whose values are all null, or whose first value has a type without a
+    /// mapping, gets a <see cref="KumikoColumnType.Text"/> column. <see cref="KumikoColumn.ValueType"/> is left null, so an
+    /// edit converts to the type of the value it replaces; set it on the returned columns where rows may hold no value.
+    /// Reflection-free: works under Native AOT and full trimming. Modify the columns as needed and add them to the grid.
+    /// </remarks>
+    /// <param name="rows">The rows to sample; usually the grid's items.</param>
+    /// <param name="sampleSize">How many rows, from the start, to read keys and types from. At least 1.</param>
+    public static IReadOnlyList<KumikoColumn> FromDictionaries(IEnumerable<object?> rows, int sampleSize = 100)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentOutOfRangeException.ThrowIfLessThan(sampleSize, 1);
+
+        var keys = new List<string>();
+        var types = new Dictionary<string, Type?>(StringComparer.OrdinalIgnoreCase);
+        int sampled = 0;
+        foreach (object? row in rows)
+        {
+            if (sampled++ >= sampleSize) break;
+            if (row is null) continue;
+
+            IEnumerable<KeyValuePair<string, object?>> entries;
+            if (row is System.Dynamic.DynamicObject dynamicRow)
+                entries = KumikoDynamicObjectAccessorProvider.GetEntries(dynamicRow);
+            else if (!KumikoDictionaryAccessorProvider.TryGetEntries(row, out entries))
+                continue;
+
+            foreach (var (key, value) in entries)
+            {
+                if (string.IsNullOrEmpty(key)) continue;
+                if (!types.TryGetValue(key, out var known))
+                {
+                    keys.Add(key);
+                    types[key] = value?.GetType();
+                }
+                else if (known is null && value is not null)
+                {
+                    types[key] = value.GetType();
+                }
+            }
+        }
+
+        var columns = new List<KumikoColumn>(keys.Count);
+        foreach (string key in keys)
+        {
+            var type = types[key];
+            var column = type is null ? null : Create(new KumikoColumnMetadata(key, type));
+            columns.Add(column ?? new KumikoColumn { Header = key, PropertyName = key });
+        }
+        return columns;
+    }
+
+    /// <summary>
     /// Returns the column for one property, or null when its type cannot be shown in a column (see the remarks of
     /// <see cref="KumikoColumnFactory"/>). <see cref="KumikoColumnMetadata.AutoGenerate"/> is not checked here.
     /// </summary>
