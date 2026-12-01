@@ -34,7 +34,15 @@ public sealed partial class MvvmActionsPage : Page
         _viewModel.LoadData();
 
         actionsGrid.ItemsSource = _viewModel.Employees;
+
+        // The view state outlives the page, so the view model listens to it only while the page is shown.
+        Loaded += (_, _) => _viewModel.StartWatchingView();
+        Unloaded += (_, _) => _viewModel.StopWatchingView();
     }
+
+    private void OnSortBySalaryClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) => _viewModel.SortBySalary();
+
+    private void OnResetViewClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) => _viewModel.ResetView();
 
     private void OnSelectFirstClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) =>
         _viewModel.SelectedEmployee = _viewModel.Employees.FirstOrDefault();
@@ -186,6 +194,73 @@ public class MvvmActionsViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(SelectionSummary));
         });
     }
+
+    // Kept for the life of the app, as an app-level view model or a navigation service would keep it, so the
+    // sort and filters survive leaving and re-opening the page (each visit builds a new page and view model).
+    private static readonly KumikoViewState SharedEmployeesView = CreateDefaultView();
+
+    private static KumikoViewState CreateDefaultView()
+    {
+        var view = new KumikoViewState();
+        view.Sorts.Add(new KumikoSortState("Name", KumikoSortDirection.Ascending));
+        return view;
+    }
+
+    /// <summary>
+    /// Bound to the grid's <c>ViewState</c>: the sort, filters and grouping. The grid applies it and writes the user's
+    /// changes back into it.
+    /// </summary>
+    public KumikoViewState EmployeesView => SharedEmployeesView;
+
+    /// <summary>The current sort and filters, as the view model sees them.</summary>
+    public string ViewSummary
+    {
+        get
+        {
+            string sort = EmployeesView.Sorts.Count == 0
+                ? "none"
+                : string.Join(", ", EmployeesView.Sorts.Select(s =>
+                    s.ColumnKey + (s.Direction == KumikoSortDirection.Descending ? " ↓" : " ↑")));
+            string filters = EmployeesView.Filters.Count == 0
+                ? "none"
+                : string.Join(", ", EmployeesView.Filters.Select(f => f.ColumnKey));
+            return $"View model's view: sort {sort}; filters {filters}";
+        }
+    }
+
+    /// <summary>Sorts by salary from the view model, in one batch (one rebuild); the grid follows.</summary>
+    public void SortBySalary()
+    {
+        using (EmployeesView.DeferChanges())
+        {
+            EmployeesView.Sorts.Clear();
+            EmployeesView.Sorts.Add(new KumikoSortState("Salary", KumikoSortDirection.Descending));
+            EmployeesView.Sorts.Add(new KumikoSortState("Name", KumikoSortDirection.Ascending));
+        }
+    }
+
+    /// <summary>Puts the default view back.</summary>
+    public void ResetView()
+    {
+        using (EmployeesView.DeferChanges())
+        {
+            EmployeesView.Clear();
+            EmployeesView.Sorts.Add(new KumikoSortState("Name", KumikoSortDirection.Ascending));
+        }
+    }
+
+    /// <summary>Follow <see cref="EmployeesView"/> to keep <see cref="ViewSummary"/> current.</summary>
+    public void StartWatchingView()
+    {
+        EmployeesView.Changed -= OnViewChanged;
+        EmployeesView.Changed += OnViewChanged;
+        OnPropertyChanged(nameof(ViewSummary));
+    }
+
+    /// <summary>Stop following <see cref="EmployeesView"/>, so the shared state does not keep this view model alive.</summary>
+    public void StopWatchingView() => EmployeesView.Changed -= OnViewChanged;
+
+    private void OnViewChanged(object? sender, EventArgs e) => OnPropertyChanged(nameof(ViewSummary));
 
     /// <summary>Populates <see cref="Employees"/> with deterministic sample data.</summary>
     public void LoadData()

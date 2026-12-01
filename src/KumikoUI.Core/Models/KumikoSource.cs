@@ -1073,12 +1073,23 @@ public sealed partial class KumikoSource : IDisposable
     public void SetColumns(IEnumerable<KumikoColumn> columns)
     {
         VerifyAccess();
-        UnsubscribeFromColumns();
-        _columns = columns.ToList();
-        if (!_disposed && !_detached) SubscribeToColumns();
-        UpdateSortCache();
-        OnColumnsReplaced(); // the default layout for ResetColumnLayout (KumikoSource.Columns.cs)
-        RequestRebuild(); // the columns carry sort and filter state and feed summaries
+        // One batch, so a bound view state (KumikoSource.ViewState.cs) re-applied to the new columns costs no
+        // second rebuild.
+        BeginUpdate();
+        try
+        {
+            UnsubscribeFromColumns();
+            _columns = columns.ToList();
+            if (!_disposed && !_detached) SubscribeToColumns();
+            UpdateSortCache();
+            OnColumnsReplaced(); // the default layout for ResetColumnLayout (KumikoSource.Columns.cs)
+            RequestRebuild(); // the columns carry sort and filter state and feed summaries
+            RaiseColumnsReplaced();
+        }
+        finally
+        {
+            EndUpdate();
+        }
     }
 
     private void SubscribeToColumns()
