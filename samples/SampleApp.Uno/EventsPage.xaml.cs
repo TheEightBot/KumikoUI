@@ -32,6 +32,11 @@ public sealed partial class EventsPage : Page
         this.InitializeComponent();
         kumiko.ItemsSource = ShowcaseData.CreateRows(200, n => $"Assets/Avatars/avatar-{n}.png");
         kumiko.CellValidator = ShowcaseData.Validate;
+        kumiko.TableSummaryRows.Add(new TableSummaryRow("Totals")
+        {
+            Title = "Total",
+            Columns = { new SummaryColumnDescription("Salary", SummaryType.Sum, "C0") },
+        });
 
         kumiko.CellTapped += (_, e) => Log(ShowcaseData.Describe(e));
         kumiko.HeaderTapped += (_, e) => Log(ShowcaseData.Describe(e));
@@ -68,8 +73,8 @@ public sealed partial class EventsPage : Page
 
     private void OnSaveLayoutClicked(object sender, RoutedEventArgs e)
     {
-        Windows.Storage.ApplicationData.Current.LocalSettings.Values[LayoutKey] = kumiko.GetLayoutState().ToJson();
-        Log("Layout saved: column order, widths, sort, filters and grouping");
+        Windows.Storage.ApplicationData.Current.LocalSettings.Values[LayoutKey] = kumiko.GetLayoutState(ShowcaseData.LayoutOptions).ToJson();
+        Log("Layout saved: columns, grouping, expanded groups, selection, scroll position and summaries");
     }
 
     private void OnRestoreLayoutClicked(object sender, RoutedEventArgs e)
@@ -80,8 +85,18 @@ public sealed partial class EventsPage : Page
             return;
         }
 
-        kumiko.ApplyLayoutState(KumikoLayoutState.FromJson(json));
+        kumiko.ApplyLayoutState(KumikoLayoutState.FromJson(json), ShowcaseData.LayoutOptions);
+        groupToggle.Content = kumiko.GroupDescriptions.Count > 0 ? "Group: Department" : "Group: Off";
         Log("Layout restored");
+    }
+
+    private void OnToggleGroupClicked(object sender, RoutedEventArgs e)
+    {
+        if (kumiko.GroupDescriptions.Count == 0)
+            kumiko.GroupDescriptions.Add(new GroupDescription("Department"));
+        else
+            kumiko.GroupDescriptions.Clear();
+        groupToggle.Content = kumiko.GroupDescriptions.Count > 0 ? "Group: Department" : "Group: Off";
     }
 
     private void OnToggleLanguageClicked(object sender, RoutedEventArgs e)

@@ -18,7 +18,9 @@
         <FlexLayout Wrap="NoWrap" JustifyContent="Start" AlignSelf="Start" Padding="16,4">
             <!-- KumikoDataGrid.GridSelectionMode: None, Single, Multiple, Extended -->
             <Button x:Name="modeToggle" Text="Selection: Extended" Clicked="OnToggleModeClicked" Margin="4,0,0,4" />
-            <!-- KumikoLayoutState: GetLayoutState().ToJson() and ApplyLayoutState(FromJson(...)) -->
+            <!-- KumikoDataGrid.GroupDescriptions: group by department, collapse a group, then save the layout -->
+            <Button x:Name="groupToggle" Text="Group: Off" Clicked="OnToggleGroupClicked" Margin="4,0,0,4" />
+            <!-- KumikoLayoutState with every part: GetLayoutState(options).ToJson() and ApplyLayoutState(FromJson(...), options) -->
             <Button x:Name="saveLayoutButton" Text="Save Layout" Clicked="OnSaveLayoutClicked" Margin="4,0,0,4" />
             <Button x:Name="restoreLayoutButton" Text="Restore Layout" Clicked="OnRestoreLayoutClicked" Margin="4,0,0,4" />
             <!-- KumikoSource.Culture and Strings: the language of numbers, dates and the grid's own text -->

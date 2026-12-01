@@ -4,9 +4,10 @@ namespace KumikoUI.Core.Models;
 
 /// <summary>
 /// A grid's user-adjustable layout: column order, width, visibility and freeze mode, the sort, the column filters
-/// and the grouping. Take one with <see cref="Capture"/> (or the hosts' <c>GetLayoutState()</c>), store it with
-/// <see cref="ToJson"/>, and put it back with <see cref="FromJson"/> and <see cref="ApplyTo"/> (or the hosts'
-/// <c>ApplyLayoutState()</c>).
+/// and the grouping, and optionally the expanded groups, selection, scroll position and summary rows. Take one with
+/// <see cref="Capture(KumikoSource)"/> (or the hosts' <c>GetLayoutState()</c>), store it with
+/// <see cref="ToJson"/>, and put it back with <see cref="FromJson"/> and <see cref="ApplyTo(KumikoSource)"/> (or the
+/// hosts' <c>ApplyLayoutState()</c>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,18 +17,34 @@ namespace KumikoUI.Core.Models;
 /// removed from the sort, which the layout replaces as a whole).
 /// </para>
 /// <para>
-/// Not saved: a predicate set with <see cref="KumikoSource.SetFilter"/>, delegates such as
-/// <see cref="GroupDescription.KeySelector"/>, and which groups are expanded. The JSON is produced by a
+/// Version 2 can also hold which groups are expanded, the selection, the scroll position and the summary rows. They
+/// are opt-in: <see cref="KumikoLayoutCaptureOptions.Parts"/> picks them when capturing and when applying, and by
+/// default only the columns and the grouping are used, as before. A part that was not captured is null, and applying
+/// leaves that part of the grid as it is, so layouts saved by version 1 load unchanged.
+/// </para>
+/// <para>
+/// Not saved: a predicate set with <see cref="KumikoSource.SetFilter"/>, and delegates such as
+/// <see cref="GroupDescription.KeySelector"/> or a custom summary aggregate. The JSON is produced by a
 /// System.Text.Json source generator, so it works under Native AOT and full trimming.
 /// </para>
 /// </remarks>
 public sealed class KumikoLayoutState
 {
-    /// <summary>The format version <see cref="Capture"/> writes. Newer properties are ignored by older readers.</summary>
+    /// <summary>
+    /// The first format version, 1. It stays 1, because the value of a shipped constant cannot change; the version
+    /// <see cref="Capture(KumikoSource)"/> writes is <see cref="LatestVersion"/>.
+    /// </summary>
     public const int CurrentVersion = 1;
 
-    /// <summary>The format version the layout was saved with. Default: <see cref="CurrentVersion"/>.</summary>
-    public int Version { get; set; } = CurrentVersion;
+    /// <summary>
+    /// The format version <see cref="Capture(KumikoSource)"/> writes: 2, which adds the expanded groups, selection,
+    /// scroll position and summary rows. Newer properties are ignored by older readers, and version 1 layouts load
+    /// unchanged.
+    /// </summary>
+    public const int LatestVersion = 2;
+
+    /// <summary>The format version the layout was saved with. Default: <see cref="LatestVersion"/>.</summary>
+    public int Version { get; set; } = LatestVersion;
 
     /// <summary>
     /// The columns, in <see cref="KumikoSource.Columns"/> order (the on-screen order follows from it and each
@@ -42,13 +59,187 @@ public sealed class KumikoLayoutState
     /// </summary>
     public List<KumikoGroupLayoutState>? Groups { get; set; } = new();
 
-    /// <summary>Take the current layout of <paramref name="source"/>.</summary>
+    /// <summary>
+    /// Which groups are expanded or collapsed: every group whose state differs from <see cref="DefaultGroupExpanded"/>,
+    /// named by the keys of its path. Null leaves the expansion as it is when the layout is applied; a list (even an
+    /// empty one) replaces it. Keys that no longer exist are ignored. Group keys made by a
+    /// <see cref="GroupDescription.KeySelector"/> match only when the selector gives the same values.
+    /// </summary>
+    public List<KumikoGroupExpansionLayoutState>? ExpandedGroups { get; set; }
+
+    /// <summary>
+    /// Whether groups without their own entry in <see cref="ExpandedGroups"/> are expanded
+    /// (<see cref="KumikoSource.DefaultGroupExpanded"/>). Null leaves it as it is.
+    /// </summary>
+    public bool? DefaultGroupExpanded { get; set; }
+
+    /// <summary>
+    /// The selected items and the current cell, named by <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/>.
+    /// Null leaves the selection as it is.
+    /// </summary>
+    public KumikoSelectionLayoutState? Selection { get; set; }
+
+    /// <summary>
+    /// The scroll position. Null leaves the grid where it is. Put it back with
+    /// <see cref="KumikoScrollLayoutState.ApplyTo"/>, or with the hosts' <c>ApplyLayoutState</c>.
+    /// </summary>
+    public KumikoScrollLayoutState? Scroll { get; set; }
+
+    /// <summary>
+    /// The table summary rows. Null leaves them as they are; a list (even an empty one) replaces them. An aggregate of
+    /// type <see cref="SummaryType.Custom"/> keeps the function of the grid's row of the same name and is dropped when
+    /// there is none.
+    /// </summary>
+    public List<KumikoSummaryRowLayoutState>? TableSummaryRows { get; set; }
+
+    /// <summary>The group summary rows; see <see cref="TableSummaryRows"/>.</summary>
+    public List<KumikoSummaryRowLayoutState>? GroupSummaryRows { get; set; }
+
+    /// <summary>Take the current columns and grouping of <paramref name="source"/> (<see cref="KumikoLayoutParts.Default"/>).</summary>
     /// <param name="source">The data source whose columns and grouping to read.</param>
     /// <returns>A new layout, independent of the source.</returns>
-    public static KumikoLayoutState Capture(KumikoSource source)
+    public static KumikoLayoutState Capture(KumikoSource source) => Capture(source, null, null, null, null);
+
+    /// <summary>
+    /// Take the parts of <paramref name="source"/> that <paramref name="options"/> picks and that the source alone
+    /// holds: columns, grouping, group expansion and summary rows. Selection and scroll need
+    /// <see cref="Capture(KumikoSource, KumikoSelectionModel?, ScrollState?, KumikoStyle?, KumikoLayoutCaptureOptions?)"/>.
+    /// </summary>
+    /// <param name="source">The data source to read.</param>
+    /// <param name="options">The parts to take; null takes <see cref="KumikoLayoutParts.Default"/>.</param>
+    /// <returns>A new layout, independent of the source.</returns>
+    public static KumikoLayoutState Capture(KumikoSource source, KumikoLayoutCaptureOptions? options) =>
+        Capture(source, null, null, null, options);
+
+    /// <summary>
+    /// Take the parts that <paramref name="options"/> picks. A part whose input is null (no
+    /// <paramref name="selection"/>, no <paramref name="scroll"/>) is not captured. The selection needs
+    /// <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/>; without it the part is skipped with one trace warning.
+    /// The first visible item of the scroll part needs the selector and <paramref name="style"/>; without them only the
+    /// offsets are saved.
+    /// </summary>
+    /// <param name="source">The data source to read.</param>
+    /// <param name="selection">The selection model of the grid, or null.</param>
+    /// <param name="scroll">The scroll state of the grid, or null.</param>
+    /// <param name="style">The grid's style, which gives the row heights, or null.</param>
+    /// <param name="options">The parts to take and the item key selector; null takes <see cref="KumikoLayoutParts.Default"/>.</param>
+    /// <returns>A new layout, independent of the source.</returns>
+    public static KumikoLayoutState Capture(KumikoSource source, KumikoSelectionModel? selection, ScrollState? scroll,
+        KumikoStyle? style, KumikoLayoutCaptureOptions? options)
     {
         ArgumentNullException.ThrowIfNull(source);
-        var state = new KumikoLayoutState();
+        var parts = options?.Parts ?? KumikoLayoutParts.Default;
+        var selector = options?.ItemKeySelector;
+        var state = new KumikoLayoutState { Columns = null, Groups = null };
+
+        if ((parts & KumikoLayoutParts.Columns) != 0)
+            CaptureColumns(source, state);
+        if ((parts & KumikoLayoutParts.Grouping) != 0)
+            CaptureGroups(source, state);
+        if ((parts & KumikoLayoutParts.GroupExpansion) != 0)
+        {
+            state.DefaultGroupExpanded = source.DefaultGroupExpanded;
+            state.ExpandedGroups = source.CaptureGroupExpansion();
+        }
+        if ((parts & KumikoLayoutParts.Summaries) != 0)
+        {
+            state.TableSummaryRows = source.TableSummaryRows.Select(CaptureSummaryRow).ToList();
+            state.GroupSummaryRows = source.GroupSummaryRows.Select(CaptureSummaryRow).ToList();
+        }
+        if ((parts & KumikoLayoutParts.Selection) != 0 && selection != null)
+        {
+            if (selector == null) KumikoLayoutRestore.WarnNoItemKeySelector(KumikoLayoutParts.Selection);
+            else state.Selection = CaptureSelection(source, selection, selector);
+        }
+        if ((parts & KumikoLayoutParts.Scroll) != 0 && scroll != null)
+            state.Scroll = CaptureScroll(source, scroll, style, selector);
+        return state;
+    }
+
+    private static KumikoSummaryRowLayoutState CaptureSummaryRow(TableSummaryRow row) => new()
+    {
+        Name = row.Name,
+        Position = row.Position,
+        Title = row.Title,
+        Columns = row.Columns.Select(CaptureSummaryColumn).ToList(),
+    };
+
+    private static KumikoSummaryRowLayoutState CaptureSummaryRow(GroupSummaryRow row) => new()
+    {
+        Name = row.Name,
+        Levels = row.Levels,
+        Title = row.Title,
+        Columns = row.Columns.Select(CaptureSummaryColumn).ToList(),
+    };
+
+    private static KumikoSummaryColumnLayoutState CaptureSummaryColumn(SummaryColumnDescription column) => new()
+    {
+        PropertyName = column.PropertyName,
+        SummaryType = column.SummaryType,
+        Format = column.Format,
+        Label = column.Label,
+    };
+
+    private static KumikoSelectionLayoutState CaptureSelection(
+        KumikoSource source, KumikoSelectionModel selection, Func<object, string?> selector)
+    {
+        var state = new KumikoSelectionLayoutState();
+        foreach (int row in selection.SelectedRows.OrderBy(r => r))
+        {
+            if (source.IsNonDataRow(row)) continue;
+            string? key = selector(source.GetItem(row));
+            if (key != null) state.SelectedKeys.Add(key);
+        }
+        if (selection.CurrentItem is { } current && selector(current) is { } currentKey)
+        {
+            state.CurrentKey = currentKey;
+            state.CurrentColumnKey = selection.CurrentColumn is { } column && !string.IsNullOrEmpty(column.LayoutKey)
+                ? column.LayoutKey
+                : null;
+        }
+        return state;
+    }
+
+    private static KumikoScrollLayoutState CaptureScroll(
+        KumikoSource source, ScrollState scroll, KumikoStyle? style, Func<object, string?>? selector)
+    {
+        var state = new KumikoScrollLayoutState
+        {
+            OffsetX = float.IsFinite(scroll.OffsetX) ? scroll.OffsetX : 0,
+            OffsetY = float.IsFinite(scroll.OffsetY) ? scroll.OffsetY : 0,
+        };
+        int rowCount = source.RowCount;
+        if (selector == null || style == null || rowCount == 0) return state;
+
+        // The first data row at or below the top of the scrolling rows: the anchor that survives a change of the data
+        // or of the row heights.
+        int row = Math.Max(source.EffectiveFrozenRowCount, source.RowLayout.GetScrollRowAt(scroll.OffsetY, style));
+        for (int scanned = 0; row < rowCount && scanned < 256; row++, scanned++)
+        {
+            if (source.IsNonDataRow(row)) continue;
+            state.FirstVisibleKey = selector(source.GetItem(row));
+            break;
+        }
+        return state;
+    }
+
+    private static void CaptureGroups(KumikoSource source, KumikoLayoutState state)
+    {
+        state.Groups = new List<KumikoGroupLayoutState>();
+        foreach (var group in source.GroupDescriptions)
+        {
+            state.Groups.Add(new KumikoGroupLayoutState
+            {
+                PropertyName = group.PropertyName,
+                Header = group.Header,
+                SortDirection = group.GroupSortDirection,
+            });
+        }
+    }
+
+    private static void CaptureColumns(KumikoSource source, KumikoLayoutState state)
+    {
+        state.Columns = new List<KumikoColumnLayoutState>();
         var columns = source.Columns;
         for (int i = 0; i < columns.Count; i++)
         {
@@ -57,7 +248,7 @@ public sealed class KumikoLayoutState
             if (string.IsNullOrEmpty(key)) continue;
 
             bool sorted = column.SortDirection != KumikoSortDirection.None;
-            state.Columns!.Add(new KumikoColumnLayoutState
+            state.Columns.Add(new KumikoColumnLayoutState
             {
                 Key = key,
                 IsVisible = column.IsVisible,
@@ -71,17 +262,6 @@ public sealed class KumikoLayoutState
                 Filter = KumikoFilterLayoutState.From(column.ActiveFilter),
             });
         }
-
-        foreach (var group in source.GroupDescriptions)
-        {
-            state.Groups!.Add(new KumikoGroupLayoutState
-            {
-                PropertyName = group.PropertyName,
-                Header = group.Header,
-                SortDirection = group.GroupSortDirection,
-            });
-        }
-        return state;
     }
 
     /// <summary>
@@ -95,24 +275,178 @@ public sealed class KumikoLayoutState
     /// allow filtering is skipped. A saved group whose property is already grouped by keeps that
     /// <see cref="GroupDescription"/> (and its selectors) with the saved sort direction; others are created from
     /// the saved property name and header. On a MAUI or Uno grid call the grid's <c>ApplyLayoutState</c> instead, which
-    /// also updates its <c>GroupDescriptions</c> collection.
+    /// also updates its <c>GroupDescriptions</c> collection. Applies <see cref="KumikoLayoutParts.Default"/>: the
+    /// columns and the grouping.
     /// </remarks>
     /// <param name="source">The data source to change.</param>
-    public void ApplyTo(KumikoSource source)
+    public void ApplyTo(KumikoSource source) => ApplyTo(source, null, null);
+
+    /// <summary>
+    /// Apply the parts of this layout that <paramref name="options"/> picks to <paramref name="source"/>, as one change:
+    /// columns, grouping, group expansion and summary rows. Selection and scroll need
+    /// <see cref="ApplyTo(KumikoSource, KumikoSelectionModel?, KumikoLayoutCaptureOptions?)"/> and
+    /// <see cref="KumikoScrollLayoutState.ApplyTo"/>.
+    /// </summary>
+    /// <param name="source">The data source to change.</param>
+    /// <param name="options">The parts to apply; null applies <see cref="KumikoLayoutParts.Default"/>.</param>
+    public void ApplyTo(KumikoSource source, KumikoLayoutCaptureOptions? options) => ApplyTo(source, null, options);
+
+    /// <summary>
+    /// Apply the parts of this layout that <paramref name="options"/> picks, as one change to the source (one rebuild,
+    /// one <see cref="KumikoSource.ViewChanged"/>), then the selection. A part this layout does not hold (it is null) is
+    /// left as it is.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Group expansion replaces the expanded state: the saved groups are found by their keys, and a group the layout
+    /// does not name takes <see cref="DefaultGroupExpanded"/>. It is set before the view is rebuilt, so a rebuild on a
+    /// worker (<see cref="KumikoSource.BackgroundRebuildThreshold"/>) builds the restored state straight away. Finding
+    /// the groups reads the group key of every item once on the calling thread, stopping early once all are found.
+    /// </para>
+    /// <para>
+    /// The selection part needs the current view: it is applied at once, or, while a background rebuild is pending, when
+    /// the rebuild has published its view. Items are found by <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/>;
+    /// keys no item has, and items a filter hides, are dropped. Without a selector the part is skipped with one trace
+    /// warning. The current cell moves to its item and column when both still exist.
+    /// </para>
+    /// <para>
+    /// Summary rows are replaced by new rows with the saved settings; a <see cref="SummaryType.Custom"/> aggregate keeps
+    /// the function of the row of the same name and is left out when there is none.
+    /// </para>
+    /// </remarks>
+    /// <param name="source">The data source to change.</param>
+    /// <param name="selection">The selection model to restore the selection into, or null to leave the selection alone.</param>
+    /// <param name="options">The parts to apply and the item key selector; null applies <see cref="KumikoLayoutParts.Default"/>.</param>
+    public void ApplyTo(KumikoSource source, KumikoSelectionModel? selection, KumikoLayoutCaptureOptions? options)
     {
         ArgumentNullException.ThrowIfNull(source);
+        var parts = options?.Parts ?? KumikoLayoutParts.Default;
         source.BeginUpdate();
         try
         {
-            if (Columns != null)
+            if (Columns != null && (parts & KumikoLayoutParts.Columns) != 0)
                 ApplyColumns(source, Columns);
-            if (Groups != null)
+            if (Groups != null && (parts & KumikoLayoutParts.Grouping) != 0)
                 ApplyGroups(source, Groups);
+            if ((parts & KumikoLayoutParts.GroupExpansion) != 0 && (ExpandedGroups != null || DefaultGroupExpanded != null))
+                source.RestoreGroupExpansion(DefaultGroupExpanded, ExpandedGroups);
+            if ((parts & KumikoLayoutParts.Summaries) != 0)
+                ApplySummaries(source, TableSummaryRows, GroupSummaryRows);
         }
         finally
         {
             source.EndUpdate();
         }
+
+        if ((parts & KumikoLayoutParts.Selection) != 0 && Selection != null && selection != null)
+        {
+            var selector = options?.ItemKeySelector;
+            if (selector == null)
+            {
+                KumikoLayoutRestore.WarnNoItemKeySelector(KumikoLayoutParts.Selection);
+                return;
+            }
+            var saved = Selection;
+            KumikoLayoutRestore.WhenViewCurrent(source, KumikoLayoutRestore.SelectionSlot,
+                () => RestoreSelection(source, selection, selector, saved));
+        }
+    }
+
+    private static void RestoreSelection(
+        KumikoSource source, KumikoSelectionModel selection, Func<object, string?> selector, KumikoSelectionLayoutState saved)
+    {
+        var selectedKeys = (saved.SelectedKeys ?? new List<string>()).Where(k => k != null).ToList();
+        var keys = new HashSet<string>(selectedKeys, StringComparer.Ordinal);
+        if (saved.CurrentKey != null) keys.Add(saved.CurrentKey);
+        var found = KumikoLayoutRestore.FindItems(source, selector, keys);
+
+        selection.SetSelectedItems(selectedKeys.Where(found.ContainsKey).Select(k => found[k]).ToList());
+
+        if (saved.CurrentKey != null && found.TryGetValue(saved.CurrentKey, out var current))
+        {
+            int row = source.IndexOfItem(current);
+            if (row < 0) return;
+
+            int column = -1;
+            var columns = source.Columns;
+            for (int i = 0; i < columns.Count && saved.CurrentColumnKey != null; i++)
+            {
+                if (columns[i].IsVisible && string.Equals(columns[i].LayoutKey, saved.CurrentColumnKey, StringComparison.Ordinal))
+                {
+                    column = i;
+                    break;
+                }
+            }
+            if (column < 0)
+            {
+                // The first column on screen
+                var first = source.DisplayColumns.Count > 0 ? source.DisplayColumns[0] : null;
+                for (int i = 0; i < columns.Count && first != null; i++)
+                    if (ReferenceEquals(columns[i], first)) column = i;
+                if (column < 0) column = 0;
+            }
+            selection.SetCurrentCell(row, column);
+        }
+    }
+
+    private static void ApplySummaries(
+        KumikoSource source, List<KumikoSummaryRowLayoutState>? table, List<KumikoSummaryRowLayoutState>? group)
+    {
+        if (table != null)
+        {
+            var current = source.TableSummaryRows.ToList();
+            source.ClearTableSummaryRows();
+            foreach (var saved in table.Where(r => r != null))
+            {
+                var existing = current.FirstOrDefault(r => r.Name == saved.Name);
+                source.AddTableSummaryRow(new TableSummaryRow(saved.Name, saved.Position ?? SummaryPosition.Bottom)
+                {
+                    Title = saved.Title,
+                    Columns = RestoreSummaryColumns(saved.Columns, existing?.Columns),
+                });
+            }
+        }
+        if (group != null)
+        {
+            var current = source.GroupSummaryRows.ToList();
+            source.ClearGroupSummaryRows();
+            foreach (var saved in group.Where(r => r != null))
+            {
+                var existing = current.FirstOrDefault(r => r.Name == saved.Name);
+                source.AddGroupSummaryRow(new GroupSummaryRow(saved.Name)
+                {
+                    Title = saved.Title,
+                    Levels = saved.Levels ?? GroupSummaryLevels.Innermost,
+                    Columns = RestoreSummaryColumns(saved.Columns, existing?.Columns),
+                });
+            }
+        }
+    }
+
+    // The saved aggregates as descriptions. The code a description holds (a custom aggregate function, a cell renderer)
+    // is not saved, so it comes from the grid's row of the same name with the same property and type.
+    private static List<SummaryColumnDescription> RestoreSummaryColumns(
+        List<KumikoSummaryColumnLayoutState>? saved, List<SummaryColumnDescription>? current)
+    {
+        var result = new List<SummaryColumnDescription>();
+        if (saved == null) return result;
+
+        var used = new HashSet<SummaryColumnDescription>(ReferenceEqualityComparer.Instance);
+        foreach (var column in saved.Where(c => c != null && !string.IsNullOrEmpty(c.PropertyName)))
+        {
+            var match = current?.FirstOrDefault(c =>
+                !used.Contains(c) && c.PropertyName == column.PropertyName && c.SummaryType == column.SummaryType);
+            if (match != null) used.Add(match);
+            if (column.SummaryType == SummaryType.Custom && match?.CustomAggregate == null) continue;
+
+            result.Add(new SummaryColumnDescription(column.PropertyName, column.SummaryType, column.Format)
+            {
+                Label = column.Label,
+                CustomAggregate = match?.CustomAggregate,
+                CustomCellRenderer = match?.CustomCellRenderer,
+            });
+        }
+        return result;
     }
 
     private static void ApplyColumns(KumikoSource source, List<KumikoColumnLayoutState> saved)

@@ -27,6 +27,11 @@ public partial class EventsPage : ContentPage
         InitializeComponent();
         kumiko.ItemsSource = ShowcaseData.CreateRows(200, n => $"Avatars/avatar-{n}.png");
         kumiko.CellValidator = ShowcaseData.Validate;
+        kumiko.TableSummaryRows.Add(new TableSummaryRow("Totals")
+        {
+            Title = "Total",
+            Columns = { new SummaryColumnDescription("Salary", SummaryType.Sum, "C0") },
+        });
 
         kumiko.CellTapped += (_, e) => Log(ShowcaseData.Describe(e));
         kumiko.HeaderTapped += (_, e) => Log(ShowcaseData.Describe(e));
@@ -63,8 +68,10 @@ public partial class EventsPage : ContentPage
 
     private void OnSaveLayoutClicked(object? sender, EventArgs e)
     {
-        Preferences.Set(LayoutKey, kumiko.GetLayoutState().ToJson());
-        Log("Layout saved: column order, widths, sort, filters and grouping");
+        // Everything the user changed: columns, grouping, which groups are expanded, the selection, the scroll
+        // position and the summary rows. Rows are named by their number (ShowcaseData.LayoutOptions).
+        Preferences.Set(LayoutKey, kumiko.GetLayoutState(ShowcaseData.LayoutOptions).ToJson());
+        Log("Layout saved: columns, grouping, expanded groups, selection, scroll position and summaries");
     }
 
     private void OnRestoreLayoutClicked(object? sender, EventArgs e)
@@ -75,8 +82,18 @@ public partial class EventsPage : ContentPage
             return;
         }
 
-        kumiko.ApplyLayoutState(KumikoLayoutState.FromJson(json));
+        kumiko.ApplyLayoutState(KumikoLayoutState.FromJson(json), ShowcaseData.LayoutOptions);
+        groupToggle.Text = kumiko.GroupDescriptions.Count > 0 ? "Group: Department" : "Group: Off";
         Log("Layout restored");
+    }
+
+    private void OnToggleGroupClicked(object? sender, EventArgs e)
+    {
+        if (kumiko.GroupDescriptions.Count == 0)
+            kumiko.GroupDescriptions.Add(new GroupDescription("Department"));
+        else
+            kumiko.GroupDescriptions.Clear();
+        groupToggle.Text = kumiko.GroupDescriptions.Count > 0 ? "Group: Department" : "Group: Off";
     }
 
     private void OnToggleLanguageClicked(object? sender, EventArgs e)
