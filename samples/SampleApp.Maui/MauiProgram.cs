@@ -1,4 +1,5 @@
-﻿using KumikoUI.Maui;
+﻿using KumikoUI.Data;
+using KumikoUI.Maui;
 using Microsoft.Extensions.Logging;
 
 namespace SampleApp.Maui;
@@ -7,6 +8,9 @@ public static class MauiProgram
 {
 	public static MauiApp CreateMauiApp()
 	{
+		// DataTable / DataView rows (KumikoUI.Data, #362): registers the DataRowView accessor once, before any grid binds one.
+		KumikoDataTable.Use();
+
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()

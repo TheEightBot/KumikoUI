@@ -564,6 +564,12 @@ public sealed partial class KumikoSource : IDisposable
     /// update when items are added, removed, or replaced.
     /// If items implement INotifyPropertyChanged, individual cell updates are tracked.
     /// <para>
+    /// A collection that implements <see cref="IBindingList"/> but not INotifyCollectionChanged (a <c>DataView</c>,
+    /// <c>BindingList&lt;T&gt;</c>) is observed through its <see cref="IBindingList.ListChanged"/> event instead: added,
+    /// deleted, changed and moved items and resets appear in the grid. A collection that raises both is observed through
+    /// INotifyCollectionChanged only, so no change is handled twice.
+    /// </para>
+    /// <para>
     /// Items may be of different runtime types (for example a <c>List&lt;Animal&gt;</c> of <c>Dog</c> and
     /// <c>Cat</c>): each column's property is resolved per item type, and an item that lacks the property
     /// reads <c>null</c> for that column.
@@ -619,6 +625,10 @@ public sealed partial class KumikoSource : IDisposable
             _observableCollection = incc;
             _observableCollection.CollectionChanged += OnSourceCollectionChanged;
         }
+        else
+        {
+            SubscribeToBindingList(items); // DataView, BindingList<T>: ListChanged (#362)
+        }
 
         // Subscribe to INotifyPropertyChanged on each item
         SubscribeToItemPropertyChanged();
@@ -639,6 +649,7 @@ public sealed partial class KumikoSource : IDisposable
 
     private void UnsubscribeFromCollection()
     {
+        UnsubscribeFromBindingList();
         if (_observableCollection != null)
         {
             _observableCollection.CollectionChanged -= OnSourceCollectionChanged;
@@ -679,6 +690,10 @@ public sealed partial class KumikoSource : IDisposable
         {
             _observableCollection = incc;
             incc.CollectionChanged += OnSourceCollectionChanged;
+        }
+        else
+        {
+            SubscribeToBindingList(_sourceItems);
         }
         SubscribeToItemPropertyChanged();
         InvalidateCellText();
@@ -768,6 +783,7 @@ public sealed partial class KumikoSource : IDisposable
         if (!_needsResync || _disposed) return;
         _needsResync = false;
         if (_detached) return; // Attach re-reads everything anyway
+        SyncBindingListCount();
         UnsubscribeFromItemPropertyChanged();
         SubscribeToItemPropertyChanged();
         _collectionVersion++;
@@ -1178,7 +1194,8 @@ public sealed partial class KumikoSource : IDisposable
     /// <para>
     /// Nothing changes, and the result says why, when an index is out of range or not a data row, the row is already
     /// there, a column sort is active (the sort would put the row back), or the items source is not a writable,
-    /// resizable <see cref="IList"/>.
+    /// resizable <see cref="IList"/> or is a view over other storage (an <see cref="IBindingListView"/> such as a
+    /// <c>DataView</c>, which cannot insert an existing row at a position).
     /// </para>
     /// </summary>
     /// <param name="fromVisibleRow">The visible index of the row to move.</param>
@@ -1192,7 +1209,8 @@ public sealed partial class KumikoSource : IDisposable
             IsNonDataRow(fromVisibleRow) || IsNonDataRow(toVisibleRow))
             return KumikoReorderResult.OutOfRange;
         if (fromVisibleRow == toVisibleRow) return KumikoReorderResult.NoOp;
-        if (_sourceItemsAreCopy || _sourceItems.IsReadOnly || _sourceItems.IsFixedSize)
+        // A view over other storage (DataView) removes the row on RemoveAt and then refuses the Insert.
+        if (_sourceItemsAreCopy || _sourceItems.IsReadOnly || _sourceItems.IsFixedSize || _sourceItems is IBindingListView)
             return KumikoReorderResult.NotSupportedSource;
         if (IsColumnSortActive()) return KumikoReorderResult.NotSupportedSorted;
         if (!AreInSameGroup(fromVisibleRow, toVisibleRow)) return KumikoReorderResult.NotSupportedAcrossGroups;

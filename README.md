@@ -112,6 +112,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | [`KumikoUI.SkiaSharp`](https://www.nuget.org/packages/KumikoUI.SkiaSharp) | `SkiaDrawingContext`, `SkiaResourceCache`, `SkiaFontRegistrar`; `KumikoPdfExporter`, `ExportToPdfAsync` (new in 1.1) | you host the engine on your own SkiaSharp surface, or export to PDF (the host packages reference it) |
 | [`KumikoUI.Core`](https://www.nuget.org/packages/KumikoUI.Core) | Data, layout, rendering, input and editing engine; models and themes; the `[KumikoGridItem]` source generator | always (the other packages reference it); it has no UI framework or SkiaSharp dependency |
 | [`KumikoUI.Export.Excel`](https://www.nuget.org/packages/KumikoUI.Export.Excel) | `KumikoXlsxExporter`, `ExportToExcelAsync` (new in 1.1) | you export the grid to Excel (`.xlsx`), see [Exporting](#exporting) |
+| [`KumikoUI.Data`](https://www.nuget.org/packages/KumikoUI.Data) | `KumikoDataTable`, `KumikoDataRowViewAccessorProvider` (new in 1.1) | you show `DataTable` data (a `DataView`), see [DataTable and DataView](#datatable-and-dataview) |
 
 All the packages share one version, and each depends on the exact version of the others. The current version is `1.0.0`, the first stable release. From 1.0.0 on, the public API follows the compatibility rules in [docs/VERSIONING.md](docs/VERSIONING.md): a breaking change waits for the next major. New controls and hosts can ship in a stable release before their API is final: they are marked experimental, using one needs a one-line suppression of its `KUMIKOEXP` id, and their API can change in any minor release ([experimental API](docs/VERSIONING.md#experimental-api)). Release notes are in the [CHANGELOG](CHANGELOG.md) and [docs/release/1.0.0-release-notes.md](docs/release/1.0.0-release-notes.md).
 
@@ -3064,6 +3065,34 @@ A change to a property that a sort, column filter or grouping uses re-sorts, re-
 
 Only the row item is observed: for a sorted, filtered, grouped or summarized `Address.City` to update when the address changes, the item must raise `PropertyChanged` for `Address` (or with an empty name). A `null` value part-way along the path reads as an empty cell, and an edit to it is ignored.
 
+A collection that raises `IBindingList.ListChanged` instead of `INotifyCollectionChanged`, such as `BindingList<T>` or a `DataView`, is observed through that event: added, deleted, changed and moved items and resets appear in the grid. When a collection raises both, the grid listens to `INotifyCollectionChanged` only, and a change that arrives both as `ListChanged` and as the item's own `PropertyChanged` is handled once.
+
+### DataTable and DataView
+
+`DataTable` data needs the `KumikoUI.Data` package (KumikoUI.Core does not reference `System.Data`). Register its accessor once at startup, bind a `DataView` (a `DataTable` is not a list) and take the columns from the table's schema or declare them with the column names as `PropertyName`:
+
+```csharp
+using System.Data;
+using KumikoUI.Data;
+
+KumikoDataTable.Use(); // once, at startup
+
+var table = new DataTable("Orders");
+table.Columns.Add("Customer", typeof(string));
+table.Columns.Add("Qty", typeof(int));
+table.Rows.Add("Alice", 3);
+
+foreach (var column in KumikoDataTable.ColumnsFor(table))
+    kumiko.Columns.Add(column);
+kumiko.ItemsSource = table.DefaultView; // or new DataView(table) { Sort = "Qty DESC" }
+
+table.Rows.Add("Bob", 1); // appears at once
+```
+
+Cells read, sort, filter, group, summarize and edit like properties. `DBNull` shows as an empty cell. An edit is converted to the column's `DataType` in the table's `Locale` (blank text stores `DBNull`) and committed to the row; when the table refuses it (a read-only column, a null where `AllowDBNull` is false, a unique or foreign-key constraint, text that does not convert) the row keeps its value and the table's message is the cell's error. Column errors set with `DataRow.SetColumnError` show as validation errors. `ColumnsFor` maps `Caption` to the header, the `DataType` to the column type and number format (`N0`, `N2`), a nullable `bool` to a three-state check box, `ReadOnly` and computed columns to read-only columns and `MappingType.Hidden` to a hidden column, and skips `byte[]` columns.
+
+The selection and the current cell follow the `DataRowView` objects, which a `DataView` keeps while their rows stay in the table, also when its `Sort` or `RowFilter` changes; rows that leave the view leave the selection, and `Clear` followed by a reload starts a new selection. Row drag and drop and generated columns (`AutoGenerateColumns`) do not apply to a `DataView`. Under trimming and Native AOT the package publishes without warnings; `DataView.RowFilter` and computed columns are marked `RequiresUnreferencedCode` by `System.Data` itself.
+
 ### Threading
 
 The grid's data source belongs to the UI thread: the thread that assigned `ItemsSource` (more precisely, that last called `DataSource.SetItems` or `Attach`). Add, remove and replace items, raise `PropertyChanged` and call `DataSource` methods on that thread. A change raised on any other thread, such as `employees.Add(...)` inside `Task.Run`, throws an `InvalidOperationException` to the code that made it, before the grid reads anything; the grid then re-reads the collection on the UI thread so it shows what the collection holds. Code that runs under the UI thread's `SynchronizationContext` (an `await` continuation that resumes there) counts as the UI thread.
@@ -3274,6 +3303,7 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **Events** | `CellTapped`, `HeaderTapped`, `ContextMenuRequested` and the other events in a log, the selection modes, a `CellValidator`, and saving and restoring the layout |
 | **Load More** | Orders loaded in batches from a simulated server (`KumikoIncrementalCollection<T>`), Automatic and Manual modes, a failed request and its retry row, sorting and totals over the loaded rows |
 | **Remote Data** | A simulated server that sorts, filters, groups and totals 5,000 orders (`RemoteSource`, `KumikoRemoteSource`), paging through row windows, server groups that load their rows when expanded, a failed request that keeps the rows, and Reload |
+| **Data Table** | A `DataTable` bound through its `DataView` (`KumikoUI.Data`): columns from `ColumnsFor`, rows added and deleted in code, the view's own sort and filter, and edits the table refuses |
 
 - `samples/SampleApp.Maui`: .NET MAUI (iOS, Mac Catalyst, Android, Windows).
 - `samples/SampleApp.Uno`: Uno Platform (desktop, WebAssembly, iOS, Android, Windows App SDK).

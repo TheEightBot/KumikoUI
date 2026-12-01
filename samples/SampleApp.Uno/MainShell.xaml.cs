@@ -85,6 +85,7 @@ public sealed partial class MainShell : Page
             "EmptyView" => typeof(EmptyViewPage),
             "FilterPopup" => typeof(FilterPopupPage),
             "Export" => typeof(ExportPage),
+            "DataTable" => typeof(DataTablePage),
             "SwipeActions" => typeof(SwipeActionsPage),
             _ => null,
         };

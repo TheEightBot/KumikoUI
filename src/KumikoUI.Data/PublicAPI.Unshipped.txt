@@ -1,0 +1,7 @@
+#nullable enable
+KumikoUI.Data.KumikoDataRowViewAccessorProvider
+KumikoUI.Data.KumikoDataRowViewAccessorProvider.GetAccessor(System.Type! itemType, string! propertyName) -> KumikoUI.Core.Data.KumikoPropertyAccessor?
+KumikoUI.Data.KumikoDataTable
+static KumikoUI.Data.KumikoDataRowViewAccessorProvider.Instance.get -> KumikoUI.Data.KumikoDataRowViewAccessorProvider!
+static KumikoUI.Data.KumikoDataTable.ColumnsFor(System.Data.DataTable! table) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>!
+static KumikoUI.Data.KumikoDataTable.Use() -> void

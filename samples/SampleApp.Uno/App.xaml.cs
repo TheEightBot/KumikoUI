@@ -1,4 +1,5 @@
 using System;
+using KumikoUI.Data;
 using KumikoUI.Uno;
 using Microsoft.Extensions.Logging;
 using Uno.Resizetizer;
@@ -34,6 +35,8 @@ public partial class App : Application
         // font is logged and the grid falls back to the system default.
         // See docs/uno/plan/05-fonts-and-assets.md and docs/uno/plan/06-sample-app.md §3.
         StartupTrace.Mark("OnLaunched start");
+        // DataTable / DataView rows (KumikoUI.Data, #362): registers the DataRowView accessor once, before any grid binds one.
+        KumikoDataTable.Use();
         await KumikoFonts.RegisterFromAppPackageAsync(new[]
         {
             ("NotoSansJP", "ms-appx:///Assets/Fonts/NotoSansJP-Regular.ttf"),
