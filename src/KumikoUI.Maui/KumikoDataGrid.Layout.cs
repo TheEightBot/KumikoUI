@@ -64,6 +64,29 @@ public partial class KumikoDataGrid
         InvalidateSurface();
     }
 
+    // True while the grid copies a summary row the data source created or removed (runtime summary editing, #407)
+    // into TableSummaryRows, so the collection's change handler does not clear and re-add the source's rows.
+    private bool _syncingSummaryRows;
+
+    // The data source created or dropped its editable summary row: mirror that in TableSummaryRows, or the next
+    // change to the collection would re-sync the source from it and lose the user's summary.
+    private void OnDataSourceSummaryChanged(object? sender, KumikoSummaryChangedEventArgs e)
+    {
+        if (!e.RowCreated && !e.RowRemoved) return;
+        var rows = TableSummaryRows;
+        if (rows == null) return;
+        _syncingSummaryRows = true;
+        try
+        {
+            if (e.RowCreated && !rows.Contains(e.Row)) rows.Add(e.Row);
+            else if (e.RowRemoved) rows.Remove(e.Row);
+        }
+        finally
+        {
+            _syncingSummaryRows = false;
+        }
+    }
+
     // A header drag, KumikoSource.SetDisplayIndex or a layout moved a column: move it in Columns too, so the
     // collection keeps the on-screen order and copying it back (Reconnect, a later change) does not undo the move.
     private void OnDataSourceColumnOrderChanged(object? sender, EventArgs e)

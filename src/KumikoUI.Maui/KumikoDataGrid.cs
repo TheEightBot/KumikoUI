@@ -109,6 +109,7 @@ public partial class KumikoDataGrid : ContentView
         _dataSource.ViewUpdated += OnDataSourceViewUpdated;
         // The source is the grid's own, so this never needs removing (KumikoDataGrid.Layout.cs)
         _dataSource.ColumnOrderChanged += OnDataSourceColumnOrderChanged;
+        _dataSource.SummaryChanged += OnDataSourceSummaryChanged;
         _dataSource.GroupDescriptionsChanged += OnDataSourceGroupDescriptionsChanged;
 
         _inputController.NeedsRedraw += OnInputControllerNeedsRedraw;
@@ -686,7 +687,7 @@ public partial class KumikoDataGrid : ContentView
 
     private void OnTableSummaryRowsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (_syncingFromSource) return; // the grid is copying the source summary rows in (ApplyLayoutState)
+        if (_syncingFromSource || _syncingSummaryRows) return; // copying the source summary rows in (ApplyLayoutState), or a row the data source created or removed (#407)
         SyncTableSummaryRows(TableSummaryRows);
         NotifyLayoutSummariesChanged();
     }

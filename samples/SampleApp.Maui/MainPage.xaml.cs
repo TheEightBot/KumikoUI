@@ -95,6 +95,9 @@ public partial class MainPage : ContentPage
 		{
 			IsEnabled = kumiko.Columns.Any(c => c.SortDirection != KumikoSortDirection.None),
 		});
+
+		// Runtime summaries: one check item for each aggregate the column offers (numbers: all; text: Count and Distinct)
+		foreach (var item in KumikoSummaryMenu.CreateItems(kumiko.DataSource, e.Column)) e.Items.Add(item);
 	}
 
 	// ── Row menu ──

@@ -331,6 +331,46 @@ public partial class KumikoColumn : INotifyPropertyChanged
     private bool _allowTabStop = true;
 
     /// <summary>
+    /// The built-in summary aggregates a user may add to this column at runtime (see
+    /// <see cref="KumikoSource.SetColumnSummary"/>, #407). Null (the default) offers them by column type: numbers and
+    /// progress bars every aggregate; dates and times Count, Min, Max and DistinctCount; other columns Count and
+    /// DistinctCount; selection and image columns none. <see cref="KumikoSummaryTypes.None"/> offers none. A column
+    /// with no <see cref="PropertyName"/> offers none whatever is set, since summaries find their column by property.
+    /// </summary>
+    public KumikoSummaryTypes? AllowedSummaries
+    {
+        get => _allowedSummaries;
+        set
+        {
+            if (_allowedSummaries == value) return;
+            _allowedSummaries = value;
+            RaisePropertyChanged(nameof(AllowedSummaries));
+        }
+    }
+    private KumikoSummaryTypes? _allowedSummaries;
+
+    /// <summary>
+    /// The aggregates this column offers a user: <see cref="AllowedSummaries"/> when set, else the default for its
+    /// <see cref="ColumnType"/>; <see cref="KumikoSummaryTypes.None"/> when it has no <see cref="PropertyName"/>.
+    /// </summary>
+    public KumikoSummaryTypes EffectiveAllowedSummaries
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(PropertyName)) return KumikoSummaryTypes.None;
+            if (_allowedSummaries is { } set) return set & KumikoSummaryTypes.All;
+            return ColumnType switch
+            {
+                KumikoColumnType.Numeric or KumikoColumnType.ProgressBar => KumikoSummaryTypes.All,
+                KumikoColumnType.Date or KumikoColumnType.Time or KumikoColumnType.DateTime =>
+                    KumikoSummaryTypes.Count | KumikoSummaryTypes.Min | KumikoSummaryTypes.Max | KumikoSummaryTypes.DistinctCount,
+                KumikoColumnType.Selection or KumikoColumnType.Image => KumikoSummaryTypes.None,
+                _ => KumikoSummaryTypes.Count | KumikoSummaryTypes.DistinctCount,
+            };
+        }
+    }
+
+    /// <summary>
     /// Can the user sort this column (header taps)? By default, true unless the column has nothing meaningful
     /// to order by: <see cref="KumikoColumnType.Template"/> and <see cref="KumikoColumnType.Image"/> columns,
     /// and columns that show the whole row item (empty <see cref="PropertyName"/> without a
