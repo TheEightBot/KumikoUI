@@ -39,7 +39,7 @@ namespace KumikoUI.Uno;
     Justification = "Inherited from the Uno framework element, which enumerates its children; not part of the grid's own API.")]
 public partial class KumikoDataGrid : UserControl
 {
-    private readonly Grid _root = new();
+    private readonly Grid _root = CreateRootPanel();
     private readonly KumikoRenderer _renderer = new();
     private readonly KumikoSource _dataSource = new();
     private readonly ScrollState _scroll = new();
@@ -170,6 +170,16 @@ public partial class KumikoDataGrid : UserControl
 
     /// <summary>Gets the edit session for inline cell editing.</summary>
     public EditSession EditSession => _editSession;
+
+    /// <summary>
+    /// The panel that holds the drawing surface and the keyboard proxy. Its transparent background makes the
+    /// whole grid hit-testable: a panel without a background takes no pointer input, and on Uno 7 the Skia
+    /// surface element is not hit-testable either, so without it no press, tap or wheel reached the grid.
+    /// </summary>
+    internal static Grid CreateRootPanel() => new()
+    {
+        Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent),
+    };
 
     private void OnContentReplaced(DependencyObject sender, DependencyProperty property)
     {
