@@ -28,6 +28,7 @@
                 <Button Content="Group: Department" Click="OnGroupByDepartmentClicked" />
                 <Button Content="Group: Level" Click="OnGroupByLevelClicked" />
                 <Button Content="Group: Both" Click="OnGroupByBothClicked" />
+                <Button Content="Largest Departments First" Click="OnLargestGroupsFirstClicked" />
                 <Button Content="Clear Groups" Click="OnClearGroupsClicked" />
                 <Button Content="Expand All" Click="OnExpandAllClicked" />
                 <Button Content="Collapse All" Click="OnCollapseAllClicked" />

@@ -1048,7 +1048,10 @@ public sealed partial class KumikoSource : IDisposable
             return PropertyImpact.None;
 
         foreach (var group in _groupDescriptions)
-            if (NameAffected(group.PropertyName, propName)) return PropertyImpact.Rows;
+            if (NameAffected(group.PropertyName, propName) ||
+                group.SortBySummary is { SummaryType: not SummaryType.Count } sortSummary &&
+                NameAffected(sortSummary.PropertyName, propName)) // the group order may change (#405)
+                return PropertyImpact.Rows;
         foreach (var gsr in _groupSummaryRows)
             if (UsesProperty(gsr.Columns, propName)) return PropertyImpact.GroupSummaries;
         return _captionSummary != null && UsesProperty(_captionSummary.Columns, propName)
@@ -2573,7 +2576,8 @@ public sealed partial class KumikoSource : IDisposable
                 (desc.KeySelector == null ? column?.CustomComparer : null) ?? comparer,
                 desc.KeySelector,
                 desc.DisplayTextSelector,
-                desc.GroupSortDirection);
+                desc.GroupSortDirection,
+                CaptureSortSummary(desc.SortBySummary));
         }
 
         var readers = new Dictionary<string, ItemReader>(StringComparer.OrdinalIgnoreCase);
@@ -2622,6 +2626,23 @@ public sealed partial class KumikoSource : IDisposable
             SummaryReaders = readers,
             BuildLookups = forWorker && _viewChanged != null,
         };
+    }
+
+    /// <summary>
+    /// A level's group-sort summary captured for a build (#405): a private copy of the description, so a build on a
+    /// worker never reads the live one, and a reader of its property (none for Count, which ignores it).
+    /// </summary>
+    private GroupSortSummarySpec? CaptureSortSummary(SummaryColumnDescription? description)
+    {
+        if (description == null) return null;
+        var copy = new SummaryColumnDescription(description.PropertyName, description.SummaryType)
+        {
+            CustomAggregate = description.CustomAggregate,
+        };
+        var reader = description.SummaryType == SummaryType.Count || string.IsNullOrEmpty(description.PropertyName)
+            ? null
+            : new ItemReader(FindSummaryColumn(description.PropertyName));
+        return new GroupSortSummarySpec(reader, copy);
     }
 
     /// <summary>The summary descriptions of a row: the list itself, or copies of them for a build on a worker.</summary>

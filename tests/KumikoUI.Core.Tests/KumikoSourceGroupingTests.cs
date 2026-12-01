@@ -679,4 +679,218 @@ public class KumikoSourceGroupingTests
         Assert.Equal("H0:East(3)", Rows(source)[0]);
         Assert.Equal("H0:West(2)", Rows(source)[4]);
     }
+
+    // ── Sorting groups by a summary (#405) ───────────────────────
+
+    private sealed class Order : System.ComponentModel.INotifyPropertyChanged
+    {
+        private int _revenue;
+        public string Customer { get; init; } = "";
+        public string Month { get; init; } = "";
+        public int Revenue
+        {
+            get => _revenue;
+            set { _revenue = value; PropertyChanged?.Invoke(this, new(nameof(Revenue))); }
+        }
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+    }
+
+    // A: 10 + 20 (sum 30, average 15, count 2, min 10, max 20); B: 100; C: 5 + 5 + 5 (sum 15, average 5, count 3);
+    // D: 1 + 29 (sum 30, average 15, count 2, min 1, max 29): A and D tie on sum, average and count.
+    private static List<Order> Orders() => new()
+    {
+        new Order { Customer = "A", Month = "Jan", Revenue = 10 },
+        new Order { Customer = "D", Month = "Jan", Revenue = 1 },
+        new Order { Customer = "B", Month = "Feb", Revenue = 100 },
+        new Order { Customer = "C", Month = "Jan", Revenue = 5 },
+        new Order { Customer = "A", Month = "Feb", Revenue = 20 },
+        new Order { Customer = "C", Month = "Feb", Revenue = 5 },
+        new Order { Customer = "D", Month = "Feb", Revenue = 29 },
+        new Order { Customer = "C", Month = "Feb", Revenue = 5 },
+    };
+
+    private static KumikoSource OrderSource(IEnumerable<Order>? orders = null)
+    {
+        var source = new KumikoSource();
+        source.SetColumns(new[]
+        {
+            new KumikoColumn { PropertyName = "Customer", Header = "Customer" },
+            new KumikoColumn { PropertyName = "Month", Header = "Month" },
+            new KumikoColumn { PropertyName = "Revenue", Header = "Revenue", ColumnType = KumikoColumnType.Numeric },
+        });
+        source.SetItems((orders ?? Orders()).ToList());
+        return source;
+    }
+
+    private static GroupDescription ByCustomer(SummaryColumnDescription? sortBy, KumikoSortDirection direction) =>
+        new("Customer") { SortBySummary = sortBy, GroupSortDirection = direction };
+
+    /// <summary>The display text of every group header at <paramref name="level"/>, top to bottom.</summary>
+    private static string Groups(KumikoSource s, int level = 0)
+    {
+        var texts = new List<string>();
+        for (int i = 0; i < s.RowCount; i++)
+            if (s.GetGroupHeaderInfo(i) is { } h && h.Level == level) texts.Add(h.DisplayText);
+        return string.Join(",", texts);
+    }
+
+    public static IEnumerable<object[]> SummarySortCases() => new[]
+    {
+        new object[] { SummaryType.Sum, KumikoSortDirection.Ascending, "C,A,D,B" },
+        new object[] { SummaryType.Sum, KumikoSortDirection.Descending, "B,D,A,C" },
+        new object[] { SummaryType.Average, KumikoSortDirection.Ascending, "C,A,D,B" },
+        new object[] { SummaryType.Average, KumikoSortDirection.Descending, "B,D,A,C" },
+        new object[] { SummaryType.Count, KumikoSortDirection.Ascending, "B,A,D,C" },
+        new object[] { SummaryType.Count, KumikoSortDirection.Descending, "C,D,A,B" },
+        new object[] { SummaryType.Min, KumikoSortDirection.Ascending, "D,C,A,B" },
+        new object[] { SummaryType.Min, KumikoSortDirection.Descending, "B,A,C,D" },
+        new object[] { SummaryType.Max, KumikoSortDirection.Ascending, "C,A,D,B" },
+        new object[] { SummaryType.Max, KumikoSortDirection.Descending, "B,D,A,C" },
+    };
+
+    [Theory]
+    [MemberData(nameof(SummarySortCases))]
+    public void SortBySummary_OrdersGroupsByTheAggregate_TiesByKey(SummaryType type, KumikoSortDirection direction, string expected)
+    {
+        var source = OrderSource();
+        source.AddGroupDescription(ByCustomer(new SummaryColumnDescription("Revenue", type), direction));
+
+        Assert.Equal(expected, Groups(source));
+    }
+
+    [Theory]
+    [InlineData(KumikoSortDirection.Ascending, "B,C,A,D")]
+    [InlineData(KumikoSortDirection.Descending, "D,A,C,B")]
+    public void SortBySummary_Custom_SortsByTheFunctionOverTheGroupsValues(KumikoSortDirection direction, string expected)
+    {
+        var source = OrderSource();
+        source.AddGroupDescription(ByCustomer(new SummaryColumnDescription("Revenue", SummaryType.Custom)
+        {
+            // The spread of the group's values: A 10, B 0, C 0, D 28
+            CustomAggregate = values => values.Max(v => (int)v!) - values.Min(v => (int)v!),
+        }, direction));
+
+        Assert.Equal(expected, Groups(source));
+    }
+
+    [Fact]
+    public void SortBySummary_Count_IgnoresThePropertyName()
+    {
+        var source = OrderSource();
+        source.AddGroupDescription(ByCustomer(new SummaryColumnDescription("DoesNotExist", SummaryType.Count), KumikoSortDirection.Descending));
+
+        Assert.Equal("C,D,A,B", Groups(source));
+    }
+
+    [Fact]
+    public void SortBySummary_Null_KeepsTheKeyOrder()
+    {
+        var source = OrderSource();
+        source.AddGroupDescription(ByCustomer(null, KumikoSortDirection.Ascending));
+
+        Assert.Equal("A,B,C,D", Groups(source));
+    }
+
+    [Fact]
+    public void SortBySummary_OrdersOnlyTheRowsThatPassTheFilter()
+    {
+        var source = OrderSource();
+        source.AddGroupDescription(ByCustomer(new SummaryColumnDescription("Revenue", SummaryType.Sum), KumikoSortDirection.Descending));
+        var month = source.Columns.Single(c => c.PropertyName == "Month");
+        source.SetColumnFilter(month, new FilterDescription(month)
+        {
+            Condition1 = new FilterCondition { TextOperator = TextFilterOperator.Equals, Value = "Jan" },
+        });
+
+        // January only: A 10, C 5, D 1
+        Assert.Equal("A,C,D", Groups(source));
+    }
+
+    [Fact]
+    public void SortBySummary_SortsNestedLevelsIndependently()
+    {
+        var source = OrderSource();
+        source.AddGroupDescription(ByCustomer(new SummaryColumnDescription("Revenue", SummaryType.Sum), KumikoSortDirection.Descending));
+        source.AddGroupDescription(new GroupDescription("Month")
+        {
+            SortBySummary = new SummaryColumnDescription("Revenue", SummaryType.Count),
+            GroupSortDirection = KumikoSortDirection.Ascending,
+        });
+
+        Assert.Equal("B,D,A,C", Groups(source));
+        // Within each customer the months order by their own row counts (ties by key): B Feb(1); D Feb(1), Jan(1);
+        // A Feb(1), Jan(1); C Jan(1), Feb(2)
+        Assert.Equal("Feb,Feb,Jan,Feb,Jan,Jan,Feb", Groups(source, 1));
+    }
+
+    [Fact]
+    public void SortBySummary_FlippingTheDirection_FlipsTheSummaryOrder()
+    {
+        var source = OrderSource();
+        var description = ByCustomer(new SummaryColumnDescription("Revenue", SummaryType.Sum), KumikoSortDirection.Ascending);
+        source.AddGroupDescription(description);
+        Assert.Equal("C,A,D,B", Groups(source));
+
+        description.GroupSortDirection = KumikoSortDirection.Descending; // what a chip tap does
+        source.SetGroupDescriptions(new[] { description });
+
+        Assert.Equal("B,D,A,C", Groups(source));
+    }
+
+    [Fact]
+    public void SortBySummary_ChangingTheSortPropertyOfAnItem_ReordersTheGroups()
+    {
+        var orders = Orders();
+        var source = OrderSource(orders);
+        source.AddGroupDescription(ByCustomer(new SummaryColumnDescription("Revenue", SummaryType.Sum), KumikoSortDirection.Descending));
+        Assert.Equal("B,D,A,C", Groups(source));
+
+        orders[7].Revenue = 500; // a row of C: 5 + 5 + 500
+
+        Assert.Equal("C,B,D,A", Groups(source));
+    }
+
+    [Fact]
+    public void SortBySummary_LayoutState_RoundTripsThroughJson()
+    {
+        var source = OrderSource();
+        source.AddGroupDescription(ByCustomer(new SummaryColumnDescription("Revenue", SummaryType.Sum), KumikoSortDirection.Descending));
+        var state = KumikoLayoutState.Capture(source);
+        var saved = Assert.Single(state.Groups!);
+        Assert.Equal(("Revenue", SummaryType.Sum), (saved.SortSummaryPropertyName, saved.SortSummaryType));
+
+        var target = OrderSource();
+        KumikoLayoutState.FromJson(state.ToJson()).ApplyTo(target);
+
+        var restored = Assert.Single(target.GroupDescriptions).SortBySummary;
+        Assert.Equal(("Revenue", SummaryType.Sum), (restored!.PropertyName, restored.SummaryType));
+        Assert.Equal("B,D,A,C", Groups(target));
+    }
+
+    [Fact]
+    public void SortBySummary_LayoutState_ForAKeySortedGroup_SavesNoSummary()
+    {
+        var source = OrderSource();
+        source.AddGroupDescription(new GroupDescription("Customer"));
+
+        var saved = Assert.Single(KumikoLayoutState.Capture(source).Groups!);
+
+        Assert.Null(saved.SortSummaryPropertyName);
+        Assert.Null(saved.SortSummaryType);
+    }
+
+    [Fact]
+    public void SortBySummary_LayoutState_AppliedWithoutASummary_ReturnsToTheKeyOrder()
+    {
+        var source = OrderSource();
+        source.AddGroupDescription(ByCustomer(new SummaryColumnDescription("Revenue", SummaryType.Sum), KumikoSortDirection.Descending));
+
+        new KumikoLayoutState
+        {
+            Groups = new() { new KumikoGroupLayoutState { PropertyName = "Customer", SortDirection = KumikoSortDirection.Ascending } },
+        }.ApplyTo(source);
+
+        Assert.Null(source.GroupDescriptions[0].SortBySummary);
+        Assert.Equal("A,B,C,D", Groups(source));
+    }
 }

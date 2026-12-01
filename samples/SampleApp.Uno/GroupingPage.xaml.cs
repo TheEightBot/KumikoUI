@@ -88,6 +88,18 @@ public sealed partial class GroupingPage : Page
         kumiko.GroupDescriptions.Add(new GroupDescription("Level", "Level"));
     }
 
+    // Groups sorted by an aggregate instead of by key: the department with the largest total salary first. A tap on
+    // the group's chip in the grouping panel flips the order (smallest total first).
+    private void OnLargestGroupsFirstClicked(object sender, RoutedEventArgs e)
+    {
+        kumiko.GroupDescriptions.Clear();
+        kumiko.GroupDescriptions.Add(new GroupDescription("Department", "Department")
+        {
+            SortBySummary = new SummaryColumnDescription("Salary", SummaryType.Sum),
+            GroupSortDirection = KumikoSortDirection.Descending,
+        });
+    }
+
     private void OnClearGroupsClicked(object sender, RoutedEventArgs e)
     {
         kumiko.GroupDescriptions.Clear();
