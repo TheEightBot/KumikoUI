@@ -4,9 +4,12 @@ using KumikoUI.Core.Rendering;
 namespace KumikoUI.Core.Components;
 
 /// <summary>
-/// Manages popup/overlay components that render above the grid surface.
-/// Used by ComboBox dropdowns, DatePicker calendars, filter popups, etc.
-/// 
+/// A stack of drawn popups over a control's surface: placement next to an anchor (flipped and clamped to
+/// <see cref="Viewport"/>), drawing in z-order with a shadow, input priority over the control below and dismissal by
+/// a press outside. The grid uses one for its combo box drop-downs, date picker calendars, filter popups and menus;
+/// any drawn control can own one, call <see cref="HandlePointer"/> and <see cref="HandleKey"/> before its own input
+/// handling and <see cref="DrawPopups"/> after drawing its frame.
+///
 /// All popups registered here automatically receive touch/pointer/keyboard
 /// priority over the underlying grid. Call <see cref="HandlePointer"/> and
 /// <see cref="HandleKey"/> at the top of the input pipeline — if they
@@ -19,7 +22,7 @@ namespace KumikoUI.Core.Components;
 /// a popup goes to <see cref="DrawnComponent.OnScroll"/>. A modeless popup (the search panel, #317) stays open
 /// when the press lands outside it, and a press that only modeless popups are open for reaches the grid.
 /// </remarks>
-internal class PopupManager
+public sealed class PopupManager
 {
     private readonly List<PopupEntry> _popups = new();
     private int _nextZOrder = 1000;
@@ -49,15 +52,33 @@ internal class PopupManager
     /// <summary>Raised for each popup that closes, whether by <see cref="Close"/>, <see cref="CloseAll"/> or a press outside.</summary>
     public event Action<DrawnComponent>? PopupClosed;
 
-    /// <summary>Show a component as a popup at the given position.</summary>
-    public void Show(DrawnComponent component, KumikoRect anchor, PopupPlacement placement = PopupPlacement.Below) =>
+    /// <summary>Show a component as a popup below <paramref name="anchor"/> (above it when it does not fit below).</summary>
+    /// <param name="component">The popup.</param>
+    /// <param name="anchor">The rectangle the popup opens next to, in control coordinates.</param>
+    public void Show(DrawnComponent component, KumikoRect anchor) =>
+        Show(component, anchor, PopupPlacement.Below);
+
+    /// <summary>Show a component as a popup next to <paramref name="anchor"/>.</summary>
+    /// <param name="component">The popup.</param>
+    /// <param name="anchor">The rectangle the popup opens next to, in control coordinates.</param>
+    /// <param name="placement">The side of the anchor to open on.</param>
+    public void Show(DrawnComponent component, KumikoRect anchor, PopupPlacement placement) =>
         Show(component, () => anchor, placement);
+
+    /// <summary>
+    /// Show a component as a popup below an anchor that can move (above it when it does not fit below). The anchor is
+    /// read again before every frame, so the popup follows it.
+    /// </summary>
+    /// <param name="component">The popup.</param>
+    /// <param name="anchor">Returns the rectangle the popup opens next to, in control coordinates.</param>
+    public void Show(DrawnComponent component, Func<KumikoRect> anchor) =>
+        Show(component, anchor, PopupPlacement.Below);
 
     /// <summary>
     /// Show a component as a popup next to an anchor that can move (a column header that scrolls). The
     /// anchor is read again before every frame, so the popup follows it.
     /// </summary>
-    public void Show(DrawnComponent component, Func<KumikoRect> anchor, PopupPlacement placement = PopupPlacement.Below) =>
+    public void Show(DrawnComponent component, Func<KumikoRect> anchor, PopupPlacement placement) =>
         Show(component, anchor, placement, modeless: false);
 
     /// <summary>
