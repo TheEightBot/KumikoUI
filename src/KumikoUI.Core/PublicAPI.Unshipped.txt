@@ -50,6 +50,7 @@ KumikoUI.Core.Components.DrawnColumnChooser.TitleFont.set -> void
 KumikoUI.Core.Components.DrawnColumnChooser.VisibleEntries.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>!
 KumikoUI.Core.Components.DrawnFilterPopup.Mode.get -> KumikoUI.Core.Components.KumikoFilterPopupMode
 KumikoUI.Core.Components.DrawnFilterPopup.Mode.set -> void
+KumikoUI.Core.Components.DrawnFilterPopup.VisibleDisplayTexts.get -> System.Collections.Generic.IReadOnlyList<string!>!
 KumikoUI.Core.Components.DrawnMenu
 KumikoUI.Core.Components.DrawnMenu.ApplyTheme(KumikoUI.Core.Models.KumikoStyle! style) -> void
 KumikoUI.Core.Components.DrawnMenu.BackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
@@ -600,7 +601,18 @@ KumikoUI.Core.Models.KumikoColumnsChangedEventArgs.OldIndex.get -> int
 KumikoUI.Core.Models.KumikoEmptyViewKind
 KumikoUI.Core.Models.KumikoEmptyViewKind.NoItems = 0 -> KumikoUI.Core.Models.KumikoEmptyViewKind
 KumikoUI.Core.Models.KumikoEmptyViewKind.NoMatches = 1 -> KumikoUI.Core.Models.KumikoEmptyViewKind
+KumikoUI.Core.Models.KumikoFilterValue
+KumikoUI.Core.Models.KumikoFilterValue.DisplayText.get -> string!
+KumikoUI.Core.Models.KumikoFilterValue.DisplayText.set -> void
+KumikoUI.Core.Models.KumikoFilterValue.KumikoFilterValue(string! value, string? displayText = null) -> void
+KumikoUI.Core.Models.KumikoFilterValue.Value.get -> string!
 KumikoUI.Core.Models.KumikoFilterValueKind.Time = 5 -> KumikoUI.Core.Models.KumikoFilterValueKind
+KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs
+KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
+KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs.KeepOrder.get -> bool
+KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs.KeepOrder.set -> void
+KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs.KumikoFilterValuesLoadingEventArgs(KumikoUI.Core.Models.KumikoColumn! column, System.Collections.Generic.IList<KumikoUI.Core.Models.KumikoFilterValue!>! values) -> void
+KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs.Values.get -> System.Collections.Generic.IList<KumikoUI.Core.Models.KumikoFilterValue!>!
 KumikoUI.Core.Models.KumikoRemoveResult
 KumikoUI.Core.Models.KumikoRemoveResult.NotSupportedSource = 2 -> KumikoUI.Core.Models.KumikoRemoveResult
 KumikoUI.Core.Models.KumikoRemoveResult.NothingToRemove = 1 -> KumikoUI.Core.Models.KumikoRemoveResult
@@ -629,6 +641,8 @@ KumikoUI.Core.Models.KumikoSelectionModel.SelectOnRowClick.set -> void
 KumikoUI.Core.Models.KumikoSelectionModel.SetRangeSelected(int fromRow, int toRow, bool selected) -> void
 KumikoUI.Core.Models.KumikoSource.ColumnsChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoColumnsChangedEventArgs!>?
 KumikoUI.Core.Models.KumikoSource.DataRowCount.get -> int
+KumikoUI.Core.Models.KumikoSource.FilterValuesLoading -> System.EventHandler<KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs!>?
+KumikoUI.Core.Models.KumikoSource.GetFilterValues(KumikoUI.Core.Models.KumikoColumn! column) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoFilterValue!>!
 KumikoUI.Core.Models.KumikoSource.IncrementalLoading.get -> KumikoUI.Core.Data.KumikoIncrementalLoader!
 KumikoUI.Core.Models.KumikoSource.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?
 KumikoUI.Core.Models.KumikoSource.IncrementalSource.set -> void
@@ -1034,6 +1048,7 @@ override KumikoUI.Core.Export.KumikoExportOptions.GetHashCode() -> int
 override KumikoUI.Core.Export.KumikoExportOptions.ToString() -> string!
 override KumikoUI.Core.Export.KumikoExportProgress.GetHashCode() -> int
 override KumikoUI.Core.Input.KumikoShortcut.GetHashCode() -> int
+override KumikoUI.Core.Models.KumikoFilterValue.ToString() -> string!
 static KumikoUI.Core.Components.DrawnMenuItem.Separator() -> KumikoUI.Core.Components.DrawnMenuItem!
 static KumikoUI.Core.Data.KumikoColumnMetadataRegistry.GetColumns(System.Type! itemType) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoColumnMetadata!>!
 static KumikoUI.Core.Data.KumikoColumnMetadataRegistry.Register(System.Type! itemType, KumikoUI.Core.Data.IKumikoColumnMetadataProvider! provider) -> void

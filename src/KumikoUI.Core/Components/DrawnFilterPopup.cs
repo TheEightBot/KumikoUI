@@ -182,6 +182,16 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         }
     }
 
+    /// <summary>The texts the list shows for the values that match the search, in list order (what a screen reader reads).</summary>
+    public IReadOnlyList<string> VisibleDisplayTexts
+    {
+        get
+        {
+            EnsureSearchApplied();
+            return _visible.Select(i => _allItems[i].DisplayText).ToList();
+        }
+    }
+
     /// <summary>The checked values (whether or not they match the search).</summary>
     public IReadOnlyList<string> CheckedValues => _allItems.Where(i => i.IsChecked).Select(i => i.Value).ToList();
 
@@ -255,7 +265,8 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
 
     private void LoadUniqueValues()
     {
-        var uniqueValues = _dataSource.GetUniqueColumnValues(_column);
+        // The distinct values, as the app's FilterValuesLoading handler left them (#353)
+        var values = _dataSource.GetFilterValues(_column);
 
         // Determine which values are currently selected
         var currentFilter = _column.ActiveFilter;
@@ -264,14 +275,14 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
             ? new HashSet<string>(selected, _dataSource.Comparer.TextComparer)
             : null;
 
-        _allItems = new List<FilterItem>(uniqueValues.Count);
-        foreach (var v in uniqueValues)
+        _allItems = new List<FilterItem>(values.Count);
+        foreach (var v in values)
         {
             _allItems.Add(new FilterItem
             {
-                DisplayText = string.IsNullOrEmpty(v) ? _dataSource.Strings.FilterBlanks : v,
-                Value = v,
-                IsChecked = selectedValues == null || selectedValues.Contains(v)
+                DisplayText = string.IsNullOrEmpty(v.DisplayText) ? _dataSource.Strings.FilterBlanks : v.DisplayText,
+                Value = v.Value,
+                IsChecked = selectedValues == null || selectedValues.Contains(v.Value)
             });
         }
 
