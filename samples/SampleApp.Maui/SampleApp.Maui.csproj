@@ -79,6 +79,8 @@
 	  <ProjectReference Include="../../src/KumikoUI.Maui/KumikoUI.Maui.csproj" />
 	  <!-- Excel export for the Export page (#324). -->
 	  <ProjectReference Include="../../src/KumikoUI.Export.Excel/KumikoUI.Export.Excel.csproj" />
+	  <!-- DataTable / DataView rows for the Data Table page (#362). -->
+	  <ProjectReference Include="../../src/KumikoUI.Data/KumikoUI.Data.csproj" />
 	</ItemGroup>
 
 	<!--
@@ -130,6 +132,7 @@
 		<Compile Include="../Shared/SubtitleHeaderRenderer.cs" Link="Shared/SubtitleHeaderRenderer.cs" />
 		<Compile Include="../Shared/SignedSummaryCellRenderer.cs" Link="Shared/SignedSummaryCellRenderer.cs" />
 		<Compile Include="../Shared/FilterPopupDemo.cs" Link="Shared/FilterPopupDemo.cs" />
+		<Compile Include="../Shared/DataTableData.cs" Link="Shared/DataTableData.cs" />
 	</ItemGroup>
 
 </Project>

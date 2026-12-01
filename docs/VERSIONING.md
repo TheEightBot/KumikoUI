@@ -2,7 +2,7 @@
 
 ## One version for all packages
 
-KumikoUI.Core, KumikoUI.SkiaSharp, KumikoUI.Maui, KumikoUI.Uno and KumikoUI.Export.Excel (new in 1.1) are released together and always share the same version. Use the same version of every KumikoUI package in an app. Versions come from git tags (see [CONTRIBUTING.md](../CONTRIBUTING.md#versions-and-releases)).
+KumikoUI.Core, KumikoUI.SkiaSharp, KumikoUI.Maui, KumikoUI.Uno, KumikoUI.Export.Excel and KumikoUI.Data (both new in 1.1) are released together and always share the same version. Use the same version of every KumikoUI package in an app. Versions come from git tags (see [CONTRIBUTING.md](../CONTRIBUTING.md#versions-and-releases)).
 
 ## Semantic Versioning
 

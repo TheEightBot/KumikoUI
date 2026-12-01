@@ -60,7 +60,8 @@ Check public type names after building (see [Public type names](#public-type-nam
 dotnet run --project eng/TypeNameCheck -c Release -- \
   src/KumikoUI.Core/bin/Release/net10.0/KumikoUI.Core.dll \
   src/KumikoUI.SkiaSharp/bin/Release/net10.0/KumikoUI.SkiaSharp.dll \
-  src/KumikoUI.Export.Excel/bin/Release/net10.0/KumikoUI.Export.Excel.dll
+  src/KumikoUI.Export.Excel/bin/Release/net10.0/KumikoUI.Export.Excel.dll \
+  src/KumikoUI.Data/bin/Release/net10.0/KumikoUI.Data.dll
 ```
 
 Hosts and samples (one head at a time with `-f`):
@@ -85,7 +86,7 @@ dotnet run --project samples/SampleApp.Uno -f net10.0-desktop
 
 Package versions come from git tags through [MinVer](https://github.com/adamralph/minver); no project file contains a version.
 
-- A commit tagged `vX.Y.Z` (or `vX.Y.Z-suffix`) builds exactly that version for all five packages.
+- A commit tagged `vX.Y.Z` (or `vX.Y.Z-suffix`) builds exactly that version for all six packages.
 - Any other commit builds the next version as a prerelease, for example `1.0.1-alpha.0.8`: eight commits after the `v1.0.0` tag. After a prerelease tag it is that version with the commit count appended (`1.1.0-preview.1.5`). `MinVerMinimumMajorMinor` in `Directory.Build.props` sets the floor (currently 1.0; it only affects builds whose computed version would be lower).
 - Clones need tags and history (`git fetch --tags`, no shallow clone) or MinVer falls back to `0.2.0-alpha.0`.
 
@@ -106,7 +107,7 @@ A tag with a suffix (`v1.1.0-preview.1`) is a prerelease on NuGet.org and on Git
 
 The section becomes the GitHub release notes, and every package links to the CHANGELOG. Versioning rules (SemVer, lockstep packages, deprecation, support window) are in [docs/VERSIONING.md](docs/VERSIONING.md).
 
-The publish workflow refuses to run unless the ref is a version tag, the tagged commit is on `main`, and MinVer computes the same version as the tag. It then runs the Core and Uno test suites, packs all five packages (Core, SkiaSharp, Export.Excel, Maui, Uno), and fails unless each `.nupkg` has a matching `.snupkg` symbol package and carries the CHANGELOG section as its release notes. The publish job then waits for approval in the `nuget-publish` environment before pushing to NuGet.org. Only admins can create `v*` tags.
+The publish workflow refuses to run unless the ref is a version tag, the tagged commit is on `main`, and MinVer computes the same version as the tag. It then runs the Core and Uno test suites, packs all six packages (Core, SkiaSharp, Export.Excel, Data, Maui, Uno), and fails unless each `.nupkg` has a matching `.snupkg` symbol package and carries the CHANGELOG section as its release notes. The publish job then waits for approval in the `nuget-publish` environment before pushing to NuGet.org. Only admins can create `v*` tags.
 
 To rehearse a release, run the **Publish NuGet Packages** workflow manually with **dry run** on (the default), from any branch. It runs the same resolve, test, pack and validate jobs as a tag push but never pushes to NuGet.org or creates a GitHub Release. To retry a failed publish, run it from the `vX.Y.Z` tag with dry run off. Runs are serialized per ref, so a tag push and a manual retry cannot publish at the same time.
 
@@ -170,28 +171,18 @@ Scopes name the area: `core`, `skiasharp`, `maui`, `uno`, `samples`. Mark breaki
 - KumikoUI.Core must stay free of UI-framework and SkiaSharp references; host-specific code belongs in KumikoUI.Maui or KumikoUI.Uno.
 - Add or update tests with every behavior change (xUnit; see [`tests/`](tests)). Bug fixes start with a failing test.
 
-### Code from other projects
-
-Code copied or adapted from another project is recorded, because it keeps its own copyright and license. Several suite issues port code from [Broadside](https://github.com/michaelstonis/Broadside), the maintainer's MIT-licensed PDF library, which has a different copyright holder; the same rule applies to any other source.
-
-- **What is recorded:** ported code: a file, type or method copied from the other project, or translated from it closely enough that its structure is recognizable. Ideas, designs, architecture decisions and API shapes that are reimplemented from scratch are not recorded (a spec may still credit them as prior art).
-- **Where:** in the pull request that ports the code, add a row to [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md#ported-source-code) under the project's section: the KumikoUI file or area, the source path at a commit SHA, the pull request, and what was changed. Add the project's section with its full license text if it is the first port from it. One row per ported file, or per area when several files of one feature come from one place.
-- **In the file:** a ported file starts with a comment naming the source and its license, for example `// Portions ported from Broadside (<path> at <commit>), Copyright (c) 2026 Michael Stonis, MIT license. See THIRD-PARTY-NOTICES.md.`
-- **In the package:** the MIT license asks that its notice ship with copies of the code. The pull request that adds the first ported row also packs `THIRD-PARTY-NOTICES.md` into every package whose assembly contains ported code, and updates the file's first paragraph, which today says the packages contain no third-party files.
-- **Licenses:** only MIT or another permissive license compatible with MIT may be ported. Anything else needs the maintainer's decision first. Code from third-party control vendors or control libraries is never ported.
-
 ### Public API and formatting
 
-**Recording an API change.** The public surface of the shipped libraries (Core, SkiaSharp, Export.Excel, Maui, Uno) is recorded in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` next to each project and checked by `Microsoft.CodeAnalysis.PublicApiAnalyzers`. Adding, changing or removing a public or protected member without updating those files fails the build (RS0016 for an unrecorded member, RS0017 for a recorded one that no longer exists). RS0026 and RS0027 are errors as well: only one overload of a method may have optional parameters, and it must be the one with the most parameters, so a later optional parameter can be added without a break. The `Shipped` files hold the surface of the last stable release (`1.0.0`, frozen in #112); a new member goes into `Unshipped` and moves into `Shipped` when the next release is cut (the steps are in [the 1.0 API review](docs/release/api-review-1.0.md#steps-at-the-10-tag)). A removed or changed `Shipped` line is a breaking change: it needs a new major version (or a documented exception) and a **Breaking:** entry in the CHANGELOG. The exception is experimental API, whose lines start with a `KUMIKOEXP` diagnostic id (`[KUMIKOEXP003]KumikoUI.Charts.KumikoChart ...`): new control families and hosts mark their public types with `[Experimental]`, and those lines may be changed or removed by hand when the API changes ([experimental API](docs/VERSIONING.md#experimental-api)). `eng/update-public-api.sh` never removes a `Shipped` line; that stays a deliberate edit by hand.
+**Recording an API change.** The public surface of the shipped libraries (Core, SkiaSharp, Export.Excel, Data, Maui, Uno) is recorded in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` next to each project and checked by `Microsoft.CodeAnalysis.PublicApiAnalyzers`. Adding, changing or removing a public or protected member without updating those files fails the build (RS0016 for an unrecorded member, RS0017 for a recorded one that no longer exists). RS0026 and RS0027 are errors as well: only one overload of a method may have optional parameters, and it must be the one with the most parameters, so a later optional parameter can be added without a break. The `Shipped` files hold the surface of the last stable release (`1.0.0`, frozen in #112); a new member goes into `Unshipped` and moves into `Shipped` when the next release is cut (the steps are in [the 1.0 API review](docs/release/api-review-1.0.md#steps-at-the-10-tag)). A removed or changed `Shipped` line is a breaking change: it needs a new major version (or a documented exception) and a **Breaking:** entry in the CHANGELOG. `eng/update-public-api.sh` never removes a `Shipped` line; that stays a deliberate edit by hand.
 
 To record a change, either:
 
-- run `eng/update-public-api.sh` (all five libraries) or `eng/update-public-api.sh Core` (named ones), which rewrites the `Unshipped` files from the current source for every target framework the machine can build, then review `git diff -- '*PublicAPI*.txt'`; or
+- run `eng/update-public-api.sh` (all six libraries) or `eng/update-public-api.sh Core` (named ones), which rewrites the `Unshipped` files from the current source for every target framework the machine can build, then review `git diff -- '*PublicAPI*.txt'`; or
 - apply the RS0016 code fix in your IDE ("Add to public API"), or edit `PublicAPI.Unshipped.txt` by hand. Lines are sorted and look like `KumikoUI.Core.Models.KumikoColumn.Header.get -> string!`; the first line of a file is `#nullable enable` in the `Shipped` file.
 
 KumikoUI.Maui and KumikoUI.Uno target several frameworks. Members every framework has live in the project's own `PublicAPI.Unshipped.txt`; members only some frameworks have (for example the `GlobalStaticResources` class the Uno XAML generator adds to every Uno head) live in `PublicAPI/<target framework>/PublicAPI.Unshipped.txt`. The Windows heads cannot be built on macOS or Linux, so CI is the first to check them; if the Windows build reports RS0016 or RS0017, add or remove the line in `PublicAPI/net10.0-windows10.0.19041.0/` (Maui) or `PublicAPI/net10.0-windows10.0.26100/` (Uno), each with its own `PublicAPI.Shipped.txt` containing `#nullable enable`.
 
-Package validation (`EnablePackageValidation`) also runs when the packages are packed. It compares each package with the last stable release (`PackageValidationBaselineVersion` in `Directory.Build.props`, currently `1.0.0`), so a breaking change against that release fails the pack. Pack needs network access to restore the baseline packages, and the MAUI and Uno packages are only validated in full on Windows (CI and the publish workflow), where every target framework builds. Record an intentional break with `dotnet pack /p:GenerateCompatibilitySuppressionFile=true`, check in the generated `CompatibilitySuppressions.xml`, and add a **Breaking:** CHANGELOG entry. In a minor release only experimental API may be suppressed: CI runs `eng/ExperimentalApiCheck` after packing, which fails when a baseline suppression targets API that is not `[Experimental]` with a `KUMIKOEXP` id in the baseline package. Run it locally after a pack with `dotnet run --project eng/ExperimentalApiCheck -c Release`; `eng/ExperimentalApiCheck/Fixture/verify.sh` proves the rule end to end.
+Package validation (`EnablePackageValidation`) also runs when the packages are packed. It compares each package with the last stable release (`PackageValidationBaselineVersion` in `Directory.Build.props`, currently `1.0.0`), so a breaking change against that release fails the pack. Pack needs network access to restore the baseline packages, and the MAUI and Uno packages are only validated in full on Windows (CI and the publish workflow), where every target framework builds. Record an intentional break with `dotnet pack /p:GenerateCompatibilitySuppressionFile=true`, check in the generated `CompatibilitySuppressions.xml`, and add a **Breaking:** CHANGELOG entry.
 
 **Formatting.** [`.editorconfig`](.editorconfig) records the whitespace rules the code follows (four-space indentation, Allman braces, LF line endings, final newline). CI runs:
 
@@ -223,7 +214,7 @@ Do not introduce new `DataGrid*` or `Grid*` type names. Other types keep descrip
 CI enforces this with `eng/TypeNameCheck`, a small console tool (not part of `KumikoUI.sln` and not packed). It lists the public top-level type names in the built KumikoUI assemblies and compares them with each other and with the names read, via `System.Reflection.Metadata`, from pinned packages: `Microsoft.Maui.Controls.Core`, `.Xaml`, `Microsoft.Maui.Core` and `Microsoft.Maui.Graphics` (at `MauiVersion`); `Microsoft.WindowsAppSDK.WinUI` and `Uno.WinUI`; `Microsoft.WindowsDesktop.App.Ref`; `CommunityToolkit.WinUI.UI.Controls.DataGrid`; `CommunityToolkit.Maui`; `Avalonia` and `Avalonia.Controls.DataGrid`. The versions are in `Directory.Packages.props`; the tool needs no workloads and runs on any OS:
 
 ```bash
-dotnet run --project eng/TypeNameCheck -c Release -- src/KumikoUI.Core/bin/Release/net10.0/KumikoUI.Core.dll src/KumikoUI.SkiaSharp/bin/Release/net10.0/KumikoUI.SkiaSharp.dll src/KumikoUI.Export.Excel/bin/Release/net10.0/KumikoUI.Export.Excel.dll
+dotnet run --project eng/TypeNameCheck -c Release -- src/KumikoUI.Core/bin/Release/net10.0/KumikoUI.Core.dll src/KumikoUI.SkiaSharp/bin/Release/net10.0/KumikoUI.SkiaSharp.dll src/KumikoUI.Export.Excel/bin/Release/net10.0/KumikoUI.Export.Excel.dll src/KumikoUI.Data/bin/Release/net10.0/KumikoUI.Data.dll
 ```
 
 It exits non-zero and lists every collision. Raising one of those versions can surface a new collision, which is then fixed by renaming the KumikoUI type.
@@ -270,12 +261,6 @@ dotnet run --project eng/DocsIdentifiers -c Release
 ```
 
 Run it after you rename or remove a type or member, or edit one of those documents. Fix the document; when a name is not code (a platform API, an example name in a template), add it to `eng/DocsIdentifiers/allowlist.txt` with a reason: an allowlist entry that no document uses is itself an error. It is a word check, not a compiler: it does not tell a public member from a private one or notice a changed signature, so it complements, and does not replace, the compiled snippets above. CI (`Check documentation identifiers`) runs it on every pull request that changes code or one of those documents.
-
-### Naming other products
-
-Recorded project material (docs, specs, code comments, commit messages, issues, pull requests, milestones and the website) does not name third-party control vendors, their products or third-party control libraries, and does not link their documentation. Describe the behavior instead: "other grids commonly offer a load-more command", "two of the five compared grids ship it on MAUI". Research that compares products keeps the names in working notes outside the repository and records counts.
-
-These may be named and linked: the UI frameworks and platforms KumikoUI runs on (.NET MAUI, Uno Platform, WPF, WinUI, Windows Forms, Avalonia, Blazor) and their own controls and toolkits where KumikoUI has to interoperate with them (for example the packages in [Public type names](#public-type-names)); SkiaSharp and KumikoUI's other dependencies; Broadside; and assistive technologies. Cite only first-party framework documentation and W3C and IETF specifications.
 
 ### Pull requests
 
