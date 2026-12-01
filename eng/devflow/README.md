@@ -16,9 +16,10 @@ DevFlow is an experimental preview; its commands change between releases.
 | Mac Catalyst `network.server` entitlement for the agent's listener | `samples/SampleApp.Maui/Platforms/MacCatalyst/Entitlements.Debug.plist` (DevFlow builds only) |
 | The verification suite | `eng/devflow/verify.sh` and its helpers in `eng/devflow/lib.sh` |
 
-While DevFlow is on, the sample's `Microsoft.Maui.Controls` follows `MauiDevFlowMauiVersion` (the `Microsoft.Maui.Core`
-version the agent requires) instead of `MauiVersion`, so Controls and Core come from the same MAUI release. Release
-builds keep `MauiVersion` and contain no DevFlow assembly.
+While DevFlow is on, the sample's `Microsoft.Maui.Controls` follows `MauiDevFlowMauiVersion` instead of `MauiVersion`,
+so Controls and Core come from the same MAUI release. It must be at least `MauiVersion` (the floor of
+`SkiaSharp.Views.Maui.Controls` too) and the `Microsoft.Maui.Core` version the agent requires. Release builds keep
+`MauiVersion` and contain no DevFlow assembly.
 
 ### The `com.kumikoui.sample` extension
 

@@ -489,6 +489,11 @@ jobs:
         run: dotnet build samples/SampleApp.Maui/SampleApp.Maui.csproj -f net10.0-maccatalyst -c Release
           -p:RuntimeIdentifier=maccatalyst-arm64 -p:EnableCodeSigning=false
 
+      # Debug builds turn DevFlow on, which overrides the sample's MAUI version; restore that graph too (#534).
+      - name: Restore sample — Debug (DevFlow)
+        run: dotnet restore samples/SampleApp.Maui/SampleApp.Maui.csproj -p:Configuration=Debug
+          -p:TargetFramework=net10.0-maccatalyst
+
       # Launch smoke check: starts the Mac Catalyst sample and requires it to still be running after 20 seconds.
       # It is OFF by default because the sample only launches on current macOS once it adopts the UIScene lifecycle
       # (#121, pull request #162); until that lands the app exits at startup and the step would fail every run.
