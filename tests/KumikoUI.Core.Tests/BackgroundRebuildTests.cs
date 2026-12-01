@@ -475,6 +475,70 @@ public class BackgroundRebuildTests(ITestOutputHelper output)
         Assert.Equal(oslo, ui.Invoke(() => source.RowCount));
     }
 
+    [Fact]
+    public async Task StatisticsAndDistinctCount_OnTheWorker_EqualTheForegroundResults_AndFollowChangedValues()
+    {
+        using var ui = new TestUiThread();
+        var items = NewItems(2000);
+        static void Configure(KumikoSource s)
+        {
+            s.AddGroupDescription(new GroupDescription(nameof(Item.City)));
+            s.AddGroupSummaryRow(new GroupSummaryRow
+            {
+                Name = "G",
+                Columns =
+                {
+                    new SummaryColumnDescription(nameof(Item.Quantity), SummaryType.StdDev),
+                    new SummaryColumnDescription(nameof(Item.Quantity), SummaryType.DistinctCount),
+                },
+            });
+            s.CaptionSummary = new CaptionSummaryDescription
+            {
+                Columns = { new SummaryColumnDescription(nameof(Item.Quantity), SummaryType.VarPop) { Format = "N3" } },
+            };
+            var totals = new TableSummaryRow("Totals");
+            totals.Columns.Add(new SummaryColumnDescription(nameof(Item.Quantity), SummaryType.StdDevPop));
+            totals.Columns.Add(new SummaryColumnDescription(nameof(Item.Quantity), SummaryType.DistinctCount));
+            s.AddTableSummaryRow(totals);
+        }
+
+        var foreground = ui.Invoke(() => { var s = NewSource(items, int.MaxValue, out _); Configure(s); return s; });
+        var background = ui.Invoke(() => { var s = NewSource(items, threshold: 1000, out _); Configure(s); return s; });
+        await Updated(ui, background);
+
+        void Compare()
+        {
+            var f = foreground.ComputedBottomSummaries[0];
+            var b = background.ComputedBottomSummaries[0];
+            Assert.Equal(f.GetRawValue(nameof(Item.Quantity), SummaryType.StdDevPop), b.GetRawValue(nameof(Item.Quantity), SummaryType.StdDevPop));
+            Assert.Equal(f.GetRawValue(nameof(Item.Quantity), SummaryType.DistinctCount), b.GetRawValue(nameof(Item.Quantity), SummaryType.DistinctCount));
+            foreach (var city in Cities)
+            {
+                var path = $"{nameof(Item.City)}={city}";
+                var fg = foreground.GetGroupSummaries(path)![0];
+                var bg = background.GetGroupSummaries(path)![0];
+                Assert.Equal(fg.GetRawValue(nameof(Item.Quantity), SummaryType.StdDev), bg.GetRawValue(nameof(Item.Quantity), SummaryType.StdDev));
+                Assert.Equal(fg.GetRawValue(nameof(Item.Quantity), SummaryType.DistinctCount), bg.GetRawValue(nameof(Item.Quantity), SummaryType.DistinctCount));
+                Assert.Equal(foreground.GetCaptionSummaryText(path), background.GetCaptionSummaryText(path));
+            }
+        }
+
+        ui.Invoke(Compare);
+        var expected = items.Select(i => (double)i.Quantity).ToList();
+        double mean = expected.Average();
+        Assert.Equal(Math.Sqrt(expected.Sum(x => (x - mean) * (x - mean)) / expected.Count),
+            (double)ui.Invoke(() => background.ComputedBottomSummaries[0].GetRawValue(nameof(Item.Quantity), SummaryType.StdDevPop))!, 8);
+
+        ui.Invoke(() =>
+        {
+            for (int i = 0; i < 50; i++) items[i * 13].Quantity += 1000;
+        });
+        await Updated(ui, background);
+        ui.Invoke(Compare);
+        Assert.Equal(items.Select(i => i.Quantity).Distinct().Count(),
+            ui.Invoke(() => background.ComputedBottomSummaries[0].GetRawValue(nameof(Item.Quantity), SummaryType.DistinctCount)));
+    }
+
     // ── A background view equals the synchronous one ─────────────
 
     [Fact]

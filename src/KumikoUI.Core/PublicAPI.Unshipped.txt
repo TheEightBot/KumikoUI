@@ -1288,6 +1288,16 @@ KumikoUI.Core.Models.KumikoStrings.SortTimeAscending.get -> string!
 KumikoUI.Core.Models.KumikoStrings.SortTimeAscending.init -> void
 KumikoUI.Core.Models.KumikoStrings.SortTimeDescending.get -> string!
 KumikoUI.Core.Models.KumikoStrings.SortTimeDescending.init -> void
+KumikoUI.Core.Models.KumikoStrings.SummaryDistinctCount.get -> string!
+KumikoUI.Core.Models.KumikoStrings.SummaryDistinctCount.init -> void
+KumikoUI.Core.Models.KumikoStrings.SummaryStdDev.get -> string!
+KumikoUI.Core.Models.KumikoStrings.SummaryStdDev.init -> void
+KumikoUI.Core.Models.KumikoStrings.SummaryStdDevPop.get -> string!
+KumikoUI.Core.Models.KumikoStrings.SummaryStdDevPop.init -> void
+KumikoUI.Core.Models.KumikoStrings.SummaryVar.get -> string!
+KumikoUI.Core.Models.KumikoStrings.SummaryVar.init -> void
+KumikoUI.Core.Models.KumikoStrings.SummaryVarPop.get -> string!
+KumikoUI.Core.Models.KumikoStrings.SummaryVarPop.init -> void
 KumikoUI.Core.Models.KumikoStyle.BusyIndicatorColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Models.KumikoStyle.BusyIndicatorColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.BusyIndicatorKind.get -> KumikoUI.Core.Models.KumikoBusyIndicatorKind
@@ -1382,6 +1392,11 @@ KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Value.get -> object?
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Value.set -> void
 KumikoUI.Core.Models.SummaryColumnDescription.CustomCellRenderer.get -> KumikoUI.Core.Rendering.ISummaryCellRenderer?
 KumikoUI.Core.Models.SummaryColumnDescription.CustomCellRenderer.set -> void
+KumikoUI.Core.Models.SummaryType.DistinctCount = 10 -> KumikoUI.Core.Models.SummaryType
+KumikoUI.Core.Models.SummaryType.StdDev = 6 -> KumikoUI.Core.Models.SummaryType
+KumikoUI.Core.Models.SummaryType.StdDevPop = 7 -> KumikoUI.Core.Models.SummaryType
+KumikoUI.Core.Models.SummaryType.Var = 8 -> KumikoUI.Core.Models.SummaryType
+KumikoUI.Core.Models.SummaryType.VarPop = 9 -> KumikoUI.Core.Models.SummaryType
 KumikoUI.Core.Rendering.CellRenderContext.IsCurrentSearchMatch.get -> bool
 KumikoUI.Core.Rendering.CellRenderContext.IsCurrentSearchMatch.init -> void
 KumikoUI.Core.Rendering.CellRenderContext.SearchMatchLength.get -> int

@@ -168,6 +168,11 @@ public class XlsxWorkbookTests
     [InlineData(SummaryType.Min, true)]
     [InlineData(SummaryType.Max, true)]
     [InlineData(SummaryType.Count, false)]
+    [InlineData(SummaryType.StdDev, false)]
+    [InlineData(SummaryType.StdDevPop, false)]
+    [InlineData(SummaryType.Var, false)]
+    [InlineData(SummaryType.VarPop, false)]
+    [InlineData(SummaryType.DistinctCount, false)]
     public async Task SummaryNumbers_UseTheColumnsFormat_ExceptCounts(SummaryType type, bool columnFormat)
     {
         var source = Source();
