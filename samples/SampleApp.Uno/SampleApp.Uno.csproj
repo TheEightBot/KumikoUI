@@ -41,8 +41,12 @@
     <!-- Versions -->
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
-    <!-- Package Publisher -->
-    <ApplicationPublisher>Eight-Bot, Inc.</ApplicationPublisher>
+    <!--
+      Package Publisher. Uno.Sdk writes it into the Windows App SDK package identity as "O=<value>", a distinguished
+      name in which an unquoted comma starts a new attribute, so the value must not contain one: "Eight-Bot, Inc."
+      produced an invalid manifest that Add-AppxPackage rejected (#537).
+    -->
+    <ApplicationPublisher>Eight-Bot Inc.</ApplicationPublisher>
     <!-- Package Description -->
     <Description>KumikoUI.Uno sample app — exercises the KumikoDataGrid control across every Uno head.</Description>
 
