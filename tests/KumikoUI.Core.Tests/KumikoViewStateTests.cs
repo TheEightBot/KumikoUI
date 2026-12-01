@@ -512,8 +512,14 @@ public class KumikoViewStateTests
         Assert.Equal(before + 1, ui.Invoke(rebuilds));
         int version = ui.Invoke(() => state.Version);
 
-        ui.Invoke(() => source.ToggleSort(source.Columns[0]));
-        Assert.Equal(version, ui.Invoke(() => state.Version)); // written when the view is published
+        // Read the version in the same UI-thread call: the rebuild publishes through the UI thread, so it cannot
+        // land in between.
+        int versionAfterToggle = ui.Invoke(() =>
+        {
+            source.ToggleSort(source.Columns[0]);
+            return state.Version;
+        });
+        Assert.Equal(version, versionAfterToggle); // written when the view is published
         await ui.Invoke(source.WhenViewUpdatedAsync).WaitAsync(TimeSpan.FromSeconds(60));
 
         Assert.Equal(version + 1, ui.Invoke(() => state.Version));
