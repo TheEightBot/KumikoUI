@@ -13,18 +13,5 @@ namespace KumikoUI.Uno;
 public partial class KumikoDataGrid
 {
     /// <summary>Lets Core play transitions unless the platform asks for reduced motion.</summary>
-    private void SyncReducedMotion() => _inputController.AnimationsEnabled = !PlatformReducesMotion();
-
-    private static bool PlatformReducesMotion()
-    {
-        try
-        {
-            if (KumikoUI.Uno.Input.BrowserMedia.PrefersReducedMotion) return true; // the browser's prefers-reduced-motion
-            return !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
-        }
-        catch (Exception)
-        {
-            return false; // a head that cannot tell plays them
-        }
-    }
+    private void SyncReducedMotion() => _inputController.AnimationsEnabled = !KumikoControlHost.PlatformReducesMotion();
 }

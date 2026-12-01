@@ -1,5 +1,4 @@
 using KumikoUI.Core.Input;
-using Windows.ApplicationModel.DataTransfer;
 
 namespace KumikoUI.Uno;
 
@@ -35,37 +34,5 @@ public partial class KumikoDataGrid
         set => _inputController.CopyIncludesHeaders = value;
     }
 
-    private void InitializeClipboard() => _inputController.Clipboard = new UnoKumikoClipboard();
-
-    /// <summary>The Uno clipboard behind <see cref="IKumikoClipboard"/>.</summary>
-    private sealed class UnoKumikoClipboard : IKumikoClipboard
-    {
-        public bool TrySetText(string text)
-        {
-            try
-            {
-                var package = new DataPackage();
-                package.SetText(text);
-                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-                return true;
-            }
-            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or TaskCanceledException)
-            {
-                return false;
-            }
-        }
-
-        public async Task<string?> GetTextAsync()
-        {
-            try
-            {
-                var view = Windows.ApplicationModel.DataTransfer.Clipboard.GetContent();
-                return view.Contains(StandardDataFormats.Text) ? await view.GetTextAsync() : null;
-            }
-            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or TaskCanceledException)
-            {
-                return null;
-            }
-        }
-    }
+    private void InitializeClipboard() => _inputController.Clipboard = new KumikoControlHost.UnoKumikoClipboard();
 }

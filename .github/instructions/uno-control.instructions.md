@@ -97,7 +97,7 @@ clipboard, images, haptics, motion, keyboard avoidance, action buttons, renderer
 - **Lifecycle.** Input handlers attach in `OnLoaded` and detach in `OnUnloaded`, which also stops the frame loop and caret
   timer and disposes the `SkiaResourceCache`, so nothing roots the page across navigation. Handlers must be
   idempotent: Uno raises `Loaded` again on navigation back.
-- **Pointer** (`KumikoDataGrid.Input.cs`; `PointerMapping` and `PointerGestures` in `src/KumikoUI.Uno/Input/`, `KumikoTapTracker` and `KumikoLongPressTracker` in `src/KumikoUI.Hosting/`): positions
+- **Pointer** (`Hosting/KumikoControlHost.Pointer.cs`, the host kit base control (#452); `PointerMapping` and `PointerGestures` in `src/KumikoUI.Uno/Input/`, `KumikoTapTracker` and `KumikoLongPressTracker` in `src/KumikoUI.Hosting/`): positions
   are logical DIPs relative to the drawing surface, already the renderer's space. Double click 400 ms and 20 px,
   long press 500 ms and 15 px (the grid's own timer, `Holding` as a fallback). Wheel deltas differ per head (120ths of a
   notch, pixels, lines) and are normalized before they reach Core.
