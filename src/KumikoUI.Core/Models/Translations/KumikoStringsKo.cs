@@ -143,5 +143,41 @@ internal static class KumikoStringsKo
         AnnounceColumnMoved = "{0} 열이 {2}개 중 {1}번째로 이동됨",
         AnnounceAllColumnsShown = "모든 열이 표시됨",
         AnnounceColumnLayoutReset = "열 레이아웃이 초기화됨",
+        // #340 PDF export
+        ExportGroupContinued = "(계속)",
+        ExportPageFooter = "{page}/{pages} 페이지",
+        ExportPageFooterWithoutCount = "{page} 페이지",
+        // #359 remote view
+        RemoteLoadFailed = "행을 불러올 수 없습니다.",
+        AnnounceRemoteLoading = "행을 불러오는 중입니다.",
+        AnnounceRemoteLoaded = "행 {0}개.",
+        AnnounceRemoteLoadFailed = "행을 불러올 수 없습니다. {0}",
+        // #364 edit form
+        EditFormTitle = "편집",
+        EditFormNewTitle = "새로 만들기",
+        EditFormSave = "저장",
+        EditFormCancel = "취소",
+        EditFormNoValue = "(없음)",
+        EditFormChecked = "선택됨",
+        EditFormUnchecked = "선택 안 됨",
+        EditFormCannotAdd = "레코드를 추가할 수 없습니다.",
+        AnnounceEditFormSaved = "저장됨",
+        // #376 input masks
+        EnterCompleteValue = "값을 모두 입력하세요.",
+        // #377 combo box lookups
+        ComboBoxSearching = "검색 중…",
+        ComboBoxNoMatches = "일치 항목 없음",
+        ComboBoxColumnText = "{0}: {1}",
+        // #386 printing
+        PrintJobName = "데이터 그리드",
+        // #389 statistics aggregates
+        SummaryStdDev = "표준 편차: ",
+        SummaryStdDevPop = "표준 편차(모집단): ",
+        SummaryVar = "분산: ",
+        SummaryVarPop = "분산(모집단): ",
+        SummaryDistinctCount = "고유 개수: ",
+        // #407 aggregate picker
+        SummaryMenu = "요약",
+        SummaryNone = "없음",
     };
 }

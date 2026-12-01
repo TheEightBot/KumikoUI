@@ -25,18 +25,26 @@ public partial class LocalizationTests
         nameof(KumikoStrings.SearchCountPending),
         nameof(KumikoStrings.SummaryMin),
         nameof(KumikoStrings.SummaryMax),
+        nameof(KumikoStrings.ComboBoxColumnText), // "{0}: {1}" is punctuation only (#377)
     };
 
     /// <summary>Strings that are the same word as English in one language (culture:property).</summary>
     private static readonly HashSet<string> MayMatchEnglishIn = new()
     {
         "fr:" + nameof(KumikoStrings.FilterConditionsTab),
+        "fr:" + nameof(KumikoStrings.ExportPageFooterWithoutCount), // "Page {page}" (#340)
     };
 
     private static readonly Regex Placeholder = new(@"\{(\d+)[^}]*\}", RegexOptions.Compiled);
 
     private static string[] Placeholders(string text) =>
         Placeholder.Matches(text).Select(m => m.Groups[1].Value).OrderBy(x => x, StringComparer.Ordinal).ToArray();
+
+    /// <summary>Named tokens such as the export footer's <c>{page}</c> (#340), replaced by the exporter, not <c>string.Format</c>.</summary>
+    private static readonly Regex NamedToken = new(@"\{([A-Za-z]\w*)\}", RegexOptions.Compiled);
+
+    private static string[] NamedTokens(string text) =>
+        NamedToken.Matches(text).Select(m => m.Groups[1].Value).OrderBy(x => x, StringComparer.Ordinal).ToArray();
 
     private static KumikoStrings Table(string name) => KumikoStrings.ForCulture(CultureInfo.GetCultureInfo(name));
 
@@ -140,6 +148,13 @@ public partial class LocalizationTests
         foreach (var p in StringProperties)
         {
             var text = (string)p.GetValue(table)!;
+            var english = (string)p.GetValue(KumikoStrings.Default)!;
+            if (NamedTokens(english).Length > 0)
+            {
+                // Not a composite format string: the tokens are replaced by name, so they must match English.
+                Assert.True(NamedTokens(english).SequenceEqual(NamedTokens(text)), $"{name}: {p.Name} has other named tokens than English");
+                continue;
+            }
             var args = new object[] { "A", "B", "C", "D" };
             var formatted = string.Format(CultureInfo.InvariantCulture, text, args);
             Assert.False(string.IsNullOrEmpty(formatted), $"{name}: {p.Name}");

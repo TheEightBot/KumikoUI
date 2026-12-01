@@ -143,5 +143,41 @@ internal static class KumikoStringsEs
         AnnounceColumnMoved = "{0} movida a la posición {1} de {2}",
         AnnounceAllColumnsShown = "Se muestran todas las columnas",
         AnnounceColumnLayoutReset = "Se restableció el diseño de columnas",
+        // #340 PDF export
+        ExportGroupContinued = "(continuación)",
+        ExportPageFooter = "Página {page} de {pages}",
+        ExportPageFooterWithoutCount = "Página {page}",
+        // #359 remote view
+        RemoteLoadFailed = "No se pudieron cargar las filas.",
+        AnnounceRemoteLoading = "Cargando filas.",
+        AnnounceRemoteLoaded = "{0} filas.",
+        AnnounceRemoteLoadFailed = "No se pudieron cargar las filas. {0}",
+        // #364 edit form
+        EditFormTitle = "Editar",
+        EditFormNewTitle = "Nuevo",
+        EditFormSave = "Guardar",
+        EditFormCancel = "Cancelar",
+        EditFormNoValue = "(ninguno)",
+        EditFormChecked = "Activado",
+        EditFormUnchecked = "Desactivado",
+        EditFormCannotAdd = "No se pudo agregar el registro.",
+        AnnounceEditFormSaved = "Guardado",
+        // #376 input masks
+        EnterCompleteValue = "Introduzca un valor completo.",
+        // #377 combo box lookups
+        ComboBoxSearching = "Buscando…",
+        ComboBoxNoMatches = "Sin coincidencias",
+        ComboBoxColumnText = "{0}: {1}",
+        // #386 printing
+        PrintJobName = "Cuadrícula de datos",
+        // #389 statistics aggregates
+        SummaryStdDev = "Desv. est.: ",
+        SummaryStdDevPop = "Desv. est. (pobl.): ",
+        SummaryVar = "Varianza: ",
+        SummaryVarPop = "Varianza (pobl.): ",
+        SummaryDistinctCount = "Distintos: ",
+        // #407 aggregate picker
+        SummaryMenu = "Resúmenes",
+        SummaryNone = "Ninguno",
     };
 }

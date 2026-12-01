@@ -143,5 +143,41 @@ internal static class KumikoStringsZhHans
         AnnounceColumnMoved = "已将 {0} 移到第 {1} 位（共 {2} 列）",
         AnnounceAllColumnsShown = "已显示所有列",
         AnnounceColumnLayoutReset = "已重置列布局",
+        // #340 PDF export
+        ExportGroupContinued = "(续)",
+        ExportPageFooter = "第 {page} 页，共 {pages} 页",
+        ExportPageFooterWithoutCount = "第 {page} 页",
+        // #359 remote view
+        RemoteLoadFailed = "无法加载行。",
+        AnnounceRemoteLoading = "正在加载行。",
+        AnnounceRemoteLoaded = "{0} 行。",
+        AnnounceRemoteLoadFailed = "无法加载行。{0}",
+        // #364 edit form
+        EditFormTitle = "编辑",
+        EditFormNewTitle = "新建",
+        EditFormSave = "保存",
+        EditFormCancel = "取消",
+        EditFormNoValue = "(无)",
+        EditFormChecked = "已选中",
+        EditFormUnchecked = "未选中",
+        EditFormCannotAdd = "无法添加记录。",
+        AnnounceEditFormSaved = "已保存",
+        // #376 input masks
+        EnterCompleteValue = "请输入完整的值。",
+        // #377 combo box lookups
+        ComboBoxSearching = "正在搜索…",
+        ComboBoxNoMatches = "无匹配项",
+        ComboBoxColumnText = "{0}：{1}",
+        // #386 printing
+        PrintJobName = "数据网格",
+        // #389 statistics aggregates
+        SummaryStdDev = "标准差：",
+        SummaryStdDevPop = "总体标准差：",
+        SummaryVar = "方差：",
+        SummaryVarPop = "总体方差：",
+        SummaryDistinctCount = "非重复计数：",
+        // #407 aggregate picker
+        SummaryMenu = "汇总",
+        SummaryNone = "无",
     };
 }

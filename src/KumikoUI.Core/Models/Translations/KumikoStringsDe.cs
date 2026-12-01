@@ -144,5 +144,41 @@ internal static class KumikoStringsDe
         AnnounceAllColumnsShown = "Alle Spalten eingeblendet",
         AnnounceColumnLayoutReset = "Spaltenlayout zurückgesetzt",
 
+        // #340 PDF export
+        ExportGroupContinued = "(Fortsetzung)",
+        ExportPageFooter = "Seite {page} von {pages}",
+        ExportPageFooterWithoutCount = "Seite {page}",
+        // #359 remote view
+        RemoteLoadFailed = "Zeilen konnten nicht geladen werden.",
+        AnnounceRemoteLoading = "Zeilen werden geladen.",
+        AnnounceRemoteLoaded = "{0} Zeilen.",
+        AnnounceRemoteLoadFailed = "Zeilen konnten nicht geladen werden. {0}",
+        // #364 edit form
+        EditFormTitle = "Bearbeiten",
+        EditFormNewTitle = "Neu",
+        EditFormSave = "Speichern",
+        EditFormCancel = "Abbrechen",
+        EditFormNoValue = "(keine Angabe)",
+        EditFormChecked = "Aktiviert",
+        EditFormUnchecked = "Deaktiviert",
+        EditFormCannotAdd = "Der Datensatz konnte nicht hinzugefügt werden.",
+        AnnounceEditFormSaved = "Gespeichert",
+        // #376 input masks
+        EnterCompleteValue = "Geben Sie einen vollständigen Wert ein.",
+        // #377 combo box lookups
+        ComboBoxSearching = "Suche läuft…",
+        ComboBoxNoMatches = "Keine Treffer",
+        ComboBoxColumnText = "{0}: {1}",
+        // #386 printing
+        PrintJobName = "Datenraster",
+        // #389 statistics aggregates
+        SummaryStdDev = "Stdabw.: ",
+        SummaryStdDevPop = "Stdabw. (Grundges.): ",
+        SummaryVar = "Varianz: ",
+        SummaryVarPop = "Varianz (Grundges.): ",
+        SummaryDistinctCount = "Eindeutig: ",
+        // #407 aggregate picker
+        SummaryMenu = "Zusammenfassungen",
+        SummaryNone = "Keine",
     };
 }

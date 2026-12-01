@@ -143,5 +143,41 @@ internal static class KumikoStringsJa
         AnnounceColumnMoved = "{0} を {2} 列中 {1} 番目に移動しました",
         AnnounceAllColumnsShown = "すべての列を表示しました",
         AnnounceColumnLayoutReset = "列のレイアウトをリセットしました",
+        // #340 PDF export
+        ExportGroupContinued = "(続き)",
+        ExportPageFooter = "{page} / {pages} ページ",
+        ExportPageFooterWithoutCount = "{page} ページ",
+        // #359 remote view
+        RemoteLoadFailed = "行を読み込めませんでした。",
+        AnnounceRemoteLoading = "行を読み込んでいます。",
+        AnnounceRemoteLoaded = "{0} 行。",
+        AnnounceRemoteLoadFailed = "行を読み込めませんでした。{0}",
+        // #364 edit form
+        EditFormTitle = "編集",
+        EditFormNewTitle = "新規",
+        EditFormSave = "保存",
+        EditFormCancel = "キャンセル",
+        EditFormNoValue = "(なし)",
+        EditFormChecked = "チェックあり",
+        EditFormUnchecked = "チェックなし",
+        EditFormCannotAdd = "レコードを追加できませんでした。",
+        AnnounceEditFormSaved = "保存しました",
+        // #376 input masks
+        EnterCompleteValue = "値をすべて入力してください。",
+        // #377 combo box lookups
+        ComboBoxSearching = "検索中…",
+        ComboBoxNoMatches = "一致なし",
+        ComboBoxColumnText = "{0}：{1}",
+        // #386 printing
+        PrintJobName = "データ グリッド",
+        // #389 statistics aggregates
+        SummaryStdDev = "標準偏差: ",
+        SummaryStdDevPop = "標準偏差 (母集団): ",
+        SummaryVar = "分散: ",
+        SummaryVarPop = "分散 (母集団): ",
+        SummaryDistinctCount = "一意の数: ",
+        // #407 aggregate picker
+        SummaryMenu = "集計",
+        SummaryNone = "なし",
     };
 }
