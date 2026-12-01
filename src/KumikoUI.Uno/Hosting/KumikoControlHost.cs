@@ -155,7 +155,7 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
 
 #if IOS
     /// <summary>The key window of the app's scene, the view an impact generator is created for on iOS 17.5 and later.</summary>
-    private static UIKit.UIWindow? GetHapticWindow()
+    internal static UIKit.UIWindow? GetHapticWindow()
     {
         foreach (var scene in UIKit.UIApplication.SharedApplication.ConnectedScenes)
         {

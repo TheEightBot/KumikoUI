@@ -118,7 +118,7 @@ public partial class KumikoDataGrid
     /// <summary>The key window and the grid's bounds in it, which the print panel opens from on iPad.</summary>
     private (UIKit.UIView View, CoreGraphics.CGRect Rect)? GetPrintAnchor()
     {
-        if (GetHapticWindow() is not { } window || XamlRoot is null) return null;
+        if (KumikoControlHost.GetHapticWindow() is not { } window || XamlRoot is null) return null;
         try
         {
             var origin = TransformToVisual(null).TransformPoint(new Windows.Foundation.Point(0, 0));
