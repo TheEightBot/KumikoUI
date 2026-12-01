@@ -49,6 +49,45 @@ KumikoUI.Core.Components.DrawnColumnChooser.TitleFont.get -> KumikoUI.Core.Rende
 KumikoUI.Core.Components.DrawnColumnChooser.TitleFont.set -> void
 KumikoUI.Core.Components.DrawnColumnChooser.VisibleEntries.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>!
 KumikoUI.Core.Components.DrawnFilterPopup.CheckedPredefinedFilters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+KumikoUI.Core.Components.DrawnComboBox.AllowsFreeText.get -> bool
+KumikoUI.Core.Components.DrawnComboBox.AllowsFreeText.set -> void
+KumikoUI.Core.Components.DrawnComboBox.Comparer.get -> KumikoUI.Core.Models.KumikoComparer!
+KumikoUI.Core.Components.DrawnComboBox.Comparer.set -> void
+KumikoUI.Core.Components.DrawnComboBox.DropdownColumns.get -> System.Collections.Generic.IList<KumikoUI.Core.Components.DrawnComboBoxColumn!>!
+KumikoUI.Core.Components.DrawnComboBox.DropdownHeaderBackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Components.DrawnComboBox.DropdownHeaderBackgroundColor.set -> void
+KumikoUI.Core.Components.DrawnComboBox.DropdownHeaderTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Components.DrawnComboBox.DropdownHeaderTextColor.set -> void
+KumikoUI.Core.Components.DrawnComboBox.DropdownMinWidth.get -> float
+KumikoUI.Core.Components.DrawnComboBox.DropdownMinWidth.set -> void
+KumikoUI.Core.Components.DrawnComboBox.ErrorBorderColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Components.DrawnComboBox.ErrorBorderColor.set -> void
+KumikoUI.Core.Components.DrawnComboBox.IsSearching.get -> bool
+KumikoUI.Core.Components.DrawnComboBox.ItemsProvider.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.IEnumerable!>!>?
+KumikoUI.Core.Components.DrawnComboBox.ItemsProvider.set -> void
+KumikoUI.Core.Components.DrawnComboBox.MinimumSearchLength.get -> int
+KumikoUI.Core.Components.DrawnComboBox.MinimumSearchLength.set -> void
+KumikoUI.Core.Components.DrawnComboBox.SearchDelay.get -> System.TimeSpan
+KumikoUI.Core.Components.DrawnComboBox.SearchDelay.set -> void
+KumikoUI.Core.Components.DrawnComboBox.SetSelectedValue(object? value, string! displayText) -> void
+KumikoUI.Core.Components.DrawnComboBox.Strings.get -> KumikoUI.Core.Models.KumikoStrings!
+KumikoUI.Core.Components.DrawnComboBox.Strings.set -> void
+KumikoUI.Core.Components.DrawnComboBox.Validation.get -> KumikoUI.Core.Components.ValidationState
+KumikoUI.Core.Components.DrawnComboBox.Validation.set -> void
+KumikoUI.Core.Components.DrawnComboBoxColumn
+KumikoUI.Core.Components.DrawnComboBoxColumn.DrawnComboBoxColumn() -> void
+KumikoUI.Core.Components.DrawnComboBoxColumn.Header.get -> string!
+KumikoUI.Core.Components.DrawnComboBoxColumn.Header.set -> void
+KumikoUI.Core.Components.DrawnComboBoxColumn.IsSearchable.get -> bool
+KumikoUI.Core.Components.DrawnComboBoxColumn.IsSearchable.set -> void
+KumikoUI.Core.Components.DrawnComboBoxColumn.MemberPath.get -> string?
+KumikoUI.Core.Components.DrawnComboBoxColumn.MemberPath.set -> void
+KumikoUI.Core.Components.DrawnComboBoxColumn.Selector.get -> System.Func<object!, string?>?
+KumikoUI.Core.Components.DrawnComboBoxColumn.Selector.set -> void
+KumikoUI.Core.Components.DrawnComboBoxColumn.Width.get -> float
+KumikoUI.Core.Components.DrawnComboBoxColumn.Width.set -> void
+KumikoUI.Core.Components.DrawnComboBoxItem.ColumnTexts.get -> System.Collections.Generic.IReadOnlyList<string!>!
+KumikoUI.Core.Components.DrawnComboBoxItem.ColumnTexts.init -> void
 KumikoUI.Core.Components.DrawnFilterPopup.Mode.get -> KumikoUI.Core.Components.KumikoFilterPopupMode
 KumikoUI.Core.Components.DrawnFilterPopup.Mode.set -> void
 KumikoUI.Core.Components.DrawnFilterPopup.PredefinedFilterTexts.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -817,6 +856,15 @@ KumikoUI.Core.Models.KumikoColumn.EditorMaxLength.get -> int
 KumikoUI.Core.Models.KumikoColumn.EditorMaxLength.set -> void
 KumikoUI.Core.Models.KumikoColumn.EditorOutputFormatter.get -> System.Func<string!, string!>?
 KumikoUI.Core.Models.KumikoColumn.EditorOutputFormatter.set -> void
+KumikoUI.Core.Models.KumikoColumn.EditorAllowsFreeText.get -> bool
+KumikoUI.Core.Models.KumikoColumn.EditorAllowsFreeText.set -> void
+KumikoUI.Core.Models.KumikoColumn.EditorDropdownColumns.get -> System.Collections.Generic.IList<KumikoUI.Core.Components.DrawnComboBoxColumn!>!
+KumikoUI.Core.Models.KumikoColumn.EditorItemsProvider.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.IEnumerable!>!>?
+KumikoUI.Core.Models.KumikoColumn.EditorItemsProvider.set -> void
+KumikoUI.Core.Models.KumikoColumn.EditorMinimumSearchLength.get -> int
+KumikoUI.Core.Models.KumikoColumn.EditorMinimumSearchLength.set -> void
+KumikoUI.Core.Models.KumikoColumn.EditorSearchDelay.get -> System.TimeSpan
+KumikoUI.Core.Models.KumikoColumn.EditorSearchDelay.set -> void
 KumikoUI.Core.Models.KumikoColumn.IsAutoGenerated.get -> bool
 KumikoUI.Core.Models.KumikoColumn.PredefinedFilters.get -> System.Collections.Generic.IList<KumikoUI.Core.Models.KumikoPredefinedFilter!>!
 KumikoUI.Core.Models.KumikoColumn.ShowInChooser.get -> bool
@@ -1098,6 +1146,12 @@ KumikoUI.Core.Models.KumikoStrings.EditFormTitle.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormTitle.init -> void
 KumikoUI.Core.Models.KumikoStrings.EditFormUnchecked.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormUnchecked.init -> void
+KumikoUI.Core.Models.KumikoStrings.ComboBoxColumnText.get -> string!
+KumikoUI.Core.Models.KumikoStrings.ComboBoxColumnText.init -> void
+KumikoUI.Core.Models.KumikoStrings.ComboBoxNoMatches.get -> string!
+KumikoUI.Core.Models.KumikoStrings.ComboBoxNoMatches.init -> void
+KumikoUI.Core.Models.KumikoStrings.ComboBoxSearching.get -> string!
+KumikoUI.Core.Models.KumikoStrings.ComboBoxSearching.init -> void
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoItems.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoItems.init -> void
 KumikoUI.Core.Models.KumikoStrings.EmptyViewNoMatches.get -> string!

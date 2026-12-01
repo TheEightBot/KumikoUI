@@ -176,6 +176,9 @@ public class LocalizationTests
         EditFormUnchecked = "Deaktiviert",
         EditFormCannotAdd = "Der Datensatz konnte nicht hinzugefügt werden.",
         AnnounceEditFormSaved = "Gespeichert",
+        ComboBoxSearching = "Suche...",
+        ComboBoxNoMatches = "Keine Treffer",
+        ComboBoxColumnText = "{0} = {1}",
     };
 
     private static IEnumerable<PropertyInfo> StringProperties =>
