@@ -39,7 +39,7 @@ namespace KumikoUI.SkiaSharp;
 /// <para><b>Threading:</b> a cache is meant to be used by one render thread at a time. Its members take a
 /// lock, so the registrar can invalidate it from another thread safely.</para>
 /// </remarks>
-public sealed class SkiaResourceCache : IDisposable
+public sealed partial class SkiaResourceCache : IDisposable
 {
     /// <summary>Default value of <see cref="MaxPaints"/>.</summary>
     public const int DefaultMaxPaints = 512;
@@ -1085,6 +1085,7 @@ public sealed class SkiaResourceCache : IDisposable
         if (_polylinePaint is not null) Retire(_polylinePaint);
         _scratchPath = null;
         _polylinePaint = null;
+        RetireVectorLocked();
 
         var fonts = new List<FontEntry>();
         _fonts.Clear(fonts);
