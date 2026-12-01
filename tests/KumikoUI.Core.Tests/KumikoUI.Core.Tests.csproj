@@ -22,8 +22,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Recorded drawing goldens (FrameGoldenTests), read from the output folder: CI's deterministic build maps source paths. -->
+    <!-- Recorded drawing goldens (FrameGoldenTests, ThemeGoldenTests), read from the output folder: CI's deterministic build maps source paths. -->
     <None Include="Rendering/FrameGoldens/*.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="Rendering/FrameGoldens" />
+    <None Include="Theming/ThemeGoldens/*.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="Theming/ThemeGoldens" />
   </ItemGroup>
 
   <ItemGroup>

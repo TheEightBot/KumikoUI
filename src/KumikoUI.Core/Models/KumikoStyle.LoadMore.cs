@@ -28,7 +28,7 @@ public sealed partial class KumikoStyle
     public KumikoColor? LoadMoreIndicatorColor { get; set => Set(ref field, value); }
 
     /// <summary>Color of the error text on the load-more row after a load failed. Default: a dark red.</summary>
-    public KumikoColor LoadMoreErrorTextColor { get; set => Set(ref field, value); } = new(196, 43, 28);
+    public KumikoColor LoadMoreErrorTextColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Error;
 
     /// <summary>The load-more row's height: <see cref="LoadMoreRowHeight"/>, or <see cref="RowHeight"/> when it is not a positive number.</summary>
     internal float EffectiveLoadMoreRowHeight =>

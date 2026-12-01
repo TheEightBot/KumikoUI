@@ -1201,3 +1201,47 @@ KumikoUI.Core.Input.KumikoGestureRecognizer.StopFling() -> void
 KumikoUI.Core.Input.KumikoGestureRecognizer.Tick(float frameIntervalMs) -> bool
 KumikoUI.Core.Input.KumikoGestureRecognizer.ZoomPerNotch.get -> float
 KumikoUI.Core.Input.KumikoGestureRecognizer.ZoomPerNotch.set -> void
+KumikoUI.Core.Models.KumikoStyle.ApplyTokens(KumikoUI.Core.Models.KumikoThemeTokens! tokens) -> void
+KumikoUI.Core.Models.KumikoThemeTokens
+KumikoUI.Core.Models.KumikoThemeTokens.<Clone>$() -> KumikoUI.Core.Models.KumikoThemeTokens!
+KumikoUI.Core.Models.KumikoThemeTokens.Accent.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoThemeTokens.Accent.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.Border.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoThemeTokens.Border.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.BorderWidth.get -> float
+KumikoUI.Core.Models.KumikoThemeTokens.BorderWidth.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.Equals(KumikoUI.Core.Models.KumikoThemeTokens? other) -> bool
+KumikoUI.Core.Models.KumikoThemeTokens.Error.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoThemeTokens.Error.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.Focus.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoThemeTokens.Focus.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.FocusWidth.get -> float
+KumikoUI.Core.Models.KumikoThemeTokens.FocusWidth.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.Font.get -> KumikoUI.Core.Rendering.KumikoFont
+KumikoUI.Core.Models.KumikoThemeTokens.Font.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.HeadingFont.get -> KumikoUI.Core.Rendering.KumikoFont
+KumikoUI.Core.Models.KumikoThemeTokens.HeadingFont.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.KumikoThemeTokens() -> void
+KumikoUI.Core.Models.KumikoThemeTokens.Padding.get -> float
+KumikoUI.Core.Models.KumikoThemeTokens.Padding.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.Selection.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoThemeTokens.Selection.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.Surface.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoThemeTokens.Surface.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.SurfaceVariant.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoThemeTokens.SurfaceVariant.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.Text.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoThemeTokens.Text.init -> void
+KumikoUI.Core.Models.KumikoThemeTokens.TextSecondary.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoThemeTokens.TextSecondary.init -> void
+override KumikoUI.Core.Models.KumikoThemeTokens.Equals(object? obj) -> bool
+override KumikoUI.Core.Models.KumikoThemeTokens.GetHashCode() -> int
+override KumikoUI.Core.Models.KumikoThemeTokens.ToString() -> string!
+static KumikoUI.Core.Models.KumikoStyle.FromTokens(KumikoUI.Core.Models.KumikoThemeTokens! tokens) -> KumikoUI.Core.Models.KumikoStyle!
+static KumikoUI.Core.Models.KumikoThemeTokens.ContrastRatio(KumikoUI.Core.Rendering.KumikoColor foreground, KumikoUI.Core.Rendering.KumikoColor background) -> double
+static KumikoUI.Core.Models.KumikoThemeTokens.Dark.get -> KumikoUI.Core.Models.KumikoThemeTokens!
+static KumikoUI.Core.Models.KumikoThemeTokens.For(KumikoUI.Core.Models.KumikoThemeMode mode) -> KumikoUI.Core.Models.KumikoThemeTokens!
+static KumikoUI.Core.Models.KumikoThemeTokens.HighContrast.get -> KumikoUI.Core.Models.KumikoThemeTokens!
+static KumikoUI.Core.Models.KumikoThemeTokens.Light.get -> KumikoUI.Core.Models.KumikoThemeTokens!
+static KumikoUI.Core.Models.KumikoThemeTokens.operator !=(KumikoUI.Core.Models.KumikoThemeTokens? left, KumikoUI.Core.Models.KumikoThemeTokens? right) -> bool
+static KumikoUI.Core.Models.KumikoThemeTokens.operator ==(KumikoUI.Core.Models.KumikoThemeTokens? left, KumikoUI.Core.Models.KumikoThemeTokens? right) -> bool

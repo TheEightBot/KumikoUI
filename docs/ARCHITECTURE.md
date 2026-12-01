@@ -189,6 +189,12 @@ A steady-state frame allocates no managed memory: `PaintCache` rebuilds paints o
 ### Popup Input Priority System
 `PopupManager` (owned by `KumikoInputController`) intercepts all input before the grid. A hit on a popup is consumed. A press outside a popup dismisses all popups but does **not** consume the event, so the grid still processes the click. `KumikoRenderer.RenderFrame` draws the popups last.
 
+### Theme Tokens
+
+The suite's colors, fonts and metrics are defined once, in `KumikoThemeTokens` (#447): `Surface`, `SurfaceVariant`, `Text`, `TextSecondary`, `Accent`, `Border`, `Selection`, `Focus` and `Error`, with `BorderWidth`, `FocusWidth`, `Padding`, `Font` and `HeadingFont`, in a `Light`, `Dark` and `HighContrast` variant (`KumikoThemeTokens.For` picks one from a `KumikoThemeMode`). `KumikoStyle`'s defaults are the light tokens, `KumikoTheme.Create` builds each theme with `KumikoStyle.ApplyTokens` and adds only the grid-specific colors (alternate rows, frozen panes, group rows, summaries), and `KumikoStyle.FromTokens` builds a style from any token set, so `KumikoThemeTokens.Light with { Accent = brand }` re-brands the grid. The built-in variants keep the exact 1.0 colors, which `ThemeGoldenTests` pins down. The hosts' system theme follow is unchanged: it still picks a `KumikoThemeMode` and calls `KumikoTheme.Create`.
+
+**Guidance for new controls.** A control's style starts from the tokens: read `Surface`, `Text`, `Accent`, `Border`, `Focus` and the rest, and derive the control's own colors from them; never hard-code a color in a control. A control-specific color that no token covers is a member of that control's style, with its default computed from a token. The high-contrast variant's text, secondary text and error reach 4.5:1 against its surface and its accent, border and focus 3:1 (`KumikoThemeTokens.ContrastRatio`, `KumikoThemeTokensTests`); a control that composes its own colors from them keeps those ratios.
+
 ### Cascading Style Resolution
 `KumikoCellStyle` has nullable properties with `Merge(primary, fallback)`. Resolution order:
 1. Per-cell dynamic style (`KumikoStyle.CellStyleResolver`, with `RowStyleResolver` for rows)
