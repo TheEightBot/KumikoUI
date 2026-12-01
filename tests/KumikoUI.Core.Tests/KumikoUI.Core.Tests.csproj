@@ -22,6 +22,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Recorded drawing goldens (FrameGoldenTests), read from the output folder: CI's deterministic build maps source paths. -->
+    <None Include="Rendering/FrameGoldens/*.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="Rendering/FrameGoldens" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- A real font for the SkiaFontRegistrar / SkiaResourceCache tests (#62). -->
     <EmbeddedResource Include="../../samples/Shared/Fonts/OpenSans-Regular.ttf"
                       LogicalName="KumikoUI.Core.Tests.OpenSans-Regular.ttf" Link="TestFonts/OpenSans-Regular.ttf" />

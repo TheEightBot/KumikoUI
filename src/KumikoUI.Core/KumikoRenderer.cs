@@ -315,269 +315,53 @@ public sealed partial class KumikoRenderer : IDisposable
         if (groupPanelOffset > 0)
             ctx.Translate(0, groupPanelOffset);
 
-        float adjustedViewportHeight = scroll.ViewportHeight - groupPanelOffset;
+        // ── Layout: everything the painters draw from, computed once (no drawing) ──
+        var f = _frame;
+        f.GroupPanelOffset = groupPanelOffset;
+        f.TopSummaryHeight = topSummaryHeight;
+        f.BottomSummaryHeight = bottomSummaryHeight;
+        f.LoadMoreHeight = loadMoreHeight;
+        f.HandleOffset = handleOffset;
+        f.RightHandleWidth = rightHandleWidth;
+        f.EffectiveViewportWidth = effectiveViewportWidth;
+        f.FrozenRowCount = frozenRowCount;
+        LayoutPanes(f, dataSource, scroll, selection, style);
 
-        // Compute frozen column panes — reuse lists to avoid per-frame allocation
-        float frozenWidth = _layout.GetFrozenColumnWidth(columns);
-        float rightFrozenWidth = _layout.GetRightFrozenColumnWidth(columns);
-        _layout.PopulateVisibleFrozenColumns(columns, _frozenCols);
-        _layout.PopulateVisibleRightFrozenColumns(columns, scroll.ViewportWidth - rightHandleWidth, _rightFrozenCols);
-        _layout.PopulateVisibleScrollableColumns(columns, scroll, frozenWidth, rightFrozenWidth, _scrollableCols);
-        var frozenCols = _frozenCols;
-        var rightFrozenCols = _rightFrozenCols;
-        var scrollableCols = _scrollableCols;
-
-        // Offset column X positions for drag handle on the left
-        if (handleOffset > 0)
+        // ── The three column panes: scrolling, left-frozen, right-frozen ──
+        PaintPane(ctx, f, ColumnFreezeMode.None, dataSource, scroll, selection, style, editSession);
+        if (f.FrozenWidth > 0)
         {
-            for (int i = 0; i < frozenCols.Count; i++)
-            {
-                var (col, x, idx) = frozenCols[i];
-                frozenCols[i] = (col, x + handleOffset, idx);
-            }
-            for (int i = 0; i < scrollableCols.Count; i++)
-            {
-                var (col, x, idx) = scrollableCols[i];
-                scrollableCols[i] = (col, x + handleOffset, idx);
-            }
+            PaintPane(ctx, f, ColumnFreezeMode.Left, dataSource, scroll, selection, style, editSession);
+            DrawFrozenColumnDivider(ctx, f.HandleOffset + f.FrozenWidth, scroll, style);
         }
-
-        // Compute frozen rows
-        var rows = dataSource.RowLayout;
-        float frozenRowHeight = _layout.GetFrozenRowHeight(dataSource, style);
-
-        // Data rows start after header + top summaries + frozen rows. The vertical offset may have been clamped
-        // since the range was first computed (the row count or viewport changed), so compute it again.
-        float dataAreaTop = style.HeaderHeight + topSummaryHeight;
-        (firstRow, lastRow) = _layout.GetVisibleRowRangeWithOffset(
-            scroll, style, dataSource, topSummaryHeight);
-        _lastFirstRow = firstRow;
-        _lastLastRow = lastRow;
-        bool isMultiSort = dataSource.IsMultiSortActive;
-
-        // Vertical extent rows may paint in: below header + top summaries, above a pinned footer.
-        float dataClipBottom = adjustedViewportHeight - (style.PinBottomSummaryRows ? bottomSummaryHeight : 0);
-        float dataClipHeight = Math.Max(0, dataClipBottom - dataAreaTop);
-        var dataClip = new KumikoRect(0, dataAreaTop, scroll.ViewportWidth, dataClipHeight);
-        float scrollingRowsTop = dataAreaTop + frozenRowHeight;
-
-        // Transitions (#101): a group sliding open draws rows from below the viewport too, while they slide up into it
-        CaptureTransitions(dataSource, selection, scroll, style, frozenRowCount, scrollingRowsTop, dataClipBottom);
-        if (_slideShift < 0)
-            lastRow = rows.IsUniform(style)
-                ? Math.Min(dataSource.RowCount - 1, lastRow + (int)MathF.Ceiling(-_slideShift / style.RowHeight) + 1)
-                : Math.Min(dataSource.RowCount - 1, Math.Max(lastRow,
-                    rows.GetScrollRowAt(rows.GetScrollTop(lastRow + 1, style) - _slideShift, style)) + 1);
-        dataSource.PrepareCellTextCache(frozenRowCount, Math.Max(0, lastRow - firstRow + 1));
-
-        // Sticky group headers (#174): pinned below the frozen rows, over the scrolling rows.
-        float pinnedBandBottom = PinnedGroupHeaders.Compute(dataSource, style, scrollingRowsTop, scroll.OffsetY,
-            frozenRowCount, _pinnedGroupHeaders);
-
-        // ── Pass 1: Scrollable columns area ──────────────────────
-        ctx.Save();
-        float scrollClipLeft = frozenWidth + handleOffset;
-        float scrollClipWidth = effectiveViewportWidth - frozenWidth - rightFrozenWidth;
-        // Always clipped to the pane (also without frozen columns): rows partly above the data area must
-        // not reach the grouping panel, which is drawn before the translation.
-        ctx.ClipRect(new KumikoRect(scrollClipLeft, 0, scrollClipWidth, adjustedViewportHeight));
-
-        // Scrolling rows are further clipped to the data area (below the header and top summaries, above a
-        // pinned footer); the header is drawn after them with only the pane clip.
-        DrawPaneRows(ctx, dataSource, scrollableCols, firstRow, lastRow, scroll, selection, style, ColumnFreezeMode.None,
-            frozenWidth, editSession, topSummaryHeight, frozenRowCount, dataClip);
-        DrawHeader(ctx, scrollableCols, scroll, style, false, frozenWidth, handleOffset, rightHandleWidth);
-        DrawSortIndicators(ctx, scrollableCols, scroll, style, false, frozenWidth, isMultiSort);
-        DrawFilterIcons(ctx, scrollableCols, scroll, style, false, frozenWidth);
-        DrawColumnMenuButtons(ctx, scrollableCols, scroll, style);
-
-        // Draw frozen rows in the scrollable column area
-        if (frozenRowCount > 0)
+        if (f.RightFrozenWidth > 0)
         {
-            DrawFrozenRows(ctx, dataSource, scrollableCols, frozenRowCount, scroll, selection, style, false, frozenWidth, editSession, topSummaryHeight);
-        }
-
-        ctx.Restore();
-
-        // ── Pass 2: Left-frozen columns area ─────────────────────
-        if (frozenWidth > 0)
-        {
-            ctx.Save();
-            ctx.ClipRect(new KumikoRect(handleOffset, 0, frozenWidth, adjustedViewportHeight));
-
-            ctx.FillRect(new KumikoRect(handleOffset, 0, frozenWidth, adjustedViewportHeight),
-                _paintCache.FrozenColumnBackground);
-            DrawPaneRows(ctx, dataSource, frozenCols, firstRow, lastRow, scroll, selection, style, ColumnFreezeMode.Left,
-                frozenWidth, editSession, topSummaryHeight, frozenRowCount, dataClip);
-            DrawHeader(ctx, frozenCols, scroll, style, true, frozenWidth, handleOffset, rightHandleWidth);
-            DrawSortIndicators(ctx, frozenCols, scroll, style, true, frozenWidth, isMultiSort);
-            DrawFilterIcons(ctx, frozenCols, scroll, style, true, frozenWidth);
-            DrawColumnMenuButtons(ctx, frozenCols, scroll, style);
-
-            // Draw frozen rows in the left-frozen column area
-            if (frozenRowCount > 0)
-            {
-                DrawFrozenRows(ctx, dataSource, frozenCols, frozenRowCount, scroll, selection, style, true, frozenWidth, editSession, topSummaryHeight);
-            }
-
-            ctx.Restore();
-
-            DrawFrozenColumnDivider(ctx, handleOffset + frozenWidth, scroll, style);
-        }
-
-        // ── Pass 3: Right-frozen columns area ────────────────────
-        if (rightFrozenWidth > 0)
-        {
-            float rightFrozenLeft = scroll.ViewportWidth - rightHandleWidth - rightFrozenWidth;
-
-            ctx.Save();
-            ctx.ClipRect(new KumikoRect(rightFrozenLeft, 0, rightFrozenWidth, adjustedViewportHeight));
-
-            DrawRightFrozenBackground(ctx, rightFrozenLeft, rightFrozenWidth, scroll, style);
-            DrawPaneRows(ctx, dataSource, rightFrozenCols, firstRow, lastRow, scroll, selection, style, ColumnFreezeMode.Right,
-                frozenWidth, editSession, topSummaryHeight, frozenRowCount, dataClip, rightFrozenLeft, rightFrozenWidth);
-            DrawHeader(ctx, rightFrozenCols, scroll, style, ColumnFreezeMode.Right, frozenWidth, rightFrozenLeft, rightFrozenWidth, handleOffset, rightHandleWidth);
-            DrawSortIndicators(ctx, rightFrozenCols, scroll, style, ColumnFreezeMode.Right, frozenWidth, isMultiSort);
-            DrawFilterIcons(ctx, rightFrozenCols, scroll, style, ColumnFreezeMode.Right, frozenWidth);
-            DrawColumnMenuButtons(ctx, rightFrozenCols, scroll, style);
-
-            // Draw frozen rows in the right-frozen column area
-            if (frozenRowCount > 0)
-            {
-                DrawFrozenRows(ctx, dataSource, rightFrozenCols, frozenRowCount, scroll, selection, style, ColumnFreezeMode.Right, frozenWidth, editSession, topSummaryHeight);
-            }
-
-            ctx.Restore();
-
-            DrawRightFrozenColumnDivider(ctx, rightFrozenLeft, scroll, style);
+            PaintPane(ctx, f, ColumnFreezeMode.Right, dataSource, scroll, selection, style, editSession);
+            DrawRightFrozenColumnDivider(ctx, f.RightFrozenLeft, scroll, style);
         }
 
         // ── Draw frozen row divider (horizontal line below frozen rows) ──
-        if (frozenRowCount > 0)
-        {
-            float dividerY = dataAreaTop + frozenRowHeight;
-            DrawFrozenRowDivider(ctx, dividerY, scroll, style);
-        }
+        if (f.FrozenRowCount > 0)
+            DrawFrozenRowDivider(ctx, f.DataAreaTop + f.FrozenRowHeight, scroll, style);
 
-        _scrollPane = (scrollClipLeft, scrollClipWidth);
-        _leftPane = (handleOffset, frozenWidth);
-        _rightPane = (scroll.ViewportWidth - rightHandleWidth - rightFrozenWidth, rightFrozenWidth);
-        DrawSwipedRow(ctx, dataSource, scroll, selection, style, editSession, topSummaryHeight, frozenRowCount,
-            frozenWidth); // KumikoRenderer.Swipe.cs (#329)
+        _scrollPane = (f.ScrollClipLeft, f.ScrollClipWidth);
+        _leftPane = (f.HandleOffset, f.FrozenWidth);
+        _rightPane = (f.RightFrozenLeft, f.RightFrozenWidth);
+        DrawSwipedRow(ctx, dataSource, scroll, selection, style, editSession, f.TopSummaryHeight, f.FrozenRowCount,
+            f.FrozenWidth); // KumikoRenderer.Swipe.cs (#329)
 
-        // ── Draw table summary rows outside clip regions (they span full width) ──
-        // Reuse allCols list to avoid per-frame allocation
-        _allCols.Clear();
-        _allCols.AddRange(frozenCols);
-        _allCols.AddRange(scrollableCols);
-        _allCols.AddRange(rightFrozenCols);
-        var allCols = _allCols;
+        // ── Full-width bands, then the overlays ──
+        PaintFullWidthBands(ctx, f, dataSource, scroll, style);
+        PaintOverlays(ctx, f, dataSource, columns, scroll, style, dragColumnIndex, dragColumnScreenX, dragRowIndex,
+            dragRowScreenY);
 
-        if (dataSource.TopSummaryCount > 0)
-            DrawTableSummaryRows(ctx, dataSource, allCols, scroll, style, frozenWidth,
-                dataSource.ComputedTopSummaries, style.HeaderHeight, handleOffset);
-
-        if (dataSource.BottomSummaryCount > 0 && !style.PinBottomSummaryRows)
-        {
-            float bottomSummaryY = dataAreaTop + RowsHeight(dataSource, style) - scroll.OffsetY
-                + RowShift(dataSource.RowCount) + loadMoreHeight;
-            DrawTableSummaryRows(ctx, dataSource, allCols, scroll, style, frozenWidth,
-                dataSource.ComputedBottomSummaries, bottomSummaryY, handleOffset);
-        }
-
-        // ── Draw full-width rows (group headers + group summaries) outside column clip regions ──
-        // Clipped to the data area (below header + top summaries) so they don't scroll over the header
-        {
-            ctx.Save();
-            float dataClipTop = style.HeaderHeight + topSummaryHeight;
-            ctx.ClipRect(new KumikoRect(0, dataClipTop, scroll.ViewportWidth, adjustedViewportHeight - dataClipTop));
-
-            for (int row = firstRow; row <= lastRow; row++)
-            {
-                // The rows after a sliding group's header are drawn below it only (#101)
-                if (_slideAnchor >= 0 && row == _slideAnchor + 1)
-                {
-                    ctx.Save();
-                    ctx.ClipRect(new KumikoRect(0, _slideTop, scroll.ViewportWidth, Math.Max(0, adjustedViewportHeight - _slideTop)));
-                }
-
-                float rowY = rows.GetRowY(row, style.HeaderHeight + topSummaryHeight, scroll.OffsetY, style)
-                    + RowShift(row);
-
-                if (dataSource.IsGroupHeaderRow(row))
-                {
-                    DrawGroupHeaderRow(ctx, dataSource, row, rowY, allCols, scroll, style, frozenWidth, handleOffset);
-                }
-                else if (dataSource.IsGroupSummaryRow(row))
-                {
-                    DrawGroupSummaryRow(ctx, dataSource, row, rowY, allCols, scroll, style, frozenWidth, handleOffset);
-                }
-            }
-            if (_slideAnchor >= 0 && _slideAnchor + 1 >= firstRow && _slideAnchor + 1 <= lastRow) ctx.Restore();
-
-            DrawLoadMoreRow(ctx, dataSource, scroll, style, dataAreaTop, loadMoreHeight, handleOffset, rightHandleWidth);
-
-            ctx.Restore();
-        }
-
-        // ── Sticky group headers (#174): on top of every pane's rows, inside the data area below the frozen rows.
-        // Innermost first, so a pushed-up inner header slides under the outer ones.
-        if (_pinnedGroupHeaders.Count > 0)
-        {
-            ctx.Save();
-            ctx.ClipRect(new KumikoRect(0, scrollingRowsTop, scroll.ViewportWidth, Math.Max(0, dataClipBottom - scrollingRowsTop)));
-            for (int i = _pinnedGroupHeaders.Count - 1; i >= 0; i--)
-            {
-                var pinned = _pinnedGroupHeaders[i];
-                DrawGroupHeaderRow(ctx, dataSource, pinned.Row, pinned.Y, allCols, scroll, style, frozenWidth, handleOffset, isPinned: true);
-            }
-            ctx.Restore();
-        }
-
-        // ── Draw drag handle column ──────────────────────────────
-        if (style.ShowRowDragHandle)
-        {
-            DrawDragHandleColumn(ctx, dataSource, firstRow, lastRow, scroll, style,
-                handleOffset, rightHandleWidth, topSummaryHeight, frozenRowCount, frozenRowHeight,
-                adjustedViewportHeight, _pinnedGroupHeaders.Count > 0 ? pinnedBandBottom : float.NegativeInfinity);
-        }
-
-        // Pinned bottom summary (footer): drawn on top of all scrolling data — and after the drag-handle
-        // column so row grip icons never paint over it — at the viewport bottom. Its opaque, full-width
-        // SummaryRowBackgroundColor covers the rows behind it; the scroll range already reserves
-        // bottomSummaryHeight so the last row scrolls to exactly the footer's top edge. Hit testing and
-        // keyboard ensure-visible exclude this band (see KumikoHitTester / EnsureCurrentCellVisible).
-        if (dataSource.BottomSummaryCount > 0 && style.PinBottomSummaryRows)
-        {
-            float pinnedBottomSummaryY = adjustedViewportHeight - bottomSummaryHeight;
-            DrawTableSummaryRows(ctx, dataSource, allCols, scroll, style, frozenWidth,
-                dataSource.ComputedBottomSummaries, pinnedBottomSummaryY, handleOffset);
-        }
-
-        DrawEmptyView(ctx, dataSource, style, new KumikoRect(0, dataAreaTop, scroll.ViewportWidth, dataClipHeight)); // #326
-        DrawBusyIndicator(ctx, style, scroll.ViewportWidth, dataAreaTop, dataClipBottom); // KumikoRenderer.Busy.cs (#327)
-
-        var animations = _inputController?.Animations;
-        if (dragColumnIndex >= 0)
-        {
-            DrawColumnDragOverlay(ctx, columns, dragColumnIndex, dragColumnScreenX, scroll, style,
-                animations?.LiftProgress ?? 1f);
-        }
-        else if (animations is { IsDropping: true, DropColumn: { } dropped } && IndexOf(columns, dropped) is var droppedIndex
-                 && droppedIndex >= 0)
-        {
-            // A dropped header settles into its slot while its shadow fades (#101)
-            float p = animations.DropProgress;
-            DrawColumnDragOverlay(ctx, columns, droppedIndex,
-                animations.DropFromX + (animations.DropToX - animations.DropFromX) * p, scroll, style, 1f - p);
-        }
-
-        if (dragRowIndex >= 0)
-            DrawRowDragOverlay(ctx, dataSource, columns, dragRowIndex, dragRowScreenY, scroll, style,
-                groupPanelOffset, handleOffset, rightHandleWidth);
-        else
-            _ghostItem = null; // the next drag reads its row's texts afresh
-
+        float adjustedViewportHeight = f.AdjustedViewportHeight;
+        var rows = f.Rows;
+        float dataAreaTop = f.DataAreaTop;
+        float frozenRowHeight = f.FrozenRowHeight;
+        float pinnedBandBottom = f.PinnedBandBottom;
+        float scrollClipLeft = f.ScrollClipLeft;
+        float scrollClipWidth = f.ScrollClipWidth;
         // Restore from grouping panel offset
         ctx.Restore();
 
@@ -894,21 +678,6 @@ public sealed partial class KumikoRenderer : IDisposable
         List<(KumikoColumn Column, float X, int OriginalIndex)> visibleCols,
         ScrollState scroll,
         KumikoStyle style,
-        bool isFrozen,
-        float frozenWidth,
-        float handleOffset = 0,
-        float rightHandleWidth = 0)
-    {
-        DrawHeader(ctx, visibleCols, scroll, style,
-            isFrozen ? ColumnFreezeMode.Left : ColumnFreezeMode.None,
-            frozenWidth, 0, 0, handleOffset, rightHandleWidth);
-    }
-
-    private void DrawHeader(
-        IDrawingContext ctx,
-        List<(KumikoColumn Column, float X, int OriginalIndex)> visibleCols,
-        ScrollState scroll,
-        KumikoStyle style,
         ColumnFreezeMode freezeMode,
         float frozenWidth,
         float rightFrozenLeft = 0,
@@ -1164,23 +933,6 @@ public sealed partial class KumikoRenderer : IDisposable
         ScrollState scroll,
         KumikoSelectionModel selection,
         KumikoStyle style,
-        bool isFrozenCol,
-        float frozenWidth,
-        EditSession? editSession,
-        float topSummaryHeight)
-    {
-        DrawFrozenRows(ctx, dataSource, visibleCols, frozenRowCount, scroll, selection, style,
-            isFrozenCol ? ColumnFreezeMode.Left : ColumnFreezeMode.None, frozenWidth, editSession, topSummaryHeight);
-    }
-
-    private void DrawFrozenRows(
-        IDrawingContext ctx,
-        KumikoSource dataSource,
-        List<(KumikoColumn Column, float X, int OriginalIndex)> visibleCols,
-        int frozenRowCount,
-        ScrollState scroll,
-        KumikoSelectionModel selection,
-        KumikoStyle style,
         ColumnFreezeMode freezeMode,
         float frozenWidth,
         EditSession? editSession,
@@ -1425,20 +1177,6 @@ public sealed partial class KumikoRenderer : IDisposable
         List<(KumikoColumn Column, float X, int OriginalIndex)> visibleCols,
         ScrollState scroll,
         KumikoStyle style,
-        bool isFrozen,
-        float frozenWidth,
-        bool isMultiSort = false)
-    {
-        DrawSortIndicators(ctx, visibleCols, scroll, style,
-            isFrozen ? ColumnFreezeMode.Left : ColumnFreezeMode.None,
-            frozenWidth, isMultiSort);
-    }
-
-    private void DrawSortIndicators(
-        IDrawingContext ctx,
-        List<(KumikoColumn Column, float X, int OriginalIndex)> visibleCols,
-        ScrollState scroll,
-        KumikoStyle style,
         ColumnFreezeMode freezeMode,
         float frozenWidth,
         bool isMultiSort = false)
@@ -1465,18 +1203,6 @@ public sealed partial class KumikoRenderer : IDisposable
                 ctx.DrawText(SortOrderLabel(col.SortOrder), numberX, numberY, _paintCache.SortOrderBadge);
             }
         }
-    }
-
-    private void DrawFilterIcons(
-        IDrawingContext ctx,
-        List<(KumikoColumn Column, float X, int OriginalIndex)> visibleCols,
-        ScrollState scroll,
-        KumikoStyle style,
-        bool isFrozen,
-        float frozenWidth)
-    {
-        DrawFilterIcons(ctx, visibleCols, scroll, style,
-            isFrozen ? ColumnFreezeMode.Left : ColumnFreezeMode.None, frozenWidth);
     }
 
     private void DrawFilterIcons(

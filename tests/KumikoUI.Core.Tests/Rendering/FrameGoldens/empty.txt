@@ -1,0 +1,20 @@
+FillRect [0,0 420x300] KumikoColor(255, 255, 255, 255)
+Line [0,40 420x0] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (0,40)-(420,40)
+Line [110,0 0x40] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (110,0)-(110,40)
+Line [180,0 0x40] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (180,0)-(180,40)
+Line [280,0 0x40] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (280,0)-(280,40)
+Line [370,0 0x40] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (370,0)-(370,40)
+Line [460,0 0x40] KumikoColor(220, 220, 220, 255) clip[0,40 420x260] (460,0)-(460,40)
+FillRect [0,0 420x40] KumikoColor(230, 230, 230, 255) clip[0,0 420x300]
+Line [0,40 420x0] KumikoColor(200, 200, 200, 255) clip[0,0 420x300] (0,40)-(420,40)
+TextInRect [8,0 80x40] KumikoColor(0, 0, 0, 255) clip[0,0 420x300] "Name" Left cliprect font Default 14
+TextInRect [118,0 40x40] KumikoColor(0, 0, 0, 255) clip[0,0 420x300] "Age" Left cliprect font Default 14
+TextInRect [188,0 70x40] KumikoColor(0, 0, 0, 255) clip[0,0 420x300] "City" Left cliprect font Default 14
+TextInRect [288,0 60x40] KumikoColor(0, 0, 0, 255) clip[0,0 420x300] "Dept" Left cliprect font Default 14
+TextInRect [378,0 60x40] KumikoColor(0, 0, 0, 255) clip[0,0 420x300] "Score" Left cliprect font Default 14
+Polyline [92,15 10x10] KumikoColor(140, 140, 140, 255) clip[0,0 420x300] 92,15 102,15 98.5,19.5 98.5,25 95.5,25 95.5,19.5 92,15
+Polyline [162,15 10x10] KumikoColor(140, 140, 140, 255) clip[0,0 420x300] 162,15 172,15 168.5,19.5 168.5,25 165.5,25 165.5,19.5 162,15
+Polyline [262,15 10x10] KumikoColor(140, 140, 140, 255) clip[0,0 420x300] 262,15 272,15 268.5,19.5 268.5,25 265.5,25 265.5,19.5 262,15
+Polyline [352,15 10x10] KumikoColor(140, 140, 140, 255) clip[0,0 420x300] 352,15 362,15 358.5,19.5 358.5,25 355.5,25 355.5,19.5 352,15
+Polyline [442,15 10x10] KumikoColor(140, 140, 140, 255) clip[0,0 420x300] 442,15 452,15 448.5,19.5 448.5,25 445.5,25 445.5,19.5 442,15
+TextInRect [16,163 388x14] KumikoColor(110, 110, 110, 255) clip[16,40 388x260] "No items to show" Center font Default 13

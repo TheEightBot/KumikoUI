@@ -1141,3 +1141,20 @@ KumikoUI.Core.Rendering.PaintMemo.PaintMemo() -> void
 const KumikoUI.Core.Rendering.PaintMemo.Capacity = 48 -> int
 static KumikoUI.Core.Input.KumikoTransition.EaseOut(float t) -> float
 KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, System.Func<KumikoUI.Core.Rendering.KumikoRect>! anchor) -> void
+KumikoUI.Core.KumikoRenderer.RowViewport.get -> KumikoUI.Core.Rendering.KumikoRowViewport!
+KumikoUI.Core.Rendering.KumikoPaneClip
+KumikoUI.Core.Rendering.KumikoPaneClip.Dispose() -> void
+KumikoUI.Core.Rendering.KumikoPaneClip.KumikoPaneClip() -> void
+KumikoUI.Core.Rendering.KumikoRowViewport
+KumikoUI.Core.Rendering.KumikoRowViewport.FirstRow.get -> int
+KumikoUI.Core.Rendering.KumikoRowViewport.FrozenRowCount.get -> int
+KumikoUI.Core.Rendering.KumikoRowViewport.GetRowHeight(int row) -> float
+KumikoUI.Core.Rendering.KumikoRowViewport.GetRowTop(int row) -> float
+KumikoUI.Core.Rendering.KumikoRowViewport.IsValid.get -> bool
+KumikoUI.Core.Rendering.KumikoRowViewport.LastRow.get -> int
+KumikoUI.Core.Rendering.KumikoRowViewport.OffsetY.get -> float
+KumikoUI.Core.Rendering.KumikoRowViewport.RowCount.get -> int
+KumikoUI.Core.Rendering.KumikoRowViewport.RowsBottom.get -> float
+KumikoUI.Core.Rendering.KumikoRowViewport.RowsTop.get -> float
+KumikoUI.Core.Rendering.KumikoRowViewport.ScrollingRowsTop.get -> float
+static KumikoUI.Core.Rendering.KumikoPaneClip.Begin(KumikoUI.Core.Rendering.IDrawingContext! context, KumikoUI.Core.Rendering.KumikoRect pane) -> KumikoUI.Core.Rendering.KumikoPaneClip
