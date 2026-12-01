@@ -23,6 +23,7 @@ All use `[MemoryDiagnoser]` and deterministic data (row `i` is a pure function o
 - `RowLayoutBenchmarks` (#320): the row offset index behind variable row height at 100 000 and 1 000 000 rows of measured, varying heights: a row's top (`RowToY`), the row at a y (`YToRow`), re-measuring one row (`MeasureOneRow`, two Fenwick point updates), and a sort followed by the first query (`SortThenFirstQuery`, the sort plus re-mapping every height from the per-item cache).
 - `AutoRowHeightRenderBenchmarks` (#320): one `KumikoRenderer.Render` frame of a 30-row grid in `RowHeightMode.Auto` with two wrapping columns, into a no-op context that implements the wrapping members: `AutoSteady` after warm-up (every visible row measured), `AutoScrolling` revealing and measuring one row per frame.
 - `LiveUpdateBenchmarks` (#69): 100 items of a 100 000-row source raise `PropertyChanged` for a summarized property, as a live feed does. `HundredChanges_Sum` has a Sum summary, which follows each change in constant time; `HundredChanges_Max_Batched` has a Max summary and makes the changes inside one `BeginUpdate` scope, so the table summaries are recomputed once over the visible rows (nothing is re-sorted, re-filtered or regrouped). Before #69 each change rebuilt the whole view.
+- `PdfExportBenchmarks` (#340): a PDF export of 100 000 rows × 6 columns on A4 pages (1,924) to a discarding stream, plain and with one grouping level and a group summary (`Grouped`), so group headers repeat with "(continued)". `dotnet run -c Release --project bench/KumikoUI.Benchmarks -- pdf-memory [rows] [--grouped]` runs one export outside BenchmarkDotNet and prints the time, the managed bytes allocated and the working set before and at its peak (sampled), which includes Skia's native per-document state.
 
 ## Measured numbers
 
@@ -48,6 +49,8 @@ Apple M4 Max (16 cores), macOS 27.2, .NET SDK 10.0.403 / runtime 10.0.14, Arm64 
 | `ObservableCollection` insert and remove in the middle, 100K rows | 178 µs | 432 B |
 | 100 `PropertyChanged` of a summed property, 100K rows (Sum summary) | 24 µs | 100 KB |
 | 100 `PropertyChanged` of a property with a Max summary, one batch, 100K rows | 1.9 ms | 2.3 MB |
+| PDF export, 100K rows × 6 columns, A4 (#340, `--job short`, 2026-11-29) | 1.9 s | 167 MB |
+| PDF export, same, grouped with a group summary | 1.9 s | 188 MB |
 
 At 60 fps a frame has 16.7 ms; the render loop itself uses well under 1% of that for a 30 × 10 viewport. What a user sees also includes the drawing backend (SkiaSharp), which these benchmarks leave out by drawing into a no-op context, so per-device frame rates must be measured on the device with the frame-time overlay (below).
 

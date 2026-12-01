@@ -1,6 +1,7 @@
 using KumikoUI.Core.Export;
 using KumikoUI.Core.Models;
 using KumikoUI.Export.Excel;
+using KumikoUI.SkiaSharp.Export;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using SampleApp.Shared;
@@ -9,12 +10,15 @@ using Windows.Storage.Pickers;
 namespace SampleApp.Uno;
 
 /// <summary>
-/// Export to CSV (#323) and Excel (#324, ← SampleApp.Maui ExportPage): the grid's rows as the user sees them, written
-/// through <c>ExportToCsvAsync</c> or <c>ExportToExcelAsync</c> (the KumikoUI.Export.Excel package) to the file the user picks in the platform's save dialog. Select rows or group the grid
-/// and export again.
+/// Export to CSV (#323), Excel (#324) and PDF (#340, ← SampleApp.Maui ExportPage): the grid's rows as the user sees
+/// them, written through <c>ExportToCsvAsync</c>, <c>ExportToExcelAsync</c> (the KumikoUI.Export.Excel package) or
+/// <c>ExportToPdfAsync</c> (KumikoUI.SkiaSharp) to the file the user picks in the platform's save dialog. Select rows or
+/// group the grid and export again.
 /// </summary>
 public sealed partial class ExportPage : Page
 {
+    private enum Format { Csv, Excel, Pdf }
+
     public ExportPage()
     {
         this.InitializeComponent();
@@ -29,11 +33,13 @@ public sealed partial class ExportPage : Page
             kumiko.GroupDescriptions.Clear();
     }
 
-    private void OnExportClicked(object sender, RoutedEventArgs e) => _ = ExportAsync(excel: false);
+    private void OnExportClicked(object sender, RoutedEventArgs e) => _ = ExportAsync(Format.Csv);
 
-    private void OnExportExcelClicked(object sender, RoutedEventArgs e) => _ = ExportAsync(excel: true);
+    private void OnExportExcelClicked(object sender, RoutedEventArgs e) => _ = ExportAsync(Format.Excel);
 
-    private async Task ExportAsync(bool excel)
+    private void OnExportPdfClicked(object sender, RoutedEventArgs e) => _ = ExportAsync(Format.Pdf);
+
+    private async Task ExportAsync(Format format)
     {
         var options = new KumikoExportOptions();
         if (selectedCheck.IsChecked == true)
@@ -48,10 +54,18 @@ public sealed partial class ExportPage : Page
         try
         {
             var picker = new FileSavePicker { SuggestedFileName = "employees" };
-            if (excel)
-                picker.FileTypeChoices.Add("Excel workbook", new List<string> { ".xlsx" });
-            else
-                picker.FileTypeChoices.Add("CSV", new List<string> { ".csv" });
+            switch (format)
+            {
+                case Format.Excel:
+                    picker.FileTypeChoices.Add("Excel workbook", new List<string> { ".xlsx" });
+                    break;
+                case Format.Pdf:
+                    picker.FileTypeChoices.Add("PDF document", new List<string> { ".pdf" });
+                    break;
+                default:
+                    picker.FileTypeChoices.Add("CSV", new List<string> { ".csv" });
+                    break;
+            }
 #if WINDOWS
             // WinAppSDK pickers need the window they belong to.
             WinRT.Interop.InitializeWithWindow.Initialize(picker,
@@ -64,15 +78,26 @@ public sealed partial class ExportPage : Page
             await using var stream = await file.OpenStreamForWriteAsync();
             stream.SetLength(0);
             // On the UI thread: the rows are copied here, then written on a pool thread.
-            if (excel)
+            switch (format)
             {
-                // Typed cells, the grid's widths and colors, a frozen header with filters, groups as outlines.
-                var xlsx = new KumikoXlsxOptions { SheetName = "Employees", UseGridColors = true, Style = kumiko.GridStyle };
-                await kumiko.DataSource.ExportToExcelAsync(stream, options, xlsx, progress);
-            }
-            else
-            {
-                await kumiko.DataSource.ExportToCsvAsync(stream, options, progress: progress);
+                case Format.Excel:
+                    // Typed cells, the grid's widths and colors, a frozen header with filters, groups as outlines.
+                    var xlsx = new KumikoXlsxOptions { SheetName = "Employees", UseGridColors = true, Style = kumiko.GridStyle };
+                    await kumiko.DataSource.ExportToExcelAsync(stream, options, xlsx, progress);
+                    break;
+                case Format.Pdf:
+                    // Paginated A4 pages in the grid's fonts and colors: the header row and open groups repeat on every page.
+                    var pdf = new KumikoPdfOptions
+                    {
+                        Header = "{title} - {date}",
+                        Metadata = new KumikoPdfMetadata { Title = "Employees" },
+                        Style = KumikoPdfStyle.FromGridStyle(kumiko.GridStyle),
+                    };
+                    await kumiko.DataSource.ExportToPdfAsync(stream, options, pdf, progress);
+                    break;
+                default:
+                    await kumiko.DataSource.ExportToCsvAsync(stream, options, progress: progress);
+                    break;
             }
 
             statusLabel.Text = "Exported.";

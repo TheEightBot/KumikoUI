@@ -1,3 +1,123 @@
+KumikoUI.SkiaSharp.Export.KumikoPageOrientation
+KumikoUI.SkiaSharp.Export.KumikoPageOrientation.Auto = 0 -> KumikoUI.SkiaSharp.Export.KumikoPageOrientation
+KumikoUI.SkiaSharp.Export.KumikoPageOrientation.Landscape = 2 -> KumikoUI.SkiaSharp.Export.KumikoPageOrientation
+KumikoUI.SkiaSharp.Export.KumikoPageOrientation.Portrait = 1 -> KumikoUI.SkiaSharp.Export.KumikoPageOrientation
+KumikoUI.SkiaSharp.Export.KumikoPageSize
+KumikoUI.SkiaSharp.Export.KumikoPageSize.Equals(KumikoUI.SkiaSharp.Export.KumikoPageSize other) -> bool
+KumikoUI.SkiaSharp.Export.KumikoPageSize.Height.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPageSize.KumikoPageSize() -> void
+KumikoUI.SkiaSharp.Export.KumikoPageSize.Width.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPdfColumnFitting
+KumikoUI.SkiaSharp.Export.KumikoPdfColumnFitting.Fixed = 2 -> KumikoUI.SkiaSharp.Export.KumikoPdfColumnFitting
+KumikoUI.SkiaSharp.Export.KumikoPdfColumnFitting.ShrinkToFit = 0 -> KumikoUI.SkiaSharp.Export.KumikoPdfColumnFitting
+KumikoUI.SkiaSharp.Export.KumikoPdfColumnFitting.SplitColumns = 1 -> KumikoUI.SkiaSharp.Export.KumikoPdfColumnFitting
+KumikoUI.SkiaSharp.Export.KumikoPdfExportExtensions
+KumikoUI.SkiaSharp.Export.KumikoPdfExporter
+KumikoUI.SkiaSharp.Export.KumikoPdfExporter.ExportAsync(KumikoUI.Core.Models.KumikoSource! source, System.IO.Stream! destination, KumikoUI.Core.Export.KumikoExportOptions? options = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+KumikoUI.SkiaSharp.Export.KumikoPdfExporter.FileExtension.get -> string!
+KumikoUI.SkiaSharp.Export.KumikoPdfExporter.FormatName.get -> string!
+KumikoUI.SkiaSharp.Export.KumikoPdfExporter.KumikoPdfExporter(KumikoUI.SkiaSharp.Export.KumikoPdfOptions? pdf = null) -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfExporter.MediaType.get -> string!
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.<Clone>$() -> KumikoUI.SkiaSharp.Export.KumikoPdfMetadata!
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Author.get -> string?
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Author.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Created.get -> System.DateTimeOffset?
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Created.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Creator.get -> string?
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Creator.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Equals(KumikoUI.SkiaSharp.Export.KumikoPdfMetadata? other) -> bool
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Keywords.get -> string?
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Keywords.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.KumikoPdfMetadata() -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Modified.get -> System.DateTimeOffset?
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Modified.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Subject.get -> string?
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Subject.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Title.get -> string?
+KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Title.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.<Clone>$() -> KumikoUI.SkiaSharp.Export.KumikoPdfOptions!
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.ColumnFitting.get -> KumikoUI.SkiaSharp.Export.KumikoPdfColumnFitting
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.ColumnFitting.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Equals(KumikoUI.SkiaSharp.Export.KumikoPdfOptions? other) -> bool
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Footer.get -> string?
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Footer.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Header.get -> string?
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Header.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.KumikoPdfOptions() -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Margins.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Margins.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.MaxPages.get -> int
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.MaxPages.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.MeasurePageCount.get -> bool
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.MeasurePageCount.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Metadata.get -> KumikoUI.SkiaSharp.Export.KumikoPdfMetadata?
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Metadata.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.MinFontScale.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.MinFontScale.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Orientation.get -> KumikoUI.SkiaSharp.Export.KumikoPageOrientation
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Orientation.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.PageSize.get -> KumikoUI.SkiaSharp.Export.KumikoPageSize
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.PageSize.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.RepeatColumns.get -> int
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.RepeatColumns.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.RepeatGroupHeader.get -> bool
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.RepeatGroupHeader.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.RepeatHeader.get -> bool
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.RepeatHeader.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Style.get -> KumikoUI.SkiaSharp.Export.KumikoPdfStyle!
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Style.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.WrapText.get -> bool
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.WrapText.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.<Clone>$() -> KumikoUI.SkiaSharp.Export.KumikoPdfStyle!
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.AlternateRowColor.get -> KumikoUI.Core.Rendering.KumikoColor?
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.AlternateRowColor.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.CellFont.get -> KumikoUI.Core.Rendering.KumikoFont
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.CellFont.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.CellPadding.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.CellPadding.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.CellVerticalPadding.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.CellVerticalPadding.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.Equals(KumikoUI.SkiaSharp.Export.KumikoPdfStyle? other) -> bool
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GridLineColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GridLineColor.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GridLineWidth.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GridLineWidth.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GridUnitScale.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GridUnitScale.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupHeaderBackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupHeaderBackgroundColor.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupHeaderFont.get -> KumikoUI.Core.Rendering.KumikoFont
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupHeaderFont.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupHeaderTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupHeaderTextColor.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupIndent.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupIndent.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupSummaryBackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupSummaryBackgroundColor.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupSummaryTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GroupSummaryTextColor.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.HeaderBackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.HeaderBackgroundColor.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.HeaderFont.get -> KumikoUI.Core.Rendering.KumikoFont
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.HeaderFont.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.HeaderTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.HeaderTextColor.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.KumikoPdfStyle() -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.PageTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.PageTextColor.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.PageTextFont.get -> KumikoUI.Core.Rendering.KumikoFont
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.PageTextFont.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.SummaryBackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.SummaryBackgroundColor.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.SummaryFont.get -> KumikoUI.Core.Rendering.KumikoFont
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.SummaryFont.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.SummaryTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.SummaryTextColor.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.TextColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.SkiaSharp.Export.KumikoPdfStyle.TextColor.init -> void
 KumikoUI.SkiaSharp.SkiaDrawingContext.MeasureText(string! text, int start, int length, KumikoUI.Core.Rendering.KumikoPaint! paint) -> KumikoUI.Core.Rendering.KumikoSize
 KumikoUI.SkiaSharp.SkiaDrawingContext.DrawArc(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
 KumikoUI.SkiaSharp.SkiaDrawingContext.DrawCircle(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
@@ -12,3 +132,30 @@ KumikoUI.SkiaSharp.SkiaDrawingContext.Rotate(float degrees) -> void
 KumikoUI.SkiaSharp.SkiaDrawingContext.SaveLayer(float opacity) -> void
 KumikoUI.SkiaSharp.SkiaDrawingContext.Scale(float scaleX, float scaleY) -> void
 KumikoUI.SkiaSharp.SkiaDrawingContext.StrokePath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+override KumikoUI.SkiaSharp.Export.KumikoPageSize.GetHashCode() -> int
+override KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Equals(object? obj) -> bool
+override KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.GetHashCode() -> int
+override KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.ToString() -> string!
+override KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Equals(object? obj) -> bool
+override KumikoUI.SkiaSharp.Export.KumikoPdfOptions.GetHashCode() -> int
+override KumikoUI.SkiaSharp.Export.KumikoPdfOptions.ToString() -> string!
+override KumikoUI.SkiaSharp.Export.KumikoPdfStyle.Equals(object? obj) -> bool
+override KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GetHashCode() -> int
+override KumikoUI.SkiaSharp.Export.KumikoPdfStyle.ToString() -> string!
+static KumikoUI.SkiaSharp.Export.KumikoPageSize.A4.get -> KumikoUI.SkiaSharp.Export.KumikoPageSize
+static KumikoUI.SkiaSharp.Export.KumikoPageSize.Custom(float width, float height) -> KumikoUI.SkiaSharp.Export.KumikoPageSize
+static KumikoUI.SkiaSharp.Export.KumikoPageSize.Legal.get -> KumikoUI.SkiaSharp.Export.KumikoPageSize
+static KumikoUI.SkiaSharp.Export.KumikoPageSize.Letter.get -> KumikoUI.SkiaSharp.Export.KumikoPageSize
+static KumikoUI.SkiaSharp.Export.KumikoPageSize.operator !=(KumikoUI.SkiaSharp.Export.KumikoPageSize left, KumikoUI.SkiaSharp.Export.KumikoPageSize right) -> bool
+static KumikoUI.SkiaSharp.Export.KumikoPageSize.operator ==(KumikoUI.SkiaSharp.Export.KumikoPageSize left, KumikoUI.SkiaSharp.Export.KumikoPageSize right) -> bool
+static KumikoUI.SkiaSharp.Export.KumikoPdfExportExtensions.ExportToPdfAsync(this KumikoUI.Core.Models.KumikoSource! source, System.IO.Stream! destination, KumikoUI.Core.Export.KumikoExportOptions? options = null, KumikoUI.SkiaSharp.Export.KumikoPdfOptions? pdf = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.operator !=(KumikoUI.SkiaSharp.Export.KumikoPdfMetadata? left, KumikoUI.SkiaSharp.Export.KumikoPdfMetadata? right) -> bool
+static KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.operator ==(KumikoUI.SkiaSharp.Export.KumikoPdfMetadata? left, KumikoUI.SkiaSharp.Export.KumikoPdfMetadata? right) -> bool
+static KumikoUI.SkiaSharp.Export.KumikoPdfOptions.operator !=(KumikoUI.SkiaSharp.Export.KumikoPdfOptions? left, KumikoUI.SkiaSharp.Export.KumikoPdfOptions? right) -> bool
+static KumikoUI.SkiaSharp.Export.KumikoPdfOptions.operator ==(KumikoUI.SkiaSharp.Export.KumikoPdfOptions? left, KumikoUI.SkiaSharp.Export.KumikoPdfOptions? right) -> bool
+static KumikoUI.SkiaSharp.Export.KumikoPdfStyle.FromGridStyle(KumikoUI.Core.Models.KumikoStyle! style) -> KumikoUI.SkiaSharp.Export.KumikoPdfStyle!
+static KumikoUI.SkiaSharp.Export.KumikoPdfStyle.Print.get -> KumikoUI.SkiaSharp.Export.KumikoPdfStyle!
+static KumikoUI.SkiaSharp.Export.KumikoPdfStyle.operator !=(KumikoUI.SkiaSharp.Export.KumikoPdfStyle? left, KumikoUI.SkiaSharp.Export.KumikoPdfStyle? right) -> bool
+static KumikoUI.SkiaSharp.Export.KumikoPdfStyle.operator ==(KumikoUI.SkiaSharp.Export.KumikoPdfStyle? left, KumikoUI.SkiaSharp.Export.KumikoPdfStyle? right) -> bool
+~override KumikoUI.SkiaSharp.Export.KumikoPageSize.Equals(object obj) -> bool
+~override KumikoUI.SkiaSharp.Export.KumikoPageSize.ToString() -> string

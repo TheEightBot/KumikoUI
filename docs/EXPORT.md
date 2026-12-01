@@ -1,8 +1,8 @@
 # Exporting
 
-`KumikoUI.Core` exports what a grid shows as CSV, and the optional `KumikoUI.Export.Excel` package as an Excel
-workbook (`.xlsx`). Both build on the same format-neutral core (`IKumikoExporter`, `KumikoExportOptions`,
-`KumikoExportSnapshot`), which a PDF exporter will use too. The design is in
+`KumikoUI.Core` exports what a grid shows as CSV, the optional `KumikoUI.Export.Excel` package as an Excel
+workbook (`.xlsx`), and `KumikoUI.SkiaSharp` as a paginated PDF document. All three build on the same
+format-neutral core (`IKumikoExporter`, `KumikoExportOptions`, `KumikoExportSnapshot`). The design is in
 [specs/105-export.md](specs/105-export.md); the clipboard's tab-separated text ([README](../README.md#keyboard)) uses
 the same column order and escaping.
 
@@ -17,6 +17,7 @@ is the app's job (see [Saving the file](#saving-the-file)).
 - [Culture and values](#culture-and-values)
 - [Formula injection](#formula-injection)
 - [Excel](#excel)
+- [PDF](#pdf)
 - [Async, cancellation and progress](#async-cancellation-and-progress)
 - [Saving the file](#saving-the-file)
 - [Writing another format](#writing-another-format)
@@ -151,6 +152,77 @@ currency). Excel's limits are checked before any byte is written: more than
 1,048,576 rows (the header and summaries included) or 16,384 columns throws `ArgumentException`; text over 32,767
 characters is cut. Characters XML cannot hold (control characters other than tab, CR and LF) are removed.
 
+## PDF
+
+`KumikoUI.SkiaSharp` (which every host already references) adds `ExportToPdfAsync` and `KumikoPdfExporter` (an
+`IKumikoExporter`: "PDF", `.pdf`, `application/pdf`). It draws paginated pages with SkiaSharp's PDF backend, through
+the same text code the grid draws with on screen: registered fonts, the fallback families for characters a font lacks,
+and emoji shaping, so the PDF covers the same characters the grid shows.
+
+```csharp
+using KumikoUI.SkiaSharp.Export;
+
+await using var file = File.Create(path);
+await grid.DataSource.ExportToPdfAsync(file, pdf: new KumikoPdfOptions
+{
+    Header = "{title} - {date}",
+    Metadata = new KumikoPdfMetadata { Title = "Orders" },
+    Style = KumikoPdfStyle.FromGridStyle(grid.GridStyle),   // or KumikoPdfStyle.Print (the default)
+});
+```
+
+`KumikoExportOptions` chooses the rows and columns as for the other formats; cells show the display text in the export
+culture. The page is a table with its own layout, independent of the grid's renderer (no viewport, no frozen panes,
+no scrolling):
+
+- The column header row (bold) is printed at the top of every page (`RepeatHeader`).
+- Group header rows are indented by their level. A page that starts inside a group begins with that group's header,
+  and its enclosing groups' headers, followed by "(continued)" (`RepeatGroupHeader`). A group header is never the last
+  row of a page.
+- Group and table summary rows are printed in their own colors; a summary title runs on over the empty cells after it.
+- A column's `TextAlignment` is honored, and a left-aligned numeric column is printed right-aligned. A column's static
+  `CellStyle` (font, text and background color, alignment) applies to its data cells; host-side resolvers do not.
+- Image, Template and Selection columns (as for every format), ProgressBar columns and action-button columns are
+  skipped unless listed in `KumikoExportOptions.Columns`.
+- Text that does not fit its cell ends with an ellipsis, unless `WrapText` is on; then rows grow to fit their text.
+
+`KumikoPdfOptions`:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `PageSize` | `A4` | `KumikoPageSize.A4`, `Letter`, `Legal` or `Custom(width, height)`, in points (1/72 inch). |
+| `Orientation` | `Auto` | `Auto`: portrait unless the columns at their grid widths are wider than a portrait page, then landscape. `Portrait`, `Landscape`. |
+| `Margins` | 36 | Every side, in points. |
+| `ColumnFitting` | `ShrinkToFit` | `ShrinkToFit`: the widths are scaled down (no column below its `MinWidth`) and the text with them, down to `MinFontScale` (0.7); a table that needs more is split as with `SplitColumns`. `SplitColumns`: the columns keep their widths and are split into bands that each fit the page, the first `RepeatColumns` (1) repeated on every band; each slice of rows is printed band by band. `Fixed`: the widths are kept and the table is cut off at the right margin. |
+| `WrapText`, `MeasurePageCount` | `false`, `false` | Wrap cell text and grow rows. The page count is then not known before the pages are written, so `{pages}` is empty and the default footer is "Page n"; `MeasurePageCount` measures every row in a first pass (reading every value twice) so it is known. |
+| `RepeatHeader`, `RepeatGroupHeader` | `true`, `true` | See above. |
+| `Header`, `Footer` | none, "Page {page} of {pages}" | Text centered above and below the table on every page. `{page}`, `{pages}`, `{date}` (today as a short date in the export culture) and `{title}` (`Metadata.Title`) are replaced. A `null` footer uses `KumikoStrings.ExportPageFooter` (or `ExportPageFooterWithoutCount`) of the source; an empty string prints none. |
+| `Style` | `KumikoPdfStyle.Print` | Fonts, colors, padding, grid lines and group indent in points. `Print` is black on white with light gray header and group rows in 9 point text; `FromGridStyle(style)` takes the fonts (scaled by `GridUnitScale`, 0.75 points per grid unit) and colors of a grid's `KumikoStyle`. Adjust either with `with`. |
+| `Metadata` | none | `KumikoPdfMetadata`: title, author, subject, keywords, creator, creation and modification dates. |
+| `MaxPages` | 10,000 | When the page count is known up front (always, unless `WrapText` without `MeasurePageCount`), a larger export throws `ArgumentException` before any byte is written; otherwise `InvalidOperationException` when the next page would pass it. |
+
+Column widths come from the columns' `Width` (grid units, 0.75 points each). Without `WrapText` every row has the same
+height (one line of the largest table font plus `CellVerticalPadding` above and below), so the page count is known
+before the first page is written and `{pages}` costs nothing: it is counted from the row kinds alone
+(`KumikoExportSnapshot.GetRowKind` and `GetRowLevel`), without reading a value.
+
+"(continued)" and the default footers come from the source's `KumikoStrings` (`ExportGroupContinued`,
+`ExportPageFooter`, `ExportPageFooterWithoutCount`), so they follow the grid's localization.
+
+**Fonts.** A family registered with `SkiaFontRegistrar` is used by name in `KumikoPdfStyle` (or a column's `CellStyle`
+font), then the system's, as on screen. The fonts used are embedded in the PDF as subsets (only the glyphs drawn), so
+the file looks the same on every reader. Embedding a font is redistributing it: make sure its license allows that.
+A bold or italic style the font family has no face for is synthesized and embedded as a Type 3 font.
+
+**Threading and memory.** The exporter keeps its own Skia resource cache for the export, separate from the
+control's per-frame cache, and disposes it at the end; the grid's render path is not involved, so exporting adds
+nothing to a frame. Rows are read and pages drawn on a thread-pool thread (or on the calling thread in chunks with
+`ReadOnCallerThread`); one page of rows is held at a time and the encoded PDF is sent to the destination in 64 KB
+writes. Skia keeps a little state per page until the document ends (the page tree and the glyphs used), which is
+why `MaxPages` exists. Cancellation is checked between pages and every 256 rows.
+
+**RTL.** Pages are laid out left to right; right-to-left layout follows the grid's own RTL support.
+
 ## Async, cancellation and progress
 
 ```csharp
@@ -201,8 +273,9 @@ stream.SetLength(0);
 await grid.DataSource.ExportToCsvAsync(stream, cancellationToken: ct);
 ```
 
-Both sample apps have an Export page that does this, for CSV and for Excel (`.xlsx`, media type
-`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`).
+Both sample apps have an Export page that does this, for CSV, for Excel (`.xlsx`, media type
+`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`) and for PDF (`.pdf`, `application/pdf`; add
+`"PDF document", new List<string> { ".pdf" }` to the picker's `FileTypeChoices` and call `ExportToPdfAsync`).
 
 ## Writing another format
 
@@ -233,7 +306,9 @@ public async Task ExportAsync(KumikoSource source, Stream destination, KumikoExp
   chunks.
 - `FormatDisplayText(value, column)` gives the display text of a value, for a typed writer whose number format cannot
   express the column's `Format`.
-- `snapshot.TotalRows`, `FrozenColumnCount`, `Culture` and `Options` complete the picture.
+- `snapshot.TotalRows`, `FrozenColumnCount`, `Culture` and `Options` complete the picture. `GetRowKind(i)` and
+  `GetRowLevel(i)` give the shape of a row (header row not counted) without reading a value, for a paged writer that
+  counts its pages before writing the first one.
 
 ## Performance
 
@@ -245,3 +320,9 @@ stream over a `MemoryStream` for very large exports so the output is not held ei
 The Excel writer streams the same way: each row is written as XML into a buffer that is compressed into the
 `ZipArchive` entry whenever it passes about 64 KB, so memory stays flat whatever the row count, and the destination
 need not be seekable. The style sheet is built from the columns before the first row, not from the data.
+
+The PDF writer holds one page of rows at a time. 100,000 rows × 6 columns on A4 (1,924 pages) take about 1.8 s and
+allocate about 167 MB in all (the cell texts and the encoded pages, none of it retained); the process's working set
+grew by 3 to 10 MB during the export (Skia's per-document state; the upper end with grouping), and by less than 1 MB
+for 10,000 rows (`PdfExportBenchmarks` and `dotnet run -c Release --project bench/KumikoUI.Benchmarks -- pdf-memory`,
+Apple M4 Max). The growth follows the page count, which `MaxPages` bounds.
