@@ -20,31 +20,24 @@ public static class KumikoTheme
     };
 
     /// <summary>
-    /// Creates the default Light theme. This matches the original KumikoStyle defaults.
+    /// Creates the default Light theme: the <see cref="KumikoThemeTokens.Light"/> tokens, which are also the
+    /// <see cref="KumikoStyle"/> defaults.
     /// </summary>
-    public static KumikoStyle CreateLight() => new();
+    public static KumikoStyle CreateLight() => KumikoStyle.FromTokens(KumikoThemeTokens.Light);
 
     /// <summary>
     /// Creates a Dark theme suitable for dark-mode UIs.
     /// </summary>
     public static KumikoStyle CreateDark()
     {
-        return new KumikoStyle
+        var style = new KumikoStyle
         {
             // ── Colors ───────────────────────────────────────────────
-            BackgroundColor = new KumikoColor(30, 30, 30),
-            HeaderBackgroundColor = new KumikoColor(45, 45, 48),
             HeaderTextColor = new KumikoColor(220, 220, 220),
-            CellTextColor = new KumikoColor(204, 204, 204),
-            GridLineColor = new KumikoColor(60, 60, 60),
-            SelectionColor = new KumikoColor(38, 79, 120, 100),
             SelectionTextColor = new KumikoColor(255, 255, 255),
             FocusedRowColor = new KumikoColor(38, 79, 120, 50),
             AlternateRowColor = new KumikoColor(37, 37, 38),
             SortIndicatorColor = new KumikoColor(170, 170, 170),
-            CurrentCellBorderColor = new KumikoColor(0, 122, 204),
-            CurrentCellBorderWidth = 2f,
-            AccentColor = new KumikoColor(0, 122, 204),
             SearchHighlightColor = new KumikoColor(190, 150, 0, 120),
             SearchCurrentHighlightColor = new KumikoColor(230, 120, 0, 190),
 
@@ -91,8 +84,6 @@ public static class KumikoTheme
             GroupSummaryRowBackgroundColor = new KumikoColor(42, 45, 52),
             GroupSummaryRowTextColor = new KumikoColor(190, 190, 190),
             CaptionSummaryTextColor = new KumikoColor(140, 140, 140),
-            LoadMoreErrorTextColor = new KumikoColor(255, 128, 115),
-            EmptyViewTextColor = new KumikoColor(150, 150, 150),
 
             // ── Row drag & drop ──────────────────────────────────────
             RowDragOverlayColor = new KumikoColor(40, 40, 40, 200),
@@ -109,6 +100,9 @@ public static class KumikoTheme
             BusyOverlayColor = new KumikoColor(30, 30, 30, 170),
             RefreshIndicatorBackgroundColor = new KumikoColor(58, 58, 62),
         };
+        // The suite-wide members come from the tokens (#447); the lines above are the grid-specific ones
+        style.ApplyTokens(KumikoThemeTokens.Dark);
+        return style;
     }
 
     /// <summary>
@@ -117,31 +111,20 @@ public static class KumikoTheme
     /// </summary>
     public static KumikoStyle CreateHighContrast()
     {
-        return new KumikoStyle
+        var style = new KumikoStyle
         {
             // ── Colors ───────────────────────────────────────────────
-            BackgroundColor = KumikoColor.Black,
-            HeaderBackgroundColor = new KumikoColor(0, 0, 128),
             HeaderTextColor = KumikoColor.White,
-            CellTextColor = KumikoColor.White,
-            GridLineColor = new KumikoColor(0, 255, 0),
-            SelectionColor = new KumikoColor(0, 128, 255, 140),
             SelectionTextColor = new KumikoColor(255, 255, 255),
             FocusedRowColor = new KumikoColor(0, 128, 255, 80),
             AlternateRowColor = new KumikoColor(20, 20, 20),
             SortIndicatorColor = new KumikoColor(255, 255, 0),
-            CurrentCellBorderColor = new KumikoColor(255, 255, 0),
-            CurrentCellBorderWidth = 3f,
-            AccentColor = new KumikoColor(0, 255, 255),
             SearchHighlightColor = new KumikoColor(255, 0, 255, 150),
             SearchCurrentHighlightColor = new KumikoColor(255, 128, 0, 220),
 
             // ── Header ───────────────────────────────────────────────
             HeaderBorderColor = new KumikoColor(0, 255, 0),
             HeaderPadding = 10f,
-
-            // ── Grid lines ───────────────────────────────────────────
-            GridLineWidth = 1f,
 
             // ── Frozen columns ───────────────────────────────────────
             FrozenColumnDividerColor = new KumikoColor(255, 255, 0),
@@ -185,8 +168,6 @@ public static class KumikoTheme
             GroupSummaryRowBackgroundColor = new KumikoColor(0, 0, 60),
             GroupSummaryRowTextColor = KumikoColor.White,
             CaptionSummaryTextColor = new KumikoColor(0, 255, 255),
-            LoadMoreErrorTextColor = new KumikoColor(255, 128, 128),
-            EmptyViewTextColor = KumikoColor.White,
 
             // ── Row drag & drop ──────────────────────────────────────
             RowDragOverlayColor = new KumikoColor(0, 0, 0, 200),
@@ -204,5 +185,8 @@ public static class KumikoTheme
             RefreshIndicatorBackgroundColor = KumikoColor.Black,
             RefreshIndicatorColor = new KumikoColor(255, 255, 0),
         };
+        // The suite-wide members come from the tokens (#447); the lines above are the grid-specific ones
+        style.ApplyTokens(KumikoThemeTokens.HighContrast);
+        return style;
     }
 }
