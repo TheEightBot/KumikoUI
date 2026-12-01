@@ -14,7 +14,7 @@ namespace KumikoUI.Core.Tests;
 /// Localization (#47): <see cref="KumikoStrings"/> replaces every piece of text the grid draws or reports
 /// on its own, and the date picker and summaries follow the grid's culture.
 /// </summary>
-public class LocalizationTests
+public partial class LocalizationTests
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 

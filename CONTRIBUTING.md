@@ -171,6 +171,19 @@ Scopes name the area: `core`, `skiasharp`, `maui`, `uno`, `samples`. Mark breaki
 - KumikoUI.Core must stay free of UI-framework and SkiaSharp references; host-specific code belongs in KumikoUI.Maui or KumikoUI.Uno.
 - Add or update tests with every behavior change (xUnit; see [`tests/`](tests)). Bug fixes start with a failing test.
 
+### Contributing a translation
+
+The shipped `KumikoStrings` tables are plain C# in [`src/KumikoUI.Core/Models/Translations/`](src/KumikoUI.Core/Models/Translations), one internal static class per language (`KumikoStringsDe`, `KumikoStringsFr`, ...) that returns `KumikoStrings.Default with { ... }`. There are no resource files or satellite assemblies, so every table is trim and Native AOT safe.
+
+To add a language:
+
+1. Copy the closest table, rename the class and translate every value. Keep each `{0}`, `{1}` placeholder (the order may change) and the trailing space of the summary labels. Write what a native speaker would say on a screen or hear from a screen reader, not a word-for-word copy.
+2. Add the culture name to `AvailableCultures` and a case to `Lookup` in `KumikoStrings.Cultures.cs`; `ForCulture` finds parent cultures on its own.
+3. Run `dotnet test tests/KumikoUI.Core.Tests --filter LocalizationTests`. The tests fail for a member that is missing or still reads as English, and for a placeholder that does not match the English string. A word that really is the same in your language (a loan word, "OK") goes in the allow list at the top of `LocalizationTests.Shipped.cs`, per language.
+4. Say in the pull request who reviewed the table. Right-to-left languages wait for right-to-left layout.
+
+A change that adds a `KumikoStrings` member must add a translation to every table in the same pull request; the completeness test enforces it.
+
 ### Public API and formatting
 
 **Recording an API change.** The public surface of the shipped libraries (Core, SkiaSharp, Export.Excel, Data, Maui, Uno) is recorded in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` next to each project and checked by `Microsoft.CodeAnalysis.PublicApiAnalyzers`. Adding, changing or removing a public or protected member without updating those files fails the build (RS0016 for an unrecorded member, RS0017 for a recorded one that no longer exists). RS0026 and RS0027 are errors as well: only one overload of a method may have optional parameters, and it must be the one with the most parameters, so a later optional parameter can be added without a break. The `Shipped` files hold the surface of the last stable release (`1.0.0`, frozen in #112); a new member goes into `Unshipped` and moves into `Shipped` when the next release is cut (the steps are in [the 1.0 API review](docs/release/api-review-1.0.md#steps-at-the-10-tag)). A removed or changed `Shipped` line is a breaking change: it needs a new major version (or a documented exception) and a **Breaking:** entry in the CHANGELOG. `eng/update-public-api.sh` never removes a `Shipped` line; that stays a deliberate edit by hand.

@@ -97,7 +97,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | Clipboard | Ctrl/Cmd+C copies the selected rows as tab-separated text; copy, cut and paste work in editors |
 | Theming | Light, Dark and HighContrast presets, bindable, following the system light/dark setting by default; every color, font and size on `KumikoStyle`; per-cell and per-row style resolvers |
 | Icons | Every built-in glyph (sort arrows, filter buttons, chevrons, check marks, editor buttons) drawn by a replaceable icon provider: the built-in vector set, an icon font such as Material Icons, or your own drawing ([Icons](#icons)) |
-| Localization | `KumikoStrings` for every built-in text, `Culture` for formatting, parsing and ordering |
+| Localization | `KumikoStrings` for every built-in text (translations for 8 languages included), `Culture` for formatting, parsing and ordering |
 | Data | `ObservableCollection` and `INotifyPropertyChanged`, nested property paths, heterogeneous item types |
 | AOT | Packages are `IsAotCompatible`; source-generated accessors (`[KumikoGridItem]`) or per-column delegates |
 
@@ -1854,6 +1854,19 @@ public class Order
 ---
 
 ## Localization
+
+KumikoUI ships a table of its own text (labels, filter popup, validation messages and screen-reader announcements) for eight languages: German (`de`), Spanish (`es`), French (`fr`), Italian (`it`), Japanese (`ja`), Korean (`ko`), Brazilian Portuguese (`pt-BR`) and Simplified Chinese (`zh-Hans`). Any other culture gets English. Pick a table with `KumikoStrings.ForCulture`, which falls back through the parent cultures (`de-AT` uses `de`), or let the data source follow its culture:
+
+```csharp
+// One language, chosen by you
+kumiko.DataSource.Strings = KumikoStrings.ForCulture(CultureInfo.GetCultureInfo("ja-JP"));
+
+// Strings follows Culture (CurrentUICulture while Culture is null), until you assign Strings
+kumiko.DataSource.UseCultureStrings = true;
+kumiko.DataSource.Culture = CultureInfo.GetCultureInfo("fr-FR");
+```
+
+`UseCultureStrings` is off by default, so an app that already sets `Culture` keeps its text until it opts in. `KumikoStrings.AvailableCultures` lists the shipped names. The translations are machine drafts that still need a native-speaker review, so check the ones you show; a table is a record, so `KumikoStrings.ForCulture(culture) with { FilterOk = "Go" }` corrects one string. The sample apps' Events page has a language picker. To add or fix a language, see [Contributing a translation](CONTRIBUTING.md#contributing-a-translation).
 
 Two settings on the data source localize the grid:
 
