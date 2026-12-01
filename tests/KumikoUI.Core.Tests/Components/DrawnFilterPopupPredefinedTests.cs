@@ -152,7 +152,7 @@ public class DrawnFilterPopupPredefinedTests
     [Fact]
     public async Task BackgroundBuild_AgreesWithTheSynchronousOne_AndNeverReadsTheLiveDefinitions()
     {
-        var rows = Enumerable.Range(0, 3000).Select(i => new Row { Name = $"R{i}", Salary = i * 100 }).ToList();
+        var rows = Enumerable.Range(0, 3000).Select(i => new Row { Name = $"R{i}", Salary = i * 100.0 }).ToList();
         var columns = Columns();
         var sync = new KumikoSource { Culture = CultureInfo.InvariantCulture };
         sync.SetColumns(columns);
@@ -242,7 +242,7 @@ public class DrawnFilterPopupPredefinedTests
 
     // The first toggle row's center: 6 padding, 28 sort row, 4 + 1 + 4 separator, then the 26 + 4 mode switch of a
     // column with condition filters.
-    private static float RowY(DrawnFilterPopup popup, int row) => popup.Bounds.Y + 6 + 28 + 9 + 30 + row * 24 + 12;
+    private static float RowY(DrawnFilterPopup popup, int row) => popup.Bounds.Y + 6 + 28 + 9 + 30 + row * 24f + 12;
 
     private static void Tap(PopupManager manager, float x, float y)
     {
