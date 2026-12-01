@@ -27,7 +27,7 @@ internal sealed class PropertyAggregate
     /// <summary>Whether a description still uses this aggregate (table summaries keep it between rebuilds).</summary>
     public bool InUse { get; private set; }
 
-    private bool _numeric, _minMax, _custom;
+    private bool _numeric, _minMax, _custom, _variance, _distinct;
 
     /// <summary>Rows aggregated: the result of Count.</summary>
     public int Rows { get; private set; }
@@ -38,6 +38,14 @@ internal sealed class PropertyAggregate
     private object? _min, _max;
     private List<object?>? _customValues;
 
+    // Welford's running mean and sum of squared deviations over the numeric values, in double.
+    private int _varCount;
+    private double _mean, _m2;
+
+    // The distinct non-null values; created on first use and cleared between passes.
+    private HashSet<object>? _distinctSet;
+    private KumikoComparer? _distinctComparer;
+
     /// <summary>
     /// Each source index's value for a table aggregate that can follow a changed value, or <see cref="NoRow"/>
     /// for an index without a visible row; null otherwise.
@@ -45,12 +53,12 @@ internal sealed class PropertyAggregate
     public object?[]? Values { get; set; }
 
     /// <summary>Whether a changed value can change a result (anything but Count).</summary>
-    public bool DependsOnValues => _numeric || _minMax || _custom;
+    public bool DependsOnValues => _numeric || _minMax || _custom || _variance || _distinct;
 
     /// <summary>Whether a changed value can be applied without the other rows: only Sum, Average and Count.</summary>
-    public bool CanUpdateInPlace => !_minMax && !_custom;
+    public bool CanUpdateInPlace => !_minMax && !_custom && !_variance && !_distinct;
 
-    public void ResetRequirements() => InUse = _numeric = _minMax = _custom = false;
+    public void ResetRequirements() => InUse = _numeric = _minMax = _custom = _variance = _distinct = false;
 
     public void Require(SummaryType type)
     {
@@ -62,6 +70,11 @@ internal sealed class PropertyAggregate
             case SummaryType.Min:
             case SummaryType.Max: _minMax = true; break;
             case SummaryType.Custom: _custom = true; break;
+            case SummaryType.StdDev:
+            case SummaryType.StdDevPop:
+            case SummaryType.Var:
+            case SummaryType.VarPop: _variance = true; break;
+            case SummaryType.DistinctCount: _distinct = true; break;
         }
     }
 
@@ -72,6 +85,9 @@ internal sealed class PropertyAggregate
         Total = default;
         _min = _max = null;
         _customValues = _custom ? new List<object?>() : null;
+        _varCount = 0;
+        _mean = _m2 = 0;
+        _distinctSet?.Clear();
     }
 
     public void Add(object? value, KumikoComparer comparer)
@@ -84,6 +100,33 @@ internal sealed class PropertyAggregate
             if (_max == null || comparer.Compare(value, _max) > 0) _max = value;
         }
         _customValues?.Add(value);
+        if (value == null) return;
+        if (_variance && NumericTotal.TryGetDouble(value, out double x))
+        {
+            // Welford's update: stable where summing squares would cancel.
+            _varCount++;
+            double delta = x - _mean;
+            _mean += delta / _varCount;
+            _m2 += delta * (x - _mean);
+        }
+        if (_distinct)
+        {
+            if (_distinctSet == null || !ReferenceEquals(_distinctComparer, comparer))
+            {
+                // One set per aggregate, reused (cleared by Begin) while the source's comparer stays the same.
+                _distinctSet = new HashSet<object>(new GroupKeyComparer(comparer.TextComparer));
+                _distinctComparer = comparer;
+            }
+            _distinctSet.Add(value);
+        }
+    }
+
+    /// <summary>Variance of the numeric values, dividing by n (population) or n - 1 (sample); null when undefined.</summary>
+    private double? Variance(bool population)
+    {
+        if (_varCount == 0) return null;
+        if (population) return Math.Max(0d, _m2 / _varCount);
+        return _varCount < 2 ? null : Math.Max(0d, _m2 / (_varCount - 1));
     }
 
     /// <summary>
@@ -104,6 +147,11 @@ internal sealed class PropertyAggregate
         SummaryType.Average => Total.Average,
         SummaryType.Min => _min,
         SummaryType.Max => _max,
+        SummaryType.Var => Variance(population: false),
+        SummaryType.VarPop => Variance(population: true),
+        SummaryType.StdDev => Variance(population: false) is { } v ? Math.Sqrt(v) : null,
+        SummaryType.StdDevPop => Variance(population: true) is { } vp ? Math.Sqrt(vp) : null,
+        SummaryType.DistinctCount => _distinctSet?.Count ?? 0,
         SummaryType.Custom => description.CustomAggregate?.Invoke(
             (IReadOnlyList<object?>?)_customValues ?? Array.Empty<object?>()),
         _ => null,
@@ -135,6 +183,26 @@ internal struct NumericTotal
 
     /// <summary>The decimal total overflowed; it stays unusable until the totals are computed again.</summary>
     public bool Overflow { get; private set; }
+
+    /// <summary>Convert a numeric value of any built-in numeric type to <c>double</c>; false for anything else.</summary>
+    public static bool TryGetDouble(object v, out double d)
+    {
+        switch (Type.GetTypeCode(v.GetType()))
+        {
+            case TypeCode.Decimal: d = (double)(decimal)v; return true;
+            case TypeCode.Int32: d = (int)v; return true;
+            case TypeCode.Int64: d = (long)v; return true;
+            case TypeCode.Int16: d = (short)v; return true;
+            case TypeCode.SByte: d = (sbyte)v; return true;
+            case TypeCode.Byte: d = (byte)v; return true;
+            case TypeCode.UInt16: d = (ushort)v; return true;
+            case TypeCode.UInt32: d = (uint)v; return true;
+            case TypeCode.UInt64: d = (ulong)v; return true;
+            case TypeCode.Double: d = (double)v; return true;
+            case TypeCode.Single: d = (float)v; return true;
+            default: d = 0; return false;
+        }
+    }
 
     public void Add(object? value) => Apply(value, add: true);
 

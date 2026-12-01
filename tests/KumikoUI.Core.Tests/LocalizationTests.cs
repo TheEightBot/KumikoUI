@@ -28,6 +28,11 @@ public class LocalizationTests
         SummaryCount = "Anzahl: ",
         SummaryMin = "Kleinster: ",
         SummaryMax = "Größter: ",
+        SummaryStdDev = "Stdabw.: ",
+        SummaryStdDevPop = "Stdabw. (Grundges.): ",
+        SummaryVar = "Varianz: ",
+        SummaryVarPop = "Varianz (Grundges.): ",
+        SummaryDistinctCount = "Verschieden: ",
         FilterBlanks = "(Leere)",
         FilterSearchPlaceholder = "Suchen…",
         FilterSelectAll = "Alle auswählen",
@@ -440,11 +445,21 @@ public class LocalizationTests
                     new SummaryColumnDescription("Salary", SummaryType.Sum),
                     new SummaryColumnDescription("Age", SummaryType.Min) { Label = "Jüngster: " },
                     new SummaryColumnDescription("Name", SummaryType.Count),
+                    new SummaryColumnDescription("Salary", SummaryType.StdDev),
+                    new SummaryColumnDescription("Salary", SummaryType.StdDevPop),
+                    new SummaryColumnDescription("Salary", SummaryType.Var),
+                    new SummaryColumnDescription("Salary", SummaryType.VarPop),
+                    new SummaryColumnDescription("Name", SummaryType.DistinctCount),
                 },
             });
         });
 
         var row = Assert.Single(h.Source.ComputedBottomSummaries);
+        Assert.Contains("Stdabw.: ", row.Values["Salary"]);
+        Assert.Contains("Stdabw. (Grundges.): ", row.Values["Salary"]);
+        Assert.Contains("Varianz: ", row.Values["Salary"]);
+        Assert.Contains("Varianz (Grundges.): ", row.Values["Salary"]);
+        Assert.Contains("Verschieden: ", row.Values["Name"]);
 
         Assert.StartsWith("Summe: ", row.Values["Salary"]);
         Assert.StartsWith("Jüngster: ", row.Values["Age"]);
