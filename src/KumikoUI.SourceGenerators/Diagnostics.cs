@@ -23,6 +23,22 @@ internal static class Diagnostics
         category: Category,
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor ValidationAttributeNotEmitted = new(
+        id: "KUMIKO003",
+        title: "Validation attribute cannot be emitted",
+        messageFormat: "{0} cannot be constructed from generated code (an inaccessible type, an argument that cannot be written as C#, or a constructor that requires dynamic code), so the grid does not check it",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor ValidationAttributeNeedsReflection = new(
+        id: "KUMIKO004",
+        title: "Validation attribute requires unreferenced code",
+        messageFormat: "{0} requires unreferenced code, so the grid checks it only while reflection property access is supported (not under Native AOT or full trimming)",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true);
 }
 
 /// <summary>A diagnostic captured in an equatable form, so the incremental pipeline can cache it.</summary>

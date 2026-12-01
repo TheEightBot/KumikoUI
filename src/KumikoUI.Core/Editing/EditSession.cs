@@ -99,6 +99,22 @@ public sealed class EditSession
     public Func<int, int, object?, CellValidationResult>? CellValidator { get; set; }
 
     /// <summary>
+    /// Whether a commit or a Boolean toggle is checked against the DataAnnotations validation attributes of the edited
+    /// property (<c>[Required]</c>, <c>[Range]</c>, <c>[StringLength]</c>, <c>[RegularExpression]</c>, custom
+    /// <c>ValidationAttribute</c> subclasses). Default <see cref="KumikoAnnotationValidation.Off"/>.
+    /// </summary>
+    /// <remarks>
+    /// The check runs after <see cref="CellValidator"/> and before the write, so a refused value never reaches the
+    /// item. The rules come from <see cref="KumikoPropertyAccessor.Validator"/> of the column's last path segment:
+    /// the <c>[KumikoGridItem]</c> source generator emits them, so they work under trimming and Native AOT; other
+    /// types fall back to reading the attributes through reflection when
+    /// <see cref="KumikoAccessorRegistry.IsReflectionPropertyAccessSupported"/>. Columns written through
+    /// <see cref="KumikoColumn.ValueSetter"/> are not checked. Only property attributes are checked, not class-level
+    /// rules.
+    /// </remarks>
+    public KumikoAnnotationValidation AnnotationValidation { get; set; } = KumikoAnnotationValidation.Off;
+
+    /// <summary>
     /// The validation result the open editor shows (an error, or a warning awaiting confirmation), or
     /// null.
     /// </summary>
@@ -273,6 +289,7 @@ public sealed class EditSession
     /// <item>the editor's value is converted to the property type in the source's culture
     /// (<see cref="KumikoValueConverter"/>); text that doesn't convert is an error;</item>
     /// <item><see cref="CellValidator"/> checks the converted value;</item>
+    /// <item>with <see cref="AnnotationValidation"/> on, the property's validation attributes check it;</item>
     /// <item>the value is written; a setter that throws is an error, with its message;</item>
     /// <item>the item validates itself with the new value in place
     /// (<see cref="System.ComponentModel.IDataErrorInfo"/>, <see cref="System.ComponentModel.INotifyDataErrorInfo"/>);
@@ -321,7 +338,13 @@ public sealed class EditSession
         if (result is { IsValid: false })
             return Refuse(result, newValue);
 
-        // 3. Write, then 4. let the item validate itself with the new value in place. The write raises
+        // 3. The property's validation attributes, before anything is written
+        var annotationResult = ValidateAnnotations(item, column, newValue, dataSource.Strings);
+        if (annotationResult is { IsValid: false })
+            return Refuse(annotationResult, newValue);
+        result = MoreSevere(result, annotationResult);
+
+        // 4. Write, then 5. let the item validate itself with the new value in place. The write raises
         // ViewChanged, which may move the row (ApplyViewChange); the events report the row the edit was made on.
         _isCommitting = true;
         try
@@ -440,7 +463,8 @@ public sealed class EditSession
 
     /// <summary>
     /// Toggle a boolean cell directly (no editor needed). The new value goes through the same pipeline as
-    /// <see cref="CommitEdit"/>: <see cref="CellValidator"/>, the write, then the item's own validation,
+    /// <see cref="CommitEdit"/>: <see cref="CellValidator"/>, the property's validation attributes (with
+    /// <see cref="AnnotationValidation"/> on), the write, then the item's own validation,
     /// rolling the value back on an error and reporting it through <see cref="ValidationFailed"/>. Events
     /// follow a successful write in the order <see cref="CellEndEdit"/>, <see cref="CellValueChanged"/>; a
     /// refused toggle raises <see cref="CellEndEdit"/> with <c>Committed</c> false and no
@@ -476,6 +500,14 @@ public sealed class EditSession
             RefuseToggle(rowIndex, columnIndex, column, item, currentValue, newValue, result);
             return;
         }
+
+        var annotationResult = ValidateAnnotations(item, column, newValue, dataSource.Strings);
+        if (annotationResult is { IsValid: false })
+        {
+            RefuseToggle(rowIndex, columnIndex, column, item, currentValue, newValue, annotationResult);
+            return;
+        }
+        result = MoreSevere(result, annotationResult);
 
         if (!dataSource.TrySetItemValue(item, column, newValue, out var writeError))
         {
@@ -746,6 +778,37 @@ public sealed class EditSession
     }
 
     // ── Validation ──────────────────────────────────────────────
+
+    /// <summary>
+    /// The DataAnnotations check of <paramref name="value"/> for the column's property, before it is written: null
+    /// when <see cref="AnnotationValidation"/> is off, the column writes through a delegate, or the property has no
+    /// rules.
+    /// </summary>
+    private CellValidationResult? ValidateAnnotations(object item, KumikoColumn column, object? value, KumikoStrings strings) =>
+        AnnotationValidation == KumikoAnnotationValidation.On ? CheckAnnotations(item, column, value, strings) : null;
+
+    /// <summary>
+    /// Runs the property validator of the column's last path segment on <paramref name="value"/>. Shared by every
+    /// path that writes an edited value, so they all apply the same rules.
+    /// </summary>
+    internal static CellValidationResult? CheckAnnotations(object item, KumikoColumn column, object? value, KumikoStrings strings)
+    {
+        if (column.ValueSetter != null || string.IsNullOrEmpty(column.PropertyName)) return null;
+        if (!column.ResolvePath(item.GetType()).TryGetLastSegment(item, out var target, out var accessor)) return null;
+        if (KumikoAccessorRegistry.GetValidator(target.GetType(), accessor) is not { } validator) return null;
+
+        try
+        {
+            return validator.Validate(target, value, strings);
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or InsufficientExecutionStackException))
+        {
+            // A misconfigured attribute (an invalid pattern, a Range over an unknown type) does not block the edit
+            System.Diagnostics.Trace.TraceWarning(
+                $"KumikoUI: validating {column.PropertyName} of {target.GetType().FullName} threw: {ex.Message}");
+            return null;
+        }
+    }
 
     /// <summary>The item's own validation of the edited property (the new value is already in place).</summary>
     private static CellValidationResult? ValidateItem(object item, KumikoColumn column)

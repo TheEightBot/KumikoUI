@@ -35,6 +35,8 @@ public static class KumikoAccessorRegistry
     private static readonly ConcurrentDictionary<(Type Type, string Name), KumikoPropertyAccessor?> s_segments = new();
     private static readonly ConcurrentDictionary<(Type Type, string Path), KumikoValuePath> s_paths = new();
     private static readonly ConcurrentDictionary<(Type Type, string Name), bool> s_reportedMissing = new();
+    private static readonly ConcurrentDictionary<(Type Type, string Name), IKumikoPropertyValidator?> s_validators = new();
+    private static readonly ConcurrentDictionary<Type, bool> s_reportedNoValidators = new();
     private static int s_version;
 
     /// <summary>
@@ -97,7 +99,37 @@ public static class KumikoAccessorRegistry
         s_segments.Clear();
         s_paths.Clear();
         s_reportedMissing.Clear();
+        s_validators.Clear();
+        s_reportedNoValidators.Clear();
         Interlocked.Increment(ref s_version);
+    }
+
+    /// <summary>
+    /// The validator of the property <paramref name="accessor"/> reads on <paramref name="type"/>, or null: the one
+    /// the accessor states (generated accessors always do), else one built from the property's DataAnnotations
+    /// attributes through reflection when <see cref="IsReflectionPropertyAccessSupported"/>; cached. With reflection
+    /// off, such a type's attributes are not checked and a warning is traced once per type.
+    /// </summary>
+    internal static IKumikoPropertyValidator? GetValidator(Type type, KumikoPropertyAccessor accessor)
+    {
+        if (accessor.DeclaresValidator) return accessor.Validator;
+        return s_validators.GetOrAdd((type, accessor.Name), static key => ResolveValidator(key.Type, key.Name));
+    }
+
+    private static IKumikoPropertyValidator? ResolveValidator(Type type, string name)
+    {
+        if (IsReflectionPropertyAccessSupported)
+            return ReflectionValidatorFactory.Create(type, name);
+
+        if (s_reportedNoValidators.TryAdd(type, true))
+        {
+            Trace.TraceWarning(
+                $"KumikoUI: the DataAnnotations validation attributes of {type.FullName} are not checked: its accessors " +
+                $"state no validators and reflection property access is disabled ({ReflectionSwitchName}=false, the " +
+                "default for Native AOT and full trimming). Mark the type with [KumikoGridItem], or create its accessors " +
+                "with a KumikoAnnotationValidator.");
+        }
+        return null;
     }
 
     private static KumikoPropertyAccessor? ResolveSegment(Type type, string name)

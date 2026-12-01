@@ -178,6 +178,42 @@ Check(generatedColumns[0].Header == "Pay" && generatedColumns[0].Format == "C0" 
 Check(generatedColumns[3].ColumnType == KumikoColumnType.DateTime && generatedColumns[4].ColumnType == KumikoColumnType.Boolean,
     "generated DateTime and Boolean columns");
 
+// DataAnnotations validation (#352): generated validators construct the attributes, so no attribute is read through
+// reflection. An attribute whose constructor needs unreferenced code ([MaxLength]) is guarded by the reflection switch.
+var order = new AnnotatedOrder();
+var orderSource = new KumikoSource { Culture = System.Globalization.CultureInfo.InvariantCulture };
+var orderCode = new KumikoColumn { Header = "Code", PropertyName = nameof(AnnotatedOrder.Code) };
+var orderQuantity = new KumikoColumn { Header = "Qty", PropertyName = nameof(AnnotatedOrder.Quantity), ColumnType = KumikoColumnType.Numeric };
+var orderShipped = new KumikoColumn { Header = "Shipped", PropertyName = nameof(AnnotatedOrder.Shipped), ColumnType = KumikoColumnType.Boolean };
+var orderNote = new KumikoColumn { Header = "Note", PropertyName = nameof(AnnotatedOrder.Note) };
+orderSource.SetColumns(new[] { orderCode, orderQuantity, orderShipped, orderNote });
+orderSource.SetItems(new[] { order });
+var session = new KumikoUI.Core.Editing.EditSession { AnnotationValidation = KumikoUI.Core.Editing.KumikoAnnotationValidation.On };
+var refusals = new List<string>();
+session.ValidationFailed += (_, e) => refusals.Add(e.Message ?? "");
+
+bool CommitText(KumikoColumn column, string text)
+{
+    session.BeginEdit(0, orderSource.Columns.ToList().IndexOf(column), column, orderSource, new KumikoRect(0, 0, 100, 30));
+    ((KumikoUI.Core.Components.DrawnTextBox)session.ActiveEditor!).Text = text;
+    bool committed = session.CommitEdit(orderSource);
+    if (!committed) session.CancelEdit();
+    return committed;
+}
+
+Check(!KumikoUI.Core.Data.KumikoAccessorRegistry.IsReflectionPropertyAccessSupported, "reflection property access is off under Native AOT");
+Check(!CommitText(orderQuantity, "0") && order.Quantity == 5, "[Range] refuses 0 before the item is written");
+Check(refusals[^1] == "The field Quantity ordered must be between 1 and 99.", "[Range] message uses [Display(Name)]");
+Check(!CommitText(orderCode, "") && refusals[^1] == "A code is required.", "[Required] refuses an empty code");
+Check(!CommitText(orderCode, "abc") && refusals[^1] == "Codes are three digits.", "[RegularExpression] refuses letters");
+Check(!CommitText(orderCode, "12345") && order.Code == "100", "[StringLength] refuses a long code");
+session.ToggleBooleanCell(0, 2, orderShipped, orderSource);
+Check(!order.Shipped && refusals[^1] == "Shipped needs a code over 100.", "a custom attribute refuses a Boolean toggle");
+Check(CommitText(orderCode, "200") && order.Code == "200", "a valid code commits");
+session.ToggleBooleanCell(0, 2, orderShipped, orderSource);
+Check(order.Shipped, "the custom attribute accepts the toggle once the code allows it");
+Check(CommitText(orderNote, "longer than five"), "[MaxLength] needs unreferenced code, so it is not checked under Native AOT");
+
 Console.WriteLine($"AOT smoke OK: {source.RowCount} visible rows, {distinct.Count}+ distinct colors in the frame.");
 return 0;
 
@@ -205,4 +241,40 @@ internal sealed class Employee
     public DateTime Hired { get; set; }
 
     public bool Active { get; set; }
+}
+
+/// <summary>A row type whose rules are DataAnnotations attributes (#352).</summary>
+[KumikoGridItem]
+internal sealed class AnnotatedOrder
+{
+    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "A code is required.")]
+    [System.ComponentModel.DataAnnotations.StringLength(4)]
+    [System.ComponentModel.DataAnnotations.RegularExpression("^[0-9]+$", ErrorMessage = "Codes are three digits.")]
+    public string Code { get; set; } = "100";
+
+    [System.ComponentModel.DataAnnotations.Range(1, 99)]
+    [System.ComponentModel.DataAnnotations.Display(Name = "Quantity ordered")]
+    public int Quantity { get; set; } = 5;
+
+    [ShippableAttribute]
+    public bool Shipped { get; set; }
+
+    // The attribute's own constructor needs unreferenced code, so applying it warns (IL2026) here, in the app's code;
+    // that warning is the app's to judge and is suppressed. The generated validator adds none: it constructs the
+    // attribute only behind the reflection feature switch, which the trimmer removes.
+    [System.ComponentModel.DataAnnotations.MaxLength(5)]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "The smoke test checks that the generated validator adds no warning of its own.")]
+    public string Note { get; set; } = "";
+}
+
+/// <summary>A custom rule that reads another property of the item through the validation context.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+internal sealed class ShippableAttribute : System.ComponentModel.DataAnnotations.ValidationAttribute
+{
+    protected override System.ComponentModel.DataAnnotations.ValidationResult? IsValid(
+        object? value, System.ComponentModel.DataAnnotations.ValidationContext validationContext) =>
+        value is true && validationContext.ObjectInstance is AnnotatedOrder { Code: "100" }
+            ? new System.ComponentModel.DataAnnotations.ValidationResult($"{validationContext.DisplayName} needs a code over 100.")
+            : System.ComponentModel.DataAnnotations.ValidationResult.Success;
 }

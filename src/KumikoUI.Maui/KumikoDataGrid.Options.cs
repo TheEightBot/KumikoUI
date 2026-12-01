@@ -277,6 +277,23 @@ public partial class KumikoDataGrid
         set => SetValue(CellValidatorProperty, value);
     }
 
+    /// <summary>Identifies the <see cref="AnnotationValidation"/> bindable property.</summary>
+    public static readonly BindableProperty AnnotationValidationProperty = BindableProperty.Create(
+        nameof(AnnotationValidation), typeof(KumikoAnnotationValidation), typeof(KumikoDataGrid), KumikoAnnotationValidation.Off,
+        propertyChanged: (b, _, n) => ((KumikoDataGrid)b)._editSession.AnnotationValidation = (KumikoAnnotationValidation)n);
+
+    /// <summary>
+    /// Whether a commit or a Boolean toggle is checked against the DataAnnotations validation attributes of the edited
+    /// property (<c>[Required]</c>, <c>[Range]</c>, <c>[StringLength]</c>, <c>[RegularExpression]</c>, custom
+    /// <c>ValidationAttribute</c> subclasses) before the value is written. Default
+    /// <see cref="KumikoAnnotationValidation.Off"/>. Forwarded to <see cref="EditSession.AnnotationValidation"/>.
+    /// </summary>
+    public KumikoAnnotationValidation AnnotationValidation
+    {
+        get => (KumikoAnnotationValidation)GetValue(AnnotationValidationProperty);
+        set => SetValue(AnnotationValidationProperty, value);
+    }
+
     // ── Commands ──
 
     /// <summary>Identifies the <see cref="RowTappedCommand"/> bindable property.</summary>
@@ -453,7 +470,7 @@ public partial class KumikoDataGrid
         remove => _inputController.ColumnResized -= value;
     }
 
-    /// <summary>Raised when an edit is rejected or flagged by validation (a failed conversion or the <see cref="CellValidator"/>).</summary>
+    /// <summary>Raised when an edit is rejected or flagged by validation (a failed conversion, the <see cref="CellValidator"/>, or a validation attribute with <see cref="AnnotationValidation"/> on).</summary>
     public event EventHandler<CellValidationEventArgs>? ValidationFailed
     {
         add => _editSession.ValidationFailed += value;

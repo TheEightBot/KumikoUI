@@ -1,3 +1,4 @@
+using KumikoUI.Core.Editing;
 using KumikoUI.Core.Models;
 using SampleApp.Shared;
 
@@ -6,6 +7,7 @@ namespace SampleApp.Maui;
 /// <summary>
 /// Auto columns (#315): the grid declares no columns and generates them from <see cref="AutoOrder"/> and
 /// <see cref="AutoProduct"/> (<c>AutoGenerateColumns="Auto"</c>). <c>AutoGeneratingColumn</c> adjusts a few of them.
+/// <c>AnnotationValidation="On"</c> checks edits against the models' DataAnnotations validation attributes (#352).
 /// </summary>
 public partial class AutoColumnsPage : ContentPage
 {
@@ -15,6 +17,7 @@ public partial class AutoColumnsPage : ContentPage
     {
         InitializeComponent();
         kumiko.ItemsSource = AutoColumnsData.Orders();
+        kumiko.ValidationFailed += OnValidationFailed;
     }
 
     // Runs once per generated column, before it is added: tweak, replace or cancel it.
@@ -31,6 +34,13 @@ public partial class AutoColumnsPage : ContentPage
                 e.Column.Width = 160;
                 break;
         }
+    }
+
+    // A refused commit or toggle: the editor shows the message too, a toggle has no editor to show it on.
+    private void OnValidationFailed(object? sender, CellValidationEventArgs e)
+    {
+        if (!e.Committed)
+            validationStatus.Text = $"Refused: {e.Message}";
     }
 
     private void OnToggleItemsClicked(object? sender, EventArgs e)

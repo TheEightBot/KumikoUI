@@ -44,6 +44,9 @@ public sealed class KumikoGridItemGenerator : IIncrementalGenerator
                 return;
             }
 
+            foreach (var warning in item.Warnings)
+                spc.ReportDiagnostic(warning.ToDiagnostic());
+
             spc.AddSource(item.HintName, SourceText.From(Emit(item), Encoding.UTF8));
         });
     }
@@ -64,6 +67,7 @@ public sealed class KumikoGridItemGenerator : IIncrementalGenerator
 
         string typeName = type.ToDisplayString(TypeFormat);
         var properties = new List<PropertyModel>();
+        var warnings = new List<DiagnosticInfo>();
         var seen = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
 
         // Most-derived declarations first, so overrides and 'new' members win over base members.
@@ -81,7 +85,8 @@ public sealed class KumikoGridItemGenerator : IIncrementalGenerator
                 bool dynamic = property.Type.TypeKind == TypeKind.Dynamic;
                 string propertyType = dynamic ? "object" : property.Type.ToDisplayString(TypeFormat);
                 string castType = dynamic ? "object?" : property.Type.ToDisplayString(CastFormat);
-                properties.Add(new PropertyModel(property.Name, Identifier(property.Name), propertyType, castType, canRead, canWrite));
+                string? validator = ValidatorEmitter.Describe(property, DisplayNameText(property), warnings);
+                properties.Add(new PropertyModel(property.Name, Identifier(property.Name), propertyType, castType, canRead, canWrite, validator));
             }
         }
 
@@ -95,6 +100,7 @@ public sealed class KumikoGridItemGenerator : IIncrementalGenerator
             IsValueType: type.IsValueType,
             Properties: new EquatableArray<PropertyModel>(properties.ToImmutableArray()),
             Columns: columns,
+            Warnings: new EquatableArray<DiagnosticInfo>(warnings.ToImmutableArray()),
             Diagnostic: null);
     }
 
@@ -158,6 +164,13 @@ public sealed class KumikoGridItemGenerator : IIncrementalGenerator
             IsReadOnly: isReadOnly,
             AutoGenerate: autoGenerate,
             EnumValues: EnumValues(property.Type));
+    }
+
+    /// <summary>The <c>[Display(Name = ...)]</c> of the property as an expression (literal or resource read), or null.</summary>
+    private static string? DisplayNameText(IPropertySymbol property)
+    {
+        var display = FindAttribute(property, "System.ComponentModel.DataAnnotations.DisplayAttribute");
+        return Text(Named(display, "Name") as string, Named(display, "ResourceType") as ITypeSymbol);
     }
 
     /// <summary>The attribute on the property or, for an override, on the member it overrides.</summary>
@@ -295,7 +308,8 @@ public sealed class KumikoGridItemGenerator : IIncrementalGenerator
                 : "null";
             sb.AppendLine($"                [\"{p.Name}\"] = new global::KumikoUI.Core.Data.KumikoPropertyAccessor(\"{p.Name}\", typeof({p.PropertyType}),");
             sb.AppendLine($"                    {getter},");
-            sb.AppendLine($"                    {setter}),");
+            sb.AppendLine($"                    {setter},");
+            sb.AppendLine($"                    {p.Validator ?? "null"}),");
         }
         sb.AppendLine("            };");
         sb.AppendLine();
@@ -344,13 +358,15 @@ internal sealed record GridItemModel(
     bool IsValueType,
     EquatableArray<PropertyModel> Properties,
     EquatableArray<ColumnModel> Columns,
+    EquatableArray<DiagnosticInfo> Warnings,
     DiagnosticInfo? Diagnostic)
 {
     public static GridItemModel Fail(DiagnosticInfo diagnostic) =>
-        new("", "", "", false, default, default, diagnostic);
+        new("", "", "", false, default, default, default, diagnostic);
 }
 
-internal sealed record PropertyModel(string Name, string Identifier, string PropertyType, string CastType, bool CanRead, bool CanWrite);
+/// <summary>One accessor; <see cref="Validator"/> is a C# expression for its validator (#352), or null.</summary>
+internal sealed record PropertyModel(string Name, string Identifier, string PropertyType, string CastType, bool CanRead, bool CanWrite, string? Validator);
 
 /// <summary>Column metadata of one property; the text members are C# expressions (literals or resource reads).</summary>
 internal sealed record ColumnModel(
