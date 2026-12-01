@@ -10,7 +10,7 @@ namespace KumikoUI.Core.Editing;
 /// Manages inline cell editing. Tracks the active edit session,
 /// creates/positions editors, and handles commit/cancel.
 /// </summary>
-public sealed class EditSession
+public sealed partial class EditSession
 {
     private readonly PaintMemo _paints = new();
 
@@ -202,6 +202,10 @@ public sealed class EditSession
     /// refused, nothing else happens: the open editor stays, with its message, and this returns false. When
     /// it succeeds, the old editor is ended (and unregistered from focus) before the new one is created, so
     /// at most one editor exists at a time.
+    /// <para>
+    /// While <see cref="EditMode"/> is <see cref="KumikoEditMode.Form"/> no cell editor opens: the row's item is
+    /// reported through <see cref="EditFormRequested"/> (the host shows its form) and this returns false.
+    /// </para>
     /// </remarks>
     /// <returns>True if the cell is now being edited.</returns>
     public bool BeginEdit(
@@ -217,6 +221,13 @@ public sealed class EditSession
         // A CellEndEdit handler may have started another edit while the commit finished: it ends here
         if (_isEditing)
             CancelEdit();
+
+        // Form edit mode (#364): the trigger opens the record's form instead (EditSession.Form.cs)
+        if (EditMode == KumikoEditMode.Form)
+        {
+            RequestEditForm(rowIndex, columnIndex, column, dataSource);
+            return false;
+        }
 
         if (column.IsReadOnly) return false;
         if (rowIndex < 0 || rowIndex >= dataSource.RowCount || dataSource.IsNonDataRow(rowIndex)) return false;
@@ -421,7 +432,7 @@ public sealed class EditSession
     /// <see cref="KumikoColumn.ValueType"/>, else the type of the value being replaced, else one implied by the
     /// column type; null to write the editor's value as it is.
     /// </summary>
-    private static Type? TargetType(object item, KumikoColumn column, object? originalValue)
+    internal static Type? TargetType(object item, KumikoColumn column, object? originalValue)
     {
         if (column.ValueSetter == null && !string.IsNullOrEmpty(column.PropertyName) &&
             column.ResolvePath(item.GetType()).ValueType is { } declared && declared != typeof(object))
@@ -440,7 +451,7 @@ public sealed class EditSession
         };
     }
 
-    private static CellValidationResult? MoreSevere(CellValidationResult? a, CellValidationResult? b)
+    internal static CellValidationResult? MoreSevere(CellValidationResult? a, CellValidationResult? b)
     {
         static int Rank(CellValidationResult? r) => r == null || string.IsNullOrEmpty(r.ErrorMessage) && r.IsValid ? 0
             : !r.IsValid ? 3
@@ -814,7 +825,7 @@ public sealed class EditSession
     }
 
     /// <summary>The item's own validation of the edited property (the new value is already in place).</summary>
-    private static CellValidationResult? ValidateItem(object item, KumikoColumn column)
+    internal static CellValidationResult? ValidateItem(object item, KumikoColumn column)
     {
         string property = column.PropertyName;
         try

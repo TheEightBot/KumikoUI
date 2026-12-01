@@ -129,6 +129,7 @@ public partial class KumikoDataGrid : UserControl
         InitializePullToRefresh(); // KumikoDataGrid.PullToRefresh.cs
         InitializeSwipe(); // KumikoDataGrid.Swipe.cs (#329)
         InitializeRowMenu(); // KumikoDataGrid.RowMenu.cs (#331)
+        InitializeEditForm(); // KumikoDataGrid.EditForm.cs (#364)
 
         // IsEnabled=false stops all input in Core (KumikoDataGrid.Input.cs). Own event: wired once, no leak.
         IsEnabledChanged += OnIsEnabledChanged;

@@ -86,6 +86,12 @@
             Route="FilterPopupPage" />
 
         <ShellContent
+            Title="Edit Form"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:EditFormPage}"
+            Route="EditFormPage" />
+
+        <ShellContent
             Title="Export"
             Icon="icon_data.png"
             ContentTemplate="{DataTemplate local:ExportPage}"

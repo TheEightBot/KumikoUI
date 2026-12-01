@@ -1447,6 +1447,38 @@ An open edit belongs to its item and column, not a row number. If rows move unde
 
 `CellBeginEdit`, `CellEndEdit` and `CellValueChanged` report an edit; `CellValueChanged` is raised after `CellEndEdit`, and only for a value that was written.
 
+### Editing in a form
+
+On a phone, editing a wide record cell by cell is slow. With `EditMode="Form"` the edit triggers (a double tap, Enter, F2, typing, the row menu's Edit) open the current row's record in a form built from the columns instead of a cell editor: one labeled native editor per visible column, then Cancel and Save. On MAUI the form is a modal page pushed with the grid's `Navigation` (so the grid must be in a page of a window); on Uno it is a `ContentDialog` in the grid's `XamlRoot`. Boolean cells still toggle in place.
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Employees}" EditMode="Form" />
+```
+
+`ShowEditForm(item)` and `ShowNewItemForm(newItem)` open the form from code in either mode. A new record is added to the end of `ItemsSource` only when the form saves, so `ItemsSource` must be a list the grid can change (an `ObservableCollection<T>` or a `List<T>`).
+
+```csharp
+kumiko.ShowEditForm(employee);                                    // edit a record
+kumiko.ShowNewItemForm(new Employee { Department = "Sales" });    // add one, with your defaults
+
+kumiko.EditFormClosed += (_, e) =>
+    Console.WriteLine(e.Committed ? $"Saved {e.Form.Item}" : "Canceled");
+```
+
+The fields come from the visible columns, in on-screen order: text and template columns get a text box, numeric columns a number box, Boolean columns a check box (three-state ones a three-way choice on MAUI), date, date-time and time columns native pickers, and combo box and picker columns a list of their `EditorItems`. Image, progress bar, selection and action-button columns are left out. A field is read-only when its column or the grid is, or when its property has no setter. Save converts every changed field in the grid's `Culture`, runs the grid's `CellValidator` (with the record's row, or -1 for a new one) and writes all of them as one change: one view rebuild, `IEditableObject.BeginEdit`/`EndEdit` around it when the record implements it, then the record's own validation (`IDataErrorInfo`, `INotifyDataErrorInfo`). A refused field shows its message under the editor and nothing is written; a warning is shown once and accepted on a second Save. After a save `CellValueChanged` is raised once per changed field, so code that saves on that event saves form edits too. Cancel writes nothing. In the form, Tab moves between fields, Return in a text field (MAUI) or Enter (Uno) saves, Escape (Uno) or the Android back button cancels; the first editable field takes the focus, every editor carries its field's label for screen readers, and "Saved" or the first error is announced. The titles and buttons come from `KumikoStrings` (`EditFormTitle`, `EditFormNewTitle`, `EditFormSave`, `EditFormCancel`).
+
+The form is a host-neutral model, `KumikoEditForm` (`Item`, `IsNewItem`, `Fields`, `TryCommit`, `Cancel`, `SaveCommand`, `CancelCommand`); each `KumikoEditFormField` has `Label`, `Kind`, `IsReadOnly`, the pending `Value` (and `Text`, `SelectedChoiceIndex`, `Choices`) and `Error`. To lay the fields out yourself, set `EditFormTemplate`: its content replaces the generated fields, with the form as its `BindingContext` (MAUI) or `DataContext` (Uno), and the page or dialog keeps its title and buttons. To show your own UI instead (a side panel, a Shell route), handle `EditFormOpening`, set `Handled` and commit or cancel `e.Form` yourself; `Cancel` shows no form at all.
+
+```csharp
+kumiko.EditFormOpening += (_, e) =>
+{
+    e.Handled = true;                                  // the app shows its own UI for e.Form
+    e.Form.GetField("Name")!.Text = "Prefilled";
+    if (!e.Form.TryCommit(out var invalid))           // later, from your Save button
+        Console.WriteLine($"{invalid[0].Label}: {invalid[0].Error}");
+};
+```
+
 ### Deleting rows
 
 Set `AllowDeleting` and the Delete key removes the selected rows from `ItemsSource` (on a Mac keyboard the key labeled Delete arrives as Backspace, so Command+Backspace does the same; plain Backspace never deletes rows). The key works while no editor is open, in a grid that is not read-only, and with at least one selected row: with no selection it stays with the page. `DeleteSelectedRows()` does the same from code or a button, whatever `AllowDeleting` says, and `DeleteRows(items)` removes given items, selected or not (a swipe item's or a row button's one row), through the same flow.

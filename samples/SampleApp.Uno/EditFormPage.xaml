@@ -1,0 +1,48 @@
+<Page x:Class="SampleApp.Uno.EditFormPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:kumiko="using:KumikoUI.Uno"
+      xmlns:core="using:KumikoUI.Core.Models"
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid Padding="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="statusLabel"
+                   Text="Double-tap a row, or press Enter or F2, to edit it in a form"
+                   FontSize="16"
+                   Padding="16,12"
+                   Grid.Row="0" />
+
+        <!-- Scrolls horizontally so every option stays reachable on phone-width viewports. -->
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled"
+                      VerticalScrollBarVisibility="Disabled" VerticalScrollMode="Disabled">
+            <StackPanel Orientation="Horizontal" Padding="16,4" Spacing="8">
+                <Button Content="Edit selected" Click="OnEditClicked" />
+                <Button Content="Add person" Click="OnAddClicked" />
+                <ToggleSwitch x:Name="formModeSwitch" IsOn="True"
+                              OnContent="Edit triggers open the form" OffContent="Edit triggers open the form"
+                              Toggled="OnFormModeToggled" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <kumiko:KumikoDataGrid x:Name="kumiko"
+                               Grid.Row="2"
+                               EditMode="Form"
+                               GridDescription="People, edited in a form">
+            <kumiko:KumikoDataGrid.Columns>
+                <core:KumikoColumn Header="Name" PropertyName="Name" Width="160" />
+                <core:KumikoColumn Header="City" PropertyName="City" Width="120" ColumnType="ComboBox" EditorItemsString="Oslo,Rome,Lima,Kyiv" />
+                <core:KumikoColumn Header="Age" PropertyName="Age" Width="80" ColumnType="Numeric" />
+                <core:KumikoColumn Header="Active" PropertyName="Active" Width="80" ColumnType="Boolean" />
+                <core:KumikoColumn Header="Joined" PropertyName="Joined" Width="120" ColumnType="Date" Format="d" />
+                <core:KumikoColumn Header="Id" PropertyName="Id" Width="70" ColumnType="Numeric" IsReadOnly="True" />
+            </kumiko:KumikoDataGrid.Columns>
+        </kumiko:KumikoDataGrid>
+    </Grid>
+</Page>
