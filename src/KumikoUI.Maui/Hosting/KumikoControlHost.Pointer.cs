@@ -30,7 +30,7 @@ namespace KumikoUI.Maui;
 /// it scrolls on.</item>
 /// </list>
 /// </remarks>
-public partial class KumikoDataGrid
+internal sealed partial class KumikoControlHost
 {
     // Device pixels per DIP from the last paint: SKTouch locations are in pixels, and CanvasSize is empty until
     // the first paint.
@@ -40,7 +40,7 @@ public partial class KumikoDataGrid
     /// The factor that turns a touch location (device pixels) into grid coordinates (DIPs). False when it is not
     /// known yet (a touch before the first layout and paint): the event has no position the grid can use.
     /// </summary>
-    private bool TryGetTouchScale(out float scale)
+    public bool TryGetTouchScale(out float scale)
     {
         double width = _canvasView.Width;
         float pixels = CanvasSize.Width;
@@ -54,18 +54,6 @@ public partial class KumikoDataGrid
         if (scale > 0 && float.IsFinite(scale)) _touchScale = scale;
     }
 
-    /// <summary>Mirrors <see cref="VisualElement.IsEnabled"/> into Core: a disabled grid takes no input.</summary>
-    private void SyncIsEnabled()
-    {
-        _inputController.IsEnabled = IsEnabled;
-        if (!IsEnabled)
-        {
-            _pressedPointerId = null;
-            _longPress?.Reset();
-            StopFrameAnimation();
-        }
-        InvalidateSurface();
-    }
 
     /// <summary>Dispatches a wheel or trackpad scroll to Core and repaints; returns whether the grid scrolled.</summary>
     private bool DispatchScroll(float x, float y, float deltaX, float deltaY, KumikoScrollUnit unit, InputModifiers modifiers)
@@ -82,7 +70,7 @@ public partial class KumikoDataGrid
             Modifiers = modifiers,
             TimestampMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
         };
-        _inputController.HandlePointer(e, _scroll, _selection, _style, _dataSource);
+        _engine.HandlePointer(e);
         return e.Handled;
     }
 
@@ -108,6 +96,181 @@ public partial class KumikoDataGrid
         SKMouseButton.Middle => PointerButton.Middle,
         _ => PointerButton.Primary,
     };
+
+    // ── Touch / Input ────────────────────────────────────────────
+
+    private void OnCanvasTouch(object? sender, SKTouchEventArgs e)
+    {
+        // A move with no contact is a mouse hover (Windows); entering in contact (a drag coming back) is
+        // nothing to act on.
+        if (e.ActionType == SKTouchAction.Entered && e.InContact)
+            return;
+#if WINDOWS
+        // The wheel is read from WinUI directly (OnNativeWheelChanged below), which knows its axis.
+        if (e.ActionType == SKTouchAction.WheelChanged && _nativeWheelView != null)
+            return;
+#endif
+        // A disabled grid takes no input (and leaves the event to the page).
+        if (!_engine.IsEnabled)
+            return;
+
+        // Before the first layout and paint the touch has no grid position (MAUI-26).
+        if (!TryGetTouchScale(out float scale))
+            return;
+
+        var action = MapAction(e.ActionType, e.InContact);
+        var deviceType = MapDeviceType(e.DeviceType);
+        var button = action is InputAction.Hover or InputAction.Exited ? PointerButton.None : GetPointerButton(e);
+        float x = e.Location.X / scale;
+        float y = e.Location.Y / scale;
+
+        // A second finger while one is down: Core ignores it by id (and marks it handled). It must not restart the
+        // click count or the long-press timer, or take the keyboard focus.
+        long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        bool fromPressedPointer = _pressedPointerId == null || _pressedPointerId == e.Id ||
+            (e.ActionType == SKTouchAction.Pressed && nowMs - _pressedPointerLastMs > StalePointerMs);
+        if (!fromPressedPointer && action is InputAction.Pressed or InputAction.Moved or InputAction.Released or InputAction.Cancelled)
+        {
+            var ignored = new KumikoPointerEventArgs
+            {
+                X = x, Y = y, Action = action, PointerId = e.Id, DeviceType = deviceType, TimestampMs = nowMs,
+            };
+            _engine.HandlePointer(ignored);
+            e.Handled = ignored.Handled;
+            return;
+        }
+        if (e.ActionType == SKTouchAction.Pressed)
+        {
+            _pressedPointerId = e.Id;
+            _pressedDeviceType = deviceType;
+        }
+        else if (e.ActionType is SKTouchAction.Released or SKTouchAction.Cancelled)
+            _pressedPointerId = null;
+        if (action != InputAction.Hover) _pressedPointerLastMs = nowMs;
+
+        // The owner decides what a press means for the keyboard: on desktop platforms the grid takes keyboard focus
+        // so arrow keys reach it; on mobile it does not, so scrolling never shows the software keyboard.
+        if (e.ActionType == SKTouchAction.Pressed)
+        {
+            _owner.OnPointerPressed(x, y); // the owner's keyboard focus (desktop) or hardware-keyboard focus (Android)
+        }
+        else if (e.ActionType == SKTouchAction.Released)
+            _owner.OnPointerReleased(); // Android: a tap during an edit brings back a dismissed soft keyboard
+
+        // Detect double-tap — store on Pressed so Released also gets ClickCount=2
+        int clickCount = 1;
+        bool releaseAfterLongPress = false;
+        if (e.ActionType == SKTouchAction.Pressed)
+        {
+            clickCount = _tapTracker.RegisterPress(nowMs, x, y);
+            _pendingClickCount = clickCount;
+
+            // Start long press detection (a right or middle button held down is not a long press: its release
+            // must still reach Core, which raises the context menu on it)
+            if (button == PointerButton.Primary)
+                LongPress.Press(e.Id, x, y);
+            else
+                _longPress?.Reset();
+        }
+        else if (e.ActionType == SKTouchAction.Released)
+        {
+            // Carry the click count from the preceding Pressed event
+            clickCount = _pendingClickCount;
+            _pendingClickCount = 1;
+            // If the long press already fired, the release must not also tap
+            releaseAfterLongPress = _longPress?.ConsumeRelease() ?? false;
+        }
+        else if (action == InputAction.Moved)
+        {
+            // Cancel long press if finger moved too far
+            _longPress?.Move(e.Id, x, y);
+        }
+        else if (e.ActionType == SKTouchAction.Cancelled)
+        {
+            _longPress?.Cancel();
+        }
+
+        // After a long press, Core is told the press was canceled, which ends it without acting on it. A drag in
+        // progress (a long press starts a row drag on touch) is dropped by the release as usual.
+        if (releaseAfterLongPress && !_owner.IsDragging)
+        {
+            var cancel = new KumikoPointerEventArgs
+            {
+                X = x, Y = y, Action = InputAction.Cancelled, PointerId = e.Id, DeviceType = deviceType,
+                TimestampMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+            };
+            _engine.HandlePointer(cancel);
+            e.Handled = true;
+            return;
+        }
+
+        var gridEvent = new KumikoPointerEventArgs
+        {
+            X = x,
+            Y = y,
+            Action = action,
+            Button = button,
+            Modifiers = GetPointerModifiers(),
+            PointerId = e.Id,
+            DeviceType = deviceType,
+            // Only Windows reports the wheel here (when the native hook is missing): 120ths of a notch
+            ScrollDeltaY = e.ActionType == SKTouchAction.WheelChanged ? e.WheelDelta / 120f : 0,
+            TimestampMs = nowMs,
+            ClickCount = clickCount
+        };
+
+        // The engine asks for frames itself (RequestFrames) when the event started a fling, edge autoscroll or an
+        // editor animation
+        _engine.HandlePointer(gridEvent);
+        if (action == InputAction.Moved)
+            ReassertPlatformCursor(); // keeps the resize cursor through a drag on Catalyst
+
+        e.Handled = gridEvent.Handled;
+    }
+
+    /// <summary>The Core device type of a SkiaSharp touch event: a finger, a pen, or else a mouse.</summary>
+    private static KumikoPointerDeviceType MapDeviceType(SKTouchDeviceType deviceType) => deviceType switch
+    {
+        SKTouchDeviceType.Touch => KumikoPointerDeviceType.Touch,
+        SKTouchDeviceType.Pen => KumikoPointerDeviceType.Pen,
+        _ => KumikoPointerDeviceType.Mouse,
+    };
+
+    private static InputAction MapAction(SKTouchAction action, bool inContact) => action switch
+    {
+        SKTouchAction.Pressed => InputAction.Pressed,
+        SKTouchAction.Released => InputAction.Released,
+        // Hover (no button down) only updates the cursor and hover feedback; it never pans
+        SKTouchAction.Moved => inContact ? InputAction.Moved : InputAction.Hover,
+        SKTouchAction.Entered => InputAction.Hover,
+        // Leaving resets the cursor; it does not cancel a drag (the pointer may come back)
+        SKTouchAction.Exited => InputAction.Exited,
+        SKTouchAction.Cancelled => InputAction.Cancelled,
+        SKTouchAction.WheelChanged => InputAction.Scroll,
+        _ => InputAction.Cancelled
+    };
+
+    // ── Long press detection ─────────────────────────────────────
+
+    /// <summary>The shared tracker fired: synthesize a LongPress event for the engine, from the press in progress.</summary>
+    private void OnLongPressFired(long firedPointerId, float x, float y)
+    {
+        if (_pressedPointerId is not { } pointerId || pointerId != firedPointerId) return; // the press already ended
+
+        var gridEvent = new KumikoPointerEventArgs
+        {
+            X = x,
+            Y = y,
+            Action = InputAction.LongPress,
+            Button = PointerButton.Primary,
+            PointerId = pointerId,
+            DeviceType = _pressedDeviceType,
+            TimestampMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+            ClickCount = 1
+        };
+
+        _engine.HandlePointer(gridEvent);
+    }
 
 #if MACCATALYST || IOS
     /// <summary>Modifier keys held during the touch SkiaSharp is reporting.</summary>
@@ -156,11 +319,11 @@ public partial class KumikoDataGrid
     /// <summary>
     /// A secondary click (a right click, or a two-finger trackpad click) on Mac Catalyst or an iPad with a pointer.
     /// UIKit delivers it to no touch handler, so it arrives here once the button is up and reaches Core as a press
-    /// and release with <see cref="PointerButton.Secondary"/>, which raises <see cref="ContextMenuRequested"/>.
+    /// and release with <see cref="PointerButton.Secondary"/>, which an engine treats as a secondary click (the grid raises <c>ContextMenuRequested</c>).
     /// </summary>
     private void HandleNativeSecondaryClick(UITapGestureRecognizer recognizer)
     {
-        if (recognizer.State != UIGestureRecognizerState.Ended || !_inputController.IsEnabled) return;
+        if (recognizer.State != UIGestureRecognizerState.Ended || !_engine.IsEnabled) return;
 
         var location = recognizer.LocationInView(recognizer.View);
         var modifiers = ToInputModifiers(recognizer.ModifierFlags);
@@ -185,8 +348,37 @@ public partial class KumikoDataGrid
             DeviceType = KumikoPointerDeviceType.Mouse,
             TimestampMs = nowMs,
         };
-        _inputController.HandlePointer(e, _scroll, _selection, _style, _dataSource);
+        _engine.HandlePointer(e);
     }
+    /// <summary>Adds the hover, indirect-scroll and secondary-click recognizers to the owner's platform view (once).</summary>
+    private void SetupNativeScroll()
+    {
+        var Handler = _owner.View.Handler;
+        // Mouse and trackpad hover (hover highlights; the cursor on Catalyst): SKCanvasView only reports touches
+        if (Handler?.PlatformView is UIView hoverView)
+            SetupNativeHover(hoverView);
+
+        // Guard against duplicate setup
+        if (_nativeScrollGesture != null) return;
+
+        if (Handler?.PlatformView is UIView platformView)
+        {
+            // Add a pan gesture recognizer that captures indirect input
+            // (trackpad scroll, mouse wheel) on Mac Catalyst
+            _nativeScrollGesture = new UIPanGestureRecognizer(HandleNativeScrollGesture);
+            _nativeScrollGesture.AllowedScrollTypesMask = UIScrollTypeMask.Continuous | UIScrollTypeMask.Discrete;
+            _nativeScrollGesture.MaximumNumberOfTouches = 0; // Only indirect (trackpad/mouse wheel)
+            platformView.AddGestureRecognizer(_nativeScrollGesture);
+
+            // A secondary (right) click reaches no touch handler, SkiaSharp's included: it needs its own recognizer
+            _nativeSecondaryClickGesture = new UITapGestureRecognizer(HandleNativeSecondaryClick)
+            {
+                ButtonMaskRequired = UIEventButtonMask.Secondary,
+            };
+            platformView.AddGestureRecognizer(_nativeSecondaryClickGesture);
+        }
+    }
+
 #elif ANDROID
     private Android.Views.View? _nativeCanvasView;
     private Android.Views.MetaKeyStates _lastMetaState;
@@ -264,7 +456,7 @@ public partial class KumikoDataGrid
     private void OnNativeCanvasHover(object? sender, Android.Views.View.HoverEventArgs e)
     {
         var motion = e.Event;
-        if (motion == null || !_inputController.IsEnabled || !TryGetTouchScale(out float scale))
+        if (motion == null || !_engine.IsEnabled || !TryGetTouchScale(out float scale))
         {
             e.Handled = false;
             return;
@@ -297,7 +489,7 @@ public partial class KumikoDataGrid
             Modifiers = ToInputModifiers(motion.MetaState),
             TimestampMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
         };
-        _inputController.HandlePointer(pointerEvent, _scroll, _selection, _style, _dataSource);
+        _engine.HandlePointer(pointerEvent);
         e.Handled = true;
     }
 
@@ -329,7 +521,7 @@ public partial class KumikoDataGrid
     /// </summary>
     private void AttachNativeWheel()
     {
-        if (Handler?.PlatformView is not Microsoft.UI.Xaml.UIElement view || ReferenceEquals(view, _nativeWheelView))
+        if (_owner.View.Handler?.PlatformView is not Microsoft.UI.Xaml.UIElement view || ReferenceEquals(view, _nativeWheelView))
             return;
         DetachNativeWheel();
         _nativeWheelHandler ??= new Microsoft.UI.Xaml.Input.PointerEventHandler(OnNativeWheelChanged);
@@ -350,7 +542,7 @@ public partial class KumikoDataGrid
     /// </summary>
     private void OnNativeWheelChanged(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
     {
-        if (!_inputController.IsEnabled) return;
+        if (!_engine.IsEnabled) return;
         var origin = _canvasView.Handler?.PlatformView as Microsoft.UI.Xaml.UIElement ?? _nativeWheelView;
         var point = e.GetCurrentPoint(origin);
         var props = point.Properties;
@@ -372,7 +564,7 @@ public partial class KumikoDataGrid
     }
 
     /// <summary>Modifier keys held now (SkiaSharp's touch event carries none).</summary>
-    private static InputModifiers GetPointerModifiers()
+    internal static InputModifiers GetPointerModifiers()
     {
         var keys = Windows.System.VirtualKeyModifiers.None;
         if (IsKeyDown(Windows.System.VirtualKey.Shift)) keys |= Windows.System.VirtualKeyModifiers.Shift;

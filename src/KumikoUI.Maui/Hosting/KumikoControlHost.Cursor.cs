@@ -15,7 +15,7 @@ namespace KumikoUI.Maui;
 
 /// <summary>
 /// Hover feedback (#181, #101): the hover moves that drive Core's hover highlights (headers, chips, filter icons,
-/// check boxes, action buttons), and Core's <see cref="KumikoInputController.Cursor"/> shown as the platform cursor
+/// check boxes, action buttons), and the engine's <see cref="KumikoUI.Core.Kernel.IKumikoControlEngine.Cursor"/> shown as the platform cursor
 /// on the desktop heads.
 /// </summary>
 /// <remarks>
@@ -33,14 +33,12 @@ namespace KumikoUI.Maui;
 /// <c>UIElement.ProtectedCursor</c> on the canvas's platform view; the property is protected, and the
 /// handler's view cannot be subclassed, so it is set through reflection on a statically known member.</item>
 /// <item><b>Android</b>: a mouse's hover events (<c>ACTION_HOVER_ENTER/MOVE/EXIT</c>) reach the canvas's hover
-/// listener and are sent to Core as hover and exit (<c>KumikoDataGrid.Pointer.cs</c>); Android shows its own
+/// listener and are sent to Core as hover and exit (<c>KumikoControlHost.Pointer.cs</c>); Android shows its own
 /// pointer, so the cursor is ignored. A finger never hovers.</item>
 /// </list>
 /// </remarks>
-public partial class KumikoDataGrid
+internal sealed partial class KumikoControlHost
 {
-    private void OnInputControllerCursorChanged(object? sender, KumikoCursor cursor) => ApplyPlatformCursor(cursor);
-
 #if MACCATALYST || IOS
     private UIHoverGestureRecognizer? _nativeHoverGesture;
 
@@ -86,7 +84,7 @@ public partial class KumikoDataGrid
             Button = PointerButton.None,
             TimestampMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
         };
-        _inputController.HandlePointer(gridEvent, _scroll, _selection, _style, _dataSource);
+        _engine.HandlePointer(gridEvent);
         ReassertPlatformCursor();
     }
 #endif
@@ -121,7 +119,7 @@ public partial class KumikoDataGrid
     /// <summary>Sets a non-default cursor again, in case UIKit restored the arrow since the last move.</summary>
     private void ReassertPlatformCursor()
     {
-        if (_inputController.Cursor != KumikoCursor.Default) ApplyPlatformCursor(_inputController.Cursor);
+        if (_engine.Cursor != KumikoCursor.Default) ApplyPlatformCursor(_engine.Cursor);
     }
 #elif WINDOWS
     // UIElement.ProtectedCursor is protected and the canvas's platform view belongs to SkiaSharp, so it is set

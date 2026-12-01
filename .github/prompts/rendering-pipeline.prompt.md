@@ -14,7 +14,7 @@ rendering pipeline. Read `.github/instructions/rendering.instructions.md` and `d
 ## Pipeline overview
 
 ```
-host paint (MAUI: KumikoDataGrid.PaintSurface; Uno: the surface's render callback)
+host paint (MAUI: KumikoControlHost.PaintSurface; Uno: the surface's render callback)
   │   ResourceCache.CreateContext(canvas)        — a SkiaDrawingContext for this frame
   │
   └─ KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, editSession, popupManager)

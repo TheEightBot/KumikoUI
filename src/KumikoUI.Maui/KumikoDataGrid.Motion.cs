@@ -13,27 +13,5 @@ namespace KumikoUI.Maui;
 public partial class KumikoDataGrid
 {
     /// <summary>Lets Core play transitions unless the platform asks for reduced motion.</summary>
-    private void SyncReducedMotion() => _inputController.AnimationsEnabled = !PlatformReducesMotion();
-
-    private static bool PlatformReducesMotion()
-    {
-        try
-        {
-#if IOS || MACCATALYST
-            return UIKit.UIAccessibility.IsReduceMotionEnabled;
-#elif ANDROID
-            var resolver = Microsoft.Maui.ApplicationModel.Platform.AppContext?.ContentResolver;
-            return resolver != null &&
-                   Android.Provider.Settings.Global.GetFloat(resolver, Android.Provider.Settings.Global.AnimatorDurationScale, 1f) == 0f;
-#elif WINDOWS
-            return !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
-#else
-            return false;
-#endif
-        }
-        catch (Exception)
-        {
-            return false; // a platform that cannot tell plays them
-        }
-    }
+    private void SyncReducedMotion() => _inputController.AnimationsEnabled = !KumikoControlHost.PlatformReducesMotion();
 }

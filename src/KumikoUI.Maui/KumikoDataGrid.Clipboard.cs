@@ -1,5 +1,4 @@
 using KumikoUI.Core.Input;
-using MauiClipboard = Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard;
 
 namespace KumikoUI.Maui;
 
@@ -46,36 +45,6 @@ public partial class KumikoDataGrid
 
     private void InitializeClipboard()
     {
-        _inputController.Clipboard = new MauiKumikoClipboard();
-    }
-
-    /// <summary>The MAUI clipboard behind <see cref="IKumikoClipboard"/>.</summary>
-    private sealed class MauiKumikoClipboard : IKumikoClipboard
-    {
-        public bool TrySetText(string text)
-        {
-            try
-            {
-                // The platform implementations place the text before they return the task
-                var task = MauiClipboard.Default.SetTextAsync(text);
-                return task.IsCompletedSuccessfully;
-            }
-            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException or Microsoft.Maui.ApplicationModel.FeatureNotSupportedException or NotSupportedException or TaskCanceledException)
-            {
-                return false;
-            }
-        }
-
-        public async Task<string?> GetTextAsync()
-        {
-            try
-            {
-                return MauiClipboard.Default.HasText ? await MauiClipboard.Default.GetTextAsync() : null;
-            }
-            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException or Microsoft.Maui.ApplicationModel.FeatureNotSupportedException or NotSupportedException or TaskCanceledException)
-            {
-                return null;
-            }
-        }
+        _inputController.Clipboard = new KumikoControlHost.MauiKumikoClipboard();
     }
 }
