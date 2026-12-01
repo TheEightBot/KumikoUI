@@ -218,6 +218,44 @@ public class KumikoDataGridMappingTests
         Assert.Equal(1, changes);
     }
 
+    // ── Filter expression (#408) ─────────────────────────────────
+
+    [Fact]
+    public void FilterExpression_ReachesTheDataSource_AndHoldsItsReadOnlyCopy()
+    {
+        var grid = SearchGrid();
+        int changes = 0;
+        grid.FilterExpressionChanged += (_, _) => changes++;
+        var expression = KumikoFilterExpression.Or(
+            KumikoFilterExpression.Where("Name", new FilterCondition { TextOperator = TextFilterOperator.Equals, Value = "P2" }),
+            KumikoFilterExpression.Where("Age", new FilterCondition { NumericOperator = NumericFilterOperator.GreaterThan, Value = 30d }));
+
+        grid.FilterExpression = expression;
+
+        Assert.Same(grid.DataSource.FilterExpression, grid.FilterExpression);
+        Assert.True(grid.FilterExpression!.IsReadOnly);
+        Assert.Equal(1, changes);
+        Assert.Equal(2, grid.DataSource.RowCount); // P2 and P11 (age 31)
+
+        grid.FilterExpression = null;
+        Assert.Null(grid.DataSource.FilterExpression);
+        Assert.Equal(12, grid.DataSource.RowCount);
+        Assert.Equal(2, changes);
+    }
+
+    [Fact]
+    public void FilterExpression_FollowsTheDataSource()
+    {
+        var grid = SearchGrid();
+        grid.DataSource.SetFilterExpression(
+            KumikoFilterExpression.Where("Name", new FilterCondition { TextOperator = TextFilterOperator.StartsWith, Value = "P1" }));
+        Assert.Same(grid.DataSource.FilterExpression, grid.FilterExpression);
+
+        grid.DataSource.ClearAllFilters();
+
+        Assert.Null(grid.FilterExpression);
+    }
+
     [Fact]
     public void FindNext_And_FindPrevious_MoveTheCurrentCellBetweenMatches()
     {
