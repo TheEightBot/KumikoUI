@@ -4,7 +4,7 @@ using SkiaSharp;
 namespace KumikoUI.SkiaSharp;
 
 /// <summary>
-/// SkiaSharp implementation of <see cref="IDrawingContext"/>.
+/// SkiaSharp implementation of <see cref="IDrawingContext"/> and its vector companion, <see cref="IVectorDrawingContext"/>.
 /// Maps all platform-independent drawing calls to SKCanvas operations.
 /// Uses the modern SKFont-based text APIs (SkiaSharp 3.x).
 ///
@@ -16,7 +16,7 @@ namespace KumikoUI.SkiaSharp;
 /// (a few dozen bytes). Dispose the context at the end of each frame: that ends the frame on the cache but
 /// leaves the cached objects alive.</para>
 /// </summary>
-public sealed class SkiaDrawingContext : IDrawingContext, IDisposable
+public sealed partial class SkiaDrawingContext : IVectorDrawingContext, IDisposable
 {
     private SKCanvas _canvas;
     private readonly SkiaResourceCache _cache;

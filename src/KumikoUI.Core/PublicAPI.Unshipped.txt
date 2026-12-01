@@ -1357,3 +1357,93 @@ static KumikoUI.Core.Layout.KumikoViewport.FromScrollState(KumikoUI.Core.Models.
 static KumikoUI.Core.Layout.KumikoViewport.operator !=(KumikoUI.Core.Layout.KumikoViewport left, KumikoUI.Core.Layout.KumikoViewport right) -> bool
 static KumikoUI.Core.Layout.KumikoViewport.operator ==(KumikoUI.Core.Layout.KumikoViewport left, KumikoUI.Core.Layout.KumikoViewport right) -> bool
 KumikoUI.Core.Layout.KumikoViewport.Relayout(KumikoUI.Core.Rendering.KumikoSize contentSize, KumikoUI.Core.Rendering.KumikoSize viewportSize, KumikoUI.Core.Rendering.KumikoPoint relativeAnchor) -> KumikoUI.Core.Layout.KumikoViewport
+KumikoUI.Core.Rendering.IVectorDrawingContext
+KumikoUI.Core.Rendering.IVectorDrawingContext.DrawArc(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.DrawCircle(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.DrawLine(float x1, float y1, float x2, float y2, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.DrawRotatedText(string! text, float x, float y, float degrees, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.FillArc(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle, bool useCenter, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.FillCircle(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.FillPath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoGradient! gradient) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.FillPath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.FillRect(KumikoUI.Core.Rendering.KumikoRect rect, KumikoUI.Core.Rendering.KumikoGradient! gradient) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.Rotate(float degrees) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.SaveLayer(float opacity) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.Scale(float scaleX, float scaleY) -> void
+KumikoUI.Core.Rendering.IVectorDrawingContext.StrokePath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+KumikoUI.Core.Rendering.KumikoDrawingContextExtensions
+KumikoUI.Core.Rendering.KumikoGradient
+KumikoUI.Core.Rendering.KumikoGradient.Stops.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Rendering.KumikoGradientStop>!
+KumikoUI.Core.Rendering.KumikoGradientStop
+KumikoUI.Core.Rendering.KumikoGradientStop.Color.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Rendering.KumikoGradientStop.KumikoGradientStop() -> void
+KumikoUI.Core.Rendering.KumikoGradientStop.KumikoGradientStop(float offset, KumikoUI.Core.Rendering.KumikoColor color) -> void
+KumikoUI.Core.Rendering.KumikoGradientStop.Offset.get -> float
+KumikoUI.Core.Rendering.KumikoLinearGradient
+KumikoUI.Core.Rendering.KumikoLinearGradient.End.get -> KumikoUI.Core.Rendering.KumikoPoint
+KumikoUI.Core.Rendering.KumikoLinearGradient.KumikoLinearGradient(KumikoUI.Core.Rendering.KumikoPoint start, KumikoUI.Core.Rendering.KumikoPoint end, KumikoUI.Core.Rendering.KumikoColor startColor, KumikoUI.Core.Rendering.KumikoColor endColor) -> void
+KumikoUI.Core.Rendering.KumikoLinearGradient.KumikoLinearGradient(KumikoUI.Core.Rendering.KumikoPoint start, KumikoUI.Core.Rendering.KumikoPoint end, System.Collections.Generic.IEnumerable<KumikoUI.Core.Rendering.KumikoGradientStop>! stops) -> void
+KumikoUI.Core.Rendering.KumikoLinearGradient.Start.get -> KumikoUI.Core.Rendering.KumikoPoint
+KumikoUI.Core.Rendering.KumikoPath
+KumikoUI.Core.Rendering.KumikoPath.AddCircle(float centerX, float centerY, float radius) -> void
+KumikoUI.Core.Rendering.KumikoPath.AddOval(KumikoUI.Core.Rendering.KumikoRect oval) -> void
+KumikoUI.Core.Rendering.KumikoPath.AddRect(KumikoUI.Core.Rendering.KumikoRect rect) -> void
+KumikoUI.Core.Rendering.KumikoPath.ArcTo(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle) -> void
+KumikoUI.Core.Rendering.KumikoPath.Close() -> void
+KumikoUI.Core.Rendering.KumikoPath.Commands.get -> System.ReadOnlySpan<KumikoUI.Core.Rendering.KumikoPathCommand>
+KumikoUI.Core.Rendering.KumikoPath.Count.get -> int
+KumikoUI.Core.Rendering.KumikoPath.CubicTo(float control1X, float control1Y, float control2X, float control2Y, float x, float y) -> void
+KumikoUI.Core.Rendering.KumikoPath.FillRule.get -> KumikoUI.Core.Rendering.KumikoPathFillRule
+KumikoUI.Core.Rendering.KumikoPath.FillRule.set -> void
+KumikoUI.Core.Rendering.KumikoPath.IsEmpty.get -> bool
+KumikoUI.Core.Rendering.KumikoPath.KumikoPath() -> void
+KumikoUI.Core.Rendering.KumikoPath.KumikoPath(int capacity) -> void
+KumikoUI.Core.Rendering.KumikoPath.LineTo(float x, float y) -> void
+KumikoUI.Core.Rendering.KumikoPath.MoveTo(float x, float y) -> void
+KumikoUI.Core.Rendering.KumikoPath.QuadTo(float controlX, float controlY, float x, float y) -> void
+KumikoUI.Core.Rendering.KumikoPath.Reset() -> void
+KumikoUI.Core.Rendering.KumikoPath.Version.get -> int
+KumikoUI.Core.Rendering.KumikoPathCommand
+KumikoUI.Core.Rendering.KumikoPathCommand.KumikoPathCommand() -> void
+KumikoUI.Core.Rendering.KumikoPathCommand.Oval.get -> KumikoUI.Core.Rendering.KumikoRect
+KumikoUI.Core.Rendering.KumikoPathCommand.Point1.get -> KumikoUI.Core.Rendering.KumikoPoint
+KumikoUI.Core.Rendering.KumikoPathCommand.Point2.get -> KumikoUI.Core.Rendering.KumikoPoint
+KumikoUI.Core.Rendering.KumikoPathCommand.Point3.get -> KumikoUI.Core.Rendering.KumikoPoint
+KumikoUI.Core.Rendering.KumikoPathCommand.StartAngle.get -> float
+KumikoUI.Core.Rendering.KumikoPathCommand.SweepAngle.get -> float
+KumikoUI.Core.Rendering.KumikoPathCommand.Verb.get -> KumikoUI.Core.Rendering.KumikoPathVerb
+KumikoUI.Core.Rendering.KumikoPathFillRule
+KumikoUI.Core.Rendering.KumikoPathFillRule.EvenOdd = 1 -> KumikoUI.Core.Rendering.KumikoPathFillRule
+KumikoUI.Core.Rendering.KumikoPathFillRule.NonZero = 0 -> KumikoUI.Core.Rendering.KumikoPathFillRule
+KumikoUI.Core.Rendering.KumikoPathVerb
+KumikoUI.Core.Rendering.KumikoPathVerb.Arc = 4 -> KumikoUI.Core.Rendering.KumikoPathVerb
+KumikoUI.Core.Rendering.KumikoPathVerb.Close = 5 -> KumikoUI.Core.Rendering.KumikoPathVerb
+KumikoUI.Core.Rendering.KumikoPathVerb.Cubic = 3 -> KumikoUI.Core.Rendering.KumikoPathVerb
+KumikoUI.Core.Rendering.KumikoPathVerb.Line = 1 -> KumikoUI.Core.Rendering.KumikoPathVerb
+KumikoUI.Core.Rendering.KumikoPathVerb.Move = 0 -> KumikoUI.Core.Rendering.KumikoPathVerb
+KumikoUI.Core.Rendering.KumikoPathVerb.Quad = 2 -> KumikoUI.Core.Rendering.KumikoPathVerb
+KumikoUI.Core.Rendering.KumikoRadialGradient
+KumikoUI.Core.Rendering.KumikoRadialGradient.Center.get -> KumikoUI.Core.Rendering.KumikoPoint
+KumikoUI.Core.Rendering.KumikoRadialGradient.KumikoRadialGradient(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoColor centerColor, KumikoUI.Core.Rendering.KumikoColor edgeColor) -> void
+KumikoUI.Core.Rendering.KumikoRadialGradient.KumikoRadialGradient(KumikoUI.Core.Rendering.KumikoPoint center, float radius, System.Collections.Generic.IEnumerable<KumikoUI.Core.Rendering.KumikoGradientStop>! stops) -> void
+KumikoUI.Core.Rendering.KumikoRadialGradient.Radius.get -> float
+KumikoUI.Core.Rendering.KumikoStrokeCap
+KumikoUI.Core.Rendering.KumikoStrokeCap.Butt = 0 -> KumikoUI.Core.Rendering.KumikoStrokeCap
+KumikoUI.Core.Rendering.KumikoStrokeCap.Round = 1 -> KumikoUI.Core.Rendering.KumikoStrokeCap
+KumikoUI.Core.Rendering.KumikoStrokeCap.Square = 2 -> KumikoUI.Core.Rendering.KumikoStrokeCap
+KumikoUI.Core.Rendering.KumikoStrokeJoin
+KumikoUI.Core.Rendering.KumikoStrokeJoin.Bevel = 2 -> KumikoUI.Core.Rendering.KumikoStrokeJoin
+KumikoUI.Core.Rendering.KumikoStrokeJoin.Miter = 0 -> KumikoUI.Core.Rendering.KumikoStrokeJoin
+KumikoUI.Core.Rendering.KumikoStrokeJoin.Round = 1 -> KumikoUI.Core.Rendering.KumikoStrokeJoin
+KumikoUI.Core.Rendering.KumikoStrokeStyle
+KumikoUI.Core.Rendering.KumikoStrokeStyle.Cap.get -> KumikoUI.Core.Rendering.KumikoStrokeCap
+KumikoUI.Core.Rendering.KumikoStrokeStyle.DashPattern.get -> System.Collections.Generic.IReadOnlyList<float>!
+KumikoUI.Core.Rendering.KumikoStrokeStyle.DashPhase.get -> float
+KumikoUI.Core.Rendering.KumikoStrokeStyle.IsDashed.get -> bool
+KumikoUI.Core.Rendering.KumikoStrokeStyle.Join.get -> KumikoUI.Core.Rendering.KumikoStrokeJoin
+KumikoUI.Core.Rendering.KumikoStrokeStyle.KumikoStrokeStyle(KumikoUI.Core.Rendering.KumikoStrokeCap cap, KumikoUI.Core.Rendering.KumikoStrokeJoin join) -> void
+KumikoUI.Core.Rendering.KumikoStrokeStyle.KumikoStrokeStyle(KumikoUI.Core.Rendering.KumikoStrokeCap cap, KumikoUI.Core.Rendering.KumikoStrokeJoin join, float miterLimit, System.Collections.Generic.IEnumerable<float>! dashPattern, float dashPhase) -> void
+KumikoUI.Core.Rendering.KumikoStrokeStyle.MiterLimit.get -> float
+static KumikoUI.Core.Rendering.KumikoDrawingContextExtensions.TryGetVectorContext(this KumikoUI.Core.Rendering.IDrawingContext! context, out KumikoUI.Core.Rendering.IVectorDrawingContext? vectorContext) -> bool
+static KumikoUI.Core.Rendering.KumikoStrokeStyle.Dashed(float dash, float gap) -> KumikoUI.Core.Rendering.KumikoStrokeStyle!
+static KumikoUI.Core.Rendering.KumikoStrokeStyle.Default.get -> KumikoUI.Core.Rendering.KumikoStrokeStyle!
