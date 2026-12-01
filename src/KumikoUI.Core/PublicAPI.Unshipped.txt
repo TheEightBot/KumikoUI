@@ -1129,6 +1129,8 @@ KumikoUI.Core.Models.KumikoSource.SearchText.set -> void
 KumikoUI.Core.Models.KumikoSource.SetColumnVisible(KumikoUI.Core.Models.KumikoColumn! column, bool visible) -> bool
 KumikoUI.Core.Models.KumikoSource.UnboundValueRequested -> System.EventHandler<KumikoUI.Core.Models.KumikoUnboundValueEventArgs!>?
 KumikoUI.Core.Models.KumikoSource.SetFilterExpression(KumikoUI.Core.Models.KumikoFilterExpression? expression) -> void
+KumikoUI.Core.Models.KumikoSource.UseCultureStrings.get -> bool
+KumikoUI.Core.Models.KumikoSource.UseCultureStrings.set -> void
 KumikoUI.Core.Models.KumikoSource.ViewUpdatePendingChanged -> System.EventHandler?
 KumikoUI.Core.Models.KumikoSource.VisibleColumnCount.get -> int
 KumikoUI.Core.Models.KumikoStrings.AllRowsSelected.get -> string!
@@ -1685,6 +1687,8 @@ static KumikoUI.Core.Models.KumikoFilterExpression.And(params KumikoUI.Core.Mode
 static KumikoUI.Core.Models.KumikoFilterExpression.Not(KumikoUI.Core.Models.KumikoFilterExpression! child) -> KumikoUI.Core.Models.KumikoFilterExpression!
 static KumikoUI.Core.Models.KumikoFilterExpression.Or(params KumikoUI.Core.Models.KumikoFilterExpression![]! children) -> KumikoUI.Core.Models.KumikoFilterExpression!
 static KumikoUI.Core.Models.KumikoFilterExpression.Where(string! columnKey, KumikoUI.Core.Models.FilterCondition! condition) -> KumikoUI.Core.Models.KumikoFilterExpression!
+static KumikoUI.Core.Models.KumikoStrings.AvailableCultures.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+static KumikoUI.Core.Models.KumikoStrings.ForCulture(System.Globalization.CultureInfo! culture) -> KumikoUI.Core.Models.KumikoStrings!
 static KumikoUI.Core.Rendering.TextCellRenderer.DrawSearchHighlight(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) -> void
 virtual KumikoUI.Core.Models.KumikoRowHeightResolver.Invoke(in KumikoUI.Core.Models.KumikoRowHeightContext context) -> float?
 virtual KumikoUI.Core.Rendering.TextCellRenderer.MeasureHeight(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) -> float?

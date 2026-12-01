@@ -19,12 +19,13 @@ public partial class EventsPage : ContentPage
 
     private readonly List<string> _log = new();
     private int _modeIndex;
-    private bool _german;
     private bool _heavyScroll;
 
     public EventsPage()
     {
         InitializeComponent();
+        languagePicker.ItemsSource = ShowcaseData.Languages.Select(l => l.Name).ToList();
+        languagePicker.SelectedIndex = 0;
         kumiko.ItemsSource = ShowcaseData.CreateRows(200, n => $"Avatars/avatar-{n}.png");
         kumiko.CellValidator = ShowcaseData.Validate;
         kumiko.TableSummaryRows.Add(new TableSummaryRow("Totals")
@@ -96,11 +97,9 @@ public partial class EventsPage : ContentPage
         groupToggle.Text = kumiko.GroupDescriptions.Count > 0 ? "Group: Department" : "Group: Off";
     }
 
-    private void OnToggleLanguageClicked(object? sender, EventArgs e)
+    private void OnLanguageChanged(object? sender, EventArgs e)
     {
-        _german = !_german;
-        ShowcaseData.SetLanguage(kumiko.DataSource, _german);
-        languageToggle.Text = _german ? "Language: Deutsch" : "Language: English";
+        if (languagePicker.SelectedIndex >= 0) ShowcaseData.SetLanguage(kumiko.DataSource, languagePicker.SelectedIndex);
     }
 
     private void OnToggleScrollClicked(object? sender, EventArgs e)
