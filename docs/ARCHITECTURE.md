@@ -13,6 +13,7 @@ KumikoUI/
 │   │   ├── Data/                 #   Property accessors: registry, reflection factory, [KumikoGridItem] attribute, value converter
 │   │   ├── Editing/              #   Cell editing: EditSession, CellEditorFactory, EditorDescriptors, validation
 │   │   ├── Input/                #   KumikoInputController, KumikoHitTester, InteractionGeometry, scrolling physics, key and pointer types
+│   │   ├── Kernel/               #   The control engine contract (IKumikoControlEngine, IKumikoEngineHost) and the grid engine
 │   │   ├── Layout/               #   Column widths and visible ranges, frozen panes, sticky group headers, keyboard avoidance
 │   │   ├── Models/               #   KumikoSource, columns, styles and themes, selection, scroll state, summaries, layout state
 │   │   ├── Rendering/            #   IDrawingContext, cell renderers, PaintCache, text layout, value types, icons
@@ -119,6 +120,20 @@ Four packages ship: `KumikoUI.Core` (with the generator), `KumikoUI.SkiaSharp`, 
 | `KumikoDataGrid` (Uno) | `UserControl` on an `SKCanvasElement` or `SKXamlCanvas` (`RenderMode`); runs the `CompositionTarget.Rendering` frame loop, WinUI pointer events, a hidden `TextBox` for keyboard and input methods |
 | `KumikoFonts` | Registers app fonts with `SkiaFontRegistrar` (MAUI and Uno each have one) |
 | `KumikoFrameScheduler` | Platform-free frame loop state machine, in both hosts and unit-tested in both |
+
+## Control Kernel
+
+The suite's controls share one contract between a drawn control and its host, in `src/KumikoUI.Core/Kernel`, so a second control is not a copy of the grid's frame and input plumbing.
+
+| Type | Role |
+|------|------|
+| `IKumikoControlEngine` | What every control implements: `Render` a frame into an `IDrawingContext` at the control's logical size, `HandlePointer` and `HandleKey`, `Tick` time-based work once per frame and report `NeedsFrames`, and expose `ActiveTextInput`, `Cursor`, `BackgroundColor` and `IsEnabled`. `Attach` and `Detach` connect it to one host at a time. |
+| `IKumikoEngineHost` | What an engine may ask of its host: `InvalidateFrame` (any thread), `RequestFrames` (call `Tick` each frame until it returns false), `SetCursor`, `PerformHaptic`, `RequestKeyboardFocus`, `TextInputChanged` and the `Clipboard`. |
+| `KumikoGridEngine` | The datagrid as an engine: composes a `KumikoRenderer`, a `KumikoInputController` and the shared state (source, scroll, selection, edit session, style), forwards their redraw, cursor, haptic and focus events to the host while attached, and reports when the active text input changes. The renderer and controller keep their public signatures; the grid's own feature events (column reorder, auto-fit, menus, taps) stay on the controller. |
+
+**Layering rule for new controls.** A control's engine lives in Core (or in its own control package, which depends only on Core) and implements `IKumikoControlEngine`. It never references a host type, a UI framework or SkiaSharp: everything it needs from the platform goes through `IKumikoEngineHost`, and everything it draws goes through `IDrawingContext`. A host owns the surface, the frame loop, platform input normalized to `KumikoPointerEventArgs` and `KumikoKeyEventArgs`, native text input over `ITextInputSession`, the clipboard, haptics, the cursor and the accessibility bridge, and drives any engine through the contract; it adds no per-control frame or input code. Every member is called on the UI thread except `IKumikoEngineHost.InvalidateFrame`, and the steady-state `Render` and `Tick` allocate nothing.
+
+The test project has a host with no UI framework (`FakeEngineHost`) that drives `KumikoGridEngine` and a minimal colored-surface control through the contract alone (`tests/KumikoUI.Core.Tests/Kernel`).
 
 ## Drawn Components
 

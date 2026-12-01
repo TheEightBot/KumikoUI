@@ -1023,3 +1023,48 @@ virtual KumikoUI.Core.Rendering.TextSummaryCellRenderer.Render(KumikoUI.Core.Ren
 ~override KumikoUI.Core.Export.KumikoExportProgress.ToString() -> string
 ~override KumikoUI.Core.Input.KumikoShortcut.Equals(object obj) -> bool
 ~override KumikoUI.Core.Input.KumikoShortcut.ToString() -> string
+KumikoUI.Core.Kernel.IKumikoControlEngine
+KumikoUI.Core.Kernel.IKumikoControlEngine.ActiveTextInput.get -> KumikoUI.Core.Input.ITextInputSession?
+KumikoUI.Core.Kernel.IKumikoControlEngine.Attach(KumikoUI.Core.Kernel.IKumikoEngineHost! host) -> void
+KumikoUI.Core.Kernel.IKumikoControlEngine.BackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Kernel.IKumikoControlEngine.Cursor.get -> KumikoUI.Core.Input.KumikoCursor
+KumikoUI.Core.Kernel.IKumikoControlEngine.Detach() -> void
+KumikoUI.Core.Kernel.IKumikoControlEngine.HandleKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> void
+KumikoUI.Core.Kernel.IKumikoControlEngine.HandlePointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> void
+KumikoUI.Core.Kernel.IKumikoControlEngine.IsEnabled.get -> bool
+KumikoUI.Core.Kernel.IKumikoControlEngine.IsEnabled.set -> void
+KumikoUI.Core.Kernel.IKumikoControlEngine.NeedsFrames.get -> bool
+KumikoUI.Core.Kernel.IKumikoControlEngine.Render(KumikoUI.Core.Rendering.IDrawingContext! context, float width, float height) -> void
+KumikoUI.Core.Kernel.IKumikoControlEngine.Tick(float frameIntervalMs) -> bool
+KumikoUI.Core.Kernel.IKumikoEngineHost
+KumikoUI.Core.Kernel.IKumikoEngineHost.Clipboard.get -> KumikoUI.Core.Input.IKumikoClipboard?
+KumikoUI.Core.Kernel.IKumikoEngineHost.InvalidateFrame() -> void
+KumikoUI.Core.Kernel.IKumikoEngineHost.PerformHaptic(KumikoUI.Core.Input.KumikoHapticKind kind) -> void
+KumikoUI.Core.Kernel.IKumikoEngineHost.RequestFrames() -> void
+KumikoUI.Core.Kernel.IKumikoEngineHost.RequestKeyboardFocus() -> void
+KumikoUI.Core.Kernel.IKumikoEngineHost.SetCursor(KumikoUI.Core.Input.KumikoCursor cursor) -> void
+KumikoUI.Core.Kernel.IKumikoEngineHost.TextInputChanged() -> void
+KumikoUI.Core.Kernel.KumikoGridEngine
+KumikoUI.Core.Kernel.KumikoGridEngine.ActiveTextInput.get -> KumikoUI.Core.Input.ITextInputSession?
+KumikoUI.Core.Kernel.KumikoGridEngine.Attach(KumikoUI.Core.Kernel.IKumikoEngineHost! host) -> void
+KumikoUI.Core.Kernel.KumikoGridEngine.BackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Kernel.KumikoGridEngine.Cursor.get -> KumikoUI.Core.Input.KumikoCursor
+KumikoUI.Core.Kernel.KumikoGridEngine.Detach() -> void
+KumikoUI.Core.Kernel.KumikoGridEngine.EditSession.get -> KumikoUI.Core.Editing.EditSession!
+KumikoUI.Core.Kernel.KumikoGridEngine.HandleKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> void
+KumikoUI.Core.Kernel.KumikoGridEngine.HandlePointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> void
+KumikoUI.Core.Kernel.KumikoGridEngine.Host.get -> KumikoUI.Core.Kernel.IKumikoEngineHost?
+KumikoUI.Core.Kernel.KumikoGridEngine.InputController.get -> KumikoUI.Core.Input.KumikoInputController!
+KumikoUI.Core.Kernel.KumikoGridEngine.IsEnabled.get -> bool
+KumikoUI.Core.Kernel.KumikoGridEngine.IsEnabled.set -> void
+KumikoUI.Core.Kernel.KumikoGridEngine.KumikoGridEngine(KumikoUI.Core.KumikoRenderer! renderer, KumikoUI.Core.Input.KumikoInputController! inputController, KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Editing.EditSession! editSession, KumikoUI.Core.Models.KumikoStyle! style) -> void
+KumikoUI.Core.Kernel.KumikoGridEngine.KumikoGridEngine(KumikoUI.Core.Models.KumikoSource! source) -> void
+KumikoUI.Core.Kernel.KumikoGridEngine.NeedsFrames.get -> bool
+KumikoUI.Core.Kernel.KumikoGridEngine.Render(KumikoUI.Core.Rendering.IDrawingContext! context, float width, float height) -> void
+KumikoUI.Core.Kernel.KumikoGridEngine.Renderer.get -> KumikoUI.Core.KumikoRenderer!
+KumikoUI.Core.Kernel.KumikoGridEngine.Scroll.get -> KumikoUI.Core.Models.ScrollState!
+KumikoUI.Core.Kernel.KumikoGridEngine.Selection.get -> KumikoUI.Core.Models.KumikoSelectionModel!
+KumikoUI.Core.Kernel.KumikoGridEngine.Source.get -> KumikoUI.Core.Models.KumikoSource!
+KumikoUI.Core.Kernel.KumikoGridEngine.Style.get -> KumikoUI.Core.Models.KumikoStyle!
+KumikoUI.Core.Kernel.KumikoGridEngine.Style.set -> void
+KumikoUI.Core.Kernel.KumikoGridEngine.Tick(float frameIntervalMs) -> bool
