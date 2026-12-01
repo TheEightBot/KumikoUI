@@ -33,6 +33,9 @@
                 <Button x:Name="btnUpdateRandom" Content="Update 100 Random" Click="OnUpdateRandomClicked" />
                 <!-- KumikoDataGrid.AutoFitColumnsAsync (#380): fits every column to every row, measured in chunks -->
                 <Button x:Name="btnAutoFitAll" Content="Auto-fit all" Click="OnAutoFitAllClicked" />
+                <!-- Background feed (#410): a worker thread adds, removes and edits rows while it holds a lock; with
+                     CrossThreadChanges="Marshal" and CollectionSyncRoot set to that lock the grid applies them on the UI thread -->
+                <ToggleSwitch x:Name="feedSwitch" OnContent="Background feed" OffContent="Background feed" Toggled="OnFeedToggled" />
                 <ToggleSwitch x:Name="frameStatsSwitch" OnContent="Frame stats" OffContent="Frame stats" />
                 <!-- KumikoDataGrid.VerticalScrollBarVisibility / HorizontalScrollBarVisibility (#316) -->
                 <ComboBox x:Name="scrollBarCombo"

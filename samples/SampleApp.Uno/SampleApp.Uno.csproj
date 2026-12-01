@@ -148,6 +148,7 @@
     <Compile Include="../Shared/RemoteOrders.cs" Link="Shared/RemoteOrders.cs" />
     <Compile Include="../Shared/RemoteQueryOrders.cs" Link="Shared/RemoteQueryOrders.cs" />
     <Compile Include="../Shared/LookupData.cs" Link="Shared/LookupData.cs" />
+    <Compile Include="../Shared/BackgroundFeed.cs" Link="Shared/BackgroundFeed.cs" />
     <Compile Include="../Shared/AutoColumnsData.cs" Link="Shared/AutoColumnsData.cs" />
     <Compile Include="../Shared/DictionaryRowsData.cs" Link="Shared/DictionaryRowsData.cs" />
     <Compile Include="../Shared/SubtitleHeaderRenderer.cs" Link="Shared/SubtitleHeaderRenderer.cs" />

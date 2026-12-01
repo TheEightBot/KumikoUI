@@ -111,6 +111,7 @@ public partial class KumikoDataGrid : UserControl
             BackgroundRebuildThreshold = int.MaxValue;
         else
             _dataSource.BackgroundRebuildThreshold = KumikoSource.DefaultBackgroundRebuildThreshold;
+        InitializeCrossThread(); // KumikoDataGrid.CrossThread.cs (#410)
 
         // Core "invalidate" signals → request a single canvas repaint.
         _dataSource.ViewChanged += OnDataSourceViewChanged;
