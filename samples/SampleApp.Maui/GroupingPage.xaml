@@ -39,6 +39,7 @@
                          ShowHorizontalGridLines="True"
                          ShowVerticalGridLines="False"
                          GridDescription="Employee data grid demonstrating grouping and filtering"
+                         LayoutStateKey="Samples.Grouping"
                          HorizontalOptions="Fill"
                          VerticalOptions="Fill">
 

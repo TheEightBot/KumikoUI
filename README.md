@@ -712,6 +712,47 @@ kumiko.ApplyLayoutState(KumikoLayoutState.FromJson(File.ReadAllText(layoutPath))
 
 A part is applied only when both the options ask for it and the layout holds it (`GetLayoutState` leaves the others `null`), so a layout saved by version 1 loads unchanged and `ApplyLayoutState(state)` without options behaves as before. Still not saved: the filter predicate, key and display text selectors, the caption summary, and the content of cells. `KumikoLayoutState.CurrentVersion` stays 1 (a shipped constant); `LatestVersion` is the version `GetLayoutState` writes.
 
+#### Saving and restoring automatically
+
+Set `LayoutStateKey` and the grid does the file or preferences glue for you (MAUI and Uno):
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Orders}" LayoutStateKey="Orders.Grid" />
+```
+
+```csharp
+// Optional: more than the columns and the grouping, a different store, a longer delay
+kumiko.LayoutStateOptions = new KumikoLayoutCaptureOptions { Parts = KumikoLayoutParts.Default | KumikoLayoutParts.GroupExpansion };
+kumiko.LayoutStateStore = null;                        // or your IKumikoLayoutStore; null uses the platform store
+kumiko.LayoutSaveDelay = TimeSpan.FromSeconds(1);      // default 500 ms
+kumiko.LayoutStateError += (_, e) => Console.WriteLine($"Layout {e.Operation} failed: {e.Exception.Message}");
+
+await kumiko.SaveLayoutStateAsync();                   // save now, for example before the app suspends
+```
+
+The grid restores the layout saved under the key once, when it is attached (MAUI: its handler connects; Uno: `Loaded`), before it draws its first frame, and from then on saves it after the user changes it. A change is a sort, filter, grouping, column order, width, visibility or freeze change, and, when `LayoutStateOptions` asks for the part, a change of the expanded groups, the selection, the scroll position or the summary rows. These arrive as the events the grid already raises; they are debounced, so a column resize drag or a scroll writes once, after it (the save happens once `LayoutSaveDelay` has passed without a change, and when the grid is removed from the page or `SaveLayoutStateAsync` is called). Applying the restored layout is not a change, makes no screen reader announcement and does not save. Changing `LayoutStateKey` saves a pending change under the old key and then restores the new one; null turns the feature off. Give every grid its own key.
+
+A store is two methods, called on the UI thread and never waited for (a slow store cannot stall the grid, so make it genuinely asynchronous):
+
+```csharp
+public interface IKumikoLayoutStore
+{
+    ValueTask<string?> LoadAsync(string key, CancellationToken cancellationToken);
+    ValueTask SaveAsync(string key, string json, CancellationToken cancellationToken);
+}
+```
+
+If `LoadAsync` answers at once (the default stores do) the layout is back before the first frame. A store that answers later gets its layout applied when it does; the first frame then shows the default layout, and changes the user makes before that are not saved (so the saved layout is never overwritten by defaults). A corrupt or foreign saved value, a store that throws or faults, and a layout that cannot be applied are caught: the grid keeps its layout, raises `LayoutStateError` (`KumikoLayoutStateErrorEventArgs`: `Operation` Load, Restore or Save, the `Key` and the `Exception`) and saves again on the next change, which replaces a corrupt value.
+
+The default stores:
+
+| Host | Default store | Where it is not available |
+|---|---|---|
+| MAUI | `Preferences` (Android shared preferences, iOS and Mac Catalyst user defaults); on Windows a JSON file in `FileSystem.AppDataDirectory`, because a Windows settings value is limited to a few kilobytes | Nowhere on the supported heads; on a plain `net10.0` build (tests) `Preferences` is not implemented and the error is reported through `LayoutStateError` |
+| Uno | `ApplicationData.Current.LocalSettings`, and a file in `ApplicationData.Current.LocalFolder` when the layout is longer than about 3800 characters (the 8 KB per value limit) | `ApplicationData` needs package identity on WinAppSDK: an unpackaged Windows app has none, so set `LayoutStateStore` there. Windows, desktop (Skia), Android, iOS and WebAssembly use Uno's own implementation of the same API |
+
+Restoring needs the columns: add them before the grid is attached, or let them generate (a restore that finds no columns waits for them). The expansion, selection and scroll parts need the items, so bind `ItemsSource` before the grid is attached (or restore those parts yourself with `ApplyLayoutState` once the items arrive).
+
 ### Choosing columns
 
 The column chooser is a drawn panel that lets the user show, hide and reorder the columns. It lists every column (hidden ones included) with a check box and a drag grip, in the order the grid draws its panes, and it has a search box, **Show all** and **Reset**. Changes apply at once and there is no OK or Cancel: **Reset** puts back the order and visibility the columns had when they were declared. It opens with `ShowColumnChooser()` (or `ShowColumnChooserCommand`, for a toolbar button), from the column menu's **Columns...** item, and optionally from a header right click or long press or a keyboard shortcut:
@@ -2105,7 +2146,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `AllowSearchPanel` | `bool` | false | Ctrl/Cmd+F opens the drawn search panel. |
 | `AllowSwiping`, `FullSwipeMode`, `SwipeItemWidth` | `bool`, `KumikoFullSwipeMode`, `double` | false, `None`, 72 | A finger swipes a row to reveal `LeadingSwipeItems` and `TrailingSwipeItems` ([Swipe row actions](#swipe-row-actions)). |
 
-Methods: `ScrollToRow`, `ScrollToItem`, `ScrollToColumn` ([Scrolling](#scrolling)), `ShowColumnMenu(column)` ([Column menu](#column-menu)), `FindNext`, `FindPrevious`, `ShowSearchPanel` and `CloseSearchPanel` ([Searching](#searching)), `ShowColumnChooser`, `CloseColumnChooser` and `IsColumnChooserOpen` ([Choosing columns](#choosing-columns)), `GetLayoutState` and `ApplyLayoutState` ([Saving and restoring the layout](#saving-and-restoring-the-layout)) and `SetCellRenderer(KumikoColumnType, ICellRenderer)`, which replaces the built-in renderer for every column of a type. Read-only members give access to the engine: `DataSource` (`KumikoSource`: data, sort, filter, grouping, summaries, culture, strings), `Selection` (`KumikoSelectionModel`), `EditSession` and `InputController` (`KumikoInputController`).
+Methods: `ScrollToRow`, `ScrollToItem`, `ScrollToColumn` ([Scrolling](#scrolling)), `ShowColumnMenu(column)` ([Column menu](#column-menu)), `FindNext`, `FindPrevious`, `ShowSearchPanel` and `CloseSearchPanel` ([Searching](#searching)), `ShowColumnChooser`, `CloseColumnChooser` and `IsColumnChooserOpen` ([Choosing columns](#choosing-columns)), `GetLayoutState`, `ApplyLayoutState` and `SaveLayoutStateAsync` ([Saving and restoring the layout](#saving-and-restoring-the-layout)) and `SetCellRenderer(KumikoColumnType, ICellRenderer)`, which replaces the built-in renderer for every column of a type. Read-only members give access to the engine: `DataSource` (`KumikoSource`: data, sort, filter, grouping, summaries, culture, strings), `Selection` (`KumikoSelectionModel`), `EditSession` and `InputController` (`KumikoInputController`).
 
 ### Commands
 
@@ -3021,7 +3062,7 @@ Yes: `Theme`, `GridStyle` and `ScrollSettings` are bindable, including `Theme="{
 Text in Arabic or Hebrew is drawn, but the grid layout is not mirrored: it draws left to right under a right-to-left `FlowDirection`. Full right-to-left layout is not part of 1.0 (#80).
 
 **How do I keep the column order, widths and sort between sessions?**
-Save `GetLayoutState().ToJson()` and restore it with `ApplyLayoutState(KumikoLayoutState.FromJson(json))` ([Saving and restoring the layout](#saving-and-restoring-the-layout)). A user's column drag also moves the column in the grid's `Columns` collection.
+Save `GetLayoutState().ToJson()` and restore it with `ApplyLayoutState(KumikoLayoutState.FromJson(json))` ([Saving and restoring the layout](#saving-and-restoring-the-layout)), or set `LayoutStateKey` and let the grid do it ([automatically](#saving-and-restoring-automatically)). A user's column drag also moves the column in the grid's `Columns` collection.
 
 **Can I update the collection from a background thread?**
 No. Make collection and item changes on the UI thread: a change raised on another thread throws `InvalidOperationException`. Do the work in the background and post the change to the UI thread ([Threading](#threading)).

@@ -112,7 +112,7 @@ public partial class KumikoDataGrid
     /// </summary>
     private void Announce(string message, bool important)
     {
-        if (!AnnounceChanges || string.IsNullOrEmpty(message)) return;
+        if (!AnnounceChanges || string.IsNullOrEmpty(message) || _restoringLayoutState) return; // a restored layout is silent (#411)
         ExistingPeer?.RaiseNotificationEvent(
             important ? AutomationNotificationKind.ActionCompleted : AutomationNotificationKind.Other,
             important ? AutomationNotificationProcessing.ImportantMostRecent : AutomationNotificationProcessing.MostRecent,
