@@ -79,8 +79,7 @@ public partial class KumikoSource
             bool affected = false;
             foreach (var col in _columns.Where(c => c.TextWrap != KumikoTextWrap.None || c.CustomCellRenderer is IMeasurableCellRenderer))
             {
-                if (col.ValueAccessor != null || string.IsNullOrEmpty(col.PropertyName) ||
-                    PropertyPathAffected(col.PropertyName, propertyName))
+                if (col.ValueDependsOn(propertyName))
                 {
                     affected = true;
                     break;

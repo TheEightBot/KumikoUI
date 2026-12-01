@@ -9,7 +9,7 @@ namespace SampleApp.Uno;
 /// Shared by <see cref="BasicGridPage"/> and <see cref="MvvmActionsPage"/>.
 /// </summary>
 [KumikoUI.Core.Data.KumikoGridItem]
-public class Employee : INotifyPropertyChanged
+public class Employee : INotifyPropertyChanged, SampleApp.Shared.IHasHireDate
 {
     private int _id;
     private string _name = string.Empty;

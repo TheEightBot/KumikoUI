@@ -361,6 +361,7 @@ await grid.DataSource.ExportToCsvAsync(stream, progress: progress, cancellationT
   that is a quote or a line break) is thrown before any byte is written.
 - The destination is never closed or disposed, and need not be seekable. It is written from its current position.
 - An exception from a `ValueAccessor` or a property getter surfaces unchanged.
+- `Expression`, `ValueComputer` and `IsUnbound` columns export the value the grid shows. An expression or computer that fails for a row writes an empty cell (or the value an `UnboundValueRequested` handler supplies); it does not stop the export.
 
 ## Saving the file
 

@@ -246,7 +246,7 @@ Per-row and per-cell overrides (resolver backgrounds, cell style text color or f
 
 ## Display Text Cache
 
-`KumikoSource` caches the value and formatted text of each drawn cell, per column and visible row (frozen rows have their own slots; scrolling rows share a ring twice the visible row count). An entry is reused while its row shows the same item and its stamp is current, so redrawing unchanged data reads, boxes and formats nothing. It is invalidated per item by `PropertyChanged` and `SetCellValue`, and entirely by a view rebuild, `Refresh()`, a collection reset or a culture change; a change to a column's `Format`, `PropertyName` or `ValueAccessor` replaces that column's cache. Value types are still boxed once when a cell is first read: the accessors return `object?`.
+`KumikoSource` caches the value and formatted text of each drawn cell, per column and visible row (frozen rows have their own slots; scrolling rows share a ring twice the visible row count). An entry is reused while its row shows the same item and its stamp is current, so redrawing unchanged data reads, boxes and formats nothing. It is invalidated per item by `PropertyChanged` and `SetCellValue`, and entirely by a view rebuild, `Refresh()`, a collection reset or a culture change; a change to a column's `Format`, `PropertyName`, `ValueAccessor`, `ValueComputer`, `Expression` or `IsUnbound` replaces that column's cache. For an `Expression` column, only a `PropertyChanged` of a property the expression reads (or a parent of one) invalidates the item's entry; `SetUnboundValue` invalidates the item's entry in that unbound column. Value types are still boxed once when a cell is first read: the accessors return `object?`.
 
 ## SkiaDrawingContext Caching
 

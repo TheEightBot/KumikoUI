@@ -193,6 +193,12 @@ public sealed class KumikoComparer : IComparer<object?>, IComparer
 
         public double AsDouble => _double;
 
+        /// <summary>Whether the value is kept exact as <see cref="decimal"/>.</summary>
+        public bool IsDecimal => _isDecimal;
+
+        /// <summary>The exact value; meaningful only when <see cref="IsDecimal"/>.</summary>
+        public decimal AsDecimal => _decimal;
+
         public int CompareTo(NumericValue other) =>
             _isDecimal && other._isDecimal ? _decimal.CompareTo(other._decimal) : _double.CompareTo(other._double);
     }

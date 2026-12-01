@@ -122,7 +122,7 @@ public partial class KumikoSource
         for (int level = 0; level < levels; level++)
         {
             var property = _groupDescriptions[level].PropertyName;
-            columns[level] = _columns.FirstOrDefault(c => string.Equals(c.PropertyName, property, StringComparison.OrdinalIgnoreCase));
+            columns[level] = FindColumnByValueName(property); // also an expression or unbound column by its key (#378)
         }
 
         var keyComparer = new GroupKeyComparer(_comparer.TextComparer);

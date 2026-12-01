@@ -359,7 +359,7 @@ public class MainPageViewModel
 /// Showcases every column type: Text, Numeric, Boolean, Date, ComboBox, Picker, Template.
 /// </summary>
 [KumikoUI.Core.Data.KumikoGridItem]
-public class Employee : INotifyPropertyChanged
+public class Employee : INotifyPropertyChanged, SampleApp.Shared.IHasHireDate
 {
 	private int _id;
 	private string _name = string.Empty;
