@@ -166,6 +166,24 @@ internal sealed class KumikoValuePath
         return true;
     }
 
+    /// <summary>
+    /// Whether <see cref="TrySetValue(object, object?)"/> can write the path on <paramref name="item"/>: the path is not
+    /// empty, every intermediate value is set and the last property has a setter.
+    /// </summary>
+    public bool CanWrite(object item)
+    {
+        if (_names.Length == 0) return false;
+        object? parent = item;
+        for (int i = 0; i < _names.Length - 1; i++)
+        {
+            if (parent is null) return false;
+            var accessor = Accessor(i, parent);
+            if (accessor is null) return false;
+            parent = accessor.GetValue(parent);
+        }
+        return parent is not null && Accessor(_names.Length - 1, parent) is { CanWrite: true };
+    }
+
     private KumikoPropertyAccessor? Accessor(int index, object instance) =>
         _accessors[index] ?? KumikoAccessorRegistry.GetSegmentAccessor(instance.GetType(), _names[index]);
 }

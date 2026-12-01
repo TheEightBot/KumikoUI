@@ -84,6 +84,7 @@ public sealed partial class MainShell : Page
             "DictionaryRows" => typeof(DictionaryRowsPage),
             "EmptyView" => typeof(EmptyViewPage),
             "FilterPopup" => typeof(FilterPopupPage),
+            "EditForm" => typeof(EditFormPage),
             "Export" => typeof(ExportPage),
             "DataTable" => typeof(DataTablePage),
             "SwipeActions" => typeof(SwipeActionsPage),

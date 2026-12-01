@@ -166,6 +166,15 @@ public class LocalizationTests
         ExportPageFooter = "Seite {page} von {pages}",
         ExportPageFooterWithoutCount = "Seite {page}",
         PrintJobName = "Datentabelle",
+        EditFormTitle = "Bearbeiten",
+        EditFormNewTitle = "Neu",
+        EditFormSave = "Speichern",
+        EditFormCancel = "Abbrechen",
+        EditFormNoValue = "(keiner)",
+        EditFormChecked = "Aktiviert",
+        EditFormUnchecked = "Deaktiviert",
+        EditFormCannotAdd = "Der Datensatz konnte nicht hinzugefügt werden.",
+        AnnounceEditFormSaved = "Gespeichert",
     };
 
     private static IEnumerable<PropertyInfo> StringProperties =>

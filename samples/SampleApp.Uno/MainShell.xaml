@@ -46,6 +46,7 @@
             <NavigationViewItem Content="Dictionary Rows" Tag="DictionaryRows" />
             <NavigationViewItem Content="Empty View" Tag="EmptyView" />
             <NavigationViewItem Content="Filter Popup" Tag="FilterPopup" />
+            <NavigationViewItem Content="Edit Form" Tag="EditForm" />
             <NavigationViewItem Content="Export" Tag="Export" />
             <NavigationViewItem Content="Data Table" Tag="DataTable" />
             <NavigationViewItem Content="Swipe Actions" Tag="SwipeActions" />
