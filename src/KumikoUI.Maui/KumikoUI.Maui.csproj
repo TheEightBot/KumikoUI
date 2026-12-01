@@ -45,4 +45,13 @@
     <None Include="../../docs/nuget/README.KumikoUI.Maui.md" Pack="true" PackagePath="README.md" Visible="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!--
+      Platform-free host pieces every host compiles once from the same source (#450): the frame scheduler, caret
+      blink timing, double-tap and long-press tracking. Internal to each host; see docs/ARCHITECTURE.md, "Host kit".
+    -->
+    <Compile Include="../KumikoUI.Hosting/**/*.cs" LinkBase="Hosting" />
+    <Using Include="KumikoUI.Hosting" />
+  </ItemGroup>
+
 </Project>

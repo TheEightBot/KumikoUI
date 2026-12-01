@@ -37,6 +37,10 @@
   <ItemGroup>
     <!-- System under test: the MAUI host sources, compiled for net10.0. -->
     <Compile Include="../../src/KumikoUI.Maui/**/*.cs" Exclude="../../src/KumikoUI.Maui/obj/**;../../src/KumikoUI.Maui/bin/**" LinkBase="MauiSource" />
+    <!-- The shared host pieces the MAUI host compiles in (#450), and the tests every host runs against its copy. -->
+    <Compile Include="../../src/KumikoUI.Hosting/**/*.cs" LinkBase="Hosting" />
+    <Compile Include="../Shared/Hosting/**/*.cs" LinkBase="SharedTests" />
+    <Using Include="KumikoUI.Hosting" />
     <ProjectReference Include="../../src/KumikoUI.Core/KumikoUI.Core.csproj" />
     <ProjectReference Include="../../src/KumikoUI.SkiaSharp/KumikoUI.SkiaSharp.csproj" />
   </ItemGroup>

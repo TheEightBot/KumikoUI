@@ -61,7 +61,7 @@ public partial class KumikoDataGrid
         if (!IsEnabled)
         {
             _pressedPointerId = null;
-            CancelLongPressTimer();
+            _longPress?.Reset();
             StopFrameAnimation();
         }
         InvalidateSurface();

@@ -1,8 +1,8 @@
-namespace KumikoUI.Maui.Rendering;
+namespace KumikoUI.Hosting;
 
 /// <summary>
-/// Timing of the drawn text caret's blink, so the MAUI host redraws only when the caret changes state (#71, as the
-/// Uno host does, #65). The phase matches <c>DrawnTextBox</c>, which shows the caret for <see cref="PeriodMs"/>, hides
+/// Timing of the drawn text caret's blink, so a host redraws only when the caret changes state instead of every
+/// frame (#65, #71; compiled once into each host, #450). The phase matches <c>DrawnTextBox</c>, which shows the caret for <see cref="PeriodMs"/>, hides
 /// it for <see cref="PeriodMs"/>, and so on, from the moment it takes focus.
 /// </summary>
 internal static class KumikoCaretBlink
