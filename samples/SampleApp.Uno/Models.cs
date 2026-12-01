@@ -23,6 +23,7 @@ public class Employee : INotifyPropertyChanged
     private bool? _approved;
     private string _city = string.Empty;
     private string _level = string.Empty;
+    private string _mentor = string.Empty;
     private double _performance;
     private int _rating;
 
@@ -96,6 +97,13 @@ public class Employee : INotifyPropertyChanged
     {
         get => _city;
         set { _city = value; OnPropertyChanged(); }
+    }
+
+    /// <summary>ComboBox column, auto-complete: searched in a directory as the user types.</summary>
+    public string Mentor
+    {
+        get => _mentor;
+        set { _mentor = value; OnPropertyChanged(); }
     }
 
     /// <summary>Picker column — scroll-wheel selector.</summary>

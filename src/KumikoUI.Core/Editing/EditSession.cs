@@ -174,6 +174,12 @@ public sealed partial class EditSession
     public event EventHandler<CellValidationEventArgs>? ValidationFailed;
 
     /// <summary>
+    /// Raised with text the active editor wants a screen reader to hear (the item a combo box's keyboard highlight moved
+    /// to, or that its search found nothing). The hosts pass it to the platform's announcements.
+    /// </summary>
+    internal event Action<string>? EditorAnnouncementRequested;
+
+    /// <summary>
     /// Raised when the active editor copies or cuts text (Ctrl/Cmd+C, Ctrl/Cmd+X): the host puts
     /// <see cref="ClipboardTextEventArgs.Text"/> on the system clipboard.
     /// </summary>
@@ -279,6 +285,13 @@ public sealed partial class EditSession
         {
             textBox.CopyRequested += OnEditorCopyRequested;
             textBox.PasteRequested += OnEditorPasteRequested;
+        }
+        if (_activeEditor is DrawnComboBox comboBox)
+        {
+            // The grid's text comparison and strings: what typing matches, the search rows, what a screen reader hears
+            comboBox.Comparer = dataSource.Comparer;
+            comboBox.Strings = dataSource.Strings;
+            comboBox.AnnouncementRequested += OnEditorAnnouncementRequested;
         }
         _editDataSource = dataSource;
         dataSource.ViewChanged += OnViewChanged;
@@ -871,6 +884,8 @@ public sealed partial class EditSession
                 textBox.CopyRequested -= OnEditorCopyRequested;
                 textBox.PasteRequested -= OnEditorPasteRequested;
             }
+            if (_activeEditor is DrawnComboBox comboBox)
+                comboBox.AnnouncementRequested -= OnEditorAnnouncementRequested;
             // Blur first, then unregister: the editor loses focus properly and the manager keeps none
             _focusManager.ClearFocus();
             _focusManager.Unregister(_activeEditor);
@@ -904,6 +919,8 @@ public sealed partial class EditSession
         CurrentValidation = null;
         NeedsRedraw?.Invoke(this, EventArgs.Empty);
     }
+
+    private void OnEditorAnnouncementRequested(string text) => EditorAnnouncementRequested?.Invoke(text);
 
     private void OnEditorCopyRequested(object? sender, ClipboardTextEventArgs e) => ClipboardCopyRequested?.Invoke(this, e);
 

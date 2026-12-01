@@ -162,7 +162,7 @@ Every visual control inside the grid is custom-drawn on the SkiaSharp canvas: no
 | Component | Purpose |
 |-----------|---------|
 | `DrawnTextBox` | Single-line text editor with caret, selection, undo, input-method composition (`ITextInputSession`) |
-| `DrawnComboBox` | Filterable dropdown with keyboard navigation |
+| `DrawnComboBox` | Filterable dropdown with keyboard navigation, optional multi-column drop-down and asynchronous auto-complete |
 | `DrawnDatePicker` | Calendar popup with month navigation and optional time picker |
 | `DrawnNumericUpDown` | [−] value [+] with auto-repeat and keyboard shortcuts |
 | `DrawnScrollPicker` | Mobile-style scroll wheel with physics-based snapping |

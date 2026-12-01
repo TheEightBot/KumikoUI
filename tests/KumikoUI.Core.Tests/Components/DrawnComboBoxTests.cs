@@ -12,7 +12,7 @@ namespace KumikoUI.Core.Tests.Components;
 /// navigation, type-to-filter, dropdown scrolling, item sources and what the open dropdown draws
 /// (<see cref="DrawnComboBoxItem"/>, <see cref="ComboBoxSelectionChangedEventArgs"/>).
 /// </summary>
-public class DrawnComboBoxTests
+public partial class DrawnComboBoxTests
 {
     // Box (0,0)-(200,30); the dropdown starts at y = 30 and each item is 28 px tall.
     private const float ItemH = 28;

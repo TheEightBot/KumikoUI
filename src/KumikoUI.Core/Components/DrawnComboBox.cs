@@ -8,9 +8,10 @@ namespace KumikoUI.Core.Components;
 
 /// <summary>
 /// Fully custom-drawn combo box with dropdown popup.
-/// Supports item selection, keyboard navigation, and filterable search.
+/// Supports item selection, keyboard navigation, and filterable search; a drop-down with several columns
+/// (<see cref="DropdownColumns"/>), and auto-complete from an asynchronous <see cref="ItemsProvider"/>.
 /// </summary>
-public sealed class DrawnComboBox : DrawnComponent, IValueEditor
+public sealed partial class DrawnComboBox : DrawnComponent, IValueEditor
 {
     private readonly List<DrawnComboBoxItem> _items = new();
     private int _selectedIndex = -1;
@@ -19,7 +20,14 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
     private int _pressedItemIndex = -1;
     private string _filterText = string.Empty;
     private List<DrawnComboBoxItem>? _filteredItems;
-    private int _selectedIndexAtOpen = -1;
+    // The selected item when it is not in the list: the current value while an auto-complete search shows other
+    // items, or a value SetSelectedValue(value, text) kept although no item has it. _selectedIndex is -1 then.
+    private DrawnComboBoxItem? _retainedSelection;
+    private DrawnComboBoxItem? _selectionAtOpen;
+    // Free-text mode (AllowsFreeText): the text typed since the last pick, committed when it matches no item
+    private string? _freeText;
+    private string? _freeTextAtOpen;
+    private KumikoComparer _comparer = KumikoComparer.Default;
 
     // Pointer state of a press in the open dropdown: on the list (a tap picks, a drag scrolls) or the scrollbar
     private PressTarget _pressTarget;
@@ -108,22 +116,28 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
     /// <summary>Items in the dropdown.</summary>
     public IReadOnlyList<DrawnComboBoxItem> Items => _items;
 
-    /// <summary>The selected item index (-1 = none).</summary>
+    /// <summary>
+    /// The selected item's index in <see cref="Items"/>: -1 when nothing is selected, or when the selected item is not in
+    /// the list (<see cref="SetSelectedValue(object?, string)"/>, the current value while an auto-complete search shows
+    /// other items). Setting it selects that item.
+    /// </summary>
     public int SelectedIndex
     {
         get => _selectedIndex;
         set
         {
-            if (_selectedIndex == value) return;
-            var old = _selectedIndex;
+            if (_selectedIndex == value && _retainedSelection == null) return;
+            var old = SelectedItem;
             _selectedIndex = Math.Clamp(value, -1, _items.Count - 1);
-            RaiseValueChanged(old >= 0 ? _items[old].Value : null, SelectedValue);
+            _retainedSelection = null;
+            RaiseValueChanged(old?.Value, SelectedValue);
             InvalidateVisual();
         }
     }
 
-    /// <summary>The selected item (null if none).</summary>
-    public DrawnComboBoxItem? SelectedItem => _selectedIndex >= 0 && _selectedIndex < _items.Count ? _items[_selectedIndex] : null;
+    /// <summary>The selected item (null if none); it may be one that is not in <see cref="Items"/> (see <see cref="SelectedIndex"/>).</summary>
+    public DrawnComboBoxItem? SelectedItem =>
+        _selectedIndex >= 0 && _selectedIndex < _items.Count ? _items[_selectedIndex] : _retainedSelection;
 
     /// <summary>The value of the selected item.</summary>
     public object? SelectedValue => SelectedItem?.Value;
@@ -139,7 +153,63 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
     /// false, a typed character jumps to the next item starting with it. In a grid, set from
     /// <see cref="KumikoColumn.EditorIsFilterable"/>.
     /// </summary>
-    public bool IsFilterable { get; set; }
+    public bool IsFilterable
+    {
+        get => _isFilterable;
+        set { _isFilterable = value; _filteredItems = null; }
+    }
+    private bool _isFilterable;
+
+    /// <summary>
+    /// Whether typing edits a search text (shown in the box while the drop-down is open) instead of jumping between
+    /// items: <see cref="IsFilterable"/>, or an <see cref="ItemsProvider"/> to search with.
+    /// </summary>
+    private bool IsSearchMode => IsFilterable || ItemsProvider != null;
+
+    /// <summary>
+    /// Compares the typed text with the items' texts: what filtering (<see cref="IsFilterable"/>) and typeahead match,
+    /// case-insensitively in its culture by default. In a grid, the grid's <see cref="KumikoSource.Comparer"/>.
+    /// Setting null restores <see cref="KumikoComparer.Default"/>.
+    /// </summary>
+    public KumikoComparer Comparer
+    {
+        get => _comparer;
+        set { _comparer = value ?? KumikoComparer.Default; _filteredItems = null; InvalidateVisual(); }
+    }
+
+    /// <summary>
+    /// The texts the drop-down draws on its own (the search rows) and that a screen reader hears. In a grid, the grid's
+    /// <see cref="KumikoSource.Strings"/>. Setting null restores <see cref="KumikoStrings.Default"/>.
+    /// </summary>
+    public KumikoStrings Strings
+    {
+        get => _strings;
+        set { _strings = value ?? KumikoStrings.Default; InvalidateVisual(); }
+    }
+    private KumikoStrings _strings = KumikoStrings.Default;
+
+    /// <summary>
+    /// Whether typed text that matches no item is the combo box's value: Enter (or a commit by Tab or a click elsewhere)
+    /// keeps the text, as <see cref="IValueEditor.Value"/>. Text equal to an item's display text is that item. When
+    /// false (the default), Enter with no match keeps the drop-down open and sets <see cref="Validation"/> to
+    /// <see cref="ValidationState.Error"/>. In a grid, set from <see cref="KumikoColumn.EditorAllowsFreeText"/>.
+    /// </summary>
+    public bool AllowsFreeText { get; set; }
+
+    /// <summary>
+    /// The box's validation state: <see cref="ValidationState.Error"/> after Enter found no item for the typed text (and
+    /// <see cref="AllowsFreeText"/> is false); typing again clears it. An error draws the border in
+    /// <see cref="ErrorBorderColor"/>.
+    /// </summary>
+    public ValidationState Validation
+    {
+        get => _validation;
+        set { if (_validation == value) return; _validation = value; InvalidateVisual(); }
+    }
+    private ValidationState _validation;
+
+    /// <summary>Border color when <see cref="Validation"/> is <see cref="ValidationState.Error"/>.</summary>
+    public KumikoColor ErrorBorderColor { get; set; } = new(220, 50, 50);
 
     /// <summary>Placeholder when no item is selected.</summary>
     public string? Placeholder { get; set; }
@@ -203,6 +273,7 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         _items.AddRange(items);
         _filteredItems = null;
         _selectedIndex = -1;
+        _retainedSelection = null;
         InvalidateVisual();
     }
 
@@ -212,19 +283,28 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         _items.Clear();
         _filteredItems = null;
         _selectedIndex = -1;
+        _retainedSelection = null;
         InvalidateVisual();
     }
 
     /// <summary>
     /// Populate items from a data source using DisplayMemberPath and ValueMemberPath.
-    /// Falls back to ToString() if paths are not set.
+    /// Falls back to ToString() if paths are not set. With <see cref="DropdownColumns"/>, each item's column texts are
+    /// read here too, so set the columns first.
     /// </summary>
     public void SetItemsFromSource(System.Collections.IEnumerable source)
     {
         _items.Clear();
         _filteredItems = null;
         _selectedIndex = -1;
+        _retainedSelection = null;
+        AddItemsFromSource(source);
+        InvalidateVisual();
+    }
 
+    /// <summary>Append an item for each non-null element of <paramref name="source"/>, read with the paths and selectors.</summary>
+    private void AddItemsFromSource(System.Collections.IEnumerable source)
+    {
         foreach (var item in source)
         {
             if (item == null) continue;
@@ -241,10 +321,10 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
                     ? GetPropertyValue(item, ValueMemberPath)
                     : item;
 
-            _items.Add(new DrawnComboBoxItem(displayText, value));
+            _items.Add(_dropdownColumns.Count > 0
+                ? new DrawnComboBoxItem(displayText, value, ReadColumnTexts(item, displayText))
+                : new DrawnComboBoxItem(displayText, value));
         }
-
-        InvalidateVisual();
     }
 
     /// <summary>
@@ -253,6 +333,31 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
     /// item matches.
     /// </summary>
     public void SetSelectedValue(object? value) => SelectedIndex = IndexOfValue(value);
+
+    /// <summary>
+    /// Select the item whose value is <paramref name="value"/> (as <see cref="SetSelectedValue(object?)"/> matches it);
+    /// when no item has it, keep <paramref name="value"/> selected anyway, shown as <paramref name="displayText"/>, until
+    /// the user picks an item. The combo box then has a value (<see cref="IValueEditor.HasValue"/>) that commits
+    /// unchanged. The grid opens an auto-complete editor (<see cref="ItemsProvider"/>) this way, since the cell's value
+    /// is rarely among the items before the user types.
+    /// </summary>
+    /// <param name="value">The value to select; null selects nothing.</param>
+    /// <param name="displayText">The text shown for <paramref name="value"/> when no item has it.</param>
+    public void SetSelectedValue(object? value, string displayText)
+    {
+        int index = IndexOfValue(value);
+        if (index >= 0 || value == null)
+        {
+            SelectedIndex = index;
+            return;
+        }
+
+        var old = SelectedItem;
+        _selectedIndex = -1;
+        _retainedSelection = new DrawnComboBoxItem(displayText ?? string.Empty, value);
+        RaiseValueChanged(old?.Value, value);
+        InvalidateVisual();
+    }
 
     private int IndexOfValue(object? value)
     {
@@ -269,16 +374,38 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
     private static object? GetPropertyValue(object obj, string propertyPath) =>
         Data.KumikoAccessorRegistry.GetPath(obj.GetType(), propertyPath).GetValue(obj);
 
+    /// <summary>
+    /// The items the open drop-down lists: all of them, or those matching the filter text when
+    /// <see cref="IsFilterable"/>. An <see cref="ItemsProvider"/>'s results are listed as they are: the provider did
+    /// the matching.
+    /// </summary>
     private List<DrawnComboBoxItem> GetVisibleItems()
     {
-        if (!IsFilterable || string.IsNullOrEmpty(_filterText))
+        if (!IsFilterable || ItemsProvider != null || string.IsNullOrEmpty(_filterText))
             return _items;
 
-        _filteredItems ??= _items
-            .Where(i => i.DisplayText.Contains(_filterText, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        if (_filteredItems == null)
+        {
+            _filteredItems = new List<DrawnComboBoxItem>();
+            foreach (var item in _items)
+            {
+                if (!Matches(item, _filterText)) continue;
+                _filteredItems.Add(item);
+            }
+        }
 
         return _filteredItems;
+    }
+
+    /// <summary>Whether <paramref name="item"/>'s display text, or its text in a searchable column, contains <paramref name="text"/>.</summary>
+    private bool Matches(DrawnComboBoxItem item, string text)
+    {
+        if (_comparer.TextContains(item.DisplayText, text)) return true;
+        var texts = item.Texts;
+        for (int i = 0; i < texts.Length && i < _dropdownColumns.Count; i++)
+            if (_dropdownColumns[i].IsSearchable && _comparer.TextContains(texts[i], text))
+                return true;
+        return false;
     }
 
     // ── Drawing ─────────────────────────────────────────────────
@@ -298,7 +425,8 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
 
         // Background
         ctx.FillRect(b, Paints.Get(color: BackgroundColor));
-        ctx.DrawRect(b, Paints.Get(color: IsFocused ? FocusedBorderColor : BorderColor, strokeWidth: 1));
+        var border = Validation == ValidationState.Error ? ErrorBorderColor : IsFocused ? FocusedBorderColor : BorderColor;
+        ctx.DrawRect(b, Paints.Get(color: border, strokeWidth: 1));
 
         // Selected text or placeholder
         float textX = b.X + Padding;
@@ -308,8 +436,10 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         ctx.Save();
         ctx.ClipRect(new KumikoRect(textX, b.Y, textWidth, b.Height));
 
-        string displayText = IsFilterable && _isDropdownOpen && IsFocused
+        // While searching, the box shows the typed text; an auto-complete box that has none yet keeps showing the value
+        string displayText = IsSearchMode && _isDropdownOpen && IsFocused && (_filterText.Length > 0 || ItemsProvider == null)
             ? _filterText
+            : _freeText is { Length: > 0 } freeText ? freeText
             : SelectedText;
 
         if (!string.IsNullOrEmpty(displayText))
@@ -319,7 +449,7 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         else if (!string.IsNullOrEmpty(Placeholder))
         {
             ctx.DrawText(Placeholder, textX, textY,
-                Paints.Get(color: new KumikoColor(160, 160, 160), font: Font));
+                Paints.Get(color: PlaceholderColor, font: Font));
         }
 
         ctx.Restore();
@@ -340,9 +470,11 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
     private void DrawDropdown(IDrawingContext ctx)
     {
         var items = GetVisibleItems();
-        if (items.Count == 0) return;
+        string? status = items.Count == 0 ? StatusText : null;
+        if (items.Count == 0 && status == null) return;
 
         var dropRect = GetDropdownBounds();
+        var list = ListBounds(dropRect);
 
         // Shadow
         ctx.FillRect(new KumikoRect(dropRect.X + 2, dropRect.Y + 2, dropRect.Width, dropRect.Height),
@@ -352,57 +484,101 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         ctx.FillRect(dropRect, Paints.Get(color: DropdownBackgroundColor));
         ctx.DrawRect(dropRect, Paints.Get(color: BorderColor, strokeWidth: 1));
 
-        // Items
         ctx.Save();
         ctx.ClipRect(dropRect);
 
-        float y = dropRect.Y - DropdownScrollOffset;
-        for (int i = 0; i < items.Count; i++)
+        if (_dropdownColumns.Count > 0)
+            DrawColumnHeader(ctx, new KumikoRect(dropRect.X, dropRect.Y, dropRect.Width, list.Y - dropRect.Y));
+
+        // Items: the paints are resolved once per draw, not per item
+        ctx.Save();
+        ctx.ClipRect(list);
+        var textPaint = Paints.Get(color: TextColor, font: Font);
+
+        if (status != null)
         {
-            if (y + ItemHeight < dropRect.Y) { y += ItemHeight; continue; }
-            if (y > dropRect.Y + dropRect.Height) break;
-
-            var itemRect = new KumikoRect(dropRect.X, y, dropRect.Width, ItemHeight);
-
-            // Highlight
-            if (i == _highlightedIndex)
+            ctx.DrawTextInRect(status, new KumikoRect(list.X + Padding, list.Y, Math.Max(0, list.Width - Padding * 2), ItemHeight),
+                Paints.Get(color: PlaceholderColor, font: Font), KumikoTextAlignment.Left, KumikoVerticalAlignment.Center, true);
+        }
+        else
+        {
+            var highlightPaint = Paints.Get(color: HighlightColor);
+            float sharedWidth = _dropdownColumns.Count > 0 ? SharedColumnWidth(list.Width) : 0;
+            float y = list.Y - DropdownScrollOffset;
+            for (int i = 0; i < items.Count; i++)
             {
-                ctx.FillRect(itemRect, Paints.Get(color: HighlightColor));
+                if (y + ItemHeight < list.Y) { y += ItemHeight; continue; }
+                if (y > list.Y + list.Height) break;
+
+                // Highlight
+                if (i == _highlightedIndex)
+                    ctx.FillRect(new KumikoRect(list.X, y, list.Width, ItemHeight), highlightPaint);
+
+                // Item text: one cell per column, or the display text
+                if (_dropdownColumns.Count > 0)
+                    DrawItemColumns(ctx, items[i], list.X, y, sharedWidth, textPaint);
+                else
+                    ctx.DrawText(items[i].DisplayText, list.X + Padding, y + ItemHeight / 2, textPaint);
+
+                y += ItemHeight;
             }
-
-            // Item text
-            float itemTextX = dropRect.X + Padding;
-            float itemTextY = y + ItemHeight / 2;
-            ctx.DrawText(items[i].DisplayText, itemTextX, itemTextY,
-                Paints.Get(color: TextColor, font: Font));
-
-            y += ItemHeight;
         }
 
         // Scrollbar: a thin thumb on the right edge of a list that scrolls (its hit area is wider)
         if (MaxDropdownScrollOffset > 0)
         {
-            var thumb = ScrollbarThumb(dropRect);
+            var thumb = ScrollbarThumb(list);
             byte alpha = _pressTarget == PressTarget.Scrollbar ? (byte)220 : (byte)150;
-            ScrollThumb.Fill(ctx, new KumikoRect(dropRect.Right - 5, thumb.Y, 4, thumb.Height),
+            ScrollThumb.Fill(ctx, new KumikoRect(list.Right - 5, thumb.Y, 4, thumb.Height),
                 Paints.Get(color: ArrowColor.WithAlpha(alpha)));
         }
 
         ctx.Restore();
+        ctx.Restore();
     }
 
+    /// <summary>The color of the placeholder and of the drop-down's search rows.</summary>
+    private static readonly KumikoColor PlaceholderColor = new(160, 160, 160);
+
     /// <summary>Get the bounding rect of the dropdown area (for popup hit testing).</summary>
+    /// <remarks>
+    /// The drop-down is as wide as the box, or <see cref="DropdownMinWidth"/> (by default the sum of the
+    /// <see cref="DropdownColumns"/>' widths) when that is wider, and no wider than the viewport.
+    /// </remarks>
     public KumikoRect GetDropdownBounds()
     {
-        return PopupLayout.Place(Bounds, Bounds.Width, DropdownHeight, PopupViewport);
+        return PopupLayout.Place(Bounds, DropdownWidth, DropdownHeight, PopupViewport);
     }
 
     /// <summary>
-    /// The height of the open dropdown: its items, up to <see cref="MaxDropdownHeight"/>, and no more than
-    /// the room the viewport (<see cref="DrawnComponent.PopupViewport"/>) leaves above or below the combo box.
+    /// The height of the open dropdown: the column header and its items (or its search row), up to
+    /// <see cref="MaxDropdownHeight"/>, and no more than the room the viewport
+    /// (<see cref="DrawnComponent.PopupViewport"/>) leaves above or below the combo box.
     /// </summary>
-    private float DropdownHeight =>
-        Math.Min(Math.Min(GetVisibleItems().Count * ItemHeight, MaxDropdownHeight), PopupLayout.RoomFor(Bounds, PopupViewport));
+    private float DropdownHeight
+    {
+        get
+        {
+            int rows = GetVisibleItems().Count;
+            if (rows == 0 && StatusText != null) rows = 1;
+            if (rows == 0) return 0;
+            return Math.Min(Math.Min(HeaderRowHeight + rows * ItemHeight, MaxDropdownHeight),
+                PopupLayout.RoomFor(Bounds, PopupViewport));
+        }
+    }
+
+    /// <summary>The height of the drop-down's column header row: an item's height with <see cref="DropdownColumns"/>, else none.</summary>
+    private float HeaderRowHeight => _dropdownColumns.Count > 0 ? ItemHeight : 0;
+
+    /// <summary>The part of the drop-down that lists the items: below its column header.</summary>
+    private KumikoRect ListBounds(KumikoRect dropBounds)
+    {
+        float header = Math.Min(HeaderRowHeight, dropBounds.Height);
+        return new KumikoRect(dropBounds.X, dropBounds.Y + header, dropBounds.Width, dropBounds.Height - header);
+    }
+
+    /// <summary>The height of the list part of the open drop-down.</summary>
+    private float ListHeight => Math.Max(0, DropdownHeight - HeaderRowHeight);
 
     /// <summary>
     /// Override HitTest to include the dropdown area when the dropdown is open.
@@ -437,22 +613,26 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
             var dropBounds = GetDropdownBounds();
             if (dropBounds.Contains(e.X, e.Y))
             {
+                var list = ListBounds(dropBounds);
                 _pressY = _lastPanY = e.Y;
 
-                if (MaxDropdownScrollOffset > 0 && e.X >= dropBounds.Right - ScrollbarHitWidth)
+                // The column header row is not an item: a press on it does nothing
+                if (e.Y < list.Y) return true;
+
+                if (MaxDropdownScrollOffset > 0 && e.X >= list.Right - ScrollbarHitWidth)
                 {
                     _pressTarget = PressTarget.Scrollbar;
-                    var thumb = ScrollbarThumb(dropBounds);
+                    var thumb = ScrollbarThumb(list);
                     if (e.Y < thumb.Y || e.Y > thumb.Bottom)
-                        ScrollThumbTo(dropBounds, e.Y - thumb.Height / 2); // jump: center the thumb on the press
-                    _scrollbarGrab = e.Y - ScrollbarThumb(dropBounds).Y;
+                        ScrollThumbTo(list, e.Y - thumb.Height / 2); // jump: center the thumb on the press
+                    _scrollbarGrab = e.Y - ScrollbarThumb(list).Y;
                     InvalidateVisual();
                     return true;
                 }
 
                 // Record which item was pressed – selection happens on release
                 _pressTarget = PressTarget.List;
-                int itemIndex = ItemIndexAt(dropBounds, e.Y);
+                int itemIndex = ItemIndexAt(list, e.Y);
                 if (itemIndex >= 0)
                 {
                     _pressedItemIndex = itemIndex;
@@ -486,7 +666,7 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         {
             var dropBounds = GetDropdownBounds();
             // Confirm selection only if pointer is still over the same item
-            if (dropBounds.Contains(e.X, e.Y) && ItemIndexAt(dropBounds, e.Y) == _pressedItemIndex)
+            if (dropBounds.Contains(e.X, e.Y) && ItemIndexAt(ListBounds(dropBounds), e.Y) == _pressedItemIndex)
             {
                 SelectItemFromFiltered(_pressedItemIndex);
                 _pressedItemIndex = -1;
@@ -516,10 +696,11 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         if (!_isDropdownOpen) return false;
 
         var dropBounds = GetDropdownBounds();
+        var list = ListBounds(dropBounds);
         switch (_pressTarget)
         {
             case PressTarget.Scrollbar:
-                ScrollThumbTo(dropBounds, e.Y - _scrollbarGrab);
+                ScrollThumbTo(list, e.Y - _scrollbarGrab);
                 return true;
 
             case PressTarget.List:
@@ -539,7 +720,7 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
 
         if (dropBounds.Contains(e.X, e.Y))
         {
-            int index = ItemIndexAt(dropBounds, e.Y);
+            int index = ItemIndexAt(list, e.Y);
             if (index >= 0 && index != _highlightedIndex)
             {
                 _highlightedIndex = index;
@@ -562,13 +743,18 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
     /// <inheritdoc />
     /// <remarks>
     /// <para>Down, Up (and PageDown, PageUp, Home, End in the open dropdown) move the highlight, and the
-    /// selection with it; Down, Up and Space open a closed dropdown.</para>
+    /// selection with it; Down, Up and Space open a closed dropdown. The column header row of a multi-column
+    /// drop-down is never highlighted.</para>
     /// <para>Enter picks the highlighted item, closes the dropdown and completes the edit
     /// (<see cref="DrawnComponent.EditCompleted"/>); with the dropdown closed or nothing highlighted it is
-    /// not handled. Escape closes the open dropdown, restoring the selection it opened with; with the
+    /// not handled. With typed text and no item to pick, Enter keeps the typed text and completes the edit when
+    /// <see cref="AllowsFreeText"/>; otherwise it keeps the dropdown open and sets <see cref="Validation"/> to
+    /// <see cref="ValidationState.Error"/> (and while an <see cref="ItemsProvider"/> search is still running it
+    /// waits for it). Escape closes the open dropdown, restoring the selection it opened with; with the
     /// dropdown closed it is not handled.</para>
-    /// <para>A typed character narrows the list when <see cref="IsFilterable"/>; otherwise it jumps to the
-    /// next item whose text starts with it (typeahead), and is not handled when no item does.</para>
+    /// <para>A typed character narrows the list when <see cref="IsFilterable"/>, or starts an
+    /// <see cref="ItemsProvider"/> search; otherwise it jumps to the next item whose text starts with it
+    /// (typeahead), and is not handled when no item does.</para>
     /// </remarks>
     public override bool OnKeyDown(KumikoKeyEventArgs e)
     {
@@ -601,8 +787,9 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
                 return true;
 
             case KumikoKey.Enter:
-                if (!_isDropdownOpen || _highlightedIndex < 0 || _highlightedIndex >= GetVisibleItems().Count)
-                    return false;
+                if (!_isDropdownOpen) return false;
+                if (_highlightedIndex < 0 || _highlightedIndex >= GetVisibleItems().Count)
+                    return EnterWithoutItem();
                 SelectItemFromFiltered(_highlightedIndex);
                 CloseDropdown();
                 RaiseEditCompleted();
@@ -610,8 +797,7 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
 
             case KumikoKey.Escape:
                 if (!_isDropdownOpen) return false;
-                if (_selectedIndex != _selectedIndexAtOpen)
-                    SelectIndex(_selectedIndexAtOpen);
+                RestoreSelectionAtOpen();
                 CloseDropdown();
                 return true;
 
@@ -619,7 +805,7 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
                 return OnSpace();
 
             case KumikoKey.Backspace:
-                if (!IsFilterable || _filterText.Length == 0) return false;
+                if (!IsSearchMode || _filterText.Length == 0) return false;
                 _filterText = _filterText[..^1];
                 ApplyFilterChange();
                 return true;
@@ -628,7 +814,7 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         if (e.HasCommand || e.HasAlt || e.EnteredText is not { } text || char.IsControl(text[0]))
             return false;
 
-        if (IsFilterable)
+        if (IsSearchMode)
         {
             if (!_isDropdownOpen) OpenDropdown();
             _filterText += text;
@@ -643,11 +829,33 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         return TypeAhead(text);
     }
 
-    /// <summary>Space opens a closed dropdown; in an open filterable one it is part of the filter.</summary>
+    /// <summary>
+    /// Enter in the open drop-down with no item highlighted: the typed text is the value (free text), or, with typed
+    /// text and nothing to pick, an error that keeps the drop-down open. Without typed text it is not handled.
+    /// </summary>
+    private bool EnterWithoutItem()
+    {
+        if (!IsSearchMode || _filterText.Length == 0) return false;
+
+        // The search has not answered yet: wait for it
+        if (IsSearching) return true;
+
+        if (AllowsFreeText)
+        {
+            CloseDropdown();
+            RaiseEditCompleted();
+            return true;
+        }
+
+        Validation = ValidationState.Error;
+        return true;
+    }
+
+    /// <summary>Space opens a closed dropdown; in an open searchable one it is part of the search text.</summary>
     private bool OnSpace()
     {
         if (!_isDropdownOpen) { OpenDropdown(); return true; }
-        if (!IsFilterable) return false;
+        if (!IsSearchMode) return false;
         _filterText += " ";
         ApplyFilterChange();
         return true;
@@ -656,9 +864,28 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
     private void ApplyFilterChange()
     {
         _filteredItems = null;
+        Validation = ValidationState.None;
+        if (AllowsFreeText) SetFreeText(_filterText);
+
+        if (ItemsProvider != null)
+            ScheduleSearch();
+
         _highlightedIndex = GetVisibleItems().Count > 0 ? 0 : -1;
         DropdownScrollOffset = 0;
         InvalidateVisual();
+    }
+
+    /// <summary>
+    /// Free-text mode: the typed text becomes the pending value (a change by the user, so the edit is dirty), until the
+    /// user picks an item.
+    /// </summary>
+    private void SetFreeText(string? text)
+    {
+        if (text?.Length == 0) text = null;
+        if (_freeText == text) return;
+        var old = _freeText ?? SelectedValue;
+        _freeText = text;
+        RaiseValueChanged(old, (object?)text ?? SelectedValue);
     }
 
     /// <summary>
@@ -676,7 +903,7 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         for (int step = 1; step <= count; step++)
         {
             int i = (start + step) % count;
-            if (items[i].DisplayText.StartsWith(prefix, StringComparison.CurrentCultureIgnoreCase))
+            if (_comparer.TextStartsWith(items[i].DisplayText, prefix))
             {
                 MoveHighlightTo(i);
                 return true;
@@ -693,7 +920,7 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
 
     /// <summary>The number of whole items the open dropdown shows at once.</summary>
     private int VisibleItemSlots =>
-        ItemHeight > 0 ? Math.Max(1, (int)(DropdownHeight / ItemHeight)) : 1;
+        ItemHeight > 0 ? Math.Max(1, (int)(ListHeight / ItemHeight)) : 1;
 
     private void MoveHighlight(int delta)
     {
@@ -706,7 +933,7 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
     /// <summary>
     /// Highlight the item at <paramref name="filteredIndex"/> of the visible list and select it: the item
     /// the keyboard highlights is the combo box's value, so any commit (Enter, Tab, a click elsewhere)
-    /// writes it.
+    /// writes it. A screen reader hears the item (its column texts, with their headers).
     /// </summary>
     private void MoveHighlightTo(int filteredIndex)
     {
@@ -717,29 +944,30 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         SelectItemFromFiltered(_highlightedIndex);
         EnsureHighlightVisible();
         InvalidateVisual();
+        Announce(AccessibleText(items[_highlightedIndex]));
     }
 
     private void EnsureHighlightVisible()
     {
         if (_highlightedIndex < 0) return;
         float itemTop = _highlightedIndex * ItemHeight;
-        float dropdownHeight = DropdownHeight;
+        float listHeight = ListHeight;
 
         if (itemTop < DropdownScrollOffset)
             DropdownScrollOffset = itemTop;
-        else if (itemTop + ItemHeight > DropdownScrollOffset + dropdownHeight)
-            DropdownScrollOffset = itemTop + ItemHeight - dropdownHeight;
+        else if (itemTop + ItemHeight > DropdownScrollOffset + listHeight)
+            DropdownScrollOffset = itemTop + ItemHeight - listHeight;
     }
 
     // ── Dropdown scrolling ──────────────────────────────────────
 
-    /// <summary>How far the dropdown list scrolls: its content height past the dropdown's height.</summary>
+    /// <summary>How far the dropdown list scrolls: its content height past the list's height.</summary>
     private float MaxDropdownScrollOffset
     {
         get
         {
             float content = GetVisibleItems().Count * ItemHeight;
-            return Math.Max(0, content - Math.Min(content, DropdownHeight));
+            return Math.Max(0, content - Math.Min(content, ListHeight));
         }
     }
 
@@ -751,40 +979,47 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
         InvalidateVisual();
     }
 
-    /// <summary>The scrollbar thumb's hit area: the right edge of the dropdown, sized to the visible fraction.</summary>
-    private KumikoRect ScrollbarThumb(KumikoRect dropBounds)
+    /// <summary>The scrollbar thumb's hit area: the right edge of the list, sized to the visible fraction.</summary>
+    private KumikoRect ScrollbarThumb(KumikoRect list)
     {
         float content = GetVisibleItems().Count * ItemHeight;
-        float thumbHeight = ScrollThumb.Length(dropBounds.Height, dropBounds.Height, content, MinThumbHeight);
-        float thumbY = ScrollThumb.Start(dropBounds.Y, dropBounds.Height, thumbHeight, DropdownScrollOffset,
+        float thumbHeight = ScrollThumb.Length(list.Height, list.Height, content, MinThumbHeight);
+        float thumbY = ScrollThumb.Start(list.Y, list.Height, thumbHeight, DropdownScrollOffset,
             MaxDropdownScrollOffset);
-        return new KumikoRect(dropBounds.Right - ScrollbarHitWidth, thumbY, ScrollbarHitWidth, thumbHeight);
+        return new KumikoRect(list.Right - ScrollbarHitWidth, thumbY, ScrollbarHitWidth, thumbHeight);
     }
 
-    private void ScrollThumbTo(KumikoRect dropBounds, float thumbTop)
+    private void ScrollThumbTo(KumikoRect list, float thumbTop)
     {
-        float offset = ScrollThumb.OffsetAt(thumbTop, dropBounds.Y, dropBounds.Height, ScrollbarThumb(dropBounds).Height,
+        float offset = ScrollThumb.OffsetAt(thumbTop, list.Y, list.Height, ScrollbarThumb(list).Height,
             MaxDropdownScrollOffset);
         if (float.IsNaN(offset)) return;
         ScrollDropdownTo(offset);
     }
 
     /// <summary>The index in the visible list of the item at viewport y <paramref name="y"/>, or -1.</summary>
-    private int ItemIndexAt(KumikoRect dropBounds, float y)
+    private int ItemIndexAt(KumikoRect list, float y)
     {
         if (ItemHeight <= 0) return -1;
-        float offset = y - dropBounds.Y + DropdownScrollOffset;
+        float offset = y - list.Y + DropdownScrollOffset;
         if (offset < 0) return -1;
         int index = (int)(offset / ItemHeight);
         return index < GetVisibleItems().Count ? index : -1;
     }
 
+    /// <summary>Select the item at <paramref name="filteredIndex"/> of the visible list: the user's pick, which ends free text.</summary>
     private void SelectItemFromFiltered(int filteredIndex)
     {
         var items = GetVisibleItems();
         if (filteredIndex < 0 || filteredIndex >= items.Count) return;
 
-        SelectIndex(_items.IndexOf(items[filteredIndex]));
+        SelectItem(items[filteredIndex]);
+        if (_freeText != null)
+        {
+            var text = _freeText;
+            _freeText = null;
+            RaiseValueChanged(text, SelectedValue);
+        }
     }
 
     /// <summary>
@@ -793,42 +1028,75 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
     /// </summary>
     private void SelectIndex(int realIndex)
     {
-        if (realIndex < -1 || realIndex >= _items.Count || realIndex == _selectedIndex) return;
+        if (realIndex < -1 || realIndex >= _items.Count) return;
+        SelectItem(realIndex >= 0 ? _items[realIndex] : null);
+    }
 
-        var old = _selectedIndex;
-        _selectedIndex = realIndex;
-        var oldItem = old >= 0 ? _items[old] : null;
-        var newItem = realIndex >= 0 ? _items[realIndex] : null;
-        SelectionChanged?.Invoke(this, new ComboBoxSelectionChangedEventArgs(oldItem, newItem));
-        RaiseValueChanged(oldItem?.Value, newItem?.Value);
+    /// <summary>
+    /// Select <paramref name="item"/> (null for none), which may be one that is not in <see cref="Items"/>, raising
+    /// <see cref="SelectionChanged"/> and <see cref="DrawnComponent.ValueChanged"/> when it changes.
+    /// </summary>
+    private void SelectItem(DrawnComboBoxItem? item)
+    {
+        int index = item == null ? -1 : _items.IndexOf(item);
+        if (index < 0 && item != null && IndexOfValue(item.Value) is var byValue and >= 0)
+        {
+            // An item kept outside the list (the value the drop-down opened with) that the list now has
+            index = byValue;
+            item = _items[index];
+        }
+
+        var oldItem = SelectedItem;
+        if (ReferenceEquals(oldItem, item)) return;
+
+        _selectedIndex = index;
+        _retainedSelection = index < 0 ? item : null;
+        SelectionChanged?.Invoke(this, new ComboBoxSelectionChangedEventArgs(oldItem, item));
+        RaiseValueChanged(oldItem?.Value, item?.Value);
         InvalidateVisual();
+    }
+
+    /// <summary>Escape: the selection and the free text the drop-down opened with.</summary>
+    private void RestoreSelectionAtOpen()
+    {
+        SelectItem(_selectionAtOpen);
+        SetFreeText(_freeTextAtOpen);
+        Validation = ValidationState.None;
     }
 
     /// <summary>
     /// Open the dropdown: clear the filter, highlight the selected item and scroll it into view. Escape
-    /// restores the selection the dropdown opened with.
+    /// restores the selection the dropdown opened with. With an <see cref="ItemsProvider"/> and a
+    /// <see cref="MinimumSearchLength"/> of zero, it also searches for the empty text.
     /// </summary>
     public void OpenDropdown()
     {
         _isDropdownOpen = true;
         _highlightedIndex = _selectedIndex;
-        _selectedIndexAtOpen = _selectedIndex;
+        _selectionAtOpen = SelectedItem;
+        _freeTextAtOpen = _freeText;
         _filterText = string.Empty;
         _filteredItems = null;
         _pressTarget = PressTarget.None;
         _isPanning = false;
         DropdownScrollOffset = 0;
         EnsureHighlightVisible();
+        if (ItemsProvider != null && MinimumSearchLength <= 0)
+            ScheduleSearch();
         DropdownOpened?.Invoke(this, EventArgs.Empty);
         InvalidateVisual();
     }
 
-    /// <summary>Close the dropdown and clear any active filter text.</summary>
+    /// <summary>
+    /// Close the dropdown and clear any active filter text. A pending <see cref="ItemsProvider"/> search is
+    /// canceled, and its results are dropped.
+    /// </summary>
     public void CloseDropdown()
     {
         _isDropdownOpen = false;
         _filterText = string.Empty;
         _filteredItems = null;
+        CancelSearch();
         DropdownClosed?.Invoke(this, EventArgs.Empty);
         InvalidateVisual();
     }
@@ -842,9 +1110,34 @@ public sealed class DrawnComboBox : DrawnComponent, IValueEditor
 
     // ── IValueEditor ────────────────────────────────────────────
 
-    object? IValueEditor.Value => SelectedValue;
+    /// <summary>
+    /// The value to commit: the typed text in free-text mode (<see cref="AllowsFreeText"/>) when the user typed since the
+    /// last pick, unless it is an item's display text (then that item's value); otherwise the selected value.
+    /// </summary>
+    object? IValueEditor.Value => FreeTextValue(out var value) ? value : SelectedValue;
 
-    bool IValueEditor.HasValue => _selectedIndex >= 0;
+    bool IValueEditor.HasValue => SelectedItem != null || FreeTextValue(out _);
 
     bool IValueEditor.IsDirty => HasChangedSinceTracking;
+
+    /// <summary>
+    /// In free-text mode with typed text: the value it commits, which is the value of the item whose display text it is,
+    /// or else the text itself.
+    /// </summary>
+    private bool FreeTextValue(out object? value)
+    {
+        value = null;
+        if (!AllowsFreeText || _freeText is not { Length: > 0 } text) return false;
+
+        foreach (var item in _items)
+        {
+            if (_comparer.TextEquals(item.DisplayText, text))
+            {
+                value = item.Value;
+                return true;
+            }
+        }
+        value = text;
+        return true;
+    }
 }
