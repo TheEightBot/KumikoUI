@@ -17,7 +17,7 @@
                    FontWeight="Bold"
                    Padding="16,12,16,0"
                    Grid.Row="0" />
-        <TextBlock Text="Open the filter of State (codes shown as names) or Status (Active first, Internal hidden)."
+        <TextBlock Text="Open the filter of State (codes shown as names) or Status (Active first, Internal hidden, with Active only, Pending and Not archived as toggles above the list)."
                    TextWrapping="Wrap"
                    Padding="16,4,16,8"
                    Grid.Row="1" />
@@ -30,7 +30,25 @@
             <kumiko:KumikoDataGrid.Columns>
                 <core:KumikoColumn Header="Name" PropertyName="Name" Width="170" />
                 <core:KumikoColumn Header="State" PropertyName="State" Width="130" />
-                <core:KumikoColumn Header="Status" PropertyName="Status" Width="130" />
+                <core:KumikoColumn Header="Status" PropertyName="Status" Width="130">
+                    <core:KumikoColumn.PredefinedFilters>
+                        <core:KumikoPredefinedFilter Name="active" Text="Active only">
+                            <core:KumikoPredefinedFilter.Condition>
+                                <core:FilterCondition TextOperator="Equals" Value="Active" />
+                            </core:KumikoPredefinedFilter.Condition>
+                        </core:KumikoPredefinedFilter>
+                        <core:KumikoPredefinedFilter Name="pending" Text="Pending">
+                            <core:KumikoPredefinedFilter.Condition>
+                                <core:FilterCondition TextOperator="Equals" Value="Pending" />
+                            </core:KumikoPredefinedFilter.Condition>
+                        </core:KumikoPredefinedFilter>
+                        <core:KumikoPredefinedFilter Name="notArchived" Text="Not archived">
+                            <core:KumikoPredefinedFilter.Condition>
+                                <core:FilterCondition TextOperator="NotEquals" Value="Archived" />
+                            </core:KumikoPredefinedFilter.Condition>
+                        </core:KumikoPredefinedFilter>
+                    </core:KumikoColumn.PredefinedFilters>
+                </core:KumikoColumn>
                 <core:KumikoColumn Header="Amount" PropertyName="Amount" Width="110" ColumnType="Numeric" />
             </kumiko:KumikoDataGrid.Columns>
         </kumiko:KumikoDataGrid>

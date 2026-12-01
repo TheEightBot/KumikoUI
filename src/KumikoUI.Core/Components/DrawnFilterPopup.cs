@@ -8,6 +8,7 @@ namespace KumikoUI.Core.Components;
 /// Custom-drawn Excel-style filter popup:
 /// - sort ascending/descending;
 /// - for a column with condition filters, a Values | Conditions switch (<see cref="Mode"/>);
+/// - when the column defines <see cref="KumikoColumn.PredefinedFilters"/>, a check row for each above the page (#409);
 /// - on Values: a search box (a <see cref="DrawnTextBox"/>) that narrows the value list, Select All / Deselect All
 ///   for the values shown, and a virtualized, scrollable checkbox list of the column's distinct values;
 /// - on Conditions: two conditions, each an operator drop-down and a value editor for the column type (a text box,
@@ -62,14 +63,14 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
     private enum Target
     {
         None, FirstSortRow, SecondSortRow, Search, SelectAll, DeselectAll, List, Scrollbar, Ok, Cancel, Clear,
-        ValuesTab, ConditionsTab, Operator1, Value1, And, Or, Operator2, Value2, Child,
+        ValuesTab, ConditionsTab, Operator1, Value1, And, Or, Operator2, Value2, Child, Quick,
     }
 
     private readonly record struct PopupLayout(
         KumikoRect Popup, KumikoRect FirstSortRow, KumikoRect SecondSortRow, KumikoRect Search,
         KumikoRect SelectAll, KumikoRect DeselectAll, KumikoRect List, KumikoRect Ok, KumikoRect Cancel, KumikoRect Clear,
         float TopSeparatorY, float BottomSeparatorY,
-        KumikoRect ValuesTab, KumikoRect ConditionsTab, ConditionsLayout Conditions);
+        KumikoRect ValuesTab, KumikoRect ConditionsTab, ConditionsLayout Conditions, KumikoRect Quick);
 
     // Styling
     /// <summary>Font used for item labels and button text.</summary>
@@ -128,6 +129,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         _column = column;
         _dataSource = dataSource;
         _kind = FilterConditionTypes.KindOf(column);
+        _quick = LoadQuickItems(column);
         _search = new DrawnTextBox
         {
             Font = SmallFont,
@@ -339,6 +341,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         h += SeparatorMargin * 2 + 1;     // Separator
         if (HasConditionPage)
             h += ModeSwitchHeight + SeparatorMargin; // Values | Conditions
+        h += QuickSectionHeight;          // Predefined filters (#409)
         if (_mode == KumikoFilterPopupMode.Values)
         {
             h += SearchBoxHeight;         // Search box
@@ -377,6 +380,13 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
             y += ModeSwitchHeight + SeparatorMargin;
         }
 
+        KumikoRect quick = default;
+        if (_quick.Length > 0)
+        {
+            quick = new KumikoRect(x, y, width, _quick.Length * QuickRowHeight);
+            y += QuickSectionHeight;
+        }
+
         KumikoRect search = default, selectAll = default, deselectAll = default, list = default;
         ConditionsLayout conditions = default;
         if (_mode == KumikoFilterPopupMode.Values)
@@ -407,7 +417,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
 
         return new PopupLayout(new KumikoRect(Bounds.X, Bounds.Y, PopupWidth, ComputePopupHeight()),
             sortAsc, sortDesc, search, selectAll, deselectAll, list, ok, cancel, clear, topSeparator, bottomSeparator,
-            valuesTab, conditionsTab, conditions);
+            valuesTab, conditionsTab, conditions, quick);
     }
 
     // ── Drawing ──────────────────────────────────────────────────
@@ -432,6 +442,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         DrawSortRow(ctx, layout);
         ctx.DrawLine(x, layout.TopSeparatorY, x + contentWidth, layout.TopSeparatorY, separatorPaint);
         if (HasConditionPage) DrawModeSwitch(ctx, layout);
+        if (_quick.Length > 0) DrawQuick(ctx, layout);
         if (_mode == KumikoFilterPopupMode.Values)
         {
             DrawSearchBox(ctx, layout.Search);
@@ -666,6 +677,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
             if (c.Operator2.Contains(x, y)) return Target.Operator2;
             if (c.Value2.Contains(x, y) && ShowsValue(1)) return Target.Value2;
         }
+        if (_quick.Length > 0 && layout.Quick.Contains(x, y)) return Target.Quick;
         if (layout.Search.Contains(x, y)) return Target.Search;
         if (layout.SelectAll.Contains(x, y)) return Target.SelectAll;
         if (layout.DeselectAll.Contains(x, y)) return Target.DeselectAll;
@@ -731,6 +743,10 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
 
             case Target.List:
                 _pressItem = ItemAt(layout.List, e.Y);
+                break;
+
+            case Target.Quick:
+                _pressQuick = QuickAt(layout.Quick, e.Y);
                 break;
 
             case Target.Scrollbar:
@@ -819,6 +835,15 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
                     filterItem.IsChecked = !filterItem.IsChecked;
                 }
                 break;
+            case Target.Quick when sameTarget:
+                int quickRow = QuickAt(layout.Quick, e.Y);
+                if (quickRow >= 0 && quickRow == _pressQuick)
+                {
+                    _quickFocus = quickRow;
+                    SetStop(FocusStop.Quick, announce: false);
+                    ToggleQuick(quickRow);
+                }
+                break;
             case Target.FirstSortRow when sameTarget:
                 SortRequested?.Invoke(this, _column.FirstSortDirection);
                 break;
@@ -860,6 +885,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
 
         _isPanning = false;
         _pressItem = -1;
+        _pressQuick = -1;
         InvalidateVisual();
         return true;
     }
@@ -888,6 +914,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
             Target.SecondSortRow => -1001,
             Target.SelectAll => -2000,
             Target.DeselectAll => -2001,
+            Target.Quick => QuickAt(layout.Quick, y) is var quickRow and >= 0 ? -3000 - quickRow : -1,
             Target.List when !_isPanning => ItemAt(layout.List, y),
             _ => -1,
         };
@@ -1102,8 +1129,9 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         // OK applies the values and the conditions; a page the user did not change keeps what the filter had.
         // The result is a new description, so FilterChanging sees the change like any other.
         bool hasConditions = condition1 != null;
+        var predefinedNames = CheckedQuickNames();
 
-        if (allSelected && !hasConditions)
+        if (allSelected && !hasConditions && predefinedNames == null)
         {
             // All selected and nothing else active = no filter needed
             _dataSource.SetColumnFilter(_column, null);
@@ -1117,6 +1145,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
                 Condition1 = condition1,
                 Condition2 = condition1 != null ? condition2 : null,
                 Combination = combination,
+                PredefinedFilterNames = predefinedNames,
             };
             _dataSource.SetColumnFilter(_column, filter);
         }
@@ -1136,6 +1165,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         // Reset all items to checked
         foreach (var item in _allItems)
             item.IsChecked = true;
+        UncheckQuick();
 
         FilterCleared?.Invoke(this, EventArgs.Empty);
     }

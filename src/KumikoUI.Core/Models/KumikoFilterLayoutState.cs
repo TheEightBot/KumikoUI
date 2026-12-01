@@ -15,6 +15,12 @@ public sealed class KumikoFilterLayoutState
     /// <summary>The <see cref="FilterDescription.Combination"/> of the two conditions. Default: And.</summary>
     public FilterCombination Combination { get; set; } = FilterCombination.And;
 
+    /// <summary>
+    /// The <see cref="FilterDescription.PredefinedFilterNames"/> (the checked predefined filters, by name), or null for none.
+    /// The definitions are not saved; they come from the app.
+    /// </summary>
+    public List<string>? PredefinedFilters { get; set; }
+
     /// <summary>The state of <paramref name="filter"/>, or null when there is none.</summary>
     internal static KumikoFilterLayoutState? From(FilterDescription? filter)
     {
@@ -25,8 +31,15 @@ public sealed class KumikoFilterLayoutState
             values = new List<string>(filter.SelectedValues);
             values.Sort(StringComparer.Ordinal); // a set has no order; sorting keeps the JSON stable
         }
+        List<string>? predefined = null;
+        if (filter.PredefinedFilterNames is { Count: > 0 } names)
+        {
+            predefined = new List<string>(names);
+            predefined.Sort(StringComparer.Ordinal);
+        }
         return new KumikoFilterLayoutState
         {
+            PredefinedFilters = predefined,
             SelectedValues = values,
             Condition1 = KumikoFilterConditionLayoutState.From(filter.Condition1),
             Condition2 = KumikoFilterConditionLayoutState.From(filter.Condition2),
@@ -41,5 +54,6 @@ public sealed class KumikoFilterLayoutState
         Condition1 = Condition1?.ToFilterCondition(),
         Condition2 = Condition2?.ToFilterCondition(),
         Combination = Combination,
+        PredefinedFilterNames = PredefinedFilters is { Count: > 0 } ? new HashSet<string>(PredefinedFilters, StringComparer.Ordinal) : null,
     };
 }
