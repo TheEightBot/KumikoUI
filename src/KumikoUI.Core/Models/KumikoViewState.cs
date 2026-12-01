@@ -127,7 +127,7 @@ public sealed class KumikoViewState : INotifyPropertyChanged
     /// <remarks>
     /// The layout has one column entry per sorted or filtered column and only the sort and filter of each are
     /// meaningful. Read it back with <see cref="FromLayoutState"/> or <see cref="LoadLayoutState"/>; applying it to a
-    /// grid with <see cref="KumikoLayoutState.ApplyTo"/> would also reset those columns' visibility, freeze mode and
+    /// grid with <see cref="KumikoLayoutState.ApplyTo(KumikoSource)"/> would also reset those columns' visibility, freeze mode and
     /// sizing to their defaults.
     /// </remarks>
     /// <returns>A new layout, independent of this state.</returns>
@@ -177,7 +177,7 @@ public sealed class KumikoViewState : INotifyPropertyChanged
 
     /// <summary>
     /// A new state with the sort, the column filters and the grouping of <paramref name="layout"/>: one saved by
-    /// <see cref="ToLayoutState"/>, or a whole grid layout taken with <see cref="KumikoLayoutState.Capture"/>.
+    /// <see cref="ToLayoutState"/>, or a whole grid layout taken with <see cref="KumikoLayoutState.Capture(KumikoSource)"/>.
     /// </summary>
     /// <param name="layout">The layout to read.</param>
     /// <returns>The new state.</returns>
