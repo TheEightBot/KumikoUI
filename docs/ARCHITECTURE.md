@@ -27,6 +27,7 @@ KumikoUI/
 │   │   ├── Input/                #   Pointer, gesture and key mapping, text-input adapter and proxy
 │   │   ├── Rendering/            #   Surfaces (SKCanvasElement / SKXamlCanvas), frame scheduler, caret blink
 │   │   └── KumikoDataGrid.*.cs   #   The control, one partial file per concern
+│   ├── KumikoUI.Hosting/         # Platform-free host pieces compiled into every host (not a package): frame scheduler, caret blink, tap and long-press tracking
 │   └── KumikoUI.SourceGenerators/ # [KumikoGridItem] incremental generator (netstandard2.0), packed inside KumikoUI.Core
 ├── samples/
 │   ├── SampleApp.Maui/           # Demo application, MAUI
@@ -119,7 +120,7 @@ Four packages ship: `KumikoUI.Core` (with the generator), `KumikoUI.SkiaSharp`, 
 | `KumikoUIHostingExtensions` | `builder.UseKumikoUI()`: SkiaSharp, the canvas handler and font registration (MAUI only; Uno needs none), in `KumikoUIHostingExtensions.cs` |
 | `KumikoDataGrid` (Uno) | `UserControl` on an `SKCanvasElement` or `SKXamlCanvas` (`RenderMode`); runs the `CompositionTarget.Rendering` frame loop, WinUI pointer events, a hidden `TextBox` for keyboard and input methods |
 | `KumikoFonts` | Registers app fonts with `SkiaFontRegistrar` (MAUI and Uno each have one) |
-| `KumikoFrameScheduler` | Platform-free frame loop state machine, in both hosts and unit-tested in both |
+| `KumikoFrameScheduler` | Platform-free frame loop state machine, compiled once into every host from `src/KumikoUI.Hosting` (see "Host kit") |
 
 ## Control Kernel
 
@@ -139,6 +140,14 @@ The suite's controls share one contract between a drawn control and its host, in
 **Layering rule for new controls.** A control's engine lives in Core (or in its own control package, which depends only on Core) and implements `IKumikoControlEngine`. It never references a host type, a UI framework or SkiaSharp: everything it needs from the platform goes through `IKumikoEngineHost`, and everything it draws goes through `IDrawingContext`. A host owns the surface, the frame loop, platform input normalized to `KumikoPointerEventArgs` and `KumikoKeyEventArgs`, native text input over `ITextInputSession`, the clipboard, haptics, the cursor and the accessibility bridge, and drives any engine through the contract; it adds no per-control frame or input code. Every member is called on the UI thread except `IKumikoEngineHost.InvalidateFrame`, and the steady-state `Render` and `Tick` allocate nothing.
 
 The test project has a host with no UI framework (`FakeEngineHost`) that drives `KumikoGridEngine` and a minimal colored-surface control through the contract alone (`tests/KumikoUI.Core.Tests/Kernel`).
+
+## Host kit
+
+The pieces of a host that need no platform type are written once, in `src/KumikoUI.Hosting`, and compiled into every host (#450): `KumikoFrameScheduler` (when the platform frame callback runs, redraw coalescing, the measured frame step), `KumikoCaretBlink` (the caret's blink transitions), `KumikoTapTracker` (double tap) and `KumikoLongPressTracker` (long press, behind an `ILongPressTimer` each host implements on its own dispatcher). Each host lists the folder in its project file (`<Compile Include="../KumikoUI.Hosting/**/*.cs" />`), so the types are internal to each host assembly.
+
+**Why a shared source folder and not Core.** These are host concerns: a control's engine never uses them, so they do not belong in Core's public API, and making them internal to Core would need an `InternalsVisibleTo` grant for every host package, the coupling the suite is removing. A source folder gives one source of truth with no new public API and no friendship, and every future host (WPF, WinUI, Avalonia, Blazor WebAssembly) adds the same line to its project file.
+
+**Tests.** `tests/Shared/Hosting` holds the tests of these pieces and `KeyMappingTable`, the key mapping every host must agree on (navigation and editing keys, F2, the context-menu keys and the Ctrl letter shortcuts). Each host's test project compiles that folder and runs it against its own copy, plus a `KeyMappingTableTests` that maps the table's keys to its platform codes (Windows virtual keys and Android key codes on MAUI, `VirtualKey` on Uno). Key identifiers are typed end to end: every mapper turns a platform key code into `KumikoKey`, never a key name. Apple keyboards arrive as `UIKeyCommand`s, which compile only for iOS and Mac Catalyst and are not in the table.
 
 ## Drawn Components
 

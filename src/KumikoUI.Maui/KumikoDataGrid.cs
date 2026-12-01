@@ -52,19 +52,14 @@ public partial class KumikoDataGrid : ContentView
     // A filter popup is open (its search box's caret blinks; KumikoDataGrid.Rendering.cs)
     private bool _filterPopupActive;
 
-    // Double-tap detection
-    private long _lastTapTimeMs;
-    private float _lastTapX, _lastTapY;
+    // Double-tap detection (shared by every host, #450)
+    private KumikoTapTracker _tapTracker;
     private int _pendingClickCount = 1; // Carries click count from Pressed to Released
-    private const long DoubleTapThresholdMs = 400;
-    private const float DoubleTapDistanceThreshold = 20f;
 
-    // Long press detection
-    private IDispatcherTimer? _longPressTimer;
-    private float _longPressX, _longPressY;
-    private bool _longPressFired;
-    private const long LongPressThresholdMs = 500;
-    private const float LongPressMoveTolerance = 15f;
+    // Long press detection (shared by every host, #450); created on the first press, when the dispatcher exists
+    private KumikoLongPressTracker? _longPress;
+    private KumikoLongPressTracker LongPress =>
+        _longPress ??= new KumikoLongPressTracker(new MauiLongPressTimer(Dispatcher), OnLongPressFired);
 
     // The pointer (SKTouchEventArgs.Id) whose press is in progress, and when it was last heard from. Core ignores
     // other pointers by id; the host keeps them out of its click-count and long-press bookkeeping too. A press
@@ -793,61 +788,39 @@ public partial class KumikoDataGrid : ContentView
 
         // Detect double-tap — store on Pressed so Released also gets ClickCount=2
         int clickCount = 1;
+        bool releaseAfterLongPress = false;
         if (e.ActionType == SKTouchAction.Pressed)
         {
-            float dx = x - _lastTapX;
-            float dy = y - _lastTapY;
-            float dist = MathF.Sqrt(dx * dx + dy * dy);
-
-            if (nowMs - _lastTapTimeMs < DoubleTapThresholdMs &&
-                dist < DoubleTapDistanceThreshold)
-            {
-                clickCount = 2;
-                _lastTapTimeMs = 0; // Reset so triple-tap doesn't count
-            }
-            else
-            {
-                _lastTapTimeMs = nowMs;
-            }
-            _lastTapX = x;
-            _lastTapY = y;
+            clickCount = _tapTracker.RegisterPress(nowMs, x, y);
             _pendingClickCount = clickCount;
 
             // Start long press detection (a right or middle button held down is not a long press: its release
             // must still reach Core, which raises the context menu on it)
-            _longPressFired = false;
-            _longPressX = x;
-            _longPressY = y;
             if (button == PointerButton.Primary)
-                StartLongPressTimer(x, y);
+                LongPress.Press(e.Id, x, y);
             else
-                CancelLongPressTimer();
+                _longPress?.Reset();
         }
         else if (e.ActionType == SKTouchAction.Released)
         {
             // Carry the click count from the preceding Pressed event
             clickCount = _pendingClickCount;
             _pendingClickCount = 1;
-            CancelLongPressTimer();
+            // If the long press already fired, the release must not also tap
+            releaseAfterLongPress = _longPress?.ConsumeRelease() ?? false;
         }
         else if (action == InputAction.Moved)
         {
             // Cancel long press if finger moved too far
-            float lpDx = x - _longPressX;
-            float lpDy = y - _longPressY;
-            if (MathF.Sqrt(lpDx * lpDx + lpDy * lpDy) > LongPressMoveTolerance)
-                CancelLongPressTimer();
+            _longPress?.Move(e.Id, x, y);
         }
         else if (e.ActionType == SKTouchAction.Cancelled)
         {
-            CancelLongPressTimer();
+            _longPress?.Cancel();
         }
 
-        // If long press already fired, the release must not also tap: Core is told the press was canceled, which
-        // ends it without acting on it. A drag in progress (a long press starts a row drag on touch) is dropped by
-        // the release as usual.
-        bool releaseAfterLongPress = _longPressFired && e.ActionType == SKTouchAction.Released;
-        if (releaseAfterLongPress) _longPressFired = false;
+        // After a long press, Core is told the press was canceled, which ends it without acting on it. A drag in
+        // progress (a long press starts a row drag on touch) is dropped by the release as usual.
         bool dragging = _inputController.DragRowIndex >= 0 || _inputController.DragColumnIndex >= 0;
         if (releaseAfterLongPress && !dragging)
         {
@@ -915,38 +888,15 @@ public partial class KumikoDataGrid : ContentView
 
     // ── Long press detection ─────────────────────────────────────
 
-    private void StartLongPressTimer(float x, float y)
+    /// <summary>The shared tracker fired: synthesize a LongPress event for the input controller, from the press in progress.</summary>
+    private void OnLongPressFired(long firedPointerId, float x, float y)
     {
-        CancelLongPressTimer();
-        _longPressTimer = Dispatcher.CreateTimer();
-        _longPressTimer.Interval = TimeSpan.FromMilliseconds(LongPressThresholdMs);
-        _longPressTimer.IsRepeating = false;
-        _longPressTimer.Tick += OnLongPressTimerTick;
-        _longPressTimer.Start();
-    }
-
-    private void CancelLongPressTimer()
-    {
-        if (_longPressTimer != null)
-        {
-            _longPressTimer.Stop();
-            _longPressTimer.Tick -= OnLongPressTimerTick;
-            _longPressTimer = null;
-        }
-    }
-
-    private void OnLongPressTimerTick(object? sender, EventArgs e)
-    {
-        CancelLongPressTimer();
-
-        // Synthesize a LongPress event for the input controller, from the press in progress
-        if (_pressedPointerId is not { } pointerId) return;
-        _longPressFired = true;
+        if (_pressedPointerId is not { } pointerId || pointerId != firedPointerId) return; // the press already ended
 
         var gridEvent = new KumikoPointerEventArgs
         {
-            X = _longPressX,
-            Y = _longPressY,
+            X = x,
+            Y = y,
             Action = InputAction.LongPress,
             Button = PointerButton.Primary,
             PointerId = pointerId,
@@ -1073,7 +1023,7 @@ public partial class KumikoDataGrid : ContentView
 
         // Stop the frame loop and timers first (they capture 'this' via their callbacks), and release the surface
         DetachRendering();
-        CancelLongPressTimer();
+        _longPress?.Reset();
 
         // Stop observing the app's collection and its items (the source lives on; Reconnect re-attaches it)
         _dataSource.Detach();
@@ -1102,7 +1052,7 @@ public partial class KumikoDataGrid : ContentView
         DetachNativeWheel();
         DetachNativeKeyboard();
 #endif
-        CancelLongPressTimer();
+        _longPress?.Reset();
         _pressedPointerId = null;
 
         // Release the cached native Skia objects; the next frame after Reconnect creates a new cache.

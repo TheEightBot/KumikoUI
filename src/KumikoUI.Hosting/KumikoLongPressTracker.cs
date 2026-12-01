@@ -1,6 +1,6 @@
-namespace KumikoUI.Uno.Input;
+namespace KumikoUI.Hosting;
 
-/// <summary>A one-shot timer the <see cref="LongPressTracker"/> arms on press, so tests can drive time by hand.</summary>
+/// <summary>A one-shot timer the <see cref="KumikoLongPressTracker"/> arms on press, so tests can drive time by hand.</summary>
 internal interface ILongPressTimer
 {
     /// <summary>Starts (or restarts) the timer; <paramref name="tick"/> runs once after <paramref name="interval"/>.</summary>
@@ -13,12 +13,13 @@ internal interface ILongPressTimer
 }
 
 /// <summary>
-/// The long-press state machine of the Uno host, the same rule as the MAUI host: a press held for
+/// The long-press state machine of every host (compiled once into each host, #450): a press held for
 /// <see cref="ThresholdMs"/> without moving more than <see cref="MoveTolerance"/> fires once, and the release that ends
-/// that press is swallowed so it neither taps nor toggles a second time. WinUI's <c>Holding</c> event is kept as a
-/// fallback through <see cref="NotifyHolding"/>; whichever arrives first fires, the other does not.
+/// that press is swallowed so it neither taps nor toggles a second time. A platform gesture (WinUI's <c>Holding</c>
+/// event on Uno) can serve as a fallback through <see cref="NotifyHolding"/>; whichever arrives first fires, the other
+/// does not.
 /// </summary>
-internal sealed class LongPressTracker
+internal sealed class KumikoLongPressTracker
 {
     /// <summary>How long a press is held before it is a long press.</summary>
     internal const long ThresholdMs = 500;
@@ -27,16 +28,16 @@ internal sealed class LongPressTracker
     internal const float MoveTolerance = 15f;
 
     private readonly ILongPressTimer _timer;
-    private readonly Action<uint, float, float> _fired;
+    private readonly Action<long, float, float> _fired;
     private bool _armed;
     private bool _firedForPress;
-    private uint _pointerId;
+    private long _pointerId;
     private float _x, _y;
 
     /// <summary>Creates a tracker.</summary>
     /// <param name="timer">The timer armed on press.</param>
     /// <param name="fired">Called with the pointer id and press position when a long press fires.</param>
-    internal LongPressTracker(ILongPressTimer timer, Action<uint, float, float> fired)
+    internal KumikoLongPressTracker(ILongPressTimer timer, Action<long, float, float> fired)
     {
         _timer = timer;
         _fired = fired;
@@ -46,7 +47,7 @@ internal sealed class LongPressTracker
     internal bool HasFired => _firedForPress;
 
     /// <summary>Arms the timer for a new press; a long press from an earlier press is forgotten.</summary>
-    internal void Press(uint pointerId, float x, float y)
+    internal void Press(long pointerId, float x, float y)
     {
         _firedForPress = false;
         _pointerId = pointerId;
@@ -57,7 +58,7 @@ internal sealed class LongPressTracker
     }
 
     /// <summary>Cancels the pending long press when the pointer moves beyond <see cref="MoveTolerance"/> of the press.</summary>
-    internal void Move(uint pointerId, float x, float y)
+    internal void Move(long pointerId, float x, float y)
     {
         if (!_armed || pointerId != _pointerId) return;
         float dx = x - _x, dy = y - _y;
@@ -91,10 +92,10 @@ internal sealed class LongPressTracker
     }
 
     /// <summary>
-    /// The WinUI <c>Holding</c> fallback: fires the long press unless the timer already did, or the press moved too far
+    /// A platform long-press fallback (WinUI <c>Holding</c>): fires the long press unless the timer already did, or the press moved too far
     /// or ended. True when it fired.
     /// </summary>
-    internal bool NotifyHolding(uint pointerId, float x, float y)
+    internal bool NotifyHolding(long pointerId, float x, float y)
     {
         if (_firedForPress || !_armed || pointerId != _pointerId) return false;
         Fire(x, y);
@@ -112,39 +113,5 @@ internal sealed class LongPressTracker
         Cancel();
         _firedForPress = true;
         _fired(_pointerId, x, y);
-    }
-}
-
-/// <summary>An <see cref="ILongPressTimer"/> backed by a WinUI <see cref="Microsoft.UI.Xaml.DispatcherTimer"/>.</summary>
-internal sealed class DispatcherLongPressTimer : ILongPressTimer
-{
-    private readonly Microsoft.UI.Xaml.DispatcherTimer _timer = new();
-    private Action? _tick;
-
-    /// <summary>Creates the timer; it is idle until <see cref="Start"/>.</summary>
-    internal DispatcherLongPressTimer() => _timer.Tick += OnTick;
-
-    /// <inheritdoc />
-    public void Start(TimeSpan interval, Action tick)
-    {
-        _timer.Stop();
-        _tick = tick;
-        _timer.Interval = interval;
-        _timer.Start();
-    }
-
-    /// <inheritdoc />
-    public void Stop()
-    {
-        _timer.Stop();
-        _tick = null;
-    }
-
-    private void OnTick(object? sender, object e)
-    {
-        var tick = _tick;
-        _timer.Stop();
-        _tick = null;
-        tick?.Invoke();
     }
 }

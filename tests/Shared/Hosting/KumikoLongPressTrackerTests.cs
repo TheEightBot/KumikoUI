@@ -1,16 +1,15 @@
 using KumikoUI.Core.Editing;
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Models;
-using KumikoUI.Uno.Input;
 
-namespace KumikoUI.Uno.Tests;
+namespace KumikoUI.Hosting.Tests;
 
 /// <summary>
-/// The Uno host's long-press rule (UNO-13): 500 ms / 15 px, once per press, and the release that ends it is swallowed.
+/// Every host's long-press rule (UNO-13, shared since #450): 500 ms / 15 px, once per press, and the release that ends it is swallowed.
 /// The tracker is driven by a manual timer; the host-level tests feed a real Core input controller with the same
 /// pointer sequence the host synthesizes.
 /// </summary>
-public class LongPressTrackerTests
+public class KumikoLongPressTrackerTests
 {
     private sealed class ManualTimer : ILongPressTimer
     {
@@ -22,11 +21,11 @@ public class LongPressTrackerTests
         public void Elapse() { var t = _tick; _tick = null; t?.Invoke(); }
     }
 
-    private static (LongPressTracker Tracker, ManualTimer Timer, List<(uint Id, float X, float Y)> Fired) Create()
+    private static (KumikoLongPressTracker Tracker, ManualTimer Timer, List<(long Id, float X, float Y)> Fired) Create()
     {
         var timer = new ManualTimer();
-        var fired = new List<(uint, float, float)>();
-        return (new LongPressTracker(timer, (id, x, y) => fired.Add((id, x, y))), timer, fired);
+        var fired = new List<(long, float, float)>();
+        return (new KumikoLongPressTracker(timer, (id, x, y) => fired.Add((id, x, y))), timer, fired);
     }
 
     [Fact]
@@ -49,7 +48,7 @@ public class LongPressTrackerTests
         timer.Elapse();
         timer.Elapse();
 
-        Assert.Equal(new[] { (7u, 12f, 34f) }, fired);
+        Assert.Equal(new[] { (7L, 12f, 34f) }, fired);
         Assert.True(tracker.HasFired);
     }
 
@@ -150,7 +149,7 @@ public class LongPressTrackerTests
         Assert.True(tracker.NotifyHolding(3, 11, 12));
         timer.Elapse();
 
-        Assert.Equal(new[] { (3u, 11f, 12f) }, fired);
+        Assert.Equal(new[] { (3L, 11f, 12f) }, fired);
         Assert.True(tracker.ConsumeRelease());
     }
 
@@ -184,7 +183,7 @@ public class LongPressTrackerTests
     private sealed class HostHarness
     {
         public readonly ManualTimer Timer = new();
-        public readonly LongPressTracker Tracker;
+        public readonly KumikoLongPressTracker Tracker;
         public readonly KumikoColumn Column = new()
         {
             Header = "On", PropertyName = "On", Width = 100, ColumnType = KumikoColumnType.Boolean,
@@ -210,7 +209,7 @@ public class LongPressTrackerTests
             edit.CellValueChanged += (_, _) => Changes++;
             _input = new KumikoInputController { EditSession = edit };
             _input.RowTapped += (_, e) => RowsTapped.Add(e.RowIndex);
-            Tracker = new LongPressTracker(Timer, (id, x, y) => Send(InputAction.LongPress, x, y, id));
+            Tracker = new KumikoLongPressTracker(Timer, (id, x, y) => Send(InputAction.LongPress, x, y, id));
         }
 
         public bool IsOn(int row) => _items[row].On;
@@ -235,7 +234,7 @@ public class LongPressTrackerTests
             Send(swallow ? InputAction.Cancelled : InputAction.Released, x, y, 1);
         }
 
-        private void Send(InputAction action, float x, float y, uint id) =>
+        private void Send(InputAction action, float x, float y, long id) =>
             _input.HandlePointer(new KumikoPointerEventArgs
             {
                 X = x, Y = y, Action = action, PointerId = id, DeviceType = KumikoPointerDeviceType.Touch,
