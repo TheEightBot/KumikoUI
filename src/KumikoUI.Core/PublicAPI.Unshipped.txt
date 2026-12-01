@@ -901,6 +901,10 @@ KumikoUI.Core.Models.KumikoColumn.ValueType.set -> void
 KumikoUI.Core.Models.KumikoColumn.ValueComputer.get -> KumikoUI.Core.Data.IKumikoValueComputer?
 KumikoUI.Core.Models.KumikoColumn.ValueComputer.set -> void
 KumikoUI.Core.Models.KumikoColumnFactory
+KumikoUI.Core.Models.KumikoColumnFilterState
+KumikoUI.Core.Models.KumikoColumnFilterState.ColumnKey.get -> string!
+KumikoUI.Core.Models.KumikoColumnFilterState.Filter.get -> KumikoUI.Core.Models.KumikoFilterLayoutState!
+KumikoUI.Core.Models.KumikoColumnFilterState.KumikoColumnFilterState(string! columnKey, KumikoUI.Core.Models.KumikoFilterLayoutState! filter) -> void
 KumikoUI.Core.Models.KumikoColumnType.DateTime = 11 -> KumikoUI.Core.Models.KumikoColumnType
 KumikoUI.Core.Models.KumikoColumnType.Selection = 9 -> KumikoUI.Core.Models.KumikoColumnType
 KumikoUI.Core.Models.KumikoColumnType.Time = 10 -> KumikoUI.Core.Models.KumikoColumnType
@@ -1038,6 +1042,15 @@ KumikoUI.Core.Models.KumikoSelectionModel.HandleCheckBoxToggle(int row, bool shi
 KumikoUI.Core.Models.KumikoSelectionModel.SelectOnRowClick.get -> bool
 KumikoUI.Core.Models.KumikoSelectionModel.SelectOnRowClick.set -> void
 KumikoUI.Core.Models.KumikoSelectionModel.SetRangeSelected(int fromRow, int toRow, bool selected) -> void
+KumikoUI.Core.Models.KumikoSortState
+KumikoUI.Core.Models.KumikoSortState.<Clone>$() -> KumikoUI.Core.Models.KumikoSortState!
+KumikoUI.Core.Models.KumikoSortState.ColumnKey.get -> string!
+KumikoUI.Core.Models.KumikoSortState.ColumnKey.init -> void
+KumikoUI.Core.Models.KumikoSortState.Deconstruct(out string! ColumnKey, out KumikoUI.Core.Models.KumikoSortDirection Direction) -> void
+KumikoUI.Core.Models.KumikoSortState.Direction.get -> KumikoUI.Core.Models.KumikoSortDirection
+KumikoUI.Core.Models.KumikoSortState.Direction.init -> void
+KumikoUI.Core.Models.KumikoSortState.Equals(KumikoUI.Core.Models.KumikoSortState? other) -> bool
+KumikoUI.Core.Models.KumikoSortState.KumikoSortState(string! ColumnKey, KumikoUI.Core.Models.KumikoSortDirection Direction) -> void
 KumikoUI.Core.Models.KumikoSource.ColumnsChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoColumnsChangedEventArgs!>?
 KumikoUI.Core.Models.KumikoSource.DataRowCount.get -> int
 KumikoUI.Core.Models.KumikoSource.FilterValuesLoading -> System.EventHandler<KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs!>?
@@ -1390,6 +1403,20 @@ KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Item.get -> object!
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.KumikoUnboundValueEventArgs(KumikoUI.Core.Models.KumikoColumn! column, object! item, string? error) -> void
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Value.get -> object?
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Value.set -> void
+KumikoUI.Core.Models.KumikoViewState
+KumikoUI.Core.Models.KumikoViewState.Changed -> System.EventHandler?
+KumikoUI.Core.Models.KumikoViewState.Clear() -> void
+KumikoUI.Core.Models.KumikoViewState.DeferChanges() -> System.IDisposable!
+KumikoUI.Core.Models.KumikoViewState.Filters.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Core.Models.KumikoColumnFilterState!>!
+KumikoUI.Core.Models.KumikoViewState.Groups.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Core.Models.GroupDescription!>!
+KumikoUI.Core.Models.KumikoViewState.KumikoViewState() -> void
+KumikoUI.Core.Models.KumikoViewState.LoadLayoutState(KumikoUI.Core.Models.KumikoLayoutState! layout) -> void
+KumikoUI.Core.Models.KumikoViewState.Predicate.get -> System.Func<object!, bool>?
+KumikoUI.Core.Models.KumikoViewState.Predicate.set -> void
+KumikoUI.Core.Models.KumikoViewState.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+KumikoUI.Core.Models.KumikoViewState.Sorts.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Core.Models.KumikoSortState!>!
+KumikoUI.Core.Models.KumikoViewState.ToLayoutState() -> KumikoUI.Core.Models.KumikoLayoutState!
+KumikoUI.Core.Models.KumikoViewState.Version.get -> int
 KumikoUI.Core.Models.SummaryColumnDescription.CustomCellRenderer.get -> KumikoUI.Core.Rendering.ISummaryCellRenderer?
 KumikoUI.Core.Models.SummaryColumnDescription.CustomCellRenderer.set -> void
 KumikoUI.Core.Models.SummaryType.DistinctCount = 10 -> KumikoUI.Core.Models.SummaryType
@@ -1541,6 +1568,9 @@ override KumikoUI.Core.Export.KumikoExportOptions.ToString() -> string!
 override KumikoUI.Core.Export.KumikoExportProgress.GetHashCode() -> int
 override KumikoUI.Core.Input.KumikoShortcut.GetHashCode() -> int
 override KumikoUI.Core.Models.KumikoFilterValue.ToString() -> string!
+override KumikoUI.Core.Models.KumikoSortState.Equals(object? obj) -> bool
+override KumikoUI.Core.Models.KumikoSortState.GetHashCode() -> int
+override KumikoUI.Core.Models.KumikoSortState.ToString() -> string!
 static KumikoUI.Core.Components.DrawnMenuItem.Separator() -> KumikoUI.Core.Components.DrawnMenuItem!
 static KumikoUI.Core.Data.KumikoAccessorRegistry.IsDictionaryRowAccessSupported.get -> bool
 static KumikoUI.Core.Data.KumikoColumnMetadataRegistry.GetColumns(System.Type! itemType) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoColumnMetadata!>!
@@ -1595,6 +1625,11 @@ static KumikoUI.Core.Models.KumikoColumnFactory.FromDictionaries(System.Collecti
 static KumikoUI.Core.Models.KumikoColumnFactory.FromType(System.Type! itemType) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>!
 static KumikoUI.Core.Models.KumikoLayoutState.Capture(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> KumikoUI.Core.Models.KumikoLayoutState!
 static KumikoUI.Core.Models.KumikoLayoutState.Capture(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoSelectionModel? selection, KumikoUI.Core.Models.ScrollState? scroll, KumikoUI.Core.Models.KumikoStyle? style, KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> KumikoUI.Core.Models.KumikoLayoutState!
+static KumikoUI.Core.Models.KumikoColumnFilterState.FromCondition(string! columnKey, KumikoUI.Core.Models.FilterCondition! condition1, KumikoUI.Core.Models.FilterCondition? condition2 = null, KumikoUI.Core.Models.FilterCombination combination = KumikoUI.Core.Models.FilterCombination.And) -> KumikoUI.Core.Models.KumikoColumnFilterState!
+static KumikoUI.Core.Models.KumikoColumnFilterState.FromValues(string! columnKey, System.Collections.Generic.IEnumerable<string!>! values) -> KumikoUI.Core.Models.KumikoColumnFilterState!
+static KumikoUI.Core.Models.KumikoSortState.operator !=(KumikoUI.Core.Models.KumikoSortState? left, KumikoUI.Core.Models.KumikoSortState? right) -> bool
+static KumikoUI.Core.Models.KumikoSortState.operator ==(KumikoUI.Core.Models.KumikoSortState? left, KumikoUI.Core.Models.KumikoSortState? right) -> bool
+static KumikoUI.Core.Models.KumikoViewState.FromLayoutState(KumikoUI.Core.Models.KumikoLayoutState! layout) -> KumikoUI.Core.Models.KumikoViewState!
 static KumikoUI.Core.Rendering.TextCellRenderer.DrawSearchHighlight(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) -> void
 virtual KumikoUI.Core.Models.KumikoRowHeightResolver.Invoke(in KumikoUI.Core.Models.KumikoRowHeightContext context) -> float?
 virtual KumikoUI.Core.Rendering.TextCellRenderer.MeasureHeight(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) -> float?

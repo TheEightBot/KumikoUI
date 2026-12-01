@@ -22,6 +22,19 @@ public partial class MvvmActionsPage : ContentPage
         _viewModel.LoadData();
     }
 
+    // The view state outlives the page, so the view model listens to it only while the page is shown.
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _viewModel.StartWatchingView();
+    }
+
+    protected override void OnDisappearing()
+    {
+        _viewModel.StopWatchingView();
+        base.OnDisappearing();
+    }
+
     private async void OnDeleteRequested(object? sender, Employee employee)
     {
         bool confirmed = await DisplayAlertAsync(
@@ -78,7 +91,77 @@ public class MvvmActionsViewModel : INotifyPropertyChanged
         ClearSelectionCommand = new Command(() => SelectedEmployee = null);
         DeleteCommand = new Command<Employee>(e => DeleteRequested?.Invoke(this, e));
         ViewDetailsCommand = new Command<Employee>(e => ViewDetailsRequested?.Invoke(this, e));
+        SortBySalaryCommand = new Command(() =>
+        {
+            // One batch: the grid rebuilds once
+            using (EmployeesView.DeferChanges())
+            {
+                EmployeesView.Sorts.Clear();
+                EmployeesView.Sorts.Add(new KumikoSortState("Salary", KumikoSortDirection.Descending));
+                EmployeesView.Sorts.Add(new KumikoSortState("Name", KumikoSortDirection.Ascending));
+            }
+        });
+        ResetViewCommand = new Command(() =>
+        {
+            using (EmployeesView.DeferChanges())
+            {
+                EmployeesView.Clear();
+                EmployeesView.Sorts.Add(new KumikoSortState("Name", KumikoSortDirection.Ascending));
+            }
+        });
     }
+
+    // Kept for the life of the app, as an app-level view model or a navigation service would keep it, so the
+    // sort and filters survive leaving and re-opening the page (each visit builds a new page and view model).
+    private static readonly KumikoViewState SharedEmployeesView = CreateDefaultView();
+
+    private static KumikoViewState CreateDefaultView()
+    {
+        var view = new KumikoViewState();
+        view.Sorts.Add(new KumikoSortState("Name", KumikoSortDirection.Ascending));
+        return view;
+    }
+
+    /// <summary>
+    /// Bound to the grid's <c>ViewState</c>: the sort, filters and grouping. The grid applies it and writes the user's
+    /// changes back into it.
+    /// </summary>
+    public KumikoViewState EmployeesView => SharedEmployeesView;
+
+    /// <summary>The current sort and filters, as the view model sees them.</summary>
+    public string ViewSummary
+    {
+        get
+        {
+            string sort = EmployeesView.Sorts.Count == 0
+                ? "none"
+                : string.Join(", ", EmployeesView.Sorts.Select(s =>
+                    s.ColumnKey + (s.Direction == KumikoSortDirection.Descending ? " ↓" : " ↑")));
+            string filters = EmployeesView.Filters.Count == 0
+                ? "none"
+                : string.Join(", ", EmployeesView.Filters.Select(f => f.ColumnKey));
+            return $"View model's view: sort {sort}; filters {filters}";
+        }
+    }
+
+    /// <summary>Sorts by salary from the view model; the grid follows.</summary>
+    public ICommand SortBySalaryCommand { get; }
+
+    /// <summary>Puts the default view back.</summary>
+    public ICommand ResetViewCommand { get; }
+
+    /// <summary>Follow <see cref="EmployeesView"/> to keep <see cref="ViewSummary"/> current.</summary>
+    public void StartWatchingView()
+    {
+        EmployeesView.Changed -= OnViewChanged;
+        EmployeesView.Changed += OnViewChanged;
+        OnPropertyChanged(nameof(ViewSummary));
+    }
+
+    /// <summary>Stop following <see cref="EmployeesView"/>, so the shared state does not keep this view model alive.</summary>
+    public void StopWatchingView() => EmployeesView.Changed -= OnViewChanged;
+
+    private void OnViewChanged(object? sender, EventArgs e) => OnPropertyChanged(nameof(ViewSummary));
 
     /// <summary>The collection bound to the KumikoDataGrid.</summary>
     public ObservableCollection<Employee> Employees { get; } = new();
