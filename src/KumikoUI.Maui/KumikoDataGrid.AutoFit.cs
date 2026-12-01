@@ -11,7 +11,7 @@ public partial class KumikoDataGrid
     /// <summary>
     /// Fits every visible column (or the given ones) to its header and its content, as a double-click on a resize
     /// grip does for one: the widths become explicit and a Star or Auto column switches to
-    /// <see cref="ColumnSizeMode.Fixed"/>, so they stay put and <see cref="GetLayoutState"/> saves them. The grid
+    /// <see cref="ColumnSizeMode.Fixed"/>, so they stay put and <see cref="GetLayoutState()"/> saves them. The grid
     /// redraws once. <see cref="KumikoAutoFitScope.Sampled"/>, the default, gives the same widths as the double-click
     /// and costs the same on any number of rows; <see cref="KumikoAutoFitScope.AllRows"/> measures every data row,
     /// one text measurement per cell (rows times columns: 100,000 rows in 20 columns is two million), so prefer
