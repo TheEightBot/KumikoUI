@@ -413,6 +413,16 @@ public partial class KumikoDataGrid
         remove => _dataSource.FilterChanged -= value;
     }
 
+    /// <summary>
+    /// Raised each time a column's filter popup builds its value list, so an app can add, remove, reorder and
+    /// relabel the entries (see <see cref="KumikoSource.FilterValuesLoading"/>).
+    /// </summary>
+    public event EventHandler<KumikoFilterValuesLoadingEventArgs>? FilterValuesLoading
+    {
+        add => _dataSource.FilterValuesLoading += value;
+        remove => _dataSource.FilterValuesLoading -= value;
+    }
+
     /// <summary>Raised once for every change to the data or the visible rows (see <see cref="KumikoSource.ViewChanged"/>).</summary>
     public event EventHandler<KumikoViewChangedEventArgs>? ViewChanged
     {
