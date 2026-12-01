@@ -56,4 +56,40 @@ public sealed record KumikoExportOptions
     /// of on a thread-pool thread (the default). Set it when the items' getters are not thread-safe.
     /// </summary>
     public bool ReadOnCallerThread { get; init; }
+
+    /// <summary>
+    /// A callback run for every cell of every kind of row (header, data, group header, group and table summary) just before
+    /// a format writes it, to change the cell's value, text or style, or to skip it (see <see cref="KumikoExportingCell"/>).
+    /// <c>null</c> (the default) writes the cells as they are. A group header row has one cell, the title, in the first column.
+    /// </summary>
+    /// <remarks>
+    /// It runs on the thread that reads the values: a thread-pool thread by default, the calling thread with
+    /// <see cref="ReadOnCallerThread"/>. A callback that touches UI state must set <see cref="ReadOnCallerThread"/>. It
+    /// runs once per cell and pass over the rows; the PDF exporter with <c>MeasurePageCount</c> reads the rows twice and
+    /// calls it twice.
+    /// </remarks>
+    public Action<KumikoExportingCell>? ExportingCell { get; init; }
+
+    /// <summary>
+    /// The style of a data cell, the same function as <see cref="KumikoStyle.CellStyleResolver"/> (pass
+    /// <c>grid.GridStyle.CellStyleResolver</c>). Used only with <see cref="ApplyCellStyles"/>, by the Excel and PDF
+    /// exporters. A <see cref="KumikoSource"/> does not hold the style, so the resolver is given here. It runs where
+    /// values are read (see <see cref="ExportingCell"/>), so it has to be thread-safe unless <see cref="ReadOnCallerThread"/> is set.
+    /// </summary>
+    public Func<object, KumikoColumn, KumikoCellStyle?>? CellStyleResolver { get; init; }
+
+    /// <summary>
+    /// The style of a data row, the same function as <see cref="KumikoStyle.RowStyleResolver"/> (pass
+    /// <c>grid.GridStyle.RowStyleResolver</c>). Used only with <see cref="ApplyCellStyles"/>: its background, text color
+    /// and font sit under the cell's own style, as on screen. Threading as for <see cref="CellStyleResolver"/>.
+    /// </summary>
+    public Func<object, KumikoRowStyle?>? RowStyleResolver { get; init; }
+
+    /// <summary>
+    /// Whether the Excel and PDF exporters carry cell styles into the file: the resolvers' styles, the column's
+    /// <see cref="KumikoColumn.CellStyle"/>, and a style an <see cref="ExportingCell"/> callback sets.
+    /// Background color, text color, font (family, size, bold, italic) and text alignment are written; padding is not.
+    /// CSV ignores styles. Default: <c>false</c>.
+    /// </summary>
+    public bool ApplyCellStyles { get; init; }
 }

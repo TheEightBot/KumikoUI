@@ -24,6 +24,15 @@ namespace KumikoUI.Export.Excel;
 /// columns; longer text than the 32,767 characters a cell holds is cut. The writer uses only BCL types (no reflection),
 /// so it is trimming and Native AOT safe.
 /// </para>
+/// <para>
+/// <see cref="KumikoExportOptions.ExportingCell"/> can change a cell's value, text or style, or skip it, and with
+/// <see cref="KumikoExportOptions.ApplyCellStyles"/> the cell styles of the grid (<see cref="KumikoExportOptions.CellStyleResolver"/>,
+/// <see cref="KumikoExportOptions.RowStyleResolver"/> and the columns' <c>CellStyle</c>) are written as cell formats: background
+/// as the fill, text color and font as the font, text alignment as the alignment, over the column's number format. Equal styles
+/// share one cell format. Excel limits a workbook to 512 fonts and 64,000 cell formats; a cell whose style would pass a limit
+/// keeps the look of its column and row kind. With cell styles the style sheet is the last part of the package, because the
+/// formats are only known after the sheet has been written.
+/// </para>
 /// </remarks>
 public sealed class KumikoXlsxExporter : IKumikoExporter
 {
@@ -73,7 +82,7 @@ public sealed class KumikoXlsxExporter : IKumikoExporter
         cancellationToken.ThrowIfCancellationRequested();
 
         // The snapshot reads the source: this runs on the caller's thread, before the first await.
-        var snapshot = KumikoExportSnapshot.Create(source, options, KumikoExportValueMode.RawValue);
+        var snapshot = KumikoExportSnapshot.CreateForFormat(source, options, KumikoExportValueMode.RawValue, FormatName);
         var resolved = snapshot.Options;
         int outlineLevels = resolved.GroupLayout == KumikoExportGroupLayout.Rows && resolved.Rows != KumikoExportRows.All
             ? source.GroupDescriptions.Count
@@ -94,7 +103,11 @@ public sealed class KumikoXlsxExporter : IKumikoExporter
                 await WritePartAsync(archive, "docProps/core.xml", part, x => XlsxPackage.CoreProperties(x, _xlsx.Title, _xlsx.Author), cancellationToken).ConfigureAwait(onCaller);
             await WritePartAsync(archive, "xl/workbook.xml", part, x => XlsxPackage.Workbook(x, layout), cancellationToken).ConfigureAwait(onCaller);
             await WritePartAsync(archive, "xl/_rels/workbook.xml.rels", part, XlsxPackage.WorkbookRelationships, cancellationToken).ConfigureAwait(onCaller);
-            await WritePartAsync(archive, "xl/styles.xml", part, layout.Styles.Write, cancellationToken).ConfigureAwait(onCaller);
+            // Cell styles derive formats while the sheet is streamed, so with them the style sheet follows the sheet; the
+            // order of the parts of a package does not matter to a reader.
+            bool stylesAfterSheet = resolved.ApplyCellStyles;
+            if (!stylesAfterSheet)
+                await WritePartAsync(archive, "xl/styles.xml", part, layout.Styles.Write, cancellationToken).ConfigureAwait(onCaller);
 
             // The sheet is streamed: rows are encoded and compressed as they are read.
             var entry = archive.CreateEntry("xl/worksheets/sheet1.xml", CompressionLevel.Fastest);
@@ -114,6 +127,9 @@ public sealed class KumikoXlsxExporter : IKumikoExporter
                 writer.WriteEnd(sink.Buffer);
                 await sink.CompleteAsync(cancellationToken).ConfigureAwait(onCaller);
             }
+
+            if (stylesAfterSheet)
+                await WritePartAsync(archive, "xl/styles.xml", part, layout.Styles.Write, cancellationToken).ConfigureAwait(onCaller);
         }
 
         await destination.FlushAsync(cancellationToken).ConfigureAwait(onCaller);

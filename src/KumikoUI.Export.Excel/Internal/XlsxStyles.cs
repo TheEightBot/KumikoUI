@@ -1,5 +1,6 @@
 using System.Globalization;
 using KumikoUI.Core.Export;
+using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
 
 namespace KumikoUI.Export.Excel.Internal;
@@ -10,9 +11,19 @@ internal enum XlsxRowStyle { Data = 0, Header = 1, GroupHeader = 2, GroupSummary
 /// <summary>What a cell holds, which decides its number format.</summary>
 internal enum XlsxValueKind { Text = 0, Number = 1, DateTime = 2, Date = 3, Time = 4, Duration = 5, General = 6 }
 
+/// <summary>The limits on what per-cell styles may add to the style sheet; past them a cell keeps the look of its column.</summary>
+/// <param name="MaxFonts">The most fonts in the workbook (Excel keeps 512 per workbook).</param>
+/// <param name="MaxCellFormats">The most cell formats (Excel allows 64,000 unique cell formats).</param>
+/// <param name="MaxFills">The most fills.</param>
+internal readonly record struct XlsxStyleLimits(int MaxFonts = 512, int MaxCellFormats = 64_000, int MaxFills = 64_000);
+
+/// <summary>A font of the style sheet: what a cell style can change about it, and the look of the grid's own rows.</summary>
+internal readonly record struct XlsxFont(bool Bold, bool Italic, double Size, string Name, string? Color);
+
 /// <summary>
-/// The style sheet (<c>xl/styles.xml</c>). It has to be written before the sheet, so every cell format a column can need
-/// is built from the column list up front: one per kind of row and kind of value, deduplicated.
+/// The style sheet (<c>xl/styles.xml</c>). The cell formats of every column are built from the column list up front: one
+/// per kind of row and kind of value, deduplicated. With <see cref="KumikoExportOptions.ApplyCellStyles"/> a cell's own
+/// style derives more formats while the sheet is streamed, so the sheet is written first and this part after it.
 /// </summary>
 internal sealed class XlsxStyles
 {
@@ -21,15 +32,20 @@ internal sealed class XlsxStyles
 
     private readonly Dictionary<string, int> _numFmtIds = new(StringComparer.Ordinal);
     private readonly List<(int Id, string Code)> _numFmts = new();
-    private readonly List<string> _fonts = new();
+    private readonly List<XlsxFont> _fonts = new();
+    private readonly Dictionary<XlsxFont, int> _fontIds = new();
     private readonly List<string> _fills = new();
+    private readonly Dictionary<string, int> _fillIds = new(StringComparer.Ordinal);
     private readonly Dictionary<(int NumFmt, int Font, int Fill, int Align), int> _xfIds = new();
     private readonly List<(int NumFmt, int Font, int Fill, int Align)> _xfs = new();
     private readonly (int Font, int Fill)[] _rowLooks = new (int, int)[RowStyles];
+    private readonly Dictionary<DerivedKey, int> _derived = new();
+    private readonly XlsxStyleLimits _limits;
 
-    public XlsxStyles(KumikoXlsxOptions xlsx)
+    public XlsxStyles(KumikoXlsxOptions xlsx, XlsxStyleLimits? limits = null)
     {
-        _fonts.Add(Font(bold: false, color: null)); // 0: the default font
+        _limits = limits ?? new XlsxStyleLimits(MaxFonts: 512, MaxCellFormats: 64_000, MaxFills: 64_000);
+        AddFont(new XlsxFont(false, false, 11, "Calibri", null)); // 0: the default font
         _fills.Add("<fill><patternFill patternType=\"none\"/></fill>");
         _fills.Add("<fill><patternFill patternType=\"gray125\"/></fill>"); // fills 0 and 1 are reserved by Excel
         Xf(0, 0, 0, 0); // xf 0: the default cell format
@@ -45,13 +61,122 @@ internal sealed class XlsxStyles
         }
         else
         {
-            _fonts.Add(Font(bold: true, color: null)); // 1: bold
-            for (int r = 1; r < RowStyles; r++) _rowLooks[r] = (1, 0);
+            int bold = AddFont(new XlsxFont(true, false, 11, "Calibri", null)); // 1: bold
+            for (int r = 1; r < RowStyles; r++) _rowLooks[r] = (bold, 0);
         }
     }
 
     /// <summary>Whether header, group and summary rows have a fill, so their empty cells are written to paint the band.</summary>
     public bool HasRowFills { get; private set; }
+
+    /// <summary>The number of cell formats so far.</summary>
+    public int CellFormatCount => _xfs.Count;
+
+    /// <summary>The number of fonts so far.</summary>
+    public int FontCount => _fonts.Count;
+
+    /// <summary>The number of fills so far.</summary>
+    public int FillCount => _fills.Count;
+
+    /// <summary>Whether a cell's style was dropped (the cell keeps its column's look) because it would have passed a limit.</summary>
+    public bool LimitReached { get; private set; }
+
+    /// <summary>
+    /// The cell format of a cell with its own <paramref name="style"/> on top of the format <paramref name="baseXf"/>: the
+    /// background becomes the fill, the text color and font the font, the alignment the alignment. The number format of
+    /// the base is kept. Distinct combinations are made once. Past a limit of the style sheet the base format is returned
+    /// and <see cref="LimitReached"/> is set.
+    /// </summary>
+    public int Derive(int baseXf, KumikoCellStyle style)
+    {
+        var (numFmt, font, fill, align) = _xfs[baseXf];
+        int? bg = style.BackgroundColor is { A: > 0 } b ? Pack(b) : null;
+        int? text = style.TextColor is { A: > 0 } t ? Pack(t) : null;
+        var own = style.Font;
+        int alignment = style.TextAlignment switch
+        {
+            KumikoTextAlignment.Left => 3,
+            KumikoTextAlignment.Center => 1,
+            KumikoTextAlignment.Right => 2,
+            _ => align,
+        };
+        var key = new DerivedKey(baseXf, bg, text, own, alignment);
+        if (_derived.TryGetValue(key, out int known)) return known;
+
+        int result = baseXf;
+        if (!TryDerive(numFmt, font, fill, bg, text, own, alignment, out int derived)) LimitReached = true;
+        else result = derived;
+        _derived[key] = result;
+        return result;
+    }
+
+    private bool TryDerive(int numFmt, int font, int fill, int? bg, int? text, KumikoFont? own, int alignment, out int xf)
+    {
+        xf = 0;
+        // Work out what would be new first, so nothing is added when the cell has to fall back.
+        var wanted = _fonts[font];
+        if (text is { } color) wanted = wanted with { Color = Rgb(color) };
+        if (own is { } f)
+        {
+            wanted = wanted with
+            {
+                Bold = wanted.Bold || f.IsBold,
+                Italic = f.IsItalic,
+                Size = f.Size > 0 ? Math.Clamp(Math.Round(f.Size * 0.75 * 2) / 2, 1, 409) : wanted.Size,
+                Name = string.IsNullOrWhiteSpace(f.Family) || f.Family == "Default" ? wanted.Name : f.Family,
+            };
+        }
+
+        int fontId = font;
+        if (wanted != _fonts[font] && !_fontIds.TryGetValue(wanted, out fontId))
+        {
+            if (_fonts.Count >= _limits.MaxFonts) return false;
+            fontId = -1;
+        }
+
+        int fillId = fill;
+        string? fillXml = null;
+        if (bg is { } background)
+        {
+            fillXml = "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"" + Rgb(background) + "\"/><bgColor indexed=\"64\"/></patternFill></fill>";
+            if (!_fillIds.TryGetValue(fillXml, out fillId))
+            {
+                if (_fills.Count >= _limits.MaxFills) return false;
+                fillId = -1;
+            }
+        }
+
+        // The cell format the new font and fill would get; it is new unless an identical one exists.
+        int nextFont = fontId >= 0 ? fontId : _fonts.Count;
+        int nextFill = fillXml == null ? fill : fillId >= 0 ? fillId : _fills.Count;
+        if (!_xfIds.ContainsKey((numFmt, nextFont, nextFill, alignment)) && _xfs.Count >= _limits.MaxCellFormats) return false;
+
+        if (fontId < 0) fontId = AddFont(wanted);
+        if (fillXml != null && fillId < 0)
+        {
+            _fills.Add(fillXml);
+            fillId = _fills.Count - 1;
+            _fillIds[fillXml] = fillId;
+        }
+
+        xf = Xf(numFmt, fontId, fillXml != null ? fillId : fill, alignment);
+        return true;
+    }
+
+    private int AddFont(XlsxFont font)
+    {
+        if (_fontIds.TryGetValue(font, out int id)) return id;
+        id = _fonts.Count;
+        _fonts.Add(font);
+        _fontIds[font] = id;
+        return id;
+    }
+
+    private static int Pack(KumikoColor color) => (color.R << 16) | (color.G << 8) | color.B;
+
+    private static string Rgb(int rgb) => string.Create(CultureInfo.InvariantCulture, $"FF{rgb:X6}");
+
+    private readonly record struct DerivedKey(int BaseXf, int? Background, int? TextColor, KumikoFont? Font, int Alignment);
 
     /// <summary>
     /// The cell formats of a column, indexed <c>[rowStyle * ValueKinds + valueKind]</c>; -1 where the column's
@@ -104,7 +229,7 @@ internal sealed class XlsxStyles
         }
 
         x.Raw("<fonts count=\"").Int(_fonts.Count).Raw("\">");
-        foreach (var font in _fonts) x.Raw(font);
+        foreach (var font in _fonts) x.Raw(FontXml(font));
         x.Raw("</fonts>");
         x.Raw("<fills count=\"").Int(_fills.Count).Raw("\">");
         foreach (var fill in _fills) x.Raw(fill);
@@ -125,7 +250,7 @@ internal sealed class XlsxStyles
                 continue;
             }
 
-            x.Raw(" applyAlignment=\"1\"><alignment horizontal=\"").Raw(align == 1 ? "center" : "right").Raw("\"/></xf>");
+            x.Raw(" applyAlignment=\"1\"><alignment horizontal=\"").Raw(align == 1 ? "center" : align == 2 ? "right" : "left").Raw("\"/></xf>");
         }
 
         x.Raw("</cellXfs>");
@@ -156,18 +281,26 @@ internal sealed class XlsxStyles
 
     private (int Font, int Fill) Look(KumikoColor text, KumikoColor background)
     {
-        _fonts.Add(Font(bold: true, color: text.A == 0 ? null : Rgb(text)));
-        int font = _fonts.Count - 1;
+        int font = AddFont(new XlsxFont(true, false, 11, "Calibri", text.A == 0 ? null : Rgb(text)));
         if (background.A == 0) return (font, 0);
-        _fills.Add("<fill><patternFill patternType=\"solid\"><fgColor rgb=\"" + Rgb(background) + "\"/><bgColor indexed=\"64\"/></patternFill></fill>");
+        string fill = "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"" + Rgb(background) + "\"/><bgColor indexed=\"64\"/></patternFill></fill>";
+        if (!_fillIds.TryGetValue(fill, out int fillId))
+        {
+            _fills.Add(fill);
+            fillId = _fills.Count - 1;
+            _fillIds[fill] = fillId;
+        }
+
         HasRowFills = true;
-        return (font, _fills.Count - 1);
+        return (font, fillId);
     }
 
     private static string Rgb(KumikoColor color) =>
         string.Create(CultureInfo.InvariantCulture, $"FF{color.R:X2}{color.G:X2}{color.B:X2}");
 
-    private static string Font(bool bold, string? color) =>
-        "<font>" + (bold ? "<b/>" : "") + "<sz val=\"11\"/>" + (color == null ? "" : "<color rgb=\"" + color + "\"/>")
-        + "<name val=\"Calibri\"/><family val=\"2\"/></font>";
+    private static string FontXml(XlsxFont font) =>
+        "<font>" + (font.Bold ? "<b/>" : "") + (font.Italic ? "<i/>" : "")
+        + "<sz val=\"" + font.Size.ToString("0.#", CultureInfo.InvariantCulture) + "\"/>"
+        + (font.Color == null ? "" : "<color rgb=\"" + font.Color + "\"/>")
+        + "<name val=\"" + System.Security.SecurityElement.Escape(font.Name) + "\"/><family val=\"2\"/></font>";
 }

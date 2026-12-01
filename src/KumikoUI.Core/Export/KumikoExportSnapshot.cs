@@ -25,10 +25,12 @@ public sealed class KumikoExportSnapshot
     private readonly KumikoComparer _comparer;
     private readonly bool _raw;
     private readonly int _firstDataColumn;
+    private readonly string _formatName;
 
     private KumikoExportSnapshot(KumikoExportOptions options, ExportEntry[] entries, KumikoExportColumn[] columns,
-        KumikoComparer comparer, bool raw, KumikoExportValueMode valueMode)
+        KumikoComparer comparer, bool raw, KumikoExportValueMode valueMode, string formatName)
     {
+        _formatName = formatName;
         Options = options;
         _entries = entries;
         _columns = columns;
@@ -75,9 +77,25 @@ public sealed class KumikoExportSnapshot
     /// <returns>The snapshot.</returns>
     /// <exception cref="ArgumentException">The options are invalid, for example <see cref="KumikoExportRows.Selected"/> without a selection, or no column to write.</exception>
     public static KumikoExportSnapshot Create(KumikoSource source, KumikoExportOptions? options = null,
-        KumikoExportValueMode autoValueMode = KumikoExportValueMode.DisplayText)
+        KumikoExportValueMode autoValueMode = KumikoExportValueMode.DisplayText) =>
+        CreateForFormat(source, options, autoValueMode, string.Empty);
+
+    /// <summary>
+    /// Takes a snapshot like <see cref="Create(KumikoSource, KumikoExportOptions?, KumikoExportValueMode)"/> for a format
+    /// that names itself, so <see cref="KumikoExportingCell.FormatName"/> tells the
+    /// <see cref="KumikoExportOptions.ExportingCell"/> callback which format is being written. Call it on the source's thread.
+    /// </summary>
+    /// <param name="source">The data source.</param>
+    /// <param name="options">What to export; <c>null</c> exports what the grid shows.</param>
+    /// <param name="autoValueMode">The mode <see cref="KumikoExportValueMode.Auto"/> stands for in the calling format.</param>
+    /// <param name="formatName">The format's <see cref="IKumikoExporter.FormatName"/>.</param>
+    /// <returns>The snapshot.</returns>
+    /// <exception cref="ArgumentException">The options are invalid, for example <see cref="KumikoExportRows.Selected"/> without a selection, or no column to write.</exception>
+    public static KumikoExportSnapshot CreateForFormat(KumikoSource source, KumikoExportOptions? options,
+        KumikoExportValueMode autoValueMode, string formatName)
     {
         ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(formatName);
         options ??= new KumikoExportOptions();
         if (!Enum.IsDefined(options.Rows)) throw new ArgumentException("Unknown row scope.", nameof(options));
         if (!Enum.IsDefined(options.GroupLayout)) throw new ArgumentException("Unknown group layout.", nameof(options));
@@ -117,7 +135,7 @@ public sealed class KumikoExportSnapshot
             columns.Add(new KumikoExportColumn(c, options.HeaderSelector?.Invoke(c) ?? c.Header ?? string.Empty, -1));
 
         return new KumikoExportSnapshot(options, entries, columns.ToArray(), comparer,
-            valueMode == KumikoExportValueMode.RawValue, valueMode);
+            valueMode == KumikoExportValueMode.RawValue, valueMode, formatName);
     }
 
     private static ExportEntry[] BuildEntries(ViewSnapshot? view, System.Collections.IList? allItems, bool rowLayout,
@@ -263,11 +281,15 @@ public sealed class KumikoExportSnapshot
         for (int c = 0; c < columns.Length; c++)
             if (!columns[c].IsGroupKey) readers[c] = new ItemReader(columns[c].Accessor, columns[c].PropertyName);
         var row = new KumikoExportRow(columns.Length);
+        var customizer = ExportCellCustomizer.IsNeeded(Options)
+            ? new ExportCellCustomizer(columns, Options, _comparer, _raw, _formatName)
+            : null;
 
         if (IncludeHeaders)
         {
             row.Begin(KumikoExportRowKind.Header, 0, null, columns.Length);
             for (int c = 0; c < columns.Length; c++) row.Set(c, columns[c].Header, columns[c].Header);
+            customizer?.Apply(row);
             yield return row;
         }
 
@@ -286,6 +308,7 @@ public sealed class KumikoExportSnapshot
                     FillSummary(row, entry.Summary!);
                     break;
             }
+            customizer?.Apply(row);
             yield return row;
         }
     }

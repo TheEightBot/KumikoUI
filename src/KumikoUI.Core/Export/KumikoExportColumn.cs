@@ -23,6 +23,7 @@ public sealed class KumikoExportColumn
             TextAlignment = column.TextAlignment;
             ColumnType = column.ColumnType;
             Accessor = column.ValueAccessor;
+            ColumnStyle = column.CellStyle;
         }
         else
         {
@@ -64,4 +65,7 @@ public sealed class KumikoExportColumn
     public bool IsFrozen { get; }
 
     internal Func<object, object?>? Accessor { get; }
+
+    /// <summary>The column's own <see cref="KumikoColumn.CellStyle"/> when the snapshot was taken.</summary>
+    internal KumikoCellStyle? ColumnStyle { get; }
 }

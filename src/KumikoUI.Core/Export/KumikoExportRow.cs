@@ -51,4 +51,6 @@ public sealed class KumikoExportRow
 
     internal void Set(int index, object? value, string text, SummaryType? summaryType = null) =>
         _cells[index] = new KumikoExportCell(value, text, summaryType);
+
+    internal void Replace(int index, in KumikoExportCell cell) => _cells[index] = cell;
 }

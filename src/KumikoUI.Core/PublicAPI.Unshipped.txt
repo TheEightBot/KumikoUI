@@ -277,7 +277,9 @@ KumikoUI.Core.Export.KumikoCsvOptions.QuoteAllFields.init -> void
 KumikoUI.Core.Export.KumikoCsvOptions.UseCultureListSeparator.get -> bool
 KumikoUI.Core.Export.KumikoCsvOptions.UseCultureListSeparator.init -> void
 KumikoUI.Core.Export.KumikoExportCell
+KumikoUI.Core.Export.KumikoExportCell.IsSkipped.get -> bool
 KumikoUI.Core.Export.KumikoExportCell.KumikoExportCell() -> void
+KumikoUI.Core.Export.KumikoExportCell.Style.get -> KumikoUI.Core.Models.KumikoCellStyle?
 KumikoUI.Core.Export.KumikoExportCell.SummaryType.get -> KumikoUI.Core.Models.SummaryType?
 KumikoUI.Core.Export.KumikoExportCell.Text.get -> string!
 KumikoUI.Core.Export.KumikoExportCell.Value.get -> object?
@@ -299,6 +301,10 @@ KumikoUI.Core.Export.KumikoExportGroupLayout.None = 2 -> KumikoUI.Core.Export.Ku
 KumikoUI.Core.Export.KumikoExportGroupLayout.Rows = 0 -> KumikoUI.Core.Export.KumikoExportGroupLayout
 KumikoUI.Core.Export.KumikoExportOptions
 KumikoUI.Core.Export.KumikoExportOptions.<Clone>$() -> KumikoUI.Core.Export.KumikoExportOptions!
+KumikoUI.Core.Export.KumikoExportOptions.ApplyCellStyles.get -> bool
+KumikoUI.Core.Export.KumikoExportOptions.ApplyCellStyles.init -> void
+KumikoUI.Core.Export.KumikoExportOptions.CellStyleResolver.get -> System.Func<object!, KumikoUI.Core.Models.KumikoColumn!, KumikoUI.Core.Models.KumikoCellStyle?>?
+KumikoUI.Core.Export.KumikoExportOptions.CellStyleResolver.init -> void
 KumikoUI.Core.Export.KumikoExportOptions.ColumnFilter.get -> System.Func<KumikoUI.Core.Models.KumikoColumn!, bool>?
 KumikoUI.Core.Export.KumikoExportOptions.ColumnFilter.init -> void
 KumikoUI.Core.Export.KumikoExportOptions.Columns.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>?
@@ -306,6 +312,8 @@ KumikoUI.Core.Export.KumikoExportOptions.Columns.init -> void
 KumikoUI.Core.Export.KumikoExportOptions.Culture.get -> System.Globalization.CultureInfo?
 KumikoUI.Core.Export.KumikoExportOptions.Culture.init -> void
 KumikoUI.Core.Export.KumikoExportOptions.Equals(KumikoUI.Core.Export.KumikoExportOptions? other) -> bool
+KumikoUI.Core.Export.KumikoExportOptions.ExportingCell.get -> System.Action<KumikoUI.Core.Export.KumikoExportingCell!>?
+KumikoUI.Core.Export.KumikoExportOptions.ExportingCell.init -> void
 KumikoUI.Core.Export.KumikoExportOptions.GroupLayout.get -> KumikoUI.Core.Export.KumikoExportGroupLayout
 KumikoUI.Core.Export.KumikoExportOptions.GroupLayout.init -> void
 KumikoUI.Core.Export.KumikoExportOptions.HeaderSelector.get -> System.Func<KumikoUI.Core.Models.KumikoColumn!, string!>?
@@ -319,6 +327,8 @@ KumikoUI.Core.Export.KumikoExportOptions.IncludeSummaries.init -> void
 KumikoUI.Core.Export.KumikoExportOptions.KumikoExportOptions() -> void
 KumikoUI.Core.Export.KumikoExportOptions.ReadOnCallerThread.get -> bool
 KumikoUI.Core.Export.KumikoExportOptions.ReadOnCallerThread.init -> void
+KumikoUI.Core.Export.KumikoExportOptions.RowStyleResolver.get -> System.Func<object!, KumikoUI.Core.Models.KumikoRowStyle?>?
+KumikoUI.Core.Export.KumikoExportOptions.RowStyleResolver.init -> void
 KumikoUI.Core.Export.KumikoExportOptions.Rows.get -> KumikoUI.Core.Export.KumikoExportRows
 KumikoUI.Core.Export.KumikoExportOptions.Rows.init -> void
 KumikoUI.Core.Export.KumikoExportOptions.Selection.get -> KumikoUI.Core.Export.KumikoExportSelection?
@@ -371,6 +381,20 @@ KumikoUI.Core.Export.KumikoExportValueMode
 KumikoUI.Core.Export.KumikoExportValueMode.Auto = 0 -> KumikoUI.Core.Export.KumikoExportValueMode
 KumikoUI.Core.Export.KumikoExportValueMode.DisplayText = 1 -> KumikoUI.Core.Export.KumikoExportValueMode
 KumikoUI.Core.Export.KumikoExportValueMode.RawValue = 2 -> KumikoUI.Core.Export.KumikoExportValueMode
+KumikoUI.Core.Export.KumikoExportingCell
+KumikoUI.Core.Export.KumikoExportingCell.Column.get -> KumikoUI.Core.Models.KumikoColumn?
+KumikoUI.Core.Export.KumikoExportingCell.ColumnIndex.get -> int
+KumikoUI.Core.Export.KumikoExportingCell.FormatName.get -> string!
+KumikoUI.Core.Export.KumikoExportingCell.Item.get -> object?
+KumikoUI.Core.Export.KumikoExportingCell.RowKind.get -> KumikoUI.Core.Export.KumikoExportRowKind
+KumikoUI.Core.Export.KumikoExportingCell.Skip.get -> bool
+KumikoUI.Core.Export.KumikoExportingCell.Skip.set -> void
+KumikoUI.Core.Export.KumikoExportingCell.Style.get -> KumikoUI.Core.Models.KumikoCellStyle?
+KumikoUI.Core.Export.KumikoExportingCell.Style.set -> void
+KumikoUI.Core.Export.KumikoExportingCell.Text.get -> string!
+KumikoUI.Core.Export.KumikoExportingCell.Text.set -> void
+KumikoUI.Core.Export.KumikoExportingCell.Value.get -> object?
+KumikoUI.Core.Export.KumikoExportingCell.Value.set -> void
 KumikoUI.Core.Export.KumikoFormulaInjection
 KumikoUI.Core.Export.KumikoFormulaInjection.None = 1 -> KumikoUI.Core.Export.KumikoFormulaInjection
 KumikoUI.Core.Export.KumikoFormulaInjection.Prefix = 0 -> KumikoUI.Core.Export.KumikoFormulaInjection
@@ -999,6 +1023,7 @@ static KumikoUI.Core.Export.KumikoExportSelection.FromItems(System.Collections.G
 static KumikoUI.Core.Export.KumikoExportSelection.FromRows(System.Collections.Generic.IEnumerable<int>! visibleRows) -> KumikoUI.Core.Export.KumikoExportSelection!
 static KumikoUI.Core.Export.KumikoExportSelection.FromSelection(KumikoUI.Core.Models.KumikoSelectionModel! selection) -> KumikoUI.Core.Export.KumikoExportSelection!
 static KumikoUI.Core.Export.KumikoExportSnapshot.Create(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Export.KumikoExportOptions? options = null, KumikoUI.Core.Export.KumikoExportValueMode autoValueMode = KumikoUI.Core.Export.KumikoExportValueMode.DisplayText) -> KumikoUI.Core.Export.KumikoExportSnapshot!
+static KumikoUI.Core.Export.KumikoExportSnapshot.CreateForFormat(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Export.KumikoExportOptions? options, KumikoUI.Core.Export.KumikoExportValueMode autoValueMode, string! formatName) -> KumikoUI.Core.Export.KumikoExportSnapshot!
 static KumikoUI.Core.Input.KumikoShortcut.operator !=(KumikoUI.Core.Input.KumikoShortcut left, KumikoUI.Core.Input.KumikoShortcut right) -> bool
 static KumikoUI.Core.Input.KumikoShortcut.operator ==(KumikoUI.Core.Input.KumikoShortcut left, KumikoUI.Core.Input.KumikoShortcut right) -> bool
 static KumikoUI.Core.Layout.KumikoScroller.GetRowHeight(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoStyle! style, int row) -> float

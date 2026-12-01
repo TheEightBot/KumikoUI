@@ -32,7 +32,7 @@ All four packages share one version. Keep them on the same version.
 - `SkiaDrawingContext`: the `IDrawingContext` implementation over an `SKCanvas`.
 - `SkiaResourceCache`: a bounded cache of typefaces, fonts and paints, so steady-state frames create no native Skia objects. Keep one per control and dispose it with the control.
 - `SkiaFontRegistrar`: registers custom typefaces (CJK, icon fonts) by family name for use in grid styles.
-- `KumikoPdfExporter` and `ExportToPdfAsync` (namespace `KumikoUI.SkiaSharp.Export`): export a grid's rows as a paginated PDF with a repeated header row and group headers, drawn through SkiaSharp's PDF backend with the fonts embedded. See the [export guide](https://github.com/TheEightBot/KumikoUI/blob/main/docs/EXPORT.md#pdf).
+- `KumikoPdfExporter` and `ExportToPdfAsync` (namespace `KumikoUI.SkiaSharp.Export`): export a grid's rows as a paginated PDF with a repeated header row and group headers, drawn through SkiaSharp's PDF backend with the fonts embedded. With `KumikoExportOptions.ApplyCellStyles` the grid's cell and row style resolvers and a per-cell `ExportingCell` callback restyle the cells. See the [export guide](https://github.com/TheEightBot/KumikoUI/blob/main/docs/EXPORT.md#pdf).
 
 It depends on KumikoUI.Core and SkiaSharp.
 

@@ -11,7 +11,8 @@ namespace SampleApp.Maui;
 /// <c>ExportToCsvAsync</c>, <c>ExportToExcelAsync</c> (the KumikoUI.Export.Excel package) or <c>ExportToPdfAsync</c>
 /// (KumikoUI.SkiaSharp) to a file in the cache directory and handed to the platform's share sheet, which offers saving
 /// it (Files on iOS, the document picker on Mac Catalyst, "Save as" on Windows). Select rows or group the grid and
-/// export again.
+/// export again. "Mask names, keep colors" shows the per-cell callback (#385): the Name column is masked and the
+/// grid's conditional colors are written into the Excel and PDF files.
 /// </summary>
 public partial class ExportPage : ContentPage
 {
@@ -21,6 +22,10 @@ public partial class ExportPage : ContentPage
     {
         InitializeComponent();
         kumiko.ItemsSource = ShowcaseData.CreateRows(250, _ => "");
+        // The grid's own conditional colors (high salaries, top scores, inactive rows): the export can carry them.
+        var style = kumiko.GridStyle;
+        ShowcaseData.Apply(style);
+        kumiko.GridStyle = style;
     }
 
     private void OnGroupChanged(object? sender, CheckedChangedEventArgs e)
@@ -46,6 +51,19 @@ public partial class ExportPage : ContentPage
             {
                 Rows = KumikoExportRows.Selected,
                 Selection = KumikoExportSelection.FromSelection(kumiko.Selection),
+            };
+        }
+
+        if (maskCheck.IsChecked)
+        {
+            // Per-cell control: the Name column is masked, and the grid's cell and row colors reach the Excel and PDF files.
+            // The resolvers and the callback run on the thread that reads the values (a pool thread), so they keep no state.
+            options = options with
+            {
+                ApplyCellStyles = true,
+                CellStyleResolver = kumiko.GridStyle.CellStyleResolver,
+                RowStyleResolver = kumiko.GridStyle.RowStyleResolver,
+                ExportingCell = ShowcaseData.MaskName,
             };
         }
 
