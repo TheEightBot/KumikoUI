@@ -729,7 +729,7 @@ kumiko.DataSource.SetDisplayIndex(total, 0); // first in its pane
 
 ### Saving and restoring the layout
 
-`GetLayoutState()` takes what the user can change: column order, width, visibility and freeze mode, the sort, the column filters and the grouping. `KumikoLayoutState.ToJson()` turns it into a string to keep in a file or in preferences (MAUI's `Preferences`, Uno's `ApplicationData.Current.LocalSettings`), and `ApplyLayoutState` puts it back:
+`GetLayoutState()` takes what the user can change: column order, width, visibility and freeze mode, the sort, the column filters, the filter expression and the grouping. `KumikoLayoutState.ToJson()` turns it into a string to keep in a file or in preferences (MAUI's `Preferences`, Uno's `ApplicationData.Current.LocalSettings`), and `ApplyLayoutState` puts it back:
 
 ```csharp
 string layoutPath = Path.Combine(
@@ -745,7 +745,7 @@ if (File.Exists(layoutPath))
 
 The JSON comes from a System.Text.Json source generator, so it works with Native AOT and full trimming. `FromJson` ignores properties it does not know and throws a `JsonException` for text that is not a layout.
 
-Columns are matched by name: `KumikoColumn.Key` when you set it, otherwise `PropertyName`. Give a column a `Key` when it has no property name (a template or action column) or when two columns show the same property; a column with neither is not saved. Saved layouts survive changes to the columns: a saved column the grid no longer has is ignored, and a column the layout does not mention keeps its place and settings. The sort and the grouping are replaced as a whole. Restoring is one change (one rebuild); it raises the sort and filter events. A predicate set with `DataSource.SetFilter` and delegates such as `GroupDescription.KeySelector` are not saved; a saved group whose property is already grouped by keeps your `GroupDescription` with its selectors. Without a host control, `KumikoLayoutState.Capture(source)` and `state.ApplyTo(source)` do the same on a `KumikoSource`.
+Columns are matched by name: `KumikoColumn.Key` when you set it, otherwise `PropertyName`. Give a column a `Key` when it has no property name (a template or action column) or when two columns show the same property; a column with neither is not saved. Saved layouts survive changes to the columns: a saved column the grid no longer has is ignored, and a column the layout does not mention keeps its place and settings. The sort, the grouping and the filter expression are replaced as a whole (a layout saved before filter expressions existed has none and leaves the current one in place). Restoring is one change (one rebuild); it raises the sort and filter events and `FilterExpressionChanged`. A predicate set with `DataSource.SetFilter` and delegates such as `GroupDescription.KeySelector` are not saved; a saved group whose property is already grouped by keeps your `GroupDescription` with its selectors. Without a host control, `KumikoLayoutState.Capture(source)` and `state.ApplyTo(source)` do the same on a `KumikoSource`.
 
 By default a layout holds the columns and the grouping, as in version 1. Version 2 of the format can also hold which groups are expanded, the selection, the scroll position and the summary rows. Ask for them with `KumikoLayoutCaptureOptions`, when you save and again when you restore:
 
@@ -1216,6 +1216,32 @@ kumiko.FilterValuesLoading += (_, e) =>
 ```
 
 The Filter Popup page of both sample apps shows a relabeled State list and a reordered Status list.
+
+#### Filter expressions across columns
+
+Column filters each narrow the rows on their own. For "Region is West **or** Revenue over 1M", or "(Status is Open **and** Priority is High) **or** Owner is me", set a filter expression: a tree of groups (all of, any of, optionally negated) of conditions on columns. A row must pass it as well as the column filters and the predicate. Set it with the grid's `FilterExpression` property (bindable on MAUI, a dependency property on Uno, two-way) or `DataSource.SetFilterExpression`:
+
+```csharp
+// (Status is Open AND Priority over 2) OR Owner is me, and NOT Region is North
+kumiko.FilterExpression = KumikoFilterExpression.And(
+    KumikoFilterExpression.Or(
+        KumikoFilterExpression.And(
+            KumikoFilterExpression.Where("Status", new FilterCondition { TextOperator = TextFilterOperator.Equals, Value = "Open" }),
+            KumikoFilterExpression.Where("Priority", new FilterCondition { NumericOperator = NumericFilterOperator.GreaterThan, Value = 2d })),
+        KumikoFilterExpression.Where("Owner", new FilterCondition { TextOperator = TextFilterOperator.Equals, Value = "me" })),
+    KumikoFilterExpression.Not(
+        KumikoFilterExpression.Where("Region", new FilterCondition { TextOperator = TextFilterOperator.Equals, Value = "North" })));
+
+// Change it: the grid holds a read-only copy, so edit a clone and set that
+var edited = kumiko.FilterExpression!.Clone();
+edited.Children.RemoveAt(1);
+kumiko.FilterExpression = edited;
+
+kumiko.FilterExpressionChanged += (_, e) => Console.WriteLine(e.NewExpression is null ? "cleared" : "changed");
+kumiko.FilterExpression = null; // or DataSource.ClearAllFilters(), which clears it with the column filters
+```
+
+A condition names its column by `KumikoColumn.Key`, else `PropertyName` (as saved layouts do), and is evaluated by the column's type, with the operators and values of the filter popup's conditions; on a Boolean column it matches the cells equal to its `Value`. Columns are matched at every rebuild, so an expression set before the columns exist (generated ones, say) applies once they do; a condition on a column the grid does not have is inactive, and so is a group with no active conditions (an empty group keeps every row). The expression is not limited to columns that allow filtering. Unlike `SetFilter`, it is saved with the layout, it runs on the background worker for large sources, and only changes to the properties its columns read rebuild the view. Trees are at most `KumikoFilterExpression.MaxDepth` (16) levels deep. A drawn editor for expressions is planned; apps that filter on a server can read `FilterExpression` and translate it.
 
 ### Keeping the view in the view model
 

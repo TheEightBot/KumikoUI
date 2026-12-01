@@ -97,6 +97,9 @@ internal sealed class ViewBuildSettings
 
     /// <summary>The grid-wide search, when it hides rows that do not match (#317); null otherwise.</summary>
     public SearchSpec? Search { get; init; }
+
+    /// <summary>The cross-column filter expression, when it has an active condition (#408); null otherwise.</summary>
+    public FilterExpressionSpec? Expression { get; init; }
     public required SortSpec[] Sorts { get; init; }
     public required GroupSpec[] Groups { get; init; }
     public required IReadOnlyDictionary<GroupKeyPath, bool> ExpandedState { get; init; }
@@ -207,19 +210,24 @@ internal sealed partial class ViewBuilder
         var filters = _s.Filters;
         var predicate = _s.Predicate;
         var search = _s.Search;
+        var expression = _s.Expression;
         for (int i = 0; i < _items.Count; i++)
         {
             Check(i);
             if (_items[i] is not { } item)
                 continue; // null items never become rows
-            if (predicate == null && filters.Length == 0 && search == null || Passes(item, predicate, filters, _s.Comparer, search))
+            if (predicate == null && filters.Length == 0 && search == null && expression == null ||
+                Passes(item, predicate, filters, _s.Comparer, search, expression))
                 indices.Add(i);
         }
     }
 
-    /// <summary>Whether an item passes the filter predicate, the grid-wide search (in filter mode) and the column filters.</summary>
+    /// <summary>
+    /// Whether an item passes the filter predicate, the grid-wide search (in filter mode), the column filters and the
+    /// cross-column filter expression (#408).
+    /// </summary>
     public static bool Passes(object item, Func<object, bool>? predicate, FilterSpec[] filters, KumikoComparer comparer,
-        SearchSpec? search = null)
+        SearchSpec? search = null, FilterExpressionSpec? expression = null)
     {
         if (predicate != null && !predicate(item))
             return false;
@@ -236,7 +244,7 @@ internal sealed partial class ViewBuilder
                 return false;
         }
 
-        return true;
+        return expression == null || expression.Evaluate(item);
     }
 
     // ── Sort ─────────────────────────────────────────────────────

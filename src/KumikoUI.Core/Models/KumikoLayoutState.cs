@@ -3,11 +3,11 @@ using System.Text.Json;
 namespace KumikoUI.Core.Models;
 
 /// <summary>
-/// A grid's user-adjustable layout: column order, width, visibility and freeze mode, the sort, the column filters
-/// and the grouping, and optionally the expanded groups, selection, scroll position and summary rows. Take one with
-/// <see cref="Capture(KumikoSource)"/> (or the hosts' <c>GetLayoutState()</c>), store it with
-/// <see cref="ToJson"/>, and put it back with <see cref="FromJson"/> and <see cref="ApplyTo(KumikoSource)"/> (or the
-/// hosts' <c>ApplyLayoutState()</c>).
+/// A grid's user-adjustable layout: column order, width, visibility and freeze mode, the sort, the column filters,
+/// the cross-column filter expression and the grouping, and optionally the expanded groups, selection, scroll
+/// position and summary rows. Take one with <see cref="Capture(KumikoSource)"/> (or the hosts'
+/// <c>GetLayoutState()</c>), store it with <see cref="ToJson"/>, and put it back with <see cref="FromJson"/> and
+/// <see cref="ApplyTo(KumikoSource)"/> (or the hosts' <c>ApplyLayoutState()</c>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -95,6 +95,14 @@ public sealed class KumikoLayoutState
     /// <summary>The group summary rows; see <see cref="TableSummaryRows"/>.</summary>
     public List<KumikoSummaryRowLayoutState>? GroupSummaryRows { get; set; }
 
+    /// <summary>
+    /// The cross-column filter expression (<see cref="KumikoSource.FilterExpression"/>, #408). <see cref="Capture(KumikoSource)"/>
+    /// writes an empty group when the source has none, which clears the expression when the layout is applied; null
+    /// (a layout saved before expressions existed) leaves it as it is. Conditions name their columns by key, so a
+    /// condition on a column the grid no longer has is inactive.
+    /// </summary>
+    public KumikoFilterExpressionLayoutState? FilterExpression { get; set; }
+
     /// <summary>Take the current columns and grouping of <paramref name="source"/> (<see cref="KumikoLayoutParts.Default"/>).</summary>
     /// <param name="source">The data source whose columns and grouping to read.</param>
     /// <returns>A new layout, independent of the source.</returns>
@@ -133,7 +141,10 @@ public sealed class KumikoLayoutState
         var state = new KumikoLayoutState { Columns = null, Groups = null };
 
         if ((parts & KumikoLayoutParts.Columns) != 0)
+        {
             CaptureColumns(source, state);
+            state.FilterExpression = KumikoFilterExpressionLayoutState.From(source.FilterExpression); // #408
+        }
         if ((parts & KumikoLayoutParts.Grouping) != 0)
             CaptureGroups(source, state);
         if ((parts & KumikoLayoutParts.GroupExpansion) != 0)
@@ -269,7 +280,8 @@ public sealed class KumikoLayoutState
     /// <summary>
     /// Apply this layout to <paramref name="source"/> as one change (one rebuild, one
     /// <see cref="KumikoSource.ViewChanged"/>): the matched columns take the saved order among themselves (the
-    /// others keep their places), visibility, freeze mode, sizing and filter; the sort and the grouping are replaced.
+    /// others keep their places), visibility, freeze mode, sizing and filter; the sort, the grouping and the filter
+    /// expression are replaced.
     /// </summary>
     /// <remarks>
     /// The sort is set with <see cref="KumikoSource.SetSort"/> and the filters with
@@ -334,6 +346,12 @@ public sealed class KumikoLayoutState
                 source.RestoreGroupExpansion(DefaultGroupExpanded, ExpandedGroups);
             if ((parts & KumikoLayoutParts.Summaries) != 0)
                 ApplySummaries(source, TableSummaryRows, GroupSummaryRows);
+            if (FilterExpression != null && (parts & KumikoLayoutParts.Columns) != 0)
+            {
+                var expression = FilterExpression.ToExpression();
+                if (expression != null || source.FilterExpression != null)
+                    source.SetFilterExpression(expression); // raises FilterExpressionChanged
+            }
         }
         finally
         {
