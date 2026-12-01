@@ -68,6 +68,12 @@ public interface IKumikoControlEngine
     /// Handles one pointer event (press, move, release, hover, wheel, exit, cancel), already normalized to Core's
     /// types. The engine sets <see cref="KumikoPointerEventArgs.Handled"/> when it used the event.
     /// </summary>
+    /// <remarks>
+    /// Hosts forward every pointer, each with a stable <see cref="KumikoPointerEventArgs.PointerId"/> from its press to
+    /// its release, and leave it to the engine to choose: an engine with single-pointer input ignores the pointers
+    /// after the first (the grid does), and one that opts in to multi-pointer gestures feeds them all to a
+    /// <see cref="KumikoGestureRecognizer"/>.
+    /// </remarks>
     /// <param name="e">The pointer event, in logical units.</param>
     void HandlePointer(KumikoPointerEventArgs e);
 

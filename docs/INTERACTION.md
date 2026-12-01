@@ -21,6 +21,19 @@ Every timing, distance and target size the grid uses to read a gesture or play f
 | Editor list drag | 6 px | Core `DrawnComboBox`, `DrawnFilterPopup`, `DrawnScrollPicker` | Movement before a press in a list scrolls it instead of picking. Year list in `DrawnDatePicker`: 4 px. |
 | Pull to refresh | 64 px of indicator travel; half the finger's movement, at most 128 px | Core `KumikoInputController` (`PullToRefreshThreshold`), `PullToRefreshState` (`Resistance`, `MaxPullFactor`) | Finger or pen, with `IsPullToRefreshEnabled`. Only a pan that is mostly vertical past the pan threshold and starts with the grid at the top (within 0.5 px) pulls; moving back up shrinks the pull, then scrolls. A pan that starts lower, a fling, the wheel and a mouse never pull. Released at or past the threshold it refreshes; a canceled touch never does. Ignored while refreshing. |
 
+
+### Multi-pointer gestures for other controls
+
+The grid reads one pointer at a time (the stale pointer row above), and that is unchanged. A drawn control that wants pinch zoom or two-finger pan opts in with Core's `KumikoGestureRecognizer` (#448): it feeds every pointer event to `Process` (hosts forward every pointer with a stable `PointerId`, see `IKumikoControlEngine.HandlePointer`) and gets `KumikoGesture` steps through `IKumikoGestureHandler`.
+
+| What | Value | Where | Notes |
+|---|---|---|---|
+| Pan slop | 8 px | Core `KumikoGestureRecognizer.PanSlop` | One pointer moves this far before `PanStarted`; less is a tap and raises nothing. |
+| Pinch | two pointers | Core | The second press raises `PinchStarted` about the midpoint; each move raises `Pinch` with the change of distance as `Scale` and the midpoint's movement as the delta (a two-finger pan). A third pointer takes no part until one of the two lifts. Lifting one of two pans on with the other without a jump. |
+| Wheel | 48 px a notch | Core `KumikoGestureRecognizer.PixelsPerNotch` | A plain wheel or trackpad scroll raises `Pan`. |
+| Wheel zoom | 1.1 a notch | Core `KumikoGestureRecognizer.ZoomPerNotch` | With Ctrl or Command held the wheel raises `Zoom` about the pointer; up zooms in. |
+| Fling | the grid's `ScrollSettings` | Core `InertialScroller` | Lifting the last pointer while moving raises `Fling` with its velocity, then `Tick` raises `Pan` steps on the same physics as the grid's fling until it stops, then `Ended`. A press catches it. |
+
 ## Targets
 
 | What | Mouse or pen | Finger | Notes |

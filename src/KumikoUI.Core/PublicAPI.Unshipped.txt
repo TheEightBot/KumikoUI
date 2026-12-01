@@ -1158,3 +1158,46 @@ KumikoUI.Core.Rendering.KumikoRowViewport.RowsBottom.get -> float
 KumikoUI.Core.Rendering.KumikoRowViewport.RowsTop.get -> float
 KumikoUI.Core.Rendering.KumikoRowViewport.ScrollingRowsTop.get -> float
 static KumikoUI.Core.Rendering.KumikoPaneClip.Begin(KumikoUI.Core.Rendering.IDrawingContext! context, KumikoUI.Core.Rendering.KumikoRect pane) -> KumikoUI.Core.Rendering.KumikoPaneClip
+KumikoUI.Core.Input.IKumikoGestureHandler
+KumikoUI.Core.Input.IKumikoGestureHandler.OnGesture(in KumikoUI.Core.Input.KumikoGesture gesture) -> void
+KumikoUI.Core.Input.InertialScroller.VelocityX.get -> float
+KumikoUI.Core.Input.InertialScroller.VelocityY.get -> float
+KumikoUI.Core.Input.KumikoGesture
+KumikoUI.Core.Input.KumikoGesture.DeltaX.get -> float
+KumikoUI.Core.Input.KumikoGesture.DeltaY.get -> float
+KumikoUI.Core.Input.KumikoGesture.FocalX.get -> float
+KumikoUI.Core.Input.KumikoGesture.FocalY.get -> float
+KumikoUI.Core.Input.KumikoGesture.Kind.get -> KumikoUI.Core.Input.KumikoGestureKind
+KumikoUI.Core.Input.KumikoGesture.KumikoGesture() -> void
+KumikoUI.Core.Input.KumikoGesture.KumikoGesture(KumikoUI.Core.Input.KumikoGestureKind kind, float focalX, float focalY, float deltaX, float deltaY, float scale, float velocityX, float velocityY, int pointerCount, long timestampMs) -> void
+KumikoUI.Core.Input.KumikoGesture.PointerCount.get -> int
+KumikoUI.Core.Input.KumikoGesture.Scale.get -> float
+KumikoUI.Core.Input.KumikoGesture.TimestampMs.get -> long
+KumikoUI.Core.Input.KumikoGesture.VelocityX.get -> float
+KumikoUI.Core.Input.KumikoGesture.VelocityY.get -> float
+KumikoUI.Core.Input.KumikoGestureKind
+KumikoUI.Core.Input.KumikoGestureKind.Cancelled = 7 -> KumikoUI.Core.Input.KumikoGestureKind
+KumikoUI.Core.Input.KumikoGestureKind.Ended = 6 -> KumikoUI.Core.Input.KumikoGestureKind
+KumikoUI.Core.Input.KumikoGestureKind.Fling = 5 -> KumikoUI.Core.Input.KumikoGestureKind
+KumikoUI.Core.Input.KumikoGestureKind.Pan = 1 -> KumikoUI.Core.Input.KumikoGestureKind
+KumikoUI.Core.Input.KumikoGestureKind.PanStarted = 0 -> KumikoUI.Core.Input.KumikoGestureKind
+KumikoUI.Core.Input.KumikoGestureKind.Pinch = 3 -> KumikoUI.Core.Input.KumikoGestureKind
+KumikoUI.Core.Input.KumikoGestureKind.PinchStarted = 2 -> KumikoUI.Core.Input.KumikoGestureKind
+KumikoUI.Core.Input.KumikoGestureKind.Zoom = 4 -> KumikoUI.Core.Input.KumikoGestureKind
+KumikoUI.Core.Input.KumikoGestureRecognizer
+KumikoUI.Core.Input.KumikoGestureRecognizer.IsActive.get -> bool
+KumikoUI.Core.Input.KumikoGestureRecognizer.IsFlinging.get -> bool
+KumikoUI.Core.Input.KumikoGestureRecognizer.KumikoGestureRecognizer(KumikoUI.Core.Input.IKumikoGestureHandler! handler) -> void
+KumikoUI.Core.Input.KumikoGestureRecognizer.PanSlop.get -> float
+KumikoUI.Core.Input.KumikoGestureRecognizer.PanSlop.set -> void
+KumikoUI.Core.Input.KumikoGestureRecognizer.PixelsPerNotch.get -> float
+KumikoUI.Core.Input.KumikoGestureRecognizer.PixelsPerNotch.set -> void
+KumikoUI.Core.Input.KumikoGestureRecognizer.PointerCount.get -> int
+KumikoUI.Core.Input.KumikoGestureRecognizer.Process(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
+KumikoUI.Core.Input.KumikoGestureRecognizer.Reset() -> void
+KumikoUI.Core.Input.KumikoGestureRecognizer.ScrollSettings.get -> KumikoUI.Core.Input.ScrollSettings!
+KumikoUI.Core.Input.KumikoGestureRecognizer.ScrollSettings.set -> void
+KumikoUI.Core.Input.KumikoGestureRecognizer.StopFling() -> void
+KumikoUI.Core.Input.KumikoGestureRecognizer.Tick(float frameIntervalMs) -> bool
+KumikoUI.Core.Input.KumikoGestureRecognizer.ZoomPerNotch.get -> float
+KumikoUI.Core.Input.KumikoGestureRecognizer.ZoomPerNotch.set -> void
