@@ -28,9 +28,9 @@
                                AllowFiltering="True"
                                GridDescription="Customers, with a customized filter popup">
             <kumiko:KumikoDataGrid.Columns>
-                <core:KumikoColumn Header="Name" PropertyName="Name" Width="170" />
-                <core:KumikoColumn Header="State" PropertyName="State" Width="130" />
-                <core:KumikoColumn Header="Status" PropertyName="Status" Width="130">
+                <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=170}" />
+                <core:KumikoColumn Header="State" PropertyName="State" Width="{kumiko:KumikoFloat Value=130}" />
+                <core:KumikoColumn Header="Status" PropertyName="Status" Width="{kumiko:KumikoFloat Value=130}">
                     <core:KumikoColumn.PredefinedFilters>
                         <core:KumikoPredefinedFilter Name="active" Text="Active only">
                             <core:KumikoPredefinedFilter.Condition>
@@ -49,7 +49,7 @@
                         </core:KumikoPredefinedFilter>
                     </core:KumikoColumn.PredefinedFilters>
                 </core:KumikoColumn>
-                <core:KumikoColumn Header="Amount" PropertyName="Amount" Width="110" ColumnType="Numeric" />
+                <core:KumikoColumn Header="Amount" PropertyName="Amount" Width="{kumiko:KumikoFloat Value=110}" ColumnType="Numeric" />
             </kumiko:KumikoDataGrid.Columns>
         </kumiko:KumikoDataGrid>
     </Grid>

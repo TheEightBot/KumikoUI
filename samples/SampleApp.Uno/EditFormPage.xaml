@@ -36,12 +36,12 @@
                                EditMode="Form"
                                GridDescription="People, edited in a form">
             <kumiko:KumikoDataGrid.Columns>
-                <core:KumikoColumn Header="Name" PropertyName="Name" Width="160" />
-                <core:KumikoColumn Header="City" PropertyName="City" Width="120" ColumnType="ComboBox" EditorItemsString="Oslo,Rome,Lima,Kyiv" />
-                <core:KumikoColumn Header="Age" PropertyName="Age" Width="80" ColumnType="Numeric" />
-                <core:KumikoColumn Header="Active" PropertyName="Active" Width="80" ColumnType="Boolean" />
-                <core:KumikoColumn Header="Joined" PropertyName="Joined" Width="120" ColumnType="Date" Format="d" />
-                <core:KumikoColumn Header="Id" PropertyName="Id" Width="70" ColumnType="Numeric" IsReadOnly="True" />
+                <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=160}" />
+                <core:KumikoColumn Header="City" PropertyName="City" Width="{kumiko:KumikoFloat Value=120}" ColumnType="ComboBox" EditorItemsString="Oslo,Rome,Lima,Kyiv" />
+                <core:KumikoColumn Header="Age" PropertyName="Age" Width="{kumiko:KumikoFloat Value=80}" ColumnType="Numeric" />
+                <core:KumikoColumn Header="Active" PropertyName="Active" Width="{kumiko:KumikoFloat Value=80}" ColumnType="Boolean" />
+                <core:KumikoColumn Header="Joined" PropertyName="Joined" Width="{kumiko:KumikoFloat Value=120}" ColumnType="Date" Format="d" />
+                <core:KumikoColumn Header="Id" PropertyName="Id" Width="{kumiko:KumikoFloat Value=70}" ColumnType="Numeric" IsReadOnly="True" />
             </kumiko:KumikoDataGrid.Columns>
         </kumiko:KumikoDataGrid>
     </Grid>

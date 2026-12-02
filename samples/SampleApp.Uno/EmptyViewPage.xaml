@@ -40,9 +40,9 @@
                                AllowSorting="True"
                                GridDescription="People, with a message when no rows show">
             <kumiko:KumikoDataGrid.Columns>
-                <core:KumikoColumn Header="Name" PropertyName="Name" Width="180" />
-                <core:KumikoColumn Header="City" PropertyName="City" Width="140" />
-                <core:KumikoColumn Header="Age" PropertyName="Age" Width="90" ColumnType="Numeric" />
+                <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=180}" />
+                <core:KumikoColumn Header="City" PropertyName="City" Width="{kumiko:KumikoFloat Value=140}" />
+                <core:KumikoColumn Header="Age" PropertyName="Age" Width="{kumiko:KumikoFloat Value=90}" ColumnType="Numeric" />
             </kumiko:KumikoDataGrid.Columns>
         </kumiko:KumikoDataGrid>
     </Grid>

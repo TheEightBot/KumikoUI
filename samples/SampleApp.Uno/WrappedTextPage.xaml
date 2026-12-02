@@ -43,11 +43,11 @@
                                AllowSorting="True"
                                GridDescription="Notes with wrapped text and rows sized to their content">
             <kumiko:KumikoDataGrid.Columns>
-                <core:KumikoColumn Header="#" PropertyName="Id" Width="80" ColumnType="Numeric" IsReadOnly="True" IsFrozen="True" />
-                <core:KumikoColumn Header="Title" PropertyName="Title" Width="160" />
-                <core:KumikoColumn Header="Notes" PropertyName="Notes" Width="280" TextWrap="Word" />
-                <core:KumikoColumn Header="Address" PropertyName="Address" Width="180" TextWrap="Word" />
-                <core:KumikoColumn Header="Starred" PropertyName="Starred" Width="90" ColumnType="Boolean" />
+                <core:KumikoColumn Header="#" PropertyName="Id" Width="{kumiko:KumikoFloat Value=80}" ColumnType="Numeric" IsReadOnly="True" IsFrozen="True" />
+                <core:KumikoColumn Header="Title" PropertyName="Title" Width="{kumiko:KumikoFloat Value=160}" />
+                <core:KumikoColumn Header="Notes" PropertyName="Notes" Width="{kumiko:KumikoFloat Value=280}" TextWrap="Word" />
+                <core:KumikoColumn Header="Address" PropertyName="Address" Width="{kumiko:KumikoFloat Value=180}" TextWrap="Word" />
+                <core:KumikoColumn Header="Starred" PropertyName="Starred" Width="{kumiko:KumikoFloat Value=90}" ColumnType="Boolean" />
             </kumiko:KumikoDataGrid.Columns>
         </kumiko:KumikoDataGrid>
     </Grid>

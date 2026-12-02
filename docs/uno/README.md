@@ -118,9 +118,9 @@ Declare the grid in XAML. `Columns` is the content property, so columns go strai
                            HeaderHeight="40"
                            AllowSorting="True"
                            AllowFiltering="True">
-        <core:KumikoColumn Header="Name" PropertyName="Name" Width="180" />
-        <core:KumikoColumn Header="Age" PropertyName="Age" Width="80" ColumnType="Numeric" TextAlignment="Right" />
-        <core:KumikoColumn Header="Active" PropertyName="IsActive" Width="80" ColumnType="Boolean" />
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=180}" />
+        <core:KumikoColumn Header="Age" PropertyName="Age" Width="{kumiko:KumikoFloat Value=80}" ColumnType="Numeric" TextAlignment="Right" />
+        <core:KumikoColumn Header="Active" PropertyName="IsActive" Width="{kumiko:KumikoFloat Value=80}" ColumnType="Boolean" />
     </kumiko:KumikoDataGrid>
 </Page>
 ```
@@ -138,6 +138,13 @@ reference. What differs on Uno:
 | Render modes | `Auto`, `Software`, `Hardware` | `Auto`, `Software`, `Hardware` |
 | Fonts | `ConfigureFonts` fonts reach the grid; `KumikoFonts` | `KumikoFonts` (`KumikoUI.Uno`) |
 | Action buttons from code | `MauiActionButtonDefinition` | `UnoActionButtonDefinition` |
+
+**Setting `float` properties of Core objects in XAML.** `KumikoColumn.Width`, `StarWeight` and the other sizes of
+the Core objects are `float`. The Windows App SDK head parses XAML with WinUI's own parser, which cannot turn attribute
+text into a `float` on a plain .NET object: `Width="180"` there throws a XAML parse exception ("Failed to create a
+'Windows.Foundation.Single' from the text") when the page loads. Use the `KumikoFloat` markup extension, which works on
+every head, as the example above does: `Width="{kumiko:KumikoFloat Value=180}"`. WinUI markup extensions take named
+arguments only, so `Value=` is required. Apps without the Windows App SDK head can keep plain numbers (#538).
 
 The grid does not use templated parts or visual states, and it has no layout API of its own: its content (the surface
 and the keyboard proxy) is private, and replacing `Content` is not supported.
@@ -310,8 +317,8 @@ These hold in 1.0.0. Open Uno items are in the [1.0.1 milestone](https://github.
 
 - **Verification differs per head.** CI compiles and packs all five heads and the unit tests run the
   platform-independent code on the desktop head. What was checked by hand on each head is in
-  [verification.md](verification.md). Still open: pointer and keyboard on the macOS desktop head (#274), a touch column
-  reorder on a physical Android phone (#276), and the Windows App SDK head, which has not been run (#67).
+  [verification.md](verification.md). Still open: IME and DPI change on the desktop heads (#274), and the Windows App
+  SDK head, whose rows were not walked yet (#67).
 - **One element for screen readers.** Cells, headers, editors and popups are not exposed individually, so a screen reader
   cannot read or navigate cell contents. A per-cell accessibility tree is planned for 1.x.
 - **Screen readers on the desktop head depend on Uno's host.** Windows exposes the grid through UI Automation. On

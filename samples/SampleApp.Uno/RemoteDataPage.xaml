@@ -44,11 +44,11 @@
                                HorizontalAlignment="Stretch"
                                VerticalAlignment="Stretch">
             <kumiko:KumikoDataGrid.Columns>
-                <core:KumikoColumn Header="Order" PropertyName="Id" Width="90" ColumnType="Numeric" IsReadOnly="True" />
-                <core:KumikoColumn Header="Customer" PropertyName="Customer" Width="140" />
-                <core:KumikoColumn Header="Region" PropertyName="Region" Width="110" />
-                <core:KumikoColumn Header="Total" PropertyName="Total" Width="110" ColumnType="Numeric" Format="C2" TextAlignment="Right" />
-                <core:KumikoColumn Header="Placed" PropertyName="Placed" Width="150" ColumnType="Date" Format="g" />
+                <core:KumikoColumn Header="Order" PropertyName="Id" Width="{kumiko:KumikoFloat Value=90}" ColumnType="Numeric" IsReadOnly="True" />
+                <core:KumikoColumn Header="Customer" PropertyName="Customer" Width="{kumiko:KumikoFloat Value=140}" />
+                <core:KumikoColumn Header="Region" PropertyName="Region" Width="{kumiko:KumikoFloat Value=110}" />
+                <core:KumikoColumn Header="Total" PropertyName="Total" Width="{kumiko:KumikoFloat Value=110}" ColumnType="Numeric" Format="C2" TextAlignment="Right" />
+                <core:KumikoColumn Header="Placed" PropertyName="Placed" Width="{kumiko:KumikoFloat Value=150}" ColumnType="Date" Format="g" />
             </kumiko:KumikoDataGrid.Columns>
             <kumiko:KumikoDataGrid.TableSummaryRows>
                 <core:TableSummaryRow Name="All" Position="Bottom" Title="All orders">

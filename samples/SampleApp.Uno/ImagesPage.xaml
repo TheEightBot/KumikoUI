@@ -33,19 +33,19 @@
                                HeaderHeight="40"
                                EditTriggers="None"
                                GridDescription="Image columns sample grid">
-            <core:KumikoColumn Header="#" PropertyName="Id" Width="80"
+            <core:KumikoColumn Header="#" PropertyName="Id" Width="{kumiko:KumikoFloat Value=80}"
                                ColumnType="Numeric" TextAlignment="Right" IsFrozen="True" />
-            <core:KumikoColumn Header="Name" PropertyName="Name" Width="160" />
+            <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=160}" />
 
             <!-- An app package path (Assets/Avatars/avatar-N.png, i.e. ms-appx:///Assets/Avatars/...) -->
-            <core:KumikoColumn Header="Asset" PropertyName="Avatar" Width="70" ColumnType="Image" />
+            <core:KumikoColumn Header="Asset" PropertyName="Avatar" Width="{kumiko:KumikoFloat Value=70}" ColumnType="Image" />
 
             <!-- A BitmapImage of the same assets: cached once per URI -->
-            <core:KumikoColumn Header="BitmapImage" PropertyName="AvatarImage" Width="100" ColumnType="Image" />
+            <core:KumikoColumn Header="BitmapImage" PropertyName="AvatarImage" Width="{kumiko:KumikoFloat Value=100}" ColumnType="Image" />
 
             <!-- Web images downloaded through the grid's shared HttpClient -->
-            <core:KumikoColumn Header="URL" PropertyName="PhotoUrl" Width="70" ColumnType="Image" />
-            <core:KumikoColumn Header="Photo URL" PropertyName="PhotoUrl" Width="320" />
+            <core:KumikoColumn Header="URL" PropertyName="PhotoUrl" Width="{kumiko:KumikoFloat Value=70}" ColumnType="Image" />
+            <core:KumikoColumn Header="Photo URL" PropertyName="PhotoUrl" Width="{kumiko:KumikoFloat Value=320}" />
         </kumiko:KumikoDataGrid>
     </Grid>
 </Page>

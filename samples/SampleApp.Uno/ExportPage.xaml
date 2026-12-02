@@ -43,12 +43,12 @@
                                HorizontalAlignment="Stretch"
                                VerticalAlignment="Stretch">
             <kumiko:KumikoDataGrid.Columns>
-                <core:KumikoColumn Header="Id" PropertyName="Id" Width="70" ColumnType="Numeric" IsReadOnly="True" />
-                <core:KumikoColumn Header="Name" PropertyName="Name" Width="160" />
-                <core:KumikoColumn Header="Department" PropertyName="Department" Width="130" />
-                <core:KumikoColumn Header="Salary" PropertyName="Salary" Width="110" ColumnType="Numeric" Format="C0" TextAlignment="Right" />
-                <core:KumikoColumn Header="Score" PropertyName="Score" Width="90" ColumnType="Numeric" Format="N1" TextAlignment="Right" />
-                <core:KumikoColumn Header="Active" PropertyName="IsActive" Width="80" ColumnType="Boolean" />
+                <core:KumikoColumn Header="Id" PropertyName="Id" Width="{kumiko:KumikoFloat Value=70}" ColumnType="Numeric" IsReadOnly="True" />
+                <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=160}" />
+                <core:KumikoColumn Header="Department" PropertyName="Department" Width="{kumiko:KumikoFloat Value=130}" />
+                <core:KumikoColumn Header="Salary" PropertyName="Salary" Width="{kumiko:KumikoFloat Value=110}" ColumnType="Numeric" Format="C0" TextAlignment="Right" />
+                <core:KumikoColumn Header="Score" PropertyName="Score" Width="{kumiko:KumikoFloat Value=90}" ColumnType="Numeric" Format="N1" TextAlignment="Right" />
+                <core:KumikoColumn Header="Active" PropertyName="IsActive" Width="{kumiko:KumikoFloat Value=80}" ColumnType="Boolean" />
             </kumiko:KumikoDataGrid.Columns>
             <kumiko:KumikoDataGrid.TableSummaryRows>
                 <core:TableSummaryRow Name="Total" Position="Bottom" Title="Total">
