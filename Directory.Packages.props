@@ -19,7 +19,7 @@
     <!--
       Minimum .NET MAUI version KumikoUI.Maui supports. It becomes the package's dependency floor, so it
       no longer floats with whatever MAUI workload the build machine has. 10.0.110 is also the floor of
-      SkiaSharp.Views.Maui.Controls 4.157.0. Dependabot ignores it (.github/dependabot.yml); raise it by hand.
+      SkiaSharp.Views.Maui.Controls 4.158.0. Dependabot ignores it (.github/dependabot.yml); raise it by hand.
     -->
     <MauiVersion>10.0.110</MauiVersion>
 
