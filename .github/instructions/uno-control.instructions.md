@@ -74,8 +74,8 @@ README's "Host Properties, Commands & Events". Uno-specific:
                        SelectedItem="{Binding Selected, Mode=TwoWay}"
                        RowHeight="36" HeaderHeight="40"
                        AllowSorting="True" AllowFiltering="True">
-    <core:KumikoColumn Header="Name" PropertyName="Name" Width="180" />
-    <core:KumikoColumn Header="Hired" PropertyName="HireDate" ColumnType="Date" Format="yyyy-MM-dd" Width="120" />
+    <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=180}" />
+    <core:KumikoColumn Header="Hired" PropertyName="HireDate" ColumnType="Date" Format="yyyy-MM-dd" Width="{kumiko:KumikoFloat Value=120}" />
 </kumiko:KumikoDataGrid>
 ```
 

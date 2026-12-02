@@ -71,27 +71,27 @@
                              VerticalAlignment="Stretch">
             <!-- Id: read-only. -->
             <core:KumikoColumn Header="Id" PropertyName="Id" ColumnType="Numeric"
-                               Width="72" IsReadOnly="True" AllowTabStop="False" />
+                               Width="{kumiko:KumikoFloat Value=72}" IsReadOnly="True" AllowTabStop="False" />
 
             <!-- Name: single-tap, F2, or typing starts editing (most accessible). -->
-            <core:KumikoColumn Header="Name" PropertyName="Name" Width="160"
+            <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=160}"
                                EditTriggers="SingleTap,F2Key,Typing" />
 
             <!-- Department: double-tap or F2 only (typing excluded for a ComboBox). -->
             <core:KumikoColumn Header="Department" PropertyName="Department" ColumnType="ComboBox"
-                               Width="130"
+                               Width="{kumiko:KumikoFloat Value=130}"
                                EditorItemsString="Engineering,Marketing,Finance,HR,Design,Product,Sales"
                                EditTriggers="DoubleTap,F2Key" />
 
             <!-- Level: double-tap only. -->
             <core:KumikoColumn Header="Level" PropertyName="Level" ColumnType="Picker"
-                               Width="90"
+                               Width="{kumiko:KumikoFloat Value=90}"
                                EditorItemsString="Junior,Mid,Senior,Lead,Principal"
                                EditTriggers="DoubleTap" />
 
             <!-- Salary: F2 only (protects financial data from pointer gestures). -->
             <core:KumikoColumn Header="Salary" PropertyName="Salary" ColumnType="Numeric"
-                               Format="C0" Width="110" TextAlignment="Right"
+                               Format="C0" Width="{kumiko:KumikoFloat Value=110}" TextAlignment="Right"
                                EditTriggers="F2Key" />
 
             <!-- Active: Boolean, toggles on tap. -->
@@ -103,8 +103,8 @@
                 whole Employee as the cell value, so it is the Command parameter.
             -->
             <core:KumikoColumn Header="Actions" PropertyName="" ColumnType="Template"
-                               Width="200" AllowSorting="False" AllowFiltering="False"
-                               SizeMode="Star" StarWeight="1">
+                               Width="{kumiko:KumikoFloat Value=200}" AllowSorting="False" AllowFiltering="False"
+                               SizeMode="Star" StarWeight="{kumiko:KumikoFloat Value=1}">
                 <core:KumikoColumn.CustomCellRenderer>
                     <render:ActionButtonsCellRenderer>
                         <render:ActionButtonsCellRenderer.Buttons>

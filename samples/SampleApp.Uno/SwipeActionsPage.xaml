@@ -51,9 +51,9 @@
                 <kumiko:UnoActionButtonDefinition Label="Delete" BackgroundColor="#FFFF3B30" Command="{Binding DeleteCommand}" />
                 <kumiko:UnoActionButtonDefinition Label="Archive" BackgroundColor="#FF007AFF" Command="{Binding ArchiveCommand}" />
             </kumiko:KumikoDataGrid.TrailingSwipeItems>
-            <core:KumikoColumn Header="Flagged" PropertyName="IsFlagged" ColumnType="Boolean" Width="80" IsReadOnly="True" />
-            <core:KumikoColumn Header="From" PropertyName="Sender" Width="140" />
-            <core:KumikoColumn Header="Subject" PropertyName="Subject" Width="240" SizeMode="Star" />
+            <core:KumikoColumn Header="Flagged" PropertyName="IsFlagged" ColumnType="Boolean" Width="{kumiko:KumikoFloat Value=80}" IsReadOnly="True" />
+            <core:KumikoColumn Header="From" PropertyName="Sender" Width="{kumiko:KumikoFloat Value=140}" />
+            <core:KumikoColumn Header="Subject" PropertyName="Subject" Width="{kumiko:KumikoFloat Value=240}" SizeMode="Star" />
         </kumiko:KumikoDataGrid>
     </Grid>
 </Page>

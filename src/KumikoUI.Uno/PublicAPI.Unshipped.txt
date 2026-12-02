@@ -250,3 +250,7 @@ static readonly KumikoUI.Uno.UnoRowMenuItem.CommandParameterProperty -> Microsof
 static readonly KumikoUI.Uno.UnoRowMenuItem.CommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.UnoRowMenuItem.IsEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.UnoRowMenuItem.TextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+KumikoUI.Uno.KumikoFloatExtension
+KumikoUI.Uno.KumikoFloatExtension.KumikoFloatExtension() -> void
+KumikoUI.Uno.KumikoFloatExtension.Value.get -> double
+KumikoUI.Uno.KumikoFloatExtension.Value.set -> void

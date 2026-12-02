@@ -64,9 +64,9 @@ Declare the grid and its columns in XAML:
                            HeaderHeight="40"
                            AllowSorting="True"
                            AllowFiltering="True">
-        <core:KumikoColumn Header="Name" PropertyName="Name" Width="160" />
-        <core:KumikoColumn Header="Age" PropertyName="Age" ColumnType="Numeric" Width="80" />
-        <core:KumikoColumn Header="Active" PropertyName="IsActive" ColumnType="Boolean" Width="80" />
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=160}" />
+        <core:KumikoColumn Header="Age" PropertyName="Age" ColumnType="Numeric" Width="{kumiko:KumikoFloat Value=80}" />
+        <core:KumikoColumn Header="Active" PropertyName="IsActive" ColumnType="Boolean" Width="{kumiko:KumikoFloat Value=80}" />
     </kumiko:KumikoDataGrid>
 </Page>
 ```

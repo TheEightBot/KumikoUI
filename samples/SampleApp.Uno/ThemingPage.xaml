@@ -67,18 +67,18 @@
                              HorizontalAlignment="Stretch"
                              VerticalAlignment="Stretch">
             <kumiko:KumikoDataGrid.Columns>
-                <core:KumikoColumn Header="SKU" PropertyName="Sku" Width="110" IsFrozen="True" />
-                <core:KumikoColumn Header="Product" PropertyName="ProductName" Width="180" />
-                <core:KumikoColumn Header="Category" PropertyName="Category" Width="120" />
-                <core:KumikoColumn Header="Price" PropertyName="Price" Width="110"
+                <core:KumikoColumn Header="SKU" PropertyName="Sku" Width="{kumiko:KumikoFloat Value=110}" IsFrozen="True" />
+                <core:KumikoColumn Header="Product" PropertyName="ProductName" Width="{kumiko:KumikoFloat Value=180}" />
+                <core:KumikoColumn Header="Category" PropertyName="Category" Width="{kumiko:KumikoFloat Value=120}" />
+                <core:KumikoColumn Header="Price" PropertyName="Price" Width="{kumiko:KumikoFloat Value=110}"
                                      Format="C2" ColumnType="Numeric" TextAlignment="Right" />
-                <core:KumikoColumn Header="Stock" PropertyName="Stock" Width="90"
+                <core:KumikoColumn Header="Stock" PropertyName="Stock" Width="{kumiko:KumikoFloat Value=90}"
                                      ColumnType="Numeric" TextAlignment="Right" />
                 <core:KumikoColumn Header="In Stock" PropertyName="InStock"
                                      ColumnType="Boolean" />
                 <core:KumikoColumn Header="Rating" PropertyName="Rating"
                                      Format="N1" ColumnType="Numeric" TextAlignment="Right" />
-                <core:KumikoColumn Header="Supplier" PropertyName="Supplier" Width="140" />
+                <core:KumikoColumn Header="Supplier" PropertyName="Supplier" Width="{kumiko:KumikoFloat Value=140}" />
             </kumiko:KumikoDataGrid.Columns>
         </kumiko:KumikoDataGrid>
     </Grid>

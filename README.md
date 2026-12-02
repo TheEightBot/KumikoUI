@@ -254,15 +254,17 @@ The grid, its columns and its options are the same on both hosts. What differs i
                               ItemsSource="{Binding Employees}"
                               RowHeight="36"
                               HeaderHeight="40">
-           <core:KumikoColumn Header="Name" PropertyName="Name" Width="180" />
-           <core:KumikoColumn Header="Age" PropertyName="Age" Width="80"
+           <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=180}" />
+           <core:KumikoColumn Header="Age" PropertyName="Age" Width="{kumiko:KumikoFloat Value=80}"
                               ColumnType="Numeric" TextAlignment="Right" />
-           <core:KumikoColumn Header="Active" PropertyName="IsActive" Width="80"
+           <core:KumikoColumn Header="Active" PropertyName="IsActive" Width="{kumiko:KumikoFloat Value=80}"
                               ColumnType="Boolean" />
        </kumiko:KumikoDataGrid>
 
    </Page>
    ```
+
+   `{kumiko:KumikoFloat Value=...}` sets the `float` sizes of Core objects such as `KumikoColumn.Width`. The Windows App SDK head's XAML parser cannot convert text to a `float` and fails to load the page with a plain `Width="180"`; the other heads accept either form. See [docs/uno/README.md](docs/uno/README.md#use-the-grid).
 
 ### Code samples in this README
 

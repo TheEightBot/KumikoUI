@@ -50,17 +50,17 @@
                              LayoutStateKey="Samples.Grouping"
                              HorizontalAlignment="Stretch"
                              VerticalAlignment="Stretch">
-                <core:KumikoColumn Header="Id" PropertyName="Id" Width="72"
+                <core:KumikoColumn Header="Id" PropertyName="Id" Width="{kumiko:KumikoFloat Value=72}"
                                      ColumnType="Numeric" TextAlignment="Right"
                                      IsReadOnly="True" AllowTabStop="False" />
-                <core:KumikoColumn Header="Name" PropertyName="Name" Width="170" />
-                <core:KumikoColumn Header="Department" PropertyName="Department" Width="140" />
-                <core:KumikoColumn Header="Level" PropertyName="Level" Width="120" />
-                <core:KumikoColumn Header="Salary" PropertyName="Salary" Width="150"
+                <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=170}" />
+                <core:KumikoColumn Header="Department" PropertyName="Department" Width="{kumiko:KumikoFloat Value=140}" />
+                <core:KumikoColumn Header="Level" PropertyName="Level" Width="{kumiko:KumikoFloat Value=120}" />
+                <core:KumikoColumn Header="Salary" PropertyName="Salary" Width="{kumiko:KumikoFloat Value=150}"
                                      Format="C0" ColumnType="Numeric" TextAlignment="Right" />
                 <core:KumikoColumn Header="Active" PropertyName="IsActive"
                                      ColumnType="Boolean" />
-                <core:KumikoColumn Header="City" PropertyName="City" Width="140" />
+                <core:KumikoColumn Header="City" PropertyName="City" Width="{kumiko:KumikoFloat Value=140}" />
                 <kumiko:KumikoDataGrid.GroupDescriptions>
                     <core:GroupDescription PropertyName="Department" Header="Department" />
                 </kumiko:KumikoDataGrid.GroupDescriptions>

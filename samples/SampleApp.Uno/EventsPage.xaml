@@ -51,15 +51,15 @@
                                GridSelectionMode="Extended"
                                ClipboardCopyIncludesHeaders="True"
                                GridDescription="Events and selection sample grid">
-            <core:KumikoColumn Header="#" PropertyName="Id" Width="70"
+            <core:KumikoColumn Header="#" PropertyName="Id" Width="{kumiko:KumikoFloat Value=70}"
                                ColumnType="Numeric" TextAlignment="Right" IsReadOnly="True" />
-            <core:KumikoColumn Header="Name" PropertyName="Name" Width="160" />
-            <core:KumikoColumn Header="Department" PropertyName="Department" Width="130" />
-            <core:KumikoColumn Header="Salary" PropertyName="Salary" Width="120"
+            <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=160}" />
+            <core:KumikoColumn Header="Department" PropertyName="Department" Width="{kumiko:KumikoFloat Value=130}" />
+            <core:KumikoColumn Header="Salary" PropertyName="Salary" Width="{kumiko:KumikoFloat Value=120}"
                                Format="C0" ColumnType="Numeric" TextAlignment="Right" />
-            <core:KumikoColumn Header="Score" PropertyName="Score" Width="100"
+            <core:KumikoColumn Header="Score" PropertyName="Score" Width="{kumiko:KumikoFloat Value=100}"
                                Format="N1" ColumnType="Numeric" TextAlignment="Right" />
-            <core:KumikoColumn Header="Active" PropertyName="IsActive" Width="90" ColumnType="Boolean" />
+            <core:KumikoColumn Header="Active" PropertyName="IsActive" Width="{kumiko:KumikoFloat Value=90}" ColumnType="Boolean" />
         </kumiko:KumikoDataGrid>
 
         <!-- The newest event first -->

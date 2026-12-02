@@ -42,10 +42,10 @@
                                AllowSorting="True"
                                GridDescription="Tasks with a column of selection check boxes">
             <kumiko:KumikoDataGrid.Columns>
-                <core:KumikoColumn Header="Task" PropertyName="Title" Width="200" />
-                <core:KumikoColumn Header="Owner" PropertyName="Owner" Width="140" />
-                <core:KumikoColumn Header="Status" PropertyName="Status" Width="120" />
-                <core:KumikoColumn Header="Hours" PropertyName="Hours" Width="90" ColumnType="Numeric" />
+                <core:KumikoColumn Header="Task" PropertyName="Title" Width="{kumiko:KumikoFloat Value=200}" />
+                <core:KumikoColumn Header="Owner" PropertyName="Owner" Width="{kumiko:KumikoFloat Value=140}" />
+                <core:KumikoColumn Header="Status" PropertyName="Status" Width="{kumiko:KumikoFloat Value=120}" />
+                <core:KumikoColumn Header="Hours" PropertyName="Hours" Width="{kumiko:KumikoFloat Value=90}" ColumnType="Numeric" />
             </kumiko:KumikoDataGrid.Columns>
         </kumiko:KumikoDataGrid>
     </Grid>
