@@ -254,3 +254,4 @@ KumikoUI.Uno.KumikoFloatExtension
 KumikoUI.Uno.KumikoFloatExtension.KumikoFloatExtension() -> void
 KumikoUI.Uno.KumikoFloatExtension.Value.get -> double
 KumikoUI.Uno.KumikoFloatExtension.Value.set -> void
+static KumikoUI.Uno.KumikoFonts.RegistrationFailed -> System.EventHandler<KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs!>?

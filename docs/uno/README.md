@@ -267,8 +267,11 @@ supplies them.
 
 3. Use the family name in a `KumikoFont`, a column's `CellStyle` or `KumikoStyle`.
 
-`RegisterFromAppPackageAsync` never throws for a font problem: a missing or unreadable font is logged with
-`Debug.WriteLine` and the grid uses the default font. `KumikoFonts.RegisterFromStream(family, stream)` registers a stream
+`RegisterFromAppPackageAsync` never throws for a font problem: a missing or unreadable font is written with
+`Trace.TraceWarning`, raises `KumikoFonts.RegistrationFailed` (with the family, the URI and the exception) and the grid
+uses the default font. Subscribe to `RegistrationFailed` before registering to log failures in Release builds. On the
+macOS desktop head inside an `.app` bundle, Uno reads `ms-appx:///` files from a `Resources` folder under the app's
+install path, so a bundle assembled by hand needs `Assets` there too (#540). `KumikoFonts.RegisterFromStream(family, stream)` registers a stream
 you opened yourself and does throw on an unreadable font. Text a font lacks (CJK, emoji, icons) falls back through
 `SkiaFontRegistrar.FallbackFamilies` and the system font manager; emoji sequences are shaped with HarfBuzz. See "Custom
 Fonts" in the README and "Font fallback" in [docs/RENDERING.md](../RENDERING.md). The sample's `CustomFontsPage` shows

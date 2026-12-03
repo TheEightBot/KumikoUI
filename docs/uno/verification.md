@@ -93,7 +93,7 @@ Two traps:
 | Hover feedback (headers, chips, chevrons) | ✅ ²⁹ (headers) | ✅ | n/a | n/a | ✅ ²⁸ (headers) | ✅ (headers) | ❌ ²⁰ |
 | Pressed feedback and transitions (group slide, header lift/drop, selection fade) | ◻ ³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ❌ ²⁰ |
 | Large data (100,000 rows: load, scroll) | ✅ ²⁹ (load 35 ms, Ctrl+End to row 100,000) | ✅ (load 514 ms, 3.8 ms frames) | ◻ | ◻ | ✅ ²⁸ (load 61 ms, Ctrl+End to row 100,000) | ✅ (load 73 ms, Ctrl+End to row 100,000) | ❌ ²⁰ |
-| CJK and icon fonts (Custom Fonts page) | ❌ ²⁹ (icons draw as "?" boxes, #540) | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
+| CJK and icon fonts (Custom Fonts page) | ✅ ³⁵ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
 | Screen reader smoke test | ❌ ¹⁴ | ✅ ¹⁵ | ◻ | ✅ ¹⁶ | ✅ ²⁶ (UI Automation) | ❌ ²⁷ | ❌ ²⁰ |
 
 ### Notes
@@ -265,8 +265,18 @@ Two traps:
     filter's search narrowed Department to Sales and OK left 41 rows, Group: Both nested Level, a Level group collapsed
     and its chip ungrouped it, the theme button went to High Contrast, headers highlighted under the pointer, and
     100,000 rows loaded in 35 ms with Ctrl+End reaching the last row. The Custom Fonts page drew its Japanese text but
-    every MaterialIcons glyph as a "?" box (#540); copying `Assets` into the bundle's `Resources` changed nothing. IME
-    and DPI change were not tried: both need the Mac's own input-source and display settings changed.
+    every MaterialIcons glyph as a "?" box (#540; cause in note 35). IME and DPI change were not tried: both need the
+    Mac's own input-source and display settings changed.
+
+35. **macOS icon fonts, 2026-12-02 (#540):** not a KumikoUI bug. Inside an `.app` bundle, Uno's macOS host reads
+    `ms-appx:///` files from a `Resources` folder under the app's install path (the hand-made bundle of note 29 held
+    the assemblies and `Assets` in `Contents/MacOS`, so that is `Contents/MacOS/Resources`). The bundle had no `Assets`
+    there, both `RegisterFromAppPackageAsync` calls failed, and the grid fell back to the system font manager, whose
+    last-resort font draws the private-use icon code points as "?" boxes; macOS's own Japanese fonts drew the CJK text.
+    With `Assets` copied there, both fonts registered and the page drew the icons and the Noto Sans JP text. Run
+    unbundled (`bin/Release/net10.0-desktop/SampleApp.Uno`), both fonts register too. The failure was silent because
+    `KumikoFonts` reported it only through `Debug.WriteLine`; it is now written with `Trace.TraceWarning` and raised as
+    `KumikoFonts.RegistrationFailed`, which the sample prints to the console.
 
 ## Fixed during the pass
 
@@ -290,7 +300,7 @@ Each open item has an issue; repro steps are against `samples/SampleApp.Uno`.
   on macOS, Windows and Linux and walk every row of the matrix. Nothing in this run suggests a problem, but no input
   reached the macOS app. *Partly done on 2026-11-17:* Linux walked every row a container allows, Windows the rows up
   to the filter popup (notes 18 to 26). Windows finished on 2026-12-01
-  apart from IME and DPI (note 28). macOS walked on 2026-12-01 too (note 29; icon fonts fail there, #540).
+  apart from IME and DPI (note 28). macOS walked on 2026-12-01 too (note 29; the icon fonts failed only because of the hand-made bundle, note 35).
   Still open: the Windows App SDK head (note 20: #537, #538), and IME and DPI change on a real desktop.
 - **F2. Android: the filter popup's search box gets no soft keyboard.** *Closed: not reproduced on 1.0.0-preview.1*
   ([#275](https://github.com/TheEightBot/KumikoUI/issues/275)). On the Android emulator and the iOS simulator the

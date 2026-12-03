@@ -37,6 +37,9 @@ public partial class App : Application
         StartupTrace.Mark("OnLaunched start");
         // DataTable / DataView rows (KumikoUI.Data, #362): registers the DataRowView accessor once, before any grid binds one.
         KumikoDataTable.Use();
+        // Registration never throws; report a font that could not be loaded, also in Release builds (#540).
+        KumikoFonts.RegistrationFailed += (_, e) =>
+            Console.Error.WriteLine($"[KumikoUI] Could not register font '{e.Family}' from '{e.Source}': {e.Exception.Message}");
         await KumikoFonts.RegisterFromAppPackageAsync(new[]
         {
             ("NotoSansJP", "ms-appx:///Assets/Fonts/NotoSansJP-Regular.ttf"),

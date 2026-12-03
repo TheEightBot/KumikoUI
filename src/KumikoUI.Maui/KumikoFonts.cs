@@ -22,13 +22,25 @@ namespace KumikoUI.Maui;
 /// calling thread.
 /// </para>
 /// <para>
-/// <b>Non-fatal by design:</b> a missing or unreadable font is logged through
-/// <see cref="System.Diagnostics.Debug"/> and the grid falls back to the system font; the app-package
-/// overloads never fault for a font problem.
+/// <b>Non-fatal by design:</b> a missing or unreadable font is reported through
+/// <see cref="System.Diagnostics.Trace.TraceWarning(string)"/> and the <see cref="RegistrationFailed"/> event,
+/// and the grid falls back to the system font; the app-package overloads never fault for a font problem.
+/// Handle <see cref="RegistrationFailed"/> to log failures in Release builds (#540).
 /// </para>
 /// </remarks>
 public static class KumikoFonts
 {
+    /// <summary>
+    /// Raised when an app-package overload of <see cref="RegisterFromAppPackageAsync(string, string)"/> could
+    /// not register a font. The sender is <c>null</c>. The handler can run on a thread-pool thread; an
+    /// exception it throws is not caught.
+    /// </summary>
+    /// <remarks>
+    /// The failure is also written with <see cref="System.Diagnostics.Trace.TraceWarning(string)"/>. Subscribe
+    /// before registering.
+    /// </remarks>
+    public static event EventHandler<KumikoFontRegistrationFailedEventArgs>? RegistrationFailed;
+
     /// <summary>
     /// Loads a font from the application package by file name and registers it with
     /// <see cref="SkiaFontRegistrar"/> under <paramref name="family"/>.
@@ -43,7 +55,8 @@ public static class KumikoFonts
     /// </param>
     /// <returns>
     /// A task that completes when registration has been attempted. It does not fault for a missing or
-    /// unreadable font; failures are logged and the grid falls back to the system font. It faults with an
+    /// unreadable font; the failure is reported through <see cref="RegistrationFailed"/> and the trace, and the
+    /// grid falls back to the system font. It faults with an
     /// <see cref="ArgumentException"/> when <paramref name="family"/> or <paramref name="fileName"/> is
     /// <c>null</c>, empty or white space.
     /// </returns>
@@ -98,9 +111,16 @@ public static class KumikoFonts
         catch (Exception ex)
         {
             // Non-fatal: the grid falls back to the system default font.
-            System.Diagnostics.Debug.WriteLine(
-                $"[KumikoUI] Could not register font '{family}' from '{fileName}': {ex.Message}");
+            ReportFailure(family, fileName, ex);
         }
+    }
+
+    /// <summary>Writes a registration failure to the trace and raises <see cref="RegistrationFailed"/>.</summary>
+    internal static void ReportFailure(string family, string source, Exception exception)
+    {
+        System.Diagnostics.Trace.TraceWarning(
+            $"KumikoUI: could not register font '{family}' from '{source}': {exception.Message}");
+        RegistrationFailed?.Invoke(null, new KumikoFontRegistrationFailedEventArgs(family, source, exception));
     }
 
     /// <summary>Registers several fonts in sequence, opening each file through <paramref name="open"/>.</summary>
