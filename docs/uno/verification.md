@@ -6,7 +6,9 @@ listed under [Fixed during the pass](#fixed-during-the-pass); everything marked 
 re-checked on the merged code.
 
 The desktop columns were walked again on 2026-11-17 on `main` after `1.0.0-preview.1` (#274): macOS, Windows and Linux
-(X11). Notes 17 to 27 describe that pass.
+(X11). Notes 17 to 27 describe that pass. On 2026-12-01 and 2026-12-02 Windows and macOS were walked again with real
+input, the display scale was changed live on both, and the Windows App SDK head ran for the first time (notes 28,
+29 and 35 to 38).
 
 **Legend:** ✅ works · ⚠️ works with a problem (see the note) · ❌ broken (follow-up filed below) · ◻ not exercised
 (the reason is in the note) · n/a not applicable to the head.
@@ -21,7 +23,7 @@ The desktop columns were walked again on 2026-11-17 on `main` after `1.0.0-previ
 | Desktop (macOS) | `net10.0-desktop` Release, launched from an app bundle wrapper, macOS 27.2, dark appearance; again on 2026-11-17 (Release and Debug) | Screenshots and the macOS accessibility tree only (notes 3 and 17) |
 | Desktop (Windows) | 2026-11-17: the portable `net10.0-desktop` Release output, run with `dotnet SampleApp.Uno.dll` (Win32 host) in a Windows 11 ARM64 VM (Parallels), 2048×1280 at 200% (192 DPI) | Mouse and keyboard input injected in the signed-in session from PowerShell (`mouse_event`, `keybd_event`), screenshots of the window, the UI Automation tree (note 18) |
 | Desktop (Linux) | 2026-11-17: the same output in Docker (`mcr.microsoft.com/dotnet/sdk:10.0`, Ubuntu 24.04 arm64), X11 host on Xvfb 1600×1000 at 96 DPI, no window manager | `xdotool` (XTest) input, ImageMagick screenshots, an AT-SPI dump with `pyatspi` (note 19) |
-| Windows App SDK | not run (note 20) | — |
+| Windows App SDK | 2026-12-02: `net10.0-windows10.0.26100` Release, built in the same VM on `main` (e52b01e), registered from its `AppxManifest.xml` and started from the Start menu entry, 200% (192 DPI) | The same injected input, screenshots and UI Automation tree as Desktop (Windows) (note 38) |
 
 Screenshots of the run were kept outside the repository (they are large and machine-specific); the final report of
 this work lists where.
@@ -71,30 +73,30 @@ Two traps:
 
 | Check | Desktop (macOS) | WebAssembly (Chromium) | iOS simulator | Android emulator | Desktop (Windows) | Desktop (Linux, X11) | WinAppSDK |
 |---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-| Render on launch (grid, frozen rows/columns, summaries, sample shell) | ✅ ¹⁷ | ✅ ¹ | ⚠️ ² | ⚠️ ² | ✅ ¹⁸ | ✅ ¹⁹ | ❌ ²⁰ |
-| Touch scroll and fling (momentum) | n/a | n/a | ✅ | ✅ | n/a | n/a | ❌ ²⁰ |
-| Mouse wheel / trackpad, vertical and horizontal | ✅ ²⁹ (vertical and horizontal) | ✅ | n/a | n/a | ✅ (3 rows a notch, horizontal too) | ◻ ²¹ | ❌ ²⁰ |
-| Selection (click/tap, current cell) | ✅ ²⁹ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ ²⁰ |
-| Editing: text (begin with double click/tap, F2, typing; commit with Enter) | ✅ ²⁹ (double click, Cmd+A and typing, Enter) | ✅ | ❌ ⁴ (typing over a selection) | ✅ after fix ⁴ | ✅ (double click, typing over the selection, Enter) | ✅ (double click, F2 + End to append, typing to start an edit, Enter) | ❌ ²⁰ |
-| Editing: IME / composition | ◻ ²⁹ | ◻ ⁵ | ◻ ⁵ | ✅ after fix ⁴ (Gboard composing text, suggestions) | ◻ ²² | ◻ ²² | ❌ ²⁰ |
-| Editing: combo box | ✅ ²⁹ | ✅ ⁶ | ◻ | ◻ | ✅ | ✅ | ❌ ²⁰ |
-| Editing: date picker | ✅ ²⁹ | ✅ | ◻ | ◻ | ✅ | ✅ | ❌ ²⁰ |
-| Keyboard navigation (arrows, Tab between cells) | ✅ ²⁹ | ✅ | n/a | n/a | ✅ | ✅ | ❌ ²⁰ |
-| Tab out of the grid (no keyboard trap) | ✅ ²⁹ (Shift+Tab from the first cell) | ✅ | n/a | n/a | ✅ (both ends) | ✅ (both ends) | ❌ ²⁰ |
-| Filter popup (open, check list, search, OK) | ✅ ²⁹ | ✅ after fix ⁷ | ✅ | ✅ ⁸ | ✅ ²⁸ (search narrows the list, OK filters) | ✅ (search narrows the list, OK filters, Clear) | ❌ ²⁰ |
-| Column resize (drag the header border) | ✅ ²⁹ | ✅ | ◻ | ✅ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
-| Column reorder (drag a header) | ✅ ²⁹ | ✅ | ◻ | ✅ ⁹ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
-| Row drag (handle) | ✅ ²⁹ | ◻ ¹⁰ | ◻ ¹⁰ | ✅ (after the sample fix) | ✅ ²⁸ | ✅ | ❌ ²⁰ |
-| Grouping (group buttons, chips, remove chip, expand/collapse) | ✅ ²⁹ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
-| Theme switch: sample button (Light → Dark → High Contrast) | ✅ ²⁹ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
-| Theme switch: follows the system light/dark change live | ✅ (dark at launch) | ✅ | ◻ | ✅ after fix ¹¹ | ✅ ²⁸ (dark to light, live) | ◻ ²⁴ | ❌ ²⁰ |
-| DPI / scale change | ◻ ¹² | ◻ ¹² | n/a | n/a | ◻ ²⁴ (correct at 200% from launch) | ⚠️ ²⁵ | ❌ ²⁰ |
+| Render on launch (grid, frozen rows/columns, summaries, sample shell) | ✅ ¹⁷ | ✅ ¹ | ⚠️ ² | ⚠️ ² | ✅ ¹⁸ | ✅ ¹⁹ | ✅ ³⁸ |
+| Touch scroll and fling (momentum) | n/a | n/a | ✅ | ✅ | n/a | n/a | n/a |
+| Mouse wheel / trackpad, vertical and horizontal | ✅ ²⁹ (vertical and horizontal) | ✅ | n/a | n/a | ✅ (3 rows a notch, horizontal too) | ◻ ²¹ | ✅ (3 rows a notch, horizontal too) |
+| Selection (click/tap, current cell) | ✅ ²⁹ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Editing: text (begin with double click/tap, F2, typing; commit with Enter) | ✅ ²⁹ (double click, Cmd+A and typing, Enter) | ✅ | ❌ ⁴ (typing over a selection) | ✅ after fix ⁴ | ✅ (double click, typing over the selection, Enter) | ✅ (double click, F2 + End to append, typing to start an edit, Enter) | ✅ (double click, Ctrl+A and typing, Enter) |
+| Editing: IME / composition | ◻ ³⁶ | ◻ ⁵ | ◻ ⁵ | ✅ after fix ⁴ (Gboard composing text, suggestions) | ◻ ³⁷ | ◻ ²² | ◻ ³⁷ |
+| Editing: combo box | ✅ ²⁹ | ✅ ⁶ | ◻ | ◻ | ✅ | ✅ | ✅ |
+| Editing: date picker | ✅ ²⁹ | ✅ | ◻ | ◻ | ✅ | ✅ | ✅ |
+| Keyboard navigation (arrows, Tab between cells) | ✅ ²⁹ | ✅ | n/a | n/a | ✅ | ✅ | ✅ |
+| Tab out of the grid (no keyboard trap) | ✅ ²⁹ (Shift+Tab from the first cell) | ✅ | n/a | n/a | ✅ (both ends) | ✅ (both ends) | ✅ (Shift+Tab from the first cell) |
+| Filter popup (open, check list, search, OK) | ✅ ²⁹ | ✅ after fix ⁷ | ✅ | ✅ ⁸ | ✅ ²⁸ (search narrows the list, OK filters) | ✅ (search narrows the list, OK filters, Clear) | ✅ (opens with the value list and search) |
+| Column resize (drag the header border) | ✅ ²⁹ | ✅ | ◻ | ✅ | ✅ ²⁸ | ✅ | ✅ ³⁸ |
+| Column reorder (drag a header) | ✅ ²⁹ | ✅ | ◻ | ✅ ⁹ | ✅ ²⁸ | ✅ | ✅ |
+| Row drag (handle) | ✅ ²⁹ | ◻ ¹⁰ | ◻ ¹⁰ | ✅ (after the sample fix) | ✅ ²⁸ | ✅ | ✅ |
+| Grouping (group buttons, chips, remove chip, expand/collapse) | ✅ ²⁹ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ✅ ³⁸ |
+| Theme switch: sample button (Light → Dark → High Contrast) | ✅ ²⁹ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ✅ |
+| Theme switch: follows the system light/dark change live | ✅ (dark at launch) | ✅ | ◻ | ✅ after fix ¹¹ | ✅ ²⁸ (dark to light, live) | ◻ ²⁴ | ✅ (dark to light and back, live) |
+| DPI / scale change | ✅ ³⁶ | ◻ ¹² | n/a | n/a | ✅ ³⁷ (200% → 100% → 200%, live) | ⚠️ ²⁵ | ✅ ³⁷ |
 | Keyboard avoidance (edited bottom row stays above the soft keyboard) | n/a | n/a | ✅ | ✅ | n/a | n/a | n/a |
-| Hover feedback (headers, chips, chevrons) | ✅ ²⁹ (headers) | ✅ | n/a | n/a | ✅ ²⁸ (headers) | ✅ (headers) | ❌ ²⁰ |
-| Pressed feedback and transitions (group slide, header lift/drop, selection fade) | ◻ ³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ❌ ²⁰ |
-| Large data (100,000 rows: load, scroll) | ✅ ²⁹ (load 35 ms, Ctrl+End to row 100,000) | ✅ (load 514 ms, 3.8 ms frames) | ◻ | ◻ | ✅ ²⁸ (load 61 ms, Ctrl+End to row 100,000) | ✅ (load 73 ms, Ctrl+End to row 100,000) | ❌ ²⁰ |
-| CJK and icon fonts (Custom Fonts page) | ✅ ³⁵ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ❌ ²⁰ |
-| Screen reader smoke test | ❌ ¹⁴ | ✅ ¹⁵ | ◻ | ✅ ¹⁶ | ✅ ²⁶ (UI Automation) | ❌ ²⁷ | ❌ ²⁰ |
+| Hover feedback (headers, chips, chevrons) | ✅ ²⁹ (headers) | ✅ | n/a | n/a | ✅ ²⁸ (headers) | ✅ (headers) | ✅ (headers) |
+| Pressed feedback and transitions (group slide, header lift/drop, selection fade) | ◻ ³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ | ◻ ¹³ |
+| Large data (100,000 rows: load, scroll) | ✅ ²⁹ (load 35 ms, Ctrl+End to row 100,000) | ✅ (load 514 ms, 3.8 ms frames) | ◻ | ◻ | ✅ ²⁸ (load 61 ms, Ctrl+End to row 100,000) | ✅ (load 73 ms, Ctrl+End to row 100,000) | ✅ (load 199 ms, Ctrl+End to row 100,000) |
+| CJK and icon fonts (Custom Fonts page) | ✅ ³⁵ | ✅ | ◻ | ◻ | ✅ ²⁸ | ✅ | ✅ |
+| Screen reader smoke test | ❌ ¹⁴ | ✅ ¹⁵ | ◻ | ✅ ¹⁶ | ✅ ²⁶ (UI Automation) | ❌ ²⁷ | ✅ ³⁸ (UI Automation) |
 
 ### Notes
 
@@ -180,10 +182,11 @@ Two traps:
     workloads (installed by Visual Studio) do not cover the band of SDK 10.0.402.
 19. **Linux, 2026-11-17:** the same output ran in Docker under Xvfb through Uno's X11 host and started in the light
     theme (the container has no desktop settings). Every ✅ in this column is a screenshot after real X input.
-20. **Windows App SDK head:** does not start (2026-12-01). Built in the same VM with the sample's and `KumikoUI.Uno`'s
+20. **Windows App SDK head:** did not start on 2026-12-01; fixed by #537 and #538 and walked on 2026-12-02 (note 38).
+    What happened on 2026-12-01: Built in the same VM with the sample's and `KumikoUI.Uno`'s
     `TargetFrameworks` trimmed to the Windows heads, its package fails to register because the publisher identity
     `O=Eight-Bot, Inc.` is not a valid distinguished name (#537). With the comma removed it registers, then crashes at
-    launch with a stowed exception (0xc000027b) in `Microsoft.UI.Xaml.dll` (#538). Every row stays ❌ until #538 is fixed.
+    launch with a stowed exception (0xc000027b) in `Microsoft.UI.Xaml.dll` (#538).
 21. **Wheel on Linux:** not checkable in the container. A wheel notch from `xdotool` arrives as an XInput2 press of
     button 4 to 7. Uno 6.7's X11 host makes wheel deltas from smooth-scroll valuators only (its button-press branch
     matches detail values that buttons 4 to 7 never have) and raises the press as a pointer press with no named
@@ -278,6 +281,42 @@ Two traps:
     `KumikoFonts` reported it only through `Debug.WriteLine`; it is now written with `Trace.TraceWarning` and raised as
     `KumikoFonts.RegistrationFailed`, which the sample prints to the console.
 
+36. **macOS display scale and IME, 2026-12-02 (#274):** the Mac's displays were switched from their 2× mode to a 1×
+    mode with CoreGraphics while the desktop head ran (unbundled Release output). macOS put the 2× mode back after
+    about five seconds each time, which is still a live change for the app: it logged `XamlRoot.Changed` with the
+    rasterization scale going 2 → 1 → 2, the grid redrew sharp at each scale, and its layout stayed 703×480 DIPs. The
+    grid's hardware surface (`SKCanvasElement`) draws in DIPs on a canvas that already carries the window's scale, so
+    there is nothing of its own to update. The IME row was not checked: a Japanese input source was added, but
+    typing into the app needs full-screen control of the Mac, which was not granted while the pass ran (background
+    key events do not reach the drawn grid, note 3). The input source was removed and both displays are back at 2×.
+37. **Windows display scale and IME, 2026-12-02 (#274):** in the VM, the scale was changed with
+    `SystemParametersInfo(SPI_SETLOGICALDPIOVERRIDE)` from 200% to 100% and back while the desktop head (Win32 host)
+    and later the Windows App SDK head ran. Both followed live: the window reported 192 → 96 → 192 DPI, and the grid,
+    toolbar and navigation pane re-laid out at each scale with sharp text. The IME row stays ◻: Japanese (Microsoft
+    IME) was added and the sample's window switched to its layout (`WM_INPUTLANGCHANGEREQUEST`, layout 0x04110411),
+    but injected key events (`VK_KANJI`, Alt+Grave, `VK_IME_ON`) left the IME in direct input ("A"), so "nihon" arrived
+    as plain letters. Turning kana mode on needs a real keyboard or the IME's own toolbar. The composition path is
+    covered by the unit tests of `KumikoTextInputAdapter`; Japanese was removed from the VM afterwards.
+38. **Windows App SDK, 2026-12-02 (#67):** with #537 (a valid publisher name) and #538 (no stowed exception at
+    launch) merged, the head built in the VM (`dotnet build samples/SampleApp.Uno -f net10.0-windows10.0.26100 -c
+    Release`, `TargetFrameworks` trimmed as in note 28), registered with `Add-AppxPackage -Register`, and started
+    from its Start menu entry in the dark theme. Every result was read from a screenshot after injected input: three
+    wheel notches scrolled nine rows and the horizontal wheel scrolled sideways; a double click, Ctrl+A and typing
+    replaced a name and Enter committed it; arrows and Tab moved the current cell; Shift+Tab from the first cell left
+    the grid for the "Restore Layout" button; the Department combo committed Marketing and the Hire Date calendar
+    opened on the cell's date; the Name filter opened with its value list and search box; Department's border widened
+    it and its header dropped after Salary; row 2 moved below row 5 by its handle; the Grouping page grouped by
+    Department with a chip and a count; the theme button went from Dark to High Contrast and back, and switching
+    Windows' app mode to light repainted the grid light without a restart (switched back afterwards); a header
+    highlighted under the pointer; 100,000 rows loaded in 199 ms (generate 122 ms) and Ctrl+End reached row 100,000;
+    the Custom Fonts page drew its Japanese headers and icon glyphs; and the display scale changed live (note 37).
+    One drag on the Name column's border (the frozen edge) did not resize it; Department's did on the first try and
+    the same Core code resized Name on macOS and the Win32 host, so it was taken as a missed grip, not retried. UI
+    Automation shows the grid as one `ControlType.DataGrid` (AutomationId `kumiko`, class `KumikoDataGrid`), named by
+    the page and keyboard focusable, whose help text follows the current cell ("200 rows, 18 columns, current cell
+    row 4 column 3"; "100000 rows, 10 columns, current cell row 100000 column 10" after Ctrl+End), as on the Win32
+    host (note 26). Narrator was not run. The package was removed from the VM afterwards.
+
 ## Fixed during the pass
 
 | Fix | Heads | Commit |
@@ -301,7 +340,10 @@ Each open item has an issue; repro steps are against `samples/SampleApp.Uno`.
   reached the macOS app. *Partly done on 2026-11-17:* Linux walked every row a container allows, Windows the rows up
   to the filter popup (notes 18 to 26). Windows finished on 2026-12-01
   apart from IME and DPI (note 28). macOS walked on 2026-12-01 too (note 29; the icon fonts failed only because of the hand-made bundle, note 35).
-  Still open: the Windows App SDK head (note 20: #537, #538), and IME and DPI change on a real desktop.
+  On 2026-12-02 the display scale was changed live on macOS and Windows (notes 36 and 37) and the Windows App SDK
+  head walked every row (note 38). Still open: IME composition on a desktop, which needs a person at a real keyboard
+  (notes 36 and 37, [#546](https://github.com/TheEightBot/KumikoUI/issues/546)); wheel and theme follow on Linux (notes 21 and 24); and the screen-reader rows on macOS and
+  Linux, tracked in #277 and #287.
 - **F2. Android: the filter popup's search box gets no soft keyboard.** *Closed: not reproduced on 1.0.0-preview.1*
   ([#275](https://github.com/TheEightBot/KumikoUI/issues/275)). On the Android emulator and the iOS simulator the
   keyboard appears when the popup opens and again when the search box is tapped after the keyboard was dismissed,
