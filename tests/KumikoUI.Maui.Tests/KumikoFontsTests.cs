@@ -114,6 +114,69 @@ public class KumikoFontsTests : IDisposable
     }
 
     [Fact]
+    public async Task RegisterFromAppPackageAsync_Failure_RaisesRegistrationFailed()
+    {
+        var error = new FileNotFoundException("not in the package");
+        var raised = new List<(object? Sender, KumikoFontRegistrationFailedEventArgs Args)>();
+        EventHandler<KumikoFontRegistrationFailedEventArgs> handler = (sender, e) => raised.Add((sender, e));
+        KumikoFonts.RegistrationFailed += handler;
+        try
+        {
+            await KumikoFonts.RegisterFromAppPackageAsync(Family, "Missing.ttf", _ => throw error);
+        }
+        finally
+        {
+            KumikoFonts.RegistrationFailed -= handler;
+        }
+
+        var (sender, args) = Assert.Single(raised);
+        Assert.Null(sender);
+        Assert.Equal(Family, args.Family);
+        Assert.Equal("Missing.ttf", args.Source);
+        Assert.Same(error, args.Exception);
+    }
+
+    [Fact]
+    public async Task RegisterFromAppPackageAsync_CorruptFont_RaisesRegistrationFailed()
+    {
+        using var corrupt = new MemoryStream([1, 2, 3, 4]);
+        KumikoFontRegistrationFailedEventArgs? raised = null;
+        EventHandler<KumikoFontRegistrationFailedEventArgs> handler = (_, e) => raised = e;
+        KumikoFonts.RegistrationFailed += handler;
+        try
+        {
+            await KumikoFonts.RegisterFromAppPackageAsync(Family, "Corrupt.ttf", _ => Task.FromResult<Stream>(corrupt));
+        }
+        finally
+        {
+            KumikoFonts.RegistrationFailed -= handler;
+        }
+
+        Assert.NotNull(raised);
+        Assert.IsType<InvalidOperationException>(raised.Exception);
+    }
+
+    [Fact]
+    public async Task RegisterFromAppPackageAsync_Success_DoesNotRaiseRegistrationFailed()
+    {
+        using var font = new MemoryStream(FontBytes());
+        int raised = 0;
+        EventHandler<KumikoFontRegistrationFailedEventArgs> handler = (_, _) => raised++;
+        KumikoFonts.RegistrationFailed += handler;
+        try
+        {
+            await KumikoFonts.RegisterFromAppPackageAsync(Family, "OpenSans-Regular.ttf", _ => Task.FromResult<Stream>(font));
+        }
+        finally
+        {
+            KumikoFonts.RegistrationFailed -= handler;
+        }
+
+        Assert.Equal(0, raised);
+        Assert.True(IsRegistered(Family));
+    }
+
+    [Fact]
     public void RegisterFromStream_RegistersTheFont()
     {
         using var stream = new MemoryStream(FontBytes());

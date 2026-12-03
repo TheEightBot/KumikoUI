@@ -159,3 +159,8 @@ static KumikoUI.SkiaSharp.Export.KumikoPdfStyle.operator !=(KumikoUI.SkiaSharp.E
 static KumikoUI.SkiaSharp.Export.KumikoPdfStyle.operator ==(KumikoUI.SkiaSharp.Export.KumikoPdfStyle? left, KumikoUI.SkiaSharp.Export.KumikoPdfStyle? right) -> bool
 ~override KumikoUI.SkiaSharp.Export.KumikoPageSize.Equals(object obj) -> bool
 ~override KumikoUI.SkiaSharp.Export.KumikoPageSize.ToString() -> string
+KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs
+KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs.Exception.get -> System.Exception!
+KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs.Family.get -> string!
+KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs.KumikoFontRegistrationFailedEventArgs(string! family, string! source, System.Exception! exception) -> void
+KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs.Source.get -> string!

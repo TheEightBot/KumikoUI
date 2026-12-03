@@ -2652,7 +2652,7 @@ protected override async void OnLaunched(LaunchActivatedEventArgs args)
 }
 ```
 
-`RegisterFromAppPackageAsync` (the same on both hosts) is asynchronous and never throws for a font problem: a missing or unreadable font is logged with `Debug.WriteLine` and the grid uses the default font. `KumikoFonts.RegisterFromStream(family, stream)` registers a stream you opened yourself and does throw on an unreadable font.
+`RegisterFromAppPackageAsync` (the same on both hosts) is asynchronous and never throws for a font problem: a missing or unreadable font is written with `Trace.TraceWarning`, raises `KumikoFonts.RegistrationFailed` (`KumikoFontRegistrationFailedEventArgs`: `Family`, `Source`, `Exception`) and the grid uses the default font. Subscribe to `RegistrationFailed` before registering to log failures in Release builds. `KumikoFonts.RegisterFromStream(family, stream)` registers a stream you opened yourself and does throw on an unreadable font.
 
 Fonts added with `ConfigureFonts` also reach the grid once `UseKumikoUI()` is called, so a font alias from `fonts.AddFont("MyFont.ttf", "MyAlias")` can be used as a `KumikoFont` family directly; registering with `SkiaFontRegistrar` is needed only for fonts that `ConfigureFonts` doesn't cover.
 

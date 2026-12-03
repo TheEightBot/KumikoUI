@@ -29,12 +29,25 @@ namespace KumikoUI.Uno;
 /// </para>
 /// <para>
 /// <b>Non-fatal by design:</b> every registration is wrapped in try/catch. A missing or unreadable
-/// font is logged via <see cref="System.Diagnostics.Debug"/> and the grid simply falls back to the
-/// system default font — registration never throws to the caller.
+/// font is reported through <see cref="System.Diagnostics.Trace.TraceWarning(string)"/> and the
+/// <see cref="RegistrationFailed"/> event, and the grid falls back to the system default font;
+/// registration never throws to the caller. Handle <see cref="RegistrationFailed"/> to log failures in
+/// Release builds (#540).
 /// </para>
 /// </remarks>
 public static class KumikoFonts
 {
+    /// <summary>
+    /// Raised when an app-package overload of <see cref="RegisterFromAppPackageAsync(string, string)"/> could
+    /// not register a font. The sender is <c>null</c>. The handler runs on the thread that awaited the
+    /// registration; an exception it throws is not caught.
+    /// </summary>
+    /// <remarks>
+    /// The failure is also written with <see cref="System.Diagnostics.Trace.TraceWarning(string)"/>. Subscribe
+    /// before registering, typically at the start of <c>App.OnLaunched</c>.
+    /// </remarks>
+    public static event EventHandler<KumikoFontRegistrationFailedEventArgs>? RegistrationFailed;
+
     /// <summary>
     /// Loads a font from the application package by its <c>ms-appx:///</c> URI and registers it with
     /// <see cref="SkiaFontRegistrar"/> under <paramref name="family"/>.
@@ -49,31 +62,11 @@ public static class KumikoFonts
     /// </param>
     /// <returns>
     /// A task that completes when registration has been attempted. The task never faults for a
-    /// missing/unreadable font — failures are logged and swallowed so the grid falls back to the
-    /// system font.
+    /// missing/unreadable font: the failure is reported through <see cref="RegistrationFailed"/> and the
+    /// trace, and the grid falls back to the system font.
     /// </returns>
-    public static async Task RegisterFromAppPackageAsync(string family, string appxUri)
-    {
-        try
-        {
-            var file = await StorageFile.GetFileFromApplicationUriAsync(new Uri(appxUri));
-
-            // OpenReadAsync().AsStreamForRead() is used over the System.IO `OpenStreamForReadAsync()`
-            // extension because the latter (System.Runtime.WindowsRuntime interop shim) is not present
-            // on Uno's non-WinAppSDK heads. AsStreamForRead() is part of Uno's stream surface and
-            // compiles uniformly across desktop/WASM/Android/iOS as well as the Windows head.
-            using var randomAccessStream = await file.OpenReadAsync();
-            using var stream = randomAccessStream.AsStreamForRead();
-
-            SkiaFontRegistrar.RegisterTypefaceFromStream(family, stream);
-        }
-        catch (Exception ex)
-        {
-            // Non-fatal — the grid falls back to the system default font.
-            System.Diagnostics.Debug.WriteLine(
-                $"[KumikoUI] Could not register font '{family}' from '{appxUri}': {ex.Message}");
-        }
-    }
+    public static Task RegisterFromAppPackageAsync(string family, string appxUri) =>
+        RegisterFromAppPackageAsync(family, appxUri, OpenAppPackageFileAsync);
 
     /// <summary>
     /// Convenience overload that registers several fonts in sequence. Each entry is attempted
@@ -112,4 +105,44 @@ public static class KumikoFonts
     /// </remarks>
     public static void RegisterFromStream(string family, Stream stream) =>
         SkiaFontRegistrar.RegisterTypefaceFromStream(family, stream);
+
+    /// <summary>Registers one font, opening it through <paramref name="open"/>; never faults for a font problem.</summary>
+    internal static async Task RegisterFromAppPackageAsync(string family, string appxUri, Func<string, Task<Stream>> open)
+    {
+        try
+        {
+            using var stream = await open(appxUri);
+            SkiaFontRegistrar.RegisterTypefaceFromStream(family, stream);
+        }
+        catch (Exception ex)
+        {
+            // Non-fatal: the grid falls back to the system default font.
+            ReportFailure(family, appxUri, ex);
+        }
+    }
+
+    /// <summary>Writes a registration failure to the trace and raises <see cref="RegistrationFailed"/>.</summary>
+    internal static void ReportFailure(string family, string source, Exception exception)
+    {
+        System.Diagnostics.Trace.TraceWarning(
+            $"KumikoUI: could not register font '{family}' from '{source}': {exception.Message}");
+        RegistrationFailed?.Invoke(null, new KumikoFontRegistrationFailedEventArgs(family, source, exception));
+    }
+
+    private static async Task<Stream> OpenAppPackageFileAsync(string appxUri)
+    {
+        var file = await StorageFile.GetFileFromApplicationUriAsync(new Uri(appxUri));
+
+        // OpenReadAsync().AsStreamForRead() is used over the System.IO `OpenStreamForReadAsync()`
+        // extension because the latter (System.Runtime.WindowsRuntime interop shim) is not present
+        // on Uno's non-WinAppSDK heads. AsStreamForRead() is part of Uno's stream surface and
+        // compiles uniformly across desktop/WASM/Android/iOS as well as the Windows head.
+        // The font is copied into memory so the file is closed before it is registered.
+        using var randomAccessStream = await file.OpenReadAsync();
+        using var source = randomAccessStream.AsStreamForRead();
+        var copy = new MemoryStream();
+        await source.CopyToAsync(copy);
+        copy.Position = 0;
+        return copy;
+    }
 }
