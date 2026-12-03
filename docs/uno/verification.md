@@ -342,7 +342,7 @@ Each open item has an issue; repro steps are against `samples/SampleApp.Uno`.
   apart from IME and DPI (note 28). macOS walked on 2026-12-01 too (note 29; the icon fonts failed only because of the hand-made bundle, note 35).
   On 2026-12-02 the display scale was changed live on macOS and Windows (notes 36 and 37) and the Windows App SDK
   head walked every row (note 38). Still open: IME composition on a desktop, which needs a person at a real keyboard
-  (notes 36 and 37); wheel and theme follow on Linux (notes 21 and 24); and the screen-reader rows on macOS and
+  (notes 36 and 37, [#546](https://github.com/TheEightBot/KumikoUI/issues/546)); wheel and theme follow on Linux (notes 21 and 24); and the screen-reader rows on macOS and
   Linux, tracked in #277 and #287.
 - **F2. Android: the filter popup's search box gets no soft keyboard.** *Closed: not reproduced on 1.0.0-preview.1*
   ([#275](https://github.com/TheEightBot/KumikoUI/issues/275)). On the Android emulator and the iOS simulator the
