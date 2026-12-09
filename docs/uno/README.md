@@ -32,7 +32,7 @@ read the [README](../../README.md); this guide does not repeat them. For a worki
 
 ## Supported heads
 
-`KumikoUI.Uno` targets .NET 10 and SkiaSharp 4.158.0 and is built with Uno.Sdk 7 (7.0.22). Every Uno head of the library uses the Skia renderer.
+`KumikoUI.Uno` targets .NET 10 and SkiaSharp 4.159.0 and is built with Uno.Sdk 7 (7.0.22). Every Uno head of the library uses the Skia renderer.
 
 | Head | Target framework | App build host | How it is verified |
 |---|---|---|---|
@@ -63,7 +63,7 @@ desktop head. Minimum OS versions are in the README's "Supported platforms" tabl
 
    ```xml
    <PropertyGroup>
-     <SkiaSharpVersion>4.158.0</SkiaSharpVersion>
+     <SkiaSharpVersion>4.159.0</SkiaSharpVersion>
      <UnoFeatures>
        SkiaRenderer;
      </UnoFeatures>
@@ -74,12 +74,12 @@ desktop head. Minimum OS versions are in the README's "Supported platforms" tabl
 
    ```xml
    <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
-     <PackageReference Include="SkiaSharp.Views.WinUI" Version="4.158.0" />
+     <PackageReference Include="SkiaSharp.Views.WinUI" Version="4.159.0" />
    </ItemGroup>
    ```
 
-   SkiaSharp 4.158.0 needs Uno.Sdk 7. On Uno.Sdk 7.0.22 the app may also need explicit `HarfBuzzSharp.NativeAssets.*`
-   references at 15.0.0 (Android, iOS, the desktop's Win32, macOS and Linux, WebAssembly), because the SDK adds them
+   SkiaSharp 4.159.0 needs Uno.Sdk 7. On Uno.Sdk 7.0.22 the app may also need explicit `HarfBuzzSharp.NativeAssets.*`
+   references at 15.0.0.100 (Android, iOS, the desktop's Win32, macOS and Linux, WebAssembly), because the SDK adds them
    at 14.4.0.100 and restore fails with NU1605; `samples/SampleApp.Uno/SampleApp.Uno.csproj` shows them.
 
 4. If your row types are reflected at run time, nothing more is needed on desktop, Windows, Android and iOS. For
@@ -337,7 +337,7 @@ These hold in 1.0.0. Open Uno items are in the [1.0.1 milestone](https://github.
 - **High-contrast and text-size settings of the operating system** are not followed.
 - **Fonts must be registered before the first grid renders.** Register them in `App.OnLaunched`.
 - **WebAssembly link step.** SkiaSharp 4.153.1 needed a link-step workaround in the app project (#184). SkiaSharp fixes
-  it upstream from 4.156.0, but a 4.158.0 app without the workaround has not been tested; the sample still carries it, which
+  it upstream from 4.156.0, but a 4.159.0 app without the workaround has not been tested; the sample still carries it, which
   acts only when the link line has the flag (the comment in `samples/SampleApp.Uno/SampleApp.Uno.csproj` explains it).
 
 Report a problem with the package, version, head and a short reproduction through the

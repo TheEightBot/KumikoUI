@@ -14,12 +14,12 @@
       one app. SkiaSharp 4's runtime assembly keeps the v3 members (they are only removed from the
       reference assembly), so Uno's own runtime, compiled against 3.x, binds unchanged.
     -->
-    <SkiaSharpVersion>4.158.0</SkiaSharpVersion>
+    <SkiaSharpVersion>4.159.0</SkiaSharpVersion>
 
     <!--
       Minimum .NET MAUI version KumikoUI.Maui supports. It becomes the package's dependency floor, so it
       no longer floats with whatever MAUI workload the build machine has. 10.0.110 is also the floor of
-      SkiaSharp.Views.Maui.Controls 4.158.0. Dependabot ignores it (.github/dependabot.yml); raise it by hand.
+      SkiaSharp.Views.Maui.Controls 4.159.0. Dependabot ignores it (.github/dependabot.yml); raise it by hand.
     -->
     <MauiVersion>10.0.110</MauiVersion>
 
@@ -72,12 +72,12 @@
     <PackageVersion Include="SkiaSharp.Skottie" Version="$(SkiaSharpVersion)" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="$(SkiaSharpVersion)" />
     <!-- The HarfBuzzSharp version SkiaSharp.HarfBuzz depends on; its Linux native library is a separate package. -->
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="15.0.0" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Android" Version="15.0.0" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.iOS" Version="15.0.0" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Win32" Version="15.0.0" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.macOS" Version="15.0.0" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0.100" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="15.0.0.100" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Android" Version="15.0.0.100" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.iOS" Version="15.0.0.100" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Win32" Version="15.0.0.100" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.macOS" Version="15.0.0.100" />
   </ItemGroup>
 
   <ItemGroup Label="Hosts">
@@ -127,7 +127,7 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <!-- Writes failures as workflow annotations and a step summary (dotnet test with the GitHubActions logger); needs no extra token permissions. -->
-    <PackageVersion Include="GitHubActionsTestLogger" Version="3.0.5" />
+    <PackageVersion Include="GitHubActionsTestLogger" Version="3.0.6" />
     <!-- Validates and reads back the workbooks of tests/KumikoUI.Export.Excel.Tests; never referenced by a shipped package. -->
     <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
   </ItemGroup>
