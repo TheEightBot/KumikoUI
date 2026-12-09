@@ -41,14 +41,14 @@ The app uses the Skia renderer and the SkiaSharp major that KumikoUI is built wi
 
 ```xml
 <PropertyGroup>
-  <SkiaSharpVersion>4.158.0</SkiaSharpVersion>
+  <SkiaSharpVersion>4.159.0</SkiaSharpVersion>
   <UnoFeatures>
     SkiaRenderer;
   </UnoFeatures>
 </PropertyGroup>
 ```
 
-SkiaSharp 4.158.0 needs Uno.Sdk 7. On the Windows (WinAppSDK) head, also reference `SkiaSharp.Views.WinUI`, which the `SkiaRenderer` feature does not add there. On Uno.Sdk 7.0.22 the app may also need explicit `HarfBuzzSharp.NativeAssets.*` references at 15.0.0, because the SDK adds them at 14.4.0.100 and restore fails with NU1605. `samples/SampleApp.Uno` shows the full project setup.
+SkiaSharp 4.159.0 needs Uno.Sdk 7. On the Windows (WinAppSDK) head, also reference `SkiaSharp.Views.WinUI`, which the `SkiaRenderer` feature does not add there. On Uno.Sdk 7.0.22 the app may also need explicit `HarfBuzzSharp.NativeAssets.*` references at 15.0.0.100, because the SDK adds them at 14.4.0.100 and restore fails with NU1605. `samples/SampleApp.Uno` shows the full project setup.
 
 Declare the grid and its columns in XAML:
 
