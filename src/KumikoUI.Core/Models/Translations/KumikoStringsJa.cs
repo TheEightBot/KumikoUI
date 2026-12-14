@@ -183,5 +183,10 @@ internal static class KumikoStringsJa
         AnnounceCellsSelected = "{0} 個のセルを選択しました",
         AnnounceCellsCopied = "{0} 個のセルをコピーしました",
         AnnounceCellCopied = "セルをコピーしました",
+        // #350 paste
+        AnnounceCellsPasted = "{0} 個のセルに貼り付けました",
+        AnnounceCellPasted = "セルに貼り付けました",
+        PasteSeveralRanges = "複数のセルを複数の範囲に貼り付けることはできません",
+        TooManyCells = "一度に変更するセルが多すぎます",
     };
 }

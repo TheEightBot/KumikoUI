@@ -813,6 +813,9 @@ public sealed partial class KumikoInputController
                 if (CopySelection(selection, dataSource))
                     e.Handled = true;
                 break;
+            case KumikoKey.V when e.HasCommand:
+                e.Handled = TryHandlePasteKey(e, scroll, selection, style, dataSource); // #350
+                break;
             case KumikoKey.Escape:
                 // Clears the selection and the current cell; with nothing to clear the key is left to the host.
                 if (selection.CurrentCell.IsValid || selection.HasSelection)

@@ -2,6 +2,8 @@
 KumikoUI.Uno.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.set -> void
+KumikoUI.Uno.KumikoDataGrid.AllowPasting.get -> bool
+KumikoUI.Uno.KumikoDataGrid.AllowPasting.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowSearchPanel.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowSearchPanel.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowSwiping.get -> bool
@@ -23,6 +25,8 @@ KumikoUI.Uno.KumikoDataGrid.CanSelectItem.set -> void
 KumikoUI.Uno.KumikoDataGrid.CellSelection.get -> KumikoUI.Core.Models.KumikoCellSelection!
 KumikoUI.Uno.KumikoDataGrid.CellVerticalPadding.get -> double
 KumikoUI.Uno.KumikoDataGrid.CellVerticalPadding.set -> void
+KumikoUI.Uno.KumikoDataGrid.CellsPasted -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsPastedEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.CellsPasting -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsPastingEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.CloseColumnChooser() -> void
 KumikoUI.Uno.KumikoDataGrid.CloseSearchPanel() -> void
 KumikoUI.Uno.KumikoDataGrid.CloseSwipe() -> void
@@ -118,6 +122,9 @@ KumikoUI.Uno.KumikoDataGrid.MaxRowHeight.get -> double
 KumikoUI.Uno.KumikoDataGrid.MaxRowHeight.set -> void
 KumikoUI.Uno.KumikoDataGrid.MinRowHeight.get -> double
 KumikoUI.Uno.KumikoDataGrid.MinRowHeight.set -> void
+KumikoUI.Uno.KumikoDataGrid.PasteAsync() -> System.Threading.Tasks.Task<bool>!
+KumikoUI.Uno.KumikoDataGrid.PasteErrorBehavior.get -> KumikoUI.Core.Input.PasteErrorBehavior
+KumikoUI.Uno.KumikoDataGrid.PasteErrorBehavior.set -> void
 KumikoUI.Uno.KumikoDataGrid.PrintAsync(KumikoUI.Core.Export.KumikoExportOptions? options = null, KumikoUI.SkiaSharp.Export.KumikoPdfOptions? pdf = null, string? jobName = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<KumikoUI.Core.Export.KumikoPrintResult>!
 KumikoUI.Uno.KumikoDataGrid.PrintCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Uno.KumikoDataGrid.PrintService.get -> KumikoUI.Core.Export.IKumikoPrintService?
@@ -199,6 +206,7 @@ KumikoUI.Uno.UnoRowMenuItem.Text.get -> string!
 KumikoUI.Uno.UnoRowMenuItem.Text.set -> void
 KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowDeletingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.AllowPastingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSwipingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AnnotationValidationProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -242,6 +250,7 @@ static readonly KumikoUI.Uno.KumikoDataGrid.LoadMoreStateProperty -> Microsoft.U
 static readonly KumikoUI.Uno.KumikoDataGrid.LoadMoreThresholdProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.MaxRowHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.MinRowHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.PasteErrorBehaviorProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RefreshCommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RefreshCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RemoteSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!

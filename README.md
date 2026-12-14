@@ -2080,7 +2080,8 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 | Ctrl/Cmd+C | Copy the selected rows or cells (see [Copying rows](#copying-rows)) | Copy the selected text |
 | Menu key, Shift+F10 | Open the column menu of the current cell's column (with `IsColumnMenuEnabled`, see [Column menu](#column-menu)); otherwise left to the page | |
 | Ctrl/Cmd+F | Open the search panel, or return to it, when `AllowSearchPanel` is true; otherwise left to the page ([Searching](#searching)) | Commit the edit and open the search panel (when `AllowSearchPanel` is true) |
-| Ctrl/Cmd+X, Ctrl/Cmd+V | | Cut, paste |
+| Ctrl/Cmd+V | Paste into the cells when `AllowPasting` is true (see [Pasting cells](#pasting-cells)); otherwise left to the page | Paste |
+| Ctrl/Cmd+X | | Cut |
 | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | | Undo, redo (a word at a time) |
 | A character | Open the editor with that character (`Typing` trigger) | Type it |
 
@@ -2120,6 +2121,37 @@ When [cells are selected](#selecting-cells), the selected cells are copied as on
 ```csharp
 kumiko.ClipboardCopyIncludesHeaders = true;
 ```
+
+### Pasting cells
+
+Set `AllowPasting` and Ctrl/Cmd+V, while no editor is open, writes a block copied from a spreadsheet, another grid or this one into the cells. `PasteAsync()` does the same from a button, whatever `AllowPasting` says.
+
+```csharp
+kumiko.AllowPasting = true;
+bool pasted = await kumiko.PasteAsync();
+```
+
+- One value fills every [selected cell](#selecting-cells); while rows are selected it fills the current column of the selected rows.
+- A block is repeated over a selected range whose size is a multiple of its own. Otherwise it is written from the top left of the range, or from the current cell, down the rows and right along the columns as displayed, and what does not fit is cut off. Several ranges take only a single value.
+- Group rows, and rows that `CanSelectItem` rejects, are passed over. Read-only cells, and cells whose `CellBeginEdit` you cancel, keep their values.
+
+Each value is converted and validated like an edit, in the grid's culture, before anything is written; a combo box or picker column takes an entry's label or its value. With `PasteErrorBehavior="AbortAll"` (the default) one refused value stops the whole paste and opens that cell's editor with the message. With `SkipInvalid` the other cells are written. All of them are written as one change of the view, with a `CellValueChanged` for each, on the UI thread: half a million cells take about half a second on a desktop, and a paste into more than a million is refused.
+
+`CellsPasting` shows every target cell with its converted value or error before the write, and can change or cancel the paste. `CellsPasted` lists what changed, which is what you need to undo it:
+
+```csharp
+kumiko.CellsPasting += (_, e) =>
+{
+    foreach (KumikoPendingCell cell in e.Cells)
+        if (cell.Column.PropertyName == "Code" && cell.Value is string code) cell.Value = code.ToUpperInvariant();
+};
+kumiko.CellsPasted += (_, e) =>
+{
+    foreach (KumikoCellChange change in e.Changes) { /* change.Item, change.Column, change.OldValue, change.NewValue */ }
+};
+```
+
+In a browser, reading the clipboard can need the user's permission and answers later; the paste is dropped when the selection, the view or an edit changed in the meantime.
 
 ---
 
@@ -2516,6 +2548,8 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `VerticalOffset`, `HorizontalOffset` | `double` | 0 | The scroll offsets; two-way ([Scrolling](#scrolling)). |
 | `IsPullToRefreshEnabled`, `IsRefreshing`, `RefreshCommand`, `RefreshCommandParameter` | `bool`, `bool`, `ICommand?`, `object?` | false, false, null, null | Pull to refresh; `IsRefreshing` is two-way, and a pull also raises `Refreshing` ([Pull to refresh](#pull-to-refresh)). |
 | `Clipboard` | `IKumikoClipboard?` | the platform clipboard | Used for copy, cut and paste; null turns them off ([Copying rows](#copying-rows)). |
+| `AllowPasting` | `bool` | false | Ctrl/Cmd+V writes tab-separated text into the cells ([Pasting cells](#pasting-cells)). |
+| `PasteErrorBehavior` | `PasteErrorBehavior` | `AbortAll` | Whether one refused value stops a paste (AbortAll) or only its cell (SkipInvalid). |
 | `ClipboardCopyIncludesHeaders` | `bool` | false | Ctrl/Cmd+C starts the copied text with the column headers. |
 | `RenderMode` | `KumikoRenderMode` | `Auto` | The drawing surface; `ActiveRenderMode` reports the one in use. MAUI: `Auto` rasterizes on the GPU (`SKGLView`) on Android and Mac Catalyst and on the CPU (`SKCanvasView`) on iOS and Windows; `Hardware` (the GPU view) and `Software` ask for one. Uno: `Auto` draws through Uno's GPU-backed `SKCanvasElement` on the Skia-rendered heads and through `SKXamlCanvas` elsewhere; `Hardware` and `Software` ask for one. |
 | `IsReadOnly` | `bool` | false | True refuses every edit, Boolean toggle and Tab stop; combines with `KumikoColumn.IsReadOnly`. |
@@ -2549,7 +2583,7 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 
 ### Events
 
-`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `SelectionChanging`, `SelectionChanged`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
+`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
 
 `DataSource.ViewChanged` reports every change of the view once, with its kind (`Redraw`, `Rebuild`, `Insert`, `Remove`); `MapRow(oldRow)` follows a row from before the change to after it, and `GetViewRow(item)` finds an item's row.
 

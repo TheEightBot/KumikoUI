@@ -183,5 +183,10 @@ internal static class KumikoStringsFr
         AnnounceCellsSelected = "{0} cellules sélectionnées",
         AnnounceCellsCopied = "{0} cellules copiées",
         AnnounceCellCopied = "Cellule copiée",
+        // #350 paste
+        AnnounceCellsPasted = "{0} cellules collées",
+        AnnounceCellPasted = "Cellule collée",
+        PasteSeveralRanges = "Impossible de coller plusieurs cellules dans plus d'une plage",
+        TooManyCells = "Trop de cellules à modifier en une fois",
     };
 }

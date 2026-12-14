@@ -183,5 +183,10 @@ internal static class KumikoStringsIt
         AnnounceCellsSelected = "{0} celle selezionate",
         AnnounceCellsCopied = "{0} celle copiate",
         AnnounceCellCopied = "Cella copiata",
+        // #350 paste
+        AnnounceCellsPasted = "{0} celle incollate",
+        AnnounceCellPasted = "Cella incollata",
+        PasteSeveralRanges = "Non è possibile incollare più celle in più di un intervallo",
+        TooManyCells = "Troppe celle da modificare in una volta",
     };
 }

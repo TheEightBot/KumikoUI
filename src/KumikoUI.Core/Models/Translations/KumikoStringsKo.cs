@@ -183,5 +183,10 @@ internal static class KumikoStringsKo
         AnnounceCellsSelected = "셀 {0}개가 선택됨",
         AnnounceCellsCopied = "셀 {0}개가 복사됨",
         AnnounceCellCopied = "셀이 복사됨",
+        // #350 paste
+        AnnounceCellsPasted = "셀 {0}개에 붙여넣음",
+        AnnounceCellPasted = "셀에 붙여넣음",
+        PasteSeveralRanges = "여러 셀을 둘 이상의 범위에 붙여넣을 수 없습니다",
+        TooManyCells = "한 번에 변경하기에는 셀이 너무 많습니다",
     };
 }

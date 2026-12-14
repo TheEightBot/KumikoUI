@@ -41,6 +41,7 @@
                            Grid.Row="2"
                            ShowSelectionColumn="True"
                            GridSelectionMode="Multiple"
+                           AllowPasting="True"
                            AllowSorting="True"
                            GridDescription="Tasks with a column of selection check boxes"
                            HorizontalOptions="Fill"
