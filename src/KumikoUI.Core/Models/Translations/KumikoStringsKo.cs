@@ -205,5 +205,10 @@ internal static class KumikoStringsKo
         FilterPanelOr = "{0} 또는 {1}",
         FilterPanelNot = "({0}) 아님",
         AnnounceFiltersCleared = "모든 필터를 지웠습니다",
+
+        // #347 grouping by the user
+        GroupPanelHint = "여기에 열 머리글을 끌어다 놓아 그룹화",
+        AnnounceGroupedBy = "{0}(으)로 그룹화됨, 수준 {1}",
+        AnnounceGroupRemoved = "{0} 그룹화 제거됨",
     };
 }

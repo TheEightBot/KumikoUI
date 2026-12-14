@@ -37,6 +37,7 @@
                          AllowSorting="True"
                          RowHeight="36"
                          HeaderHeight="40"
+                         ShowGroupPanel="True"
                          ShowHorizontalGridLines="True"
                          ShowVerticalGridLines="False"
                          GridDescription="Employee data grid demonstrating grouping and filtering"

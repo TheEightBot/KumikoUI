@@ -205,5 +205,10 @@ internal static class KumikoStringsPtBr
         FilterPanelOr = "{0} ou {1}",
         FilterPanelNot = "não ({0})",
         AnnounceFiltersCleared = "Todos os filtros foram limpos",
+
+        // #347 grouping by the user
+        GroupPanelHint = "Arraste um cabeçalho de coluna até aqui para agrupar",
+        AnnounceGroupedBy = "Agrupado por {0}, nível {1}",
+        AnnounceGroupRemoved = "Agrupamento por {0} removido",
     };
 }

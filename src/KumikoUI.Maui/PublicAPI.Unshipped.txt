@@ -2,6 +2,8 @@
 KumikoUI.Maui.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
 KumikoUI.Maui.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Maui.KumikoDataGrid.AllowDeleting.set -> void
+KumikoUI.Maui.KumikoDataGrid.AllowGroupingByDrag.get -> bool
+KumikoUI.Maui.KumikoDataGrid.AllowGroupingByDrag.set -> void
 KumikoUI.Maui.KumikoDataGrid.AllowSearchPanel.get -> bool
 KumikoUI.Maui.KumikoDataGrid.AllowSearchPanel.set -> void
 KumikoUI.Maui.KumikoDataGrid.AllowSwiping.get -> bool
@@ -67,6 +69,7 @@ KumikoUI.Maui.KumikoDataGrid.FullSwipeMode.set -> void
 KumikoUI.Maui.KumikoDataGrid.GetLayoutState(KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> KumikoUI.Core.Models.KumikoLayoutState!
 KumikoUI.Maui.KumikoDataGrid.GroupHeaderRenderer.get -> KumikoUI.Core.Rendering.IGroupHeaderRenderer?
 KumikoUI.Maui.KumikoDataGrid.GroupHeaderRenderer.set -> void
+KumikoUI.Maui.KumikoDataGrid.GroupingDrop -> System.EventHandler<KumikoUI.Core.Input.KumikoGroupingDropEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.HeaderCellRenderer.get -> KumikoUI.Core.Rendering.IHeaderCellRenderer?
 KumikoUI.Maui.KumikoDataGrid.HeaderCellRenderer.set -> void
 KumikoUI.Maui.KumikoDataGrid.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
@@ -167,6 +170,8 @@ KumikoUI.Maui.KumikoDataGrid.ShowEmptyView.get -> bool?
 KumikoUI.Maui.KumikoDataGrid.ShowEmptyView.set -> void
 KumikoUI.Maui.KumikoDataGrid.ShowFilterRow.get -> bool?
 KumikoUI.Maui.KumikoDataGrid.ShowFilterRow.set -> void
+KumikoUI.Maui.KumikoDataGrid.ShowGroupPanel.get -> bool?
+KumikoUI.Maui.KumikoDataGrid.ShowGroupPanel.set -> void
 KumikoUI.Maui.KumikoDataGrid.ShowNewItemForm(object! newItem) -> bool
 KumikoUI.Maui.KumikoDataGrid.ShowSearchPanel() -> void
 KumikoUI.Maui.KumikoDataGrid.ShowSelectionColumn.get -> bool
@@ -197,6 +202,7 @@ KumikoUI.Maui.MauiRowMenuItem.MauiRowMenuItem() -> void
 KumikoUI.Maui.MauiRowMenuItem.Text.get -> string!
 KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowDeletingProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.AllowGroupingByDragProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowSwipingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AnnotationValidationProperty -> Microsoft.Maui.Controls.BindableProperty!
@@ -254,6 +260,7 @@ static readonly KumikoUI.Maui.KumikoDataGrid.ShowBusyDuringViewUpdateProperty ->
 static readonly KumikoUI.Maui.KumikoDataGrid.ShowColumnMenuButtonProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.ShowEmptyViewProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.ShowFilterRowProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.ShowGroupPanelProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.ShowSelectionColumnProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.SummaryCellRendererProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.SwipeItemWidthProperty -> Microsoft.Maui.Controls.BindableProperty!

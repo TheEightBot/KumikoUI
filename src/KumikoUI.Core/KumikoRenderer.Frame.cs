@@ -291,7 +291,11 @@ public sealed partial class KumikoRenderer
         float dragColumnScreenX, int dragRowIndex, float dragRowScreenY)
     {
         var animations = _inputController?.Animations;
-        if (dragColumnIndex >= 0)
+        if (DrawGroupDrag(ctx, dataSource, columns, dragColumnIndex, style, -f.GroupPanelOffset))
+        {
+            // Drawn over the grouping panel (#347)
+        }
+        else if (dragColumnIndex >= 0)
         {
             DrawColumnDragOverlay(ctx, columns, dragColumnIndex, dragColumnScreenX, scroll, style,
                 animations?.LiftProgress ?? 1f);

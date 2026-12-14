@@ -306,7 +306,7 @@ public sealed partial class KumikoRenderer : IDisposable
             _paintCache.Background);
 
         // Draw grouping panel above the header
-        if (dataSource.IsGroupingActive)
+        if (groupPanelOffset > 0)
         {
             DrawGroupingPanel(ctx, dataSource, scroll, style, groupPanelOffset);
         }
@@ -1262,7 +1262,11 @@ public sealed partial class KumikoRenderer : IDisposable
         ctx.DrawLine(0, panelHeight, scroll.ViewportWidth, panelHeight, _paintCache.GridLine);
 
         var groups = dataSource.GroupDescriptions;
-        if (groups.Count == 0) return;
+        if (groups.Count == 0)
+        {
+            DrawGroupPanelHint(ctx, dataSource, scroll, style, panelHeight); // #347
+            return;
+        }
 
         // Draw the group panel label
         float labelX = style.CellPadding + 2;

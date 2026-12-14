@@ -5,7 +5,7 @@ namespace KumikoUI.Core.Layout;
 /// <summary>
 /// The grid's fixed bands above the rows, computed in one place from the style and the source, so the renderer, the hit
 /// tester, the input controller, the scroller and the popups agree on where the header ends and the data area starts.
-/// From the top of the viewport: the grouping panel (while grouping), the header bands (#346), the column headers, the
+/// From the top of the viewport: the grouping panel (while grouping, or always: #347), the header bands (#346), the column headers, the
 /// filter row (#343, when shown), the top summary rows, then the data area. A value type that reads only counts and style heights: computing it is cheap and allocates nothing.
 /// </summary>
 /// <remarks>
@@ -15,7 +15,7 @@ namespace KumikoUI.Core.Layout;
 /// </remarks>
 internal readonly struct KumikoGridGeometry
 {
-    /// <summary>Height of the grouping panel above the header; 0 while the grid is not grouped.</summary>
+    /// <summary>Height of the grouping panel above the header; 0 while it is not shown (the grid is not grouped, and <see cref="KumikoStyle.ShowGroupPanel"/> is off).</summary>
     public float GroupPanelHeight { get; private init; }
 
     /// <summary>Top of the column header row, below the header bands; a column without a band above it draws its header from higher up.</summary>
@@ -62,7 +62,7 @@ internal readonly struct KumikoGridGeometry
         float headerBottom = columnHeaderBottom + filterRow;
         return new KumikoGridGeometry
         {
-            GroupPanelHeight = source is { IsGroupingActive: true } ? style.GroupPanelHeight : 0f,
+            GroupPanelHeight = source is { IsGroupingActive: true } || (style.ShowGroupPanel && source != null) ? style.GroupPanelHeight : 0f,
             ColumnHeaderTop = columnHeaderTop,
             ColumnHeaderBottom = columnHeaderBottom,
             FilterRowHeight = filterRow,

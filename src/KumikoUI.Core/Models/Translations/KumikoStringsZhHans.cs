@@ -205,5 +205,10 @@ internal static class KumikoStringsZhHans
         FilterPanelOr = "{0} 或 {1}",
         FilterPanelNot = "非 ({0})",
         AnnounceFiltersCleared = "已清除所有筛选器",
+
+        // #347 grouping by the user
+        GroupPanelHint = "将列标题拖到此处以按该列分组",
+        AnnounceGroupedBy = "已按 {0} 分组，级别 {1}",
+        AnnounceGroupRemoved = "已移除按 {0} 的分组",
     };
 }

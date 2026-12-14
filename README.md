@@ -1380,7 +1380,7 @@ The same API is on `DataSource` (`SearchText`, `SearchFiltersRows`, `SearchMatch
 
 ## Grouping
 
-Add `GroupDescription`s to group rows, outermost first. Groups can be nested and expanded or collapsed. While grouping is active, a panel above the header shows one chip per level: tapping a chip flips that level's group order, and its remove button removes the level.
+Add `GroupDescription`s to group rows, outermost first. Groups can be nested and expanded or collapsed. While grouping is active, a panel above the header shows one chip per level (or always, with [`ShowGroupPanel`](#grouping-by-the-user)): tapping a chip flips that level's group order, and its remove button removes the level.
 
 Declare grouping in XAML (both hosts); the collection is kept in sync with the data source and can change at runtime:
 
@@ -1407,6 +1407,32 @@ kumiko.DataSource.ClearGroupDescriptions();
 ```
 
 The grid's `GroupDescriptions` and `GroupSummaryRows` replace whatever grouping was set on `DataSource` directly, so use one or the other. With a bound [`ViewState`](#keeping-the-view-in-the-view-model), `GroupDescriptions` mirrors the state's `Groups`, and the grouping panel's chips (remove, reverse) write back into the state. `GroupDescription` also has `Header`, `KeySelector` (group by a computed key), `DisplayTextSelector`, `GroupSortDirection` and `SortBySummary` ([sort groups by a summary](#sort-groups-by-a-summary)). Groups are ordered by their key (1, 2, 10; dates chronologically) and expanded by default. `GroupExpanding` and `GroupExpandedChanged` report expand and collapse. Dragging a row doesn't reorder it while grouping is active.
+
+### Grouping by the user
+
+`ShowGroupPanel="True"` keeps the grouping panel above the header, also while nothing is grouped, so users can group the rows themselves:
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Orders}" ShowGroupPanel="True" />
+```
+
+- Dropping a column header on the panel groups by that column. A marker between the chips shows the level it gets; the header of a column that is grouped already moves its level. With a finger, hold the header first, as for a reorder.
+- Dragging a chip within the panel changes the order of the levels, and dragging it out of the panel removes the level. Groups whose path changes are expanded or collapsed by default again.
+- The [column menu](#column-menu) has the same actions without dragging: "Group by This Column" and "Ungroup".
+
+`AllowGrouping="False"` on a column keeps the user from grouping by it, by dragging or from the menu. `AllowGroupingByDrag="False"` turns the drags off and leaves the panel with its chips. The grid's `GroupDescriptions` collection follows every change, and a screen reader hears it.
+
+`GroupingDrop` is raised before a dropped header groups. Set `Cancel` to refuse it, or complete the level, for example to group dates by month:
+
+```csharp
+kumiko.GroupingDrop += (_, e) =>
+{
+    if (e.Column.PropertyName == "OrderDate")
+        e.Group.KeySelector = value => value is DateTime day ? new DateTime(day.Year, day.Month, 1) : null;
+};
+```
+
+In code, `DataSource.MoveGroupDescription(from, to)` moves a level, and `DataSource.GroupDescriptionsChanged` reports every change of the list.
 
 ### Sort groups by a summary
 
@@ -2386,6 +2412,7 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `GroupIndentWidth` | `float` | 24 | Indent per grouping level |
 | `GroupChevronSize` | `float` | 14 | Size of the chevron |
 | `StickyGroupHeaders` | `bool` | true | Pin the current groups' headers at the top while their rows scroll ([Sticky group headers](#sticky-group-headers)) |
+| `ShowGroupPanel` | `bool` | false | Always show the grouping panel, so headers can be dropped on it (also the grid's `ShowGroupPanel`; see [Grouping by the user](#grouping-by-the-user)) |
 | `GroupPanelHeight` | `float` | 40 | Height of the grouping panel |
 | `GroupPanelBackgroundColor` | `KumikoColor` | 248, 249, 252 | Background of the grouping panel |
 | `GroupPanelTextColor` | `KumikoColor` | 100, 105, 115 | Text in the grouping panel |
@@ -2537,6 +2564,8 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `ShowFilterRow` | `bool?` | null (style: off) | Show the [filter row](#filter-row) under the column headers. |
 | `FilterRowDelay` | `int` | 300 | Milliseconds the filter row waits after the last keystroke before filtering. |
 | `FilterPanelVisibility` | `KumikoFilterPanelVisibility?` | null (style: `Never`) | When the [filter panel](#filter-panel) is shown. |
+| `ShowGroupPanel` | `bool?` | null (style: off) | Always show the [grouping panel](#grouping-by-the-user), so the user can drop column headers on it. |
+| `AllowGroupingByDrag` | `bool` | true | The user can group, reorder levels and remove them by dragging while `ShowGroupPanel` is on. |
 | `AllowSwiping`, `FullSwipeMode`, `SwipeItemWidth` | `bool`, `KumikoFullSwipeMode`, `double` | false, `None`, 72 | A finger swipes a row to reveal `LeadingSwipeItems` and `TrailingSwipeItems` ([Swipe row actions](#swipe-row-actions)). |
 
 Methods: `ScrollToRow`, `ScrollToItem`, `ScrollToColumn` ([Scrolling](#scrolling)), `ShowColumnMenu(column)` ([Column menu](#column-menu)), `FindNext`, `FindPrevious`, `ShowSearchPanel` and `CloseSearchPanel` ([Searching](#searching)), `ShowColumnChooser`, `CloseColumnChooser` and `IsColumnChooserOpen` ([Choosing columns](#choosing-columns)), `GetLayoutState`, `ApplyLayoutState` and `SaveLayoutStateAsync` ([Saving and restoring the layout](#saving-and-restoring-the-layout)) and `SetCellRenderer(KumikoColumnType, ICellRenderer)`, which replaces the built-in renderer for every column of a type. Read-only members give access to the engine: `DataSource` (`KumikoSource`: data, sort, filter, grouping, summaries, culture, strings), `Selection` (`KumikoSelectionModel`), `EditSession` and `InputController` (`KumikoInputController`).
@@ -2559,7 +2588,7 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 
 ### Events
 
-`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `SelectionChanged`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
+`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `GroupingDrop`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `SelectionChanged`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
 
 `DataSource.ViewChanged` reports every change of the view once, with its kind (`Redraw`, `Rebuild`, `Insert`, `Remove`); `MapRow(oldRow)` follows a row from before the change to after it, and `GetViewRow(item)` finds an item's row.
 
@@ -2682,7 +2711,7 @@ The texts come from `KumikoStrings` (`RowMenuCopy`, `RowMenuCopyWithHeaders`, `R
 
 From highest to lowest: the explicit properties below, together with `RowHeight` and `HeaderHeight`; then whichever of `Theme` or `GridStyle` was assigned last; then the system theme, while `FollowSystemTheme` is on. The order of attributes in XAML does not matter. Assigning `GridStyle` or `ScrollSettings` null resets it to the preset or the default settings.
 
-`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `ShowRowDragHandle`, `ShowEmptyView`, `ShowFilterRow` and `FilterPanelVisibility` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
+`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `ShowRowDragHandle`, `ShowEmptyView`, `ShowFilterRow`, `FilterPanelVisibility` and `ShowGroupPanel` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
 
 ### Repainting
 

@@ -205,5 +205,10 @@ internal static class KumikoStringsJa
         FilterPanelOr = "{0} または {1}",
         FilterPanelNot = "({0}) ではない",
         AnnounceFiltersCleared = "すべてのフィルターをクリアしました",
+
+        // #347 grouping by the user
+        GroupPanelHint = "列見出しをここにドラッグしてグループ化",
+        AnnounceGroupedBy = "{0} でグループ化、レベル {1}",
+        AnnounceGroupRemoved = "{0} のグループ化を解除しました",
     };
 }

@@ -104,7 +104,7 @@ public sealed partial class KumikoHitTester
         // Check grouping panel area
         var bands = KumikoGridGeometry.Compute(style, dataSource);
         float groupPanelOffset = bands.GroupPanelHeight;
-        if (dataSource != null && dataSource.IsGroupingActive)
+        if (dataSource != null && groupPanelOffset > 0)
         {
             if (viewportY < groupPanelOffset)
             {

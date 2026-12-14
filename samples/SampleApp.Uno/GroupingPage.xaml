@@ -44,6 +44,7 @@
                              ItemsSource="{Binding Employees}"
                              RowHeight="34"
                              HeaderHeight="40"
+                             ShowGroupPanel="True"
                              ShowHorizontalGridLines="True"
                              ShowVerticalGridLines="False"
                              GridDescription="Grouped employee data grid"

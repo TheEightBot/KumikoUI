@@ -222,7 +222,7 @@ public sealed partial class KumikoInputController
     /// <summary>
     /// The grid's default items for <paramref name="column"/>, as far as the grid and the column allow: sort
     /// ascending and descending and clear sort (sorting allowed), filter (filtering allowed), group by this column or
-    /// ungroup (the column has a property name), hide, and auto-fit (the column can be resized).
+    /// ungroup (the column has a property name and allows grouping), hide, and auto-fit (the column can be resized).
     /// </summary>
     internal List<DrawnMenuItem> BuildColumnMenuItems(KumikoColumn column, int columnIndex,
         ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
@@ -267,7 +267,7 @@ public sealed partial class KumikoInputController
             });
         }
 
-        if (!string.IsNullOrEmpty(column.PropertyName))
+        if (!string.IsNullOrEmpty(column.PropertyName) && column.AllowGrouping)
         {
             AddSeparator(items);
             string property = column.PropertyName;
@@ -275,8 +275,8 @@ public sealed partial class KumikoInputController
             {
                 items.Add(new DrawnMenuItem(KumikoColumnMenuItems.Ungroup, strings.ColumnMenuUngroup, () =>
                 {
-                    if (!CommitEditBeforeViewChange(dataSource, selection)) return;
-                    dataSource.RemoveGroupDescription(property);
+                    if (!CommitEditBeforeViewChange(dataSource, selection) || !IsGroupedBy(dataSource, property)) return;
+                    RemoveGroupLevel(dataSource.GroupDescriptions[LevelOf(dataSource, property)], dataSource);
                     Redraw();
                 }));
             }
@@ -285,7 +285,9 @@ public sealed partial class KumikoInputController
                 items.Add(new DrawnMenuItem(KumikoColumnMenuItems.GroupBy, strings.ColumnMenuGroupBy, () =>
                 {
                     if (!CommitEditBeforeViewChange(dataSource, selection) || IsGroupedBy(dataSource, property)) return;
-                    dataSource.AddGroupDescription(new GroupDescription(property));
+                    var group = new GroupDescription(property);
+                    dataSource.AddGroupDescription(group);
+                    AnnounceGroupedBy(group, dataSource);
                     Redraw();
                 }));
             }

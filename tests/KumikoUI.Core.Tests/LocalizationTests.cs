@@ -210,6 +210,9 @@ public partial class LocalizationTests
         FilterPanelOr = "{0} oder {1}",
         FilterPanelNot = "nicht ({0})",
         AnnounceFiltersCleared = "Alle Filter gelöscht",
+        GroupPanelHint = "Spaltenkopf hierher ziehen, um danach zu gruppieren",
+        AnnounceGroupedBy = "Gruppiert nach {0}, Ebene {1}",
+        AnnounceGroupRemoved = "Gruppierung nach {0} entfernt",
     };
 
     private static IEnumerable<PropertyInfo> StringProperties =>

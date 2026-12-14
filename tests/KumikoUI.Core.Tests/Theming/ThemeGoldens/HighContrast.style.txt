@@ -119,6 +119,7 @@ SelectionColor = KumikoColor(0, 128, 255, 140)
 SelectionTextColor = KumikoColor(255, 255, 255, 255)
 ShowEmptyView = True
 ShowFilterRow = False
+ShowGroupPanel = False
 ShowHorizontalGridLines = True
 ShowRowDragHandle = False
 ShowVerticalGridLines = True

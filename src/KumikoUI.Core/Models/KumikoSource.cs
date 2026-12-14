@@ -1686,12 +1686,12 @@ public sealed partial class KumikoSource : IDisposable
 
     /// <summary>
     /// Raised after the list of group descriptions changed through <see cref="AddGroupDescription"/>,
-    /// <see cref="InsertGroupDescription"/>, <see cref="RemoveGroupDescription"/>, <see cref="ClearGroupDescriptions"/>
-    /// or <see cref="SetGroupDescriptions"/> (once, when the batch ends), so a host can mirror a change made from
-    /// the UI (a grouping panel chip) into its bindable collection. Not raised for a change of a description's
+    /// <see cref="InsertGroupDescription"/>, <see cref="MoveGroupDescription"/>, <see cref="RemoveGroupDescription"/>,
+    /// <see cref="ClearGroupDescriptions"/> or <see cref="SetGroupDescriptions"/> (once, when the batch ends), so a
+    /// change the user made (a header dropped on the grouping panel, a chip) can be mirrored elsewhere. Not raised for a change of a description's
     /// sort direction, which keeps the same object.
     /// </summary>
-    internal event EventHandler? GroupDescriptionsChanged;
+    public event EventHandler? GroupDescriptionsChanged;
 
     private int _groupDescriptionsBatch;
 

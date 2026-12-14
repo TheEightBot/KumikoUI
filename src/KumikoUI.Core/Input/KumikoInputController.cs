@@ -511,6 +511,7 @@ public sealed partial class KumikoInputController
         _isResizingColumn = false;
         _isDraggingColumn = false;
         _isDraggingRow = false;
+        EndChipDrag(); // KumikoInputController.GroupPanel.cs
         _dragColumnIndex = -1;
         _dragRowIndex = -1;
         _armedDragRow = -1;
@@ -1087,11 +1088,14 @@ public sealed partial class KumikoInputController
         if (_isDraggingColumn)
         {
             DragColumnScreenX = e.X - _dragColumnOffset;
-            _autoScrollVelocityX = ComputeColumnDragAutoScroll(e.X, scroll, style, columns);
+            _autoScrollVelocityX = TrackHeaderOverGroupPanel(e, style, dataSource) ? 0
+                : ComputeColumnDragAutoScroll(e.X, scroll, style, columns);
             Redraw();
             e.Handled = true;
             return;
         }
+
+        if (TryMoveDraggedChip(e, style, dataSource)) return; // #347
 
         if (_isDraggingRow)
         {
@@ -1113,6 +1117,7 @@ public sealed partial class KumikoInputController
             _headerLongPressColumn = -1;
             if (column < columns.Count && CommitEditBeforeViewChange(dataSource, selection))
                 BeginColumnDrag(column, _headerLongPressX, e.X, scroll, style, columns, _headerLongPressBand);
+            if (_isDraggingColumn) TrackHeaderOverGroupPanel(e, style, dataSource);
             e.Handled = true;
             return;
         }
@@ -1146,14 +1151,17 @@ public sealed partial class KumikoInputController
 
             if (distance > DragThreshold)
             {
+                if (TryBeginChipDrag(e, selection, style, dataSource)) return; // #347
+
                 // Check if this started on a header (potential column reorder)
                 var startHit = _hitTester.HitTest(_lastPanX, _lastPanY, scroll, style, columns, totalRows, dataSource,
                     _pressDeviceType);
-                if (CanDragHeader(startHit) &&
-                    Math.Abs(e.X - _lastPanX) > Math.Abs(e.Y - _lastPanY) &&
+                if (CanDragHeader(startHit, style) &&
+                    (Math.Abs(e.X - _lastPanX) > Math.Abs(e.Y - _lastPanY) || IsHeaderDragToGroupPanel(startHit, e, style)) &&
                     CommitEditBeforeViewChange(dataSource, selection))
                 {
                     BeginColumnDrag(startHit.ColumnIndex, _lastPanX, e.X, scroll, style, columns, startHit.Band);
+                    TrackHeaderOverGroupPanel(e, style, dataSource);
                     e.Handled = true;
                     return;
                 }
@@ -1305,7 +1313,7 @@ public sealed partial class KumikoInputController
     private void TrackPressFeedback(KumikoPointerEventArgs e, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
         if (_feedback.Pressed.IsNone) return;
-        if (_isPanning || _isDraggingColumn || _isDraggingRow || _isResizingColumn)
+        if (_isPanning || _isDraggingColumn || _isDraggingRow || _isResizingColumn || _dragChip != null)
         {
             if (_feedback.EndPress()) Redraw();
             return;
@@ -1371,16 +1379,19 @@ public sealed partial class KumikoInputController
         {
             var dragged = _dragColumnIndex >= 0 && _dragColumnIndex < columns.Count ? columns[_dragColumnIndex] : null;
             float releasedAt = DragColumnScreenX;
-            FinishColumnReorder(e.X, scroll, columns, style, dataSource);
+            bool grouped = TryDropHeaderOnGroupPanel(e, style, dataSource); // #347
+            if (!grouped) FinishColumnReorder(e.X, scroll, columns, style, dataSource);
             _isDraggingColumn = false;
             _dragColumnIndex = -1;
             _autoScrollVelocityX = 0;
-            SettleDroppedColumn(dragged, releasedAt, scroll, style, dataSource);
+            if (!grouped) SettleDroppedColumn(dragged, releasedAt, scroll, style, dataSource);
             RequestHaptic(KumikoHapticKind.Drop, _pressDeviceType);
             Redraw();
             e.Handled = true;
             return;
         }
+
+        if (TryDropChip(e, style, dataSource)) return; // #347
 
         _armedDragRow = -1;
         if (_isDraggingRow && TryOpenRowMenuOnDragHoldRelease(e, columns, totalRows, scroll, selection, style, dataSource))
@@ -1655,12 +1666,19 @@ public sealed partial class KumikoInputController
         if (_isDraggingColumn)
         {
             // Cancel column drag — the header settles back where it was
+            GroupDropSlot = -1;
             var dragged = _dragColumnIndex >= 0 && _dragColumnIndex < dataSource.Columns.Count ? dataSource.Columns[_dragColumnIndex] : null;
             _isDraggingColumn = false;
             _dragColumnIndex = -1;
             _autoScrollVelocityX = 0;
             SettleDroppedColumn(dragged, DragColumnScreenX, scroll, style, dataSource);
             Redraw();
+            e.Handled = true;
+            return;
+        }
+
+        if (EndChipDrag()) // #347
+        {
             e.Handled = true;
             return;
         }
@@ -1725,7 +1743,7 @@ public sealed partial class KumikoInputController
     {
         // A long press that arrives after the press became a pan or a drag (the host's timer allows a little
         // movement) belongs to that gesture: it neither selects nor edits.
-        if (_isPanning || _isDraggingRow || _isDraggingColumn || _isResizingColumn || _scrollBarPress != ScrollBarAxis.None)
+        if (_isPanning || _isDraggingRow || _isDraggingColumn || _isResizingColumn || _dragChip != null || _scrollBarPress != ScrollBarAxis.None)
         {
             e.Handled = true;
             return;
@@ -1755,7 +1773,7 @@ public sealed partial class KumikoInputController
             }
 
             // A touch long press on a reorderable header waits: moving starts the column drag, lifting asks for the menu.
-            if (e.DeviceType == KumikoPointerDeviceType.Touch && CanDragHeader(hit))
+            if (e.DeviceType == KumikoPointerDeviceType.Touch && CanDragHeader(hit, style))
             {
                 _headerLongPressColumn = hit.ColumnIndex;
                 _headerLongPressBand = hit.Band;
@@ -1834,6 +1852,7 @@ public sealed partial class KumikoInputController
         IReadOnlyList<KumikoColumn> columns, KumikoStyle style, KumikoSource dataSource)
     {
         if (_dragColumnIndex < 0 || _dragColumnIndex >= columns.Count) return;
+        if (DragBand == null && !columns[_dragColumnIndex].AllowReorder) return; // dragged to be grouped by (#347)
 
         if (dataSource.BandDepth > 0) // a column stays in its band, a band in its parent (#346)
         {
@@ -2037,7 +2056,7 @@ public sealed partial class KumikoInputController
         var group = groups[groupIndex];
         if (region == HitRegion.GroupPanelChipRemove)
         {
-            dataSource.RemoveGroupDescription(group.PropertyName);
+            RemoveGroupLevel(group, dataSource); // KumikoInputController.GroupPanel.cs
         }
         else
         {

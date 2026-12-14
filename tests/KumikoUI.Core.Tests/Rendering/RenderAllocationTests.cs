@@ -362,6 +362,17 @@ public class RenderAllocationTests
         Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SteadyState_TheAlwaysVisibleGroupPanel_AllocatesNothing(bool grouped)
+    {
+        var grid = CreateGrid(featured: false);
+        grid.Style.ShowGroupPanel = true;
+        if (grouped) grid.Source.SetGroupDescriptions([new GroupDescription(grid.Source.Columns[0].PropertyName), new GroupDescription(grid.Source.Columns[1].PropertyName)]);
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
     [Fact]
     public void SteadyState_ThreeBandLevelsAcrossPanes_AllocatesNothing()
     {

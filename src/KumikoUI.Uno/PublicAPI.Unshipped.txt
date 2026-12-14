@@ -2,6 +2,8 @@
 KumikoUI.Uno.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.set -> void
+KumikoUI.Uno.KumikoDataGrid.AllowGroupingByDrag.get -> bool
+KumikoUI.Uno.KumikoDataGrid.AllowGroupingByDrag.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowSearchPanel.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowSearchPanel.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowSwiping.get -> bool
@@ -67,6 +69,7 @@ KumikoUI.Uno.KumikoDataGrid.FullSwipeMode.set -> void
 KumikoUI.Uno.KumikoDataGrid.GetLayoutState(KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> KumikoUI.Core.Models.KumikoLayoutState!
 KumikoUI.Uno.KumikoDataGrid.GroupHeaderRenderer.get -> KumikoUI.Core.Rendering.IGroupHeaderRenderer?
 KumikoUI.Uno.KumikoDataGrid.GroupHeaderRenderer.set -> void
+KumikoUI.Uno.KumikoDataGrid.GroupingDrop -> System.EventHandler<KumikoUI.Core.Input.KumikoGroupingDropEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.HeaderCellRenderer.get -> KumikoUI.Core.Rendering.IHeaderCellRenderer?
 KumikoUI.Uno.KumikoDataGrid.HeaderCellRenderer.set -> void
 KumikoUI.Uno.KumikoDataGrid.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
@@ -167,6 +170,8 @@ KumikoUI.Uno.KumikoDataGrid.ShowEmptyView.get -> bool?
 KumikoUI.Uno.KumikoDataGrid.ShowEmptyView.set -> void
 KumikoUI.Uno.KumikoDataGrid.ShowFilterRow.get -> bool?
 KumikoUI.Uno.KumikoDataGrid.ShowFilterRow.set -> void
+KumikoUI.Uno.KumikoDataGrid.ShowGroupPanel.get -> bool?
+KumikoUI.Uno.KumikoDataGrid.ShowGroupPanel.set -> void
 KumikoUI.Uno.KumikoDataGrid.ShowNewItemForm(object! newItem) -> bool
 KumikoUI.Uno.KumikoDataGrid.ShowSearchPanel() -> void
 KumikoUI.Uno.KumikoDataGrid.ShowSelectionColumn.get -> bool
@@ -197,6 +202,7 @@ KumikoUI.Uno.UnoRowMenuItem.Text.get -> string!
 KumikoUI.Uno.UnoRowMenuItem.Text.set -> void
 KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowDeletingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.AllowGroupingByDragProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSwipingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AnnotationValidationProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -254,6 +260,7 @@ static readonly KumikoUI.Uno.KumikoDataGrid.ShowBusyDuringViewUpdateProperty -> 
 static readonly KumikoUI.Uno.KumikoDataGrid.ShowColumnMenuButtonProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.ShowEmptyViewProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.ShowFilterRowProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.ShowGroupPanelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.ShowSelectionColumnProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.SummaryCellRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.SwipeItemWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
