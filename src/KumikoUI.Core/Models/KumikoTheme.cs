@@ -212,6 +212,7 @@ public static class KumikoTheme
             ScrollBarThumbColor = new KumikoColor(0, 255, 255),
             ScrollBarTrackColor = new KumikoColor(255, 255, 255, 60),
             BusyIndicatorColor = new KumikoColor(255, 255, 0),
+            DisableConditionalColors = true,
             TooltipBackgroundColor = KumikoColor.White,
             TooltipTextColor = KumikoColor.Black,
             ValueFlashColor = new KumikoColor(255, 255, 0, 150),

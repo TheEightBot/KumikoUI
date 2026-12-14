@@ -24,6 +24,9 @@ public sealed partial class KumikoGridEngine
     private float _controlWidth, _controlHeight;
 
     /// <summary>The factor in effect: 1 on a drawing context that cannot scale.</summary>
+    /// <summary>What a length in the grid's units is multiplied with to get the control's units.</summary>
+    internal float ContentZoom => Zoom;
+
     private float Zoom => _canScale ? InputController.ZoomFactor : 1f;
 
     bool IKumikoControlEngine.AcceptsMultiplePointers => InputController.AllowZoomGestures;

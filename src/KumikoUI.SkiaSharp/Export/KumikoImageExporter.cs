@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using KumikoUI.Core;
 using KumikoUI.Core.Layout;
+using KumikoUI.Core.Editing;
 using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
 using SkiaSharp;
@@ -24,6 +25,12 @@ namespace KumikoUI.SkiaSharp.Export;
 /// loading draws its placeholder (the export does not wait for it). Selection is left out unless
 /// <see cref="KumikoImageExportOptions.IncludeSelection"/> is set. Exporting changes nothing in the grid: no selection,
 /// focus, scroll position or data, and nothing a screen reader would announce.
+/// </para>
+/// <para>
+/// While the rows are paged the image has those of the current page. The bands around the rows are in the image when the grid shows them: header bands, filter row, new-item row, filter
+/// panel, pinned rows and open row details. The pager, scroll bars, popups, tooltips, value flashes and an open editor are
+/// left out, and the image has the grid's natural size whatever its <c>ZoomFactor</c>; use
+/// <see cref="KumikoImageExportOptions.Scale"/> for a larger one.
 /// </para>
 /// </remarks>
 public static class KumikoImageExporter
@@ -105,6 +112,8 @@ public static class KumikoImageExporter
             ? options.SelectionModel
             : EmptySelection(source);
 
+        // Only for its rule: the cells it locks have the style for them (KumikoStyle.ReadOnlyCellStyle, #358)
+        var edit = options.CellReadOnlyResolver is { } locked ? new EditSession { CellReadOnlyResolver = locked } : null;
         using var cache = new SkiaResourceCache();
         using var renderer = new KumikoRenderer { ImageResolver = images };
         var plan = Plan(source, style, options, cache, renderer, selection, cancellationToken);
@@ -117,7 +126,7 @@ public static class KumikoImageExporter
             canvas.Scale(options.Scale);
             using var ctx = cache.CreateContext(canvas);
             var scroll = NewScroll(source, style, plan.Width, plan.Height, plan.OffsetX, plan.OffsetY);
-            renderer.Render(ctx, source, scroll, selection, style);
+            renderer.Render(ctx, source, scroll, selection, style, editSession: edit);
             return bitmap;
         }
         catch
@@ -129,7 +138,7 @@ public static class KumikoImageExporter
 
     private static ScrollState NewScroll(KumikoSource source, KumikoStyle style, float width, float height, float offsetX, float offsetY)
     {
-        var scroll = new ScrollState { ViewportWidth = width, ViewportHeight = height };
+        var scroll = new ScrollState { ViewportWidth = width, ViewportHeight = height, HidesPager = true };
         KumikoScroller.RefreshContentExtents(scroll, source, style); // so the offsets below clamp against real extents
         scroll.ScrollTo(offsetX, offsetY);
         return scroll;
@@ -150,7 +159,7 @@ public static class KumikoImageExporter
         }
 
         // A first look from the cheap extents: a request that is surely too big fails before any layout work
-        var probe = new ScrollState();
+        var probe = new ScrollState { HidesPager = true };
         KumikoScroller.RefreshContentExtents(probe, source, style);
         if (o.Scope == KumikoImageExportScope.AllRows) Check(Math.Max(1f, probe.ContentWidth), probe.ContentHeight, o);
 
@@ -184,11 +193,15 @@ public static class KumikoImageExporter
             else
             {
                 float frozen = first >= rows.FrozenRowCount ? rows.GetFrozenHeight(style) : 0f;
-                float fixedBands = contentHeight - (float)rows.GetTotalHeight(style); // group panel, header, summaries, load more
-                float rangeTop = (float)rows.GetRowTop(first, style);
-                float rangeBottom = last + 1 >= rowCount ? (float)rows.GetTotalHeight(style) : (float)rows.GetRowTop(last + 1, style);
-                float spanned = rangeBottom - rangeTop;
-                height = fixedBands + frozen + spanned;
+                // The bands that stay in place, and the rows fixed at the bottom (#356), are in every image. What follows the
+                // last scrolling row (load-more row, new-item row, unpinned summaries) is only in one that ends with that row
+                int scrollEnd = rowCount - source.FixedBottomRowCount;
+                float above = KumikoGridGeometry.Compute(style, source).ViewportDataAreaTop, below = KumikoGridGeometry.PinnedBottomHeight(style, source);
+                float total = (float)rows.GetTotalHeight(style), fixedRows = rows.GetFixedBottomHeight(style);
+                float rangeTop = first >= scrollEnd ? total - fixedRows : (float)rows.GetRowTop(first, style);
+                float rangeBottom = last + 1 >= scrollEnd ? total - fixedRows : (float)rows.GetRowTop(last + 1, style);
+                float trailing = last + 1 >= scrollEnd ? contentHeight - above - total - below : 0f;
+                height = above + frozen + (rangeBottom - rangeTop) + fixedRows + trailing + below;
                 offsetY = first >= rows.FrozenRowCount ? rows.GetScrollTop(first, style) : 0f;
             }
             Check(width, height, o);

@@ -17,7 +17,7 @@ internal static class PagerLayout
 
     /// <summary>Reserve the pager's height at the bottom of the surface.</summary>
     public static void Apply(ScrollState scroll, KumikoSource? source, KumikoStyle style) =>
-        scroll.PagerHeight = GetHeight(source, style);
+        scroll.PagerHeight = scroll.HidesPager ? 0f : GetHeight(source, style);
 
     /// <summary>The pager's rectangle on the surface (empty without one), for a scroll state <see cref="Apply"/> was called on.</summary>
     public static KumikoRect GetBounds(ScrollState scroll) =>

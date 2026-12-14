@@ -556,7 +556,7 @@ public sealed partial class KumikoStyle
     /// <summary>
     /// Turns the colors of conditional formatting scales and data bars off (<see cref="KumikoColorScaleRule"/>,
     /// <see cref="KumikoDataBarRule"/>), so a high-contrast theme keeps the text readable on its own background. Value
-    /// rules and icon sets still apply. Default: false.
+    /// rules and icon sets still apply. Default: false; true in the high-contrast theme.
     /// </summary>
     public bool DisableConditionalColors { get; set => Set(ref field, value); }
 

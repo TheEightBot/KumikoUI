@@ -50,6 +50,23 @@ public sealed partial class KumikoSource
 
     private int _groupRootCount;
 
+    /// <summary>The 1-based position of a shown node among the children its parent shows, and how many those are.</summary>
+    internal (int Position, int SetSize) GetTreePosition(Hierarchy.KumikoHierarchyNode node)
+    {
+        var siblings = node.Parent?.Children ?? _tree?.Roots;
+        if (siblings is null) return (0, 0);
+        int low = 0, high = siblings.Count - 1; // all of them are shown too, in row order
+        while (low <= high)
+        {
+            int middle = (low + high) / 2;
+            int row = siblings[middle].RowIndex;
+            if (row == node.RowIndex) return (middle + 1, siblings.Count);
+            if (row < node.RowIndex) low = middle + 1;
+            else high = middle - 1;
+        }
+        return (0, 0);
+    }
+
     private readonly Dictionary<int, object?> _groupRowKeys = [];
     private ViewSnapshot? _groupRowKeysView;
     private int _groupRowKeysVersion = -1;

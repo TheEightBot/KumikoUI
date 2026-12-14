@@ -1,6 +1,8 @@
 #nullable enable
 KumikoUI.SkiaSharp.Export.KumikoImageExportOptions
 KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.<Clone>$() -> KumikoUI.SkiaSharp.Export.KumikoImageExportOptions!
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.CellReadOnlyResolver.get -> System.Func<object!, KumikoUI.Core.Models.KumikoColumn!, bool>?
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.CellReadOnlyResolver.init -> void
 KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.Equals(KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? other) -> bool
 KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.FirstRow.get -> int
 KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.FirstRow.init -> void
