@@ -742,11 +742,24 @@ public sealed partial class EditSession
         var messagePaint = _paints.Get(color: KumikoColor.White, font: new KumikoFont("Default", 12), isAntiAlias: true);
         float width = Math.Max(bounds.Width, ctx.MeasureText(validation.ErrorMessage, messagePaint).Width + 12);
         // Below the cell, or above it when the grid ends there (the last row, the new-item row)
-        bool above = Viewport.Height > 0 && bounds.Bottom + 24 > Viewport.Bottom && bounds.Y - 24 >= Viewport.Y;
-        var message = new KumikoRect(bounds.X, above ? bounds.Y - 24 : bounds.Bottom + 2, width, 22);
+        float x = bounds.X, height = 22;
+        var wrap = KumikoTextWrap.None;
+        if (Viewport.Width > 0)
+        {
+            // Inside the grid: moved left where it would run off the right edge, on more lines where it is wider than the grid
+            if (width > Viewport.Width)
+            {
+                width = Viewport.Width;
+                wrap = KumikoTextWrap.Word;
+                height = Math.Max(height, ctx.MeasureText(validation.ErrorMessage, messagePaint, width - 12, wrap).Height + 6);
+            }
+            x = Math.Max(Viewport.X, Math.Min(x, Viewport.Right - width));
+        }
+        bool above = Viewport.Height > 0 && bounds.Bottom + height + 2 > Viewport.Bottom && bounds.Y - height - 2 >= Viewport.Y;
+        var message = new KumikoRect(x, above ? bounds.Y - height - 2 : bounds.Bottom + 2, width, height);
         ctx.FillRoundRect(message, 3, _paints.Get(color: color, isAntiAlias: true));
         ctx.DrawTextInRect(validation.ErrorMessage, new KumikoRect(message.X + 6, message.Y, message.Width - 12, message.Height),
-            messagePaint, KumikoTextAlignment.Left, KumikoVerticalAlignment.Center);
+            messagePaint, KumikoTextAlignment.Left, KumikoVerticalAlignment.Center, clip: true, wrap);
     }
 
     // ── Input forwarding ────────────────────────────────────────

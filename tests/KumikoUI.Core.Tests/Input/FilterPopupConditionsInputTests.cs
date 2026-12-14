@@ -48,7 +48,7 @@ public class FilterPopupConditionsInputTests
             Selection = new KumikoSelectionModel(Source);
             Input.FilterPopupClosed += (_, _) => Closed++;
             Input.AnnouncementRequested += Said.Add;
-            new KumikoRenderer().Render(new RecordingDrawingContext(), Source, Scroll, Selection, Style);
+            new KumikoRenderer().Render(new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth), Source, Scroll, Selection, Style);
         }
 
         public void Tap(float x, float y)
@@ -74,7 +74,7 @@ public class FilterPopupConditionsInputTests
         /// <summary>Draws the popups, which places them and their editors.</summary>
         public RecordingDrawingContext Frame()
         {
-            var ctx = new RecordingDrawingContext();
+            var ctx = new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth);
             Input.PopupManager.DrawPopups(ctx);
             return ctx;
         }
