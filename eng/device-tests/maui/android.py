@@ -208,13 +208,19 @@ class Android(Device):
     def restart(self):
         self.start_app()
 
+    def quit_driver(self):
+        if not self.socket:
+            return
+        try:
+            self.driver("quit")
+            self.instrumentation.wait(30)
+        except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired):
+            self.shell(f"am force-stop {DRIVER}", check=False)
+        self.socket = None
+
     def stop(self):
         self.after()
-        try:
-            if self.socket:
-                self.driver("quit")
-        except (OSError, RuntimeError, ValueError):
-            pass
+        self.quit_driver()
         if self.serial and self.adb("get-state", check=False) == "device":
             self.shell(f"am force-stop {PACKAGE}; am force-stop {DRIVER}", check=False)
         if self.emulator:
@@ -235,6 +241,8 @@ class Android(Device):
             self.shell(self.restore.pop(), check=False)
 
     def devflow_arguments(self):
+        # The suite asks `uiautomator dump` where the grid is, and the system connects one such client at a time
+        self.quit_driver()
         return ["--platform", "android", "--device", self.serial, "--keep-running"]
 
     def screenshot(self, path):

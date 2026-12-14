@@ -5,8 +5,6 @@ from concurrent.futures import ThreadPoolExecutor
 from app import wait_for
 from checks import check, equal, expect, near
 
-TOUCH_ONLY = {"ios": "iOS has no mouse: XCUITest cannot move a pointer over an app in the simulator"}
-
 
 def menu_item(t, text):
     return wait_for(lambda: [n for n in t.app.nodes() if n.role == "MenuItem" and n.name == text], bool, f"the menu item '{text}'")[0]
@@ -32,6 +30,8 @@ def filter_row(t):
     t.type_text("Person 01")
     t.app.wait(lambda s: s["rowCount"] == 10, "the rows 010 to 019 are left")
     equal(t.app.state()["filters"], ["Name"], "the filtered columns")
+    t.key("enter")
+    t.app.wait(lambda s: not s["text"], "Enter closes the editor, which covers the clear button")
     box = t.app.node("TextBox", "Name")
     t.tap(box.x + box.width - 12, box.y + box.height / 2)
     t.app.wait(lambda s: s["rowCount"] == 200, "every row is back")
@@ -313,7 +313,8 @@ def skeletons(t):
 # ── What a pointer does ──
 
 
-@check("feature.tooltips", "a held finger on a cut-off text shows all of it until it is lifted, and a short text shows none")
+@check("feature.tooltips", "a held finger on a cut-off text shows all of it until it is lifted, and a short text shows none",
+       unavailable={"catalyst": "a Mac has no touch screen; a resting pointer is checked instead"})
 def tooltip_touch(t):
     t.app.open(columns=["Id", "Notes"], grid={"CellTooltipMode": "WhenTruncated", "ShowTooltipOnLongPress": True})
     x, y = t.app.cell(2, "Notes").center
@@ -328,7 +329,7 @@ def tooltip_touch(t):
     equal(len(t.app.events("TooltipOpening")), 1, "tooltips that opened")
 
 
-@check("feature.tooltips", "a resting pointer shows the tooltip", unavailable=TOUCH_ONLY)
+@check("feature.tooltips", "a resting pointer shows the tooltip")
 def tooltip_mouse(t):
     t.app.open(columns=["Id", "Notes"], grid={"CellTooltipMode": "WhenTruncated"})
     x, y = t.app.cell(2, "Notes").center
@@ -340,7 +341,7 @@ def tooltip_mouse(t):
     t.app.wait(lambda s: not s["tooltip"], "the tooltip closes when the pointer moves on")
 
 
-@check("feature.pointer-enter-exit", "a pointer enters and leaves each cell once", unavailable=TOUCH_ONLY)
+@check("feature.pointer-enter-exit", "a pointer enters and leaves each cell once")
 def pointer_events(t):
     t.app.open()
     cells = [t.app.cell(row, "Name") for row in (1, 2)]
@@ -356,7 +357,7 @@ def pointer_events(t):
 
 
 @check("feature.cursors", "the pointer's shape follows what is under it", unavailable={
-    **TOUCH_ONLY, "android": "the control leaves the pointer's shape to Android and changes it on Windows and Mac Catalyst only"})
+    "ios": "iPadOS draws its own pointer, and an iPhone has none", "android": "the control leaves the pointer's shape to Android and changes it on Windows and Mac Catalyst only"})
 def cursors(t):
     t.app.open(columns=["Id", "Link"])
     header = t.app.node("ColumnHeader", "Id")
