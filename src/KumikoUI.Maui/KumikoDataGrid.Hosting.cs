@@ -1,3 +1,4 @@
+using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
 
 namespace KumikoUI.Maui;
@@ -29,7 +30,8 @@ public partial class KumikoDataGrid : IKumikoControlHostOwner
 
     // A long press starts a row drag on touch; the release that follows drops it rather than canceling the press
     bool IKumikoControlHostOwner.IsDragging => _inputController.DragRowIndex >= 0 ||
-        _inputController.DragColumnIndex >= 0 || _inputController.DragChip != null;
+        _inputController.DragColumnIndex >= 0 || _inputController.DragChip != null ||
+        _inputController.FrozenDividerDrag != ColumnFreezeMode.None;
 
     bool IKumikoControlHostOwner.TryGetCaretArea(out KumikoRect area) => TryGetCaretArea(out area);
 

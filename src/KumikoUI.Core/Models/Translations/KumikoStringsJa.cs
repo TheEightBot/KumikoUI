@@ -216,5 +216,13 @@ internal static class KumikoStringsJa
         AnnounceColumnHeaderAscending = "{0} 列見出し、昇順で並べ替え済み",
         AnnounceColumnHeaderDescending = "{0} 列見出し、降順で並べ替え済み",
         AnnounceColumnHeaderFiltered = "{0}、フィルター適用中",
+
+        // #381 freezing columns
+        ColumnMenuFreezeLeft = "左に固定",
+        ColumnMenuFreezeRight = "右に固定",
+        ColumnMenuUnfreeze = "固定を解除",
+        AnnounceColumnFrozenLeft = "{0} を左に固定しました",
+        AnnounceColumnFrozenRight = "{0} を右に固定しました",
+        AnnounceColumnUnfrozen = "{0} の固定を解除しました",
     };
 }

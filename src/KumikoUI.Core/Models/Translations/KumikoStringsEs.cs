@@ -216,5 +216,13 @@ internal static class KumikoStringsEs
         AnnounceColumnHeaderAscending = "Encabezado de columna {0}, orden ascendente",
         AnnounceColumnHeaderDescending = "Encabezado de columna {0}, orden descendente",
         AnnounceColumnHeaderFiltered = "{0}, filtrada",
+
+        // #381 freezing columns
+        ColumnMenuFreezeLeft = "Inmovilizar a la izquierda",
+        ColumnMenuFreezeRight = "Inmovilizar a la derecha",
+        ColumnMenuUnfreeze = "Movilizar",
+        AnnounceColumnFrozenLeft = "{0} inmovilizada a la izquierda",
+        AnnounceColumnFrozenRight = "{0} inmovilizada a la derecha",
+        AnnounceColumnUnfrozen = "{0} ya no está inmovilizada",
     };
 }

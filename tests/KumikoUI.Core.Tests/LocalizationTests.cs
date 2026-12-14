@@ -217,6 +217,12 @@ public partial class LocalizationTests
         AnnounceColumnHeaderAscending = "Spaltenkopf {0}, aufsteigend sortiert",
         AnnounceColumnHeaderDescending = "Spaltenkopf {0}, absteigend sortiert",
         AnnounceColumnHeaderFiltered = "{0}, gefiltert",
+        ColumnMenuFreezeLeft = "Links fixieren",
+        ColumnMenuFreezeRight = "Rechts fixieren",
+        ColumnMenuUnfreeze = "Fixierung aufheben",
+        AnnounceColumnFrozenLeft = "{0} links fixiert",
+        AnnounceColumnFrozenRight = "{0} rechts fixiert",
+        AnnounceColumnUnfrozen = "{0} nicht mehr fixiert",
     };
 
     private static IEnumerable<PropertyInfo> StringProperties =>

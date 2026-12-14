@@ -377,6 +377,8 @@ public sealed partial class KumikoRenderer : IDisposable
 
         DrawFilterPanel(ctx, dataSource, scroll, style, filterPanelHeight); // #374
 
+        DrawFrozenDividerDrag(ctx, scroll, groupPanelOffset); // #381
+
         // Scroll bars over the rows (#316), in viewport coordinates
         _scrollBars.Draw(ctx, dataSource, scroll, style, _inputController);
         DrawPullToRefresh(ctx, scroll, style, groupPanelOffset); // the pull-to-refresh indicator (#330), over the rows

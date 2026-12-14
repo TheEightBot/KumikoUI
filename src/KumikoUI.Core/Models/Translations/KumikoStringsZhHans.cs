@@ -216,5 +216,13 @@ internal static class KumikoStringsZhHans
         AnnounceColumnHeaderAscending = "{0} 列标题，升序",
         AnnounceColumnHeaderDescending = "{0} 列标题，降序",
         AnnounceColumnHeaderFiltered = "{0}，已筛选",
+
+        // #381 freezing columns
+        ColumnMenuFreezeLeft = "冻结在左侧",
+        ColumnMenuFreezeRight = "冻结在右侧",
+        ColumnMenuUnfreeze = "取消冻结",
+        AnnounceColumnFrozenLeft = "{0} 已冻结在左侧",
+        AnnounceColumnFrozenRight = "{0} 已冻结在右侧",
+        AnnounceColumnUnfrozen = "{0} 已取消冻结",
     };
 }

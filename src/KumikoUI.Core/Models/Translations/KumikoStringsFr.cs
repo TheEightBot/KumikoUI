@@ -216,5 +216,13 @@ internal static class KumikoStringsFr
         AnnounceColumnHeaderAscending = "En-tête de colonne {0}, tri croissant",
         AnnounceColumnHeaderDescending = "En-tête de colonne {0}, tri décroissant",
         AnnounceColumnHeaderFiltered = "{0}, filtrée",
+
+        // #381 freezing columns
+        ColumnMenuFreezeLeft = "Figer à gauche",
+        ColumnMenuFreezeRight = "Figer à droite",
+        ColumnMenuUnfreeze = "Libérer",
+        AnnounceColumnFrozenLeft = "{0} figée à gauche",
+        AnnounceColumnFrozenRight = "{0} figée à droite",
+        AnnounceColumnUnfrozen = "{0} n'est plus figée",
     };
 }

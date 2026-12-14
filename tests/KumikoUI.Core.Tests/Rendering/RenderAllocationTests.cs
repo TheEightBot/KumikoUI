@@ -208,6 +208,32 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void FrozenDivider_HoveringAndDraggingIt_AllocateNothing()
+    {
+        // The line beside the frozen columns (#381): its hit test on every hover move, and its drag with the landing line
+        var grid = CreateGrid(featured: false);
+        grid.Source.Columns[0].FreezeMode = ColumnFreezeMode.Left;
+        var input = new KumikoUI.Core.Input.KumikoInputController { AllowColumnFreezing = true };
+        grid.Renderer.InputController = input;
+        grid.Render(new NoOpDrawingContext());
+        float line = grid.Source.Columns[0].Width, y = grid.Scroll.ViewportHeight / 2;
+        KumikoUI.Core.Input.KumikoPointerEventArgs At(KumikoUI.Core.Input.InputAction action, float x) => new() { Action = action, X = x, Y = y };
+        void Send(KumikoUI.Core.Input.KumikoPointerEventArgs e) => input.HandlePointer(e, grid.Scroll, grid.Selection, grid.Style, grid.Source);
+
+        var on = At(KumikoUI.Core.Input.InputAction.Hover, line);
+        var near = At(KumikoUI.Core.Input.InputAction.Hover, line + 1);
+        Assert.Equal(0, MeasureSteadyState(_ => { Send(on); Send(near); }));
+        Assert.Equal(KumikoUI.Core.Input.KumikoCursor.ResizeHorizontal, input.Cursor);
+
+        Send(At(KumikoUI.Core.Input.InputAction.Pressed, line));
+        var moved = At(KumikoUI.Core.Input.InputAction.Moved, line + 60);
+        var back = At(KumikoUI.Core.Input.InputAction.Moved, line + 20);
+        Send(moved);
+        Assert.Equal(ColumnFreezeMode.Left, input.FrozenDividerDrag);
+        Assert.Equal(0, MeasureSteadyState(ctx => { Send(moved); Send(back); grid.Render(ctx); }));
+    }
+
+    [Fact]
     public void Transitions_GroupSlideAndSelectionFade_AllocateNothingPerFrame()
     {
         // A group sliding open and the current row's highlight fading in (#101),

@@ -216,5 +216,13 @@ internal static class KumikoStringsPtBr
         AnnounceColumnHeaderAscending = "Cabeçalho da coluna {0}, ordem crescente",
         AnnounceColumnHeaderDescending = "Cabeçalho da coluna {0}, ordem decrescente",
         AnnounceColumnHeaderFiltered = "{0}, filtrada",
+
+        // #381 freezing columns
+        ColumnMenuFreezeLeft = "Congelar à esquerda",
+        ColumnMenuFreezeRight = "Congelar à direita",
+        ColumnMenuUnfreeze = "Descongelar",
+        AnnounceColumnFrozenLeft = "{0} congelada à esquerda",
+        AnnounceColumnFrozenRight = "{0} congelada à direita",
+        AnnounceColumnUnfrozen = "{0} não está mais congelada",
     };
 }

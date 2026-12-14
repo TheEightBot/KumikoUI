@@ -419,6 +419,7 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (HandleDividerPointer(e, action, scroll, selection, style, dataSource)) return; // KumikoInputController.Freezing.cs (#381)
         if (HandleSwipePointer(e, action, scroll, selection, style, dataSource)) return; // KumikoInputController.Swipe.cs
 
         var columns = dataSource.Columns;
@@ -1235,7 +1236,8 @@ public sealed partial class KumikoInputController
     private void UpdatePointerFeedback(float x, float y, KumikoPointerDeviceType deviceType,
         ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
-        var hit = _hitTester.HitTestCore(x, y, scroll, style, dataSource.Columns, dataSource.RowCount, dataSource, deviceType);
+        var hit = _hitTester.HitTestCore(x, y, scroll, style, dataSource.Columns, dataSource.RowCount, dataSource, deviceType,
+            frozenDivider: AllowColumnFreezing && deviceType != KumikoPointerDeviceType.Touch);
         var target = FeedbackTargetFor(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, hit.GroupDescriptionIndex,
             x, y, scroll, style, dataSource);
         SetCursor(_isResizingColumn ? KumikoCursor.ResizeHorizontal : CursorFor(hit.Region, target));
@@ -1251,7 +1253,7 @@ public sealed partial class KumikoInputController
     /// </summary>
     private static KumikoCursor CursorFor(HitRegion region, FeedbackTarget target) => region switch
     {
-        HitRegion.HeaderResizeGrip or HitRegion.BandResizeGrip => KumikoCursor.ResizeHorizontal,
+        HitRegion.HeaderResizeGrip or HitRegion.BandResizeGrip or HitRegion.FrozenDivider => KumikoCursor.ResizeHorizontal,
         HitRegion.HeaderFilterIcon or HitRegion.GroupChevron or HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove
             or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.FilterRowOperator or HitRegion.FilterRowClear => KumikoCursor.Hand,
         HitRegion.FilterPanelClearAll when !target.IsNone => KumikoCursor.Hand,

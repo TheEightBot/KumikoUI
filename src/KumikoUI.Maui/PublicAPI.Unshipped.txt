@@ -1,5 +1,7 @@
 #nullable enable
 KumikoUI.Maui.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
+KumikoUI.Maui.KumikoDataGrid.AllowColumnFreezing.get -> bool
+KumikoUI.Maui.KumikoDataGrid.AllowColumnFreezing.set -> void
 KumikoUI.Maui.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Maui.KumikoDataGrid.AllowDeleting.set -> void
 KumikoUI.Maui.KumikoDataGrid.AllowGroupingByDrag.get -> bool
@@ -39,6 +41,7 @@ KumikoUI.Maui.KumikoDataGrid.ColumnChooserOnHeaderContext.set -> void
 KumikoUI.Maui.KumikoDataGrid.ColumnChooserOpened -> System.EventHandler?
 KumikoUI.Maui.KumikoDataGrid.ColumnChooserShortcut.get -> KumikoUI.Core.Input.KumikoShortcut?
 KumikoUI.Maui.KumikoDataGrid.ColumnChooserShortcut.set -> void
+KumikoUI.Maui.KumikoDataGrid.ColumnFreezeChanged -> System.EventHandler<KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.ColumnMenuOpening -> System.EventHandler<KumikoUI.Core.Components.KumikoColumnMenuOpeningEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.ColumnsChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoColumnsChangedEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.CrossThreadChanges.get -> KumikoUI.Core.Models.KumikoCrossThreadChanges
@@ -207,6 +210,7 @@ KumikoUI.Maui.MauiRowMenuItem.Key.set -> void
 KumikoUI.Maui.MauiRowMenuItem.MauiRowMenuItem() -> void
 KumikoUI.Maui.MauiRowMenuItem.Text.get -> string!
 KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
+static readonly KumikoUI.Maui.KumikoDataGrid.AllowColumnFreezingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowDeletingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowGroupingByDragProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowHeaderKeyboardNavigationProperty -> Microsoft.Maui.Controls.BindableProperty!

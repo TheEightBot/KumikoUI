@@ -1,5 +1,7 @@
 #nullable enable
 KumikoUI.Uno.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
+KumikoUI.Uno.KumikoDataGrid.AllowColumnFreezing.get -> bool
+KumikoUI.Uno.KumikoDataGrid.AllowColumnFreezing.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowGroupingByDrag.get -> bool
@@ -39,6 +41,7 @@ KumikoUI.Uno.KumikoDataGrid.ColumnChooserOnHeaderContext.set -> void
 KumikoUI.Uno.KumikoDataGrid.ColumnChooserOpened -> System.EventHandler?
 KumikoUI.Uno.KumikoDataGrid.ColumnChooserShortcut.get -> KumikoUI.Core.Input.KumikoShortcut?
 KumikoUI.Uno.KumikoDataGrid.ColumnChooserShortcut.set -> void
+KumikoUI.Uno.KumikoDataGrid.ColumnFreezeChanged -> System.EventHandler<KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.ColumnMenuOpening -> System.EventHandler<KumikoUI.Core.Components.KumikoColumnMenuOpeningEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.ColumnsChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoColumnsChangedEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.CrossThreadChanges.get -> KumikoUI.Core.Models.KumikoCrossThreadChanges
@@ -207,6 +210,7 @@ KumikoUI.Uno.UnoRowMenuItem.Key.set -> void
 KumikoUI.Uno.UnoRowMenuItem.Text.get -> string!
 KumikoUI.Uno.UnoRowMenuItem.Text.set -> void
 KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
+static readonly KumikoUI.Uno.KumikoDataGrid.AllowColumnFreezingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowDeletingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowGroupingByDragProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowHeaderKeyboardNavigationProperty -> Microsoft.UI.Xaml.DependencyProperty!

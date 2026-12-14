@@ -72,5 +72,11 @@ public enum HitRegion
     /// <summary>The filter panel at the bottom of the grid (#374, see <see cref="KumikoUI.Core.Models.KumikoStyle.FilterPanelVisibility"/>), outside its button.</summary>
     FilterPanel,
     /// <summary>The button of the filter panel that clears every filter.</summary>
-    FilterPanelClearAll
+    FilterPanelClearAll,
+    /// <summary>
+    /// The line beside the left-frozen or right-frozen columns, over the rows (#381). A mouse or pen hovering it shows
+    /// the resize cursor while <see cref="KumikoInputController.AllowColumnFreezing"/> is on.
+    /// <see cref="KumikoHitTester"/> never reports it: its answer there is the cell below.
+    /// </summary>
+    FrozenDivider
 }

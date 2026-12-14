@@ -80,7 +80,8 @@ public sealed partial class KumikoHitTester
         ScrollState scroll, KumikoStyle style,
         IReadOnlyList<KumikoColumn> columns, int totalRows,
         KumikoSource? dataSource = null,
-        KumikoPointerDeviceType deviceType = KumikoPointerDeviceType.Mouse)
+        KumikoPointerDeviceType deviceType = KumikoPointerDeviceType.Mouse,
+        bool frozenDivider = false)
     {
         // Pinned bottom summary footer first: it is drawn last, at the bottom of the viewport, over the
         // scrolling rows — and over the header and grouping panel when the viewport is short — so a
@@ -260,6 +261,11 @@ public sealed partial class KumikoHitTester
             row = rowLayout.GetRowAtY(adjustedY, dataAreaTop, scroll.OffsetY, style);
         }
 
+        // The line beside a frozen pane (#381), only for the callers that ask; a group's rows are drawn over it
+        if (frozenDivider && adjustedY >= dataAreaTop && (row < 0 || row >= totalRows || dataSource == null || !dataSource.IsNonDataRow(row)) &&
+            FrozenDividerAt(viewportX, columns, scroll, style, deviceType) != ColumnFreezeMode.None)
+            return new KumikoHitInfo { Region = HitRegion.FrozenDivider, RowIndex = -1, ColumnIndex = -1, ContentX = effectiveContentX, ContentY = contentY };
+
         if (row < 0 || row >= totalRows)
         {
             return new KumikoHitInfo { Region = HitRegion.EmptyArea, ContentX = effectiveContentX, ContentY = contentY };
@@ -314,6 +320,20 @@ public sealed partial class KumikoHitTester
         // Find column — use the correct coordinate depending on pane
         return HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, row, columns, scroll,
             frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset);
+    }
+
+    /// <summary>
+    /// The frozen pane whose line is within reach of <paramref name="x"/>: half a resize grip on each side. Where the two
+    /// lines are that close, the nearer one.
+    /// </summary>
+    internal static ColumnFreezeMode FrozenDividerAt(float x, IReadOnlyList<KumikoColumn> columns, ScrollState scroll,
+        KumikoStyle style, KumikoPointerDeviceType device)
+    {
+        float reach = (device == KumikoPointerDeviceType.Touch ? style.TouchColumnResizeGripWidth : style.ColumnResizeGripWidth) / 2f;
+        float left = Math.Abs(x - FrozenDivider.LineX(columns, ColumnFreezeMode.Left, scroll, style)); // NaN without the pane
+        float right = Math.Abs(x - FrozenDivider.LineX(columns, ColumnFreezeMode.Right, scroll, style));
+        if (left <= reach && !(right < left)) return ColumnFreezeMode.Left;
+        return right <= reach ? ColumnFreezeMode.Right : ColumnFreezeMode.None;
     }
 
     /// <summary>A hit on a group header row: its chevron, or the rest of the row.</summary>

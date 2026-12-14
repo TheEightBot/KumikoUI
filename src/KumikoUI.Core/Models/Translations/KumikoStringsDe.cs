@@ -217,5 +217,13 @@ internal static class KumikoStringsDe
         AnnounceColumnHeaderAscending = "Spaltenkopf {0}, aufsteigend sortiert",
         AnnounceColumnHeaderDescending = "Spaltenkopf {0}, absteigend sortiert",
         AnnounceColumnHeaderFiltered = "{0}, gefiltert",
+
+        // #381 freezing columns
+        ColumnMenuFreezeLeft = "Links fixieren",
+        ColumnMenuFreezeRight = "Rechts fixieren",
+        ColumnMenuUnfreeze = "Fixierung aufheben",
+        AnnounceColumnFrozenLeft = "{0} links fixiert",
+        AnnounceColumnFrozenRight = "{0} rechts fixiert",
+        AnnounceColumnUnfrozen = "{0} nicht mehr fixiert",
     };
 }

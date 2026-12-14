@@ -216,5 +216,13 @@ internal static class KumikoStringsKo
         AnnounceColumnHeaderAscending = "{0} 열 머리글, 오름차순 정렬됨",
         AnnounceColumnHeaderDescending = "{0} 열 머리글, 내림차순 정렬됨",
         AnnounceColumnHeaderFiltered = "{0}, 필터링됨",
+
+        // #381 freezing columns
+        ColumnMenuFreezeLeft = "왼쪽에 고정",
+        ColumnMenuFreezeRight = "오른쪽에 고정",
+        ColumnMenuUnfreeze = "고정 해제",
+        AnnounceColumnFrozenLeft = "{0} 왼쪽에 고정됨",
+        AnnounceColumnFrozenRight = "{0} 오른쪽에 고정됨",
+        AnnounceColumnUnfrozen = "{0} 고정 해제됨",
     };
 }

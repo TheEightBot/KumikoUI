@@ -222,7 +222,7 @@ public sealed partial class KumikoInputController
     /// <summary>
     /// The grid's default items for <paramref name="column"/>, as far as the grid and the column allow: sort
     /// ascending and descending and clear sort (sorting allowed), filter (filtering allowed), group by this column or
-    /// ungroup (the column has a property name and allows grouping), hide, and auto-fit (the column can be resized).
+    /// ungroup (the column has a property name and allows grouping), freeze and unfreeze (when the grid and the column allow it), hide, and auto-fit (the column can be resized).
     /// </summary>
     internal List<DrawnMenuItem> BuildColumnMenuItems(KumikoColumn column, int columnIndex,
         ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
@@ -293,6 +293,7 @@ public sealed partial class KumikoInputController
             }
         }
 
+        AddFreezeMenuItems(items, column, scroll, selection, style, dataSource); // #381
         AddSeparator(items);
         items.Add(new DrawnMenuItem(KumikoColumnMenuItems.Hide, strings.ColumnMenuHide, () =>
         {
