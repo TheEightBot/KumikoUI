@@ -54,6 +54,21 @@ public sealed class KumikoAppearance
         => Apply(ShouldFollowSystem ? system : theme)!.Value;
 
     /// <summary>
+    /// Takes up values a host found set on the control without a change having been reported, because they equal the
+    /// property's default (a binding to a theme that is Light). An assignment that was reported is newer than anything
+    /// known about these, so they only count where nothing was. Returns the preset to apply, or null.
+    /// </summary>
+    /// <param name="themeSet">Whether the control's <c>Theme</c> has a value of its own.</param>
+    /// <param name="theme">The control's <c>Theme</c>.</param>
+    /// <param name="follow">The control's <c>FollowSystemTheme</c> when it has a value of its own, else null.</param>
+    /// <param name="system">The system theme.</param>
+    internal KumikoThemeMode? UnreportedValuesFound(bool themeSet, KumikoThemeMode theme, bool? follow, KumikoThemeMode system)
+    {
+        KumikoThemeMode? apply = themeSet && !_explicit ? ThemeAssigned(theme) : null;
+        return follow is { } value && _followExplicit == null ? FollowAssigned(value, theme, system) ?? apply : apply;
+    }
+
+    /// <summary>
     /// The system theme a host passes to the methods above: high contrast when the operating system asks for it and the
     /// grid honors it, whatever the light or dark theme; else dark or light (#367).
     /// </summary>

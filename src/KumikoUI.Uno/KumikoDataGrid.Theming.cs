@@ -32,7 +32,7 @@ public partial class KumikoDataGrid
 {
     // The precedence rules (shared with the MAUI host and unit tested in Core).
     private readonly KumikoAppearance _appearance = new();
-    private bool _themingConnected;
+    private readonly ElementThemeSubscription _elementTheme;
     private bool _localValuesSynced;
 
     // ── Theme ──
@@ -195,13 +195,7 @@ public partial class KumikoDataGrid
     }
 
     // Subscribes while the grid is loaded and following; called again whenever either changes.
-    private void UpdateThemeSubscription()
-    {
-        var wanted = _themingConnected && _appearance.ShouldFollowSystem;
-        ActualThemeChanged -= OnActualThemeChanged;
-        if (wanted)
-            ActualThemeChanged += OnActualThemeChanged;
-    }
+    private void UpdateThemeSubscription() => _elementTheme.Follow = _appearance.ShouldFollowSystem;
 
     // Values set in XAML that equal a default raise no change callback; notice them once, at first load.
     private void SyncLocalValues()
@@ -210,18 +204,25 @@ public partial class KumikoDataGrid
             return;
         _localValuesSynced = true;
 
-        if (ReadLocalValue(GridStyleProperty) != DependencyProperty.UnsetValue && GetValue(GridStyleProperty) is { } style)
-            OnGridStyleAssigned((KumikoStyle)style);
-        if (ReadLocalValue(ThemeProperty) != DependencyProperty.UnsetValue)
-            OnThemeAssigned(Theme);
-        if (ReadLocalValue(FollowSystemThemeProperty) != DependencyProperty.UnsetValue)
-            OnFollowAssigned((bool)GetValue(FollowSystemThemeProperty));
+        TakeUpUnreportedValues(
+            ReadLocalValue(ThemeProperty) != DependencyProperty.UnsetValue,
+            ReadLocalValue(FollowSystemThemeProperty) != DependencyProperty.UnsetValue);
+    }
+
+    /// <summary>Takes up a theme or follow setting no change callback reported; a <see cref="KumikoTreeGrid"/> does so for its own.</summary>
+    internal void TakeUpUnreportedValues(bool themeSet, bool followSet)
+    {
+        var apply = _appearance.UnreportedValuesFound(
+            themeSet, Theme, followSet ? (bool)GetValue(FollowSystemThemeProperty) : null, GetSystemTheme());
+        UpdateThemeSubscription();
+        if (apply is { } preset)
+            SetStyle(KumikoTheme.Create(preset));
     }
 
     /// <summary>Starts following the element theme if enabled. Called from the constructor and, with <paramref name="loaded"/>, from OnLoaded.</summary>
     private void ConnectTheming(bool loaded = false)
     {
-        _themingConnected = true;
+        _elementTheme.Attach();
         if (loaded)
             SyncLocalValues();
         UpdateThemeSubscription();
@@ -229,11 +230,7 @@ public partial class KumikoDataGrid
     }
 
     /// <summary>Stops listening so the control is not rooted by the element. Called from OnUnloaded.</summary>
-    private void DisconnectTheming()
-    {
-        _themingConnected = false;
-        UpdateThemeSubscription();
-    }
+    private void DisconnectTheming() => _elementTheme.Detach();
 
     private void OnActualThemeChanged(FrameworkElement sender, object args) => ApplySystemThemeIfFollowing();
 

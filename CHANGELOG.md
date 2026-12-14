@@ -17,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sample apps: a Tree Grid page on both hosts (#471), over child collections and over a flat list of ids, with live changes and a tree of 100,100 items.
 - Benchmarks of a tree of 100,000 items (#470): building, expanding, inserting a subtree, filtering, sorting and drawing ([numbers](bench/README.md)).
 
+### Fixed
+- Uno: a `Theme` or `FollowSystemTheme` that is bound to its default value (`Theme="{Binding ...}"` giving `Light`) takes effect when the grid loads, as the documentation says; under a dark system theme the grid stayed dark. An unloaded grid no longer listens to its element's theme and takes up the current one when it is loaded again. Both calls had been lost in a merge before 1.0.0. `KumikoTreeGrid` does the same.
+
 ## [1.1.0-preview.1] - 2026-12-14
 
 The first preview of 1.1: new features for the data grid and its engine, two new packages (KumikoUI.Export.Excel and KumikoUI.Data) and the fixes planned for 1.0.1. Nothing in the frozen 1.0.0 API was removed or changed. A preview carries no compatibility promise: API that is new here can still change before 1.1.0 ([docs/VERSIONING.md](docs/VERSIONING.md)). In particular, the control kernel API (#444 to #449, #453, #454) is experimental by that policy but does not carry the `[Experimental]` attribute yet; it will before 1.1.0, and apps that use it directly will then need the `KUMIKOEXP001` suppression.

@@ -44,11 +44,21 @@ public partial class KumikoTreeGrid : UserControl
         InitializeNodeEvents();
         InitializeLayoutEvents();
         Content = _grid;
+        Loaded += OnLoaded;
         RegisterPropertyChangedCallback(ContentProperty, OnContentReplaced);
     }
 
     /// <summary>The grid the control draws through (tests).</summary>
     internal KumikoDataGrid Grid => _grid;
+
+    // A theme or follow setting that equals the default is not forwarded, because nothing reports it
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        Loaded -= OnLoaded;
+        _grid.TakeUpUnreportedValues(
+            ReadLocalValue(ThemeProperty) != DependencyProperty.UnsetValue,
+            ReadLocalValue(FollowSystemThemeProperty) != DependencyProperty.UnsetValue);
+    }
 
     // The content is the control's own: replacing it would detach the grid
     private void OnContentReplaced(DependencyObject sender, DependencyProperty property)
