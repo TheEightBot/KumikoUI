@@ -210,5 +210,11 @@ internal static class KumikoStringsFr
         GroupPanelHint = "Faites glisser un en-tête de colonne ici pour grouper",
         AnnounceGroupedBy = "Groupé par {0}, niveau {1}",
         AnnounceGroupRemoved = "Regroupement par {0} supprimé",
+
+        // #370 keyboard access to the headers
+        AnnounceColumnHeader = "En-tête de colonne {0}",
+        AnnounceColumnHeaderAscending = "En-tête de colonne {0}, tri croissant",
+        AnnounceColumnHeaderDescending = "En-tête de colonne {0}, tri décroissant",
+        AnnounceColumnHeaderFiltered = "{0}, filtrée",
     };
 }

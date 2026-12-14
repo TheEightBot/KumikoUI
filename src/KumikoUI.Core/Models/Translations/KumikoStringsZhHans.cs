@@ -210,5 +210,11 @@ internal static class KumikoStringsZhHans
         GroupPanelHint = "将列标题拖到此处以按该列分组",
         AnnounceGroupedBy = "已按 {0} 分组，级别 {1}",
         AnnounceGroupRemoved = "已移除按 {0} 的分组",
+
+        // #370 keyboard access to the headers
+        AnnounceColumnHeader = "{0} 列标题",
+        AnnounceColumnHeaderAscending = "{0} 列标题，升序",
+        AnnounceColumnHeaderDescending = "{0} 列标题，降序",
+        AnnounceColumnHeaderFiltered = "{0}，已筛选",
     };
 }

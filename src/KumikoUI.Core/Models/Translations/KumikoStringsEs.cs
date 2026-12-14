@@ -210,5 +210,11 @@ internal static class KumikoStringsEs
         GroupPanelHint = "Arrastre aquí un encabezado de columna para agrupar por él",
         AnnounceGroupedBy = "Agrupado por {0}, nivel {1}",
         AnnounceGroupRemoved = "Agrupación por {0} quitada",
+
+        // #370 keyboard access to the headers
+        AnnounceColumnHeader = "Encabezado de columna {0}",
+        AnnounceColumnHeaderAscending = "Encabezado de columna {0}, orden ascendente",
+        AnnounceColumnHeaderDescending = "Encabezado de columna {0}, orden descendente",
+        AnnounceColumnHeaderFiltered = "{0}, filtrada",
     };
 }

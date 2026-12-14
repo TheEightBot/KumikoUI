@@ -25,12 +25,8 @@ public sealed partial class KumikoInputController
     {
         if (hit.Region != HitRegion.HeaderCell || hit.Column?.ColumnType != KumikoColumnType.Selection) return false;
 
-        if (_pressRegion == HitRegion.HeaderCell && _pressColumnIndex == hit.ColumnIndex && selection.HasCheckAll &&
-            CommitEditBeforeViewChange(dataSource, selection) && selection.ToggleCheckAll())
-        {
-            CheckAllToggled?.Invoke(this, selection.CheckAllState == true);
-            Redraw();
-        }
+        if (_pressRegion == HitRegion.HeaderCell && _pressColumnIndex == hit.ColumnIndex)
+            ActivateSelectionHeader(selection, dataSource); // KumikoInputController.HeaderFocus.cs
         e.Handled = true;
         return true;
     }

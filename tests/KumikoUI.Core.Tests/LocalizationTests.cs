@@ -213,6 +213,10 @@ public partial class LocalizationTests
         GroupPanelHint = "Spaltenkopf hierher ziehen, um danach zu gruppieren",
         AnnounceGroupedBy = "Gruppiert nach {0}, Ebene {1}",
         AnnounceGroupRemoved = "Gruppierung nach {0} entfernt",
+        AnnounceColumnHeader = "Spaltenkopf {0}",
+        AnnounceColumnHeaderAscending = "Spaltenkopf {0}, aufsteigend sortiert",
+        AnnounceColumnHeaderDescending = "Spaltenkopf {0}, absteigend sortiert",
+        AnnounceColumnHeaderFiltered = "{0}, gefiltert",
     };
 
     private static IEnumerable<PropertyInfo> StringProperties =>

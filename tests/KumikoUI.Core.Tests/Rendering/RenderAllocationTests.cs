@@ -374,6 +374,16 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_AFocusedColumnHeader_AllocatesNothing()
+    {
+        var grid = CreateGrid(featured: false);
+        var input = new KumikoUI.Core.Input.KumikoInputController();
+        grid.Renderer.InputController = input;
+        Assert.True(input.FocusColumnHeader(grid.Source.Columns[0], grid.Scroll, grid.Style, grid.Source)); // #370
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
     public void SteadyState_ThreeBandLevelsAcrossPanes_AllocatesNothing()
     {
         // Header bands (#346) over all three panes, one with its own style, and columns without a band.

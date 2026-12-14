@@ -412,6 +412,7 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (action == InputAction.Pressed) LeaveHeaders(); // #370
         if (HandleFilterRowPointer(e, action, scroll, style, dataSource)) // KumikoInputController.FilterRow.cs (#343)
         {
             if (_feedback.ClearHover()) Redraw();
@@ -528,6 +529,7 @@ public sealed partial class KumikoInputController
         if (_popupManager.HasActivePopups) _popupManager.CloseAll();
         if (_editSession is { IsEditing: true }) _editSession.CancelEdit();
         LeaveFilterRow(null, apply: false); // KumikoInputController.FilterRow.cs
+        LeaveHeaders(); // KumikoInputController.HeaderFocus.cs
         _filterRowSwallowPress = false;
         SetCursor(KumikoCursor.Default);
         Redraw();
@@ -554,6 +556,8 @@ public sealed partial class KumikoInputController
         if (_popupManager.HandleKey(e))
             return;
         if (TryHandleFilterPanelKey(e, selection, style, dataSource)) // Ctrl/Cmd+Shift+L (#374)
+            return;
+        if (TryHandleHeaderKey(e, scroll, selection, style, dataSource)) // KumikoInputController.HeaderKeys.cs (#370)
             return;
         if (TryHandleFilterRowKey(e, scroll, selection, style, dataSource)) // before Ctrl/Cmd+F: Ctrl/Cmd+Shift+F (#343)
             return;
@@ -1491,11 +1495,8 @@ public sealed partial class KumikoInputController
 
         if (hit.Region == HitRegion.HeaderFilterIcon && hit.Column != null)
         {
-            if (_pressRegion == HitRegion.HeaderFilterIcon && _pressColumnIndex == hit.ColumnIndex &&
-                AllowFiltering && hit.Column.AllowFiltering && CommitEditBeforeViewChange(dataSource, selection))
-            {
-                ShowFilterPopup(hit.Column, hit.ColumnIndex, scroll, style, dataSource);
-            }
+            if (_pressRegion == HitRegion.HeaderFilterIcon && _pressColumnIndex == hit.ColumnIndex)
+                OpenColumnFilter(hit.Column, hit.ColumnIndex, scroll, selection, style, dataSource);
             e.Handled = true;
             return;
         }
@@ -1510,21 +1511,7 @@ public sealed partial class KumikoInputController
                 e.Handled = true;
                 return;
             }
-            if (!CommitEditBeforeViewChange(dataSource, selection)) { e.Handled = true; return; }
-            bool ctrl = (e.Modifiers & InputModifiers.Control) != 0;
-            bool shift = (e.Modifiers & InputModifiers.Shift) != 0;
-
-            if (AllowSorting)
-            {
-                if (ctrl || shift)
-                    dataSource.ToggleMultiSort(hit.Column);
-                else
-                    dataSource.ToggleSort(hit.Column);
-            }
-
-            HeaderTapped?.Invoke(this, new KumikoHeaderTappedEventArgs(hit.ColumnIndex, hit.Column, e.X, e.Y, e.Modifiers));
-
-            Redraw();
+            ActivateColumnHeader(hit.Column, hit.ColumnIndex, e.Modifiers, e.X, e.Y, selection, dataSource);
             e.Handled = true;
             return;
         }

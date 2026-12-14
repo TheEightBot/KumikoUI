@@ -210,5 +210,11 @@ internal static class KumikoStringsIt
         GroupPanelHint = "Trascina qui l'intestazione di una colonna per raggruppare",
         AnnounceGroupedBy = "Raggruppato per {0}, livello {1}",
         AnnounceGroupRemoved = "Raggruppamento per {0} rimosso",
+
+        // #370 keyboard access to the headers
+        AnnounceColumnHeader = "Intestazione colonna {0}",
+        AnnounceColumnHeaderAscending = "Intestazione colonna {0}, ordine crescente",
+        AnnounceColumnHeaderDescending = "Intestazione colonna {0}, ordine decrescente",
+        AnnounceColumnHeaderFiltered = "{0}, filtrata",
     };
 }

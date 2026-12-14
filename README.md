@@ -2114,6 +2114,29 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 
 Tab stops at every visible column that isn't read-only, whatever its type, unless the column sets `AllowTabStop="False"`. Tab and Shift+Tab never trap focus: with no current cell, or no further tab stop, the grid leaves the key unhandled and the host moves focus to the next control. The current cell is always scrolled fully into view, clear of the grouping panel, header, top summaries, frozen rows and columns, sticky group headers and the pinned footer. The filter popup and the column menu handle their own keys while they are open: in the menu, Up and Down move over the enabled items, Home and End go to the first and the last, a letter goes to the next item starting with it, Enter or Space chooses, and Escape, Tab or the Menu key closes it. The search panel handles its own keys while it has the keyboard (Enter and Shift+Enter: next and previous match; Escape: close).
 
+### Keys on the column headers
+
+Set `AllowHeaderKeyboardNavigation` (off by default) to let the keyboard reach the column headers and the [grouping panel](#grouping-by-the-user), so sorting, filtering and the header's menu need no pointer:
+
+```csharp
+kumiko.AllowHeaderKeyboardNavigation = true;
+```
+
+| Key | In the rows | On a column header | On a grouping chip |
+|---|---|---|---|
+| Ctrl/Cmd+Up, or Up on the first row | Go to the header of the current column (Up goes to the [filter row](#filter-row) first when it is shown) | Go to the grouping panel, when the grid is grouped | |
+| Down | | Go to the filter row when it is shown, otherwise back to the rows | Go to the current column's header |
+| Escape | | Back to the current cell | Back to the current cell |
+| Left, Right, Home, End | | Previous, next, first, last header on screen, scrolled into view | Previous, next, first, last level |
+| Enter, Space | | Sort, as a click does; with Ctrl/Cmd or Shift, add to the sort. On a selection column, check or clear every row | Reverse the level's sort |
+| Alt+Down | Open the filter popup of the current column | Open the filter popup; the header has the keyboard again when it closes | |
+| Menu key, Shift+F10 | Raise `ContextMenuRequested` for the current cell, then open the grid's own menu | The same for the header | |
+| Ctrl/Cmd+Left, Ctrl/Cmd+Right | | Move the column within its pane and band (`AllowReorder`), raising `ColumnReordered` | Move the level |
+| Delete, Backspace | | | Remove the level |
+| Tab, Shift+Tab | | Go on from the current cell, as in the rows | The same |
+
+The focused header is outlined like the current cell, whose place and the selection do not change. `ContextMenuRequested` raised by a key has `Trigger` `KumikoContextTrigger.Keyboard` and the bottom left corner of the cell or header as its position. A screen reader hears the header's name, its sort and whether it is filtered (with `AnnounceChanges` on). `InputController.FocusArea`, `FocusedHeader` and `FocusAreaChanged` tell where the keyboard is, and `FocusColumnHeader` moves it there in code.
+
 ### Keys per platform
 
 Each host captures the keyboard through a native input view, and that decides which keys arrive: a hidden `TextBox` on Uno, a `UITextInput` responder on MAUI for iOS and Mac Catalyst, an input view on MAUI for Android, and the grid's own platform view on MAUI for Windows. This table is derived from the host code (`KumikoUI.Uno/Input/InputMapping.cs`, `KumikoUI.Maui/KeyInputResponder.cs`, `KumikoUI.Maui/AndroidTextInputMapper.cs` and `KumikoUI.Maui/Input/WindowsKeyInput.cs`); the device results are in [docs/maui-verification.md](docs/maui-verification.md) and [docs/uno/verification.md](docs/uno/verification.md).
@@ -2131,6 +2154,7 @@ Each host captures the keyboard through a native input view, and that decides wh
 | Menu key, Shift+F10 | Yes | Yes (a keyboard with a Menu key, or Shift+F10) | Yes (the Menu key, or Shift+F10) | Yes |
 | Ctrl/Cmd+F (search panel) | Yes | Yes, with Cmd; claimed only while `AllowSearchPanel` is true or the panel is open | Yes (Ctrl or Meta) | Yes |
 | Ctrl/Cmd+Shift+F (filter row) | Yes | Yes, with Cmd; claimed only while the row is shown | Yes (Ctrl or Meta) | Yes |
+| Ctrl/Cmd+Up, Left, Right and Alt+Down (column headers) | Yes | Yes, with Cmd and Option; claimed only while `AllowHeaderKeyboardNavigation` is true and nothing edits text | Yes (Ctrl or Meta) | Yes |
 | Ctrl/Cmd+Shift+L (clear filters) | Yes | Yes, with Cmd; claimed only while the filter panel has something to clear | Yes (Ctrl or Meta) | Yes |
 
 On Android, pressing the grid gives it keyboard focus, so a hardware keyboard navigates it without opening an editor. The soft keyboard appears only while a cell editor or the filter popup's search box is open.
@@ -2566,6 +2590,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `FilterPanelVisibility` | `KumikoFilterPanelVisibility?` | null (style: `Never`) | When the [filter panel](#filter-panel) is shown. |
 | `ShowGroupPanel` | `bool?` | null (style: off) | Always show the [grouping panel](#grouping-by-the-user), so the user can drop column headers on it. |
 | `AllowGroupingByDrag` | `bool` | true | The user can group, reorder levels and remove them by dragging while `ShowGroupPanel` is on. |
+| `AllowHeaderKeyboardNavigation` | `bool` | false | The keyboard can reach the column headers and the grouping panel ([Keys on the column headers](#keys-on-the-column-headers)). |
 | `AllowSwiping`, `FullSwipeMode`, `SwipeItemWidth` | `bool`, `KumikoFullSwipeMode`, `double` | false, `None`, 72 | A finger swipes a row to reveal `LeadingSwipeItems` and `TrailingSwipeItems` ([Swipe row actions](#swipe-row-actions)). |
 
 Methods: `ScrollToRow`, `ScrollToItem`, `ScrollToColumn` ([Scrolling](#scrolling)), `ShowColumnMenu(column)` ([Column menu](#column-menu)), `FindNext`, `FindPrevious`, `ShowSearchPanel` and `CloseSearchPanel` ([Searching](#searching)), `ShowColumnChooser`, `CloseColumnChooser` and `IsColumnChooserOpen` ([Choosing columns](#choosing-columns)), `GetLayoutState`, `ApplyLayoutState` and `SaveLayoutStateAsync` ([Saving and restoring the layout](#saving-and-restoring-the-layout)) and `SetCellRenderer(KumikoColumnType, ICellRenderer)`, which replaces the built-in renderer for every column of a type. Read-only members give access to the engine: `DataSource` (`KumikoSource`: data, sort, filter, grouping, summaries, culture, strings), `Selection` (`KumikoSelectionModel`), `EditSession` and `InputController` (`KumikoInputController`).

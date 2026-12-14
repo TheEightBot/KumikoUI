@@ -700,6 +700,12 @@ KumikoUI.Core.Input.KumikoColumnReorderedEventArgs.ColumnCount.get -> int
 KumikoUI.Core.Input.KumikoColumnReorderedEventArgs.ColumnCount.init -> void
 KumikoUI.Core.Input.KumikoContextRequestedEventArgs.Handled.get -> bool
 KumikoUI.Core.Input.KumikoContextRequestedEventArgs.Handled.set -> void
+KumikoUI.Core.Input.KumikoContextTrigger.Keyboard = 2 -> KumikoUI.Core.Input.KumikoContextTrigger
+KumikoUI.Core.Input.KumikoFocusArea
+KumikoUI.Core.Input.KumikoFocusArea.Cells = 0 -> KumikoUI.Core.Input.KumikoFocusArea
+KumikoUI.Core.Input.KumikoFocusArea.ColumnHeaders = 2 -> KumikoUI.Core.Input.KumikoFocusArea
+KumikoUI.Core.Input.KumikoFocusArea.FilterRow = 1 -> KumikoUI.Core.Input.KumikoFocusArea
+KumikoUI.Core.Input.KumikoFocusArea.GroupPanel = 3 -> KumikoUI.Core.Input.KumikoFocusArea
 KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoFullSwipeMode.Both = 3 -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoFullSwipeMode.Leading = 1 -> KumikoUI.Core.Input.KumikoFullSwipeMode
@@ -717,6 +723,8 @@ KumikoUI.Core.Input.KumikoInputController.AllowDeleting.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowDeleting.set -> void
 KumikoUI.Core.Input.KumikoInputController.AllowGroupingByDrag.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowGroupingByDrag.set -> void
+KumikoUI.Core.Input.KumikoInputController.AllowHeaderKeyboardNavigation.get -> bool
+KumikoUI.Core.Input.KumikoInputController.AllowHeaderKeyboardNavigation.set -> void
 KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.set -> void
 KumikoUI.Core.Input.KumikoInputController.AllowSwiping.get -> bool
@@ -739,6 +747,10 @@ KumikoUI.Core.Input.KumikoInputController.FilterRowDelay.get -> int
 KumikoUI.Core.Input.KumikoInputController.FilterRowDelay.set -> void
 KumikoUI.Core.Input.KumikoInputController.FindNext(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.FindPrevious(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
+KumikoUI.Core.Input.KumikoInputController.FocusArea.get -> KumikoUI.Core.Input.KumikoFocusArea
+KumikoUI.Core.Input.KumikoInputController.FocusAreaChanged -> System.EventHandler?
+KumikoUI.Core.Input.KumikoInputController.FocusColumnHeader(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
+KumikoUI.Core.Input.KumikoInputController.FocusedHeader.get -> KumikoUI.Core.Models.KumikoColumn?
 KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.get -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.set -> void
 KumikoUI.Core.Input.KumikoInputController.GroupingDrop -> System.EventHandler<KumikoUI.Core.Input.KumikoGroupingDropEventArgs!>?
@@ -1197,6 +1209,14 @@ KumikoUI.Core.Models.KumikoStrings.AnnounceAllRowsLoaded.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceAllRowsLoaded.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceBusy.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceBusy.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeader.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeader.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderAscending.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderAscending.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderDescending.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderDescending.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderFiltered.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderFiltered.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHidden.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHidden.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnLayoutReset.get -> string!

@@ -42,6 +42,8 @@ public partial class KumikoDataGrid
             CanHandleFilterRow = () => _style.ShowFilterRow,
             // Command+Shift+L clears the filters only while the filter panel is shown with something to clear (#374)
             CanHandleClearFilters = () => _inputController.CanClearFromPanel(_style, _dataSource),
+            // Command+Up/Left/Right and Option+Down act on the column headers only when the grid allows it and nothing edits text (#370)
+            CanHandleHeaderKeys = () => _inputController.AllowHeaderKeyboardNavigation && _inputController.ActiveTextInput == null,
             // Command+Backspace deletes the selected rows only when the grid allows it and no editor is open (#328)
             CanHandleDelete = () => _inputController.AllowDeleting && _selection.SelectedRows.Count > 0 && !_editSession.IsEditing,
         };

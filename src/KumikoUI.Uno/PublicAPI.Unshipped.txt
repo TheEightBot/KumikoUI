@@ -4,6 +4,8 @@ KumikoUI.Uno.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowGroupingByDrag.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowGroupingByDrag.set -> void
+KumikoUI.Uno.KumikoDataGrid.AllowHeaderKeyboardNavigation.get -> bool
+KumikoUI.Uno.KumikoDataGrid.AllowHeaderKeyboardNavigation.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowSearchPanel.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowSearchPanel.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowSwiping.get -> bool
@@ -203,6 +205,7 @@ KumikoUI.Uno.UnoRowMenuItem.Text.set -> void
 KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowDeletingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowGroupingByDragProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.AllowHeaderKeyboardNavigationProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSwipingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AnnotationValidationProperty -> Microsoft.UI.Xaml.DependencyProperty!

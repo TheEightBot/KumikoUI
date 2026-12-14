@@ -750,6 +750,7 @@ public sealed partial class KumikoRenderer : IDisposable
             if (col.ColumnType == KumikoColumnType.Selection)
             {
                 DrawSelectionHeader(ctx, headerRect, style); // the check-all box, no text
+                DrawHeaderFocus(ctx, col, headerRect);
                 continue;
             }
 
@@ -767,6 +768,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
             DrawHeaderContent(ctx, col, columnIndex, headerRect,
                 cellRect, style, hStyle, colPaint);
+            DrawHeaderFocus(ctx, col, headerRect);
         }
     }
 
@@ -1348,6 +1350,8 @@ public sealed partial class KumikoRenderer : IDisposable
             style.IconProvider.DrawIcon(ctx, KumikoIcon.Remove,
                 new KumikoRect(removeX - 5, removeCenterY - 5, 10, 10),
                 _paintCache.GroupChipRemove);
+            if (ReferenceEquals(_inputController?.FocusedChip, group)) // the keyboard is on it (#370)
+                ctx.DrawRoundRect(chipRect, chipRadius, _paintCache.CurrentCellBorder);
 
             // Draw hierarchy arrow between group chips (except after last), then advance to the next chip
             if (g < groups.Count - 1)

@@ -40,7 +40,7 @@ public sealed class KumikoContextRequestedEventArgs : EventArgs
         DeviceType = deviceType;
     }
 
-    /// <summary>What asked for the menu: the secondary mouse button or a long press.</summary>
+    /// <summary>What asked for the menu: the secondary mouse button, a long press or the keyboard.</summary>
     public KumikoContextTrigger Trigger { get; }
 
     /// <summary>
@@ -74,7 +74,7 @@ public sealed class KumikoContextRequestedEventArgs : EventArgs
     /// <summary>Vertical position in grid viewport coordinates, from the top edge of the grid's drawing surface.</summary>
     public float Y { get; }
 
-    /// <summary>The device that asked for the menu: a mouse for the secondary button, a finger or a pen for a long press.</summary>
+    /// <summary>The device that asked for the menu: a mouse for the secondary button, a finger or a pen for a long press. <see cref="KumikoPointerDeviceType.Mouse"/> for the keyboard.</summary>
     public KumikoPointerDeviceType DeviceType { get; }
 
     /// <summary>
