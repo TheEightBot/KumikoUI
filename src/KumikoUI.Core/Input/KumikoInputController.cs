@@ -2096,7 +2096,7 @@ public sealed partial class KumikoInputController
             if (x + popupWidth > scroll.ViewportWidth)
                 x = scroll.ViewportWidth - popupWidth - 4;
             if (x < 0) x = 4;
-            return new KumikoRect(x, style.HeaderHeight, column.Width, 0);
+            return new KumikoRect(x, KumikoGridGeometry.HeaderHeight(style, dataSource), column.Width, 0);
         }
 
         // Wire events
@@ -2196,7 +2196,7 @@ public sealed partial class KumikoInputController
     private static KumikoRect GetInteractiveCellBounds(
         int row, int col, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
-        float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
+        float groupPanelOffset = KumikoGridGeometry.Compute(style, dataSource).GroupPanelHeight;
         float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
         var cell = GetCellScreenBounds(row, col, scroll, style, dataSource.Columns, groupPanelOffset, topSummaryHeight, dataSource);
         float padding = dataSource.Columns[col].CellStyle?.Padding ?? style.CellPadding;
@@ -2259,7 +2259,7 @@ public sealed partial class KumikoInputController
         }
 
         // Calculate cell bounds on screen (accounting for group panel offset and top summaries)
-        float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
+        float groupPanelOffset = KumikoGridGeometry.Compute(style, dataSource).GroupPanelHeight;
         float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
         var cellBounds = GetCellScreenBounds(row, col, scroll, style, dataSource.Columns, groupPanelOffset, topSummaryHeight, dataSource);
         if (cellBounds.Width <= 0 || cellBounds.Height <= 0) return false;
@@ -2298,7 +2298,7 @@ public sealed partial class KumikoInputController
     {
         // Calculate Y position accounting for frozen rows (fixed) and the scroll offset (the rest)
         var rowLayout = dataSource?.RowLayout ?? KumikoRowLayout.Detached;
-        float rowY = rowLayout.GetRowY(row, style.HeaderHeight + topSummaryHeight, scroll.OffsetY, style) + groupPanelOffset;
+        float rowY = rowLayout.GetRowY(row, KumikoGridGeometry.HeaderHeight(style, dataSource) + topSummaryHeight, scroll.OffsetY, style) + groupPanelOffset;
         float rowHeight = rowLayout.GetRowHeight(row, style);
 
         // X position by the column's pane, as drawn (#268: frozen panes that do not fit are unpinned)
@@ -2442,7 +2442,7 @@ public sealed partial class KumikoInputController
     /// <summary>Whether viewport point (<paramref name="x"/>, <paramref name="y"/>) is on the check box of a Boolean cell.</summary>
     private static bool IsOnCheckBox(float x, float y, CellPosition cell, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
-        float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
+        float groupPanelOffset = KumikoGridGeometry.Compute(style, dataSource).GroupPanelHeight;
         float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
         var cellBounds = GetCellScreenBounds(cell.Row, cell.Column, scroll, style, dataSource.Columns,
             groupPanelOffset, topSummaryHeight, dataSource);
@@ -2460,8 +2460,7 @@ public sealed partial class KumikoInputController
     /// </summary>
     private static bool IsInRowsArea(float y, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
-        float top = (dataSource.IsGroupingActive ? style.GroupPanelHeight : 0) + style.HeaderHeight
-            + dataSource.TopSummaryCount * style.SummaryRowHeight;
+        float top = KumikoGridGeometry.Compute(style, dataSource).ViewportDataAreaTop;
         float bottom = scroll.ViewportHeight - style.GetPinnedBottomSummaryHeight(dataSource.BottomSummaryCount);
         return y >= top && y < bottom;
     }

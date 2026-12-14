@@ -18,6 +18,9 @@ public sealed partial class KumikoRenderer
 {
     private readonly GridFrame _frame = new();
 
+    /// <summary>The bottom of the header band in this frame, below the grouping panel (<see cref="KumikoGridGeometry"/>).</summary>
+    private float HeaderBottom => _frame.Bands.HeaderBottom;
+
     /// <summary>
     /// The rows the last frame laid out: which rows are on screen and where each sits. A pane drawn beside the grid on
     /// the same surface (a Gantt chart's bars, a pivot grid's row headers) reads it to draw the same rows at the same
@@ -32,6 +35,9 @@ public sealed partial class KumikoRenderer
     /// </summary>
     private sealed class GridFrame
     {
+        /// <summary>The header and the other fixed bands above the rows.</summary>
+        public KumikoGridGeometry Bands;
+
         public float GroupPanelOffset, TopSummaryHeight, BottomSummaryHeight, LoadMoreHeight;
         public float HandleOffset, RightHandleWidth, EffectiveViewportWidth, AdjustedViewportHeight;
         public float FrozenWidth, RightFrozenWidth, RightFrozenLeft, ScrollClipLeft, ScrollClipWidth;
@@ -98,7 +104,7 @@ public sealed partial class KumikoRenderer
 
         // Data rows start after header + top summaries + frozen rows. The vertical offset may have been clamped
         // since the range was first computed (the row count or viewport changed), so compute it again.
-        f.DataAreaTop = style.HeaderHeight + f.TopSummaryHeight;
+        f.DataAreaTop = f.Bands.DataAreaTop;
         var (firstRow, lastRow) = _layout.GetVisibleRowRangeWithOffset(scroll, style, dataSource, f.TopSummaryHeight);
         _lastFirstRow = firstRow;
         _lastLastRow = lastRow;
@@ -198,7 +204,7 @@ public sealed partial class KumikoRenderer
 
         if (dataSource.TopSummaryCount > 0)
             DrawTableSummaryRows(ctx, dataSource, allCols, scroll, style, f.FrozenWidth,
-                dataSource.ComputedTopSummaries, style.HeaderHeight, f.HandleOffset);
+                dataSource.ComputedTopSummaries, f.Bands.HeaderBottom, f.HandleOffset);
 
         if (dataSource.BottomSummaryCount > 0 && !style.PinBottomSummaryRows)
         {
@@ -210,7 +216,7 @@ public sealed partial class KumikoRenderer
 
         // Full-width rows (group headers + group summaries) outside the column clips, clipped to the data area
         // (below header + top summaries) so they don't scroll over the header
-        float dataClipTop = style.HeaderHeight + f.TopSummaryHeight;
+        float dataClipTop = f.DataAreaTop;
         using (KumikoPaneClip.Begin(ctx,
                    new KumikoRect(0, dataClipTop, scroll.ViewportWidth, f.AdjustedViewportHeight - dataClipTop)))
         {
@@ -224,7 +230,7 @@ public sealed partial class KumikoRenderer
                         Math.Max(0, f.AdjustedViewportHeight - _slideTop)));
                 }
 
-                float rowY = rows.GetRowY(row, style.HeaderHeight + f.TopSummaryHeight, scroll.OffsetY, style)
+                float rowY = rows.GetRowY(row, f.DataAreaTop, scroll.OffsetY, style)
                     + RowShift(row);
 
                 if (dataSource.IsGroupHeaderRow(row))

@@ -256,8 +256,11 @@ public sealed partial class KumikoRenderer : IDisposable
 
         var columns = dataSource.Columns;
 
+        // The fixed bands above the rows, read by everything drawn this frame
+        _frame.Bands = KumikoGridGeometry.Compute(style, dataSource);
+
         // Compute grouping panel offset (shifts everything below it)
-        float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
+        float groupPanelOffset = _frame.Bands.GroupPanelHeight;
 
         // Compute top summary height
         float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
@@ -806,7 +809,7 @@ public sealed partial class KumikoRenderer : IDisposable
         for (int row = firstRow; row <= lastRow; row++)
         {
             // Account for frozen rows: scrollable rows start after frozen rows in screen space
-            float rowY = rows.GetRowY(row, style.HeaderHeight + topSummaryHeight, scroll.OffsetY, style) + RowShift(row);
+            float rowY = rows.GetRowY(row, HeaderBottom + topSummaryHeight, scroll.OffsetY, style) + RowShift(row);
 
             // Skip group headers and group summaries — they are drawn in a separate full-width pass
             if (dataSource.IsGroupHeaderRow(row))
@@ -947,7 +950,7 @@ public sealed partial class KumikoRenderer : IDisposable
         for (int row = 0; row < frozenRowCount && row < dataSource.RowCount; row++)
         {
             // Frozen rows are at fixed Y positions, unaffected by scroll.OffsetY
-            float rowY = rows.GetRowY(row, style.HeaderHeight + topSummaryHeight, scroll.OffsetY, style);
+            float rowY = rows.GetRowY(row, HeaderBottom + topSummaryHeight, scroll.OffsetY, style);
             float rowHeight = rows.GetRowHeight(row, style);
 
             // Skip group headers/summaries in frozen rows (shouldn't normally happen)
@@ -1095,7 +1098,7 @@ public sealed partial class KumikoRenderer : IDisposable
         {
             for (int row = firstRow; row <= lastRow + 1; row++)
             {
-                float y = rows.GetRowY(row, style.HeaderHeight + topSummaryHeight, scroll.OffsetY, style) + RowShift(row);
+                float y = rows.GetRowY(row, HeaderBottom + topSummaryHeight, scroll.OffsetY, style) + RowShift(row);
                 // Let the clip region handle the horizontal extent
                 ctx.DrawLine(0, y, scroll.ViewportWidth, y, linePaint);
             }
@@ -1104,7 +1107,7 @@ public sealed partial class KumikoRenderer : IDisposable
         if (style.ShowVerticalGridLines)
         {
             float maxY = Math.Min(
-                style.HeaderHeight + topSummaryHeight
+                HeaderBottom + topSummaryHeight
                     + (rows.IsUniform(style) ? totalRows * style.RowHeight : (float)rows.GetTotalHeight(style))
                     - scroll.OffsetY,
                 scroll.ViewportHeight);
@@ -1162,7 +1165,7 @@ public sealed partial class KumikoRenderer : IDisposable
             {
                 float screenX = ColumnScreenX(colX, scroll, col.Pane);
                 // A frozen row has a fixed position; a scrollable row moves with the offset (and a sliding group)
-                float rowY = rows.GetRowY(row, style.HeaderHeight + topSummaryHeight, scroll.OffsetY, style);
+                float rowY = rows.GetRowY(row, HeaderBottom + topSummaryHeight, scroll.OffsetY, style);
                 if (row >= frozenRowCount) rowY += RowShift(row);
                 var cellRect = new KumikoRect(screenX, rowY, col.Width, rows.GetRowHeight(row, style));
 
@@ -1628,10 +1631,10 @@ public sealed partial class KumikoRenderer : IDisposable
         var gripPaint = _paintCache.DragHandleIcon;
 
         // Draw handle header background
-        ctx.FillRect(new KumikoRect(handleX, 0, handleWidth, style.HeaderHeight), handleHeaderBgPaint);
+        ctx.FillRect(new KumikoRect(handleX, 0, handleWidth, HeaderBottom), handleHeaderBgPaint);
 
         // Draw handle background for the full data area
-        float dataAreaTop = style.HeaderHeight + topSummaryHeight;
+        float dataAreaTop = HeaderBottom + topSummaryHeight;
         ctx.FillRect(new KumikoRect(handleX, dataAreaTop, handleWidth, adjustedViewportHeight - dataAreaTop), handleBgPaint);
 
         // Draw grip icons for frozen rows

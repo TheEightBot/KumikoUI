@@ -150,7 +150,7 @@ public sealed partial class KumikoInputController
     /// <summary>The top right of the data area, below the header and the grouping panel.</summary>
     private static KumikoRect DefaultColumnChooserAnchor(ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
-        float top = (dataSource.IsGroupingActive ? style.GroupPanelHeight : 0) + style.HeaderHeight + ColumnChooserMargin;
+        float top = Layout.KumikoGridGeometry.Compute(style, dataSource).ViewportHeaderBottom + ColumnChooserMargin;
         float x = Math.Max(ColumnChooserMargin, scroll.ViewportWidth - DrawnColumnChooser.DefaultWidth - 12);
         return new KumikoRect(x, top, DrawnColumnChooser.DefaultWidth, 0);
     }

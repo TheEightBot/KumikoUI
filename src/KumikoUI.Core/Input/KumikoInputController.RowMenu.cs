@@ -144,7 +144,7 @@ public sealed partial class KumikoInputController
             }
             else
             {
-                float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
+                float groupPanelOffset = Layout.KumikoGridGeometry.Compute(style, dataSource).GroupPanelHeight;
                 float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
                 var cell = GetCellScreenBounds(row, Math.Max(columnIndex, 0), scroll, style, dataSource.Columns,
                     groupPanelOffset, topSummaryHeight, dataSource);

@@ -1,0 +1,57 @@
+using KumikoUI.Core.Models;
+
+namespace KumikoUI.Core.Layout;
+
+/// <summary>
+/// The grid's fixed bands above the rows, computed in one place from the style and the source, so the renderer, the hit
+/// tester, the input controller, the scroller and the popups agree on where the header ends and the data area starts.
+/// From the top of the viewport: the grouping panel (while grouping), the column headers, the top summary rows, then
+/// the data area. A value type that reads only counts and style heights: computing it is cheap and allocates nothing.
+/// </summary>
+/// <remarks>
+/// The header and summary edges are measured from the bottom of the grouping panel, the coordinate space the renderer
+/// draws in and the hit tester's adjusted y; the <c>Viewport</c> members add the panel. New header bands go here, never
+/// into the callers.
+/// </remarks>
+internal readonly struct KumikoGridGeometry
+{
+    /// <summary>Height of the grouping panel above the header; 0 while the grid is not grouped.</summary>
+    public float GroupPanelHeight { get; private init; }
+
+    /// <summary>Top of the column header row, below the grouping panel.</summary>
+    public float ColumnHeaderTop { get; private init; }
+
+    /// <summary>Bottom of the column header row (<see cref="KumikoStyle.HeaderHeight"/> below its top).</summary>
+    public float ColumnHeaderBottom { get; private init; }
+
+    /// <summary>Bottom of the whole header band, where the top summary rows start.</summary>
+    public float HeaderBottom { get; private init; }
+
+    /// <summary>Bottom of the top summary rows, where the data area (frozen rows first) starts.</summary>
+    public float DataAreaTop { get; private init; }
+
+    /// <summary>The header band's bottom in viewport coordinates, grouping panel included.</summary>
+    public float ViewportHeaderBottom => GroupPanelHeight + HeaderBottom;
+
+    /// <summary>The data area's top in viewport coordinates, grouping panel included.</summary>
+    public float ViewportDataAreaTop => GroupPanelHeight + DataAreaTop;
+
+    /// <summary>The bands for <paramref name="source"/> drawn with <paramref name="style"/>.</summary>
+    /// <param name="style">The band heights.</param>
+    /// <param name="source">Grouping and summary rows; null for a grid with neither.</param>
+    public static KumikoGridGeometry Compute(KumikoStyle style, KumikoSource? source)
+    {
+        float headerBottom = style.HeaderHeight;
+        return new KumikoGridGeometry
+        {
+            GroupPanelHeight = source is { IsGroupingActive: true } ? style.GroupPanelHeight : 0f,
+            ColumnHeaderTop = 0f,
+            ColumnHeaderBottom = style.HeaderHeight,
+            HeaderBottom = headerBottom,
+            DataAreaTop = headerBottom + (source?.TopSummaryCount ?? 0) * style.SummaryRowHeight,
+        };
+    }
+
+    /// <summary>The height of the header band alone (<see cref="HeaderBottom"/>).</summary>
+    public static float HeaderHeight(KumikoStyle style, KumikoSource? source) => Compute(style, source).HeaderBottom;
+}

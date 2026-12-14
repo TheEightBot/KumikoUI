@@ -93,10 +93,10 @@ public sealed class KumikoHitTester
         }
 
         // Check grouping panel area
-        float groupPanelOffset = 0;
+        var bands = KumikoGridGeometry.Compute(style, dataSource);
+        float groupPanelOffset = bands.GroupPanelHeight;
         if (dataSource != null && dataSource.IsGroupingActive)
         {
-            groupPanelOffset = style.GroupPanelHeight;
             if (viewportY < groupPanelOffset)
             {
                 return HitTestGroupPanel(viewportX, viewportY, style, dataSource, deviceType);
@@ -156,7 +156,7 @@ public sealed class KumikoHitTester
         float contentY = adjustedY + scroll.OffsetY;
 
         // Check if in header area (header doesn't scroll vertically)
-        bool inHeader = adjustedY < style.HeaderHeight;
+        bool inHeader = adjustedY < bands.HeaderBottom;
 
         if (inHeader)
         {
@@ -164,11 +164,8 @@ public sealed class KumikoHitTester
                 frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset, deviceType);
         }
 
-        // Account for top summary height
-        float topSummaryHeight = dataSource != null ? dataSource.TopSummaryCount * style.SummaryRowHeight : 0;
-
         // Check if in top summary area
-        if (adjustedY >= style.HeaderHeight && adjustedY < style.HeaderHeight + topSummaryHeight)
+        if (adjustedY >= bands.HeaderBottom && adjustedY < bands.DataAreaTop)
         {
             return new KumikoHitInfo { Region = HitRegion.TableSummaryRow, ContentX = effectiveContentX, ContentY = contentY };
         }
@@ -179,7 +176,7 @@ public sealed class KumikoHitTester
         float frozenRowHeight = rowLayout.GetFrozenHeight(style);
 
         // Data area — find row (offset by top summary height and frozen rows)
-        float dataAreaTop = style.HeaderHeight + topSummaryHeight;
+        float dataAreaTop = bands.DataAreaTop;
 
         // Sticky group headers (#174) are drawn over the scrolling rows, so a point on one hits that group's header,
         // never the row beneath. Outermost first: it is drawn on top of a pushed-up inner header.
