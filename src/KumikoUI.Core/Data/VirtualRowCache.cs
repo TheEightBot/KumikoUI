@@ -616,10 +616,11 @@ internal sealed class VirtualRowCache
         Complete(() =>
         {
             if (_countRequest != request || _disposed) return;
+            int generation = Generation;
+            EndEdits(firstRow: count);
+            if (_countRequest != request || _disposed || generation != Generation || _countScheduled) return; // a handler sorted or refreshed
             _countRequest = null;
             _countPending = false;
-            EndEdits(firstRow: count);
-            if (_countRequest != null || _disposed || Source != source) return; // an edit's handler asked for something else
             bool changed = Count != count || first?.Summaries != null || Summaries != null;
             Count = count;
             _countKnown = true;

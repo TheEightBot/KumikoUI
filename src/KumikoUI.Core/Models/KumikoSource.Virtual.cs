@@ -54,6 +54,8 @@ public partial class KumikoSource
     /// <see cref="Editing.EditSession.CellValueChanged"/> and <see cref="Editing.EditSession.RowEditEnded"/> were handled. A
     /// handler that saves in the background calls <see cref="InvalidateRange"/> when it is done. A sort, a filter, another
     /// source or page size, or a row count without the row commits the edit first, or cancels it when its value is refused.
+    /// An edit form (<see cref="Editing.KumikoEditForm"/>) does not hold its row: it writes to the item it was opened for, and
+    /// <see cref="Editing.EditSession.CellValueChanged"/> reports that item, which a reload may have replaced in the grid.
     /// </para>
     /// <para>
     /// What needs every row, or rows of different heights, is off meanwhile and works again afterwards: grouping with its

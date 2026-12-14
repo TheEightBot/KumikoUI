@@ -164,6 +164,23 @@ public class EditingVirtualRowsTests
     }
 
     [Fact]
+    public void ASortFromTheHandlerOfAnEditThatEndsForACount_IsNotOverwrittenByThatCount()
+    {
+        Open(7, "new");
+        _edit.CellValueChanged += (_, _) =>
+        {
+            _rows.Count = 400;
+            _source.ToggleSort(_source.Columns[0]);
+        };
+        _rows.Count = 5;
+        _source.Refresh();
+        Assert.Equal(400, _source.RowCount);
+        Assert.False(_edit.IsEditing);
+        Show(0);
+        Assert.Equal("Row 0", Cache.Name(0));
+    }
+
+    [Fact]
     public void ARefusedValue_IsCanceled_WhenTheRowGoes()
     {
         _edit.CellValidator = (_, _, value) => value is "bad" ? CellValidationResult.Error("no") : CellValidationResult.Valid;
