@@ -94,4 +94,6 @@ internal sealed class KumikoDrawnView : ContentView, IKumikoControlHostOwner
 
     void IKumikoControlHostOwner.OnActiveRenderModeChanged() { }
     void IKumikoControlHostOwner.OnFrameRendered() { }
+
+    void IKumikoControlHostOwner.OnCanvasPlatformViewChanged(object? platformView) { }
 }

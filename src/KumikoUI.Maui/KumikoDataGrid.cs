@@ -209,6 +209,7 @@ public partial class KumikoDataGrid : ContentView
             AttachLayoutAutoSave(); // restore before the first frame (KumikoDataGrid.LayoutAutoSave.cs)
             SyncReducedMotion(); // KumikoDataGrid.Motion.cs
             _host.Attach(); // the engine, surface, frame loop and native pointer hooks
+            UpdateSemanticTreeTexts(); // after MAUI mapped the description (KumikoDataGrid.AccessibilityTree.cs)
         }
 #if WINDOWS
         if (Handler != null)

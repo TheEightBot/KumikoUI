@@ -5,6 +5,7 @@ using KumikoUI.Core.Rendering;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
+using IValueProvider = Microsoft.UI.Xaml.Automation.Provider.IValueProvider; // MAUI has one too
 using Point = Windows.Foundation.Point;
 using Rect = Windows.Foundation.Rect;
 

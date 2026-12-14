@@ -390,6 +390,9 @@ internal sealed partial class KumikoControlHost
         else AttachNativePointer();
     }
 
+    /// <summary>Sees hover events first, and answers whether it used one: a screen reader's exploring finger (#456).</summary>
+    public Func<Android.Views.MotionEvent, bool>? HoverInterceptor { get; set; }
+
     private void AttachNativePointer()
     {
         if (_canvasView.Handler?.PlatformView is not Android.Views.View view || ReferenceEquals(view, _nativeCanvasView))
@@ -456,6 +459,11 @@ internal sealed partial class KumikoControlHost
     private void OnNativeCanvasHover(object? sender, Android.Views.View.HoverEventArgs e)
     {
         var motion = e.Event;
+        if (motion != null && HoverInterceptor?.Invoke(motion) == true)
+        {
+            e.Handled = true;
+            return;
+        }
         if (motion == null || !_engine.IsEnabled || !TryGetTouchScale(out float scale))
         {
             e.Handled = false;

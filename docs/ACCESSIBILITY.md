@@ -45,15 +45,30 @@ Every grid has `AccessibilityTreeMode` (`Auto` or `Off`) and the read-only, expe
 
 ### UI Automation
 
-`src/Shared/Accessibility/WinUI` is one set of automation peers for every WinUI host, compiled into KumikoUI.Uno.
+`src/Shared/Accessibility/WinUI` is one set of automation peers for every WinUI host, compiled into KumikoUI.Uno and the Windows build of KumikoUI.Maui.
 
 | Type | Role |
 |---|---|
 | `KumikoSemanticPeers` | Keeps a peer per element id (the realized ones and the last 256 others), publishes after a frame and turns the tree's changes into automation events. |
 | `KumikoNodePeer` | The peer of any element. It holds the id and asks the tree; role, states and actions decide the control type and the patterns. |
 | `KumikoTablePatterns` | Grid, Table, Selection and Scroll of a table. Rows are counted without the header row, so a summary row above the body is row 0. |
-| `IKumikoPeerHost` | What the peers need from the control. The control's own peer implements it. |
+| `IKumikoPeerHost` | What the peers need from the control. The control's own peer implements it; in MAUI that is the peer of the canvas (`KumikoAccessibleCanvas`). |
 
 Three rules are particular to it. A selection of more than 1,000 rows is returned cut off, with the total in the grid's item status. A focus event is raised only while the grid has the keyboard, and not for a move the client made itself. Whether the tree is in use is asked of `AutomationPeer.ListenerExists` after each frame; while it is, the grid does not announce the current cell.
 
 Uno shows peers without an element on Windows, Android and iOS. Its macOS, Linux and WebAssembly bridges build their tree from XAML elements and never ask a peer for its children (checked in Uno 7.0.65), so `KumikoDataGrid.ShowsVirtualPeers` is false there and the grid stays as it was.
+
+### Touch screen readers
+
+`src/KumikoUI.Maui/Accessibility` has the MAUI adapters. TalkBack and VoiceOver read a flat list, so rows are not elements of their own: what a row can do (select, move, open its menu) is offered on its cells.
+
+| Type | Role |
+|---|---|
+| `KumikoSpokenElements` | The flat list in reading order, and for each element its label, value, states in words, hint and menu of actions. While a modal popup is open, only the popup. |
+| `KumikoSemanticsAdapter` | Makes the tree on first use, publishes after a frame, and decides when the reading position moves. |
+| `KumikoExploreByTouchAdapter` | Android: virtual views of the canvas, numbered with the tree's handles. |
+| `KumikoAccessibilityContainer` | iOS and Mac Catalyst: a data table on the canvas, with a pooled element per id. |
+
+Activating an element is a tap on it. A cell becomes current first, and activating it again edits it. The reading position moves with the keyboard, and with code only while it is already in the control. A partly hidden element is scrolled into view when it is read. Only when the reading position moved does the grid skip its own announcement of the current cell.
+
+Another drawn control gets all of this by implementing `IKumikoSemanticsOwner` and making the adapter for its canvas, as `KumikoDataGrid.AccessibilityTree.cs` does.

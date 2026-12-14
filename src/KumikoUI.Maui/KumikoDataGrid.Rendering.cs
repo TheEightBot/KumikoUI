@@ -70,6 +70,7 @@ public partial class KumikoDataGrid
         OnFrameRendered();
         UpdateLoadMoreIndicator(); // KumikoDataGrid.LoadMore.cs
         UpdateBusyIndicator(); // KumikoDataGrid.Busy.cs
+        _semanticsAdapter?.OnFrameRendered(); // KumikoDataGrid.AccessibilityTree.cs
     }
 
     /// <summary>

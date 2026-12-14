@@ -20,6 +20,8 @@
 
 		<!-- NuGet Package Metadata (Authors, License, URLs inherited from Directory.Build.props) -->
 		<PackageId>KumikoUI.Maui</PackageId>
+		<!-- The accessibility tree's experimental contracts (#456) are used by their own host. -->
+		<NoWarn>$(NoWarn);KUMIKOEXP001</NoWarn>
 		<Description>A high-performance, fully custom-drawn KumikoUI DataGrid control for .NET MAUI. Features virtual scrolling, sorting, filtering, grouping, cell editing, theming, row drag-and-drop, frozen columns/rows, and table/group summaries, drawn with SkiaSharp.</Description>
 		<PackageTags>maui;dotnet-maui;datagrid;data-grid;grid;table;skiasharp;android;ios;maccatalyst;windows;cross-platform</PackageTags>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
@@ -39,6 +41,8 @@
 	<!-- The platform print services (#386), shared with KumikoUI.Uno: each file compiles only for its platform. -->
 	<ItemGroup>
 	  <Compile Include="../Shared/Printing/*.cs" LinkBase="Printing" />
+	  <!-- The UI Automation peers (#456), shared with KumikoUI.Uno; they compile only for Windows here. -->
+	  <Compile Include="../Shared/Accessibility/WinUI/*.cs" LinkBase="Accessibility/WinUI" />
 	</ItemGroup>
 
 	<ItemGroup>

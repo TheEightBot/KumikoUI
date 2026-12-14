@@ -8,7 +8,7 @@ namespace KumikoUI.Maui;
 /// exposes grid-level semantics (<see cref="GridDescription"/>, <see cref="GridHint"/>) and announces
 /// meaningful state changes through <see cref="SemanticScreenReader.Announce"/>: the current cell, a sort
 /// change, the start and end of an edit and a validation failure. The native text-input views are kept out
-/// of the accessibility tree. A per-cell virtual accessibility tree is a separate piece of work.
+/// of the accessibility tree. The rows and cells are in <c>KumikoDataGrid.AccessibilityTree.cs</c>.
 /// </summary>
 /// <remarks>
 /// Announcements are built by Core's <see cref="KumikoAnnouncements"/> from <see cref="KumikoStrings"/> (set
@@ -96,6 +96,7 @@ public partial class KumikoDataGrid
         SemanticProperties.SetDescription(this, GridDescription ?? strings.AccessibleGridName);
         SemanticProperties.SetHint(this, GridHint ?? GetEmptyViewHint() ?? KumikoAnnouncements.GridHint(
             strings, _dataSource.RowCount, _dataSource.DisplayColumns.Count, ToDisplayCell(_selection.CurrentCell)));
+        UpdateSemanticTreeTexts();
     }
 
     private void Announce(string message)
@@ -127,9 +128,12 @@ public partial class KumikoDataGrid
         return timer;
     }
 
-    private void OnAnnounceTimerTick(object? sender, EventArgs e)
+    private void OnAnnounceTimerTick(object? sender, EventArgs e) => AnnounceCurrentCell();
+
+    /// <summary>Says the current cell, unless it is being edited or the screen reader moved to it and says it itself.</summary>
+    internal void AnnounceCurrentCell()
     {
-        if (_editSession.IsEditing) return;
+        if (_editSession.IsEditing || _semanticsAdapter is { SpeaksCurrentCell: true }) return;
         var cell = _selection.CurrentCell;
         if (!cell.IsValid || cell.Column >= _dataSource.Columns.Count || cell.Row >= _dataSource.RowCount) return;
         if (_dataSource.IsGroupHeaderRow(cell.Row)) return;

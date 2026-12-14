@@ -16,6 +16,8 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <RootNamespace>KumikoUI.Maui</RootNamespace>
+    <!-- The accessibility tree (#456) is experimental; its tests use it. -->
+    <NoWarn>$(NoWarn);KUMIKOEXP001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
