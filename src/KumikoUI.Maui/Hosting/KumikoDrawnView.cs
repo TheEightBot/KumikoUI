@@ -82,7 +82,7 @@ internal sealed class KumikoDrawnView : ContentView, IKumikoControlHostOwner
 #endif
     }
 
-    void IKumikoControlHostOwner.OnPointerReleased() { }
+    void IKumikoControlHostOwner.OnPointerReleased(float x, float y) { }
     void IKumikoControlHostOwner.FocusKeyboardInput() => Focus();
 
     void IKumikoControlHostOwner.OnTextInputChanged()

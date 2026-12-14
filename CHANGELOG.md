@@ -82,6 +82,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - On iOS a tap of a finger no longer counts as a secondary click as well. The second press closed the filter popup and the column menu that the tap had opened, and asked for a context menu. Right clicks of a mouse or trackpad are unchanged.
+- MAUI on iOS: a tap in the grid gives it a hardware keyboard, and the grid keeps it when an edit ends, so the arrow keys and shortcuts work there without an open editor. The software keyboard and the iPad's shortcut bar still come only for text, and the software keyboard now closes when the filter row or a filter popup is left. A read-only or disabled grid does not take the keyboard.
 - On iOS and Mac Catalyst, Command+Z and Command+Shift+Z undo and redo the grid's edits (#363). UIKit gave the keys to the window's undo manager, which knows nothing of the grid.
 - Image export draws with the grid's custom cell, header, group header, summary and empty view renderers, its empty view text and its header settings (the new `KumikoImageExportOptions.Renderer`, which the grids fill in), and starts no load of a source that loads rows as they come into view.
 - Uno: a property that overrides the style (`RowHeight`, `HeaderHeight`, `RowHeightMode`, `MinRowHeight`, `MaxRowHeight`, `CellVerticalPadding`, `RowHeightResolver`, the scroll bar visibilities) wins over `GridStyle` and `Theme` also when it is set to its default value, as on MAUI.

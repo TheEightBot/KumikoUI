@@ -661,9 +661,58 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         inputDelegate?.TextWillChange(this);
         inputDelegate?.TextDidChange(this);
         inputDelegate?.SelectionDidChange(this);
-        if (sessionChanged && IsFirstResponder)
-            ReloadInputViews();
+        if (!sessionChanged || !IsFirstResponder) return;
+        if (_bridge.Session != null)
+            ReloadAllInputViews();
+        else // a turn later: where the next edit begins right away (Tab), the keyboard stays open
+            CoreFoundation.DispatchQueue.MainQueue.DispatchAsync(() =>
+            {
+                if (_bridge.Session == null && IsFirstResponder) ReloadAllInputViews();
+            });
     }
+
+    private void ReloadAllInputViews()
+    {
+#if IOS
+        UpdateShortcutBar();
+#endif
+        ReloadInputViews();
+    }
+
+#if IOS
+    private readonly UIView _noKeyboard = new(CGRect.Empty);
+    private (UIBarButtonItemGroup[] Leading, UIBarButtonItemGroup[] Trailing)? _shortcutBar;
+
+    /// <summary>
+    /// What UIKit shows in place of the software keyboard: nothing while no text is edited, when the grid is first responder
+    /// only for a hardware keyboard. Null, for the keyboard, while it is.
+    /// </summary>
+    public override UIView? InputView => _bridge.Session == null ? _noKeyboard : null;
+
+    /// <inheritdoc/>
+    public override bool BecomeFirstResponder()
+    {
+        UpdateShortcutBar();
+        return base.BecomeFirstResponder();
+    }
+
+    // The bar that an iPad shows at the bottom for a hardware keyboard belongs to text too
+    private void UpdateShortcutBar()
+    {
+        var bar = InputAssistantItem;
+        if (_bridge.Session == null)
+        {
+            _shortcutBar ??= (bar.LeadingBarButtonGroups, bar.TrailingBarButtonGroups);
+            bar.LeadingBarButtonGroups = [];
+            bar.TrailingBarButtonGroups = [];
+        }
+        else if (_shortcutBar is { } groups)
+        {
+            (bar.LeadingBarButtonGroups, bar.TrailingBarButtonGroups) = groups;
+            _shortcutBar = null;
+        }
+    }
+#endif
 
     /// <summary>A text position: a UTF-16 index into the text.</summary>
     private sealed class IndexedPosition : UITextPosition

@@ -36,7 +36,7 @@ internal sealed partial class KumikoControlHost
         if (action == InputAction.Pressed && input.IsFirstPress(e.Id, deviceType, nowMs))
             _owner.OnPointerPressed(x, y);
         else if (action == InputAction.Released && input.Count == 1 && input.IsDown(e.Id))
-            _owner.OnPointerReleased();
+            _owner.OnPointerReleased(x, y);
 
         e.Handled = input.Dispatch(new KumikoPointerEventArgs
         {

@@ -159,7 +159,7 @@ internal sealed partial class KumikoControlHost
             _owner.OnPointerPressed(x, y); // the owner's keyboard focus (desktop) or hardware-keyboard focus (Android)
         }
         else if (e.ActionType == SKTouchAction.Released)
-            _owner.OnPointerReleased(); // Android: a tap during an edit brings back a dismissed soft keyboard
+            _owner.OnPointerReleased(x, y); // iOS: a tap takes a hardware keyboard; Android: it brings back a dismissed soft keyboard
 
         // Detect double-tap — store on Pressed so Released also gets ClickCount=2
         int clickCount = 1;
