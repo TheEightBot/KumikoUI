@@ -93,6 +93,28 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_EveryConditionalFormattingRule_AllocatesNothing()
+    {
+        // Rules (#369) read the value and text from the display text cache and the range from the column: nothing is
+        // allocated per cell, whatever the kind of rule
+        var grid = CreateGrid(featured: false);
+        var columns = grid.Source.Columns;
+        var quantity = columns.First(c => c.PropertyName == "Quantity");
+        var price = columns.First(c => c.PropertyName == "Price");
+        var ratio = columns.First(c => c.PropertyName == "Ratio");
+        var name = columns.First(c => c.PropertyName == "Name");
+
+        quantity.FormatRules.Add(new KumikoValueRule { Operator = KumikoRuleOperator.Greater, Value = "10", Style = new KumikoCellStyle { TextColor = new KumikoColor(200, 10, 10), BorderColor = new KumikoColor(0, 0, 0) } });
+        quantity.FormatRules.Add(new KumikoValueRule { Operator = KumikoRuleOperator.Between, Value = 2, Value2 = 5, ApplyToRow = true, Style = new KumikoCellStyle { BackgroundColor = new KumikoColor(250, 240, 200) } });
+        name.FormatRules.Add(new KumikoValueRule { Operator = KumikoRuleOperator.StartsWith, Value = "R", Style = new KumikoCellStyle { Font = new KumikoFont("Default", 14, bold: true) } });
+        price.FormatRules.Add(new KumikoColorScaleRule { MidColor = new KumikoColor(255, 235, 132) });
+        ratio.FormatRules.Add(new KumikoDataBarRule());
+        ratio.FormatRules.Add(new KumikoIconSetRule());
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
     public void SteadyState_EmptyView_AllocatesNothing()
     {
         // The empty view (#326): no items, then every row filtered out, then drawn through a custom renderer.

@@ -179,5 +179,10 @@ internal static class KumikoStringsJa
         // #407 aggregate picker
         SummaryMenu = "集計",
         SummaryNone = "なし",
+        // #369 conditional formatting
+        IconSetLow = "低",
+        IconSetMedium = "中",
+        IconSetHigh = "高",
+        AnnounceCellWithLevel = "{0}（{1}）",
     };
 }

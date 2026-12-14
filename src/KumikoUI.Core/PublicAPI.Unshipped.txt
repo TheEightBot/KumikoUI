@@ -965,6 +965,18 @@ KumikoUI.Core.Models.KumikoCellStyle.BorderSides.get -> KumikoUI.Core.Models.Kum
 KumikoUI.Core.Models.KumikoCellStyle.BorderSides.set -> void
 KumikoUI.Core.Models.KumikoCellStyle.BorderWidth.get -> float?
 KumikoUI.Core.Models.KumikoCellStyle.BorderWidth.set -> void
+KumikoUI.Core.Models.KumikoColorScaleRule
+KumikoUI.Core.Models.KumikoColorScaleRule.KumikoColorScaleRule() -> void
+KumikoUI.Core.Models.KumikoColorScaleRule.MaxColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoColorScaleRule.MaxColor.set -> void
+KumikoUI.Core.Models.KumikoColorScaleRule.Maximum.get -> double?
+KumikoUI.Core.Models.KumikoColorScaleRule.Maximum.set -> void
+KumikoUI.Core.Models.KumikoColorScaleRule.MidColor.get -> KumikoUI.Core.Rendering.KumikoColor?
+KumikoUI.Core.Models.KumikoColorScaleRule.MidColor.set -> void
+KumikoUI.Core.Models.KumikoColorScaleRule.MinColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoColorScaleRule.MinColor.set -> void
+KumikoUI.Core.Models.KumikoColorScaleRule.Minimum.get -> double?
+KumikoUI.Core.Models.KumikoColorScaleRule.Minimum.set -> void
 KumikoUI.Core.Models.KumikoColumn.AllowConditionFilter.get -> bool
 KumikoUI.Core.Models.KumikoColumn.AllowConditionFilter.set -> void
 KumikoUI.Core.Models.KumikoColumn.AllowHide.get -> bool
@@ -1018,6 +1030,7 @@ KumikoUI.Core.Models.KumikoColumn.PredefinedFilters.get -> System.Collections.Ge
 KumikoUI.Core.Models.KumikoColumn.ClearUnboundValues() -> void
 KumikoUI.Core.Models.KumikoColumn.Expression.get -> string?
 KumikoUI.Core.Models.KumikoColumn.Expression.set -> void
+KumikoUI.Core.Models.KumikoColumn.FormatRules.get -> System.Collections.Generic.IList<KumikoUI.Core.Models.KumikoFormatRule!>!
 KumikoUI.Core.Models.KumikoColumn.GetUnboundValue(object! item) -> object?
 KumikoUI.Core.Models.KumikoColumn.HasUnboundValue(object! item) -> bool
 KumikoUI.Core.Models.KumikoColumn.IsUnbound.get -> bool
@@ -1059,6 +1072,14 @@ KumikoUI.Core.Models.KumikoColumnsChangedEventArgs.OldIndex.get -> int
 KumikoUI.Core.Models.KumikoCrossThreadChanges
 KumikoUI.Core.Models.KumikoCrossThreadChanges.Marshal = 1 -> KumikoUI.Core.Models.KumikoCrossThreadChanges
 KumikoUI.Core.Models.KumikoCrossThreadChanges.Reject = 0 -> KumikoUI.Core.Models.KumikoCrossThreadChanges
+KumikoUI.Core.Models.KumikoDataBarRule
+KumikoUI.Core.Models.KumikoDataBarRule.FillColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoDataBarRule.FillColor.set -> void
+KumikoUI.Core.Models.KumikoDataBarRule.KumikoDataBarRule() -> void
+KumikoUI.Core.Models.KumikoDataBarRule.Maximum.get -> double?
+KumikoUI.Core.Models.KumikoDataBarRule.Maximum.set -> void
+KumikoUI.Core.Models.KumikoDataBarRule.Minimum.get -> double?
+KumikoUI.Core.Models.KumikoDataBarRule.Minimum.set -> void
 KumikoUI.Core.Models.KumikoEmptyViewKind
 KumikoUI.Core.Models.KumikoEmptyViewKind.NoItems = 0 -> KumikoUI.Core.Models.KumikoEmptyViewKind
 KumikoUI.Core.Models.KumikoEmptyViewKind.NoMatches = 1 -> KumikoUI.Core.Models.KumikoEmptyViewKind
@@ -1173,6 +1194,24 @@ KumikoUI.Core.Models.KumikoFilterExpressionLayoutState.Condition.set -> void
 KumikoUI.Core.Models.KumikoFilterExpressionLayoutState.IsNegated.get -> bool
 KumikoUI.Core.Models.KumikoFilterExpressionLayoutState.IsNegated.set -> void
 KumikoUI.Core.Models.KumikoFilterExpressionLayoutState.KumikoFilterExpressionLayoutState() -> void
+KumikoUI.Core.Models.KumikoFormatRule
+KumikoUI.Core.Models.KumikoFormatRule.StopIfTrue.get -> bool
+KumikoUI.Core.Models.KumikoFormatRule.StopIfTrue.set -> void
+KumikoUI.Core.Models.KumikoIconSet
+KumikoUI.Core.Models.KumikoIconSet.Arrows3 = 0 -> KumikoUI.Core.Models.KumikoIconSet
+KumikoUI.Core.Models.KumikoIconSet.Circles3 = 1 -> KumikoUI.Core.Models.KumikoIconSet
+KumikoUI.Core.Models.KumikoIconSet.Flags3 = 2 -> KumikoUI.Core.Models.KumikoIconSet
+KumikoUI.Core.Models.KumikoIconSetRule
+KumikoUI.Core.Models.KumikoIconSetRule.IconSet.get -> KumikoUI.Core.Models.KumikoIconSet
+KumikoUI.Core.Models.KumikoIconSetRule.IconSet.set -> void
+KumikoUI.Core.Models.KumikoIconSetRule.KumikoIconSetRule() -> void
+KumikoUI.Core.Models.KumikoIconSetRule.Maximum.get -> double?
+KumikoUI.Core.Models.KumikoIconSetRule.Maximum.set -> void
+KumikoUI.Core.Models.KumikoIconSetRule.Minimum.get -> double?
+KumikoUI.Core.Models.KumikoIconSetRule.Minimum.set -> void
+KumikoUI.Core.Models.KumikoIconSetRule.ShowValue.get -> bool
+KumikoUI.Core.Models.KumikoIconSetRule.ShowValue.set -> void
+KumikoUI.Core.Models.KumikoIconSetRule.Thresholds.get -> System.Collections.Generic.IList<double>!
 KumikoUI.Core.Models.KumikoLayoutState.FilterExpression.get -> KumikoUI.Core.Models.KumikoFilterExpressionLayoutState?
 KumikoUI.Core.Models.KumikoLayoutState.FilterExpression.set -> void
 KumikoUI.Core.Models.KumikoRemoveResult
@@ -1196,6 +1235,19 @@ KumikoUI.Core.Models.KumikoRowStyle.BorderSides.get -> KumikoUI.Core.Models.Kumi
 KumikoUI.Core.Models.KumikoRowStyle.BorderSides.set -> void
 KumikoUI.Core.Models.KumikoRowStyle.BorderWidth.get -> float?
 KumikoUI.Core.Models.KumikoRowStyle.BorderWidth.set -> void
+KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.Between = 6 -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.Contains = 7 -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.EndsWith = 9 -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.Equal = 0 -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.Greater = 4 -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.GreaterOrEqual = 5 -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.IsBlank = 10 -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.IsNotBlank = 11 -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.Less = 2 -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.LessOrEqual = 3 -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.NotEqual = 1 -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoRuleOperator.StartsWith = 8 -> KumikoUI.Core.Models.KumikoRuleOperator
 KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Core.Models.KumikoScrollBarVisibility.Always = 1 -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Core.Models.KumikoScrollBarVisibility.Auto = 0 -> KumikoUI.Core.Models.KumikoScrollBarVisibility
@@ -1246,6 +1298,7 @@ KumikoUI.Core.Models.KumikoSource.GetFilterValues(KumikoUI.Core.Models.KumikoCol
 KumikoUI.Core.Models.KumikoSource.GetQuery() -> KumikoUI.Core.Data.KumikoQuery!
 KumikoUI.Core.Models.KumikoSource.FilterExpression.get -> KumikoUI.Core.Models.KumikoFilterExpression?
 KumikoUI.Core.Models.KumikoSource.FilterExpressionChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoFilterExpressionChangedEventArgs!>?
+KumikoUI.Core.Models.KumikoSource.GetCellAnnouncementText(int visibleRow, KumikoUI.Core.Models.KumikoColumn! column) -> string!
 KumikoUI.Core.Models.KumikoSource.IncrementalLoading.get -> KumikoUI.Core.Data.KumikoIncrementalLoader!
 KumikoUI.Core.Models.KumikoSource.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?
 KumikoUI.Core.Models.KumikoSource.IncrementalSource.set -> void
@@ -1282,6 +1335,8 @@ KumikoUI.Core.Models.KumikoStrings.AnnounceAllRowsLoaded.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceAllRowsLoaded.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceBusy.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceBusy.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceCellWithLevel.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceCellWithLevel.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHidden.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHidden.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnLayoutReset.get -> string!
@@ -1446,6 +1501,12 @@ KumikoUI.Core.Models.KumikoStrings.FilterValuePlaceholder.get -> string!
 KumikoUI.Core.Models.KumikoStrings.FilterValuePlaceholder.init -> void
 KumikoUI.Core.Models.KumikoStrings.FilterValuesTab.get -> string!
 KumikoUI.Core.Models.KumikoStrings.FilterValuesTab.init -> void
+KumikoUI.Core.Models.KumikoStrings.IconSetHigh.get -> string!
+KumikoUI.Core.Models.KumikoStrings.IconSetHigh.init -> void
+KumikoUI.Core.Models.KumikoStrings.IconSetLow.get -> string!
+KumikoUI.Core.Models.KumikoStrings.IconSetLow.init -> void
+KumikoUI.Core.Models.KumikoStrings.IconSetMedium.get -> string!
+KumikoUI.Core.Models.KumikoStrings.IconSetMedium.init -> void
 KumikoUI.Core.Models.KumikoStrings.LoadMoreButton.get -> string!
 KumikoUI.Core.Models.KumikoStrings.LoadMoreButton.init -> void
 KumikoUI.Core.Models.KumikoStrings.LoadMoreFailed.get -> string!
@@ -1512,6 +1573,8 @@ KumikoUI.Core.Models.KumikoStyle.BusyOverlayColor.get -> KumikoUI.Core.Rendering
 KumikoUI.Core.Models.KumikoStyle.BusyOverlayColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.CellVerticalPadding.get -> float
 KumikoUI.Core.Models.KumikoStyle.CellVerticalPadding.set -> void
+KumikoUI.Core.Models.KumikoStyle.DisableConditionalColors.get -> bool
+KumikoUI.Core.Models.KumikoStyle.DisableConditionalColors.set -> void
 KumikoUI.Core.Models.KumikoStyle.EmptyViewFont.get -> KumikoUI.Core.Rendering.KumikoFont?
 KumikoUI.Core.Models.KumikoStyle.EmptyViewFont.set -> void
 KumikoUI.Core.Models.KumikoStyle.EmptyViewTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
@@ -1604,6 +1667,20 @@ KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Item.get -> object!
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.KumikoUnboundValueEventArgs(KumikoUI.Core.Models.KumikoColumn! column, object! item, string? error) -> void
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Value.get -> object?
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Value.set -> void
+KumikoUI.Core.Models.KumikoValueRule
+KumikoUI.Core.Models.KumikoValueRule.ApplyToRow.get -> bool
+KumikoUI.Core.Models.KumikoValueRule.ApplyToRow.set -> void
+KumikoUI.Core.Models.KumikoValueRule.KumikoValueRule() -> void
+KumikoUI.Core.Models.KumikoValueRule.Operator.get -> KumikoUI.Core.Models.KumikoRuleOperator
+KumikoUI.Core.Models.KumikoValueRule.Operator.set -> void
+KumikoUI.Core.Models.KumikoValueRule.Predicate.get -> System.Func<object?, bool>?
+KumikoUI.Core.Models.KumikoValueRule.Predicate.set -> void
+KumikoUI.Core.Models.KumikoValueRule.Style.get -> KumikoUI.Core.Models.KumikoCellStyle!
+KumikoUI.Core.Models.KumikoValueRule.Style.set -> void
+KumikoUI.Core.Models.KumikoValueRule.Value.get -> object?
+KumikoUI.Core.Models.KumikoValueRule.Value.set -> void
+KumikoUI.Core.Models.KumikoValueRule.Value2.get -> object?
+KumikoUI.Core.Models.KumikoValueRule.Value2.set -> void
 KumikoUI.Core.Models.KumikoViewState
 KumikoUI.Core.Models.KumikoViewState.Changed -> System.EventHandler?
 KumikoUI.Core.Models.KumikoViewState.Clear() -> void

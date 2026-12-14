@@ -474,6 +474,14 @@ public sealed partial class KumikoStyle
     /// </summary>
     public float TooltipMaxWidth { get; set => Set(ref field, value); } = 320f;
 
+    // ── Conditional formatting (#369) ────────────────────────────
+    /// <summary>
+    /// Turns the colors of conditional formatting scales and data bars off (<see cref="KumikoColorScaleRule"/>,
+    /// <see cref="KumikoDataBarRule"/>), so a high-contrast theme keeps the text readable on its own background. Value
+    /// rules and icon sets still apply. Default: false.
+    /// </summary>
+    public bool DisableConditionalColors { get; set => Set(ref field, value); }
+
     // ── Icons ────────────────────────────────────────────────────
     /// <summary>
     /// Draws every built-in glyph of the grid (group chevrons, sort arrows, filter buttons, grouping chip buttons,

@@ -179,5 +179,10 @@ internal static class KumikoStringsKo
         // #407 aggregate picker
         SummaryMenu = "요약",
         SummaryNone = "없음",
+        // #369 conditional formatting
+        IconSetLow = "낮음",
+        IconSetMedium = "보통",
+        IconSetHigh = "높음",
+        AnnounceCellWithLevel = "{0} ({1})",
     };
 }

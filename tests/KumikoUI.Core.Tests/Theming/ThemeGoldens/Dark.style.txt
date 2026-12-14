@@ -19,6 +19,7 @@ CheckBoxBorderColor = null
 ColumnResizeGripWidth = 12
 CurrentCellBorderColor = KumikoColor(0, 122, 204, 255)
 CurrentCellBorderWidth = 2
+DisableConditionalColors = False
 EmptyViewFont = null
 EmptyViewTextColor = KumikoColor(150, 150, 150, 255)
 EnableAnimations = True

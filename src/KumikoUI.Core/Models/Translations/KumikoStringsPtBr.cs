@@ -179,5 +179,10 @@ internal static class KumikoStringsPtBr
         // #407 aggregate picker
         SummaryMenu = "Resumos",
         SummaryNone = "Nenhum",
+        // #369 conditional formatting
+        IconSetLow = "Baixo",
+        IconSetMedium = "Médio",
+        IconSetHigh = "Alto",
+        AnnounceCellWithLevel = "{0} ({1})",
     };
 }

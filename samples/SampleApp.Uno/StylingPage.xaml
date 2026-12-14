@@ -47,10 +47,24 @@
             <core:KumikoColumn Header="Department" PropertyName="Department" Width="{kumiko:KumikoFloat Value=130}" />
             <!-- Above 100,000: bold red (CellStyleResolver); the header is drawn by a CustomHeaderRenderer (set in code-behind) -->
             <core:KumikoColumn Header="Salary" PropertyName="Salary" Width="{kumiko:KumikoFloat Value=170}"
-                               Format="C0" ColumnType="Numeric" TextAlignment="Right" />
+                               Format="C0" ColumnType="Numeric" TextAlignment="Right" >
+                <core:KumikoColumn.FormatRules>
+                    <!-- Conditional formatting (#369): a data bar behind the amount, and blue text under 60,000 -->
+                    <core:KumikoValueRule Operator="Less" Value="60000">
+                        <core:KumikoValueRule.Style><core:KumikoCellStyle TextColor="#1F5FBF" /></core:KumikoValueRule.Style>
+                    </core:KumikoValueRule>
+                    <core:KumikoDataBarRule FillColor="#66638EC6" />
+                </core:KumikoColumn.FormatRules>
+            </core:KumikoColumn>
             <!-- 90 and above: green background (CellStyleResolver) -->
             <core:KumikoColumn Header="Score" PropertyName="Score" Width="{kumiko:KumikoFloat Value=100}"
-                               Format="N1" ColumnType="Numeric" TextAlignment="Right" />
+                               Format="N1" ColumnType="Numeric" TextAlignment="Right" >
+                <core:KumikoColumn.FormatRules>
+                    <!-- A three-color scale over the column, and an arrow icon set announced as Low, Medium or High -->
+                    <core:KumikoColorScaleRule MinColor="#F8696B" MidColor="#FFEB84" MaxColor="#63BE7B" />
+                    <core:KumikoIconSetRule IconSet="Arrows3" />
+                </core:KumikoColumn.FormatRules>
+            </core:KumikoColumn>
             <!-- Inactive rows are dimmed (RowStyleResolver); Boolean cells draw KumikoIcon.Check -->
             <core:KumikoColumn Header="Active" PropertyName="IsActive" Width="{kumiko:KumikoFloat Value=90}" ColumnType="Boolean" />
         </kumiko:KumikoDataGrid>

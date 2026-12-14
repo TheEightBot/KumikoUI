@@ -180,5 +180,10 @@ internal static class KumikoStringsDe
         // #407 aggregate picker
         SummaryMenu = "Zusammenfassungen",
         SummaryNone = "Keine",
+        // #369 conditional formatting
+        IconSetLow = "Niedrig",
+        IconSetMedium = "Mittel",
+        IconSetHigh = "Hoch",
+        AnnounceCellWithLevel = "{0} ({1})",
     };
 }

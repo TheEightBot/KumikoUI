@@ -179,5 +179,10 @@ internal static class KumikoStringsZhHans
         // #407 aggregate picker
         SummaryMenu = "汇总",
         SummaryNone = "无",
+        // #369 conditional formatting
+        IconSetLow = "低",
+        IconSetMedium = "中",
+        IconSetHigh = "高",
+        AnnounceCellWithLevel = "{0}（{1}）",
     };
 }
