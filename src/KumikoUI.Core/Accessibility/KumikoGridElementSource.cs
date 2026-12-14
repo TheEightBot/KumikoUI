@@ -12,7 +12,8 @@ namespace KumikoUI.Core.Accessibility;
 
 /// <summary>
 /// The datagrid as the elements of a <see cref="KumikoSemanticTree"/>: the header row, the rows and their cells, group headers,
-/// summary rows, the group panel, the open editor and open popups.
+/// summary rows, the group panel, the filter row, the new-item row, the filter panel, the pager, the open editor and open
+/// popups.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -21,7 +22,12 @@ namespace KumikoUI.Core.Accessibility;
 /// </para>
 /// <para>
 /// Rows are numbered from the header row (0), through the top summary rows and the grid's rows, to the bottom summary rows.
-/// Columns are numbered in on-screen order; hidden columns are not counted.
+/// Columns are numbered in on-screen order; hidden columns are not counted. The bands that are no rows of the table (the
+/// filter row, the new-item row, the panels) have no row number.
+/// </para>
+/// <para>
+/// Over a <see cref="KumikoSource.VirtualSource"/> every row is counted, but reading elements loads no rows: one that is not
+/// loaded reads as <see cref="KumikoStrings.RowLoading"/>.
 /// </para>
 /// </remarks>
 [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
@@ -84,6 +90,17 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
         get
         {
             if (FocusedOverlay(out var component, out int item)) return OverlayId(component, item);
+            if (Input.IsPagerFocused && Pager is { } pager) return OverlayId(pager, ((IDrawnSemantics)pager).FocusedSemanticItem);
+            if (Input.FocusedHeader is { IsShown: true } header && HeaderRows > 0) return HeaderId(header);
+            if (Input.FocusedChip is { } chip) return ChipId(chip);
+            if (Input.FilterRowColumn is { } filterColumn && IsFilterRowShown) return FilterCellId(filterColumn);
+            if (Selection.IsNewRowCurrent)
+            {
+                int cell = Selection.NewRowColumn;
+                return !_grid.EditSession.IsNewItemPending ? NewRowButtonId
+                    : cell >= 0 && cell < Source.Columns.Count ? NewRowCellId(Source.Columns[cell])
+                    : NewRowId;
+            }
             var current = Selection.CurrentCell;
             if (!current.IsValid || current.Row >= Source.RowCount) return default;
             if (Source.IsGroupHeaderRow(current.Row)) return CellId(current.Row, null);
@@ -147,10 +164,19 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
             ? new KumikoSemanticId(KumikoSemanticRole.Button, key, column, ((long)Duplicate(key, row) << 16) | (uint)button)
             : default;
 
+    /// <summary>The link in a hyperlink cell.</summary>
+    private KumikoSemanticId LinkId(int row, KumikoColumn column) =>
+        Source.GetCachedRowKey(row) is { } key ? new KumikoSemanticId(KumikoSemanticRole.Link, key, column, Duplicate(key, row)) : default;
+
+    private bool HasLink(int row, KumikoColumn column) =>
+        KumikoInputController.IsHyperlink(column) && !Source.IsNonDataRow(row) && Source.GetCellDisplayText(row, column).Length > 0;
+
     private KumikoSemanticId EditorId()
     {
         var edit = _grid.EditSession;
-        return edit is { IsEditing: true, ActiveEditor: { } editor, EditColumn: { } column } && Source.GetCachedRowKey(edit.EditCell.Row) is { } key
+        if (edit is not { IsEditing: true, ActiveEditor: { } editor, EditColumn: { } column }) return default;
+        if (edit.EditCell.Row == NewRowLayout.RowIndex) return new KumikoSemanticId(EditorRole(editor), s_newRowKey, column);
+        return Source.GetCachedRowKey(edit.EditCell.Row) is { } key
             ? new KumikoSemanticId(EditorRole(editor), key, column, Duplicate(key, edit.EditCell.Row))
             : default;
     }
@@ -201,7 +227,7 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
     private enum ElementKind : byte
     {
         None, Root, HeaderRow, Header, GroupPanel, Chip, LoadMore, SummaryRow, SummaryCell, Row, Cell, CellButton, Editor, Popup,
-        PopupItem,
+        PopupItem, FilterRow, FilterCell, NewRow, NewRowButton, NewRowCell, FilterPanel, FilterText, ClearFilters, Link,
     }
 
     /// <summary>An id resolved against the grid as it is now.</summary>
@@ -216,6 +242,11 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
     {
         if (id.IsEmpty || id.Part != 0) return default;
         if (id.Key is DrawnComponent component) return ResolveOverlay(component, (int)id.Index);
+        if (IsBandKey(id.Key))
+        {
+            int at = id.SubKey is KumikoColumn { IsShown: true } of ? IndexOf(Source.Columns, of) : -1;
+            return id.SubKey is null || at >= 0 ? ResolveBand(id, at) : default;
+        }
 
         switch (id.Role)
         {
@@ -224,7 +255,7 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
             case KumikoSemanticRole.HeaderRow:
                 return HeaderRows > 0 ? new Element(ElementKind.HeaderRow) : default;
             case KumikoSemanticRole.Toolbar:
-                return Source.IsGroupingActive ? new Element(ElementKind.GroupPanel) : default;
+                return id.Key is null && KumikoGridGeometry.Compute(Style, Source).GroupPanelHeight > 0 ? new Element(ElementKind.GroupPanel) : default;
             case KumikoSemanticRole.Button when ReferenceEquals(id.Key, s_loadMoreKey):
                 return LoadMoreRowLayout.GetHeight(Source, Style) > 0 ? new Element(ElementKind.LoadMore) : default;
             case KumikoSemanticRole.Button when id.Key is GroupDescription group:
@@ -264,6 +295,8 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
             case KumikoSemanticRole.Cell:
                 // A group header has one cell without a column, every other row one per column
                 return Source.IsGroupHeaderRow(row) == (column < 0) ? new Element(ElementKind.Cell, row, column) : default;
+            case KumikoSemanticRole.Link:
+                return column >= 0 && HasLink(row, Source.Columns[column]) ? new Element(ElementKind.Link, row, column) : default;
             case KumikoSemanticRole.Button:
                 int button = (int)(id.Index & 0xFFFF);
                 return column >= 0 && KumikoInputController.ActionButtonsOf(Source.Columns[column]) is { } cell && button < cell.Buttons.Count &&
@@ -283,6 +316,8 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
         if (ReferenceEquals(component, _grid.EditSession.ActiveEditor) && _grid.EditSession.IsEditing)
             return item >= 0 ? new Element(ElementKind.PopupItem, Index: item, Component: component) : default;
         var popups = Input.PopupManager;
+        if (ReferenceEquals(component, Pager))
+            return item == PopupIndex ? new Element(ElementKind.Popup, Component: component) : new Element(ElementKind.PopupItem, Index: item, Component: component);
         for (int i = 0; i < popups.OpenCount; i++)
         {
             if (!ReferenceEquals(popups.PopupAt(i), component)) continue;
@@ -347,6 +382,27 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
                 {
                     for (int i = 0; i < buttons.Buttons.Count; i++) buffer.Add(CellButtonId(element.Row, column, i));
                 }
+                else if (element.Kind == ElementKind.Cell && HasLink(element.Row, column))
+                {
+                    buffer.Add(LinkId(element.Row, column));
+                }
+                break;
+            case ElementKind.FilterRow:
+                AddBandCells(buffer, filterRow: true);
+                break;
+            case ElementKind.NewRow when !_grid.EditSession.IsNewItemPending:
+                buffer.Add(NewRowButtonId);
+                break;
+            case ElementKind.NewRow:
+                AddBandCells(buffer, filterRow: false);
+                break;
+            case ElementKind.NewRowCell:
+                if (_grid.EditSession.IsEditing && _grid.EditSession.EditCell == new CellPosition(element.Row, element.Column) &&
+                    EditorId() is { IsEmpty: false } newEditor) buffer.Add(newEditor);
+                break;
+            case ElementKind.FilterPanel:
+                buffer.Add(FilterTextId);
+                if (Input.CanClearFromPanel(Style, Source)) buffer.Add(ClearFiltersId);
                 break;
             case ElementKind.Editor or ElementKind.Popup when element.Component is IDrawnSemantics drawn:
                 _items.Clear();
@@ -360,25 +416,31 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
     private void AddRootChildren(List<KumikoSemanticId> buffer)
     {
         var source = Source;
-        if (source.IsGroupingActive) buffer.Add(GroupPanelId);
+        if (KumikoGridGeometry.Compute(Style, source).GroupPanelHeight > 0) buffer.Add(GroupPanelId);
         if (HeaderRows > 0) buffer.Add(HeaderRowId);
+        if (IsFilterRowShown) buffer.Add(FilterRowId);
         for (int band = 1; band <= source.TopSummaryCount; band++) buffer.Add(SummaryRowId(band));
 
-        // Frozen rows, the group headers pinned above the first scrolling row, then the rows on screen; the current row keeps
-        // its place in that order when it is scrolled away
+        // The rows fixed at the top, the group headers pinned above the first scrolling row, the rows on screen, then the rows
+        // fixed at the bottom; the current row keeps its place in that order when it is scrolled away
         var layout = MeasureRows();
+        if (source.IsNewRowShown && source.NewRowPosition == KumikoNewRowPosition.Top) buffer.Add(NewRowId);
         int current = Selection.CurrentCell.IsValid ? Selection.CurrentCell.Row : -1;
         if (current >= source.RowCount) current = -1;
-        int frozen = source.EffectiveFrozenRowCount;
+        int frozen = source.FixedTopRowCount;
         for (int row = 0; row < frozen; row++) AddRow(row);
         foreach (var pinned in _pinned) AddRow(pinned.Row);
-        var (first, last) = source.RowLayout.GetVisibleScrollingRows(Scroll.OffsetY, layout.ClipBottom - layout.FrozenBottom, Style);
+        var (first, last) = source.RowLayout.GetVisibleScrollingRows(Scroll.OffsetY, layout.ScrollBottom - layout.FrozenBottom, Style);
         for (int row = first; row <= last; row++)
             if (!IsPinned(row, out _) && !IsEmpty(RowBounds(row, layout))) AddRow(row);
+        for (int row = source.RowCount - source.FixedBottomRowCount; row < source.RowCount; row++) AddRow(row);
         if (current >= 0) buffer.Add(RowId(current));
 
         if (LoadMoreRowLayout.GetHeight(source, Style) > 0 && !IsEmpty(LoadMoreBounds(layout))) buffer.Add(LoadMoreId);
+        if (source.IsNewRowShown && source.NewRowPosition == KumikoNewRowPosition.Bottom) buffer.Add(NewRowId);
         for (int band = 1; band <= source.BottomSummaryCount; band++) buffer.Add(SummaryRowId(-band));
+        if (KumikoGridGeometry.FilterPanelHeight(Style, source) > 0) buffer.Add(FilterPanelId);
+        if (Pager is { } pager) buffer.Add(PopupId(pager));
         var popups = Input.PopupManager;
         for (int i = 0; i < popups.OpenCount; i++) buffer.Add(PopupId(popups.PopupAt(i)));
 
@@ -422,14 +484,16 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
                     RowCount = TotalRows,
                     ColumnCount = Source.DisplayColumns.Count,
                     HeaderRowCount = HeaderRows,
-                    IsHierarchical = Source.IsGroupingActive,
+                    IsHierarchical = Source.IsGroupingActive || Source.IsTree,
                     Selection = Selection.Mode switch
                     {
                         KumikoSelectionMode.None => KumikoSelectionKind.None,
                         KumikoSelectionMode.Single => KumikoSelectionKind.Single,
                         _ => KumikoSelectionKind.Multiple,
                     },
-                    SelectedCount = Selection.SelectedItems.Count,
+                    SelectedCount = Selection.SelectsCells
+                        ? (int)Math.Min(int.MaxValue, Selection.CellSelection.CellCount)
+                        : Selection.SelectedItems.Count,
                 };
                 return true;
             case ElementKind.GroupPanel:
@@ -466,6 +530,20 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
     {
         ArgumentNullException.ThrowIfNull(buffer);
         if (Resolve(container).Kind != ElementKind.Root || maximum <= 0) return;
+        if (Selection.SelectsCells)
+        {
+            var shown = Source.DisplayColumns;
+            foreach (int row in Selection.CellSelection.EnumerateRows())
+            {
+                for (int i = 0; i < shown.Count; i++)
+                {
+                    if (!Selection.CellSelection.Contains(row, i)) continue;
+                    if (maximum-- <= 0) return;
+                    buffer.Add(CellId(row, shown[i]));
+                }
+            }
+            return;
+        }
         _selected.Clear();
         _selected.AddRange(Selection.SelectedRows);
         _selected.Sort();

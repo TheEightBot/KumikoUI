@@ -3152,6 +3152,7 @@ KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> voi
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.HeaderRow = 25 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Heading = 4 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Image = 5 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Link = 33 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.List = 14 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.ListItem = 15 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Menu = 16 -> KumikoUI.Core.Accessibility.KumikoSemanticRole

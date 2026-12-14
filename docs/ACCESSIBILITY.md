@@ -38,6 +38,11 @@ A tree control needs nothing extra: its root has the role `TreeGrid`, its rows c
 - A group header is a row with a level, a position among its siblings and one cell across all columns. While the grid is grouped its role is `TreeGrid`; its id does not change.
 - A cell's value is its display text. A custom cell renderer can say something else with `ICellRenderer.GetAccessibleText`; header, group header and summary renderers have the same method. `KumikoColumn.AccessibleName` names a column whose header is a symbol or an abbreviation.
 - The open editor is a child of its cell. Popups are children of the grid; the filter popup, the menus, the search panel, the column chooser and an open drop-down describe their items. An app's own editor or popup is one element without items.
+- The bands around the rows are children of the grid in drawing order: the group panel, the header row, the filter row, the new-item row, the filter panel and the pager. They have no row number. A column band is not an element; it is part of the header row.
+- A row of a hierarchy has its level, its position among its siblings and their number, and expands and collapses; so does the cell with the expander. A hyperlink cell has a link as its child.
+- With cell selection the selected cells are selected, not their rows.
+- The rows of a virtual source are all counted. One that is not loaded says `KumikoStrings.RowLoading`, and reading it does not load it.
+- Bounds and points are in the control's units, `ZoomFactor` included.
 
 ## The hosts
 

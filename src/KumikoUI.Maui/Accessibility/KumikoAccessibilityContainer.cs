@@ -258,6 +258,7 @@ internal sealed class KumikoAccessibilityContainer : KumikoSemanticsAdapter
                 KumikoSemanticRole.Button or KumikoSemanticRole.ToggleButton or KumikoSemanticRole.CheckBox or
                     KumikoSemanticRole.RadioButton or KumikoSemanticRole.ComboBox or KumikoSemanticRole.MenuItem or
                     KumikoSemanticRole.Tab => UIAccessibilityTrait.Button,
+                KumikoSemanticRole.Link => UIAccessibilityTrait.Link,
                 KumikoSemanticRole.Image or KumikoSemanticRole.GraphicsSymbol => UIAccessibilityTrait.Image,
                 KumikoSemanticRole.Text => UIAccessibilityTrait.StaticText,
                 _ => UIAccessibilityTrait.None,

@@ -366,7 +366,7 @@ internal sealed class KumikoExploreByTouchAdapter : KumikoSemanticsAdapter
 
         private static string ClassName(in KumikoSemanticNode node) => node.Role switch
         {
-            KumikoSemanticRole.Button or KumikoSemanticRole.MenuItem => "android.widget.Button",
+            KumikoSemanticRole.Button or KumikoSemanticRole.MenuItem or KumikoSemanticRole.Link => "android.widget.Button",
             KumikoSemanticRole.ColumnHeader when KumikoSpokenElements.IsActivatable(node) => "android.widget.Button",
             KumikoSemanticRole.ToggleButton => "android.widget.ToggleButton",
             KumikoSemanticRole.CheckBox => "android.widget.CheckBox",

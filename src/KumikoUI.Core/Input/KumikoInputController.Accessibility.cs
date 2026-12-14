@@ -49,13 +49,15 @@ public sealed partial class KumikoInputController
         {
             var bounds = CellBounds(grid, row, column);
             CellTapped(this, new KumikoCellTappedEventArgs(row, column, col, item,
-                bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2, 1));
+                ToControl(bounds.X + bounds.Width / 2), ToControl(bounds.Y + bounds.Height / 2), 1));
         }
 
         // A handler may have changed the rows: what follows acts on the cell that was asked for, or not at all
         if (IsDataRow(source, row) && ReferenceEquals(source.GetItem(row), item) && ReferenceEquals(ColumnAt(source, column), col))
         {
-            if (GetInteractiveRenderer(col) is { } interactive)
+            if (IsHyperlink(col))
+                ActivateHyperlink(source, row, col);
+            else if (GetInteractiveRenderer(col) is { } interactive)
                 interactive.OnCellActivate(source.GetCellValue(row, col));
             else if (CanToggleBooleanCell(new CellPosition(row, column), source))
                 _editSession!.ToggleBooleanCell(row, column, col, source);
@@ -111,7 +113,7 @@ public sealed partial class KumikoInputController
     /// <summary>Whether an editor can open on a cell.</summary>
     internal bool CanEditCell(KumikoSource source, int row, int column) =>
         IsDataRow(source, row) && ColumnAt(source, column) is { } col && col.ColumnType != KumikoColumnType.Boolean &&
-        CanEditFromRowMenu(col) && !col.IsComputedReadOnly(source.GetItem(row));
+        CanEditFromRowMenu(col) && !_editSession!.IsCellReadOnly(source.GetItem(row), col);
 
     /// <summary>Whether a Boolean cell can be toggled.</summary>
     internal bool CanToggleCell(KumikoSource source, int row, int column) =>
@@ -215,14 +217,19 @@ public sealed partial class KumikoInputController
             return true;
         }
 
-        if (!CommitEditBeforeViewChange(source, selection)) return false;
-        if (AllowSorting && col.AllowSorting) source.ToggleSort(col);
-        if (HeaderTapped != null)
-        {
-            float x = HeaderScreenX(col, grid.Scroll, source, grid.Style);
-            float y = (source.IsGroupingActive ? grid.Style.GroupPanelHeight : 0) + grid.Style.HeaderHeight / 2;
-            HeaderTapped(this, new KumikoHeaderTappedEventArgs(column, col, x + col.Width / 2, y, InputModifiers.None));
-        }
+        var bounds = HeaderBounds(col, grid.Scroll, grid.Style, source);
+        return ActivateColumnHeader(col, column, InputModifiers.None, bounds.X + col.Width / 2, bounds.Y + bounds.Height / 2, selection, source);
+    }
+
+    /// <summary>Sorts by a column as a tap on its header does, also when the tap selects the column instead.</summary>
+    internal bool SortByHeader(KumikoGridEngine grid, int column)
+    {
+        if (!_isEnabled || !AllowSorting || ColumnAt(grid.Source, column) is not { AllowSorting: true, IsChrome: false } col ||
+            !CommitEditBeforeViewChange(grid.Source, grid.Selection)) return false;
+        grid.Source.ToggleSort(col);
+        var bounds = HeaderBounds(col, grid.Scroll, grid.Style, grid.Source);
+        HeaderTapped?.Invoke(this, new KumikoHeaderTappedEventArgs(column, col, ToControl(bounds.X + col.Width / 2),
+            ToControl(bounds.Y + bounds.Height / 2), InputModifiers.None));
         Redraw();
         return true;
     }
@@ -384,13 +391,126 @@ public sealed partial class KumikoInputController
         return true;
     }
 
+    internal static bool IsHyperlink(KumikoColumn column) => GetInteractiveRenderer(column) is HyperlinkCellRenderer;
+
+    /// <summary>Expands or collapses the node of a row. False when it is as asked for already, or a handler canceled.</summary>
+    internal bool SetTreeRowExpanded(KumikoGridEngine grid, int row, bool expanded) =>
+        _isEnabled && SetTreeRowExpanded(row, expanded, grid.Selection, grid.Style, grid.Source);
+
+    /// <summary>Clears the filters as the filter panel's button does.</summary>
+    internal bool ClearFilters(KumikoGridEngine grid)
+    {
+        if (!_isEnabled || !CanClearFromPanel(grid.Style, grid.Source)) return false;
+        ClearFiltersFromPanel(grid.Selection, grid.Source);
+        return !grid.Source.IsFiltered;
+    }
+
+    // ── Filter row ───────────────────────────────────────────────
+
+    /// <summary>A tap on a cell of the filter row: opens its editor, or goes on to the next Boolean filter.</summary>
+    internal bool ActivateFilterRowCell(KumikoGridEngine grid, int column)
+    {
+        var (scroll, selection, style, source) = (grid.Scroll, grid.Selection, grid.Style, grid.Source);
+        if (!_isEnabled || ColumnAt(source, column) is not { } col || !HasFilterCell(col, source) ||
+            !CommitEditBeforeViewChange(source, selection) || !FocusFilterRow(col, scroll, style, source)) return false;
+        if (FilterRowCells.KindOf(col, AllowFiltering) != FilterRowCellKind.Boolean)
+            return BeginFilterRowEdit(col, scroll, selection, style, source);
+        ToggleBooleanFilter(col, source);
+        return true;
+    }
+
+    /// <summary>Filters by a text as if it had been typed into the filter row's cell. False when it is no value for the column.</summary>
+    internal bool SetFilterRowText(KumikoGridEngine grid, int column, string? text, double number)
+    {
+        if (!_isEnabled || ColumnAt(grid.Source, column) is not { } col ||
+            !BeginFilterRowEdit(col, grid.Scroll, grid.Selection, grid.Style, grid.Source) || _filterRowEditor is not { } editor) return false;
+        if (!SetEditorText(editor, text, number, grid.Source))
+        {
+            EndFilterRowEdit(apply: false, grid.Source);
+            return false;
+        }
+        _filterRowEdited = true;
+        if (!ApplyFilterRowEditor(grid.Source)) return false; // stays open with its error
+        EndFilterRowEdit(apply: false, grid.Source);
+        return true;
+    }
+
+    // ── New-item row ─────────────────────────────────────────────
+
+    /// <summary>Starts an item in the new-item row, as a tap on it does.</summary>
+    internal bool ActivateNewRow(KumikoGridEngine grid)
+    {
+        var (scroll, selection, style, source) = (grid.Scroll, grid.Selection, grid.Style, grid.Source);
+        return _isEnabled && _editSession is { IsNewItemPending: false } && source.IsNewRowShown &&
+               CommitEditBeforeViewChange(source, selection) && FocusNewRow(scroll, selection, style, source) &&
+               BeginNewItem(null, scroll, selection, style, source);
+    }
+
+    /// <summary>Whether a cell of the item being added takes a value.</summary>
+    internal bool CanEditNewRowCell(KumikoSource source, KumikoColumn column) =>
+        _editSession is { PendingNewItem: { } item } session && !session.IsCellReadOnly(item, column) && column.HasWriteTarget &&
+        !column.IsChrome && GetInteractiveRenderer(column) == null;
+
+    /// <summary>Goes to a cell of the item being added, and opens its editor or toggles its box.</summary>
+    internal bool ActivateNewRowCell(KumikoGridEngine grid, int column, bool openEditor, bool toggle)
+    {
+        var (scroll, selection, style, source) = (grid.Scroll, grid.Selection, grid.Style, grid.Source);
+        if (!_isEnabled || _editSession is not { IsNewItemPending: true } session || ColumnAt(source, column) is not { } col ||
+            !CanEditNewRowCell(source, col)) return false;
+        if (session.IsEditing)
+        {
+            if (session.EditCell == new CellPosition(NewRowLayout.RowIndex, column)) return true;
+            if (!CommitNewRowCell(session, selection, source)) return false;
+        }
+        MoveToNewRowCell(column, openEditor, null, scroll, selection, style, source);
+        if (toggle && col.ColumnType == KumikoColumnType.Boolean)
+        {
+            session.ToggleBooleanCell(NewRowLayout.RowIndex, column, col, source);
+            Redraw();
+        }
+        return true;
+    }
+
+    /// <summary>Puts a text into a cell of the item being added.</summary>
+    internal bool SetNewRowText(KumikoGridEngine grid, int column, string? text, double number)
+    {
+        if (!ActivateNewRowCell(grid, column, openEditor: true, toggle: false) || _editSession is not { ActiveEditor: { } editor } session) return false;
+        if (SetEditorText(editor, text, number, grid.Source)) return CommitNewRowCell(session, grid.Selection, grid.Source);
+        CancelCellEdit(grid);
+        return false;
+    }
+
+    /// <summary>Commits the open cell of the item being added, which goes on being entered.</summary>
+    internal bool CommitNewRowCell(KumikoGridEngine grid) =>
+        _editSession is { IsNewItemPending: true, IsEditing: true } session && CommitNewRowCell(session, grid.Selection, grid.Source);
+
+    /// <summary>Adds the item being entered. False when it was refused.</summary>
+    internal bool CommitNewRow(KumikoGridEngine grid)
+    {
+        if (!_isEnabled || _editSession is not { IsNewItemPending: true } session) return false;
+        if (session.IsEditing && !CommitNewRowCell(session, grid.Selection, grid.Source)) return false;
+        bool added = session.CommitRowEdit(grid.Source);
+        ShowNewRowAfterCommit(session, grid.Scroll, grid.Selection, grid.Style, grid.Source);
+        return added;
+    }
+
+    /// <summary>Drops the item being entered.</summary>
+    internal bool CancelNewRow(KumikoGridEngine grid)
+    {
+        if (_editSession is not { IsNewItemPending: true } session) return false;
+        session.CancelRowEdit(grid.Source);
+        grid.Selection.IsEditing = session.IsEditing;
+        Redraw();
+        return !session.IsNewItemPending;
+    }
+
     /// <summary>Asks for a frame after the accessibility tree scrolled or closed something itself.</summary>
     internal void RequestRedraw() => Redraw();
 
     private static KumikoRect CellBounds(KumikoGridEngine grid, int row, int column) =>
         GetCellScreenBounds(row, column, grid.Scroll, grid.Style, grid.Source.Columns,
-            grid.Source.IsGroupingActive ? grid.Style.GroupPanelHeight : 0,
-            grid.Source.TopSummaryCount * grid.Style.SummaryRowHeight, grid.Source);
+            KumikoGridGeometry.Compute(grid.Style, grid.Source).GroupPanelHeight,
+            KumikoGridGeometry.Compute(grid.Style, grid.Source).TopBandsHeight, grid.Source);
 
     private static bool IsRow(KumikoSource source, int row) => row >= 0 && row < source.RowCount;
 }

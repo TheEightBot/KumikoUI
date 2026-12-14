@@ -1,4 +1,5 @@
 using System.Globalization;
+using KumikoUI.Core.Accessibility;
 using KumikoUI.Core.Data;
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Models;
@@ -16,7 +17,7 @@ namespace KumikoUI.Core.Components;
 /// It lays itself out when the pager's state, its bounds or its font change; a frame that shows the same state measures
 /// and allocates nothing.
 /// </remarks>
-public sealed class DrawnPager : DrawnComponent
+public sealed class DrawnPager : DrawnComponent, IDrawnSemantics
 {
     /// <summary>The width below which the page numbers are replaced by "Page 3 of 25".</summary>
     public const float CompactWidth = 480f;
@@ -29,6 +30,7 @@ public sealed class DrawnPager : DrawnComponent
     private readonly KumikoPager _pager;
     private readonly List<Item> _items = new();
     private readonly List<int> _pages = new();   // the page number window; -1 an ellipsis
+    private readonly Dictionary<int, string> _semanticNames = new(); // of the last layout, so reading them again is free
     private LayoutKey _laidOut;
     private bool _hasLayout;
 
@@ -119,6 +121,7 @@ public sealed class DrawnPager : DrawnComponent
         _laidOut = key;
         _hasLayout = true;
         _items.Clear();
+        _semanticNames.Clear();
 
         var paint = Paints.Get(color: TextColor, font: Font);
         float Measure(string text) => ctx.MeasureText(text, paint).Width;
@@ -475,6 +478,67 @@ public sealed class DrawnPager : DrawnComponent
             PagerPart.PageSize => $"{strings.PagerPageSize}: {item.Text}",
             _ => item.Text,
         };
+    }
+
+    // ── Accessibility ────────────────────────────────────────────
+
+    // A button is numbered by what it does, so it stays the same element when the pages around it change; the labels are
+    // numbered after all buttons, in their order
+    private const int LabelItems = 1_000_000_000;
+    private const int PageItems = 16;
+
+    KumikoSemanticRole IDrawnSemantics.SemanticRole => KumikoSemanticRole.Toolbar;
+
+    string? IDrawnSemantics.SemanticName => _pager.Strings.PagerLabel;
+
+    int IDrawnSemantics.FocusedSemanticItem =>
+        IsFocused && FocusedIndex() is >= 0 and var index ? SemanticNumber(_items[index]) : -1;
+
+    int IDrawnSemantics.SemanticItemCount => _items.Count;
+
+    private static int SemanticNumber(Item item) => item.Part == PagerPart.Page ? PageItems + item.Page : (int)item.Part;
+
+    void IDrawnSemantics.GetSemanticItems(List<int> buffer)
+    {
+        for (int i = 0; i < _items.Count; i++)
+        {
+            if (_items[i].Part != PagerPart.None) buffer.Add(SemanticNumber(_items[i]));
+            else if (_items[i].Text != "…") buffer.Add(LabelItems + i);
+        }
+    }
+
+    bool IDrawnSemantics.TryGetSemanticItem(int item, out DrawnSemanticItem info)
+    {
+        info = default;
+        if (item >= LabelItems)
+        {
+            int label = item - LabelItems;
+            if (label >= _items.Count || _items[label].Part != PagerPart.None) return false;
+            info = new DrawnSemanticItem { Role = KumikoSemanticRole.Text, Name = _items[label].Text, Bounds = _items[label].Bounds };
+            return true;
+        }
+        for (int i = 0; i < _items.Count; i++)
+        {
+            var button = _items[i];
+            if (button.Part == PagerPart.None || SemanticNumber(button) != item) continue;
+            if (!_semanticNames.TryGetValue(item, out string? name)) _semanticNames[item] = name = NameOf(button);
+            info = DrawnSemanticItem.Button(name, button.Bounds, IsEnabled && button.Enabled);
+            if (button.Part == PagerPart.Page && button.Page == _pager.PageIndex) info.States |= KumikoSemanticStates.Selected;
+            return true;
+        }
+        return false;
+    }
+
+    bool IDrawnSemantics.PerformSemanticItem(int item, KumikoSemanticActions action, in KumikoSemanticActionArgs args)
+    {
+        if (action != KumikoSemanticActions.Activate) return false;
+        for (int i = 0; i < _items.Count; i++)
+        {
+            if (_items[i].Part == PagerPart.None || SemanticNumber(_items[i]) != item || !_items[i].Enabled) continue;
+            Activate(_items[i]);
+            return true;
+        }
+        return false;
     }
 
     /// <summary>The buttons of the last frame with their names, for tests and accessibility.</summary>
