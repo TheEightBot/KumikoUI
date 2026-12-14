@@ -228,7 +228,15 @@ class Ios(Apple):
             self.restore.pop()()
 
     def voice(self, step):
-        return self.driver(f"voiceover-{step}")["said"]
+        def say():
+            try:
+                return [self.driver(f"voiceover-{step}")["said"]]
+            except RuntimeError as problem:
+                # VoiceOver takes a while to start, and refuses a step while it speaks
+                if "Failed to send" not in str(problem):
+                    raise
+
+        return wait_for(say, bool, "VoiceOver takes a step", 60, 1)[0]
 
     def voice_until(self, text, step="next", limit=40):
         said = [self.voice(step)]

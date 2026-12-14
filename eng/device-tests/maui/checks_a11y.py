@@ -107,9 +107,10 @@ def identity(t):
     expect(find(t, "Person 001").id != first.id, "two rows share an element")
     t.app.do("search", text="")
     t.app.wait(lambda s: s["rowCount"] == 200, "every row is back")
-    t.app.do("scroll", row=175)
+    t.tap_node(t.app.node("ColumnHeader", "Name"))  # the order of the source again, with many rows after this one
+    t.app.do("scroll", row=2)
     row, place = find(t, "Person 009"), find(t, "Person 009").y
-    t.app.do("scroll", row=178)
+    t.app.do("scroll", row=5)
     wait_for(lambda: find(t, "Person 009").y, lambda y: y < place - 50, "the row has moved up")
     equal(find(t, "Person 009").id, row.id, "the element after a scroll")
     equal(find(t, "Name").id, header.id, "the header's element")

@@ -180,7 +180,7 @@ def new_item(t):
 
 @check("feature.row-edit", "the cells of a row are kept or discarded together")
 def row_edit(t):
-    t.app.open(columns=["Name", "Department"], grid={"RowEditMode": "Row"})
+    t.app.open(columns=["Name", "Department"], grid={"EditCommitUnit": "Row"})
     edit(t, 1, "Name", "Ada")
     t.key("tab")
     t.app.wait(lambda s: s["edit"]["cell"] and s["edit"]["cell"]["column"] == "Department", "Tab goes on in the row")
