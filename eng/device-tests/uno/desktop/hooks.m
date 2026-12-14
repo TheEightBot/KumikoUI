@@ -16,7 +16,8 @@
 static NSPasteboard *clipboard;
 static NSMutableArray<NSDictionary *> *said;
 static NSMutableArray<NSString *> *opened;
-static BOOL contrast;
+static BOOL contrast, refusing;
+static NSInteger refused;
 static NSUInteger heldFlags;
 
 static void replace(Class class, SEL selector, id block) {
@@ -45,6 +46,12 @@ __attribute__((constructor)) static void install(void) {
     clipboard = [NSPasteboard pasteboardWithName:@"KumikoUI-device-tests"];
     [clipboard clearContents];
     replace(object_getClass(NSPasteboard.class), @selector(generalPasteboard), ^(id self) { return clipboard; });
+    Class pasteboard = object_getClass(clipboard);
+    IMP setString = class_getMethodImplementation(pasteboard, @selector(setString:forType:));
+    replace(pasteboard, @selector(setString:forType:), ^BOOL(id self, NSString *text, NSPasteboardType type) {
+        if (refusing) { refused++; return NO; }
+        return ((BOOL(*)(id, SEL, NSString *, NSPasteboardType))setString)(self, @selector(setString:forType:), text, type);
+    });
 
     IMP setPolicy = class_getMethodImplementation(NSApplication.class, @selector(setActivationPolicy:));
     replace(NSApplication.class, @selector(setActivationPolicy:), ^BOOL(id self, NSApplicationActivationPolicy policy) {
@@ -184,6 +191,8 @@ static id run(NSDictionary *args) {
     }
     if ([command isEqualToString:@"mac.readClipboard"]) return [clipboard stringForType:NSPasteboardTypeString] ?: @"";
     if ([command isEqualToString:@"mac.writeClipboard"]) { [clipboard clearContents]; return @([clipboard setString:args[@"text"] forType:NSPasteboardTypeString]); }
+    if ([command isEqualToString:@"mac.refuseClipboard"]) { refusing = [args[@"on"] boolValue]; return @YES; }
+    if ([command isEqualToString:@"mac.refusedWrites"]) return @(refused);
     if ([command isEqualToString:@"mac.appearance"]) {
         NSString *name = args[@"name"];
         NSApp.appearance = name.length == 0 ? nil : [NSAppearance appearanceNamed:[name isEqualToString:@"dark"] ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua];

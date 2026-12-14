@@ -58,7 +58,7 @@ class Browser {
   wheelPixelsPerNotch = 100;
   command = 'Meta';
   textSizeOnLoad = true;
-  can = new Set(['mouse', 'touch', 'pinch', 'wheel', 'keyboard', 'hardwareKeys', 'ime', 'clipboard', 'contrast', 'textSize', 'theme', 'browserZoom', 'cursor', 'announce', 'platformTree', 'windowSize', 'tabOut']);
+  can = new Set(['mouse', 'touch', 'pinch', 'wheel', 'keyboard', 'hardwareKeys', 'ime', 'clipboard', 'contrast', 'textSize', 'theme', 'browserZoom', 'cursor', 'announce', 'platformTree', 'windowSize', 'tabOut', 'clipboardRefusal', 'clipboardPermission']);
   reasons = {
     cells: 'Uno exposes a drawn control as one element in the browser (docs/uno/verification.md): the grid is one role=grid element, checked by a11y.tree',
     speech: 'no screen reader can read headless Chrome: VoiceOver needs the Mac\'s accessibility settings, which a test run must not change',
@@ -113,7 +113,10 @@ class Browser {
     await this.page.send('Page.enable');
     await this.page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     await this.page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-    await this.page.send('Browser.grantPermissions', { origin: this.origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
+    await this.refuseClipboard(false);
+    await this.page.send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.__refused = 0;
+      const write = Clipboard.prototype.writeText;
+      Clipboard.prototype.writeText = function (text) { return write.call(this, text).catch(e => { globalThis.__refused++; throw e; }); };` });
     await this.page.send('Page.navigate', { url: this.origin });
     await until('the app answers', async () => (await this.call('{"cmd":"ping"}')).includes('true'), 120_000);
   }
@@ -315,6 +318,15 @@ class Browser {
   async writeClipboard(text) {
     await this.evaluate(`navigator.clipboard.writeText(${JSON.stringify(text)})`);
   }
+
+  /** Takes the permission to write and to read the clipboard from the page, or gives it back. */
+  async refuseClipboard(on) {
+    if (!on) await this.page.send('Browser.grantPermissions', { origin: this.origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
+    else for (const permission of [{ name: 'clipboard-write' }, { name: 'clipboard-write', allowWithoutSanitization: true }, { name: 'clipboard-read', allowWithoutSanitization: true }])
+      await this.page.send('Browser.setPermission', { origin: this.origin, permission, setting: 'denied' });
+  }
+
+  refusedWrites() { return this.evaluate('globalThis.__refused'); }
 
   // ── System settings as the browser tells them ──
 

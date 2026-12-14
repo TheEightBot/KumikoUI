@@ -492,6 +492,55 @@ check('clipboard.cut', 'a cut empties the cells and puts them on the system clip
   t.equal(await t.values('Name', 1, 2), ['', ''], 'the cells');
 });
 
+check('clipboard.cut', 'a paste brings back what was cut', ['clipboard', 'hardwareKeys'], async t => {
+  await t.scene(cells);
+  const before = [await t.values('Name', 1, 2), await t.values('Department', 1, 2)];
+  await selectBlock(t);
+  await t.device.key('x', [t.device.command]);
+  await t.event('CellsCleared');
+  t.equal(await t.values('Name', 1, 2), ['', ''], 'the cells after the cut');
+  await t.press(await t.cell(1, 'Name'));
+  await t.wait('the first cell is current', s => s.cells === 1 && s.current?.[0] === 1, ['cells', 'current']);
+  await t.device.key('v', [t.device.command]);
+  await t.event('CellsPasted');
+  t.equal([await t.values('Name', 1, 2), await t.values('Department', 1, 2)], before, 'the cells after the paste');
+});
+
+check('clipboard.cut', 'the cells keep their values when the clipboard refuses the text', ['clipboard', 'hardwareKeys', 'clipboardRefusal'], async t => {
+  await t.scene(cells);
+  await t.device.writeClipboard('before');
+  await selectBlock(t);
+  t.undo.push(() => t.device.refuseClipboard(false));
+  await t.device.refuseClipboard(true);
+  const before = [await t.values('Name', 1, 2), await t.values('Department', 1, 2)], refused = await t.device.refusedWrites();
+  await t.device.key('x', [t.device.command]);
+  await until('the clipboard has refused the text', async () => await t.device.refusedWrites() > refused);
+  const end = Date.now() + 2000; // longer than the grid waits for the clipboard to confirm (1 s)
+  do {
+    t.equal([await t.values('Name', 1, 2), await t.values('Department', 1, 2)], before, 'the cells after the refused cut');
+    await sleep(100);
+  } while (Date.now() < end);
+  t.ok(!(await t.app('events')).some(e => e.event === 'CellsCleared'), 'cells were cleared');
+
+  await t.device.refuseClipboard(false);
+  await t.device.key('x', [t.device.command]);
+  await t.event('CellsCleared');
+  t.equal(await t.values('Name', 1, 2), ['', ''], 'the cells after a cut that the clipboard took');
+  await until('the clipboard holds the block', async () => lines(await t.device.readClipboard()) === block);
+});
+
+check('clipboard.paste', 'the paste key works while the browser keeps the page from reading the clipboard', ['clipboard', 'hardwareKeys', 'clipboardPermission'], async t => {
+  await t.scene(cells);
+  await t.device.writeClipboard('Kim Lee\tSales');
+  await t.press(await t.cell(4, 'Name'));
+  await t.wait('the cell is current', s => s.current?.[0] === 4, ['current']);
+  t.undo.push(() => t.device.refuseClipboard(false));
+  await t.device.refuseClipboard(true);
+  await t.device.key('v', [t.device.command]);
+  await t.event('CellsPasted');
+  t.equal([await t.values('Name', 4, 1), await t.values('Department', 4, 1)], [['Kim Lee'], ['Sales']], 'the cells');
+});
+
 check('base.select-all', 'the select-all keys select every row', ['hardwareKeys'], async t => {
   await t.scene({ GridSelectionMode: 'Extended', GridSelectionUnit: 'Cell' });
   await t.press(await t.cell(1, 'Name'));

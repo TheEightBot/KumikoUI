@@ -34,6 +34,8 @@ class Android {
     cursor: 'the grid sets no pointer shape that the system would tell about on Android',
     windowSize: 'a change of the display density restarts the app\'s activity on Android, so there is no running page to look at',
     browserZoom: 'there is no browser',
+    clipboardRefusal: 'Android takes every text that the app in front puts on the clipboard',
+    clipboardPermission: 'an Android app in front needs no permission for the clipboard',
   };
 
   constructor({ out, root }) {
