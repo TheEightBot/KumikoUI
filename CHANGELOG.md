@@ -82,7 +82,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - On iOS a tap of a finger no longer counts as a secondary click as well. The second press closed the filter popup and the column menu that the tap had opened, and asked for a context menu. Right clicks of a mouse or trackpad are unchanged.
-- MAUI on iOS: a tap in the grid gives it a hardware keyboard, and the grid keeps it when an edit ends, so the arrow keys and shortcuts work there without an open editor. The software keyboard and the iPad's shortcut bar still come only for text, and the software keyboard now closes when the filter row or a filter popup is left. A read-only or disabled grid does not take the keyboard.
+- MAUI on iOS: a tap in the grid gives it a hardware keyboard, and the grid keeps it when an edit ends, so the arrow keys and shortcuts work there without an open editor. The software keyboard and the iPad's shortcut bar still come only for text, and the software keyboard now closes when the filter row or a filter popup is left. A read-only or disabled grid does not take the keyboard. On Mac Catalyst too the grid keeps the keyboard when an edit ends.
 - On Mac Catalyst and on an iPad with a trackpad, a pinch zooms as far as the fingers move; each step counted the steps before it again (#412).
 - On Mac Catalyst, a function key that the grid does not use, such as F5, no longer types an invisible character into the current cell.
 - On iOS and Mac Catalyst, Command+Z and Command+Shift+Z undo and redo the grid's edits (#363). UIKit gave the keys to the window's undo manager, which knows nothing of the grid.
