@@ -18,7 +18,7 @@ namespace KumikoUI.Maui;
 internal sealed class KeyInputResponder : UIView, IUITextInput
 {
     private readonly AppleTextInputBridge _bridge;
-    private readonly Action<KumikoKey, InputModifiers> _sendKey;
+    private readonly Func<KumikoKey, InputModifiers, bool> _sendKey;
     private readonly Func<UIView?> _gridCoordinateSpace;
     private UITextInputStringTokenizer? _tokenizer;
 
@@ -94,9 +94,9 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
 
     /// <summary>Creates the responder.</summary>
     /// <param name="bridge">Applies UIKit's text-input calls to the grid.</param>
-    /// <param name="sendKey">Sends a non-text key to the grid's input controller.</param>
+    /// <param name="sendKey">Sends a non-text key to the grid's input controller; true when the grid handled it.</param>
     /// <param name="gridCoordinateSpace">The view the grid draws in (the canvas), for converting rectangles.</param>
-    public KeyInputResponder(AppleTextInputBridge bridge, Action<KumikoKey, InputModifiers> sendKey, Func<UIView?> gridCoordinateSpace)
+    public KeyInputResponder(AppleTextInputBridge bridge, Func<KumikoKey, InputModifiers, bool> sendKey, Func<UIView?> gridCoordinateSpace)
         : base(CGRect.Empty)
     {
         _bridge = bridge;
@@ -145,6 +145,11 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
     /// </summary>
     public Func<bool>? CanHandleDelete { get; set; }
 
+    /// <summary>
+    /// Asked before Command+Y is claimed, which KumikoUI 1.0 left to the app. Returning false (or null) leaves it to UIKit.
+    /// </summary>
+    public Func<bool>? CanHandleRedo { get; set; }
+
     /// <summary>Stops following the bridge; call before dropping the responder.</summary>
     public void Detach()
     {
@@ -157,6 +162,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         CanHandleClearFilters = null;
         CanHandleArrowCommands = null;
         CanHandleDelete = null;
+        CanHandleRedo = null;
     }
 
     private bool ClaimsTab(bool shift) => CanHandleTab?.Invoke(shift) ?? true;
@@ -169,6 +175,8 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
     {
         if (action.Name is "handleTabKey:" or "handleShiftTabKey:" or "handleNavKey:" && _bridge.HasMarkedText)
             return false;
+        if (action.Name == "handleNavKey:" && withSender is UIKeyCommand { Input: { } input } && input.ToString() == "y")
+            return CanHandleRedo?.Invoke() ?? false;
         if (action.Name == "handleTabKey:") return ClaimsTab(false);
         if (action.Name == "handleShiftTabKey:") return ClaimsTab(true);
         if (action.Name == "handleFindKey:") return !_bridge.HasMarkedText && (CanHandleFind?.Invoke() ?? false);
@@ -206,8 +214,6 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         var input = cmd.Input;
         if (input == null) return;
 
-        var modifiers = MapModifiers(cmd.ModifierFlags);
-
         KumikoKey? gridKey = input switch
         {
             var s when s == UIKeyCommand.LeftArrow => KumikoKey.Left,
@@ -232,7 +238,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         };
 
         if (gridKey.HasValue)
-            _sendKey(gridKey.Value, modifiers);
+            _sendKey(gridKey.Value, MapModifiers(gridKey.Value, cmd.ModifierFlags));
     }
 
     private static bool HasShortcutModifier(UIKeyModifierFlags flags) =>
@@ -240,26 +246,26 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
 
     // A letter or digit pressed with Command or Control. The combinations that are key commands (and in the Edit menu) are
     // not taken here again.
-    private static KumikoKey? MapShortcutKey(UIKeyboardHidUsage usage, UIKeyModifierFlags flags)
+    private KumikoKey? MapShortcutKey(UIKeyboardHidUsage usage, UIKeyModifierFlags flags)
     {
         string name = usage.ToString();
         if (!name.StartsWith("Keyboard", StringComparison.Ordinal)) return null;
         string rest = name.Substring("Keyboard".Length);
         if (rest.Length == 1 && rest[0] is >= 'A' and <= 'Z')
-            return Enum.TryParse<KumikoKey>(rest, out var letter) && !AppleKeyCommands.IsEditingLetter(letter, MapModifiers(flags)) ? letter : null;
+        {
+            if (!Enum.TryParse<KumikoKey>(rest, out var letter)) return null;
+            bool isCommand = AppleKeyCommands.IsEditingLetter(letter, MapModifiers(letter, flags)) &&
+                (letter != KumikoKey.Y || (CanHandleRedo?.Invoke() ?? false));
+            return isCommand ? null : letter;
+        }
         if (rest.Length == 1 && rest[0] is >= '0' and <= '9')
             return Enum.TryParse<KumikoKey>("Digit" + rest, out var digit) ? digit : null;
         return null;
     }
 
-    private static InputModifiers MapModifiers(UIKeyModifierFlags flags)
-    {
-        var modifiers = InputModifiers.None;
-        if (flags.HasFlag(UIKeyModifierFlags.Shift)) modifiers |= InputModifiers.Shift;
-        if (flags.HasFlag(UIKeyModifierFlags.Command)) modifiers |= InputModifiers.Control;
-        if (flags.HasFlag(UIKeyModifierFlags.Alternate)) modifiers |= InputModifiers.Alt;
-        return modifiers;
-    }
+    private static InputModifiers MapModifiers(KumikoKey key, UIKeyModifierFlags flags) => AppleKeyCommands.Modifiers(key,
+        shift: flags.HasFlag(UIKeyModifierFlags.Shift), command: flags.HasFlag(UIKeyModifierFlags.Command),
+        option: flags.HasFlag(UIKeyModifierFlags.Alternate), control: flags.HasFlag(UIKeyModifierFlags.Control));
 
     private static UIKeyModifierFlags MapFlags(InputModifiers modifiers)
     {
@@ -340,8 +346,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
 
             if (gridKey is { } k && !_bridge.ShouldLeaveKeyToTextSystem(k))
             {
-                _sendKey(k, MapModifiers(key.ModifierFlags));
-                handled = true;
+                handled |= AppleKeyCommands.IsTaken(k, _sendKey(k, MapModifiers(k, key.ModifierFlags)));
             }
         }
 

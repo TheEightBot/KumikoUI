@@ -40,4 +40,23 @@ internal static class AppleKeyCommands
     /// </summary>
     public static bool IsEditingLetter(KumikoKey key, InputModifiers modifiers) =>
         Array.IndexOf(EditingLetters, (key, modifiers)) >= 0;
+
+    /// <summary>
+    /// Whether a key press goes no further than the grid: always for the keys KumikoUI 1.0 took, and for the others (the
+    /// function keys, a letter or digit with Command or Control, the menu key) only when the grid or the app's
+    /// <c>PreviewKeyDown</c> <paramref name="handled"/> it, so the shortcuts of the app around the grid keep working.
+    /// </summary>
+    public static bool IsTaken(KumikoKey key, bool handled) => handled || IsNavigationKey(key);
+
+    /// <summary>
+    /// The modifiers of a key press. Command is <see cref="InputModifiers.Control"/>, and so is the Control key for the keys
+    /// the grid gives up when nothing handles them. With the keys of KumikoUI 1.0 Control makes no difference, as before.
+    /// </summary>
+    public static InputModifiers Modifiers(KumikoKey key, bool shift, bool command, bool option, bool control) =>
+        (shift ? Shift : 0) | (option ? Option : 0) | (command || control && !IsNavigationKey(key) ? Command : 0);
+
+    private static bool IsNavigationKey(KumikoKey key) => key is
+        KumikoKey.Left or KumikoKey.Right or KumikoKey.Up or KumikoKey.Down or KumikoKey.Home or KumikoKey.End or
+        KumikoKey.PageUp or KumikoKey.PageDown or KumikoKey.Escape or KumikoKey.Delete or KumikoKey.Enter or
+        KumikoKey.Tab or KumikoKey.Space or KumikoKey.F2;
 }

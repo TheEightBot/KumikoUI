@@ -29,7 +29,12 @@ public partial class KumikoDataGrid
             SendKeyEvent);
         var responder = new KeyInputResponder(
             _textInputBridge,
-            (key, modifiers) => SendKeyEvent(key, null, modifiers),
+            (key, modifiers) =>
+            {
+                var e = new KumikoKeyEventArgs { Key = key, Modifiers = modifiers };
+                SendKeyEvent(e);
+                return e.Handled;
+            },
             () => _canvasView.Handler?.PlatformView as UIView)
         {
             Frame = new CGRect(0, 0, 0, 0),
@@ -49,6 +54,8 @@ public partial class KumikoDataGrid
                 (_inputController.AllowHeaderKeyboardNavigation || _selection.SelectsCells || _dataSource.RowDetailsOrNull is { IsEnabled: true }),
             // Command+Backspace deletes the selected rows only when the grid allows it and no editor is open (#328)
             CanHandleDelete = () => _inputController.CanDeleteByKey(_selection) && !_editSession.IsEditing,
+            // Command+Y redoes in a text editor, or in the grid once undo is on (#363)
+            CanHandleRedo = () => _inputController.ActiveTextInput != null || _editSession.UndoStack.IsEnabled,
         };
         return responder;
     }
