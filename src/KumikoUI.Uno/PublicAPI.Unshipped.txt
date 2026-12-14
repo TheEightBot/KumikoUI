@@ -25,6 +25,8 @@ KumikoUI.Uno.KumikoDataGrid.CloseSearchPanel() -> void
 KumikoUI.Uno.KumikoDataGrid.CloseSwipe() -> void
 KumikoUI.Uno.KumikoDataGrid.CollectionSyncRoot.get -> object?
 KumikoUI.Uno.KumikoDataGrid.CollectionSyncRoot.set -> void
+KumikoUI.Uno.KumikoDataGrid.ColumnBands.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Core.Models.KumikoColumnBand!>!
+KumikoUI.Uno.KumikoDataGrid.ColumnBands.set -> void
 KumikoUI.Uno.KumikoDataGrid.ColumnChooserClosed -> System.EventHandler?
 KumikoUI.Uno.KumikoDataGrid.ColumnChooserOnHeaderContext.get -> bool
 KumikoUI.Uno.KumikoDataGrid.ColumnChooserOnHeaderContext.set -> void
@@ -199,6 +201,7 @@ static readonly KumikoUI.Uno.KumikoDataGrid.AutoGenerateColumnsProperty -> Micro
 static readonly KumikoUI.Uno.KumikoDataGrid.BusyIndicatorDelayProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.CellVerticalPaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.CollectionSyncRootProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.ColumnBandsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.ColumnChooserOnHeaderContextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.EditFormTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.EditModeProperty -> Microsoft.UI.Xaml.DependencyProperty!

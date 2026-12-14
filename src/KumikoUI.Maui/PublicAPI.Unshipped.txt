@@ -25,6 +25,8 @@ KumikoUI.Maui.KumikoDataGrid.CloseSearchPanel() -> void
 KumikoUI.Maui.KumikoDataGrid.CloseSwipe() -> void
 KumikoUI.Maui.KumikoDataGrid.CollectionSyncRoot.get -> object?
 KumikoUI.Maui.KumikoDataGrid.CollectionSyncRoot.set -> void
+KumikoUI.Maui.KumikoDataGrid.ColumnBands.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Core.Models.KumikoColumnBand!>!
+KumikoUI.Maui.KumikoDataGrid.ColumnBands.set -> void
 KumikoUI.Maui.KumikoDataGrid.ColumnChooserClosed -> System.EventHandler?
 KumikoUI.Maui.KumikoDataGrid.ColumnChooserOnHeaderContext.get -> bool
 KumikoUI.Maui.KumikoDataGrid.ColumnChooserOnHeaderContext.set -> void
@@ -199,6 +201,7 @@ static readonly KumikoUI.Maui.KumikoDataGrid.AutoGenerateColumnsProperty -> Micr
 static readonly KumikoUI.Maui.KumikoDataGrid.BusyIndicatorDelayProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.CellVerticalPaddingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.CollectionSyncRootProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.ColumnBandsProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.ColumnChooserOnHeaderContextProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.EditFormTemplateProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.EditModeProperty -> Microsoft.Maui.Controls.BindableProperty!

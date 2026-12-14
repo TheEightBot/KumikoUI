@@ -50,6 +50,7 @@
             <NavigationViewItem Content="Export" Tag="Export" />
             <NavigationViewItem Content="Data Table" Tag="DataTable" />
             <NavigationViewItem Content="Swipe Actions" Tag="SwipeActions" />
+            <NavigationViewItem Content="Quarterly Sales" Tag="QuarterlySales" />
         </NavigationView.MenuItems>
 
         <Frame x:Name="ContentFrame" />

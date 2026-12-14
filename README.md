@@ -84,7 +84,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | Hosts | `KumikoDataGrid` for .NET MAUI and for the Uno Platform, with the same properties, commands and events |
 | Rendering | Only visible rows and columns are drawn; steady-state frames allocate nothing in the managed render loop; sorting, filtering and grouping of 10,000 rows or more run on a background thread ([Performance](#performance)) |
 | Column types | Text, Numeric, Boolean (optionally three-state), Date, Time, DateTime, ComboBox, Picker, Image, ProgressBar, Template (custom renderers such as the built-in action buttons) |
-| Column layout | Fixed, Star and Auto (fitted to content) sizing; headers fit unless you set a width; resize by dragging or double-click auto-fit; wrapping text cells; drag a header to reorder; freeze columns left or right and rows at the top; save and restore the layout as JSON |
+| Column layout | Fixed, Star and Auto (fitted to content) sizing; headers fit unless you set a width; resize by dragging or double-click auto-fit; wrapping text cells; drag a header to reorder; group columns under [stacked headers](#stacked-column-headers); freeze columns left or right and rows at the top; save and restore the layout as JSON |
 | Sorting | Header tap cycles through a type-aware first direction, the opposite direction and none; Shift or Ctrl adds columns to a multi-column sort |
 | Filtering | Filter popup per column with search, a value checklist (customizable per column), sort rows and OK / Cancel / Clear; an optional [filter row](#filter-row) under the headers that filters as you type; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
 | Grouping | Nested groups, expand and collapse, sticky group headers, a grouping panel with chips |
@@ -841,6 +841,34 @@ The chooser works from the keyboard alone: it opens with the keyboard in the sea
 The shortcut is off by default because Ctrl+Alt is AltGr on Windows, and AltGr+C types a character on some keyboard layouts. `KumikoShortcut` matches Control or Command, so the example is Command+Option+C on a Mac.
 
 `DataSource.ColumnsChanged` (re-surfaced by the grid as `ColumnsChanged`) is raised for every visibility, freeze and order change, from the chooser, a header drag, the column menu or code, and once for a reset; inside `BeginUpdate` the changes are raised once at the end. In code, `DataSource.SetColumnVisible(column, visible)` applies the chooser's rules and returns false when it refuses, `DataSource.ResetColumnLayout()` is the **Reset** button, and `DataSource.MarkDefaultColumnLayout()` makes the current layout the one Reset restores. Restoring a saved layout with `ApplyLayoutState` does not change that default.
+
+### Stacked column headers
+
+Bands group neighboring columns under a shared header, in up to 8 levels. Add a `KumikoColumnBand` to the grid's `ColumnBands` for each one and set a column's `BandKey` to the `Key` of its innermost band; a band joins another through `ParentKey` (add the parent first). A column in fewer bands than others gets a taller header, and without bands the header does not change.
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Sales}">
+    <kumiko:KumikoDataGrid.ColumnBands>
+        <core:KumikoColumnBand Key="sales" Header="Sales" />
+        <core:KumikoColumnBand Key="q1" Header="Q1" ParentKey="sales" />
+        <core:KumikoColumnBand Key="q2" Header="Q2" ParentKey="sales" />
+    </kumiko:KumikoDataGrid.ColumnBands>
+    <kumiko:KumikoDataGrid.Columns>
+        <core:KumikoColumn Header="Region" PropertyName="Region" IsFrozen="True" />
+        <core:KumikoColumn Header="North" PropertyName="Q1North" BandKey="q1" />
+        <core:KumikoColumn Header="South" PropertyName="Q1South" BandKey="q1" />
+        <core:KumikoColumn Header="North" PropertyName="Q2North" BandKey="q2" />
+    </kumiko:KumikoDataGrid.Columns>
+</kumiko:KumikoDataGrid>
+```
+
+- Dragging a band's right edge resizes its columns in proportion, within their minimum and maximum; a double-click fits them. `AllowResize="False"` on the band turns both off. Columns without a set width are at least wide enough, together, for the band's text.
+- Dragging a band moves it with its columns among the bands and columns next to it in its parent (`AllowReorder`), and dragging a column moves it within its band. A band move raises `ColumnReordered` once, with `Band` and `ColumnCount` set.
+- Sorting, filtering and the column menu stay on the columns' own headers. While the grid scrolls sideways, a band's text stays in the part of the band that is visible.
+- Columns that share a band but are not next to each other, or are in different panes, get a band cell each. Code can cause that: `KumikoSource.ReorderColumn`, `SetColumns` and the column chooser are not limited to a band.
+- The style's `BandHeaderHeight`, `BandHeaderBackgroundColor`, `BandHeaderTextColor`, `BandHeaderFont` and `BandHeaderBorderColor` set the look, and a band's `HeaderCellStyle` and `HeaderTextAlignment` override it. Exports contain the column headers, not the bands.
+
+Bands are plain objects without change notifications: replace `ColumnBands` (or call `KumikoSource.SetColumnBands`) after changing the keys of a band already in use.
 
 ### Frozen columns and rows
 
@@ -2302,6 +2330,10 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 |---|---|---|---|
 | `HeaderBorderColor` | `KumikoColor` | 200, 200, 200 | Line below the header row |
 | `HeaderPadding` | `float` | 8 | Padding inside header cells (instead of `CellPadding`) |
+| `BandHeaderHeight` | `float` | 32 | Height of each row of [bands](#stacked-column-headers) above the column headers |
+| `BandHeaderBackgroundColor`, `BandHeaderTextColor` | `KumikoColor` | 230, 230, 230 and Black | Background and text of a band's header |
+| `BandHeaderFont` | `KumikoFont` | 14, bold | Text of a band's header |
+| `BandHeaderBorderColor` | `KumikoColor` | 200, 200, 200 | Lines beside and below a band's header |
 
 | Grid lines and alternate rows | Type | Light | Meaning |
 |---|---|---|---|
@@ -2435,6 +2467,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 |---|---|---|---|
 | `ItemsSource` | `IEnumerable` | null | The rows; an `INotifyCollectionChanged` source is followed. |
 | `Columns` | `ObservableCollection<KumikoColumn>` | empty | Column definitions (the XAML content property). Never null. |
+| `ColumnBands` | `ObservableCollection<KumikoColumnBand>` | empty | The bands over the column headers ([Stacked column headers](#stacked-column-headers)). Never null. |
 | `AutoGenerateColumns` | `KumikoAutoGenerateColumnsMode` | `None` | Build columns from the item properties: `Auto` when none is declared, `Merge` for unbound properties ([Generated columns](#generated-columns)). |
 | `TableSummaryRows` | `ObservableCollection<TableSummaryRow>` | empty | Table summary rows. |
 | `GroupDescriptions` | `ObservableCollection<GroupDescription>` | empty | Grouping, outermost first; synced to `DataSource`. |

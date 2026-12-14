@@ -34,6 +34,7 @@ public partial class KumikoDataGrid
 
         Columns.CollectionChanged -= OnColumnsCollectionChanged;
         TableSummaryRows.CollectionChanged -= OnTableSummaryRowsCollectionChanged;
+        DisconnectColumnBands();
         GroupDescriptions.CollectionChanged -= OnGroupDescriptionsCollectionChanged;
         GroupSummaryRows.CollectionChanged -= OnGroupSummaryRowsCollectionChanged;
         _viewStateBinder?.Disconnect(); // the view model's ViewState must not keep the grid alive
@@ -63,6 +64,7 @@ public partial class KumikoDataGrid
         // Only what differs is copied, so returning to the page keeps group expansion and the like
         if (!Columns.SequenceEqual(_dataSource.Columns))
             _dataSource.SetColumns(Columns);
+        ReconnectColumnBands();
         SyncActionButtonDefinitions();
         if (!TableSummaryRows.SequenceEqual(_dataSource.TableSummaryRows))
             SyncTableSummaryRows(TableSummaryRows);
