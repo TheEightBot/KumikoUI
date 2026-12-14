@@ -172,13 +172,13 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         if (!IsOpen) return false;
         if (!_holdsRow) return Commit(out invalidFields);
 
-        if (DataSource.VirtualRowOf(Item) < 0)
+        if (DataSource.VirtualRowOf(DataItem) < 0)
         {
             SetError(DataSource.Strings.EditFormRowGone); // the grid has another item for the row, or none
             return false;
         }
         // The row is loaded again only after the handlers of everything the save raises
-        DataSource.HoldItem(Item);
+        DataSource.HoldItem(DataItem);
         _committing = true;
         try
         {
@@ -187,7 +187,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         finally
         {
             _committing = false;
-            DataSource.LetItem(Item);
+            DataSource.LetItem(DataItem);
         }
     }
 
@@ -197,7 +197,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     /// </summary>
     private void OnVirtualRowsDropping(int firstRow)
     {
-        if (_committing || !IsOpen || DataSource.VirtualRowOf(Item) < firstRow) return;
+        if (_committing || !IsOpen || DataSource.VirtualRowOf(DataItem) < firstRow) return;
         if (!_fields.Any(field => field is { IsReadOnly: false, IsDirty: true })) Cancel();
         else if (!TryCommit()) SetError(DataSource.Strings.EditFormRowGone);
     }
@@ -374,7 +374,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
             if (_holdsRow)
             {
                 DataSource.VirtualRowsDropping -= OnVirtualRowsDropping;
-                DataSource.LetItem(Item);
+                DataSource.LetItem(DataItem);
             }
         }
     }

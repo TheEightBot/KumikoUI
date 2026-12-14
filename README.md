@@ -1363,7 +1363,7 @@ kumiko.DataSource.ClearAllFilters();
 
 #### Filter row
 
-`ShowFilterRow="True"` adds a row of filter cells under the column headers. Typing in a cell filters its column, 300 ms after the last keystroke (`FilterRowDelay`; 0 filters on every keystroke) or at once with Enter. The symbol on the left of a cell is its operator (`*a*` contains, `a*` starts with, `≥` at least, and so on); tapping it lists the operators. A filtered cell has a clear button on its right.
+`ShowFilterRow="True"` adds a row of filter cells under the column headers. Typing in a cell filters its column, 300 ms after the last keystroke (`FilterRowDelay`, a `TimeSpan`: `0:0:0.3` in XAML; zero filters on every keystroke) or at once with Enter. The symbol on the left of a cell is its operator (`*a*` contains, `a*` starts with, `≥` at least, and so on); tapping it lists the operators. A filtered cell has a clear button on its right.
 
 ```xml
 <kumiko:KumikoDataGrid ItemsSource="{Binding Orders}" ShowFilterRow="True" />
@@ -1683,7 +1683,7 @@ By default a group header reads "Header: Key (count)" followed by the caption su
 | Member | Meaning |
 |---|---|
 | `Bounds` | The rectangle to draw in: right of the chevron up to the row's right padding |
-| `RowBounds`, `Row` | The whole header row, and its visible row index |
+| `RowBounds`, `RowIndex` | The whole header row, and its visible row index |
 | `IsPinned` | Whether the header is drawn as a sticky header over the rows |
 | `Group` | The `GroupHeaderInfo`: `Level`, `Key`, `DisplayText`, `ItemCount`, `IsExpanded` and `GetCaptionValue(property, type)` for the raw caption aggregate |
 | `Description` | The `GroupDescription` of the header's level |
@@ -2363,6 +2363,7 @@ A range is a rectangle on the screen, across frozen panes and group rows alike (
 var selection = kumiko.Selection;
 selection.SelectRange(new CellPosition(0, 1), new CellPosition(9, 3)); // visible row, index into Columns
 selection.AddRange(KumikoCellRange.EntireDisplayColumns(2, 2));               // ranges count columns as displayed
+selection.SelectColumns(kumiko.Columns[0], kumiko.Columns[0], KumikoSelectionOperation.Add); // a whole column, kept beside the rest
 selection.SetSelectedRanges(new[] { new KumikoCellRange(0, 4, 0, 0) }); // top row, bottom row, first and last column
 
 KumikoCellSelection cells = kumiko.CellSelection;
@@ -2545,10 +2546,10 @@ To keep the edited cell visible above the soft keyboard on Android, set the acti
 Text that does not fit its cell or header can show in full in a tooltip, drawn by the grid itself (so it looks the same on every head) over the cells and under any popup. It is off by default.
 
 ```xml
-<kumiko:KumikoDataGrid CellTooltipMode="WhenTruncated" HeaderTooltipMode="WhenTruncated" TooltipDelay="600" ShowTooltipOnLongPress="True" />
+<kumiko:KumikoDataGrid CellTooltipMode="WhenTruncated" HeaderTooltipMode="WhenTruncated" TooltipDelay="0:0:0.6" ShowTooltipOnLongPress="True" />
 ```
 
-`CellTooltipMode` and `HeaderTooltipMode` are `Never` (the default), `WhenTruncated` (only when the text is cut off: wider than the cell, or more lines than the row shows in a wrapping column, or wider than the header's room) or `Always`. The tooltip shows after a mouse or pen has rested on the cell for `TooltipDelay` milliseconds, wraps at `KumikoStyle.TooltipMaxWidth`, and stays inside the viewport. A press, a key, the wheel or a scroll, an open popup or an edit on the cell hides it, and Escape closes it before it clears the selection. A finger does not hover; with `ShowTooltipOnLongPress` a long press shows it in place of the context menu and lifting the finger hides it.
+`CellTooltipMode` and `HeaderTooltipMode` are `Never` (the default), `WhenTruncated` (only when the text is cut off: wider than the cell, or more lines than the row shows in a wrapping column, or wider than the header's room) or `Always`. The tooltip shows after a mouse or pen has rested on the cell for `TooltipDelay` (600 ms by default), wraps at `KumikoStyle.TooltipMaxWidth`, and stays inside the viewport. A press, a key, the wheel or a scroll, an open popup or an edit on the cell hides it, and Escape closes it before it clears the selection. A finger does not hover; with `ShowTooltipOnLongPress` a long press shows it in place of the context menu and lifting the finger hides it.
 
 A column can override the grid and give other text:
 
@@ -2578,7 +2579,7 @@ Copied text is what the cells show, so a spreadsheet can run a cell whose text s
 
 ### Pasting cells
 
-Set `AllowPasting` and Ctrl/Cmd+V, while no editor is open, writes a block copied from a spreadsheet, another grid or this one into the cells. `PasteAsync()` does the same from a button, whatever `AllowPasting` says.
+Set `AllowPasting` and Ctrl/Cmd+V, while no editor is open, writes a block copied from a spreadsheet, another grid or this one into the cells. `PasteAsync()` does the same from a button, whatever `AllowPasting` says; its cancellation token ends the wait for a clipboard that answers late.
 
 ```csharp
 kumiko.AllowPasting = true;
@@ -2955,7 +2956,7 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `TooltipMaxWidth` | `float` | 320 | Widest a tooltip gets before its text wraps (never wider than the viewport) |
 | `ValueFlashColor` | `KumikoColor` | 0, 120, 215, 90 | Flash of a cell whose value changed (`KumikoColumn.ValueFlash` `Changed`, and `UpDown` for values that are not numbers); the alpha is the strength at the start ([Flashing changed values](#flashing-changed-values)) |
 | `ValueFlashUpColor`, `ValueFlashDownColor` | `KumikoColor` | translucent green, translucent red | Flash of a number that rose or fell (`UpDown`) |
-| `ValueFlashDurationMs` | `float` | 600 | How long a flash takes to fade out; 0 or less shows none |
+| `ValueFlashDuration` | `TimeSpan` | 600 ms | How long a flash takes to fade out; 0 or less shows none |
 | `DisableConditionalColors` | `bool` | false | Turns color scales and data bars off (value rules and icon sets stay); on in the high-contrast theme ([Conditional formatting](#conditional-formatting)) |
 | `AccentColor` | `KumikoColor` | 0, 120, 215 | Accent for interactive elements such as check marks |
 | `SearchHighlightColor` | `KumikoColor` | 255, 214, 0, 110 | Behind the text that matches the grid-wide search ([Searching](#searching)) |
@@ -3206,7 +3207,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `SearchFiltersRows` | `bool` | false | The search also hides the rows with no match. |
 | `AllowSearchPanel` | `bool` | false | Ctrl/Cmd+F opens the drawn search panel. |
 | `ShowFilterRow` | `bool?` | null (style: off) | Show the [filter row](#filter-row) under the column headers. |
-| `FilterRowDelay` | `int` | 300 | Milliseconds the filter row waits after the last keystroke before filtering. |
+| `FilterRowDelay` | `TimeSpan` | 300 ms | How long the filter row waits after the last keystroke before filtering. |
 | `FilterPanelVisibility` | `KumikoFilterPanelVisibility?` | null (style: `Never`) | When the [filter panel](#filter-panel) is shown. |
 | `ShowGroupPanel` | `bool?` | null (style: off) | Always show the [grouping panel](#grouping-by-the-user), so the user can drop column headers on it. |
 | `HeaderTextWrap`, `AutoHeaderHeight` | `KumikoTextWrap?`, `bool?` | null (style: `None`, off) | [Wrap header text](#text-wrapping), and grow the header row to fit it. |
@@ -3857,9 +3858,9 @@ kumiko.RemoteSource = new KumikoRemoteSource(
     KumikoRemoteCapabilities.Sort | KumikoRemoteCapabilities.Filter | KumikoRemoteCapabilities.TotalCount,
     async (request, cancellationToken) =>
     {
-        // Map the grid's query to the API's own: sort keys are column property names.
+        // Map the grid's query to the API's own: sort keys name columns, GetPropertyName gives their property.
         string orderBy = string.Join(",", request.Query.Sorts.Select(s =>
-            s.Direction == KumikoSortDirection.Descending ? s.PropertyName + " desc" : s.PropertyName));
+            request.Query.GetPropertyName(s.ColumnKey) + (s.Direction == KumikoSortDirection.Descending ? " desc" : "")));
         string? department = request.Query.FindFilter("Department")?.SelectedValues?.FirstOrDefault();
 
         string url = $"api/employees?skip={request.Skip}&take={request.Take}&orderBy={Uri.EscapeDataString(orderBy)}" +
@@ -3903,7 +3904,7 @@ How it behaves:
 With `Summaries` the server computes the table summaries over the whole query: each request lists the
 `SummaryColumnDescription`s it wants in `Summaries`, and the result returns their values keyed by
 `KumikoRemoteResult.SummaryKey(propertyName, type)` (`"Total:Sum"`). With `Group` the server groups as well: a
-request whose `ReturnsGroups` is true returns `Groups`, one `KumikoRemoteGroup(key, count, summaries)` per group, and
+request whose `ReturnsGroups` is true returns `Groups`, one `KumikoRemoteGroup(key, count)` with its `Summaries` per group, and
 the grid draws them as group headers with the server's counts, captions and group summaries. A group's rows (or its
 child groups) are requested only when it is expanded, with its keys in `GroupPath`; collapsed groups load nothing, so
 call `DataSource.CollapseAllGroups()` before grouping a large table.
@@ -3924,9 +3925,10 @@ kumiko.RemoteSource = new KumikoRemoteSource(
         {
             return Task.FromResult(new KumikoRemoteResult
             {
-                Groups = matched.GroupBy(e => e.Department).Select(g => new KumikoRemoteGroup(g.Key, g.Count(),
-                    new Dictionary<string, object?> { [KumikoRemoteResult.SummaryKey("Salary", SummaryType.Sum)] = g.Sum(e => e.Salary) }))
-                    .ToList(),
+                Groups = matched.GroupBy(e => e.Department).Select(g => new KumikoRemoteGroup(g.Key, g.Count())
+                {
+                    Summaries = new Dictionary<string, object?> { [KumikoRemoteResult.SummaryKey("Salary", SummaryType.Sum)] = g.Sum(e => e.Salary) },
+                }).ToList(),
             });
         }
         return Task.FromResult(new KumikoRemoteResult { Items = matched.Skip(request.Skip).Take(request.Take).ToList() });
@@ -3935,7 +3937,10 @@ kumiko.RemoteSource = new KumikoRemoteSource(
 
 A filter's value list shows the values of the loaded rows; a source that also implements
 `IKumikoDistinctValuesSource` (or a `KumikoRemoteSource` given a distinct-values delegate) can list every value on the
-server: the filter popup asks for it, and `DataSource.Remote.GetDistinctValuesAsync(column)` returns it. The grid announces "Loading rows.", the row count and
+server: the filter popup asks for it, and `DataSource.Remote.GetDistinctValuesAsync(column)` returns it. It answers with a
+`KumikoDistinctValuesResult`: the raw `Values`, each with its own `Text` or shown in the column's format
+(`KumikoDistinctValuesResult.FromValues(values)`), and `IsTruncated` when it stopped at a limit, which the popup says
+below its list (`KumikoStrings.FilterValuesTruncated`). The grid announces "Loading rows.", the row count and
 failures to screen readers (`KumikoStrings.AnnounceRemoteLoading`, `AnnounceRemoteLoaded`, `RemoteLoadFailed`,
 `AnnounceRemoteLoadFailed`). To scroll through a very large table with rows on demand, use the same source as a
 [virtual source](#data-virtualization).
@@ -3946,7 +3951,7 @@ failures to screen readers (`KumikoStrings.AnnounceRemoteLoading`, `AnnounceRemo
 | `RemoteWindowSize` | 200 | Rows per request, at the top level and per expanded server group |
 | `RemoteState` | `Idle` | Read-only: `Idle`, `Loading` or `Failed` |
 | `RemoteQueryFailed` | | A request failed: its `Request` and `Error`; a handler can set `ErrorText` |
-| `ReloadRemoteAsync()` | | Sends the current query again |
+| `ReloadRemoteAsync(cancellationToken)` | | Sends the current query again; the token ends the wait and cancels the request |
 
 The same is `kumiko.DataSource.Remote` (a `KumikoRemoteView`) for code that works with a `KumikoSource` directly.
 
@@ -4467,7 +4472,7 @@ Set `KumikoColumn.ValueFlash` to `Changed` or `UpDown` to flash a cell briefly w
 <core:KumikoColumn Header="Price" PropertyName="Price" ColumnType="Numeric" ValueFlash="UpDown" />
 ```
 
-`Changed` flashes with `KumikoStyle.ValueFlashColor`; `UpDown` flashes a number green (`ValueFlashUpColor`) when it rose and red (`ValueFlashDownColor`) when it fell, and anything else like `Changed`. The flash fades out over `ValueFlashDurationMs` (600), is drawn over the cell's background and under its content, follows the item when the change moves its row (sort, group) and restarts on a repeat change. At most 256 cells flash at once; beyond that the oldest end early. Nothing flashes when animations are off (`KumikoStyle.EnableAnimations` or the host's reduced-motion setting), and a flash is visual only: it adds no screen reader announcement, and color is not the only cue since the new text is read as before. Rendering allocates nothing, with or without flashes running.
+`Changed` flashes with `KumikoStyle.ValueFlashColor`; `UpDown` flashes a number green (`ValueFlashUpColor`) when it rose and red (`ValueFlashDownColor`) when it fell, and anything else like `Changed`. The flash fades out over `ValueFlashDuration` (600), is drawn over the cell's background and under its content, follows the item when the change moves its row (sort, group) and restarts on a repeat change. At most 256 cells flash at once; beyond that the oldest end early. Nothing flashes when animations are off (`KumikoStyle.EnableAnimations` or the host's reduced-motion setting), and a flash is visual only: it adds no screen reader announcement, and color is not the only cue since the new text is read as before. Rendering allocates nothing, with or without flashes running.
 
 ### Skeleton rows
 

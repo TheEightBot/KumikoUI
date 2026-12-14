@@ -143,7 +143,7 @@ public class KumikoEditFormDialogTests
     {
         var (_, form) = Form();
         form.Fields[2].Column.IsReadOnly = true;
-        var readOnly = new EditSession().CreateEditForm(form.DataSource, form.Item);
+        var readOnly = new EditSession().CreateEditForm(form.DataSource, form.DataItem);
 
         var dialog = new KumikoEditFormDialog(readOnly, new KumikoStyle(), template: null);
 
