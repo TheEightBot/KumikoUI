@@ -389,11 +389,11 @@ public sealed class KumikoRemoteView
         ReportState();
     }
 
-    /// <summary>Send the request for one expanded server group's rows or child groups.</summary>
     /// <summary>The first row of the pager's page (a page number past the range of rows asks for the last possible row).</summary>
     private static int PageStart(KumikoPager pager) =>
         (int)Math.Min(int.MaxValue - pager.PageSize, (long)pager.PageIndex * pager.PageSize);
 
+    /// <summary>Send the request for one expanded server group's rows or child groups.</summary>
     private void StartGroup(RemoteGroupNode node)
     {
         if (_source is not { } source || node.State is RemoteLoadState.Loading or RemoteLoadState.Loaded) return;

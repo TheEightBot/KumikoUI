@@ -37,7 +37,7 @@ public sealed class KumikoPendingCell
     public string? Text { get; }
 
     /// <summary>The cell's value now.</summary>
-    public object? OldValue { get; }
+    public object? OldValue { get; internal set; }
 
     /// <summary>
     /// The value to write, converted to the property's type; <c>null</c> when <see cref="Error"/> says the conversion

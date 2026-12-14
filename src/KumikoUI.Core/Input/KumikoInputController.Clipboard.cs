@@ -6,6 +6,8 @@ namespace KumikoUI.Core.Input;
 
 public sealed partial class KumikoInputController
 {
+    private OwnCopy? _ownCopy; // what this grid last put on the clipboard
+
     /// <summary>
     /// The system clipboard, supplied by the host. Used by <see cref="CopySelection"/> (Ctrl/Cmd+C), by copy,
     /// cut and paste in the active cell editor and by the filter popup's search box. <c>null</c> (the default)
@@ -19,6 +21,15 @@ public sealed partial class KumikoInputController
     /// paste into a spreadsheet as a table with a header row.
     /// </summary>
     public bool CopyIncludesHeaders { get; set; }
+
+    /// <summary>
+    /// How copied text that a spreadsheet would run as a formula is written: text starting with <c>=</c>, <c>+</c>,
+    /// <c>-</c>, <c>@</c>, a tab or a carriage return. Default <see cref="Export.KumikoFormulaInjection.None"/>: the text is
+    /// copied as it is shown, and a spreadsheet can run it. With <see cref="Export.KumikoFormulaInjection.Prefix"/> it gets
+    /// a leading apostrophe; numbers, dates and headers are not altered, and a paste into this grid still brings back the
+    /// text without it. Set it where the rows hold text from people you do not trust.
+    /// </summary>
+    public Export.KumikoFormulaInjection CopyFormulaInjection { get; set; } = Export.KumikoFormulaInjection.None;
 
     /// <summary>
     /// Raised when the selected rows or cells are about to be copied, with their tab-separated text (see
@@ -35,7 +46,9 @@ public sealed partial class KumikoInputController
     /// <remarks>
     /// When cells are selected (<see cref="KumikoSelectionModel.Unit"/>), the selected cells are copied as one block.
     /// Several ranges are copied together when every selected row has the same columns selected; otherwise only the
-    /// active range is. Group rows, the selection column and rows that cannot be selected are left out.
+    /// active range is. Group rows, the selection column and rows that cannot be selected are left out. The grid also keeps
+    /// the values of its last copy: <see cref="PasteAsync"/> writes those, with every digit and time of day the text does
+    /// not show, as long as the clipboard holds that text.
     /// </remarks>
     /// <param name="selection">The selection to copy.</param>
     /// <param name="dataSource">The data source the selection belongs to.</param>
@@ -49,22 +62,35 @@ public sealed partial class KumikoInputController
     /// </summary>
     internal bool CopyRows(KumikoSelectionModel selection, KumikoSource dataSource, bool includeHeaders)
     {
-        if (!selection.HasSelection) return false;
+        if (FormatSelection(selection, dataSource, includeHeaders) is not { } copy) return false;
 
-        string text = selection.SelectsCells
-            ? FormatCells(CellBlock.ToCopy(selection), dataSource, includeHeaders)
-            : KumikoTsvFormatter.Format(dataSource, selection.SelectedRows, includeHeaders);
-        if (text.Length == 0) return false;
-
-        var args = new ClipboardTextEventArgs(text);
-        ClipboardCopyRequested?.Invoke(this, args);
-        if (!args.Handled && Clipboard is { } clipboard)
-            args.Handled = clipboard.TrySetText(text);
-        return args.Handled;
+        bool taken = OfferCopy(copy) || Clipboard?.TrySetText(copy.Text) == true;
+        if (taken) _ownCopy = copy;
+        return taken;
     }
 
-    private static string FormatCells(CellBlock? block, KumikoSource dataSource, bool includeHeaders) =>
-        block is null ? string.Empty : KumikoTsvFormatter.FormatAscending(dataSource, block.Rows, block.Columns, includeHeaders);
+    /// <summary>The selected rows or cells as text, with their values; null when there is nothing to copy.</summary>
+    private OwnCopy? FormatSelection(KumikoSelectionModel selection, KumikoSource dataSource, bool includeHeaders)
+    {
+        if (!selection.HasSelection) return null;
+
+        var block = selection.SelectsCells ? CellBlock.ToCopy(selection) : null;
+        if (selection.SelectsCells && block == null) return null;
+        var columns = block?.Columns ?? KumikoTsvFormatter.ColumnsOf(dataSource);
+        var copy = new OwnCopy(columns, includeHeaders);
+        copy.Text = KumikoTsvFormatter.FormatAscending(
+            dataSource, block?.Rows ?? selection.SelectedRows.Order(), columns, includeHeaders, copy,
+            guardFormulas: CopyFormulaInjection == Export.KumikoFormulaInjection.Prefix);
+        return copy.Text.Length == 0 ? null : copy;
+    }
+
+    /// <summary>Whether a handler of <see cref="ClipboardCopyRequested"/> put the text somewhere itself.</summary>
+    private bool OfferCopy(OwnCopy copy)
+    {
+        var args = new ClipboardTextEventArgs(copy.Text);
+        ClipboardCopyRequested?.Invoke(this, args);
+        return args.Handled;
+    }
 
     private void WireEditorClipboard(EditSession? session)
     {

@@ -28,6 +28,7 @@ internal sealed class VirtualRowCache
     private readonly KumikoSource _owner;
     private readonly Dictionary<int, Page> _pages = new();
     private readonly Dictionary<object, int> _rowOf = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<object, int> _held = new(ReferenceEqualityComparer.Instance); // edited items, counted
     private Page? _lastPage; // the page the last lookup hit
     private KumikoQuery _query = KumikoQuery.Empty;
     private object[]? _loadedItems;
@@ -154,10 +155,51 @@ internal sealed class VirtualRowCache
         return _loadedItems = items.ToArray();
     }
 
+    // ── Edits ───────────────────────────────────────────────────────
+
+    /// <summary>
+    /// An edit of <paramref name="item"/> began: its page is neither dropped nor loaded again until <see cref="Let"/> is
+    /// called as often, so the edit does not go to an object that is no longer a row.
+    /// </summary>
+    public void Hold(object item) => _held[item] = _held.GetValueOrDefault(item) + 1;
+
+    /// <summary>An edit of <paramref name="item"/> ended: a reload that waited for it is done now.</summary>
+    public void Let(object item)
+    {
+        if (!_held.TryGetValue(item, out int count)) return;
+        if (count > 1)
+        {
+            _held[item] = count - 1;
+            return;
+        }
+        _held.Remove(item);
+        if (Source == null || _disposed || !_rowOf.TryGetValue(item, out int row)) return;
+        if (_pages.TryGetValue(row / _pageSize, out var page) && (page.Stale || !IsShown(page.Index))) ScheduleUpdate();
+    }
+
+    private bool IsHeld(Page page)
+    {
+        foreach (var item in _held.Keys)
+            if (_rowOf.TryGetValue(item, out int row) && row / _pageSize == page.Index) return true;
+        return false;
+    }
+
+    /// <summary>Ends the edits of rows from <paramref name="firstRow"/> on, which are about to go, while the rows are there.</summary>
+    private void EndEdits(int firstRow = 0)
+    {
+        foreach (var item in _held.Keys)
+        {
+            if (!_rowOf.TryGetValue(item, out int row) || row < firstRow) continue;
+            _owner.OnVirtualRowsDropping();
+            return;
+        }
+    }
+
     // ── Lifecycle (called by KumikoSource) ──────────────────────────
 
     public void SetSource(IKumikoVirtualSource? source)
     {
+        EndEdits();
         Reset();
         Count = 0;
         Source = source;
@@ -168,6 +210,7 @@ internal sealed class VirtualRowCache
     public void OnQueryChanged()
     {
         if (Source == null || _disposed) return;
+        EndEdits();
         Reset();
         RequestCount(KumikoRemoteRequestReason.QueryChanged);
         _owner.OnVirtualViewChanged(rowsKept: false);
@@ -201,7 +244,7 @@ internal sealed class VirtualRowCache
             Cancel(page);
             page.Failed = false;
             page.Stale = true;
-            if (!IsShown(page.Index)) Remove(page);
+            if (!IsShown(page.Index) && !IsHeld(page)) Remove(page);
         }
         _dirty = true;
     }
@@ -261,6 +304,7 @@ internal sealed class VirtualRowCache
         if (_disposed) return;
         if (_pageSize != Options.PageSize)
         {
+            EndEdits();
             ClearPages();
             _pageSize = Options.PageSize;
             _firstPage = _lastPageShown = _frozenPage = _bottomPage = -1;
@@ -364,14 +408,14 @@ internal sealed class VirtualRowCache
         foreach (var page in _pages.Values.Where(p => p.LastUsed != _tick).ToArray())
         {
             Cancel(page);
-            if (page.Items == null || page.Stale) Remove(page);
+            if ((page.Items == null || page.Stale) && !IsHeld(page)) Remove(page);
         }
         Evict();
 
         int generation = Generation;
         foreach (var page in _pages.Values.Where(p => p.LastUsed == _tick).OrderBy(Priority).ToArray())
         {
-            if (page.Request != null || page.Failed || page.Items != null && !page.Stale) continue;
+            if (page.Request != null || page.Failed || page.Items != null && (!page.Stale || IsHeld(page))) continue;
             StartPage(page);
             if (generation != Generation || _countPending) return; // a source that answers at once may lead here
         }
@@ -429,11 +473,21 @@ internal sealed class VirtualRowCache
         {
             if (page.Request != request || _disposed) return;
             page.Request = null;
-            bool complete = Store(page, items);
+            bool complete = StoreUnlessHeld(page, items);
             Evict();
             _owner.OnVirtualRowsChanged();
             if (!complete && Source != null && !_countPending) RequestCount(); // rows have gone since the count was read
         });
+    }
+
+    /// <summary>
+    /// <see cref="Store"/>, except that a page with a row being edited keeps its items: it is loaded again after the edit.
+    /// </summary>
+    private bool StoreUnlessHeld(Page page, IReadOnlyList<object> items)
+    {
+        if (!IsHeld(page)) return Store(page, items);
+        page.Stale = true;
+        return items.Count >= RowsOf(page.Index);
     }
 
     /// <summary>Put the items of a page in place. Returns false when there are fewer than the page has rows.</summary>
@@ -491,7 +545,7 @@ internal sealed class VirtualRowCache
     {
         int surplus = LoadedPageCount - Options.MaxCachedPages;
         if (surplus <= 0) return;
-        foreach (var page in _pages.Values.Where(p => p.Items != null && p.LastUsed != _tick && !IsShown(p.Index))
+        foreach (var page in _pages.Values.Where(p => p.Items != null && p.LastUsed != _tick && !IsShown(p.Index) && !IsHeld(p))
                      .OrderBy(p => p.LastUsed).Take(surplus).ToArray())
             Remove(page);
     }
@@ -562,6 +616,9 @@ internal sealed class VirtualRowCache
         Complete(() =>
         {
             if (_countRequest != request || _disposed) return;
+            int generation = Generation;
+            EndEdits(firstRow: count);
+            if (_countRequest != request || _disposed || generation != Generation || _countScheduled) return; // a handler sorted or refreshed
             _countRequest = null;
             _countPending = false;
             bool changed = Count != count || first?.Summaries != null || Summaries != null;
@@ -586,7 +643,7 @@ internal sealed class VirtualRowCache
                 if (!_pages.TryGetValue(pageIndex, out var page)) _pages[pageIndex] = page = new Page(pageIndex);
                 Cancel(page);
                 page.LastUsed = _tick;
-                Store(page, first.Items);
+                StoreUnlessHeld(page, first.Items);
             }
             _dirty = true;
             if (changed) _owner.OnVirtualViewChanged(rowsKept: true);

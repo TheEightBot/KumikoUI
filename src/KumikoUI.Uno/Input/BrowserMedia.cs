@@ -73,6 +73,28 @@ internal static partial class BrowserMedia
     }
 
 #if BROWSERWASM
+    /// <summary>
+    /// Writes text to the clipboard and answers whether the browser took it: not without a user's key or click, and never
+    /// on a page that is not served securely.
+    /// </summary>
+    public static async Task<bool> TryWriteClipboardAsync(string text)
+    {
+        if (!OperatingSystem.IsBrowser()) return false;
+        try
+        {
+            await WriteClipboardText(text);
+            return true;
+        }
+        catch (Exception)
+        {
+            return false; // refused, or the page has no clipboard
+        }
+    }
+
+    [JSImport("globalThis.navigator.clipboard.writeText")]
+    [SupportedOSPlatform("browser")]
+    private static partial Task WriteClipboardText(string text);
+
     [JSImport("globalThis.matchMedia")]
     [SupportedOSPlatform("browser")]
     private static partial JSObject MatchMedia(string query);
