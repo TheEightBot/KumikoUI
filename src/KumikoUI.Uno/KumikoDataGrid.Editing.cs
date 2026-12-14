@@ -228,8 +228,11 @@ public partial class KumikoDataGrid
     private void OnProxyTextCompositionStarted(TextBox sender, TextCompositionStartedEventArgs e) =>
         _textInput.OnCompositionStarted(e.StartIndex, e.Length);
 
-    private void OnProxyTextCompositionChanged(TextBox sender, TextCompositionChangedEventArgs e) =>
+    private void OnProxyTextCompositionChanged(TextBox sender, TextCompositionChangedEventArgs e)
+    {
         _textInput.OnCompositionChanged(e.StartIndex, e.Length);
+        QueueTextInputSync(); // the text box may move its caret after the event
+    }
 
     private void OnProxyTextCompositionEnded(TextBox sender, TextCompositionEndedEventArgs e)
     {
