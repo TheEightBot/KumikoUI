@@ -85,6 +85,8 @@ internal static class KumikoStringsZhHans
         CheckStateUnchecked = "未勾选",
         CheckStateMixed = "部分勾选",
         AnnounceReadOnlyCell = "{0}，只读",
+        AnnounceRowSaved = "行已保存",
+        AnnounceRowRestored = "已放弃对行的更改",
         AnnounceRowsDeleted = "已删除 {0} 行",
         AnnounceRowDeleted = "已删除行",
         SearchPlaceholder = "在表格中查找",

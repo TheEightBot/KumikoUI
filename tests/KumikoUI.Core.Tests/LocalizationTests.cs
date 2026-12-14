@@ -112,6 +112,8 @@ public partial class LocalizationTests
         CheckStateUnchecked = "nicht ausgewählt",
         CheckStateMixed = "teilweise ausgewählt",
         AnnounceReadOnlyCell = "{0}, schreibgeschützt",
+        AnnounceRowSaved = "Zeile gespeichert",
+        AnnounceRowRestored = "Änderungen der Zeile verworfen",
         AnnounceRowsDeleted = "{0} Zeilen gelöscht",
         AnnounceRowDeleted = "Zeile gelöscht",
         SearchPlaceholder = "Im Raster suchen",

@@ -552,6 +552,8 @@ public sealed partial class KumikoInputController
         // panel, top summaries, frozen rows, pinned footer), so PageUp/PageDown never skip unseen rows.
         int pageSize = KumikoScroller.GetPageRowCount(dataSource, style, scroll, selection.CurrentCell.Row, e.Key != KumikoKey.PageUp);
 
+        if (_editSession != null) selection.FollowRowEdits(_editSession); // KumikoInputController.RowEdit.cs
+
         // ── Editing-mode key handling ──
         if (_editSession != null && _editSession.IsEditing)
         {
@@ -565,6 +567,7 @@ public sealed partial class KumikoInputController
                 Redraw();
                 return;
             }
+            if (TryHandleRowEditKey(e, scroll, selection, style, dataSource)) return; // Ctrl/Cmd+Enter (#351)
 
             switch (e.Key)
             {
@@ -617,7 +620,7 @@ public sealed partial class KumikoInputController
                     KumikoKey.Home or KumikoKey.End or KumikoKey.PageUp or KumikoKey.PageDown:
                     // A navigation key the editor leaves alone moves the selection, which ends the edit: a
                     // refused commit keeps the editor open and the selection where it is.
-                    if (!CommitEditBeforeViewChange(dataSource, selection))
+                    if (!CommitEditBeforeViewChange(dataSource, selection, selection.CurrentCell.Row))
                     {
                         e.Handled = true;
                         return;
@@ -637,6 +640,7 @@ public sealed partial class KumikoInputController
 
         // ── Normal-mode key handling ──
 
+        if (TryHandleRowEditKey(e, scroll, selection, style, dataSource)) return; // Ctrl/Cmd+Enter, Escape (#351)
         TryLoadMoreFromKey(e, selection, dataSource); // past the last row: the load-more row (#318)
 
         // Group header row keyboard navigation
@@ -1523,7 +1527,7 @@ public sealed partial class KumikoInputController
 
             // If editing, click outside editor → commit and continue to select. A refused commit keeps the
             // editor open with its message, and the selection where it is.
-            if (!CommitEditBeforeViewChange(dataSource, selection))
+            if (!CommitEditBeforeViewChange(dataSource, selection, hit.RowIndex))
             {
                 e.Handled = true;
                 return;
@@ -1751,7 +1755,7 @@ public sealed partial class KumikoInputController
         if (hit.Region != HitRegion.Cell || hit.RowIndex < 0) return;
 
         // An open edit is committed first; a refused commit keeps the editor and the selection
-        if (!CommitEditBeforeViewChange(dataSource, selection))
+        if (!CommitEditBeforeViewChange(dataSource, selection, hit.RowIndex))
         {
             e.Handled = true;
             return;
@@ -2163,16 +2167,19 @@ public sealed partial class KumikoInputController
     /// <summary>
     /// Commit an open edit before a gesture that changes the view (sort, filter, grouping, reorder), as
     /// desktop grids do. Returns false when the value is invalid: the editor stays open showing the error and
-    /// the caller skips the gesture, so the input is not lost.
+    /// the caller skips the gesture, so the input is not lost. An open row edit (#351) commits too, unless the gesture
+    /// is about a cell of that row (<paramref name="targetRow"/>, -1 for none).
     /// </summary>
-    private bool CommitEditBeforeViewChange(KumikoSource dataSource, KumikoSelectionModel selection)
+    private bool CommitEditBeforeViewChange(KumikoSource dataSource, KumikoSelectionModel selection, int targetRow = -1)
     {
-        if (_editSession == null || !_editSession.IsEditing) return true;
+        if (_editSession == null) return true;
+        selection.FollowRowEdits(_editSession);
+        if (!_editSession.IsEditing) return CommitRowEditBefore(dataSource, selection, targetRow);
 
         bool committed = _editSession.CommitEdit(dataSource);
         selection.IsEditing = _editSession.IsEditing;
         Redraw();
-        return committed;
+        return committed && CommitRowEditBefore(dataSource, selection, targetRow);
     }
 
     /// <summary>
@@ -2329,7 +2336,7 @@ public sealed partial class KumikoInputController
     {
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(dataSource);
-        if (_editSession != null && _editSession.IsEditing) return true;
+        if (_editSession != null && (_editSession.IsEditing || _editSession.IsRowEditing)) return true;
         if (_activeFilterPopup != null || _columnChooser != null) return true; // Tab moves through the popup (#325, #335)
         return FindNextTabStop(selection.CurrentCell, dataSource, backwards ? -1 : 1).IsValid;
     }
@@ -2392,10 +2399,15 @@ public sealed partial class KumikoInputController
         ScrollState scroll, KumikoStyle style, int direction)
     {
         var target = FindNextTabStop(selection.CurrentCell, dataSource, direction);
+        // Leaving the row commits its row edit; a refused one keeps the current cell, on the cell in error (#351)
+        var targetKey = target.IsValid ? dataSource.GetRowKey(target.Row) : null;
+        bool leavesRowEdit = _editSession is { IsRowEditing: true } && !ReferenceEquals(_editSession.RowEditItem, targetKey);
+        if (!CommitEditBeforeViewChange(dataSource, selection, target.IsValid ? target.Row : -1)) return true;
+        if (leavesRowEdit && targetKey != null) target = new CellPosition(dataSource.IndexOfRowKey(targetKey), target.Column);
         if (!target.IsValid) return false;
 
         selection.CurrentCell = target;
-        selection.HandleRowSelectionByKey(target.Row, false, false);
+        selection.HandleRowSelectionByKey(selection.CurrentCell.Row, false, false);
         EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
         return true;
     }

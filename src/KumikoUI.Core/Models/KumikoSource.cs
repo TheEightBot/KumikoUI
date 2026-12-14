@@ -632,6 +632,7 @@ public sealed partial class KumikoSource : IDisposable
     /// <summary>Show <paramref name="items"/>: the bound items, or a remote result's rows (#359).</summary>
     private void SetItemsCore(IEnumerable items)
     {
+        ItemsReplacing?.Invoke(); // an open row edit commits first (#351)
         _detached = false;
         CaptureOwner();
         _needsResync = false;

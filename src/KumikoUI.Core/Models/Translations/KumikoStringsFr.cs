@@ -85,6 +85,8 @@ internal static class KumikoStringsFr
         CheckStateUnchecked = "non coché",
         CheckStateMixed = "partiellement coché",
         AnnounceReadOnlyCell = "{0}, lecture seule",
+        AnnounceRowSaved = "Ligne enregistrée",
+        AnnounceRowRestored = "Modifications de la ligne annulées",
         AnnounceRowsDeleted = "{0} lignes supprimées",
         AnnounceRowDeleted = "Ligne supprimée",
         SearchPlaceholder = "Rechercher dans la grille",

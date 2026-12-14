@@ -85,6 +85,8 @@ internal static class KumikoStringsKo
         CheckStateUnchecked = "선택 안 됨",
         CheckStateMixed = "일부 선택됨",
         AnnounceReadOnlyCell = "{0}, 읽기 전용",
+        AnnounceRowSaved = "행이 저장됨",
+        AnnounceRowRestored = "행 변경 내용이 취소됨",
         AnnounceRowsDeleted = "행 {0}개가 삭제됨",
         AnnounceRowDeleted = "행이 삭제됨",
         SearchPlaceholder = "그리드에서 찾기",

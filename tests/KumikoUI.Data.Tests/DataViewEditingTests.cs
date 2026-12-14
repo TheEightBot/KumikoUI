@@ -90,4 +90,47 @@ public class DataViewEditingTests
         Assert.Equal("Quantity cannot be negative", session.CurrentValidation!.ErrorMessage);
         Assert.Equal(3, table.Rows[0]["Qty"]); // the grid rolled the write back
     }
+
+    // ── Row edits (#351): DataRowView is an IEditableObject ───────
+
+    [Fact]
+    public void RowEdit_KeepsTheDataRowInEdit_UntilTheRowCommitsOrIsCanceled()
+    {
+        var table = TestTables.Orders();
+        var (session, source) = Edit(table, "Qty", "17");
+        session.RowEditMode = KumikoRowEditMode.Row;
+        object original = table.Rows[0]["Qty"];
+
+        Assert.True(session.CommitEdit(source));
+        Assert.True(table.DefaultView[0].IsEdit); // the accessor left the edit to the session
+        Assert.Equal(17, table.DefaultView[0]["Qty"]);
+
+        session.CancelRowEdit(source);
+        Assert.False(table.DefaultView[0].IsEdit);
+        Assert.Equal(original, table.Rows[0]["Qty"]);
+
+        (session, source) = Edit(table, "Qty", "18");
+        session.RowEditMode = KumikoRowEditMode.Row;
+        Assert.True(session.CommitRowEdit(source));
+        Assert.False(table.DefaultView[0].IsEdit);
+        Assert.Equal(18, table.Rows[0]["Qty"]);
+    }
+
+    [Fact]
+    public void RowEdit_AConstraintTheRowBreaks_RefusesTheRow()
+    {
+        var table = TestTables.Orders();
+        var (session, source) = Edit(table, "Id", "2"); // taken
+        session.RowEditMode = KumikoRowEditMode.Row;
+        string? message = null;
+        session.ValidationFailed += (_, e) => message = e.Result.ErrorMessage;
+
+        Assert.True(session.CommitEdit(source)); // checked when the row ends
+        Assert.False(session.CommitRowEdit(source));
+
+        Assert.Contains("constrained to be unique", message);
+        Assert.True(session.IsRowEditing);
+        session.CancelRowEdit(source);
+        Assert.Equal(1, table.Rows[0]["Id"]);
+    }
 }

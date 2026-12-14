@@ -118,6 +118,7 @@ public partial class KumikoDataGrid
         if (!ReferenceEquals(e.OriginalSource, _keyboardElement)) return;
         _keyboardElementFocused = false;
         SyncTextServices();
+        Dispatcher.Dispatch(() => { if (!_keyboardElementFocused) OnKeyboardFocusLeft(); }); // KumikoDataGrid.RowEdit.cs
     }
 
     // ── Keys ─────────────────────────────────────────────────────

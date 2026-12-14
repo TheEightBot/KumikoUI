@@ -218,7 +218,7 @@ public sealed partial class KumikoInputController
                 {
                     // The grid may have changed while the menu was open: edit only the cell the menu was asked on
                     if (!IsDataRow(dataSource, row) || !ReferenceEquals(dataSource.GetItem(row), dataItem)) return;
-                    if (!CommitEditBeforeViewChange(dataSource, selection)) return;
+                    if (!CommitEditBeforeViewChange(dataSource, selection, row)) return;
                     selection.CurrentCell = new CellPosition(row, columnIndex);
                     TryBeginEdit(selection, dataSource, scroll, style, null);
                     Redraw();

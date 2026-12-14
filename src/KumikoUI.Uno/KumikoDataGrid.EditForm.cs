@@ -133,6 +133,7 @@ public partial class KumikoDataGrid
     {
         if (_activeEditForm != null || IsReadOnly) return false;
         if (_editSession.IsEditing && !_editSession.CommitEdit(_dataSource)) return false;
+        if (!_editSession.CommitRowEdit(_dataSource)) return false; // the form is a row edit of its own (#351)
 
         var form = _editSession.CreateEditForm(_dataSource, item, isNewItem);
         var args = new KumikoEditFormOpeningEventArgs(form);

@@ -114,7 +114,7 @@ public sealed partial class KumikoInputController
             bool onEditedCell = _editSession is { IsEditing: true } && _editSession.IsCellBeingEdited(row, hit.ColumnIndex);
             if (!onEditedCell)
             {
-                if (!CommitEditBeforeViewChange(dataSource, selection)) return true;
+                if (!CommitEditBeforeViewChange(dataSource, selection, row)) return true;
                 if (!selection.IsRowSelected(row)) selection.HandleRowSelection(row, shift: false, control: false);
                 if (hit.ColumnIndex >= 0) selection.CurrentCell = new CellPosition(row, hit.ColumnIndex);
                 Redraw();

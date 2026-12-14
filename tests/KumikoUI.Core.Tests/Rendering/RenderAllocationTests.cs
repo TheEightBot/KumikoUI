@@ -126,6 +126,23 @@ public class RenderAllocationTests
             grid.Renderer.Render(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, editSession: edit)));
     }
 
+    [Fact]
+    public void SteadyState_RowBeingEdited_AllocatesNothing()
+    {
+        // The bar of the edited row, and the message of a refused row at its cell (#351).
+        var grid = CreateGrid(featured: true);
+        var edit = new KumikoUI.Core.Editing.EditSession { RowEditMode = KumikoUI.Core.Editing.KumikoRowEditMode.Row };
+        edit.RowValidating += (_, e) => e.Result = KumikoUI.Core.Editing.CellValidationResult.Error("no");
+        int column = grid.Source.Columns.ToList().FindIndex(c => c.ColumnType == KumikoColumnType.Boolean);
+        int row = Enumerable.Range(0, 50).First(r => !grid.Source.IsNonDataRow(r));
+        edit.ToggleBooleanCell(row, column, grid.Source.Columns[column], grid.Source);
+        Assert.True(edit.IsRowEditing);
+        Assert.False(edit.CommitRowEdit(grid.Source));
+
+        Assert.Equal(0, MeasureSteadyState(ctx =>
+            grid.Renderer.Render(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, editSession: edit)));
+    }
+
     private sealed class BarSummaryRenderer : ISummaryCellRenderer
     {
         private readonly KumikoPaint _bar = new() { Color = new KumikoColor(200, 0, 0) };

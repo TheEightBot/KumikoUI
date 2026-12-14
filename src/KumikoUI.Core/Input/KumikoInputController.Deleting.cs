@@ -93,11 +93,15 @@ public sealed partial class KumikoInputController
     {
         var snapshot = items.Where(item => item != null).ToArray();
         if (snapshot.Length == 0) return false;
-        if (!CommitEditBeforeViewChange(dataSource, selection)) return false;
+        // A row edit of a row that is deleted ends with it, valid or not (#351)
+        object? edited = _editSession?.RowEditItem ?? _editSession?.EditItem;
+        int editedRow = edited != null && Array.Exists(snapshot, item => ReferenceEquals(item, edited)) ? dataSource.IndexOfRowKey(edited) : -1;
+        if (!CommitEditBeforeViewChange(dataSource, selection, editedRow)) return false;
 
         var deleting = new KumikoRowsDeletingEventArgs(snapshot, trigger);
         RowsDeleting?.Invoke(this, deleting);
         if (deleting.Cancel) return false;
+        if (_editSession is { IsRowEditing: true }) _editSession.CancelRowEdit(dataSource);
 
         // The row that takes the first deleted row's place, found while the rows are still there
         int column = CurrentColumnForBoxClick(selection, dataSource, 0);

@@ -241,7 +241,9 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
                                 Refuse(field, modelResult.ErrorMessage ?? strings.EnterValidValue, invalid);
                         }
                     }
-                    if (invalid.Count == 0 && IsNewItem && !DataSource.TryAddItem(Item))
+                    if (invalid.Count == 0)
+                        ValidateRow(row, changes, invalid); // a rule over several fields (#351)
+                    if (invalid.Count == 0 && _error == null && IsNewItem && !DataSource.TryAddItem(Item))
                         SetError(strings.EditFormCannotAdd);
 
                     if (invalid.Count > 0 || _error != null)
@@ -270,8 +272,30 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
                 _session.RaiseFormValueChanged(new CellValueChangedEventArgs(viewRow, field.ColumnIndex, field.Column, field.OriginalValue, value));
         }
         Close(committed: true);
+        if (changes.Count > 0 || IsNewItem) _session.RaiseFormRowSaved(Item, ToCellChanges(changes));
         return true;
     }
+
+    /// <summary>
+    /// Asks <see cref="EditSession.RowValidating"/> about the whole record, with the new values in place: a refusal is the
+    /// error of the field of its column, or of the form.
+    /// </summary>
+    private void ValidateRow(int row, List<(KumikoEditFormField Field, object? Value)> changes, List<KumikoEditFormField> invalid)
+    {
+        if (_session.ValidateFormRow(Item, row, ToCellChanges(changes)) is not { } args ||
+            !EditSession.Blocks(args.Result, ref _rowWarningShown)) return;
+
+        string message = args.Result!.ErrorMessage is { Length: > 0 } text ? text : DataSource.Strings.EnterValidValue;
+        if (_fields.FirstOrDefault(field => ReferenceEquals(field.Column, args.ErrorColumn)) is { } errorField)
+            Refuse(errorField, message, invalid);
+        else
+            SetError(message);
+    }
+
+    private bool _rowWarningShown;
+
+    private KumikoCellChange[] ToCellChanges(List<(KumikoEditFormField Field, object? Value)> changes) =>
+        changes.Select(change => new KumikoCellChange(Item, change.Field.Column, change.Field.OriginalValue, change.Value)).ToArray();
 
     /// <summary>
     /// What a host announces after a refused commit: the form's <see cref="Error"/>, else the first refused field's label
@@ -351,6 +375,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
 
     private void OnFieldPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(KumikoEditFormField.Value)) _rowWarningShown = false; // a new attempt
         if (e.PropertyName == nameof(KumikoEditFormField.HasError))
             PropertyChanged?.Invoke(this, HasErrorsChangedArgs);
     }

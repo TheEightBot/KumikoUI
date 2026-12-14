@@ -379,6 +379,18 @@ public sealed partial class KumikoRenderer : IDisposable
                 groupPanelOffset, dataAreaTop, frozenRowCount, frozenRowHeight, pinnedBandBottom,
                 scrollClipLeft, scrollClipLeft + scrollClipWidth, adjustedViewportHeight - pinnedFooterHeight));
         }
+        if (editSession is { IsRowEditing: true })
+        {
+            // A row being edited as a whole (#351, KumikoRenderer.RowEdit.cs)
+            float rowsBottom = adjustedViewportHeight - (style.PinBottomSummaryRows ? bottomSummaryHeight : 0);
+            DrawEditingRowIndicator(ctx, editSession, rows, scroll, style, groupPanelOffset, dataAreaTop, frozenRowCount,
+                pinnedBandBottom, rowsBottom);
+            if (editSession.RowErrorColumn is { } errorColumn && GetEditorCellBounds(
+                    new CellPosition(editSession.RowEditIndex, dataSource.ToColumnIndex(dataSource.GetDisplayIndex(errorColumn))), rows, scroll, style,
+                    groupPanelOffset, dataAreaTop, frozenRowCount, frozenRowHeight, pinnedBandBottom,
+                    scrollClipLeft, scrollClipLeft + scrollClipWidth, rowsBottom) is { } errorBounds)
+                editSession.DrawRowValidation(ctx, errorBounds);
+        }
         editSession?.DrawEditor(ctx);
 
         // Draw any popups (filter, etc.) on top of everything

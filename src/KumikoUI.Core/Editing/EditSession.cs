@@ -72,6 +72,7 @@ public sealed partial class EditSession
             if (_isReadOnly == value) return;
             _isReadOnly = value;
             if (value && _isEditing) CancelEdit();
+            if (value && _rowSource is { } rowSource) CancelRowEdit(rowSource); // EditSession.Row.cs
         }
     }
     private bool _isReadOnly;
@@ -221,12 +222,20 @@ public sealed partial class EditSession
     {
         if (_isReadOnly) return false;
 
+        var target = _rowEditMode == KumikoRowEditMode.Row ? dataSource.GetRowKey(rowIndex) : null;
         if (_isEditing && !CommitEdit(_editDataSource ?? dataSource))
             return false;
 
         // A CellEndEdit handler may have started another edit while the commit finished: it ends here
         if (_isEditing)
             CancelEdit();
+
+        // An edit of another row commits the open row edit first (#351); its row may have moved meanwhile
+        if (_rowEditMode == KumikoRowEditMode.Row)
+        {
+            if (!LeaveRowFor(EditMode == KumikoEditMode.Form ? null : target)) return false;
+            if (target != null && !ReferenceEquals(dataSource.GetRowKey(rowIndex), target)) rowIndex = dataSource.IndexOfRowKey(target);
+        }
 
         // Form edit mode (#364): the trigger opens the record's form instead (EditSession.Form.cs)
         if (EditMode == KumikoEditMode.Form)
@@ -253,7 +262,8 @@ public sealed partial class EditSession
         _editItem = item;
         _editColumn = column;
         _originalValue = cellValue;
-        CurrentValidation = null;
+        // The message of a refused row (#351) goes on in the editor opened to correct it
+        CurrentValidation = _rowValidation != null && ReferenceEquals(item, _rowItem) && ReferenceEquals(column, _rowErrorColumn) ? _rowValidation : null;
 
         // Create the editor
         _activeEditor = CellEditorFactory.CreateEditor(column, cellValue, cellBounds, initialCharacter, TextSelectionMode,
@@ -379,6 +389,8 @@ public sealed partial class EditSession
         // 4. Write, then 5. let the item validate itself with the new value in place. The write raises
         // ViewChanged, which may move the row (ApplyViewChange); the events report the row the edit was made on.
         _isCommitting = true;
+        bool rowOpened = BeginRowWrite(dataSource, item); // EditSession.Row.cs (#351)
+        bool written = false;
         try
         {
             if (!dataSource.TrySetItemValue(item, column, newValue, out var writeError))
@@ -400,10 +412,12 @@ public sealed partial class EditSession
                 _warnedValue = newValue;
                 return Refuse(result, newValue);
             }
+            written = true;
         }
         finally
         {
             _isCommitting = false;
+            EndRowWrite(rowOpened, written, item, column, _originalValue, newValue);
         }
 
         var oldValue = _originalValue;
@@ -425,6 +439,7 @@ public sealed partial class EditSession
             ValidationFailed?.Invoke(this, new CellValidationEventArgs(
                 editedCell.Row, editedCell.Column, column, item, newValue, result, committed: true));
 
+        AfterRowWrite();
         return true;
     }
 
@@ -521,6 +536,12 @@ public sealed partial class EditSession
         if (rowIndex >= dataSource.RowCount || dataSource.IsNonDataRow(rowIndex)) return;
 
         var item = dataSource.GetItem(rowIndex);
+        if (_rowItem != null && !ReferenceEquals(_rowItem, item)) // the row edit of another row commits first (#351)
+        {
+            if (!LeaveRowFor(item)) return;
+            rowIndex = dataSource.IndexOfRowKey(item);
+            if (rowIndex < 0) return;
+        }
         if (column.IsComputedReadOnly(item)) return; // an expression or computer without a write-back (#378)
         if (IsLockedByResolver(item, column)) return; // a per-cell rule (#358)
         var currentValue = dataSource.GetCellValue(rowIndex, column);
@@ -546,8 +567,10 @@ public sealed partial class EditSession
         }
         result = MoreSevere(result, annotationResult);
 
+        bool rowOpened = BeginRowWrite(dataSource, item);
         if (!dataSource.TrySetItemValue(item, column, newValue, out var writeError))
         {
+            EndRowWrite(rowOpened, written: false, item, column, currentValue, newValue);
             RefuseToggle(rowIndex, columnIndex, column, item, currentValue, newValue,
                 CellValidationResult.Error(writeError ?? "The value could not be saved."));
             return;
@@ -557,10 +580,12 @@ public sealed partial class EditSession
         if (modelResult is { IsValid: false })
         {
             dataSource.TrySetItemValue(item, column, currentValue, out _);
+            EndRowWrite(rowOpened, written: false, item, column, currentValue, newValue);
             RefuseToggle(rowIndex, columnIndex, column, item, currentValue, newValue, modelResult);
             return;
         }
         result = MoreSevere(result, modelResult);
+        EndRowWrite(rowOpened, written: true, item, column, currentValue, newValue);
 
         NeedsRedraw?.Invoke(this, EventArgs.Empty);
         CellEndEdit?.Invoke(this, new CellEndEditEventArgs(
@@ -570,6 +595,7 @@ public sealed partial class EditSession
         if (result is { ErrorMessage: { Length: > 0 } })
             ValidationFailed?.Invoke(this, new CellValidationEventArgs(
                 rowIndex, columnIndex, column, item, newValue, result, committed: true));
+        AfterRowWrite();
     }
 
     /// <summary>

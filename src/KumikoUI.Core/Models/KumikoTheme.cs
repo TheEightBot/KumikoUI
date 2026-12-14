@@ -184,6 +184,7 @@ public static class KumikoTheme
             BusyOverlayColor = new KumikoColor(0, 0, 0, 200),
             RefreshIndicatorBackgroundColor = KumikoColor.Black,
             RefreshIndicatorColor = new KumikoColor(255, 255, 0),
+            EditingRowIndicatorColor = new KumikoColor(255, 255, 0),
         };
         // The suite-wide members come from the tokens (#447); the lines above are the grid-specific ones
         style.ApplyTokens(KumikoThemeTokens.HighContrast);

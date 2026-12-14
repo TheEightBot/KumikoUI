@@ -85,6 +85,8 @@ internal static class KumikoStringsJa
         CheckStateUnchecked = "チェックなし",
         CheckStateMixed = "一部チェック済み",
         AnnounceReadOnlyCell = "{0}、読み取り専用",
+        AnnounceRowSaved = "行を保存しました",
+        AnnounceRowRestored = "行の変更を破棄しました",
         AnnounceRowsDeleted = "{0} 行を削除しました",
         AnnounceRowDeleted = "行を削除しました",
         SearchPlaceholder = "グリッド内を検索",
