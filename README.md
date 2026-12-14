@@ -2532,6 +2532,7 @@ Each host captures the keyboard through a native input view, and that decides wh
 | Ctrl/Cmd+Shift+F (filter row) | Yes | Yes, with Cmd; claimed only while the row is shown | Yes (Ctrl or Meta) | Yes |
 | Arrows with Ctrl/Cmd or Alt (column headers, edges of the cells, row details) | Yes | Yes, with Cmd and Option; claimed ahead of the text system only while the grid uses one of the three and nothing edits text | Yes (Ctrl or Meta) | Yes |
 | Ctrl/Cmd+Shift+L (clear filters) | Yes | Yes, with Cmd; claimed only while the filter panel has something to clear | Yes (Ctrl or Meta) | Yes |
+| F1 to F12, and other letters and digits with Ctrl/Cmd (for `KeyBindings` and `PreviewKeyDown`) | Yes | Yes, with Cmd or Control (Control with A, C, V, X, Y or Z is left to the text system; with the keys above, use Cmd); what nothing handles goes on to the app | Yes (Ctrl or Meta) | Yes |
 
 On Android, pressing the grid gives it keyboard focus, so a hardware keyboard navigates it without opening an editor. The soft keyboard appears only while a cell editor or the filter popup's search box is open.
 
