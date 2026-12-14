@@ -99,7 +99,7 @@ class Driver:
         """Runs a program without a window, waits for it, and returns its exit code and output. log is a file on the Mac."""
         log = Path(log)
         log.parent.mkdir(parents=True, exist_ok=True)
-        pid = self.call("start", file=file, args=[str(a) for a in args], cwd=cwd, env=env or {}, log=shared(log))
+        pid = self.call("start", file=file, args=[str(a) for a in args], cwd=cwd, env=env or {}, log=shared(log), quiet=True)
         end = time.monotonic() + timeout
         while True:
             state = self.call("poll", pid=pid)

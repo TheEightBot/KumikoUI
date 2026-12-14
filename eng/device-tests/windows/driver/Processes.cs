@@ -32,6 +32,7 @@ internal static class Processes
         foreach (var (name, value) in request["env"]?.AsObject() ?? []) info.Environment[name] = (string?)value;
         var process = Process.Start(info) ?? throw new DriverException($"{info.FileName} did not start");
         Own(process);
+        if (log is not null && (bool?)request["quiet"] == true) process.PriorityClass = ProcessPriorityClass.BelowNormal; // and what it starts
         if (log is not null)
         {
             var writer = new StreamWriter(log) { AutoFlush = true };
