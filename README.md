@@ -64,6 +64,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 - [Scrolling](#scrolling)
 - [Incremental Loading](#incremental-loading)
 - [Remote Data](#remote-data)
+- [Tree Grid](#tree-grid-experimental)
 - [Empty View](#empty-view)
 - [Performance](#performance)
 - [Live Data](#live-data)
@@ -3152,6 +3153,35 @@ this contract and are not part of it yet.
 | `ReloadRemoteAsync()` | | Sends the current query again |
 
 The same is `kumiko.DataSource.Remote` (a `KumikoRemoteView`) for code that works with a `KumikoSource` directly.
+
+---
+
+## Tree Grid (experimental)
+
+`KumikoTreeGrid` shows items that have parents and children, one row per visible node. It is a control of its own on both hosts, built on the same engine as the data grid: columns, sorting, filtering, search, selection, editing, themes and frozen columns work the same way.
+
+```xml
+<kumiko:KumikoTreeGrid ItemsSource="{Binding Folders}" ChildrenPath="Children" IsExpandedByDefault="True">
+    <kumiko:KumikoTreeGrid.Columns>
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="240" />
+        <core:KumikoColumn Header="Size" PropertyName="Size" ColumnType="Numeric" TextAlignment="Right" />
+    </kumiko:KumikoTreeGrid.Columns>
+</kumiko:KumikoTreeGrid>
+```
+
+Say how items are related in one of three ways:
+
+| Data | Set |
+|---|---|
+| Each item has a collection of children; `ItemsSource` holds the roots | `ChildrenPath` |
+| A flat list in which each item names its parent | `IdPath` and `ParentIdPath`, and `RootParentId` when roots have a parent id other than null, such as `0` |
+| Anything else (delegates, an id comparer) | `HierarchyBinding`, a `KumikoHierarchyBinding` made in code; it wins over the paths |
+
+Paths are read through the [accessors](#native-aot-and-trimming) generated for a type marked `[KumikoGridItem]`, so they work under Native AOT and full trimming. Changes of observable collections at any level, of a replaced child collection and of a parent id update the rows; they must happen on the UI thread. An item whose parent is missing becomes a root.
+
+A tree is never grouped: it has no grouping properties, and adding a group to its `DataSource` throws an `InvalidOperationException`. To group the roots, make the group the root level of the data. Rows are not dragged, deleted or loaded from a remote source through the control; change the collections instead.
+
+The API is experimental and can change in a minor release. Using it reports `KUMIKOEXP002` until the project suppresses it; see [Experimental API](docs/VERSIONING.md#experimental-api).
 
 ---
 

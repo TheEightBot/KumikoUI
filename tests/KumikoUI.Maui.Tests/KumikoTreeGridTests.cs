@@ -1,0 +1,195 @@
+#pragma warning disable KUMIKOEXP002 // the tree grid under test
+using System.Collections;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Reflection;
+using KumikoUI.Core.Hierarchy;
+using KumikoUI.Core.Models;
+
+namespace KumikoUI.Maui.Tests;
+
+/// <summary>
+/// The MAUI <see cref="KumikoTreeGrid"/> (#461, #462): its properties reach the grid it draws through and follow it, and
+/// every way to describe a hierarchy shows the same rows. The rows themselves are tested in Core.
+/// </summary>
+public class KumikoTreeGridTests
+{
+    private sealed class Folder(string name, int id, int parent, params Folder[] children)
+    {
+        public string Name { get; set; } = name;
+        public int Id { get; } = id;
+        public int Parent { get; } = parent;
+        public ObservableCollection<Folder> Children { get; } = new(children);
+    }
+
+    private static readonly Folder s_b = new("b", 2, 1);
+    private static readonly Folder s_a = new("a", 1, 0, s_b);
+    private static readonly Folder s_c = new("c", 3, 0);
+
+    private static KumikoTreeGrid NewTree(bool expanded = true)
+    {
+        // No announcements: the screen reader is not implemented on the plain net10.0 test host.
+        var tree = new KumikoTreeGrid { AnnounceChanges = false, IsExpandedByDefault = expanded };
+        tree.Columns.Add(new KumikoColumn { Header = "Name", PropertyName = "Name" });
+        return tree;
+    }
+
+    private static string Rows(KumikoTreeGrid tree) =>
+        string.Join(" ", Enumerable.Range(0, tree.DataSource.RowCount).Select(r => ((Folder)tree.DataSource.GetItem(r)).Name));
+
+    [Fact]
+    public void ChildrenPath_ShowsTheChildren_WhateverTheOrderOfTheProperties()
+    {
+        var first = NewTree();
+        first.ChildrenPath = "Children";
+        first.ItemsSource = new[] { s_a, s_c };
+        var last = NewTree();
+        last.ItemsSource = new[] { s_a, s_c };
+        Assert.Equal("a c", Rows(last)); // nothing says how to find children yet
+        last.ChildrenPath = "Children";
+
+        Assert.Equal("a b c", Rows(first));
+        Assert.Equal("a b c", Rows(last));
+    }
+
+    [Fact]
+    public void ParentIdPath_WithARootValueFromXaml()
+    {
+        var tree = NewTree();
+        tree.IdPath = "Id";
+        tree.ParentIdPath = "Parent";
+        tree.RootParentId = "0";
+        tree.ItemsSource = new[] { s_b, s_a, s_c };
+
+        Assert.Equal("a b c", Rows(tree));
+        Assert.Empty(tree.DataSource.Tree!.Issues); // 0 is a root, not a missing parent
+    }
+
+    [Fact]
+    public void HierarchyBinding_WinsOverThePaths_AndNullGoesBackToThem()
+    {
+        var tree = NewTree();
+        tree.ChildrenPath = "Children";
+        tree.ItemsSource = new[] { s_a, s_c };
+        tree.HierarchyBinding = KumikoHierarchyBinding.FromChildren(_ => null);
+        Assert.Equal("a c", Rows(tree));
+
+        tree.HierarchyBinding = null;
+        Assert.Equal("a b c", Rows(tree));
+    }
+
+    [Fact]
+    public void IsExpandedByDefault_IsOff()
+    {
+        var tree = NewTree(expanded: false);
+        tree.ChildrenPath = "Children";
+        tree.ItemsSource = new[] { s_a, s_c };
+        Assert.False(new KumikoTreeGrid().IsExpandedByDefault);
+        Assert.Equal("a c", Rows(tree));
+
+        tree.IsExpandedByDefault = true;
+        Assert.Equal("a b c", Rows(tree));
+    }
+
+    [Fact]
+    public void ATreeIsNeverGrouped_EvenBeforeItHasAHierarchy() =>
+        Assert.Throws<InvalidOperationException>(() =>
+            new KumikoTreeGrid().DataSource.AddGroupDescription(new GroupDescription("Name")));
+
+    [Fact]
+    public void Content_CannotBeReplaced()
+    {
+        var tree = NewTree();
+        Assert.Same(tree.Grid, tree.Content);
+        Assert.Throws<InvalidOperationException>(() => tree.Content = new ContentView());
+    }
+
+    [Fact]
+    public void ForwardedProperties_HaveTheDefaultsOfTheDataGrid()
+    {
+        var tree = new KumikoTreeGrid();
+        var grid = new KumikoDataGrid();
+        foreach (string name in Forwarded())
+        {
+            object? own = typeof(KumikoTreeGrid).GetProperty(name)!.GetValue(tree);
+            object? expected = typeof(KumikoDataGrid).GetProperty(name)!.GetValue(grid);
+            if (expected is ICollection) Assert.Empty((ICollection)own!);
+            else if (expected is KumikoStyle) Assert.NotNull(own);
+            else Assert.Equal(expected, own);
+        }
+    }
+
+    [Fact]
+    public void ForwardedProperties_ReachTheGrid()
+    {
+        var tree = new KumikoTreeGrid();
+        tree.SetValue(KumikoTreeGrid.RowHeightProperty, 50d);
+        tree.SetValue(KumikoTreeGrid.AllowSortingProperty, false);
+        tree.SetValue(KumikoTreeGrid.SearchTextProperty, "x");
+        Assert.Equal(50d, tree.Grid.RowHeight);
+        Assert.Equal(50f, tree.GridStyle.RowHeight);
+        Assert.False(tree.Grid.AllowSorting);
+        Assert.Equal("x", tree.DataSource.SearchText);
+
+        var columns = new ObservableCollection<KumikoColumn> { new() { PropertyName = "Name" } };
+        tree.Columns = columns;
+        Assert.Same(columns, tree.Grid.Columns);
+        Assert.Single(tree.DataSource.Columns);
+        tree.Columns = null!;
+        Assert.Empty(tree.Columns);
+        Assert.Same(tree.Grid.Columns, tree.GetValue(KumikoTreeGrid.ColumnsProperty));
+    }
+
+    [Fact]
+    public void Theme_AssignedItsDefault_IsStillAnAssignment()
+    {
+        var tree = new KumikoTreeGrid();
+        Assert.True(tree.FollowSystemTheme);
+        tree.Theme = KumikoThemeMode.Light;
+        Assert.False(tree.FollowSystemTheme);
+
+        var style = new KumikoStyle();
+        tree.GridStyle = style;
+        Assert.Same(style, tree.GridStyle);
+        Assert.Same(style, tree.GetValue(KumikoTreeGrid.GridStyleProperty));
+    }
+
+    [Fact]
+    public void SelectedItem_IsTwoWay()
+    {
+        var tree = NewTree();
+        tree.ChildrenPath = "Children";
+        tree.ItemsSource = new[] { s_a, s_c };
+        var raised = new List<(object? Sender, int Added)>();
+        tree.SelectionChanged += (s, e) => raised.Add((s, e.AddedItems.Count));
+        var changed = new List<string?>();
+        ((INotifyPropertyChanged)tree).PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        tree.Selection.Select(s_b);
+        Assert.Same(s_b, tree.SelectedItem);
+        Assert.Contains("SelectedItem", changed);
+        Assert.Same(tree, Assert.Single(raised).Sender);
+
+        tree.SelectedItem = s_c;
+        Assert.Equal(new object[] { s_c }, tree.SelectedItems!.Cast<object>());
+
+        tree.SelectedItem = new Folder("other", 9, 0); // not in the tree
+        Assert.Null(tree.SelectedItem);
+    }
+
+    [Fact]
+    public void ScrollToItem_ExpandsTheAncestors()
+    {
+        var tree = NewTree(expanded: false);
+        tree.ChildrenPath = "Children";
+        tree.ItemsSource = new[] { s_a, s_c };
+        Assert.False(tree.ScrollToItem(s_b, expandAncestors: false));
+        Assert.True(tree.ScrollToItem(s_b));
+        Assert.Equal("a b c", Rows(tree));
+    }
+
+    private static IEnumerable<string> Forwarded() =>
+        ((IEnumerable<(BindableProperty Own, BindableProperty Inner)>)typeof(KumikoTreeGrid)
+            .GetField("s_forwarded", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!)
+        .Select(p => p.Own.PropertyName);
+}

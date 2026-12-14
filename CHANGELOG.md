@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Experimental (`KUMIKOEXP002`):** `KumikoTreeGrid` (#461, #462), a grid of hierarchical rows on .NET MAUI and the Uno Platform. `ChildrenPath` names the collection of children of each item, or `IdPath`, `ParentIdPath` and `RootParentId` describe a flat list in which each item names its parent; `HierarchyBinding` takes a `KumikoHierarchyBinding` made in code. Paths use the source-generated accessors, so they need no reflection. `IsExpandedByDefault` sets how nodes start. Sorting, filtering, searching, selection, editing, themes and the rest run on the data grid's engine, whose public API is unchanged. A tree refuses grouping (#469, [decision](docs/specs/469-tree-grid-grouping.md)).
+
 ## [1.1.0-preview.1] - 2026-12-14
 
 The first preview of 1.1: new features for the data grid and its engine, two new packages (KumikoUI.Export.Excel and KumikoUI.Data) and the fixes planned for 1.0.1. Nothing in the frozen 1.0.0 API was removed or changed. A preview carries no compatibility promise: API that is new here can still change before 1.1.0 ([docs/VERSIONING.md](docs/VERSIONING.md)). In particular, the control kernel API (#444 to #449, #453, #454) is experimental by that policy but does not carry the `[Experimental]` attribute yet; it will before 1.1.0, and apps that use it directly will then need the `KUMIKOEXP001` suppression.
