@@ -24,6 +24,13 @@ public sealed partial class KumikoSelectionModel
     }
 
     /// <summary>
+    /// <see cref="CheckAllState"/> for a reader that must not ask <see cref="CanSelectItem"/> about every row: while the
+    /// rows have not been counted, which drawing the header box does, some selected rows are "indeterminate".
+    /// </summary>
+    internal bool? KnownCheckAllState =>
+        _canSelectItem == null || _selectableCount >= 0 || !HasSelection ? CheckAllState : null;
+
+    /// <summary>
     /// Whether a tap on a row selects it. Default <c>true</c>. When <c>false</c>, a tap on a row, outside a selection
     /// column's check box, only moves the current cell (<see cref="HandleRowSelection"/> does not change the
     /// selection), so check boxes are the only way to select with the pointer. The keyboard is not affected.

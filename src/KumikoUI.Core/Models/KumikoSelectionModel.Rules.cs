@@ -66,6 +66,7 @@ public sealed partial class KumikoSelectionModel
     public void RefreshSelectability()
     {
         _selectableCount = -1;
+        SelectabilityVersion++;
         if (SelectsCells)
         {
             _cellView = null;
@@ -82,6 +83,9 @@ public sealed partial class KumikoSelectionModel
             foreach (var item in rejected) RemoveItem(item);
         });
     }
+
+    /// <summary>Goes up when <see cref="CanSelectItem"/> is set or <see cref="RefreshSelectability"/> is called.</summary>
+    internal int SelectabilityVersion { get; private set; }
 
     /// <summary>Whether <see cref="CanSelectItem"/> lets <paramref name="item"/> join the selection.</summary>
     internal bool IsSelectable(object item) => _canSelectItem == null || _canSelectItem(item);

@@ -108,6 +108,15 @@ internal sealed class KumikoSpokenElements(KumikoSemanticTree tree, Func<KumikoS
         if (id.Role == KumikoSemanticRole.Cell && tree.TryGetNode(node.Parent, out var row)) AddActions(row, node.Actions, buffer);
     }
 
+    /// <summary>
+    /// How the selection can change at a cell, which speaks for its row: the row's select, add and remove actions, none when the
+    /// row cannot be selected.
+    /// </summary>
+    public KumikoSemanticActions GetSelectionActions(in KumikoSemanticNode node) =>
+        node.Role == KumikoSemanticRole.Cell && tree.TryGetNode(node.Parent, out var row)
+            ? row.Actions & (KumikoSemanticActions.Select | KumikoSemanticActions.AddToSelection | KumikoSemanticActions.RemoveFromSelection)
+            : KumikoSemanticActions.None;
+
     /// <summary>Runs an action for the screen reader: on the element, or on the row of a cell that does not offer it itself.</summary>
     public bool Perform(in KumikoSemanticId id, KumikoSemanticActions action, string? text = null, int customId = 0)
     {

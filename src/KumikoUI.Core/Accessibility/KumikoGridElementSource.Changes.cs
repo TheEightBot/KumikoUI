@@ -22,6 +22,7 @@ public sealed partial class KumikoGridElementSource
     private OverlayState _lastOverlay;
     private KumikoStrings? _lastStrings;
     private int _lastStyleVersion;
+    private int _lastSelectability;
     private bool _lastEnabled;
 
     /// <summary>What <see cref="Poll"/> compares of the scroll position and the realized rows and columns.</summary>
@@ -53,6 +54,7 @@ public sealed partial class KumikoGridElementSource
         _lastOverlay = ReadOverlay();
         _lastStrings = Strings;
         _lastStyleVersion = Style.Version;
+        _lastSelectability = Selection.SelectabilityVersion;
         _lastEnabled = Input.IsEnabled;
     }
 
@@ -170,6 +172,12 @@ public sealed partial class KumikoGridElementSource
             Raise(KumikoSemanticsChangeKind.Structure | KumikoSemanticsChangeKind.Bounds | KumikoSemanticsChangeKind.State, Root);
             _lastStyleVersion = Style.Version;
             _lastEnabled = Input.IsEnabled;
+        }
+        if (Selection.SelectabilityVersion != _lastSelectability)
+        {
+            // Other rows can be selected now, and the selection raises no event unless it lost some
+            Raise(KumikoSemanticsChangeKind.State, Root);
+            _lastSelectability = Selection.SelectabilityVersion;
         }
         if (!ReferenceEquals(Strings, _lastStrings))
         {
