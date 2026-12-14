@@ -61,14 +61,19 @@ public partial class KumikoDataGrid : IKumikoSemanticsOwner
 #if ANDROID
         _host.HoverInterceptor = null;
 #endif
-        SetSemanticsAdapter(AccessibilityTreeMode == KumikoAccessibilityTreeMode.Off ? null : CreateSemanticsAdapter(platformView));
+        SetSemanticsAdapter(() => AccessibilityTreeMode == KumikoAccessibilityTreeMode.Off ? null : CreateSemanticsAdapter(platformView));
     }
 
-    /// <summary>Puts an adapter in place of the current one. Tests give their own.</summary>
-    internal void SetSemanticsAdapter(IKumikoSemanticsAdapter? adapter)
+    /// <summary>
+    /// Puts an adapter in place of the current one, which lets go of its native view first: the new one may be made for the
+    /// same view. Tests give their own.
+    /// </summary>
+    internal void SetSemanticsAdapter(Func<IKumikoSemanticsAdapter?> create)
     {
         bool had = _semanticsAdapter is not null;
         _semanticsAdapter?.Dispose();
+        _semanticsAdapter = null;
+        var adapter = create();
         _semanticsAdapter = adapter;
         if (had || adapter is not null) SyncSemanticsElement(adapter is not null);
     }

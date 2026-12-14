@@ -180,6 +180,7 @@ internal static class KumikoStringsZhHans
         EditFormChecked = "已勾选",
         EditFormUnchecked = "未勾选",
         EditFormCannotAdd = "无法添加记录。",
+        EditFormRowGone = "行已重新加载，因此无法再保存此表单。请取消后重新打开该记录。",
         AnnounceEditFormSaved = "已保存",
         // #376 input masks
         EnterCompleteValue = "请输入完整的值。",

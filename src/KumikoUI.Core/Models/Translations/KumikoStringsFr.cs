@@ -180,6 +180,7 @@ internal static class KumikoStringsFr
         EditFormChecked = "Coché",
         EditFormUnchecked = "Non coché",
         EditFormCannotAdd = "Impossible d'ajouter l'enregistrement.",
+        EditFormRowGone = "Les lignes ont été rechargées et ce formulaire ne peut plus être enregistré. Annulez et ouvrez de nouveau l'enregistrement.",
         AnnounceEditFormSaved = "Enregistré",
         // #376 input masks
         EnterCompleteValue = "Saisissez une valeur complète.",

@@ -2292,6 +2292,8 @@ KumikoUI.Core.Models.KumikoStrings.EditFormNewTitle.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormNewTitle.init -> void
 KumikoUI.Core.Models.KumikoStrings.EditFormNoValue.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormNoValue.init -> void
+KumikoUI.Core.Models.KumikoStrings.EditFormRowGone.get -> string!
+KumikoUI.Core.Models.KumikoStrings.EditFormRowGone.init -> void
 KumikoUI.Core.Models.KumikoStrings.EditFormSave.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormSave.init -> void
 KumikoUI.Core.Models.KumikoStrings.EditFormTitle.get -> string!

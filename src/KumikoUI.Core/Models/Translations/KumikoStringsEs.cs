@@ -180,6 +180,7 @@ internal static class KumikoStringsEs
         EditFormChecked = "Marcado",
         EditFormUnchecked = "No marcado",
         EditFormCannotAdd = "No se pudo agregar el registro.",
+        EditFormRowGone = "Las filas se han vuelto a cargar, por lo que este formulario ya no se puede guardar. Cancele y abra el registro de nuevo.",
         AnnounceEditFormSaved = "Guardado",
         // #376 input masks
         EnterCompleteValue = "Introduzca un valor completo.",

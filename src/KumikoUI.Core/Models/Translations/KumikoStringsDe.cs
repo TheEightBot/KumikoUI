@@ -181,6 +181,7 @@ internal static class KumikoStringsDe
         EditFormChecked = "Aktiviert",
         EditFormUnchecked = "Deaktiviert",
         EditFormCannotAdd = "Der Datensatz konnte nicht hinzugefügt werden.",
+        EditFormRowGone = "Die Zeilen wurden neu geladen, daher kann dieses Formular nicht mehr gespeichert werden. Brechen Sie ab und öffnen Sie den Datensatz erneut.",
         AnnounceEditFormSaved = "Gespeichert",
         // #376 input masks
         EnterCompleteValue = "Geben Sie einen vollständigen Wert ein.",

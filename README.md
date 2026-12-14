@@ -2532,6 +2532,7 @@ Each host captures the keyboard through a native input view, and that decides wh
 | Ctrl/Cmd+Shift+F (filter row) | Yes | Yes, with Cmd; claimed only while the row is shown | Yes (Ctrl or Meta) | Yes |
 | Arrows with Ctrl/Cmd or Alt (column headers, edges of the cells, row details) | Yes | Yes, with Cmd and Option; claimed ahead of the text system only while the grid uses one of the three and nothing edits text | Yes (Ctrl or Meta) | Yes |
 | Ctrl/Cmd+Shift+L (clear filters) | Yes | Yes, with Cmd; claimed only while the filter panel has something to clear | Yes (Ctrl or Meta) | Yes |
+| F1 to F12, and other letters and digits with Ctrl/Cmd (for `KeyBindings` and `PreviewKeyDown`) | Yes | Yes, with Cmd or Control (Control with A, C, V, X, Y or Z is left to the text system; with the keys above, use Cmd); what nothing handles goes on to the app | Yes (Ctrl or Meta) | Yes |
 
 On Android, pressing the grid gives it keyboard focus, so a hardware keyboard navigates it without opening an editor. The soft keyboard appears only while a cell editor or the filter popup's search box is open.
 
@@ -4154,6 +4155,12 @@ then come with one request.
 - **One way to load at a time.** While a virtual source is set, setting `PageSize`, `IncrementalSource` or `RemoteSource`
   throws `InvalidOperationException`, and the other way around. `ItemsSource` is kept aside and comes back when
   `VirtualSource` is cleared.
+- **Edits.** A row with an open editor, row edit or edit form keeps its item until the edit ends: it is not dropped when it is
+  scrolled far away, and a reload of its rows waits until `CellValueChanged` and `RowEditEnded` were handled. Save in
+  those handlers; one that saves in the background calls `InvalidateRange` when it is done. A sort, a filter or anything
+  else that takes the row away commits the edit first, or cancels it when its value is refused. A form is saved, or
+  canceled when nothing was changed; one with a refused field stays open with what was typed and says that it can no
+  longer be saved (`KumikoStrings.EditFormRowGone`).
 
 | Member | Default | Meaning |
 |---|---|---|

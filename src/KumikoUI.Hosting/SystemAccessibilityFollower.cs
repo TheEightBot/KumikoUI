@@ -6,7 +6,8 @@ namespace KumikoUI.Hosting;
 /// <summary>
 /// The part of following the system's contrast and text size that both hosts share (#367): which theme the system asks
 /// for, which scale the grid draws at, and when to listen to the system (only while the control is attached and follows
-/// one of the two).
+/// one of the two). The system's notifications outlive the control, so they reach the follower through a weak reference: a
+/// control that is dropped without being disconnected can still be collected.
 /// </summary>
 internal sealed class SystemAccessibilityFollower
 {
@@ -20,6 +21,13 @@ internal sealed class SystemAccessibilityFollower
         _settings = settings;
         _changed = changed;
     }
+
+    /// <summary>Whether the control follows the system's theme at all; contrast matters only then.</summary>
+    public bool FollowTheme
+    {
+        get;
+        set { field = value; UpdateSubscription(); }
+    } = true;
 
     /// <summary>Whether the system's contrast setting picks the theme (the hosts' <c>FollowSystemContrast</c>).</summary>
     public bool FollowContrast
@@ -71,10 +79,17 @@ internal sealed class SystemAccessibilityFollower
 
     private void UpdateSubscription()
     {
-        bool wanted = _attached && (FollowContrast || TextScaling == KumikoTextScaling.FollowSystem);
+        bool wanted = _attached && (FollowTheme && FollowContrast || TextScaling == KumikoTextScaling.FollowSystem);
         if (wanted == _subscribed) return;
         _subscribed = wanted;
-        if (wanted) _settings.Subscribe(_changed);
+        if (wanted) _settings.Subscribe(Notify(new WeakReference<SystemAccessibilityFollower>(this), _settings));
         else _settings.Unsubscribe();
     }
+
+    // Static, so the delegate the system holds cannot capture the follower
+    private static Action Notify(WeakReference<SystemAccessibilityFollower> follower, ISystemAccessibilitySettings settings) => () =>
+    {
+        if (follower.TryGetTarget(out var target)) target._changed();
+        else settings.Unsubscribe();
+    };
 }
