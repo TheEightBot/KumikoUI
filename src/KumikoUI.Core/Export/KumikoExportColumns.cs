@@ -36,7 +36,7 @@ internal static class KumikoExportColumns
     {
         if (options.Columns != null) return options.Columns.Where(c => c != null).ToList();
 
-        var chosen = InPaneOrder(source.Columns.Where(c => (options.IncludeHiddenColumns || c.IsVisible) && IsExportable(c)));
+        var chosen = InPaneOrder(source.Columns.Where(c => (options.IncludeHiddenColumns || c.IsShown) && IsExportable(c)));
         return options.ColumnFilter == null ? chosen : chosen.Where(options.ColumnFilter).ToList();
     }
 }

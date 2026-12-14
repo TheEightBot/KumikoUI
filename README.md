@@ -1612,7 +1612,7 @@ A grouped column repeats in every row what its group header says. Set `ShowGroup
 </kumiko:KumikoDataGrid>
 ```
 
-The column's `IsVisible` does not change, so a saved layout keeps what the user chose; `KumikoColumn.IsShown` tells what the grid shows now. A column is hidden when its `PropertyName` is that of a grouping level, also when the level has a `KeySelector`: with one that groups dates by year, say, leave `ShowGroupedColumns` on to keep the dates in the rows. Copied rows leave the hidden column out, as on screen, and the search skips it. Exports still write it. The column chooser lists it as checked and locked.
+The column's `IsVisible` does not change, so a saved layout keeps what the user chose; `KumikoColumn.IsShown` tells what the grid shows now. A column is hidden when its `PropertyName` is that of a grouping level, also when the level has a `KeySelector`: with one that groups dates by year, say, leave `ShowGroupedColumns` on to keep the dates in the rows. Copied rows and exports leave the hidden column out, as on screen, and the search skips it; `IncludeHiddenColumns` exports it. The column chooser lists it as checked and locked.
 
 ### Grouping by the user
 
