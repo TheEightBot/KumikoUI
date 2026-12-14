@@ -50,7 +50,7 @@ public sealed partial class KumikoInputController
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(dataSource);
-        return CommitEditBeforeViewChange(dataSource, selection) && CanClearCells(selection) &&
+        return CanClearCells(selection) && CommitEditBeforeViewChange(dataSource, selection) && CanClearCells(selection) &&
             ClearCells(null, scroll, selection, style, dataSource);
     }
 
@@ -72,7 +72,7 @@ public sealed partial class KumikoInputController
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(dataSource);
-        if (!CommitEditBeforeViewChange(dataSource, selection) || !CanClearCells(selection)) return false;
+        if (!CanClearCells(selection) || !CommitEditBeforeViewChange(dataSource, selection) || !CanClearCells(selection)) return false;
         var selected = selection.CellSelection.State;
         if (CellBlock.ToCopy(selection) is not { } block || !CopySelection(selection, dataSource)) return false;
 
@@ -80,9 +80,10 @@ public sealed partial class KumikoInputController
         return ReferenceEquals(selected, selection.CellSelection.State) && ClearCells(block, scroll, selection, style, dataSource);
     }
 
-    /// <summary>Whether there are selected cells that could be cleared.</summary>
+    /// <summary>Whether there are selected cells that could be cleared. The new-item row (#348) is not among them: while it is
+    /// current, the cells that are still selected are not what the user looks at.</summary>
     private bool CanClearCells(KumikoSelectionModel selection) =>
-        _editSession != null && !GridReadOnly && selection.SelectsCells && !selection.CellSelection.IsEmpty;
+        _editSession != null && !GridReadOnly && !selection.IsNewRowCurrent && selection.SelectsCells && !selection.CellSelection.IsEmpty;
 
     /// <summary>Whether the Delete key clears cells.</summary>
     private bool CanClearByKey(KumikoSelectionModel selection) => AllowCellClearing && CanClearCells(selection);

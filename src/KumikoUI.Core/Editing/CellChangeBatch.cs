@@ -8,7 +8,7 @@ namespace KumikoUI.Core.Editing;
 /// A change of many cells at once (#350): the targets are captured by item, each value is converted and validated like an
 /// edit's, and everything is written in one update of the source.
 /// </summary>
-internal sealed class CellChangeBatch(EditSession session, KumikoSource source)
+internal sealed partial class CellChangeBatch(EditSession session, KumikoSource source)
 {
     /// <summary>The most cells one change may hold; every one is kept until its event was handled.</summary>
     public const int MaxCells = 1_000_000;
@@ -73,11 +73,13 @@ internal sealed class CellChangeBatch(EditSession session, KumikoSource source)
         writes.RemoveAll(cell => Equals(cell.Value, cell.OldValue));
         if (writes.Count == 0) return null;
 
+        bool all = errorBehavior == PasteErrorBehavior.AbortAll;
         using (source.BeginUpdate())
         {
+            BeginRows(writes);
             int done = 0;
             bool failed = false;
-            for (; done < writes.Count && !(failed && errorBehavior == PasteErrorBehavior.AbortAll); done++)
+            for (; done < writes.Count && !(failed && all); done++)
             {
                 var cell = writes[done];
                 if (source.TrySetItemValue(cell.Item, cell.Column, cell.Value, out var error)) continue;
@@ -86,7 +88,7 @@ internal sealed class CellChangeBatch(EditSession session, KumikoSource source)
             }
 
             // The items check themselves once every new value is in place, so cells that belong together agree
-            if (!failed || errorBehavior == PasteErrorBehavior.SkipInvalid)
+            if (!failed || !all)
             {
                 foreach (var cell in writes.Where(cell => cell.Error == null))
                 {
@@ -98,23 +100,32 @@ internal sealed class CellChangeBatch(EditSession session, KumikoSource source)
                 }
             }
 
+            // Only the cells of accepted rows may stay: a row is judged without the cells that were refused above
+            if (failed && !all) Restore(writes.Where(cell => cell.Error != null));
+            var restored = writes.Where(cell => cell.Error != null).ToHashSet();
+            if ((!failed || !all) && EndRows(stopAtFirst: all)) failed = true;
+
             if (failed)
             {
-                bool all = errorBehavior == PasteErrorBehavior.AbortAll;
-                for (int i = done - 1; i >= 0; i--)
-                {
-                    if (all || writes[i].Error != null)
-                        source.TrySetItemValue(writes[i].Item, writes[i].Column, writes[i].OldValue, out _);
-                }
-                if (all) return writes.First(cell => cell.Error != null);
+                CancelOpenRows();
+                Restore(all ? writes.Take(done) : writes.Where(cell => cell.Error != null && !restored.Contains(cell)));
+                if (all) return FirstRefused(writes);
                 _invalid.AddRange(writes.Where(cell => cell.Error != null));
             }
         }
 
         foreach (var cell in writes.Where(cell => cell.Error == null))
             _changes.Add(new KumikoCellChange(cell.Item, cell.Column, cell.OldValue, cell.Value));
+        session.RecordChanges(_changes, source); // one step to undo (#363)
         session.RaiseValuesChanged(_changes, source);
+        ReportRows();
         return null;
+    }
+
+    /// <summary>Writes the values back that the cells had, the last one first.</summary>
+    private void Restore(IEnumerable<KumikoPendingCell> cells)
+    {
+        foreach (var cell in cells.Reverse()) source.TrySetItemValue(cell.Item, cell.Column, cell.OldValue, out _);
     }
 
     /// <summary>The column's <see cref="KumikoColumn.ClearValue"/>, else null where the type takes it, else the type's default.</summary>

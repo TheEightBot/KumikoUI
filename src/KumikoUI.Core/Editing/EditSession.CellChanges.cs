@@ -7,16 +7,17 @@ namespace KumikoUI.Core.Editing;
 public sealed partial class EditSession
 {
     /// <summary>
-    /// Whether a value can be written to a cell without its editor: the column is editable and has somewhere to write, and
+    /// Whether a value can be written to a cell without its editor: the cell is not read-only and has somewhere to write, and
     /// no <see cref="CellBeginEdit"/> handler cancels.
     /// </summary>
     internal bool CanChangeCell(int row, int columnIndex, KumikoColumn column, object item, KumikoSource dataSource, out object? value)
     {
         value = null;
-        if (_isReadOnly || column.IsReadOnly || !column.HasWriteTarget || column.IsComputedReadOnly(item)) return false;
+        if (!column.HasWriteTarget || IsCellReadOnly(item, column)) return false;
         if (column.IsChrome || column.ColumnType is KumikoColumnType.Image or KumikoColumnType.ProgressBar) return false;
         if (column is { EditorFactory: null, EditorDescriptor: null } &&
-            (column.ColumnType == KumikoColumnType.Template || column.CustomCellRenderer is Rendering.IInteractiveCellRenderer)) return false;
+            (column.ColumnType is KumikoColumnType.Template or KumikoColumnType.Hyperlink or KumikoColumnType.Sparkline ||
+             column.CustomCellRenderer is Rendering.IInteractiveCellRenderer)) return false;
         if (column.WritesToPropertyPath && !column.ResolvePath(item.GetType()).CanWrite(item)) return false;
 
         value = dataSource.GetCellValue(row, column);
@@ -45,9 +46,14 @@ public sealed partial class EditSession
             if (!columnIndexes.TryGetValue(change.Column, out int column))
                 columnIndexes[change.Column] = column = IndexOfColumn(dataSource, change.Column);
             handlers(this, new CellValueChangedEventArgs(
-                dataSource.IndexOfRowKey(change.Item), column, change.Column, change.OldValue, change.NewValue));
+                dataSource.IndexOfRowKey(change.Item), column, change.Column, change.OldValue, change.NewValue)
+                { Item = change.Item });
         }
     }
+
+    /// <summary>Records the changes as one step of <see cref="UndoStack"/>; nothing while undo is not in use.</summary>
+    internal void RecordChanges(IReadOnlyList<KumikoCellChange> changes, KumikoSource dataSource) =>
+        _undoStack?.RecordRow(dataSource, changes);
 
     /// <summary>
     /// Reports a value that was refused outside an editor. An editor that is open on the cell takes its text and shows the

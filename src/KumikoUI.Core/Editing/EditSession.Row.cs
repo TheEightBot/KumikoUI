@@ -167,14 +167,7 @@ public sealed partial class EditSession
     {
         using (source.BeginUpdate())
         {
-            try
-            {
-                _rowEditable?.CancelEdit();
-            }
-            catch (Exception ex) when (ex is not (OutOfMemoryException or InsufficientExecutionStackException))
-            {
-                System.Diagnostics.Trace.TraceWarning($"KumikoUI: CancelEdit of {item.GetType().FullName} threw: {ex.Message}");
-            }
+            if (_rowEditable != null) TryCancelEdit(_rowEditable, item);
 
             // Items without IEditableObject, columns it does not cover (a value setter), an empty CancelEdit
             for (int i = _rowChanges.Count - 1; i >= 0; i--)
@@ -311,17 +304,35 @@ public sealed partial class EditSession
         source.ViewChanged += OnRowViewChanged;
         source.ItemsReplacing += EndRowEditNow;
         source.NewRowHiding += EndRowEditNow;
-        if (item is IEditableObject editable)
+        _rowEditable = TryBeginEdit(item);
+    }
+
+    /// <summary>Opens the edit of an item that has one; null for other items, and when it threw.</summary>
+    internal static IEditableObject? TryBeginEdit(object item)
+    {
+        if (item is not IEditableObject editable) return null;
+        try
         {
-            try
-            {
-                editable.BeginEdit();
-                _rowEditable = editable;
-            }
-            catch (Exception ex) when (ex is not (OutOfMemoryException or InsufficientExecutionStackException))
-            {
-                System.Diagnostics.Trace.TraceWarning($"KumikoUI: BeginEdit of {item.GetType().FullName} threw: {ex.Message}");
-            }
+            editable.BeginEdit();
+            return editable;
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or InsufficientExecutionStackException))
+        {
+            System.Diagnostics.Trace.TraceWarning($"KumikoUI: BeginEdit of {item.GetType().FullName} threw: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>Cancels an item's edit; what it throws is traced.</summary>
+    internal static void TryCancelEdit(IEditableObject editable, object item)
+    {
+        try
+        {
+            editable.CancelEdit();
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or InsufficientExecutionStackException))
+        {
+            System.Diagnostics.Trace.TraceWarning($"KumikoUI: CancelEdit of {item.GetType().FullName} threw: {ex.Message}");
         }
     }
 
@@ -349,11 +360,7 @@ public sealed partial class EditSession
         else if (opened)
         {
             var source = _rowSource!;
-            try { _rowEditable?.CancelEdit(); }
-            catch (Exception ex) when (ex is not (OutOfMemoryException or InsufficientExecutionStackException))
-            {
-                System.Diagnostics.Trace.TraceWarning($"KumikoUI: CancelEdit of {item.GetType().FullName} threw: {ex.Message}");
-            }
+            if (_rowEditable != null) TryCancelEdit(_rowEditable, item);
             ForgetRow(source);
         }
     }

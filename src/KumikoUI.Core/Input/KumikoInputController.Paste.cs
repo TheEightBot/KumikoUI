@@ -64,7 +64,8 @@ public sealed partial class KumikoInputController
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(dataSource);
-        if (!CommitEditBeforeViewChange(dataSource, selection) || !CanPaste(selection, dataSource)) return Task.FromResult(false);
+        if (!CanPaste(selection, dataSource) || !CommitEditBeforeViewChange(dataSource, selection) || !CanPaste(selection, dataSource))
+            return Task.FromResult(false);
 
         int request = ++_pasteRequest;
         if (StartClipboardRead(Clipboard!) is not { } read) return Task.FromResult(false);
@@ -93,7 +94,7 @@ public sealed partial class KumikoInputController
             dataSource.ViewChanged -= OnViewChanged;
         }
 
-        if (stale || request != _pasteRequest || _editSession is not { IsEditing: false } || !CanPaste(selection, dataSource)) return false;
+        if (stale || request != _pasteRequest || _editSession is not { IsEditing: false, IsRowEditing: false } || !CanPaste(selection, dataSource)) return false;
         return Paste(text, scroll, selection, style, dataSource);
     }
 
@@ -107,7 +108,7 @@ public sealed partial class KumikoInputController
     }
 
     private bool CanPaste(KumikoSelectionModel selection, KumikoSource dataSource) =>
-        Clipboard != null && _editSession != null && !GridReadOnly &&
+        Clipboard != null && _editSession != null && !GridReadOnly && !selection.IsNewRowCurrent &&
         ((selection.SelectsCells && !selection.CellSelection.IsEmpty) || IsDataCell(selection.CurrentCell, dataSource));
 
     private static bool IsDataCell(CellPosition cell, KumikoSource dataSource) =>
