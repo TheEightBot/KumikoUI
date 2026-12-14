@@ -22,7 +22,6 @@ class Desktop {
   primary = 'Mouse';
   wheelPixelsPerNotch = 100;
   command = 'Meta';
-  pageGap = 'Uno\'s macOS bridge loses the tree of the whole window after a page change (docs/uno/verification.md, F4, #277)';
   gridRole = 'AXTable';
   can = new Set(['mouse', 'touch', 'pinch', 'wheel', 'keyboard', 'hardwareKeys', 'ime', 'clipboard', 'contrast', 'textSize', 'theme', 'cursor', 'announce', 'platformTree', 'tabOut', 'clipboardRefusal']);
   reasons = {

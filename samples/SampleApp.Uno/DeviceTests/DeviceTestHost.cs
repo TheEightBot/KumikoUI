@@ -81,6 +81,7 @@ internal static partial class DeviceTestHost
         {
             case "ping": return s_frame is not null; // the browser can call before the window is there
             case "scene": return ShowScene(args);
+            case "plain": return ShowPlainPage(Text(args, "name"));
             case "page": return ShowPage(Text(args, "tag"));
             case "set":
                 foreach (var (name, value) in args["options"]!.AsObject()) DeviceTestScenes.Set(Grid, name, value!.GetValue<string>());
@@ -156,6 +157,18 @@ internal static partial class DeviceTestHost
         s_events.Clear();
         s_frame!.Content = new Page { Content = page };
         Watch(view);
+        return true;
+    }
+
+    /// <summary>A page without a grid: what Uno itself does there tells its defects from the grid's.</summary>
+    private static JsonNode ShowPlainPage(string name)
+    {
+        var box = new TextBox { Name = name, Text = "plain", Width = 200 };
+        AutomationProperties.SetName(box, name);
+        var panel = new StackPanel { Padding = SafeArea() };
+        panel.Children.Add(box);
+        panel.Children.Add(new Button { Content = "Button of " + name });
+        s_frame!.Content = new Page { Content = panel };
         return true;
     }
 

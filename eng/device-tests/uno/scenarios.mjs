@@ -628,11 +628,19 @@ check('a11y.tree', 'the platform lists the grid by name, with its size and curre
 });
 
 check('a11y.tree', 'the grid is still in the platform tree after the app went to another page', ['platformTree'], async t => {
-  if (t.device.pageGap) throw new Unavailable(t.device.pageGap);
   await t.scene();
   await until('the grid is in the platform tree', () => gridElement(t));
   await t.scene({ rows: 50 });
-  await until('the grid of the new page is there', async () => /50 rows/.test(`${(await gridElement(t)).description}`));
+  await until('the grid of the new page is there', async () => /50 rows/.test(`${(await gridElement(t)).description}`)).catch(async e => {
+    // Is it the grid, or does Uno lose any page? Two pages without a grid tell.
+    await t.device.restart();
+    const listed = async name => (await t.device.tree()).some(n => n.name.includes(name));
+    await t.app('plain', { name: 'Plain one' });
+    await until('a page without a grid is in the platform tree', () => listed('Plain one'));
+    await t.app('plain', { name: 'Plain two' });
+    if (await until('the second page', () => listed('Plain two'), 5000).catch(() => false)) throw e;
+    throw new Unavailable('Uno loses the tree of the whole window after a page change, also from one page without a grid to another (checked in this run; docs/uno/verification.md, F4, #277)');
+  });
 });
 
 const cellNode = (tree, text) => tree.find(n => n.name.includes(text) || (n.value ?? '').toString().includes(text));
@@ -681,8 +689,16 @@ check('a11y.focus', 'the grid is the focused element while it has the keyboard',
   await t.scene();
   await t.press(await t.cell(1, 'Name'));
   await t.wait('the grid has the focus', s => s.current?.[0] === 1, ['focused']);
-  if (t.device.focusGap) throw new Unavailable(t.device.focusGap);
-  await until('the platform tells the grid is focused', async () => (await t.device.tree()).some(n => n.focused && n.name.includes('Device test')));
+  await until('the platform tells the grid is focused', async () => (await t.device.tree()).some(n => n.focused && n.name.includes('Device test'))).catch(async e => {
+    // Is it the grid, or does Uno tell the focus of no element? A text box on a page without a grid tells.
+    await t.device.restart();
+    await t.app('plain', { name: 'Plain box' });
+    const box = async () => (await t.device.tree()).find(n => n.name.includes('Plain box'));
+    await until('the text box is in the platform tree', box);
+    t.ok(await t.app('focus', { name: 'Plain box' }), 'the text box takes no focus');
+    if (await until('the focus of the text box', async () => (await box()).focused, 5000).catch(() => false)) throw e;
+    throw new Unavailable('Uno does not tell the platform which element has the focus, for a plain text box on a page without a grid either (checked in this run)');
+  });
 });
 
 check('a11y.focus', 'a cell is edited with the keyboard while assistive technology is on', ['platformTree', 'keyboard'], async t => {
