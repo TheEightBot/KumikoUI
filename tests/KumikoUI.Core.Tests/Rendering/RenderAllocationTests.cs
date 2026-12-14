@@ -384,6 +384,16 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_AnAutomaticHeaderHeight_AllocatesNothing()
+    {
+        // The text itself is drawn through the context's layout cache (SkiaResourceCache); measuring is cached per column (#379).
+        var grid = CreateGrid(featured: false);
+        grid.Style.HeaderTextWrap = KumikoUI.Core.Rendering.KumikoTextWrap.Word;
+        grid.Style.AutoHeaderHeight = true;
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
     public void SteadyState_ThreeBandLevelsAcrossPanes_AllocatesNothing()
     {
         // Header bands (#346) over all three panes, one with its own style, and columns without a band.

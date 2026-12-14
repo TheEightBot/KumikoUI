@@ -929,6 +929,8 @@ KumikoUI.Core.Models.KumikoColumn.Expression.get -> string?
 KumikoUI.Core.Models.KumikoColumn.Expression.set -> void
 KumikoUI.Core.Models.KumikoColumn.GetUnboundValue(object! item) -> object?
 KumikoUI.Core.Models.KumikoColumn.HasUnboundValue(object! item) -> bool
+KumikoUI.Core.Models.KumikoColumn.HeaderTextWrap.get -> KumikoUI.Core.Rendering.KumikoTextWrap?
+KumikoUI.Core.Models.KumikoColumn.HeaderTextWrap.set -> void
 KumikoUI.Core.Models.KumikoColumn.IsUnbound.get -> bool
 KumikoUI.Core.Models.KumikoColumn.IsUnbound.set -> void
 KumikoUI.Core.Models.KumikoColumn.SetUnboundValue(object! item, object? value) -> void
@@ -1529,6 +1531,10 @@ KumikoUI.Core.Models.KumikoStyle.FilterRowPlaceholderColor.get -> KumikoUI.Core.
 KumikoUI.Core.Models.KumikoStyle.FilterRowPlaceholderColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.FilterRowTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Models.KumikoStyle.FilterRowTextColor.set -> void
+KumikoUI.Core.Models.KumikoStyle.HeaderMaxLines.get -> int
+KumikoUI.Core.Models.KumikoStyle.HeaderMaxLines.set -> void
+KumikoUI.Core.Models.KumikoStyle.HeaderTextWrap.get -> KumikoUI.Core.Rendering.KumikoTextWrap
+KumikoUI.Core.Models.KumikoStyle.HeaderTextWrap.set -> void
 KumikoUI.Core.Models.KumikoStyle.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Core.Models.KumikoStyle.HorizontalScrollBarVisibility.set -> void
 KumikoUI.Core.Models.KumikoStyle.LoadMoreErrorTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
@@ -1577,8 +1583,12 @@ KumikoUI.Core.Models.KumikoStyle.ShowGroupPanel.get -> bool
 KumikoUI.Core.Models.KumikoStyle.ShowGroupPanel.set -> void
 KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.set -> void
+KumikoUI.Core.Models.KumikoStyleOptions.AutoHeaderHeight.get -> bool?
+KumikoUI.Core.Models.KumikoStyleOptions.AutoHeaderHeight.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.FilterPanelVisibility.get -> KumikoUI.Core.Models.KumikoFilterPanelVisibility?
 KumikoUI.Core.Models.KumikoStyleOptions.FilterPanelVisibility.set -> void
+KumikoUI.Core.Models.KumikoStyleOptions.HeaderTextWrap.get -> KumikoUI.Core.Rendering.KumikoTextWrap?
+KumikoUI.Core.Models.KumikoStyleOptions.HeaderTextWrap.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility?
 KumikoUI.Core.Models.KumikoStyleOptions.HorizontalScrollBarVisibility.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.ShowEmptyView.get -> bool?
@@ -2050,6 +2060,8 @@ KumikoUI.Core.Input.KumikoGroupingDropEventArgs.Group.get -> KumikoUI.Core.Model
 KumikoUI.Core.Input.KumikoGroupingDropEventArgs.InsertIndex.get -> int
 KumikoUI.Core.Input.KumikoGroupingDropEventArgs.KumikoGroupingDropEventArgs(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.GroupDescription! group, int insertIndex) -> void
 KumikoUI.Core.Models.KumikoStyle.ApplyTokens(KumikoUI.Core.Models.KumikoThemeTokens! tokens) -> void
+KumikoUI.Core.Models.KumikoStyle.AutoHeaderHeight.get -> bool
+KumikoUI.Core.Models.KumikoStyle.AutoHeaderHeight.set -> void
 KumikoUI.Core.Models.KumikoThemeTokens
 KumikoUI.Core.Models.KumikoThemeTokens.<Clone>$() -> KumikoUI.Core.Models.KumikoThemeTokens!
 KumikoUI.Core.Models.KumikoThemeTokens.Accent.get -> KumikoUI.Core.Rendering.KumikoColor

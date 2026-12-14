@@ -21,7 +21,7 @@ internal readonly struct KumikoGridGeometry
     /// <summary>Top of the column header row, below the header bands; a column without a band above it draws its header from higher up.</summary>
     public float ColumnHeaderTop { get; private init; }
 
-    /// <summary>Bottom of the column header row (<see cref="KumikoStyle.HeaderHeight"/> below its top).</summary>
+    /// <summary>Bottom of the column header row (<see cref="KumikoStyle.HeaderHeight"/> below its top, or more with <see cref="KumikoStyle.AutoHeaderHeight"/>).</summary>
     public float ColumnHeaderBottom { get; private init; }
 
     /// <summary>Height of the filter row, directly under the column headers; 0 when it is not shown.</summary>
@@ -58,7 +58,7 @@ internal readonly struct KumikoGridGeometry
     {
         float filterRow = style.ShowFilterRow ? Math.Max(0f, style.FilterRowHeight) : 0f;
         float columnHeaderTop = source is { BandDepth: > 0 and var bandDepth } ? bandDepth * Math.Max(0f, style.BandHeaderHeight) : 0f;
-        float columnHeaderBottom = columnHeaderTop + style.HeaderHeight;
+        float columnHeaderBottom = columnHeaderTop + (source?.GetHeaderRowHeight(style) ?? style.HeaderHeight);
         float headerBottom = columnHeaderBottom + filterRow;
         return new KumikoGridGeometry
         {

@@ -37,6 +37,7 @@
                                Grid.Row="2"
                                RowHeight="44"
                                HeaderHeight="40"
+                               HeaderTextWrap="Word" AutoHeaderHeight="True"
                                EditTriggers="None"
                                GridDescription="Images and styling sample grid">
             <core:KumikoColumn Header="#" PropertyName="Id" Width="{kumiko:KumikoFloat Value=70}"
@@ -48,8 +49,8 @@
             <!-- Above 100,000: bold red (CellStyleResolver); the header is drawn by a CustomHeaderRenderer (set in code-behind) -->
             <core:KumikoColumn Header="Salary" PropertyName="Salary" Width="{kumiko:KumikoFloat Value=170}"
                                Format="C0" ColumnType="Numeric" TextAlignment="Right" />
-            <!-- 90 and above: green background (CellStyleResolver) -->
-            <core:KumikoColumn Header="Score" PropertyName="Score" Width="{kumiko:KumikoFloat Value=100}"
+            <!-- 90 and above: green background (CellStyleResolver); the long header wraps (HeaderTextWrap) -->
+            <core:KumikoColumn Header="Average review score" PropertyName="Score" Width="{kumiko:KumikoFloat Value=100}"
                                Format="N1" ColumnType="Numeric" TextAlignment="Right" />
             <!-- Inactive rows are dimmed (RowStyleResolver); Boolean cells draw KumikoIcon.Check -->
             <core:KumikoColumn Header="Active" PropertyName="IsActive" Width="{kumiko:KumikoFloat Value=90}" ColumnType="Boolean" />

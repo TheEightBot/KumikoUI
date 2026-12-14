@@ -445,6 +445,16 @@ A Text, Numeric or Date cell shows one line and cuts it with an ellipsis; a line
 <core:KumikoColumn Header="Notes" PropertyName="Notes" Width="220" TextWrap="Word" />
 ```
 
+Column headers wrap too. `HeaderTextWrap` on the grid (or `KumikoStyle.HeaderTextWrap`) sets the mode for every header and `KumikoColumn.HeaderTextWrap` for one column. A wrapped header shows up to `KumikoStyle.HeaderMaxLines` lines (2 by default), as many as fit `HeaderHeight`. With `AutoHeaderHeight` the header row grows from `HeaderHeight` to fit the tallest of them, and shrinks back when the columns get wider; every pane has the same header height, and the filter row, the summaries and the rows move with it.
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Orders}" HeaderTextWrap="Word" AutoHeaderHeight="True">
+    <core:KumikoColumn Header="Expected delivery date" PropertyName="Due" Width="110" />
+</kumiko:KumikoDataGrid>
+```
+
+A column that wraps its header can be as narrow as those lines allow without cutting the text, so auto-fit and columns without a `Width` use that width instead of the one-line width. The height leaves room for the sort arrow in every sortable header, so sorting does not move the rows. A header drawn by a `CustomHeaderRenderer` does not wrap or count, unless it derives from `TextHeaderCellRenderer`.
+
 ### Row height
 
 `RowHeightMode` decides how tall data rows are. `Fixed` (the default) makes every row `RowHeight` tall. `Auto` makes each row as tall as its tallest wrapped cell (a column with `TextWrap`) plus `CellVerticalPadding` (6) above and below, never shorter than `MinRowHeight` (`NaN`, the default, means `RowHeight`) and never taller than `MaxRowHeight` (`NaN` means no limit; text that needs more ends with an ellipsis). Group headers, group summaries, table summaries and the header keep their fixed heights.
@@ -2359,6 +2369,8 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | Sizing | Type | Light | Meaning |
 |---|---|---|---|
 | `HeaderHeight` | `float` | 40 | Height of the header row (also the grid's `HeaderHeight`) |
+| `AutoHeaderHeight` | `bool` | false | Grow the header row to fit its wrapped text (also the grid's `AutoHeaderHeight`; see [Text wrapping](#text-wrapping)) |
+| `HeaderTextWrap`, `HeaderMaxLines` | `KumikoTextWrap`, `int` | `None`, 2 | How header text wraps (also the grid's `HeaderTextWrap`), and the most lines it shows |
 | `RowHeight` | `float` | 36 | Height of each data row in `Fixed` mode, and of group header and group summary rows (also the grid's `RowHeight`) |
 | `CellPadding` | `float` | 8 | Horizontal padding inside data cells |
 | `RowHeightMode` | `KumikoRowHeightMode` | `Fixed` | `Fixed` rows or `Auto` rows sized to their wrapped cells ([Row height](#row-height)) |
@@ -2589,6 +2601,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `FilterRowDelay` | `int` | 300 | Milliseconds the filter row waits after the last keystroke before filtering. |
 | `FilterPanelVisibility` | `KumikoFilterPanelVisibility?` | null (style: `Never`) | When the [filter panel](#filter-panel) is shown. |
 | `ShowGroupPanel` | `bool?` | null (style: off) | Always show the [grouping panel](#grouping-by-the-user), so the user can drop column headers on it. |
+| `HeaderTextWrap`, `AutoHeaderHeight` | `KumikoTextWrap?`, `bool?` | null (style: `None`, off) | [Wrap header text](#text-wrapping), and grow the header row to fit it. |
 | `AllowGroupingByDrag` | `bool` | true | The user can group, reorder levels and remove them by dragging while `ShowGroupPanel` is on. |
 | `AllowHeaderKeyboardNavigation` | `bool` | false | The keyboard can reach the column headers and the grouping panel ([Keys on the column headers](#keys-on-the-column-headers)). |
 | `AllowSwiping`, `FullSwipeMode`, `SwipeItemWidth` | `bool`, `KumikoFullSwipeMode`, `double` | false, `None`, 72 | A finger swipes a row to reveal `LeadingSwipeItems` and `TrailingSwipeItems` ([Swipe row actions](#swipe-row-actions)). |
@@ -2736,7 +2749,7 @@ The texts come from `KumikoStrings` (`RowMenuCopy`, `RowMenuCopyWithHeaders`, `R
 
 From highest to lowest: the explicit properties below, together with `RowHeight` and `HeaderHeight`; then whichever of `Theme` or `GridStyle` was assigned last; then the system theme, while `FollowSystemTheme` is on. The order of attributes in XAML does not matter. Assigning `GridStyle` or `ScrollSettings` null resets it to the preset or the default settings.
 
-`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `ShowRowDragHandle`, `ShowEmptyView`, `ShowFilterRow`, `FilterPanelVisibility` and `ShowGroupPanel` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
+`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `ShowRowDragHandle`, `ShowEmptyView`, `ShowFilterRow`, `FilterPanelVisibility`, `ShowGroupPanel`, `HeaderTextWrap` and `AutoHeaderHeight` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
 
 ### Repainting
 
@@ -3734,7 +3747,7 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **MVVM Actions** | Action button columns bound to view model commands, per-column `EditTriggers`, MVVM selection |
 | **Custom Fonts** | Japanese headers with Noto Sans JP, and icon columns with Material Icons |
 | **Images** | Image columns from app assets, `ImageSource`s or `BitmapImage`s and web URLs over 10,000 rows, with the bounded `ImageCache` |
-| **Styling** | An image column, switching the icon set (`KumikoStyle.IconProvider`), per-cell and per-row styles (`CellStyleResolver`, `RowStyleResolver`) and `AlternateRowBackground` |
+| **Styling** | An image column, switching the icon set (`KumikoStyle.IconProvider`), per-cell and per-row styles (`CellStyleResolver`, `RowStyleResolver`), `AlternateRowBackground`, and wrapped headers (`HeaderTextWrap`, `AutoHeaderHeight`) |
 | **Events** | `CellTapped`, `HeaderTapped`, `ContextMenuRequested` and the other events in a log, the selection modes, a `CellValidator`, and saving and restoring the layout |
 | **Load More** | Orders loaded in batches from a simulated server (`KumikoIncrementalCollection<T>`), Automatic and Manual modes, a failed request and its retry row, sorting and totals over the loaded rows |
 | **Remote Data** | A simulated server that sorts, filters, groups and totals 5,000 orders (`RemoteSource`, `KumikoRemoteSource`), paging through row windows, server groups that load their rows when expanded, a failed request that keeps the rows, and Reload |

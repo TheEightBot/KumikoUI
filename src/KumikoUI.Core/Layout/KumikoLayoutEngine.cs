@@ -331,7 +331,8 @@ public sealed partial class KumikoLayoutEngine
     /// <see cref="KumikoStyle.HeaderFont"/>), the header padding on both sides, room for the sort arrow when the
     /// column can be sorted (whether or not it is sorted now, so sorting it later does not truncate the header), for
     /// the filter icon when it can be filtered and for the column menu button when the headers show it, and a small
-    /// margin. The text measurement is cached on the column.
+    /// margin. The text measurement is cached on the column. A header that wraps (<see cref="KumikoStyle.HeaderTextWrap"/>)
+    /// counts with the narrowest width that shows all of it on the lines it may have, never less than its longest word.
     /// </summary>
     public float MeasureHeaderFitWidth(KumikoColumn column, IDrawingContext measuringContext, KumikoStyle style)
     {
@@ -341,10 +342,11 @@ public sealed partial class KumikoLayoutEngine
         string header = column.Header ?? string.Empty;
 
         var customRenderer = column.CustomHeaderRenderer ?? HeaderCellRenderer;
+        _headerMeasurePaint.Font = font;
+        int lines = customRenderer == null && style.HeaderWrapOf(column) != KumikoTextWrap.None ? HeaderLines(measuringContext, style) : 1; // #379
         var measured = column.HeaderMeasure;
-        if (!measured.IsCurrentFor(header, font, customRenderer))
+        if (!measured.IsCurrentFor(header, font, customRenderer, lines))
         {
-            _headerMeasurePaint.Font = font;
             float? custom = customRenderer == null
                 ? null
                 : MeasureCustomHeader(customRenderer, column, measuringContext, style, headerStyle);
@@ -352,7 +354,8 @@ public sealed partial class KumikoLayoutEngine
                 ? measuringContext.MeasureText(header, _headerMeasurePaint).Width
                 : 0f);
             if (float.IsNaN(textWidth) || textWidth < 0f) textWidth = 0f;
-            measured.Store(header, font, textWidth, customRenderer);
+            if (lines > 1) textWidth = MeasureWrappedHeaderWidth(header, textWidth, lines, measuringContext);
+            measured.Store(header, font, textWidth, customRenderer, lines);
         }
 
         float glyphs = (column.AllowSorting ? SortGlyphSpace : 0f) + (column.AllowFiltering ? FilterGlyphSpace : 0f)
