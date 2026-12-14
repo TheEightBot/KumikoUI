@@ -599,7 +599,7 @@ public sealed partial class KumikoInputController
         int totalRows = dataSource.RowCount;
         // One page = the number of scrollable rows that fit between the fixed bands (header, grouping
         // panel, top summaries, frozen rows, pinned footer), so PageUp/PageDown never skip unseen rows.
-        int pageSize = KumikoScroller.GetPageRowCount(dataSource, style, scroll, selection.CurrentCell.Row, e.Key != KumikoKey.PageUp);
+        int pageSize = KumikoScroller.GetPageRowCount(dataSource, style, scroll, selection.CurrentCell.Row, _keyBindings.KeyFor(e) != KumikoKey.PageUp);
 
         if (_editSession != null) selection.FollowRowEdits(_editSession); // KumikoInputController.RowEdit.cs
 

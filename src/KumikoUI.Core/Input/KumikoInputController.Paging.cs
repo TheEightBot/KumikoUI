@@ -132,16 +132,16 @@ public sealed partial class KumikoInputController
 
         // The shortcuts work with the app's own pager too
         const KumikoPageChangeReason user = KumikoPageChangeReason.User;
-        bool command = e.HasCommand && !e.HasAlt && !e.HasShift, alt = e.HasAlt && !e.HasCommand && !e.HasShift;
-        if (command && e.Key is KumikoKey.PageDown or KumikoKey.PageUp || alt && e.Key is KumikoKey.Home or KumikoKey.End)
+        var command = CommandAlsoDuringEdit(e);
+        if (command is KumikoKeyCommand.NextPage or KumikoKeyCommand.PreviousPage or KumikoKeyCommand.FirstPage or KumikoKeyCommand.LastPage)
         {
             if (CommitEditBeforeViewChange(dataSource, selection))
             {
-                _ = e.Key switch
+                _ = command switch
                 {
-                    KumikoKey.PageDown => pager.Step(1, user),
-                    KumikoKey.PageUp => pager.Step(-1, user),
-                    KumikoKey.Home => pager.GoTo(0, user),
+                    KumikoKeyCommand.NextPage => pager.Step(1, user),
+                    KumikoKeyCommand.PreviousPage => pager.Step(-1, user),
+                    KumikoKeyCommand.FirstPage => pager.GoTo(0, user),
                     _ => pager.Last(user),
                 };
                 Redraw();

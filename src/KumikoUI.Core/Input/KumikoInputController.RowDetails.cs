@@ -74,17 +74,18 @@ public sealed partial class KumikoInputController
     /// toggle them on the chevron. Only with <see cref="KumikoRowDetailsTriggers.Toggle"/>. Returns whether the key was one
     /// of them.
     /// </summary>
-    private bool TryHandleRowDetailsKey(KumikoKeyEventArgs e, KumikoSelectionModel selection, KumikoSource dataSource)
+    private bool TryHandleRowDetailsKey(KumikoKeyCommand command, KumikoKeyEventArgs e, KumikoSelectionModel selection, KumikoSource dataSource)
     {
         if (dataSource.RowDetailsOrNull is not { IsEnabled: true } details ||
             (details.Triggers & KumikoRowDetailsTriggers.Toggle) == 0)
             return false;
         var current = selection.CurrentCell;
 
-        if (e.Key is KumikoKey.Down or KumikoKey.Up && e.HasAlt && !e.HasShift)
+        if (command is KumikoKeyCommand.ExpandRowDetails or KumikoKeyCommand.CollapseRowDetails or
+            KumikoKeyCommand.ExpandAllRowDetails or KumikoKeyCommand.CollapseAllRowDetails)
         {
-            bool expand = e.Key == KumikoKey.Down;
-            if (e.HasCommand)
+            bool expand = command is KumikoKeyCommand.ExpandRowDetails or KumikoKeyCommand.ExpandAllRowDetails;
+            if (command is KumikoKeyCommand.ExpandAllRowDetails or KumikoKeyCommand.CollapseAllRowDetails)
             {
                 if (expand) details.ExpandAll();
                 else details.CollapseAll();
@@ -99,7 +100,7 @@ public sealed partial class KumikoInputController
             return true;
         }
 
-        if (e.Key is KumikoKey.Enter or KumikoKey.Space && !e.HasCommand && !e.HasAlt && !e.HasShift &&
+        if (command is KumikoKeyCommand.Activate or KumikoKeyCommand.ToggleSelection && !e.HasCommand && !e.HasAlt && !e.HasShift &&
             IsDataRow(dataSource, current.Row) &&
             ColumnAt(dataSource, current.Column)?.ColumnType == KumikoColumnType.RowDetailsToggle)
         {

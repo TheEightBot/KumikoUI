@@ -476,7 +476,7 @@ public sealed partial class KumikoInputController
             LeaveFilterRow(dataSource, apply: false); // turned off, or the column was hidden or removed
         if (!style.ShowFilterRow) return false;
 
-        if (e.Key == KumikoKey.F && e.HasCommand && e.HasShift && !e.HasAlt)
+        if (CommandAlsoDuringEdit(e) == KumikoKeyCommand.FocusFilterRow)
         {
             if (NextFilterCell(null, 1, dataSource) == null) return false;
             if (CommitEditBeforeViewChange(dataSource, selection))
@@ -493,7 +493,7 @@ public sealed partial class KumikoInputController
 
         if (_filterRowColumn == null)
         {
-            if (e.Key != KumikoKey.Up || e.Modifiers != InputModifiers.None) return false;
+            if (_keyBindings.KeyFor(e) != KumikoKey.Up || e.Key == KumikoKey.Up && e.Modifiers != InputModifiers.None) return false;
             if (dataSource.RowCount > 0 && selection.CurrentCell.Row != 0) return false;
             if (!FocusFilterRow(CurrentColumn(selection, dataSource), scroll, style, dataSource)) return false;
             e.Handled = true;
@@ -573,7 +573,8 @@ public sealed partial class KumikoInputController
         KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
         var kind = FilterRowCells.KindOf(column, AllowFiltering);
-        if (e.Key == KumikoKey.Down && e.HasAlt)
+        var key = _keyBindings.KeyFor(e);
+        if (key == KumikoKey.Down && e.HasAlt)
         {
             if (!OpenFilterRowOperatorMenu(column, KumikoPointerDeviceType.Mouse, highlightFirst: true, scroll, selection, style, dataSource))
                 BeginFilterRowEdit(column, scroll, selection, style, dataSource);
@@ -582,7 +583,7 @@ public sealed partial class KumikoInputController
         }
         if (e.HasCommand || e.HasAlt) return false; // Ctrl+F, copy and the page's shortcuts
 
-        switch (e.Key)
+        switch (key)
         {
             case KumikoKey.Left:
                 MoveInFilterRow(-1, scroll, style, dataSource);

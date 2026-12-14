@@ -44,14 +44,15 @@ public partial class KumikoInputController
     /// a collapsed row and Left collapses an expanded one; then they move between cells as everywhere. Left in the first
     /// cell of a row, where a flat grid stays put, goes to the parent row. With a modifier they keep their meaning.
     /// </summary>
-    private bool TryHandleTreeKey(KumikoKeyEventArgs e, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style,
-        KumikoSource dataSource)
+    private bool TryHandleTreeKey(KumikoKeyCommand command, KumikoKeyEventArgs e, ScrollState scroll, KumikoSelectionModel selection,
+        KumikoStyle style, KumikoSource dataSource)
     {
-        if (e.Key is not (KumikoKey.Left or KumikoKey.Right) || e.HasShift || e.HasCommand || e.HasControl || e.HasAlt) return false;
+        if (command is not (KumikoKeyCommand.MoveLeft or KumikoKeyCommand.MoveRight)) return false;
+        if (e.Key is KumikoKey.Left or KumikoKey.Right && e.Modifiers != InputModifiers.None) return false;
         var cell = selection.CurrentCell;
         if (!cell.IsValid || dataSource.GetTreeNode(cell.Row) is not { } node) return false;
 
-        bool expand = e.Key == KumikoKey.Right;
+        bool expand = command == KumikoKeyCommand.MoveRight;
         if (node.HasChildren && node.IsExpanded != expand && cell.Column < dataSource.Columns.Count &&
             ReferenceEquals(dataSource.Columns[cell.Column], dataSource.TreeExpanderColumn))
         {

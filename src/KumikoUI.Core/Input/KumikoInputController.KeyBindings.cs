@@ -64,15 +64,16 @@ public sealed partial class KumikoInputController
         KumikoKeyEventArgs e, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style,
         KumikoSource dataSource, int totalRows, int pageSize)
     {
-        if (TryHandleUndoKey(e, scroll, selection, style, dataSource)) return;    // Ctrl/Cmd+Z, Y (#363)
+        bool isBound = _keyBindings.TryGetCommandFor(e, out var command);
+        if (TryHandleUndoKey(command, e, scroll, selection, style, dataSource)) return;    // Ctrl/Cmd+Z, Y (#363)
         if (TryHandleRowEditKey(e, scroll, selection, style, dataSource)) return; // Ctrl/Cmd+Enter, Escape (#351)
-        if (TryHandleRowDetailsKey(e, selection, dataSource)) return; // Alt+Down, Alt+Up, the chevron (#341)
+        if (TryHandleRowDetailsKey(command, e, selection, dataSource)) return; // Alt+Down, Alt+Up, the chevron (#341)
         TryLoadMoreFromKey(e, selection, dataSource); // past the last row: the load-more row (#318)
 
-        if (TryHandleCellSelectionKey(e, scroll, selection, style, dataSource)) return; // #336
-        if (TryHandleTreeKey(e, scroll, selection, style, dataSource)) return; // KumikoInputController.Tree.cs
-        if (_keyBindings.TryGetCommandFor(e, out var command))
-            ExecuteKeyCommand(command, e, scroll, selection, style, dataSource, totalRows, pageSize);
+        if (TryHandleCellSelectionKey(command, isBound, e, scroll, selection, style, dataSource)) return; // #336
+        if (TryHandleTreeKey(command, e, scroll, selection, style, dataSource)) return; // KumikoInputController.Tree.cs
+        if (isBound)
+            ExecuteKeyCommand(KumikoKeyBindings.WithoutFeature(command), e, scroll, selection, style, dataSource, totalRows, pageSize);
         else
             HandleUnboundKey(e, scroll, selection, style, dataSource);
     }
@@ -127,6 +128,10 @@ public sealed partial class KumikoInputController
         switch (command)
         {
             case KumikoKeyCommand.None:
+                break;
+            case KumikoKeyCommand.Undo or KumikoKeyCommand.Redo or KumikoKeyCommand.ClearFilters or
+                KumikoKeyCommand.FocusFilterRow or KumikoKeyCommand.SelectAllCells:
+                HandleUnboundKey(e, scroll, selection, style, dataSource); // the feature is off or has nothing to do
                 break;
             case KumikoKeyCommand.Activate:
                 // Enter on an interactive cell (action buttons) runs its default control, without an editor.
@@ -318,6 +323,15 @@ public sealed partial class KumikoInputController
         Redraw();
         e.Handled = true;
     }
+
+    /// <summary>
+    /// The command of a shortcut that also works while a cell is edited (Control, Alt or Meta held); without an edit, of
+    /// every key.
+    /// </summary>
+    private KumikoKeyCommand CommandAlsoDuringEdit(KumikoKeyEventArgs e) =>
+        (e.HasCommand || e.HasAlt || _editSession is not { IsEditing: true }) && _keyBindings.TryGetCommandFor(e, out var command)
+            ? command
+            : KumikoKeyCommand.None;
 
     /// <summary>A key that is not bound: typing may start an edit with it.</summary>
     private void HandleUnboundKey(

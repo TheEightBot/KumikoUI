@@ -3,7 +3,7 @@ using KumikoUI.Core.Models;
 namespace KumikoUI.Core.Input;
 
 // The keys of the column headers and the grouping panel (#370), all of them here: each case names one action of
-// KumikoInputController.HeaderFocus.cs, so a key map can replace the cases without touching the actions.
+// KumikoInputController.HeaderFocus.cs. The keys go by the key bindings (KumikoKeyBindings.KeyFor).
 public sealed partial class KumikoInputController
 {
     /// <summary>
@@ -32,7 +32,8 @@ public sealed partial class KumikoInputController
     {
         if (_filterRowEditor != null) return false;
         var column = _filterRowColumn ?? CurrentColumn(selection, dataSource);
-        switch (e.Key)
+        var key = _keyBindings.KeyFor(e);
+        switch (key)
         {
             case KumikoKey.Up when e.HasCommand && !e.HasShift && !e.HasAlt:
             case KumikoKey.Up when e.Modifiers == InputModifiers.None && IsAboveRows():
@@ -67,7 +68,8 @@ public sealed partial class KumikoInputController
     {
         var columns = dataSource.DisplayColumns;
         int display = dataSource.GetDisplayIndex(column), index = IndexOfColumn(dataSource.Columns, column);
-        switch (e.Key)
+        var key = _keyBindings.KeyFor(e);
+        switch (key)
         {
             case KumikoKey.Left when e.HasCommand:
                 MoveFocusedColumn(-1, scroll, selection, style, dataSource);
@@ -117,7 +119,7 @@ public sealed partial class KumikoInputController
                 return true;
 
             default:
-                return EndKeyOnHeaders(e);
+                return EndKeyOnHeaders(key, e);
         }
         e.Handled = true;
         return true;
@@ -135,10 +137,11 @@ public sealed partial class KumikoInputController
         KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
         int level = LevelOf(dataSource, chip), last = dataSource.GroupDescriptions.Count - 1;
-        switch (e.Key)
+        var key = _keyBindings.KeyFor(e);
+        switch (key)
         {
             case KumikoKey.Left or KumikoKey.Right when e.HasCommand:
-                int to = level + (e.Key == KumikoKey.Left ? -1 : 1);
+                int to = level + (key == KumikoKey.Left ? -1 : 1);
                 if (to < 0 || to > last || !CommitEditBeforeViewChange(dataSource, selection)) break;
                 dataSource.MoveGroupDescription(level, to);
                 AnnounceGroupedBy(chip, dataSource);
@@ -176,7 +179,7 @@ public sealed partial class KumikoInputController
                 break; // nothing above
 
             default:
-                return EndKeyOnHeaders(e);
+                return EndKeyOnHeaders(key, e);
         }
         e.Handled = true;
         return true;
@@ -194,14 +197,14 @@ public sealed partial class KumikoInputController
     /// A key with no meaning on a header or a chip. Tab leaves them and goes on from the current cell, as it does in the
     /// rows; shortcuts stay shortcuts; nothing else reaches the rows (typing would edit the current cell).
     /// </summary>
-    private bool EndKeyOnHeaders(KumikoKeyEventArgs e)
+    private bool EndKeyOnHeaders(KumikoKey key, KumikoKeyEventArgs e)
     {
-        if (e.Key == KumikoKey.Tab)
+        if (key == KumikoKey.Tab)
         {
             LeaveHeaders();
             return false;
         }
-        if (e.Key is KumikoKey.PageUp or KumikoKey.PageDown) e.Handled = true; // the rows stay, and so does the page
+        if (key is KumikoKey.PageUp or KumikoKey.PageDown) e.Handled = true; // the rows stay, and so does the page
         return e.Handled || !e.HasCommand && !e.HasAlt || e.Key is KumikoKey.Delete or KumikoKey.Backspace;
     }
 }

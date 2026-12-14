@@ -47,7 +47,7 @@ public partial class KumikoInputController
     private bool TryHandleFilterPanelKey(KumikoKeyEventArgs e, KumikoSelectionModel selection, KumikoStyle style,
         KumikoSource dataSource)
     {
-        if (e.Key != KumikoKey.L || !e.HasCommand || !e.HasShift || e.HasAlt || !CanClearFromPanel(style, dataSource))
+        if (CommandAlsoDuringEdit(e) != KumikoKeyCommand.ClearFilters || !CanClearFromPanel(style, dataSource))
             return false;
         ClearFiltersFromPanel(selection, dataSource);
         e.Handled = true;

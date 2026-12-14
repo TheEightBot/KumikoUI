@@ -52,12 +52,12 @@ public partial class KumikoInputController
     /// Ctrl/Cmd+Z undoes; Ctrl/Cmd+Y and Ctrl/Cmd+Shift+Z redo, with no editor open (an editor keeps the keys for its
     /// text). Returns whether it was one of them; with nothing to undo it is left unhandled for the host.
     /// </summary>
-    private bool TryHandleUndoKey(KumikoKeyEventArgs e, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style,
-        KumikoSource dataSource)
+    private bool TryHandleUndoKey(KumikoKeyCommand command, KumikoKeyEventArgs e, ScrollState scroll, KumikoSelectionModel selection,
+        KumikoStyle style, KumikoSource dataSource)
     {
-        if (e.Key is not (KumikoKey.Z or KumikoKey.Y) || !e.HasCommand || _editSession is not { UndoStack.IsEnabled: true } session)
+        if (command is not (KumikoKeyCommand.Undo or KumikoKeyCommand.Redo) || _editSession is not { UndoStack.IsEnabled: true } session)
             return false;
-        bool redo = e.Key == KumikoKey.Y || e.HasShift;
+        bool redo = command == KumikoKeyCommand.Redo;
         // Skipped cells are reported too, so a step that changed nothing is still handled
         bool any = redo ? session.UndoStack.CanRedo : session.UndoStack.CanUndo || session.IsRowEditing;
         ApplyHistory(redo, scroll, selection, style, dataSource);

@@ -14,7 +14,8 @@ public sealed partial class KumikoInputController
     private void TryLoadMoreFromKey(KumikoKeyEventArgs e, KumikoSelectionModel selection, KumikoSource dataSource)
     {
         if (dataSource.IncrementalLoaderOrNull is not { } loader) return;
-        if (e.Key is not (KumikoKey.Down or KumikoKey.PageDown) && !(e.Key == KumikoKey.End && e.HasControl)) return;
+        var key = _keyBindings.KeyFor(e);
+        if (key is not (KumikoKey.Down or KumikoKey.PageDown) && !(key == KumikoKey.End && e.HasControl)) return;
 
         int rows = dataSource.RowCount;
         bool onLastRow = selection.CurrentCell.IsValid ? selection.CurrentCell.Row >= rows - 1 : rows == 0;

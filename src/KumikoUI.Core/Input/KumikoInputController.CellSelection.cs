@@ -307,44 +307,50 @@ public sealed partial class KumikoInputController
     /// The keys that only mean something, or something else, when cells are selected: Ctrl (Cmd) with an arrow, Home or
     /// End, Ctrl+Space, Shift+Space and Cmd+A. Every other key goes its usual way.
     /// </summary>
-    private bool TryHandleCellSelectionKey(KumikoKeyEventArgs e, ScrollState scroll, KumikoSelectionModel selection,
-        KumikoStyle style, KumikoSource dataSource)
+    private bool TryHandleCellSelectionKey(KumikoKeyCommand command, bool isBound, KumikoKeyEventArgs e, ScrollState scroll,
+        KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
-        if (!selection.SelectsCells || e.HasAlt) return false;
+        if (!selection.SelectsCells) return false;
 
         var current = selection.CurrentCell;
         bool onGroupRow = current.IsValid && dataSource.IsNonDataRow(current.Row);
-        switch (e.Key)
+        switch (command)
         {
-            case KumikoKey.A when e.HasCommand:
+            case KumikoKeyCommand.SelectAll or KumikoKeyCommand.SelectAllCells when !e.HasAlt:
                 selection.SelectAll();
                 AnnounceSelectedCells(selection, dataSource);
                 break;
-            case KumikoKey.Up or KumikoKey.Down when e.HasCommand && current.IsValid:
-                selection.NavigateToEdgeRow(last: e.Key == KumikoKey.Down, e.HasShift);
+            case KumikoKeyCommand.MoveFirstRow or KumikoKeyCommand.MoveLastRow or KumikoKeyCommand.ExtendFirstRow or
+                KumikoKeyCommand.ExtendLastRow when current.IsValid:
+                selection.NavigateToEdgeRow(last: command is KumikoKeyCommand.MoveLastRow or KumikoKeyCommand.ExtendLastRow,
+                    command is KumikoKeyCommand.ExtendFirstRow or KumikoKeyCommand.ExtendLastRow);
                 EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
                 break;
-            case KumikoKey.Left or KumikoKey.Right when e.HasCommand && current.IsValid && !onGroupRow:
-                selection.NavigateToEdgeColumn(last: e.Key == KumikoKey.Right, e.HasShift);
+            case KumikoKeyCommand.MoveFirstColumn or KumikoKeyCommand.MoveLastColumn or KumikoKeyCommand.ExtendFirstColumn or
+                KumikoKeyCommand.ExtendLastColumn when current.IsValid && !onGroupRow:
+                selection.NavigateToEdgeColumn(last: command is KumikoKeyCommand.MoveLastColumn or KumikoKeyCommand.ExtendLastColumn,
+                    command is KumikoKeyCommand.ExtendFirstColumn or KumikoKeyCommand.ExtendLastColumn);
                 EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
                 break;
-            case KumikoKey.Home when e.HasCommand:
-                selection.NavigateHome(dataSource.RowCount, e.HasShift, true);
+            // Command+Home and Command+End are the ends of the grid here, as Ctrl+Home and Ctrl+End are everywhere
+            case KumikoKeyCommand.MoveRowStart or KumikoKeyCommand.ExtendRowStart when e.HasCommand && !e.HasAlt:
+                selection.NavigateHome(dataSource.RowCount, command == KumikoKeyCommand.ExtendRowStart, true);
                 EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
                 break;
-            case KumikoKey.End when e.HasCommand:
-                selection.NavigateEnd(dataSource.RowCount, e.HasShift, true);
+            case KumikoKeyCommand.MoveRowEnd or KumikoKeyCommand.ExtendRowEnd when e.HasCommand && !e.HasAlt:
+                selection.NavigateEnd(dataSource.RowCount, command == KumikoKeyCommand.ExtendRowEnd, true);
                 EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
                 break;
             default:
                 // A host that captures the keyboard through a text box can deliver Space as text
-                bool isSpace = e.Key == KumikoKey.Space || e.Character == ' ';
-                if (!isSpace || (!e.HasControl && !e.HasShift) || !current.IsValid || onGroupRow ||
-                    selection.Mode != KumikoSelectionMode.Extended)
+                bool isSpaceText = !isBound && e.Character == ' ' && !e.HasAlt;
+                bool columns = command == KumikoKeyCommand.SelectColumns || isSpaceText && e.HasControl;
+                bool rows = command == KumikoKeyCommand.SelectRows || isSpaceText && e.HasShift;
+                if ((!columns && !rows) || !current.IsValid || onGroupRow || selection.Mode != KumikoSelectionMode.Extended)
                     return false;
-                if (!e.HasControl && ColumnAt(dataSource, current.Column)?.ColumnType == KumikoColumnType.Selection)
+                if (!columns && ColumnAt(dataSource, current.Column)?.ColumnType == KumikoColumnType.Selection)
                     return false; // Shift+Space on a check box selects up to it
-                selection.WidenActiveRange(columns: e.HasControl);
+                selection.WidenActiveRange(columns);
                 AnnounceSelectedCells(selection, dataSource);
                 break;
         }

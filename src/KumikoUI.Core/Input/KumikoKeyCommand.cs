@@ -98,4 +98,84 @@ public enum KumikoKeyCommand
     /// <see cref="KumikoInputController.AllowPasting"/> is on; otherwise the key is left unhandled.
     /// </summary>
     Paste,
+
+    // ── The keys of the features that are off by default ──
+    // A command whose feature is off, or does not apply where the current cell is, does what its remarks say instead.
+
+    /// <summary>
+    /// Undoes the last committed edit (<see cref="KumikoInputController.Undo"/>) when the undo history is enabled;
+    /// otherwise the key is treated as if it were not bound.
+    /// </summary>
+    Undo,
+    /// <summary>
+    /// Redoes the last undone edit (<see cref="KumikoInputController.Redo"/>) when the undo history is enabled; otherwise
+    /// the key is treated as if it were not bound.
+    /// </summary>
+    Redo,
+    /// <summary>
+    /// Commits the open cell and the row edit (<see cref="Editing.KumikoRowEditMode.Row"/>) or the item being added;
+    /// without one it is <see cref="Activate"/>. Works while a cell is edited.
+    /// </summary>
+    CommitRow,
+    /// <summary>
+    /// Clears every filter while the filter panel is shown and something is filtered; otherwise the key is treated as if it
+    /// were not bound. Works while a cell is edited.
+    /// </summary>
+    ClearFilters,
+    /// <summary>
+    /// Goes to the filter row when it is shown; otherwise the key is treated as if it were not bound. Works while a cell is
+    /// edited.
+    /// </summary>
+    FocusFilterRow,
+
+    /// <summary>
+    /// Moves to the first row in the units that select cells, and to the column headers when
+    /// <see cref="KumikoInputController.AllowHeaderKeyboardNavigation"/> is on; otherwise it is <see cref="MoveUp"/>.
+    /// </summary>
+    MoveFirstRow,
+    /// <summary>Moves to the last row in the units that select cells; otherwise it is <see cref="MoveDown"/>.</summary>
+    MoveLastRow,
+    /// <summary>Moves to the first column in the units that select cells; otherwise it is <see cref="MoveLeft"/>.</summary>
+    MoveFirstColumn,
+    /// <summary>Moves to the last column in the units that select cells; otherwise it is <see cref="MoveRight"/>.</summary>
+    MoveLastColumn,
+    /// <summary>Extends to the first row in the units that select cells; otherwise it is <see cref="ExtendUp"/>.</summary>
+    ExtendFirstRow,
+    /// <summary>Extends to the last row in the units that select cells; otherwise it is <see cref="ExtendDown"/>.</summary>
+    ExtendLastRow,
+    /// <summary>Extends to the first column in the units that select cells; otherwise it is <see cref="ExtendLeft"/>.</summary>
+    ExtendFirstColumn,
+    /// <summary>Extends to the last column in the units that select cells; otherwise it is <see cref="ExtendRight"/>.</summary>
+    ExtendLastColumn,
+    /// <summary>
+    /// Widens the active range to whole columns in the units that select cells; otherwise it is <see cref="ToggleSelection"/>.
+    /// </summary>
+    SelectColumns,
+    /// <summary>
+    /// Widens the active range to whole rows in the units that select cells; otherwise it is <see cref="ToggleSelection"/>.
+    /// </summary>
+    SelectRows,
+    /// <summary>Selects every cell in the units that select cells; otherwise the key is treated as if it were not bound.</summary>
+    SelectAllCells,
+
+    /// <summary>
+    /// Opens the current row's details panel when the grid has details that the user can toggle; otherwise it is
+    /// <see cref="MoveDown"/>. On a header, and in the rows while header keys are on, it opens the column's filter.
+    /// </summary>
+    ExpandRowDetails,
+    /// <summary>Closes the current row's details panel; without details it is <see cref="MoveUp"/>.</summary>
+    CollapseRowDetails,
+    /// <summary>Opens the details panel of every row; without details it is <see cref="MoveDown"/>.</summary>
+    ExpandAllRowDetails,
+    /// <summary>Closes every details panel; without details it is <see cref="MoveUp"/>.</summary>
+    CollapseAllRowDetails,
+
+    /// <summary>Shows the next page while paging is on; otherwise it is <see cref="MovePageDown"/>.</summary>
+    NextPage,
+    /// <summary>Shows the previous page while paging is on; otherwise it is <see cref="MovePageUp"/>.</summary>
+    PreviousPage,
+    /// <summary>Shows the first page while paging is on; otherwise it is <see cref="MoveRowStart"/>.</summary>
+    FirstPage,
+    /// <summary>Shows the last page while paging is on; otherwise it is <see cref="MoveRowEnd"/>.</summary>
+    LastPage,
 }

@@ -112,8 +112,9 @@ public partial class KumikoInputController
         int column = selection.NewRowColumn;
         bool wasEditing = session.IsEditing;
         bool isBoolean = ColumnAt(dataSource, column)?.ColumnType == KumikoColumnType.Boolean;
+        var key = wasEditing ? e.Key : _keyBindings.KeyFor(e); // an open editor's keys are not remapped
 
-        switch (e.Key)
+        switch (key)
         {
             case KumikoKey.Enter when !wasEditing && !isBoolean && column >= 0:
             case KumikoKey.F2 when !wasEditing && !isBoolean:
@@ -128,17 +129,17 @@ public partial class KumikoInputController
                 return true;
 
             case KumikoKey.Enter or KumikoKey.Tab or KumikoKey.Left or KumikoKey.Right or KumikoKey.Home or KumikoKey.End
-                when !e.HasControl || e.Key is KumikoKey.Enter or KumikoKey.Tab:
+                when !e.HasControl || key is KumikoKey.Enter or KumikoKey.Tab:
                 e.Handled = true;
                 if (wasEditing && !CommitNewRowCell(session, selection, dataSource)) return true;
-                bool back = e.Key == KumikoKey.Left || e.Key == KumikoKey.Tab && e.HasShift;
-                int next = e.Key switch
+                bool back = key == KumikoKey.Left || key == KumikoKey.Tab && e.HasShift;
+                int next = key switch
                 {
                     KumikoKey.Home => NextNewRowColumn(session, dataSource, -1, 1),
                     KumikoKey.End => NextNewRowColumn(session, dataSource, -1, -1),
                     _ => NextNewRowColumn(session, dataSource, column, back ? -1 : 1),
                 };
-                bool advances = e.Key is KumikoKey.Enter or KumikoKey.Tab;
+                bool advances = key is KumikoKey.Enter or KumikoKey.Tab;
                 if (next >= 0)
                 {
                     // Enter opens the next editor whatever DismissKeyboardOnEnter says: the item is not finished
@@ -195,7 +196,7 @@ public partial class KumikoInputController
     {
         bool atBottom = dataSource.NewRowPosition == KumikoNewRowPosition.Bottom;
         int lastRow = dataSource.RowCount - 1;
-        switch (e.Key)
+        switch (_keyBindings.KeyFor(e))
         {
             case KumikoKey.Enter or KumikoKey.F2 or KumikoKey.Space:
                 BeginNewItem(null, scroll, selection, style, dataSource);
@@ -243,12 +244,13 @@ public partial class KumikoInputController
         KumikoSource dataSource)
     {
         if (e.HasShift || e.HasAlt) return false;
+        var key = _keyBindings.KeyFor(e);
         bool atBottom = dataSource.NewRowPosition == KumikoNewRowPosition.Bottom;
         int rows = dataSource.RowCount;
         var current = selection.CurrentCell;
         bool enters = atBottom
-            ? e.Key == KumikoKey.Down && (rows == 0 || current.IsValid && current.Row >= rows - 1) || e.Key == KumikoKey.End && e.HasControl
-            : e.Key == KumikoKey.Up && (rows == 0 || current.IsValid && current.Row == 0) || e.Key == KumikoKey.Home && e.HasControl;
+            ? key == KumikoKey.Down && (rows == 0 || current.IsValid && current.Row >= rows - 1) || key == KumikoKey.End && e.HasControl
+            : key == KumikoKey.Up && (rows == 0 || current.IsValid && current.Row == 0) || key == KumikoKey.Home && e.HasControl;
         if (!enters || atBottom && IsLoadMoreRowActionable(dataSource)) return false; // the load-more row comes first (#318)
 
         FocusNewRow(scroll, selection, style, dataSource);

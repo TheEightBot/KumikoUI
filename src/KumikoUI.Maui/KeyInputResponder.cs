@@ -57,9 +57,8 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
 
         // Command+A/C/X/V/Z/Y (and Shift+Z for redo): select all, copy, cut, paste, undo, redo. UIKit does not
         // deliver a letter pressed with Command through InsertText or PressesBegan, so each is a key command.
-        foreach (var letter in new[] { "a", "c", "x", "v", "z", "y" })
-            cmds.Add(UIKeyCommand.Create((NSString)letter, UIKeyModifierFlags.Command, _navKeySelector));
-        cmds.Add(UIKeyCommand.Create((NSString)"z", UIKeyModifierFlags.Command | UIKeyModifierFlags.Shift, _navKeySelector));
+        foreach (var (key, modifiers) in AppleKeyCommands.EditingLetters)
+            cmds.Add(UIKeyCommand.Create((NSString)key.ToString().ToLowerInvariant(), MapFlags(modifiers), _navKeySelector));
 
         // Command+F: the grid-wide search panel (#317), claimed only while the grid wants it (CanHandleFind)
         cmds.Add(UIKeyCommand.Create((NSString)"f", UIKeyModifierFlags.Command, new Selector("handleFindKey:")));
@@ -67,10 +66,19 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         cmds.Add(UIKeyCommand.Create((NSString)"f", UIKeyModifierFlags.Command | UIKeyModifierFlags.Shift, new Selector("handleFilterRowKey:")));
         // Command+Shift+L: clear every filter (#374), claimed only while the filter panel can do it (CanHandleClearFilters)
         cmds.Add(UIKeyCommand.Create((NSString)"l", UIKeyModifierFlags.Command | UIKeyModifierFlags.Shift, new Selector("handleClearFiltersKey:")));
-        // Command+Up/Left/Right and Option+Down: the column headers (#370), claimed only while the grid wants them (CanHandleHeaderKeys)
-        foreach (var input in new[] { UIKeyCommand.UpArrow, UIKeyCommand.LeftArrow, UIKeyCommand.RightArrow })
-            cmds.Add(UIKeyCommand.Create((NSString)input, UIKeyModifierFlags.Command, new Selector("handleHeaderKey:")));
-        cmds.Add(UIKeyCommand.Create((NSString)UIKeyCommand.DownArrow, UIKeyModifierFlags.Alternate, new Selector("handleHeaderKey:")));
+        // Arrows with Command or Option: the column headers (#370), the edges of the cells (#336) and the details panels
+        // (#341), claimed only while the grid wants them (CanHandleArrowCommands)
+        foreach (var (key, modifiers) in AppleKeyCommands.Arrows)
+        {
+            var input = key switch
+            {
+                KumikoKey.Up => UIKeyCommand.UpArrow,
+                KumikoKey.Down => UIKeyCommand.DownArrow,
+                KumikoKey.Left => UIKeyCommand.LeftArrow,
+                _ => UIKeyCommand.RightArrow,
+            };
+            cmds.Add(UIKeyCommand.Create((NSString)input, MapFlags(modifiers), new Selector("handleArrowCommand:")));
+        }
 
         // Command+Backspace: the key Apple keyboards label Delete deletes the selected rows (#328), claimed only while
         // the grid wants it (CanHandleDelete)
@@ -126,10 +134,10 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
     public Func<bool>? CanHandleClearFilters { get; set; }
 
     /// <summary>
-    /// Asked before Command+Up, Command+Left, Command+Right and Option+Down are claimed (#370). Returning false (or null)
-    /// leaves them to UIKit, so a text editor still moves its caret with them.
+    /// Asked before the arrows with Command or Option are claimed (<see cref="AppleKeyCommands.Arrows"/>). Returning false
+    /// (or null) leaves them to UIKit, so a text editor still moves its caret with them.
     /// </summary>
-    public Func<bool>? CanHandleHeaderKeys { get; set; }
+    public Func<bool>? CanHandleArrowCommands { get; set; }
 
     /// <summary>
     /// Asked before Command+Backspace is claimed (#328). Returning false (or null) leaves the key to UIKit, so a text
@@ -147,7 +155,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         GetZoom = static () => 1f;
         CanHandleFilterRow = null;
         CanHandleClearFilters = null;
-        CanHandleHeaderKeys = null;
+        CanHandleArrowCommands = null;
         CanHandleDelete = null;
     }
 
@@ -166,7 +174,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         if (action.Name == "handleFindKey:") return !_bridge.HasMarkedText && (CanHandleFind?.Invoke() ?? false);
         if (action.Name == "handleFilterRowKey:") return !_bridge.HasMarkedText && (CanHandleFilterRow?.Invoke() ?? false);
         if (action.Name == "handleClearFiltersKey:") return !_bridge.HasMarkedText && (CanHandleClearFilters?.Invoke() ?? false);
-        if (action.Name == "handleHeaderKey:") return !_bridge.HasMarkedText && (CanHandleHeaderKeys?.Invoke() ?? false);
+        if (action.Name == "handleArrowCommand:") return !_bridge.HasMarkedText && (CanHandleArrowCommands?.Invoke() ?? false);
         if (action.Name == "handleDeleteKey:") return !_bridge.HasMarkedText && (CanHandleDelete?.Invoke() ?? false);
         return base.CanPerform(action, withSender);
     }
@@ -186,8 +194,8 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
     [Export("handleClearFiltersKey:")]
     private void HandleClearFiltersKey(UIKeyCommand cmd) => _sendKey(KumikoKey.L, InputModifiers.Meta | InputModifiers.Shift); // #374
 
-    [Export("handleHeaderKey:")]
-    private void HandleHeaderKey(UIKeyCommand cmd) => HandleNavKey(cmd); // #370
+    [Export("handleArrowCommand:")]
+    private void HandleArrowCommand(UIKeyCommand cmd) => HandleNavKey(cmd);
 
     [Export("handleDeleteKey:")]
     private void HandleDeleteKey(UIKeyCommand cmd) => _sendKey(KumikoKey.Backspace, InputModifiers.Meta); // #328
@@ -230,15 +238,15 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
     private static bool HasShortcutModifier(UIKeyModifierFlags flags) =>
         flags.HasFlag(UIKeyModifierFlags.Command) || flags.HasFlag(UIKeyModifierFlags.Control);
 
-    // A letter or digit pressed with Command or Control. A, C, V, X, Y and Z are key commands (and the Edit menu) and
-    // are not taken here again.
-    private static KumikoKey? MapShortcutKey(UIKeyboardHidUsage usage)
+    // A letter or digit pressed with Command or Control. The combinations that are key commands (and in the Edit menu) are
+    // not taken here again.
+    private static KumikoKey? MapShortcutKey(UIKeyboardHidUsage usage, UIKeyModifierFlags flags)
     {
         string name = usage.ToString();
         if (!name.StartsWith("Keyboard", StringComparison.Ordinal)) return null;
         string rest = name.Substring("Keyboard".Length);
         if (rest.Length == 1 && rest[0] is >= 'A' and <= 'Z')
-            return rest[0] is 'A' or 'C' or 'V' or 'X' or 'Y' or 'Z' ? null : Enum.TryParse<KumikoKey>(rest, out var letter) ? letter : null;
+            return Enum.TryParse<KumikoKey>(rest, out var letter) && !AppleKeyCommands.IsEditingLetter(letter, MapModifiers(flags)) ? letter : null;
         if (rest.Length == 1 && rest[0] is >= '0' and <= '9')
             return Enum.TryParse<KumikoKey>("Digit" + rest, out var digit) ? digit : null;
         return null;
@@ -251,6 +259,15 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         if (flags.HasFlag(UIKeyModifierFlags.Command)) modifiers |= InputModifiers.Control;
         if (flags.HasFlag(UIKeyModifierFlags.Alternate)) modifiers |= InputModifiers.Alt;
         return modifiers;
+    }
+
+    private static UIKeyModifierFlags MapFlags(InputModifiers modifiers)
+    {
+        UIKeyModifierFlags flags = 0;
+        if ((modifiers & InputModifiers.Shift) != 0) flags |= UIKeyModifierFlags.Shift;
+        if ((modifiers & InputModifiers.Control) != 0) flags |= UIKeyModifierFlags.Command;
+        if ((modifiers & InputModifiers.Alt) != 0) flags |= UIKeyModifierFlags.Alternate;
+        return flags;
     }
 
     // The Edit menu on Mac Catalyst (and the edit menu of a pointer or touch gesture) reaches the responder
@@ -314,7 +331,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
                 UIKeyboardHidUsage.KeyboardF9 => KumikoKey.F9,
                 UIKeyboardHidUsage.KeyboardF11 => KumikoKey.F11,
                 UIKeyboardHidUsage.KeyboardF12 => KumikoKey.F12,
-                var usage when HasShortcutModifier(key.ModifierFlags) => MapShortcutKey(usage),
+                var usage when HasShortcutModifier(key.ModifierFlags) => MapShortcutKey(usage, key.ModifierFlags),
                 // ── Context-menu key (#319): the Menu (Application) key, and F10 with Shift ──
                 UIKeyboardHidUsage.KeyboardApplication => KumikoKey.ContextMenu,
                 UIKeyboardHidUsage.KeyboardF10 when key.ModifierFlags.HasFlag(UIKeyModifierFlags.Shift) => KumikoKey.ContextMenu,
