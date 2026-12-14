@@ -52,5 +52,10 @@ public enum HitRegion
     /// An item revealed beside a row swiped open (#329, see <see cref="KumikoInputController.AllowSwiping"/>); the hit's
     /// row index is the swiped row.
     /// </summary>
-    SwipeItem
+    SwipeItem,
+    /// <summary>
+    /// The header above the row drag handles at the left, when cells are selected
+    /// (<see cref="Models.KumikoSelectionModel.Unit"/>): a click selects everything.
+    /// </summary>
+    SelectAllCorner
 }

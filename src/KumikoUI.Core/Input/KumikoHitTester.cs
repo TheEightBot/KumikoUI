@@ -23,6 +23,12 @@ public sealed class KumikoHitTester
     internal RowSwipe Swipe { get; } = new();
 
     /// <summary>
+    /// Whether the header above the left row drag handles is <see cref="HitRegion.SelectAllCorner"/>; set by the owning
+    /// controller when cells are selected (#336).
+    /// </summary>
+    internal bool HasSelectAllCorner { get; set; }
+
+    /// <summary>
     /// Grid-level switch for the header filter icon: when false no column reports
     /// <see cref="HitRegion.HeaderFilterIcon"/>, whatever its own <see cref="KumikoColumn.AllowFiltering"/>.
     /// </summary>
@@ -160,6 +166,8 @@ public sealed class KumikoHitTester
 
         if (inHeader)
         {
+            if (HasSelectAllCorner && viewportX < handleOffset)
+                return new KumikoHitInfo { Region = HitRegion.SelectAllCorner, ContentX = effectiveContentX, ContentY = contentY };
             return HitTestHeader(columnAreaViewportX, effectiveContentX, contentY, columns, scroll, style,
                 frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset, deviceType);
         }

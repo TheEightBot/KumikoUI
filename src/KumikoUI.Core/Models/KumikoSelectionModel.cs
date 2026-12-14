@@ -279,7 +279,8 @@ public sealed partial class KumikoSelectionModel
         if (SelectsCells)
         {
             // A key acts on the current cell, unless rows are toggled (Space in the row-or-cell unit)
-            if (tap || (control && _unit == KumikoSelectionUnit.RowOrCell)) ApplyWholeRowSelection(row, shift, control, reason);
+            if (Mode == KumikoSelectionMode.Multiple && !tap && !control) SetCurrentCell(row, CurrentOrFirstColumn); // Tab moves, Space toggles
+            else if (tap || (control && _unit == KumikoSelectionUnit.RowOrCell)) ApplyWholeRowSelection(row, shift, control, reason);
             else ApplyCellSelection(row, CurrentOrFirstColumn, shift, control, reason);
             return;
         }

@@ -118,8 +118,9 @@ public sealed partial class KumikoSelectionModel
     {
         if (SelectsCells)
         {
-            if (IsCellSelected(row, column)) return;
+            if (column < 0 ? IsRowSelected(row) : IsCellSelected(row, column)) return;
             if (!IsSelectableRow(row)) ChangeRanges(reason, Array.Empty<KumikoCellRange>(), ExtendTarget.ActiveRange);
+            else if (column < 0) ApplyWholeRowSelection(row, false, false, reason); // the row's drag handle
             else if (IsVisibleCell(new CellPosition(row, column))) ApplyCellSelection(row, column, false, false, reason);
             return;
         }

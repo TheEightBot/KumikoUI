@@ -682,6 +682,7 @@ KumikoUI.Core.Input.HitRegion.HeaderMenuButton = 17 -> KumikoUI.Core.Input.HitRe
 KumikoUI.Core.Input.HitRegion.HorizontalScrollBarThumb = 15 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.HorizontalScrollBarTrack = 16 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.LoadMoreRow = 18 -> KumikoUI.Core.Input.HitRegion
+KumikoUI.Core.Input.HitRegion.SelectAllCorner = 20 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.SwipeItem = 19 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarThumb = 13 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarTrack = 14 -> KumikoUI.Core.Input.HitRegion
@@ -702,6 +703,7 @@ KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.set -> void
 KumikoUI.Core.Input.KumikoInputController.AllowSwiping.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowSwiping.set -> void
+KumikoUI.Core.Input.KumikoInputController.CellDragCompleted -> System.EventHandler?
 KumikoUI.Core.Input.KumikoInputController.CheckAllToggled -> System.EventHandler<bool>?
 KumikoUI.Core.Input.KumikoInputController.CloseColumnChooser() -> void
 KumikoUI.Core.Input.KumikoInputController.CloseSearchPanel() -> void
@@ -1886,6 +1888,7 @@ KumikoUI.Core.Components.PopupPlacement.Below = 0 -> KumikoUI.Core.Components.Po
 KumikoUI.Core.Components.PopupPlacement.Left = 2 -> KumikoUI.Core.Components.PopupPlacement
 KumikoUI.Core.Components.PopupPlacement.Right = 3 -> KumikoUI.Core.Components.PopupPlacement
 KumikoUI.Core.Input.KumikoInputController.PopupManager.get -> KumikoUI.Core.Components.PopupManager!
+KumikoUI.Core.Input.KumikoPointerEventArgs.HasCommand.get -> bool
 KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>
 KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.ActivePressed.get -> TTarget
 KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.BeginPress(TTarget target, float x, float y) -> bool
