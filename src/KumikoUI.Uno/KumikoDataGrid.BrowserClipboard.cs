@@ -43,7 +43,8 @@ public partial class KumikoDataGrid
 
     /// <summary>
     /// The browser answers Ctrl/Cmd+V, and its own menu's Paste, with this event. With no text being edited Core pastes into the
-    /// cells; the text would arrive as typing otherwise. An editor is left to the browser, which needs no permission for it.
+    /// cells. An editor is left to the browser, which needs no permission for it, and so is a paste that Core does
+    /// not take (<c>AllowPasting</c> is false).
     /// </summary>
     [SupportedOSPlatform("browser")]
     private static void OnDocumentPaste(JSObject e)
@@ -51,7 +52,7 @@ public partial class KumikoDataGrid
         using (e)
         {
             if (FocusedClipboardGrid is not { } grid || grid._inputController.ActiveTextInput != null) return;
-            grid.HandleClipboardKey(KumikoKey.V, InputModifiers.Control);
+            if (!grid.HandleClipboardKey(KumikoKey.V, InputModifiers.Control)) return;
             PreventDefault(e);
             StopPropagation(e);
         }
@@ -64,7 +65,8 @@ public partial class KumikoDataGrid
         using (e)
         {
             bool control = e.GetPropertyAsBoolean("ctrlKey"), meta = e.GetPropertyAsBoolean("metaKey");
-            if ((!control && !meta) || e.GetPropertyAsBoolean("isComposing")) return;
+            // With Shift or Alt the keys are the browser's own: Ctrl+Shift+C opens its developer tools
+            if ((!control && !meta) || e.GetPropertyAsBoolean("shiftKey") || e.GetPropertyAsBoolean("altKey") || e.GetPropertyAsBoolean("isComposing")) return;
             var key = e.GetPropertyAsString("key") switch
             {
                 "c" or "C" => KumikoKey.C,
@@ -77,8 +79,6 @@ public partial class KumikoDataGrid
             var modifiers = VirtualKeyModifiers.None;
             if (control) modifiers |= VirtualKeyModifiers.Control;
             if (meta) modifiers |= VirtualKeyModifiers.Windows;
-            if (e.GetPropertyAsBoolean("shiftKey")) modifiers |= VirtualKeyModifiers.Shift;
-            if (e.GetPropertyAsBoolean("altKey")) modifiers |= VirtualKeyModifiers.Menu;
             if (!grid.HandleClipboardKey(key, InputMapping.ToInputModifiers(modifiers))) return;
             PreventDefault(e);
             StopPropagation(e);

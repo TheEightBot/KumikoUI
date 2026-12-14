@@ -68,7 +68,11 @@ public partial class KumikoDataGrid
     /// <summary>Identifies the <see cref="AllowZoomGestures"/> dependency property.</summary>
     public static readonly DependencyProperty AllowZoomGesturesProperty = DependencyProperty.Register(
         nameof(AllowZoomGestures), typeof(bool), typeof(KumikoDataGrid),
-        new PropertyMetadata(false, (d, e) => ((KumikoDataGrid)d)._inputController.AllowZoomGestures = (bool)e.NewValue));
+        new PropertyMetadata(false, (d, e) =>
+        {
+            var grid = (KumikoDataGrid)d;
+            grid._inputController.AllowZoomGestures = grid._host.ZoomsWithWheel = (bool)e.NewValue;
+        }));
 
     /// <summary>
     /// Whether the user can zoom with a two-finger or trackpad pinch, and with the mouse wheel while Ctrl or Command is
