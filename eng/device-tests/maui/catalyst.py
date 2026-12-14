@@ -41,7 +41,8 @@ class Catalyst(Apple):
         if build:
             self.build_sample("net10.0-maccatalyst", "-p:ValidateXcodeVersion=false")
         self.bundle = self.find_app("net10.0-maccatalyst")
-        self.hooks = self.root / "artifacts/device-tests-build/hooks.dylib"
+        # In the bundle, as the app's sandbox lets it read nothing else of this folder
+        self.hooks = self.bundle / "Contents/Frameworks/hooks.dylib"
         self.hooks.parent.mkdir(parents=True, exist_ok=True)
         self.run(str(Path(__file__).parent / "catalyst-hooks/build.sh"), str(self.hooks), timeout=300)
         self.start_app()
@@ -51,22 +52,47 @@ class Catalyst(Apple):
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
             self.port = probe.getsockname()[1]
-        program = next((self.bundle / "Contents/MacOS").iterdir())
-        self.process = subprocess.Popen([str(program)], stdout=open(self.out / "app.log", "a"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                                        env=dict(os.environ, DYLD_INSERT_LIBRARIES=str(self.hooks), KUMIKO_PORT=str(self.port)))
-        self.connect(self.process.pid)
-        window = self.driver("ping")
-        if window["inFront"] or window["alpha"] > 0:
-            raise RuntimeError(f"the app came to the front: {window}")
+        # "open -g" starts an app behind the others; started directly, it would become the active one
+        self.run("open", "-g", "-n", "--env", f"DYLD_INSERT_LIBRARIES={self.hooks}", "--env", f"KUMIKO_PORT={self.port}",
+                 *(part for name, value in os.environ.items() if name.startswith("KUMIKO_") for part in ("--env", f"{name}={value}")),
+                 "--stdout", str(self.out / "app.log"), "--stderr", str(self.out / "app.log"), str(self.bundle), timeout=60)
+        self.process = wait_for(self.find_process, bool, "the app starts", 60)
+        try:
+            # macOS closes the hooks' first connection while the app starts
+            window = wait_for(self.hooked, bool, "the hooks answer", 60)
+            if window["inFront"] or window["alpha"] > 0:
+                raise RuntimeError(f"the app came to the front: {window}")
+            self.connect(self.process)
+        except Exception:
+            self.end_app()
+            raise
+
+    def find_process(self):
+        """The one process of this bundle: the path is of this worktree, so it is no one else's."""
+        found = subprocess.run(["pgrep", "-f", f"^{self.bundle}/Contents/MacOS/"], capture_output=True, text=True).stdout.split()
+        return int(found[0]) if found else None
+
+    def hooked(self):
+        if self.find_process() is None:
+            raise RuntimeError(self.crash_report())
+        try:
+            window = self.driver("ping")
+            return window if window["window"] else None
+        except (OSError, RuntimeError):
+            self.socket = None
 
     def end_app(self):
         self.socket = None
-        if self.process and self.process.poll() is None:
-            self.process.terminate()
+        for name in ("TERM", "KILL"):
+            process = self.find_process()
+            if process is None:
+                break
+            subprocess.run(["kill", f"-{name}", str(process)], capture_output=True)
             try:
-                self.process.wait(15)
-            except subprocess.TimeoutExpired:
-                self.process.kill()
+                wait_for(lambda: self.find_process() is None, bool, "the app ends", 15)
+            except AssertionError:
+                pass
+        self.process = None
 
     def restart(self):
         self.start_app()
@@ -90,9 +116,8 @@ class Catalyst(Apple):
         return answer
 
     def crash_report(self):
-        code = self.process.poll()
         lines = (self.out / "app.log").read_text(errors="replace").splitlines()
-        return f"the app {'hangs' if code is None else f'ended with {code}'}: " + "\n".join(lines[-25:])
+        return f"the app {'hangs' if self.find_process() else 'has ended'}: " + "\n".join(lines[-25:])
 
     def devflow_arguments(self):
         return ["--platform", "maccatalyst", "--agent-port", str(self.app.port), "--keep-running"]

@@ -40,6 +40,12 @@ __attribute__((used, section("__DATA,__interpose"))) static struct { const void 
 
 // ── Staying out of the way ──
 
+static NSWindow *mainWindow(void) {
+    for (NSWindow *window in NSApp.windows)
+        if ([NSStringFromClass(window.class) hasPrefix:@"UINSWindow"]) return window;
+    return NSApp.windows.firstObject;
+}
+
 static void hide(NSWindow *window) {
     window.ignoresMouseEvents = YES;
     window.alphaValue = 0;
@@ -57,6 +63,8 @@ static void hookApplication(void) {
     replace(NSApplication.class, @selector(setActivationPolicy:), ^BOOL(id self, NSApplicationActivationPolicy policy) {
         return ((BOOL(*)(id, SEL, NSApplicationActivationPolicy))setPolicy)(self, @selector(setActivationPolicy:), NSApplicationActivationPolicyAccessory);
     });
+    replace(NSApplication.class, @selector(keyWindow), ^NSWindow *(id self) { return mainWindow(); });
+    replace(NSApplication.class, @selector(mainWindow), ^NSWindow *(id self) { return mainWindow(); });
     replace(NSApplication.class, @selector(isActive), ^BOOL(id self) { return YES; });
     replace(NSApplication.class, @selector(activateIgnoringOtherApps:), ^(id self, BOOL ignore) {});
     if (@available(macOS 14.0, *)) replace(NSApplication.class, @selector(activate), ^(id self) {});
@@ -73,25 +81,63 @@ static void hookApplication(void) {
         });
     });
     replace(NSWindow.class, @selector(noResponderFor:), ^(NSWindow *self, SEL event) {}); // the beep of a key that nothing handles
+    // Else the first click in a window that the Mac does not hold for the key one would only bring it to the front
+    replace(NSView.class, @selector(acceptsFirstMouse:), ^BOOL(id self, NSEvent *event) { return YES; });
+    Class input = NSClassFromString(@"UINSInputView");
+    if (input) replace(input, @selector(acceptsFirstMouse:), ^BOOL(id self, NSEvent *event) { return YES; });
     replace(NSCursor.class, @selector(set), ^(NSCursor *self) { s_cursor = self; });
     replace(NSWorkspace.class, @selector(openURL:), ^BOOL(id self, NSURL *url) { return YES; });
 }
 
 // ── Events ──
 
-static NSWindow *mainWindow(void) {
-    for (NSWindow *window in NSApp.windows)
-        if ([NSStringFromClass(window.class) hasPrefix:@"UINSWindow"]) return window;
-    return NSApp.windows.firstObject;
+static const char s_place; // marks an event that was made here, with its place in the window
+
+// An event made from a CGEvent belongs to no window, so these are answered for it
+static void hookEvents(void) {
+    for (NSString *name in @[@"window", @"windowNumber", @"locationInWindow"]) {
+        SEL selector = NSSelectorFromString(name);
+        IMP original = class_getMethodImplementation(NSEvent.class, selector);
+        if ([name isEqual:@"window"])
+            replace(NSEvent.class, selector, ^NSWindow *(NSEvent *self) {
+                return objc_getAssociatedObject(self, &s_place) ? mainWindow() : ((NSWindow * (*)(id, SEL)) original)(self, selector);
+            });
+        else if ([name isEqual:@"windowNumber"])
+            replace(NSEvent.class, selector, ^NSInteger(NSEvent *self) {
+                return objc_getAssociatedObject(self, &s_place) ? mainWindow().windowNumber : ((NSInteger(*)(id, SEL))original)(self, selector);
+            });
+        else
+            replace(NSEvent.class, selector, ^NSPoint(NSEvent *self) {
+                NSValue *place = objc_getAssociatedObject(self, &s_place);
+                return place ? place.pointValue : ((NSPoint(*)(id, SEL))original)(self, selector);
+            });
+    }
 }
 
-// Points from the top left of the window's content, as UIKit counts them
+static CGFloat uikitHeight(void) {
+    id application = [NSClassFromString(@"UIApplication") valueForKey:@"sharedApplication"];
+    for (id window in [application valueForKey:@"windows"]) {
+        CGRect bounds = [[window valueForKey:@"bounds"] CGRectValue];
+        if (bounds.size.height > 0) return bounds.size.height;
+    }
+    return 0;
+}
+
+// From UIKit's points, counted from the top left; a window of the iPad's kind shows them at 77 percent
 static NSPoint inWindow(NSWindow *window, NSDictionary *request) {
-    return NSMakePoint([request[@"x"] doubleValue], window.contentView.frame.size.height - [request[@"y"] doubleValue]);
+    CGFloat height = window.contentView.frame.size.height, scale = height / uikitHeight();
+    return NSMakePoint([request[@"x"] doubleValue] * scale, height - [request[@"y"] doubleValue] * scale);
+}
+
+// To the view under the pointer, as AppKit would send it
+static NSView *viewAt(NSPoint place) {
+    NSView *content = mainWindow().contentView;
+    return [content hitTest:[content.superview convertPoint:place fromView:nil]] ?: content;
 }
 
 static void mouse(NSDictionary *request) {
     static NSInteger number;
+    static BOOL inside;
     NSDictionary *types = @{
         @"move": @(NSEventTypeMouseMoved), @"down": @(NSEventTypeLeftMouseDown), @"up": @(NSEventTypeLeftMouseUp),
         @"drag": @(NSEventTypeLeftMouseDragged), @"right-down": @(NSEventTypeRightMouseDown), @"right-up": @(NSEventTypeRightMouseUp),
@@ -100,27 +146,38 @@ static void mouse(NSDictionary *request) {
     NSEvent *event = [NSEvent mouseEventWithType:[types[request[@"kind"]] unsignedIntegerValue] location:inWindow(window, request) modifierFlags:s_flags
                                        timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:window.windowNumber context:nil
                                      eventNumber:++number clickCount:MAX(1, [request[@"clicks"] integerValue]) pressure:1];
-    [NSApp sendEvent:event];
+    if (event.type != NSEventTypeMouseMoved) {
+        [NSApp sendEvent:event];
+        return;
+    }
+    // The window server says when the pointer enters a view and moves over it, and it knows nothing of this one
+    NSView *view = viewAt(event.locationInWindow);
+    if (!inside) {
+        inside = YES;
+        [view mouseEntered:[NSEvent enterExitEventWithType:NSEventTypeMouseEntered location:event.locationInWindow modifierFlags:s_flags timestamp:event.timestamp
+                                              windowNumber:window.windowNumber context:nil eventNumber:number trackingNumber:1 userData:NULL]];
+    }
+    [view mouseMoved:event];
 }
 
-// An event made from a CGEvent belongs to no window: its place is where it would be on the screen
-static void sendRaw(CGEventRef raw, NSDictionary *request) {
-    NSWindow *window = mainWindow();
-    NSPoint place = [window convertPointToScreen:inWindow(window, request)];
-    CGEventSetLocation(raw, CGPointMake(place.x, NSMaxY(NSScreen.screens.firstObject.frame) - place.y));
-    CGEventSetFlags(raw, (CGEventFlags)s_flags);
+static NSEvent *eventFrom(CGEventRef raw, NSPoint place) {
     CGEventSetTimestamp(raw, clock_gettime_nsec_np(CLOCK_UPTIME_RAW));
-    CGEventSetIntegerValueField(raw, 51, window.windowNumber); // kCGMouseEventWindowUnderMousePointer and its neighbors
-    CGEventSetIntegerValueField(raw, 91, window.windowNumber);
-    CGEventSetIntegerValueField(raw, 92, window.windowNumber);
     NSEvent *event = [NSEvent eventWithCGEvent:raw];
-    if (event.window) [NSApp sendEvent:event];
-    else [window sendEvent:event];
+    objc_setAssociatedObject(event, &s_place, [NSValue valueWithPoint:place], OBJC_ASSOCIATION_RETAIN);
     CFRelease(raw);
+    return event;
+}
+
+static NSEvent *pointerEvent(CGEventRef raw, NSPoint place) {
+    NSPoint screen = [mainWindow() convertPointToScreen:place];
+    CGEventSetLocation(raw, CGPointMake(screen.x, NSMaxY(NSScreen.screens.firstObject.frame) - screen.y));
+    CGEventSetFlags(raw, (CGEventFlags)s_flags);
+    return eventFrom(raw, place);
 }
 
 static void wheel(NSDictionary *request) {
-    sendRaw(CGEventCreateScrollWheelEvent(NULL, kCGScrollEventUnitLine, 1, [request[@"notches"] intValue]), request);
+    NSPoint place = inWindow(mainWindow(), request);
+    [viewAt(place) scrollWheel:pointerEvent(CGEventCreateScrollWheelEvent(NULL, kCGScrollEventUnitLine, 1, [request[@"notches"] intValue]), place)];
 }
 
 static void magnify(NSDictionary *request) {
@@ -129,25 +186,35 @@ static void magnify(NSDictionary *request) {
     CGEventSetIntegerValueField(raw, 110, 8);                            // the HID type: zoom
     CGEventSetIntegerValueField(raw, 132, [request[@"phase"] intValue]); // 1 began, 2 changed, 4 ended
     CGEventSetDoubleValueField(raw, 113, [request[@"amount"] doubleValue]);
-    sendRaw(raw, request);
+    NSPoint place = inWindow(mainWindow(), request);
+    [viewAt(place) magnifyWithEvent:pointerEvent(raw, place)];
+}
+
+static void sendKey(CGKeyCode code, BOOL down, CGEventType type, NSString *text) {
+    CGEventRef raw = CGEventCreateKeyboardEvent(NULL, code, down); // only made, and never posted to the system
+    CGEventSetType(raw, type);
+    CGEventFlags kind = CGEventGetFlags(raw) & (kCGEventFlagMaskNumericPad | kCGEventFlagMaskSecondaryFn); // which arrow and function keys have
+    CGEventSetFlags(raw, (CGEventFlags)s_flags | kind);
+    if (text) {
+        unichar characters[8];
+        NSUInteger length = MIN(text.length, 8);
+        [text getCharacters:characters range:NSMakeRange(0, length)];
+        CGEventKeyboardSetUnicodeString(raw, length, characters);
+    }
+    NSEvent *event = eventFrom(raw, NSZeroPoint);
+    // As NSApplication does, whose own key window this one never is
+    if (type == kCGEventKeyDown && (s_flags & NSEventModifierFlagCommand) && [NSApp.mainMenu performKeyEquivalent:event]) return;
+    [mainWindow() sendEvent:event];
 }
 
 static void key(NSDictionary *request) {
-    NSWindow *window = mainWindow();
-    NSString *text = request[@"text"], *plain = request[@"plain"] ?: text;
-    if (request[@"function"]) text = plain = [NSString stringWithFormat:@"%C", (unichar)[request[@"function"] unsignedShortValue]];
-    for (NSNumber *type in @[@(NSEventTypeKeyDown), @(NSEventTypeKeyUp)])
-        [NSApp sendEvent:[NSEvent keyEventWithType:type.unsignedIntegerValue location:NSZeroPoint modifierFlags:s_flags
-                                         timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:window.windowNumber context:nil
-                                        characters:text charactersIgnoringModifiers:plain isARepeat:NO keyCode:[request[@"code"] unsignedShortValue]]];
+    for (NSNumber *down in @[@YES, @NO])
+        sendKey([request[@"code"] unsignedShortValue], down.boolValue, down.boolValue ? kCGEventKeyDown : kCGEventKeyUp, request[@"text"]);
 }
 
 static void modifiers(NSDictionary *request) {
-    NSWindow *window = mainWindow();
     s_flags = [request[@"flags"] unsignedIntegerValue];
-    [NSApp sendEvent:[NSEvent keyEventWithType:NSEventTypeFlagsChanged location:NSZeroPoint modifierFlags:s_flags timestamp:NSProcessInfo.processInfo.systemUptime
-                                  windowNumber:window.windowNumber context:nil characters:@"" charactersIgnoringModifiers:@"" isARepeat:NO
-                                       keyCode:[request[@"code"] unsignedShortValue]]];
+    sendKey([request[@"code"] unsignedShortValue], s_flags != 0, kCGEventFlagsChanged, nil);
 }
 
 static NSString *cursorName(void) {
@@ -162,8 +229,11 @@ static void run(NSDictionary *request, NSMutableDictionary *answer) {
     if ([command isEqual:@"ping"]) {
         NSWindow *window = mainWindow();
         answer[@"window"] = window ? NSStringFromClass(window.class) : @"";
+        answer[@"process"] = @(getpid());
         answer[@"windowNumber"] = @(window.windowNumber);
         answer[@"height"] = @(window.contentView.frame.size.height);
+        answer[@"uikitHeight"] = @(uikitHeight());
+        answer[@"frame"] = NSStringFromRect(window.frame);
         answer[@"alpha"] = @(window.alphaValue);
         answer[@"inFront"] = @(NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier == getpid());
     } else if ([command isEqual:@"mouse"]) mouse(request);
@@ -186,10 +256,30 @@ static void run(NSDictionary *request, NSMutableDictionary *answer) {
 
 // ── The connection ──
 
-static void serve(int listener) {
+static int listenHere(void) {
+    int listener = socket(AF_INET, SOCK_STREAM, 0), yes = 1;
+    setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof yes);
+    struct sockaddr_in address = {.sin_family = AF_INET, .sin_port = htons(atoi(getenv("KUMIKO_PORT") ?: "0")), .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
+    if (bind(listener, (struct sockaddr *)&address, sizeof address) == 0 && listen(listener, 4) == 0) return listener;
+    NSLog(@"kumiko-hooks: cannot listen: %s", strerror(errno));
+    close(listener);
+    return -1;
+}
+
+static void serve(void) {
+    int listener = -1;
     while (true) {
+        if (listener < 0 && (listener = listenHere()) < 0) {
+            sleep(1);
+            continue;
+        }
         int client = accept(listener, NULL, NULL);
-        if (client < 0) return;
+        if (client < 0) {
+            // macOS closes the sockets of an app that it suspends, as it does for a moment at the start
+            close(listener);
+            listener = -1;
+            continue;
+        }
         FILE *in = fdopen(client, "r");
         char *line = NULL;
         size_t size = 0;
@@ -218,11 +308,6 @@ __attribute__((constructor)) static void install(void) {
     signal(SIGPIPE, SIG_IGN);
     s_cursor = nil;
     hookApplication();
-    int listener = socket(AF_INET, SOCK_STREAM, 0);
-    struct sockaddr_in address = {.sin_family = AF_INET, .sin_port = htons(atoi(getenv("KUMIKO_PORT") ?: "0")), .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
-    if (bind(listener, (struct sockaddr *)&address, sizeof address) || listen(listener, 4)) {
-        NSLog(@"kumiko-hooks: cannot listen: %s", strerror(errno));
-        return;
-    }
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ serve(listener); });
+    hookEvents();
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ serve(); });
 }
