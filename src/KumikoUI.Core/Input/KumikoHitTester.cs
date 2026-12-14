@@ -9,10 +9,6 @@ namespace KumikoUI.Core.Input;
 /// </summary>
 public sealed class KumikoHitTester
 {
-#pragma warning disable KUMIKOEXP002 // the public name of the region is experimental; the engine uses this one
-    internal const HitRegion TreeExpanderRegion = HitRegion.TreeExpander;
-#pragma warning restore KUMIKOEXP002
-
     /// <summary>
     /// The regions the renderer measured and drew in its last frame (the grouping panel's chips), set when a renderer
     /// is connected to the controller that owns this tester (<see cref="KumikoRenderer.InputController"/>). Without
@@ -301,7 +297,7 @@ public sealed class KumikoHitTester
         var cell = HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, row, columns, scroll,
             frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset);
         return cell.Column != null && TreeExpander.IsOnChevron(cell.CellX, dataSource, row, cell.Column, style, deviceType)
-            ? cell.As(TreeExpanderRegion)
+            ? cell.As(HitRegion.TreeExpander)
             : cell;
     }
 

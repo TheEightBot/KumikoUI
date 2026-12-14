@@ -683,6 +683,7 @@ KumikoUI.Core.Input.HitRegion.HorizontalScrollBarThumb = 15 -> KumikoUI.Core.Inp
 KumikoUI.Core.Input.HitRegion.HorizontalScrollBarTrack = 16 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.LoadMoreRow = 18 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.SwipeItem = 19 -> KumikoUI.Core.Input.HitRegion
+KumikoUI.Core.Input.HitRegion.TreeExpander = 20 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarThumb = 13 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarTrack = 14 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.KumikoContextRequestedEventArgs.Handled.get -> bool
@@ -1562,15 +1563,6 @@ KumikoUI.Core.Rendering.TextHeaderCellRenderer
 KumikoUI.Core.Rendering.TextHeaderCellRenderer.TextHeaderCellRenderer() -> void
 KumikoUI.Core.Rendering.TextSummaryCellRenderer
 KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> void
-[KUMIKOEXP002]KumikoUI.Core.Input.HitRegion.TreeExpander = 20 -> KumikoUI.Core.Input.HitRegion
-[KUMIKOEXP002]KumikoUI.Core.Models.KumikoLayoutState.NodeExpansion.get -> KumikoUI.Core.Models.KumikoNodeExpansionLayoutState?
-[KUMIKOEXP002]KumikoUI.Core.Models.KumikoLayoutState.NodeExpansion.set -> void
-[KUMIKOEXP002]KumikoUI.Core.Models.KumikoNodeExpansionLayoutState
-[KUMIKOEXP002]KumikoUI.Core.Models.KumikoNodeExpansionLayoutState.IsExpandedByDefault.get -> bool
-[KUMIKOEXP002]KumikoUI.Core.Models.KumikoNodeExpansionLayoutState.IsExpandedByDefault.set -> void
-[KUMIKOEXP002]KumikoUI.Core.Models.KumikoNodeExpansionLayoutState.Keys.get -> System.Collections.Generic.List<string!>!
-[KUMIKOEXP002]KumikoUI.Core.Models.KumikoNodeExpansionLayoutState.Keys.set -> void
-[KUMIKOEXP002]KumikoUI.Core.Models.KumikoNodeExpansionLayoutState.KumikoNodeExpansionLayoutState() -> void
 [KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs
 [KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.Cancel.get -> bool
 [KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.Cancel.set -> void

@@ -317,7 +317,7 @@ public class KumikoTreeGridTests
         Assert.Equal("a c", Rows(other)); // the columns only
         other.ApplyLayoutState(KumikoLayoutState.FromJson(json), s_options);
         Assert.Equal("a b c", Rows(other));
-        Assert.Null(other.GetLayoutState().NodeExpansion);
+        Assert.Null(other.GetLayoutState().ExpandedGroups);
     }
 
     [Fact]
@@ -328,7 +328,7 @@ public class KumikoTreeGridTests
         tree.Grid.AttachLayoutAutoSave();
         tree.Expand(s_a);
         await tree.SaveLayoutStateAsync();
-        Assert.Contains("\"keys\"", store.Json);
+        Assert.Contains("\"expandedGroups\"", store.Json);
 
         var other = Saving();
         Assert.Equal("a c", Rows(other));

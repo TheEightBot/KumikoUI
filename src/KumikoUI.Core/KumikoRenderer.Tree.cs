@@ -22,7 +22,7 @@ public partial class KumikoRenderer
         if (node.HasChildren)
         {
             var chevron = TreeExpander.ChevronRect(cell, source, node, column, style);
-            if (OverlayFor(KumikoHitTester.TreeExpanderRegion, row, columnIndex, -1) is { } overlay)
+            if (OverlayFor(HitRegion.TreeExpander, row, columnIndex, -1) is { } overlay)
                 ctx.FillRoundRect(TreeExpander.Pill(chevron), 4f, overlay);
 
             // The color of the text beside it, so it is as readable on a selected or styled row

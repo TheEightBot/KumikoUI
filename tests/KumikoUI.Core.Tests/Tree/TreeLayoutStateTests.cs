@@ -3,8 +3,6 @@ using KumikoUI.Core.Layout;
 using KumikoUI.Core.Models;
 using static KumikoUI.Core.Tests.Tree.TreeTestSource;
 
-#pragma warning disable KUMIKOEXP002 // KumikoLayoutState.NodeExpansion
-
 namespace KumikoUI.Core.Tests.Tree;
 
 /// <summary>The expansion of a tree in a saved layout (#468): by item key, through JSON, next to the other parts.</summary>
@@ -12,6 +10,23 @@ public class TreeLayoutStateTests
 {
     private static KumikoLayoutCaptureOptions Options(KumikoLayoutParts parts = KumikoLayoutParts.All) =>
         new() { Parts = parts, ItemKeySelector = item => "#" + ((Node)item).Name };
+
+    /// <summary>A layout that holds the expansion alone: the default, and the keys of the nodes in the other state.</summary>
+    private static KumikoLayoutState Saved(bool expandedByDefault, params string[] keys) => new()
+    {
+        Columns = null,
+        Groups = null,
+        DefaultGroupExpanded = expandedByDefault,
+        ExpandedGroups = keys.Select(k => new KumikoGroupExpansionLayoutState { Path = [new() { Value = k, ValueKind = KumikoFilterValueKind.Text }], IsExpanded = !expandedByDefault }).ToList(),
+    };
+
+    private static void AssertSaved(KumikoLayoutState state, bool expandedByDefault, params string[] keys)
+    {
+        Assert.Equal(expandedByDefault, state.DefaultGroupExpanded);
+        Assert.Equal(keys, state.ExpandedGroups!.Select(e => Assert.Single(e.Path).Value));
+        Assert.All(state.ExpandedGroups!, e => Assert.Equal(!expandedByDefault, e.IsExpanded));
+        Assert.All(state.ExpandedGroups!, e => Assert.Equal("", e.Path[0].PropertyName));
+    }
 
     private static KumikoLayoutState RoundTrip(KumikoLayoutState state) => KumikoLayoutState.FromJson(state.ToJson());
 
@@ -27,10 +42,7 @@ public class TreeLayoutStateTests
         source.SetTreeNodeExpanded(Item(source, "a"), !expandedByDefault);
         source.SetTreeNodeExpanded(Item(source, "a1"), !expandedByDefault);
         var saved = RoundTrip(KumikoLayoutState.Capture(source, Options(KumikoLayoutParts.GroupExpansion)));
-        Assert.Equal(expandedByDefault, saved.NodeExpansion!.IsExpandedByDefault);
-        Assert.Equal(["#a", "#a1"], saved.NodeExpansion.Keys);
-        Assert.Null(saved.ExpandedGroups);
-        Assert.Null(saved.DefaultGroupExpanded);
+        AssertSaved(saved, expandedByDefault, "#a", "#a1");
 
         var other = Create(Roots(), !expandedByDefault); // another default too
         int events = 0;
@@ -48,9 +60,7 @@ public class TreeLayoutStateTests
     {
         var source = Create(Roots(), expanded: false);
         source.SetAllTreeNodesExpanded(true);
-        var saved = KumikoLayoutState.Capture(source, Options()).NodeExpansion!;
-        Assert.True(saved.IsExpandedByDefault);
-        Assert.Empty(saved.Keys);
+        AssertSaved(KumikoLayoutState.Capture(source, Options()), expandedByDefault: true);
     }
 
     [Fact]
@@ -59,11 +69,21 @@ public class TreeLayoutStateTests
         Node N(string name, int id, int? parent) => new(name) { Id = id, ParentId = parent };
         var source = Create(new[] { N("x1", 2, 1), N("x", 1, null), N("y", 3, null), N("y1", 4, 3) }, expanded: false,
             KumikoHierarchyBinding.FromParentId(i => ((Node)i).Id, i => ((Node)i).ParentId));
-        KumikoLayoutState.FromJson("""{ "version": 2, "nodeExpansion": { "keys": [ "#gone", "#x", null ], "other": 1 } }""")
-            .ApplyTo(source, Options());
+        KumikoLayoutState.FromJson("""
+            { "version": 2, "other": 1, "defaultGroupExpanded": false, "expandedGroups": [
+              { "isExpanded": true, "path": [ { "value": "#gone" } ] }, { "isExpanded": true, "path": [ { "value": "#x" } ] },
+              { "isExpanded": true, "path": [ { "propertyName": "Name", "value": "#y" } ] }, { "isExpanded": true, "path": [ { "value": null } ] },
+              { "isExpanded": true, "path": [ { "value": "#y" }, { "value": "#y1" } ] }, { "isExpanded": false, "path": [ { "value": "#y" } ] },
+              { "isExpanded": true, "path": [] }, { "isExpanded": true, "path": null }, null ] }
+            """).ApplyTo(source, Options());
         Assert.Equal("0:x+ 1:x1 0:y-", Describe(source));
 
-        KumikoLayoutState.FromJson("""{ "nodeExpansion": { "isExpandedByDefault": true, "keys": null } }""").ApplyTo(source, Options());
+        // One of the two alone leaves the other as it is.
+        KumikoLayoutState.FromJson("""{ "defaultGroupExpanded": false }""").ApplyTo(source, Options());
+        Assert.Equal("0:x+ 1:x1 0:y-", Describe(source));
+        KumikoLayoutState.FromJson("""{ "expandedGroups": [ { "isExpanded": true, "path": [ { "value": "#y" } ] } ] }""").ApplyTo(source, Options());
+        Assert.Equal("0:x- 0:y+ 1:y1", Describe(source));
+        KumikoLayoutState.FromJson("""{ "defaultGroupExpanded": true }""").ApplyTo(source, Options());
         Assert.Equal("0:x+ 1:x1 0:y+ 1:y1", Describe(source));
     }
 
@@ -78,24 +98,27 @@ public class TreeLayoutStateTests
         Assert.Equal(123, source.Columns[0].Width);
         Assert.Equal(rows, Describe(source));
 
-        var collapsed = new KumikoLayoutState { NodeExpansion = new() };
+        var collapsed = Saved(expandedByDefault: false);
         collapsed.ApplyTo(source);
         collapsed.ApplyTo(source, new KumikoLayoutCaptureOptions { Parts = KumikoLayoutParts.All });
         Assert.Equal(rows, Describe(source));
-        Assert.Null(KumikoLayoutState.Capture(source, new KumikoLayoutCaptureOptions { Parts = KumikoLayoutParts.All }).NodeExpansion);
-        Assert.Null(KumikoLayoutState.Capture(source).NodeExpansion);
+        var unnamed = KumikoLayoutState.Capture(source, new KumikoLayoutCaptureOptions { Parts = KumikoLayoutParts.All }); // no selector
+        Assert.Null(unnamed.ExpandedGroups);
+        Assert.Null(unnamed.DefaultGroupExpanded);
+        Assert.Null(KumikoLayoutState.Capture(source).ExpandedGroups);
         collapsed.ApplyTo(source, Options());
         Assert.Equal("0:a- 0:b- 0:c", Describe(source));
     }
 
     [Fact]
-    public void AFlatSource_WritesAndReadsNoNodes()
+    public void AGroupedGrid_IgnoresTheNodesOfATree()
     {
         var flat = new KumikoSource();
+        flat.SetColumns([new KumikoColumn { PropertyName = "Name" }]);
         flat.SetItems(Roots());
-        Assert.DoesNotContain("nodeExpansion", KumikoLayoutState.Capture(flat, Options()).ToJson());
-        new KumikoLayoutState { NodeExpansion = new() { Keys = ["#a"] } }.ApplyTo(flat, Options());
-        Assert.Equal(3, flat.RowCount);
+        flat.AddGroupDescription(new GroupDescription("Name"));
+        Saved(expandedByDefault: true, "a").ApplyTo(flat, Options()); // "a" is a group's key too
+        Assert.Equal(6, flat.RowCount); // three open groups
     }
 
     [Fact]
@@ -107,10 +130,9 @@ public class TreeLayoutStateTests
         source.SetFilter(i => ((Node)i).Name == "a11");
         Assert.Equal("0:a+? 1:a1+? 2:a11", Describe(source));
         var saved = RoundTrip(KumikoLayoutState.Capture(source, Options(KumikoLayoutParts.GroupExpansion)));
-        Assert.Equal(["#b"], saved.NodeExpansion!.Keys);
+        AssertSaved(saved, expandedByDefault: false, "#b");
 
-        saved.NodeExpansion.Keys = ["#a"];
-        saved.ApplyTo(source, Options());
+        Saved(expandedByDefault: false, "#a").ApplyTo(source, Options());
         Assert.Equal("0:a+? 1:a1+? 2:a11", Describe(source));
         source.SetFilter(null);
         Assert.Equal("0:a+ 1:a1- 1:a2 0:b- 0:c", Describe(source));
@@ -138,7 +160,7 @@ public class TreeLayoutStateTests
     {
         var source = Create(Enumerable.Range(0, 200).Select(i => new Node($"n{i}", new Node($"n{i}.0"))).ToList(), expanded: false);
         source.BackgroundRebuildThreshold = 1;
-        var saved = new KumikoLayoutState { Columns = null, NodeExpansion = new() { Keys = ["#n3"] } };
+        var saved = Saved(expandedByDefault: false, "#n3");
         saved.ApplyTo(source, Options());
         for (int i = 0; i < 500 && source.IsViewUpdatePending; i++) await Task.Delay(10);
         Assert.Equal(201, source.RowCount);

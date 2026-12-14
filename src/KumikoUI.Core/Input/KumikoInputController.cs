@@ -1006,7 +1006,7 @@ public sealed partial class KumikoInputController
         // Group chips and group headers act on the release (HandlePointerUp), on the same target: a press that
         // becomes a pan (scrolling a touch screen over a group header) changes nothing.
         if (hit.Region is HitRegion.GroupPanelChipRemove or HitRegion.GroupPanelChip or HitRegion.GroupChevron
-            or HitRegion.GroupHeaderRow or KumikoHitTester.TreeExpanderRegion)
+            or HitRegion.GroupHeaderRow or HitRegion.TreeExpander)
         {
             e.Handled = true;
             return;
@@ -1228,7 +1228,7 @@ public sealed partial class KumikoInputController
     {
         HitRegion.HeaderResizeGrip => KumikoCursor.ResizeHorizontal,
         HitRegion.HeaderFilterIcon or HitRegion.GroupChevron or HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove
-            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or KumikoHitTester.TreeExpanderRegion => KumikoCursor.Hand,
+            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.TreeExpander => KumikoCursor.Hand,
         HitRegion.Cell or HitRegion.LoadMoreRow when !target.IsNone => KumikoCursor.Hand,
         _ => KumikoCursor.Default,
     };
@@ -1255,7 +1255,7 @@ public sealed partial class KumikoInputController
                 return new FeedbackTarget(region, -1, -1, group, -1);
             case HitRegion.GroupChevron or HitRegion.GroupHeaderRow:
                 return new FeedbackTarget(HitRegion.GroupHeaderRow, row, -1, -1, -1);
-            case KumikoHitTester.TreeExpanderRegion:
+            case HitRegion.TreeExpander:
                 return new FeedbackTarget(region, row, columnIndex, -1, -1);
             case HitRegion.LoadMoreRow when IsLoadMoreRowActionable(dataSource):
                 return new FeedbackTarget(HitRegion.LoadMoreRow, -1, -1, -1, -1);

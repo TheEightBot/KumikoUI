@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using KumikoUI.Core.Rendering;
 
 namespace KumikoUI.Core.Input;
@@ -58,6 +57,5 @@ public enum HitRegion
     /// The chevron of a tree grid row that has children (#463): a tap expands or collapses it. The hit's row and column
     /// are those of its cell.
     /// </summary>
-    [Experimental("KUMIKOEXP002", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     TreeExpander
 }

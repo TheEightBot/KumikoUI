@@ -202,7 +202,7 @@ public sealed partial class KumikoInputController
 
         var hit = _hitTester.HitTestCore(e.X, e.Y, scroll, style, dataSource.Columns, dataSource.RowCount, dataSource,
             e.DeviceType);
-        if (hit.Region == KumikoHitTester.TreeExpanderRegion) hit = hit.As(HitRegion.Cell); // a swipe may start on the chevron
+        if (hit.Region == HitRegion.TreeExpander) hit = hit.As(HitRegion.Cell); // a swipe may start on the chevron
         if (swipe.Phase == SwipePhase.Open)
         {
             bool onOpenRow = hit.Region == HitRegion.SwipeItem ||

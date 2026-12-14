@@ -44,6 +44,8 @@ public class KumikoChart { }
 
 Members of a marked type are experimental with it. The C# compiler reports the id as an error wherever an app uses experimental API, with a link to the id below, until the app suppresses it ([experimental attribute](https://learn.microsoft.com/dotnet/csharp/language-reference/attributes/general#experimental-attributes)). Stable API never exposes an experimental type in its signatures, so an app that uses only stable API never needs a suppression.
 
+Two kinds of member cannot be experimental on a stable type, because code that does not use the family names them anyway: a serializable property (a source-generated `JsonSerializerContext` reads every one) and an enum value (an exhaustive `switch` lists them all). A family reuses existing properties there, or adds the value as stable API. `tests/KumikoUI.Data.Tests/AppCompatibilityTests.cs` compiles such code without a suppression.
+
 ### Diagnostic ids
 
 One id per control family or host. An id is retired when its family graduates and is never reused.

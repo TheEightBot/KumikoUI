@@ -13,7 +13,7 @@ public partial class KumikoInputController
     private bool TryHandleTreeExpanderRelease(KumikoPointerEventArgs e, KumikoHitTestResult hit, ScrollState scroll,
         KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
-        if (hit.Region != KumikoHitTester.TreeExpanderRegion) return false;
+        if (hit.Region != HitRegion.TreeExpander) return false;
         if (_pressRegion == hit.Region && _pressRowIndex == hit.RowIndex && _pressColumnIndex == hit.ColumnIndex)
             SetTreeRowExpanded(hit.RowIndex, null, selection, style, dataSource);
         e.Handled = true;

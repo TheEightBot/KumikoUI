@@ -1,5 +1,3 @@
-#pragma warning disable KUMIKOEXP002 // the expansion of a tree grid
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 namespace KumikoUI.Core.Models;
@@ -66,22 +64,16 @@ public sealed class KumikoLayoutState
     /// named by the keys of its path. Null leaves the expansion as it is when the layout is applied; a list (even an
     /// empty one) replaces it. Keys that no longer exist are ignored. Group keys made by a
     /// <see cref="GroupDescription.KeySelector"/> match only when the selector gives the same values.
+    /// In a tree grid, which has no groups, it names the nodes instead (#468): a path of one level without a property
+    /// name, whose value is the item's <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/> key.
     /// </summary>
     public List<KumikoGroupExpansionLayoutState>? ExpandedGroups { get; set; }
 
     /// <summary>
     /// Whether groups without their own entry in <see cref="ExpandedGroups"/> are expanded
-    /// (<see cref="KumikoSource.DefaultGroupExpanded"/>). Null leaves it as it is.
+    /// (<see cref="KumikoSource.DefaultGroupExpanded"/>), or in a tree grid the nodes. Null leaves it as it is.
     /// </summary>
     public bool? DefaultGroupExpanded { get; set; }
-
-    /// <summary>
-    /// Which nodes of a tree grid are expanded: what the <see cref="KumikoLayoutParts.GroupExpansion"/> part holds for a
-    /// tree, which has no groups. Needs <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/>. Null (always, for a data
-    /// grid) leaves the expansion as it is.
-    /// </summary>
-    [Experimental("KUMIKOEXP002", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
-    public KumikoNodeExpansionLayoutState? NodeExpansion { get; set; }
 
     /// <summary>
     /// The selected items and the current cell, named by <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/>.
@@ -160,7 +152,7 @@ public sealed class KumikoLayoutState
         if (source.IsTree && (parts & KumikoLayoutParts.GroupExpansion) != 0)
         {
             if (selector == null) KumikoLayoutRestore.WarnNoItemKeySelector(KumikoLayoutParts.GroupExpansion);
-            else state.NodeExpansion = source.CaptureTreeExpansion(selector);
+            else (state.DefaultGroupExpanded, state.ExpandedGroups) = source.CaptureTreeExpansion(selector);
         }
         else if ((parts & KumikoLayoutParts.GroupExpansion) != 0)
         {
@@ -357,11 +349,10 @@ public sealed class KumikoLayoutState
                 ApplyColumns(source, Columns);
             if (Groups != null && !source.IsTree && (parts & KumikoLayoutParts.Grouping) != 0)
                 ApplyGroups(source, Groups);
-            if (!source.IsTree && (parts & KumikoLayoutParts.GroupExpansion) != 0 && (ExpandedGroups != null || DefaultGroupExpanded != null))
-                source.RestoreGroupExpansion(DefaultGroupExpanded, ExpandedGroups);
-            if (source.IsTree && (parts & KumikoLayoutParts.GroupExpansion) != 0 && NodeExpansion != null)
+            if ((parts & KumikoLayoutParts.GroupExpansion) != 0 && (ExpandedGroups != null || DefaultGroupExpanded != null))
             {
-                if (options!.ItemKeySelector is { } itemKey) source.RestoreTreeExpansion(NodeExpansion, itemKey);
+                if (!source.IsTree) source.RestoreGroupExpansion(DefaultGroupExpanded, ExpandedGroups);
+                else if (options!.ItemKeySelector is { } itemKey) source.RestoreTreeExpansion(DefaultGroupExpanded, ExpandedGroups, itemKey);
                 else KumikoLayoutRestore.WarnNoItemKeySelector(KumikoLayoutParts.GroupExpansion);
             }
             if ((parts & KumikoLayoutParts.Summaries) != 0)

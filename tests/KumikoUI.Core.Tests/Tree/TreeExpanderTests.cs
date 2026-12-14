@@ -10,8 +10,6 @@ using static KumikoUI.Core.Tests.Tree.TreeInput;
 
 namespace KumikoUI.Core.Tests.Tree;
 
-#pragma warning disable KUMIKOEXP002 // HitRegion.TreeExpander
-
 /// <summary>
 /// The expander column of a tree (#463): indentation per level up to the cap, the chevron and its target, and everything
 /// that has to stay right of it (text, editor, check box, measured widths and heights).

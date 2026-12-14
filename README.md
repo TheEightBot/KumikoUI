@@ -3206,7 +3206,7 @@ The keys are the data grid's, with Left and Right for the levels: see [Keyboard]
 
 ### Saving the expansion of a tree
 
-`GetLayoutState`, `ApplyLayoutState` and `LayoutStateKey` work as on the data grid ([Saved layouts](#saving-and-restoring-automatically)). The part `GroupExpansion` holds which nodes are expanded, by the name `ItemKeySelector` gives each item; without a selector it is left out. Bind the items before the layout is applied: a key that no bound item has is dropped.
+`GetLayoutState`, `ApplyLayoutState` and `LayoutStateKey` work as on the data grid ([Saved layouts](#saving-and-restoring-automatically)). The part `GroupExpansion` holds which nodes are expanded, by the name `ItemKeySelector` gives each item, in the layout's `DefaultGroupExpanded` and `ExpandedGroups`; without a selector it is left out. Give the tree its own `LayoutStateKey`: a flat grid's layout sets the same two properties, so it would expand or collapse the whole tree. Bind the items before the layout is applied: a key that no bound item has is dropped.
 
 ```csharp
 tree.LayoutStateOptions = new KumikoLayoutCaptureOptions

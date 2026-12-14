@@ -22,7 +22,7 @@ public enum KumikoLayoutParts
     /// <summary>
     /// Which groups are expanded or collapsed (<see cref="KumikoLayoutState.ExpandedGroups"/> and
     /// <see cref="KumikoLayoutState.DefaultGroupExpanded"/>). In a tree grid, which nodes are, by item key
-    /// (<c>KumikoLayoutState.NodeExpansion</c>); that needs <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/>.
+    /// in the same two properties; that needs <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/>.
     /// </summary>
     GroupExpansion = 4,
 
