@@ -180,6 +180,7 @@ internal static class KumikoStringsIt
         EditFormChecked = "Selezionato",
         EditFormUnchecked = "Non selezionato",
         EditFormCannotAdd = "Impossibile aggiungere il record.",
+        EditFormRowGone = "Le righe sono state ricaricate, quindi questo modulo non può più essere salvato. Annulla e apri di nuovo il record.",
         AnnounceEditFormSaved = "Salvato",
         // #376 input masks
         EnterCompleteValue = "Immettere un valore completo.",

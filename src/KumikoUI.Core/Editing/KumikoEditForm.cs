@@ -31,6 +31,11 @@ namespace KumikoUI.Core.Editing;
 /// <see cref="EditSession.CellValueChanged"/> is raised once per changed field, so an app that saves on that event saves
 /// form edits too, and the form closes.
 /// </para>
+/// <para>
+/// <b>Virtual source.</b> An open form keeps the row of its item loaded (<see cref="KumikoSource.VirtualSource"/>). A sort, a
+/// filter or anything else that takes the row away first saves the form, or cancels it when nothing was changed. If a field
+/// is refused then, the form stays open with its input and <see cref="Error"/> says that it can no longer be saved.
+/// </para>
 /// </remarks>
 public sealed class KumikoEditForm : INotifyPropertyChanged
 {
@@ -40,6 +45,8 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
 
     private readonly EditSession _session;
     private readonly KumikoEditFormField[] _fields;
+    private readonly bool _holdsRow; // the item is a row of a virtual source (#360)
+    private bool _committing;
     private string? _error;
 
     internal KumikoEditForm(EditSession session, KumikoSource dataSource, object item, bool isNewItem)
@@ -52,6 +59,10 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         SaveCommand = new FormCommand(() => TryCommit(), () => IsOpen);
         CancelCommand = new FormCommand(Cancel, () => IsOpen);
         foreach (var field in _fields) field.PropertyChanged += OnFieldPropertyChanged;
+        _holdsRow = !isNewItem && dataSource.VirtualRowOf(item) >= 0;
+        if (!_holdsRow) return;
+        dataSource.HoldItem(item);
+        dataSource.VirtualRowsDropping += OnVirtualRowsDropping;
     }
 
     /// <summary>The record the form edits, or the new record it adds.</summary>
@@ -110,8 +121,8 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     public bool IsOpen { get; private set; } = true;
 
     /// <summary>
-    /// A message about the whole form from the last commit (a new record that cannot be added to the items source), or
-    /// null. Field messages are on the fields (<see cref="KumikoEditFormField.Error"/>).
+    /// A message about the whole form (a new record that cannot be added to the items source, a row of a virtual source that
+    /// was replaced), or null. Field messages are on the fields (<see cref="KumikoEditFormField.Error"/>).
     /// </summary>
     public string? Error => _error;
 
@@ -159,7 +170,41 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     {
         invalidFields = Array.Empty<KumikoEditFormField>();
         if (!IsOpen) return false;
+        if (!_holdsRow) return Commit(out invalidFields);
 
+        if (DataSource.VirtualRowOf(Item) < 0)
+        {
+            SetError(DataSource.Strings.EditFormRowGone); // the grid has another item for the row, or none
+            return false;
+        }
+        // The row is loaded again only after the handlers of everything the save raises
+        DataSource.HoldItem(Item);
+        _committing = true;
+        try
+        {
+            return Commit(out invalidFields);
+        }
+        finally
+        {
+            _committing = false;
+            DataSource.LetItem(Item);
+        }
+    }
+
+    /// <summary>
+    /// The virtual row goes: the form saves what was changed while the item is still a row. A refused form stays open, so
+    /// nothing that was typed is lost, and says that it can no longer be saved.
+    /// </summary>
+    private void OnVirtualRowsDropping(int firstRow)
+    {
+        if (_committing || !IsOpen || DataSource.VirtualRowOf(Item) < firstRow) return;
+        if (!_fields.Any(field => field is { IsReadOnly: false, IsDirty: true })) Cancel();
+        else if (!TryCommit()) SetError(DataSource.Strings.EditFormRowGone);
+    }
+
+    private bool Commit(out IReadOnlyList<KumikoEditFormField> invalidFields)
+    {
+        invalidFields = Array.Empty<KumikoEditFormField>();
         SetError(null);
         var invalid = new List<KumikoEditFormField>();
         var changes = new List<(KumikoEditFormField Field, object? Value)>();
@@ -317,10 +362,21 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     {
         IsOpen = false;
         foreach (var field in _fields) field.PropertyChanged -= OnFieldPropertyChanged;
-        PropertyChanged?.Invoke(this, IsOpenChangedArgs);
-        ((FormCommand)SaveCommand).RaiseCanExecuteChanged();
-        ((FormCommand)CancelCommand).RaiseCanExecuteChanged();
-        Closed?.Invoke(this, new KumikoEditFormClosedEventArgs(this, committed));
+        try
+        {
+            PropertyChanged?.Invoke(this, IsOpenChangedArgs);
+            ((FormCommand)SaveCommand).RaiseCanExecuteChanged();
+            ((FormCommand)CancelCommand).RaiseCanExecuteChanged();
+            Closed?.Invoke(this, new KumikoEditFormClosedEventArgs(this, committed));
+        }
+        finally
+        {
+            if (_holdsRow)
+            {
+                DataSource.VirtualRowsDropping -= OnVirtualRowsDropping;
+                DataSource.LetItem(Item);
+            }
+        }
     }
 
     /// <summary>Writes the original values of the first <paramref name="count"/> changes back.</summary>

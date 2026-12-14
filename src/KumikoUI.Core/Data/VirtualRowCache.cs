@@ -177,10 +177,13 @@ internal sealed class VirtualRowCache
         if (_pages.TryGetValue(row / _pageSize, out var page) && (page.Stale || !IsShown(page.Index))) ScheduleUpdate();
     }
 
+    /// <summary>The row of a loaded item, or -1: also while its page still has items from before there were fewer rows.</summary>
+    public int RowOf(object item) => _rowOf.TryGetValue(item, out int row) && row < Count ? row : -1;
+
     private bool IsHeld(Page page)
     {
         foreach (var item in _held.Keys)
-            if (_rowOf.TryGetValue(item, out int row) && row / _pageSize == page.Index) return true;
+            if (RowOf(item) is >= 0 and var row && row / _pageSize == page.Index) return true;
         return false;
     }
 
@@ -190,7 +193,7 @@ internal sealed class VirtualRowCache
         foreach (var item in _held.Keys)
         {
             if (!_rowOf.TryGetValue(item, out int row) || row < firstRow) continue;
-            _owner.OnVirtualRowsDropping();
+            _owner.OnVirtualRowsDropping(firstRow);
             return;
         }
     }

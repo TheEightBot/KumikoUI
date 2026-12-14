@@ -217,6 +217,7 @@ public partial class LocalizationTests
         EditFormChecked = "Aktiviert",
         EditFormUnchecked = "Deaktiviert",
         EditFormCannotAdd = "Der Datensatz konnte nicht hinzugefügt werden.",
+        EditFormRowGone = "Die Zeilen wurden neu geladen, daher kann dieses Formular nicht mehr gespeichert werden. Brechen Sie ab und öffnen Sie den Datensatz erneut.",
         AnnounceEditFormSaved = "Gespeichert",
         ComboBoxSearching = "Suche...",
         ComboBoxNoMatches = "Keine Treffer",

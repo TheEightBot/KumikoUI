@@ -180,6 +180,7 @@ internal static class KumikoStringsJa
         EditFormChecked = "チェックあり",
         EditFormUnchecked = "チェックなし",
         EditFormCannotAdd = "レコードを追加できませんでした。",
+        EditFormRowGone = "行が再読み込みされたため、このフォームは保存できません。キャンセルして、レコードをもう一度開いてください。",
         AnnounceEditFormSaved = "保存しました",
         // #376 input masks
         EnterCompleteValue = "値をすべて入力してください。",

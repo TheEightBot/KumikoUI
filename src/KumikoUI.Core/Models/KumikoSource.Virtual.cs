@@ -54,8 +54,13 @@ public partial class KumikoSource
     /// <see cref="Editing.EditSession.CellValueChanged"/> and <see cref="Editing.EditSession.RowEditEnded"/> were handled. A
     /// handler that saves in the background calls <see cref="InvalidateRange"/> when it is done. A sort, a filter, another
     /// source or page size, or a row count without the row commits the edit first, or cancels it when its value is refused.
-    /// An edit form (<see cref="Editing.KumikoEditForm"/>) does not hold its row: it writes to the item it was opened for, and
-    /// <see cref="Editing.EditSession.CellValueChanged"/> reports that item, which a reload may have replaced in the grid.
+    /// </para>
+    /// <para>
+    /// An open edit form (<see cref="Editing.KumikoEditForm"/>) holds its row in the same way until it closed and its events
+    /// were handled, so close every form you create. What takes the row away saves a form with changed fields and cancels one
+    /// without. When a field is refused the form stays open with everything that was typed, its
+    /// <see cref="Editing.KumikoEditForm.Error"/> is <see cref="KumikoStrings.EditFormRowGone"/>, and it can be saved only if
+    /// its own item is a loaded row again: it never writes to an item the grid has replaced.
     /// </para>
     /// <para>
     /// What needs every row, or rows of different heights, is off meanwhile and works again afterwards: grouping with its
@@ -197,10 +202,16 @@ public partial class KumikoSource
         NotifyPendingChanged();
     }
 
-    /// <summary>Raised before rows with an open edit go: another query or source, fewer rows. They are still there.</summary>
-    internal event Action? VirtualRowsDropping;
+    /// <summary>
+    /// Raised before rows with an open edit go, with the first row that does: 0 for another query or source, more when there
+    /// are fewer rows now. They are still there.
+    /// </summary>
+    internal event Action<int>? VirtualRowsDropping;
 
-    internal void OnVirtualRowsDropping() => VirtualRowsDropping?.Invoke();
+    internal void OnVirtualRowsDropping(int firstRow) => VirtualRowsDropping?.Invoke(firstRow);
+
+    /// <summary>The row of a loaded item of the <see cref="VirtualSource"/>; -1 for another item or without one.</summary>
+    internal int VirtualRowOf(object item) => _virtual?.RowOf(item) ?? -1;
 
     /// <summary>Keeps the row of an item that is being edited (<see cref="VirtualRowCache.Hold"/>); pair it with <see cref="LetItem"/>.</summary>
     internal void HoldItem(object item)

@@ -35,7 +35,8 @@ public sealed partial class EditSession
     /// <summary>
     /// Builds the form model for <paramref name="item"/>: one field per visible column the form can edit or show, in
     /// on-screen order, validated with <see cref="CellValidator"/> on commit. Every field is read-only in a read-only
-    /// grid (<see cref="IsReadOnly"/>). See <see cref="KumikoEditForm"/>.
+    /// grid (<see cref="IsReadOnly"/>). Save or cancel every form you create: an open one keeps the row of a
+    /// <see cref="KumikoSource.VirtualSource"/> loaded. See <see cref="KumikoEditForm"/>.
     /// </summary>
     /// <param name="dataSource">The grid's source: its columns, culture and strings, and the items the form writes to.</param>
     /// <param name="item">The record to edit, or the new record to add.</param>

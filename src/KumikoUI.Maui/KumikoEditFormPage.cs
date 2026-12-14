@@ -14,6 +14,7 @@ internal sealed class KumikoEditFormPage : ContentPage
     private readonly KumikoEditForm _form;
     private readonly Label _formError;
     private readonly View? _firstEditor;
+    private bool _saving;
 
     public KumikoEditFormPage(KumikoEditForm form, KumikoStyle style, DataTemplate? template)
     {
@@ -69,6 +70,7 @@ internal sealed class KumikoEditFormPage : ContentPage
         layout.Add(buttons, 0, 3);
         Content = layout;
         WireEnterToSave();
+        form.PropertyChanged += OnFormPropertyChanged;
     }
 
     /// <summary>The Save button.</summary>
@@ -89,12 +91,33 @@ internal sealed class KumikoEditFormPage : ContentPage
     /// <summary>Commits the form; a refusal shows the messages and is reported through <see cref="SaveRefused"/>.</summary>
     internal bool TrySave()
     {
-        if (_form.TryCommit(out var invalid)) return true;
+        _saving = true;
+        try
+        {
+            if (_form.TryCommit(out var invalid)) return true;
+            ShowFormError();
+            var message = _form.DescribeRefusal(invalid);
+            if (message != null) SaveRefused?.Invoke(this, message);
+            return false;
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private void ShowFormError()
+    {
         _formError.Text = _form.Error;
         _formError.IsVisible = _form.Error != null;
-        var message = _form.DescribeRefusal(invalid);
-        if (message != null) SaveRefused?.Invoke(this, message);
-        return false;
+    }
+
+    // The form's message can change without the Save button: the row it edits went away (#360)
+    private void OnFormPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (_saving || e.PropertyName != nameof(KumikoEditForm.Error)) return;
+        ShowFormError();
+        if (_form.Error is { } message) SaveRefused?.Invoke(this, message);
     }
 
     protected override void OnAppearing()
