@@ -157,6 +157,7 @@ public sealed partial class KumikoRenderer : IDisposable
         _cellRenderers[KumikoColumnType.Image] = new ImageCellRenderer();
         _cellRenderers[KumikoColumnType.ProgressBar] = new ProgressBarCellRenderer { UsesColumnOptions = true };
         _cellRenderers[KumikoColumnType.Selection] = _selectionRenderer;
+        _cellRenderers[KumikoColumnType.Hyperlink] = HyperlinkCellRenderer.Shared;
     }
 
     /// <summary>Stops listening to the interactive cell renderers it has drawn.</summary>

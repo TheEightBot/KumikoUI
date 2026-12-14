@@ -136,6 +136,7 @@ public partial class KumikoDataGrid : ContentView
         // the controller's hover and pressed feedback (#101).
         _renderer.InputController = _inputController;
         InitializeClipboard(); // KumikoDataGrid.Clipboard.cs
+        InitializeHyperlinks(); // KumikoDataGrid.Hyperlink.cs
         _editSession.Style = _style;
         ConnectTheming();
         _editSession.NeedsRedraw += OnEditSessionNeedsRedraw;

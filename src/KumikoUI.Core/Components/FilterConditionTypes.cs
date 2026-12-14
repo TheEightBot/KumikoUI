@@ -47,7 +47,7 @@ internal static class FilterConditionTypes
     /// <param name="type">The column type.</param>
     internal static FilterConditionKind KindOf(KumikoColumnType type) => type switch
     {
-        KumikoColumnType.Text or KumikoColumnType.ComboBox or KumikoColumnType.Picker => FilterConditionKind.Text,
+        KumikoColumnType.Text or KumikoColumnType.ComboBox or KumikoColumnType.Picker or KumikoColumnType.Hyperlink => FilterConditionKind.Text,
         KumikoColumnType.Numeric or KumikoColumnType.ProgressBar => FilterConditionKind.Number,
         KumikoColumnType.Date => FilterConditionKind.Date,
         _ => FilterConditionKind.None,

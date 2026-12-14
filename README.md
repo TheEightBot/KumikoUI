@@ -317,6 +317,7 @@ Each column is a `KumikoColumn`. Its `ColumnType` picks the cell renderer and th
 | `Picker` | Text | `DrawnScrollPicker` (scroll wheel) | Items from `EditorItems` or `EditorItemsString` |
 | `Image` | Image, centered in a square | none | A URL, file or asset name, bytes, a stream or a host image source, loaded off the UI thread; see [Images](#images) |
 | `ProgressBar` | Progress bar | none (read-only) | A number between `ProgressMinimum` (default 0) and `ProgressMaximum` (default 100); see [Progress bars](#progress-bars) |
+| `Hyperlink` | Link-styled text | none | A URL, or text with `HyperlinkUriPath` or `HyperlinkUriSelector` naming the URL; see [Hyperlinks](#hyperlinks) |
 | `Template` | `CustomCellRenderer` (text if none) | `EditorFactory`, `EditorDescriptor`, an `ICellEditorProvider` renderer, or a text box | For action buttons and your own renderers |
 
 ```xml
@@ -510,6 +511,35 @@ For a per-value fill color or a different track, use a `Template` column with a 
 ```
 
 `FillColor` sets one fill color and `ColorSelector` picks it per value.
+
+### Hyperlinks
+
+A `Hyperlink` column draws its text like a link: `KumikoStyle.HyperlinkColor` (a blue; `HyperlinkHoverColor` under the pointer, the selection's text color in a selected row) with an underline (`HyperlinkUnderline`, default true), and the hand cursor over the text only, not the whole cell. A tap on the text, or Enter or Space on the current cell, raises `HyperlinkTapped` (and runs `HyperlinkTappedCommand` with the same arguments) and then opens the cell's URI through `UriLauncher`. Ctrl or Shift with the click only selects, and a tap beside the text selects the row as usual. The column sorts, filters, searches and copies as text and has no editor.
+
+The URI is the cell's value (a `Uri`, or text that is an absolute URI), or the property named by `HyperlinkUriPath`, or `HyperlinkUriSelector`, which wins and needs no reflection. Text such as `name@example.com` or `+1 555 0100` is not converted: expose `mailto:` or `tel:` text through the path or the selector.
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Companies}">
+    <kumiko:KumikoDataGrid.Columns>
+        <core:KumikoColumn Header="Website" PropertyName="Name" ColumnType="Hyperlink" HyperlinkUriPath="WebsiteUrl" />
+    </kumiko:KumikoDataGrid.Columns>
+</kumiko:KumikoDataGrid>
+```
+
+```csharp
+// Keep the launch for yourself: the grid opens nothing when Handled is set
+kumiko.HyperlinkTapped += (s, e) =>
+{
+    if (e.Uri?.Host == "intranet.example.com")
+    {
+        e.Handled = true;
+        Console.WriteLine($"Opening {e.Uri} inside the app");
+    }
+};
+kumiko.UriLauncher = null; // or turn launching off altogether: the event still fires
+```
+
+The grid only launches `http`, `https`, `mailto` and `tel` URIs; any other scheme raises the event with `Uri` set and is left to the app. The default launcher is the platform's (`Launcher.Default` on MAUI, `Windows.System.Launcher` on Uno); implement `IKumikoUriLauncher` to open links another way. A value that is not an absolute URI raises the event with a null `Uri`. The hyperlink color is part of the Dark and High Contrast themes.
 
 ### Images
 

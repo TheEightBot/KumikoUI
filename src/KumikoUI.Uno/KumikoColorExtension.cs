@@ -29,7 +29,9 @@ public sealed partial class KumikoColorExtension : MarkupExtension
     /// <summary>Returns the color <see cref="Value"/> names.</summary>
     /// <returns>A boxed <see cref="KumikoColor"/>.</returns>
     /// <exception cref="FormatException"><see cref="Value"/> is not a color.</exception>
-    protected override object ProvideValue() =>
-        new KumikoColorTypeConverter().ConvertFromInvariantString(Value)
-            ?? throw new FormatException($"'{Value}' is not a color.");
+    protected override object ProvideValue() => ToColor(Value);
+
+    internal static object ToColor(string text) =>
+        new KumikoColorTypeConverter().ConvertFromInvariantString(text)
+            ?? throw new FormatException($"'{text}' is not a color.");
 }

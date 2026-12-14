@@ -93,6 +93,17 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_HyperlinkColumn_AllocatesNothing()
+    {
+        // The link renderer remembers where each cell's text is in a reused table (#375)
+        var grid = CreateGrid(featured: false);
+        grid.Source.Columns[0].ColumnType = KumikoColumnType.Hyperlink;
+        grid.Source.Columns[6].ColumnType = KumikoColumnType.Hyperlink;
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
     public void SteadyState_EveryConditionalFormattingRule_AllocatesNothing()
     {
         // Rules (#369) read the value and text from the display text cache and the range from the column: nothing is

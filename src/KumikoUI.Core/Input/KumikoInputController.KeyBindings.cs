@@ -125,6 +125,13 @@ public sealed partial class KumikoInputController
                 break;
             case KumikoKeyCommand.Activate:
                 // Enter on an interactive cell (action buttons) runs its default control, without an editor.
+                if (TryActivateCurrentHyperlink(selection, dataSource))
+                {
+                    e.Handled = true;
+                    Redraw();
+                    break;
+                }
+
                 if (selection.CurrentCell.IsValid &&
                     InteractiveRendererAt(dataSource, selection.CurrentCell) is { } interactive)
                 {
@@ -260,7 +267,12 @@ public sealed partial class KumikoInputController
             case KumikoKeyCommand.ToggleSelection:
                 // Toggles the box of a selection column's cell (Shift a range); the current Boolean cell; on any other
                 // cell it toggles the row's selection.
-                if (!e.HasControl && TryToggleCurrentSelectionCell(selection, dataSource, e.HasShift))
+                if (!e.HasControl && !e.HasShift && TryActivateCurrentHyperlink(selection, dataSource))
+                {
+                    e.Handled = true; // Space on a hyperlink cell opens the link (#375)
+                    Redraw();
+                }
+                else if (!e.HasControl && TryToggleCurrentSelectionCell(selection, dataSource, e.HasShift))
                 {
                     e.Handled = true;
                 }

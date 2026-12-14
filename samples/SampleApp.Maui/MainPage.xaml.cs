@@ -473,6 +473,9 @@ public class Employee : INotifyPropertyChanged, SampleApp.Shared.IHasHireDate
 		set { _performance = value; OnPropertyChanged(); }
 	}
 
+	/// <summary>The address the Hyperlink column opens (#375).</summary>
+	public string ProfileUrl => $"https://example.com/people/{Id}";
+
 	/// <summary>Template column — edited with numeric up/down (1-5).</summary>
 	public int Rating
 	{

@@ -73,6 +73,9 @@ KumikoUI.Uno.KumikoDataGrid.HeaderTooltipMode.get -> KumikoUI.Core.Input.KumikoT
 KumikoUI.Uno.KumikoDataGrid.HeaderTooltipMode.set -> void
 KumikoUI.Uno.KumikoDataGrid.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Uno.KumikoDataGrid.HorizontalScrollBarVisibility.set -> void
+KumikoUI.Uno.KumikoDataGrid.HyperlinkTapped -> System.EventHandler<KumikoUI.Core.Input.KumikoHyperlinkTappedEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.HyperlinkTappedCommand.get -> System.Windows.Input.ICommand?
+KumikoUI.Uno.KumikoDataGrid.HyperlinkTappedCommand.set -> void
 KumikoUI.Uno.KumikoDataGrid.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?
 KumikoUI.Uno.KumikoDataGrid.IncrementalSource.set -> void
 KumikoUI.Uno.KumikoDataGrid.InvalidateRowHeight(object! item) -> void
@@ -188,6 +191,8 @@ KumikoUI.Uno.KumikoDataGrid.TooltipDelay.get -> int
 KumikoUI.Uno.KumikoDataGrid.TooltipDelay.set -> void
 KumikoUI.Uno.KumikoDataGrid.TooltipOpening -> System.EventHandler<KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.TrailingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
+KumikoUI.Uno.KumikoDataGrid.UriLauncher.get -> KumikoUI.Core.Input.IKumikoUriLauncher?
+KumikoUI.Uno.KumikoDataGrid.UriLauncher.set -> void
 KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibility.set -> void
 KumikoUI.Uno.KumikoDataGrid.ViewState.get -> KumikoUI.Core.Models.KumikoViewState?
@@ -228,6 +233,7 @@ static readonly KumikoUI.Uno.KumikoDataGrid.GroupHeaderRendererProperty -> Micro
 static readonly KumikoUI.Uno.KumikoDataGrid.HeaderCellRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.HeaderTooltipModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.HorizontalScrollBarVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.HyperlinkTappedCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.IncrementalSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.IsBusyProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.IsColumnMenuEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!

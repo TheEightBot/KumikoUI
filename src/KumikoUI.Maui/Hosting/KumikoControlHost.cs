@@ -251,6 +251,23 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
         }
     }
 
+    /// <summary>Opens a hyperlink cell's URI with the MAUI launcher (#375); a failure reports false.</summary>
+    internal sealed class MauiKumikoUriLauncher : IKumikoUriLauncher
+    {
+        /// <inheritdoc/>
+        public async Task<bool> LaunchAsync(Uri uri)
+        {
+            try
+            {
+                return await Microsoft.Maui.ApplicationModel.Launcher.Default.OpenAsync(uri);
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException or Microsoft.Maui.ApplicationModel.FeatureNotSupportedException or NotSupportedException or TaskCanceledException)
+            {
+                return false;
+            }
+        }
+    }
+
     /// <summary>The MAUI clipboard as a Core <see cref="IKumikoClipboard"/>; failures report false or null.</summary>
     internal sealed class MauiKumikoClipboard : IKumikoClipboard
     {

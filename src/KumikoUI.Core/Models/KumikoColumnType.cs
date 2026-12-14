@@ -53,5 +53,14 @@ public enum KumikoColumnType
     /// <see cref="DrawnDatePicker"/> with its time row. Sorts newest first on the first tap and filters by the
     /// date and time, to the minute.
     /// </summary>
-    DateTime
+    DateTime,
+
+    /// <summary>
+    /// Link-styled text (#375): drawn in <see cref="KumikoStyle.HyperlinkColor"/> with an underline, with a hand cursor over the
+    /// text. A tap on the text, or Enter or Space on the current cell, raises <c>HyperlinkTapped</c> and then opens the cell's
+    /// URI through the host's <c>UriLauncher</c> (<c>http</c>, <c>https</c>, <c>mailto</c> and <c>tel</c> only). The URI is the cell's value,
+    /// or <see cref="KumikoColumn.HyperlinkUriPath"/> or <see cref="KumikoColumn.HyperlinkUriSelector"/> when the text
+    /// differs from the link. Sorts, filters, searches and copies as text; it has no editor.
+    /// </summary>
+    Hyperlink
 }

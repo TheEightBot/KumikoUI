@@ -104,6 +104,7 @@ public static class KumikoTheme
             ValueFlashDownColor = new KumikoColor(240, 100, 100, 120),
             BusyOverlayColor = new KumikoColor(30, 30, 30, 170),
             RefreshIndicatorBackgroundColor = new KumikoColor(58, 58, 62),
+            HyperlinkColor = new KumikoColor(110, 168, 254),
         };
         // The suite-wide members come from the tokens (#447); the lines above are the grid-specific ones
         style.ApplyTokens(KumikoThemeTokens.Dark);
@@ -193,6 +194,7 @@ public static class KumikoTheme
             ValueFlashDownColor = new KumikoColor(255, 90, 90, 150),
             BusyOverlayColor = new KumikoColor(0, 0, 0, 200),
             RefreshIndicatorBackgroundColor = KumikoColor.Black,
+            HyperlinkColor = new KumikoColor(120, 200, 255),
             RefreshIndicatorColor = new KumikoColor(255, 255, 0),
         };
         // The suite-wide members come from the tokens (#447); the lines above are the grid-specific ones
