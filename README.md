@@ -4147,6 +4147,10 @@ then come with one request.
 - **One way to load at a time.** While a virtual source is set, setting `PageSize`, `IncrementalSource` or `RemoteSource`
   throws `InvalidOperationException`, and the other way around. `ItemsSource` is kept aside and comes back when
   `VirtualSource` is cleared.
+- **Edits.** A row with an open editor or row edit keeps its item until the edit ends: it is not dropped when it is
+  scrolled far away, and a reload of its rows waits until `CellValueChanged` and `RowEditEnded` were handled. Save in
+  those handlers; one that saves in the background calls `InvalidateRange` when it is done. A sort, a filter or anything
+  else that takes the row away commits the edit first, or cancels it when its value is refused.
 
 | Member | Default | Meaning |
 |---|---|---|

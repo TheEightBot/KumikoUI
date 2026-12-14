@@ -185,7 +185,20 @@ public sealed partial class EditSession
     {
         var changes = _rowChanges.Where(change => !Equals(change.OldValue, change.NewValue)).ToArray();
         bool isNew = _rowIsNew;
-        ForgetRow(source);
+        if (!isNew) source.HoldItem(item); // loaded again only after RowEditEnded, where the record is saved
+        try
+        {
+            ForgetRow(source);
+            ReportRowEnd(source, item, isNew, changes, committed);
+        }
+        finally
+        {
+            if (!isNew) source.LetItem(item);
+        }
+    }
+
+    private void ReportRowEnd(KumikoSource source, object item, bool isNew, KumikoCellChange[] changes, bool committed)
+    {
         if (committed && !isNew) _undoStack?.RecordRow(source, changes); // one step for the row (#363)
         NeedsRedraw?.Invoke(this, EventArgs.Empty);
         if (committed || !isNew || changes.Length > 0)
@@ -200,6 +213,8 @@ public sealed partial class EditSession
         source.ViewChanged -= OnRowViewChanged;
         source.ItemsReplacing -= EndRowEditNow;
         source.NewRowHiding -= EndRowEditNow;
+        source.VirtualRowsDropping -= OnVirtualRowsDropping;
+        if (!_rowIsNew) source.LetItem(_rowItem!);
         if (_rowIsNew) source.InvalidateNewRowText();
         _rowIsNew = false;
         _rowChanges.Clear();
@@ -304,6 +319,8 @@ public sealed partial class EditSession
         source.ViewChanged += OnRowViewChanged;
         source.ItemsReplacing += EndRowEditNow;
         source.NewRowHiding += EndRowEditNow;
+        source.VirtualRowsDropping += OnVirtualRowsDropping;
+        if (!isNew) source.HoldItem(item);
         _rowEditable = TryBeginEdit(item);
     }
 
