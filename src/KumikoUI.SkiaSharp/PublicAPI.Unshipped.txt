@@ -1,3 +1,36 @@
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.<Clone>$() -> KumikoUI.SkiaSharp.Export.KumikoImageExportOptions!
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.Equals(KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? other) -> bool
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.FirstRow.get -> int
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.FirstRow.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.IncludeSelection.get -> bool
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.IncludeSelection.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.KumikoImageExportOptions() -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.MaxPixelSize.get -> int
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.MaxPixelSize.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.MaxPixels.get -> long
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.MaxPixels.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.OffsetX.get -> float
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.OffsetX.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.OffsetY.get -> float
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.OffsetY.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.RowCount.get -> int
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.RowCount.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.Scale.get -> float
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.Scale.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.Scope.get -> KumikoUI.SkiaSharp.Export.KumikoImageExportScope
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.Scope.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.SelectionModel.get -> KumikoUI.Core.Models.KumikoSelectionModel?
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.SelectionModel.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.ViewportHeight.get -> float
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.ViewportHeight.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.ViewportWidth.get -> float
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.ViewportWidth.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportScope
+KumikoUI.SkiaSharp.Export.KumikoImageExportScope.AllRows = 1 -> KumikoUI.SkiaSharp.Export.KumikoImageExportScope
+KumikoUI.SkiaSharp.Export.KumikoImageExportScope.RowRange = 2 -> KumikoUI.SkiaSharp.Export.KumikoImageExportScope
+KumikoUI.SkiaSharp.Export.KumikoImageExportScope.Viewport = 0 -> KumikoUI.SkiaSharp.Export.KumikoImageExportScope
+KumikoUI.SkiaSharp.Export.KumikoImageExporter
 KumikoUI.SkiaSharp.Export.KumikoPageOrientation
 KumikoUI.SkiaSharp.Export.KumikoPageOrientation.Auto = 0 -> KumikoUI.SkiaSharp.Export.KumikoPageOrientation
 KumikoUI.SkiaSharp.Export.KumikoPageOrientation.Landscape = 2 -> KumikoUI.SkiaSharp.Export.KumikoPageOrientation
@@ -132,6 +165,9 @@ KumikoUI.SkiaSharp.SkiaDrawingContext.Rotate(float degrees) -> void
 KumikoUI.SkiaSharp.SkiaDrawingContext.SaveLayer(float opacity) -> void
 KumikoUI.SkiaSharp.SkiaDrawingContext.Scale(float scaleX, float scaleY) -> void
 KumikoUI.SkiaSharp.SkiaDrawingContext.StrokePath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+override KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.Equals(object? obj) -> bool
+override KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.GetHashCode() -> int
+override KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.ToString() -> string!
 override KumikoUI.SkiaSharp.Export.KumikoPageSize.GetHashCode() -> int
 override KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Equals(object? obj) -> bool
 override KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.GetHashCode() -> int
@@ -142,6 +178,9 @@ override KumikoUI.SkiaSharp.Export.KumikoPdfOptions.ToString() -> string!
 override KumikoUI.SkiaSharp.Export.KumikoPdfStyle.Equals(object? obj) -> bool
 override KumikoUI.SkiaSharp.Export.KumikoPdfStyle.GetHashCode() -> int
 override KumikoUI.SkiaSharp.Export.KumikoPdfStyle.ToString() -> string!
+static KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.operator !=(KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? left, KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? right) -> bool
+static KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.operator ==(KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? left, KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? right) -> bool
+static KumikoUI.SkiaSharp.Export.KumikoImageExporter.ExportToImageAsync(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoStyle! style, System.IO.Stream! destination, KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? options = null, KumikoUI.Core.Rendering.IKumikoImageResolver? images = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 static KumikoUI.SkiaSharp.Export.KumikoPageSize.A4.get -> KumikoUI.SkiaSharp.Export.KumikoPageSize
 static KumikoUI.SkiaSharp.Export.KumikoPageSize.Custom(float width, float height) -> KumikoUI.SkiaSharp.Export.KumikoPageSize
 static KumikoUI.SkiaSharp.Export.KumikoPageSize.Legal.get -> KumikoUI.SkiaSharp.Export.KumikoPageSize

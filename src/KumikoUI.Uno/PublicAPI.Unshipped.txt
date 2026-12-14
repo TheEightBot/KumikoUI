@@ -51,6 +51,7 @@ KumikoUI.Uno.KumikoDataGrid.EmptyViewRenderer.get -> KumikoUI.Core.Rendering.IKu
 KumikoUI.Uno.KumikoDataGrid.EmptyViewRenderer.set -> void
 KumikoUI.Uno.KumikoDataGrid.EmptyViewText.get -> string?
 KumikoUI.Uno.KumikoDataGrid.EmptyViewText.set -> void
+KumikoUI.Uno.KumikoDataGrid.ExportToImageAsync(System.IO.Stream! destination, KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 KumikoUI.Uno.KumikoDataGrid.FilterValuesLoading -> System.EventHandler<KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.FilterExpression.get -> KumikoUI.Core.Models.KumikoFilterExpression?
 KumikoUI.Uno.KumikoDataGrid.FilterExpression.set -> void

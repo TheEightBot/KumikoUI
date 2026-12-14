@@ -19,7 +19,7 @@ namespace SampleApp.Uno;
 /// </summary>
 public sealed partial class ExportPage : Page
 {
-    private enum Format { Csv, Excel, Pdf }
+    private enum Format { Csv, Excel, Pdf, Image }
 
     public ExportPage()
     {
@@ -44,6 +44,8 @@ public sealed partial class ExportPage : Page
     private void OnExportExcelClicked(object sender, RoutedEventArgs e) => _ = ExportAsync(Format.Excel);
 
     private void OnExportPdfClicked(object sender, RoutedEventArgs e) => _ = ExportAsync(Format.Pdf);
+
+    private void OnExportImageClicked(object sender, RoutedEventArgs e) => _ = ExportAsync(Format.Image);
 
     /// <summary>
     /// Print (#386): the same PDF, handed to the platform's print dialog through <c>KumikoDataGrid.PrintAsync</c> (iOS,
@@ -102,6 +104,16 @@ public sealed partial class ExportPage : Page
         return options;
     }
 
+    // Image export (#402): the first 25 rows (a row range) at twice their size, with the selection drawn, as a PNG.
+    private static KumikoImageExportOptions ImageOptions() => new()
+    {
+        Scope = KumikoImageExportScope.RowRange,
+        FirstRow = 0,
+        RowCount = 25,
+        Scale = 2,
+        IncludeSelection = true,
+    };
+
     // Paginated A4 pages in the grid's fonts and colors: the header row and open groups repeat on every page.
     private KumikoPdfOptions PdfOptions() => new()
     {
@@ -124,6 +136,9 @@ public sealed partial class ExportPage : Page
                     break;
                 case Format.Pdf:
                     picker.FileTypeChoices.Add("PDF document", new List<string> { ".pdf" });
+                    break;
+                case Format.Image:
+                    picker.FileTypeChoices.Add("PNG image", new List<string> { ".png" });
                     break;
                 default:
                     picker.FileTypeChoices.Add("CSV", new List<string> { ".csv" });
@@ -150,6 +165,9 @@ public sealed partial class ExportPage : Page
                     break;
                 case Format.Pdf:
                     await kumiko.DataSource.ExportToPdfAsync(stream, options, PdfOptions(), progress);
+                    break;
+                case Format.Image:
+                    await kumiko.ExportToImageAsync(stream, ImageOptions());
                     break;
                 default:
                     await kumiko.DataSource.ExportToCsvAsync(stream, options, progress: progress);

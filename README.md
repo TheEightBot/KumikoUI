@@ -109,7 +109,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 |---|---|---|
 | [`KumikoUI.Maui`](https://www.nuget.org/packages/KumikoUI.Maui) | `KumikoDataGrid` for .NET MAUI, `UseKumikoUI()`, `MauiActionButtonDefinition` | you build a .NET MAUI app |
 | [`KumikoUI.Uno`](https://www.nuget.org/packages/KumikoUI.Uno) | `KumikoDataGrid` for the Uno Platform (WinUI API), `UnoActionButtonDefinition`, `KumikoFonts` | you build an Uno Platform app |
-| [`KumikoUI.SkiaSharp`](https://www.nuget.org/packages/KumikoUI.SkiaSharp) | `SkiaDrawingContext`, `SkiaResourceCache`, `SkiaFontRegistrar`; `KumikoPdfExporter`, `ExportToPdfAsync` (new in 1.1) | you host the engine on your own SkiaSharp surface, or export to PDF (the host packages reference it) |
+| [`KumikoUI.SkiaSharp`](https://www.nuget.org/packages/KumikoUI.SkiaSharp) | `SkiaDrawingContext`, `SkiaResourceCache`, `SkiaFontRegistrar`; `KumikoPdfExporter`, `ExportToPdfAsync`, `KumikoImageExporter` (new in 1.1) | you host the engine on your own SkiaSharp surface, or export to PDF (the host packages reference it) |
 | [`KumikoUI.Core`](https://www.nuget.org/packages/KumikoUI.Core) | Data, layout, rendering, input and editing engine; models and themes; the `[KumikoGridItem]` source generator | always (the other packages reference it); it has no UI framework or SkiaSharp dependency |
 | [`KumikoUI.Export.Excel`](https://www.nuget.org/packages/KumikoUI.Export.Excel) | `KumikoXlsxExporter`, `ExportToExcelAsync` (new in 1.1) | you export the grid to Excel (`.xlsx`), see [Exporting](#exporting) |
 | [`KumikoUI.Data`](https://www.nuget.org/packages/KumikoUI.Data) | `KumikoDataTable`, `KumikoDataRowViewAccessorProvider` (new in 1.1) | you show `DataTable` data (a `DataView`), see [DataTable and DataView](#datatable-and-dataview) |
@@ -2099,6 +2099,8 @@ kumiko.ClipboardCopyIncludesHeaders = true;
 
 ## Exporting
 
+To capture what the grid looks like rather than its data, see [Exporting an image](#exporting-an-image).
+
 `KumikoSource` exports what the grid shows to CSV with one call. The exporter writes to any `Stream` (it never closes it, and the stream need not be seekable), so the app decides where the bytes go: a file the user picks, a share sheet, an HTTP response. Call it on the UI thread: the rows are copied there, and the values are then read and written on a thread-pool thread, with cancellation and progress:
 
 ```csharp
@@ -2179,6 +2181,25 @@ if (kumiko.CanPrint)
 ```
 
 iOS and Mac Catalyst print through `UIPrintInteractionController`, Android through `PrintManager`, Windows (MAUI and the Uno WinAppSDK head) through WinUI printing with each page rasterized, and the Uno WebAssembly head through the browser's print dialog. The Uno desktop head has no print API common to its systems: `CanPrint` is false there and `PrintAsync` returns `NotSupported` rather than throwing, unless you assign your own `IKumikoPrintService` to `PrintService`. Both hosts also have a `PrintCommand` for a toolbar button. See [docs/EXPORT.md](docs/EXPORT.md#printing).
+
+### Exporting an image
+
+To paste what the grid shows into a chat, an email or a bug report, render it to a PNG with `ExportToImageAsync` on the grid (#402). Unlike the CSV, Excel and PDF exports, which write the data, this draws the grid itself, through the renderer the screen uses, so colors, fonts, conditional formatting, borders and images are what the user sees.
+
+```csharp
+using KumikoUI.SkiaSharp.Export;
+
+await using var file = File.Create(path);
+await kumiko.ExportToImageAsync(file, new KumikoImageExportOptions
+{
+    Scope = KumikoImageExportScope.RowRange, FirstRow = 20, RowCount = 15, // header and rows 20 to 34
+    Scale = 2,                                                              // twice the logical size, for a sharp image
+});
+```
+
+`Scope` is `Viewport` (the default: the control's size at its scroll offsets), `AllRows` (the group panel, header, top summaries, every row, bottom summaries and all visible columns, no scrolling) or `RowRange` (header, top summaries, the rows, bottom summaries; frozen rows stay at the top as they do on screen). With no options, the image is the viewport at the display's density. `IncludeSelection` draws the selection and the current cell; by default nothing is selected in the image. `MaxPixelSize` (16384 on a side) and `MaxPixels` (40 million) make a request that is too big, such as 100,000 rows with `AllRows`, throw an `ArgumentException` before anything is drawn or written. Call it on the UI thread: the image is drawn there and the PNG is encoded on a pool thread. The stream is not closed and need not be seekable. The export leaves the grid unchanged (no selection, focus or scroll change, no announcement), and cells whose images have not finished loading draw their placeholder.
+
+Without a control, `KumikoImageExporter.ExportToImageAsync(source, style, stream, options, imageResolver)` does the same from a `KumikoSource` and a `KumikoStyle`; the options then carry the viewport (`ViewportWidth`, `ViewportHeight`, `OffsetX`, `OffsetY`) and the `SelectionModel` that the control fills in. Saving or sharing the file is up to the app (the sample app's Export page shares it).
 
 ---
 
