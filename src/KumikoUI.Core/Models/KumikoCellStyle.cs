@@ -9,9 +9,11 @@ namespace KumikoUI.Core.Models;
 public sealed class KumikoCellStyle
 {
     /// <summary>Background color of the cell.</summary>
+    [System.ComponentModel.TypeConverter(typeof(KumikoUI.Core.Rendering.KumikoColorTypeConverter))]
     public KumikoColor? BackgroundColor { get; set; }
 
     /// <summary>Text color of the cell.</summary>
+    [System.ComponentModel.TypeConverter(typeof(KumikoUI.Core.Rendering.KumikoColorTypeConverter))]
     public KumikoColor? TextColor { get; set; }
 
     /// <summary>Font for cell text.</summary>
@@ -28,6 +30,7 @@ public sealed class KumikoCellStyle
     /// lines and under the current cell's border. <see cref="BorderWidth"/> and <see cref="BorderSides"/> do nothing
     /// without it. On a header style (<see cref="KumikoColumn.HeaderCellStyle"/>) it outlines the header cell.
     /// </summary>
+    [System.ComponentModel.TypeConverter(typeof(KumikoUI.Core.Rendering.KumikoColorTypeConverter))]
     public KumikoColor? BorderColor { get; set; }
 
     /// <summary>

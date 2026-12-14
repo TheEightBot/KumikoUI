@@ -51,9 +51,9 @@
                 <core:KumikoColumn.FormatRules>
                     <!-- Conditional formatting (#369): a data bar behind the amount, and blue text under 60,000 -->
                     <core:KumikoValueRule Operator="Less" Value="60000">
-                        <core:KumikoValueRule.Style><core:KumikoCellStyle TextColor="#1F5FBF" /></core:KumikoValueRule.Style>
+                        <core:KumikoValueRule.Style><core:KumikoCellStyle TextColor="{kumiko:KumikoColor Value='#1F5FBF'}" /></core:KumikoValueRule.Style>
                     </core:KumikoValueRule>
-                    <core:KumikoDataBarRule FillColor="#66638EC6" />
+                    <core:KumikoDataBarRule FillColor="{kumiko:KumikoColor Value='#66638EC6'}" />
                 </core:KumikoColumn.FormatRules>
             </core:KumikoColumn>
             <!-- 90 and above: green background (CellStyleResolver) -->
@@ -61,7 +61,7 @@
                                Format="N1" ColumnType="Numeric" TextAlignment="Right" >
                 <core:KumikoColumn.FormatRules>
                     <!-- A three-color scale over the column, and an arrow icon set announced as Low, Medium or High -->
-                    <core:KumikoColorScaleRule MinColor="#F8696B" MidColor="#FFEB84" MaxColor="#63BE7B" />
+                    <core:KumikoColorScaleRule MinColor="{kumiko:KumikoColor Value='#F8696B'}" MidColor="{kumiko:KumikoColor Value='#FFEB84'}" MaxColor="{kumiko:KumikoColor Value='#63BE7B'}" />
                     <core:KumikoIconSetRule IconSet="Arrows3" />
                 </core:KumikoColumn.FormatRules>
             </core:KumikoColumn>

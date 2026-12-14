@@ -222,9 +222,10 @@ public sealed partial class KumikoRenderer
                 // The built-in text renderer measures only wrapping columns: skip the others without reading the text.
                 if (col.TextWrap == KumikoTextWrap.None && cellRenderer.GetType() == typeof(TextCellRenderer)) continue;
 
-                var cellStyle = renderer.ResolveCellStyle(style, col, item, rowStyle);
-                float padding = cellStyle?.Padding ?? style.CellPadding;
                 string text = source.GetCachedCellText(row, item, col, out object? value);
+                var ruleStyle = renderer.MeasureRuleStyle(col, value, text, source, style); // #369: a rule's font and padding
+                var cellStyle = renderer.ResolveCellStyle(style, col, item, rowStyle, ruleStyle);
+                float padding = cellStyle?.Padding ?? style.CellPadding;
                 var cell = new CellRenderContext(
                     new KumikoRect(0, 0, Math.Max(0, col.Width - padding * 2), rowHeight), row, value, text, col, style,
                     cellStyle, false, renderer._paintCache, renderer._paintCache.CellTextPaint(cellStyle, style),

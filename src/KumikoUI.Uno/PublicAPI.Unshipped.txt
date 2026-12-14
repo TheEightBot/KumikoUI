@@ -1,4 +1,8 @@
 #nullable enable
+KumikoUI.Uno.KumikoColorExtension
+KumikoUI.Uno.KumikoColorExtension.KumikoColorExtension() -> void
+KumikoUI.Uno.KumikoColorExtension.Value.get -> string!
+KumikoUI.Uno.KumikoColorExtension.Value.set -> void
 KumikoUI.Uno.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.set -> void

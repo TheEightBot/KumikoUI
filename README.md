@@ -2028,13 +2028,13 @@ Outside an edit, the keys above are a table: `KeyBindings` (on the grid and on `
 
 ```csharp
 // Enter moves right instead of opening the editor
-grid.KeyBindings[new KumikoShortcut(KumikoKey.Enter, InputModifiers.None)] = KumikoKeyCommand.MoveRight;
+kumiko.KeyBindings[new KumikoShortcut(KumikoKey.Enter, InputModifiers.None)] = KumikoKeyCommand.MoveRight;
 
 // Escape no longer clears the selection: the key is left to the page
-grid.KeyBindings.Remove(new KumikoShortcut(KumikoKey.Escape, InputModifiers.None));
+kumiko.KeyBindings.Remove(new KumikoShortcut(KumikoKey.Escape, InputModifiers.None));
 
 // Ctrl+D selects all rows (letters, digits and F1 to F12 are keys too)
-grid.KeyBindings[new KumikoShortcut(KumikoKey.D, InputModifiers.Control)] = KumikoKeyCommand.SelectAll;
+kumiko.KeyBindings[new KumikoShortcut(KumikoKey.D, InputModifiers.Control)] = KumikoKeyCommand.SelectAll;
 ```
 
 A shortcut bound to `KumikoKeyCommand.None` does nothing and is never used for typing; a shortcut that is not in the table is not a grid command, and a character typed with it still opens the editor (`Typing` trigger). `Remove` and `None` both leave the key unhandled, so the page can use it. A letter or a digit reaches the grid as a key only with Ctrl (Cmd on Apple keyboards) held; F1 to F12 always do. The commands and the keys do the same thing as before: `Activate` is Enter, `BeginEdit` F2, `ToggleSelection` Space, `DeleteRows` Delete (it still needs `AllowDeleting`), `OpenContextMenu` the Menu key.
@@ -2069,7 +2069,7 @@ To keep the edited cell visible above the soft keyboard on Android, set the acti
 Text that does not fit its cell or header can show in full in a tooltip, drawn by the grid itself (so it looks the same on every head) over the cells and under any popup. It is off by default.
 
 ```xml
-<dg:KumikoDataGrid CellTooltipMode="WhenTruncated" HeaderTooltipMode="WhenTruncated" TooltipDelay="600" ShowTooltipOnLongPress="True" />
+<kumiko:KumikoDataGrid CellTooltipMode="WhenTruncated" HeaderTooltipMode="WhenTruncated" TooltipDelay="600" ShowTooltipOnLongPress="True" />
 ```
 
 `CellTooltipMode` and `HeaderTooltipMode` are `Never` (the default), `WhenTruncated` (only when the text is cut off: wider than the cell, or more lines than the row shows in a wrapping column, or wider than the header's room) or `Always`. The tooltip shows after a mouse or pen has rested on the cell for `TooltipDelay` milliseconds, wraps at `KumikoStyle.TooltipMaxWidth`, and stays inside the viewport. A press, a key, the wheel or a scroll, an open popup or an edit on the cell hides it, and Escape closes it before it clears the selection. A finger does not hover; with `ShowTooltipOnLongPress` a long press shows it in place of the context menu and lifting the finger hides it.
@@ -2077,10 +2077,11 @@ Text that does not fit its cell or header can show in full in a tooltip, drawn b
 A column can override the grid and give other text:
 
 ```csharp
+var column = kumiko.Columns[0];
 column.TooltipMode = KumikoTooltipMode.Always;                       // overrides CellTooltipMode for this column
-column.TooltipSelector = item => ((Order)item).Notes;                // the tooltip text; null or empty shows none
+column.TooltipSelector = item => ((Employee)item).Level;                // the tooltip text; null or empty shows none
 column.HeaderTooltip = "Net of returns";                             // the header's tooltip, instead of its text
-grid.TooltipOpening += (s, e) => { if (e.RowIndex == 0) e.Cancel = true; };   // or replace e.Text
+kumiko.TooltipOpening += (s, e) => { if (e.RowIndex == 0) e.Cancel = true; };   // or replace e.Text
 ```
 
 `KumikoStyle.TooltipBackgroundColor`, `TooltipTextColor`, `TooltipFont` and `TooltipMaxWidth` style it; the built-in themes set the colors.
@@ -2189,6 +2190,7 @@ To paste what the grid shows into a chat, an email or a bug report, render it to
 ```csharp
 using KumikoUI.SkiaSharp.Export;
 
+string path = Path.Combine(Path.GetTempPath(), "grid.png");
 await using var file = File.Create(path);
 await kumiko.ExportToImageAsync(file, new KumikoImageExportOptions
 {
@@ -2297,11 +2299,32 @@ kumiko.GridStyle = style;
 
 **Borders (#400).** Both style types also take a border: `BorderColor` (null draws none), `BorderWidth` (pixels, default 1) and `BorderSides` (`KumikoBorderSides`, flags `Left`, `Top`, `Right`, `Bottom`, `All`; default `All`). It is drawn inside the cell (or the row's cells), above the grid lines and under the current cell's border, so it is useful for a box around a cell that needs review, a thick line under a total row, a separator after every fifth row or a left accent bar on flagged rows. A row's `Left` and `Right` are the ends of the whole row, also with frozen columns. A column's `HeaderCellStyle` border outlines its header cell. The members merge like the others: the cell resolver's, then the column's.
 
+<!-- snippet: maui -->
+```xml
+<core:KumikoColumn Header="Total" PropertyName="Total" ColumnType="Numeric">
+    <core:KumikoColumn.CellStyle>
+        <core:KumikoCellStyle BorderColor="#CC1A1A" BorderWidth="2" BorderSides="Left,Bottom" />
+    </core:KumikoColumn.CellStyle>
+</core:KumikoColumn>
+```
+
+On Uno a color in XAML comes through `{kumiko:KumikoColor Value=...}` (Uno's XAML parser does not use the `KumikoColor` converter):
+
+<!-- snippet: uno -->
+```xml
+<core:KumikoColumn Header="Total" PropertyName="Total" ColumnType="Numeric">
+    <core:KumikoColumn.CellStyle>
+        <core:KumikoCellStyle BorderColor="{kumiko:KumikoColor Value='#CC1A1A'}" BorderWidth="2" BorderSides="Left,Bottom" />
+    </core:KumikoColumn.CellStyle>
+</core:KumikoColumn>
+```
+
 ```csharp
-style.RowStyleResolver = item => item is Employee { IsTotal: true }
+var style = kumiko.GridStyle;
+style.RowStyleResolver = item => item is Employee { Level: "Total" }
     ? new KumikoRowStyle { BorderColor = KumikoColor.Black, BorderWidth = 2, BorderSides = KumikoBorderSides.Top }
     : null;
-style.CellStyleResolver = (item, column) => column.PropertyName == "Salary" && item is Employee { NeedsReview: true }
+style.CellStyleResolver = (item, column) => column.PropertyName == "Salary" && item is Employee { Level: "Review" }
     ? new KumikoCellStyle { BorderColor = new KumikoColor(204, 26, 26) }
     : null;
 ```
@@ -2310,6 +2333,7 @@ style.CellStyleResolver = (item, column) => column.PropertyName == "Salary" && i
 
 Rules, color scales, data bars and icon sets are declared once per column in `KumikoColumn.FormatRules`, in XAML or in code, and need no `CellStyleResolver` lambda (#369):
 
+<!-- snippet: maui -->
 ```xml
 <core:KumikoColumn Header="Salary" PropertyName="Salary" ColumnType="Numeric">
     <core:KumikoColumn.FormatRules>
@@ -2321,6 +2345,20 @@ Rules, color scales, data bars and icon sets are declared once per column in `Ku
 </core:KumikoColumn>
 ```
 
+On Uno, the same with `KumikoColor` markup extensions:
+
+<!-- snippet: uno -->
+```xml
+<core:KumikoColumn Header="Salary" PropertyName="Salary" ColumnType="Numeric">
+    <core:KumikoColumn.FormatRules>
+        <core:KumikoValueRule Operator="Greater" Value="100000">
+            <core:KumikoValueRule.Style><core:KumikoCellStyle TextColor="{kumiko:KumikoColor Value='#CC1A1A'}" /></core:KumikoValueRule.Style>
+        </core:KumikoValueRule>
+        <core:KumikoColorScaleRule MinColor="{kumiko:KumikoColor Value='#F8696B'}" MidColor="{kumiko:KumikoColor Value='#FFEB84'}" MaxColor="{kumiko:KumikoColor Value='#63BE7B'}" />
+    </core:KumikoColumn.FormatRules>
+</core:KumikoColumn>
+```
+
 | Rule | What it does |
 |---|---|
 | `KumikoValueRule` | Applies its `Style` (any `KumikoCellStyle` member: colors, font, padding, alignment, border) to the cells whose value matches `Operator` (`Equal`, `NotEqual`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Between`, `Contains`, `StartsWith`, `EndsWith`, `IsBlank`, `IsNotBlank`) against `Value` (and `Value2` for `Between`, both ends included), or whose value `Predicate` accepts (code only; it wins over the operator). A `Value` written as text in XAML is converted to the cell's type once (numbers, dates, times, booleans, enums), with the invariant culture; text operators compare the cell's display text with the grid's culture, ignoring case. `ApplyToRow` styles the whole row (background, text color, font, border) instead of the cell |
@@ -2328,7 +2366,7 @@ Rules, color scales, data bars and icon sets are declared once per column in `Ku
 | `KumikoDataBarRule` | Draws a `FillColor` bar behind the text, as long as the value's place between the lowest and the highest value |
 | `KumikoIconSetRule` | Draws a three-level icon (`Arrows3`, `Circles3`, `Flags3`) in front of the text; `Thresholds` (default 33 and 67) are percentages of the range, `ShowValue` false leaves out the text. The level is also announced to screen readers after the cell's text ("Low", "Medium" or "High", in the grid's language) |
 
-Rules run in order for each cell; the first rule that sets a style member wins it, and `StopIfTrue` ends the evaluation for the cell once that rule applied. Cells that are not numbers get no scale, bar or icon. The style of a cell, strongest first: `CellStyleResolver`, the column's rules, the column's `CellStyle`, the row's style (`RowStyleResolver`, then the `ApplyToRow` rules), the grid's style. A rule's background is drawn like a resolver's: over the row's own background, selection included, so a selected cell with a rule background shows the rule's color; text color rules apply to selected cells too. A high-contrast theme can set `KumikoStyle.DisableConditionalColors` to turn scales and bars off while value rules and icons stay.
+Rules run in order for each cell; the first rule that sets a style member wins it, and `StopIfTrue` ends the evaluation for the cell once that rule applied. Cells that are not numbers get no scale, bar or icon. The style of a cell, strongest first: `CellStyleResolver`, the column's rules, the column's `CellStyle`, the row's style (`RowStyleResolver`, then the `ApplyToRow` rules), the grid's style. A rule's background is drawn like a resolver's: over the row's own background, selection included, so a selected cell with a rule background shows the rule's color; text color rules apply to selected cells too. Automatic row heights and tooltip truncation measure a cell with the font and padding its value rules set; `ApplyToRow` rules are not part of a measurement. A high-contrast theme can set `KumikoStyle.DisableConditionalColors` to turn scales and bars off while value rules and icons stay.
 
 The lowest and highest value of a column that has a scale, bar or icon set without explicit bounds is computed over the rows of the view once whenever the content changed (a new view, a collection or item change), never per frame, and the frames in between read the stored numbers. A column without such a rule is never scanned. Evaluation allocates nothing per cell. Conditional formatting is not exported (the Excel export keeps the column's static styles) and does not apply to group header, summary and table summary rows.
 

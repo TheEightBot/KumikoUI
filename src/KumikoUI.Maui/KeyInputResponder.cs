@@ -187,6 +187,23 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
             _sendKey(gridKey.Value, modifiers);
     }
 
+    private static bool HasShortcutModifier(UIKeyModifierFlags flags) =>
+        flags.HasFlag(UIKeyModifierFlags.Command) || flags.HasFlag(UIKeyModifierFlags.Control);
+
+    // A letter or digit pressed with Command or Control. A, C, V, X, Y and Z are key commands (and the Edit menu) and
+    // are not taken here again.
+    private static KumikoKey? MapShortcutKey(UIKeyboardHidUsage usage)
+    {
+        string name = usage.ToString();
+        if (!name.StartsWith("Keyboard", StringComparison.Ordinal)) return null;
+        string rest = name.Substring("Keyboard".Length);
+        if (rest.Length == 1 && rest[0] is >= 'A' and <= 'Z')
+            return rest[0] is 'A' or 'C' or 'V' or 'X' or 'Y' or 'Z' ? null : Enum.TryParse<KumikoKey>(rest, out var letter) ? letter : null;
+        if (rest.Length == 1 && rest[0] is >= '0' and <= '9')
+            return Enum.TryParse<KumikoKey>("Digit" + rest, out var digit) ? digit : null;
+        return null;
+    }
+
     private static InputModifiers MapModifiers(UIKeyModifierFlags flags)
     {
         var modifiers = InputModifiers.None;
@@ -246,6 +263,18 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
                 UIKeyboardHidUsage.KeyboardTab when ClaimsTab(key.ModifierFlags.HasFlag(UIKeyModifierFlags.Shift)) => KumikoKey.Tab,
                 UIKeyboardHidUsage.KeyboardSpacebar => KumikoKey.Space,
                 UIKeyboardHidUsage.KeyboardF2 => KumikoKey.F2,
+                // ── Function keys and Command/Control shortcuts, so remapped bindings (#342) work on Apple keyboards ──
+                UIKeyboardHidUsage.KeyboardF1 => KumikoKey.F1,
+                UIKeyboardHidUsage.KeyboardF3 => KumikoKey.F3,
+                UIKeyboardHidUsage.KeyboardF4 => KumikoKey.F4,
+                UIKeyboardHidUsage.KeyboardF5 => KumikoKey.F5,
+                UIKeyboardHidUsage.KeyboardF6 => KumikoKey.F6,
+                UIKeyboardHidUsage.KeyboardF7 => KumikoKey.F7,
+                UIKeyboardHidUsage.KeyboardF8 => KumikoKey.F8,
+                UIKeyboardHidUsage.KeyboardF9 => KumikoKey.F9,
+                UIKeyboardHidUsage.KeyboardF11 => KumikoKey.F11,
+                UIKeyboardHidUsage.KeyboardF12 => KumikoKey.F12,
+                var usage when HasShortcutModifier(key.ModifierFlags) => MapShortcutKey(usage),
                 // ── Context-menu key (#319): the Menu (Application) key, and F10 with Shift ──
                 UIKeyboardHidUsage.KeyboardApplication => KumikoKey.ContextMenu,
                 UIKeyboardHidUsage.KeyboardF10 when key.ModifierFlags.HasFlag(UIKeyModifierFlags.Shift) => KumikoKey.ContextMenu,

@@ -22,6 +22,7 @@ public sealed class KumikoColorScaleRule : KumikoFormatRule
     }
 
     /// <summary>The color halfway between the lowest and the highest value; null (the default) blends the two ends directly.</summary>
+    [System.ComponentModel.TypeConverter(typeof(KumikoUI.Core.Rendering.KumikoColorTypeConverter))]
     public KumikoColor? MidColor
     {
         get => _midColor;
