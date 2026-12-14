@@ -94,7 +94,7 @@ public sealed partial class KumikoInputController
     /// </summary>
     internal void OnColumnsChanged(KumikoSelectionModel selection, KumikoSource dataSource)
     {
-        if (_editSession is not { IsEditing: true, EditColumn: { IsVisible: false } }) return;
+        if (_editSession is not { IsEditing: true, EditColumn: { IsShown: false } }) return;
         if (!CommitEditBeforeViewChange(dataSource, selection) && _editSession.IsEditing)
         {
             _editSession.CancelEdit();

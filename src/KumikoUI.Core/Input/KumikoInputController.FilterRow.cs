@@ -66,6 +66,8 @@ public sealed partial class KumikoInputController
         if (!ReferenceEquals(column, _filterRowColumn)) EndFilterRowEdit(apply: true, dataSource);
 
         _filterRowColumn = column;
+        (_focusedHeader, _focusedChip) = (null, null);
+        ReportFocusArea(); // KumikoInputController.HeaderFocus.cs
         _animations.StopAll(); // a column sliding in would leave the cell behind
         scroll.ScrollTo(KumikoScroller.GetColumnOffsetX(dataSource.Columns, style, scroll, IndexOfColumn(dataSource, column)), scroll.OffsetY);
         AnnounceFilterRowCell(column, dataSource);
@@ -79,6 +81,7 @@ public sealed partial class KumikoInputController
         if (_filterRowColumn == null && _filterRowEditor == null) return;
         EndFilterRowEdit(apply, dataSource);
         _filterRowColumn = null;
+        ReportFocusArea();
         Redraw();
     }
 
@@ -639,6 +642,7 @@ public sealed partial class KumikoInputController
         int column = _filterRowColumn == null ? -1 : IndexOfColumn(dataSource, _filterRowColumn);
         EndFilterRowEdit(apply: false, dataSource);
         _filterRowColumn = null;
+        ReportFocusArea();
         if (dataSource.RowCount > 0 && column >= 0)
         {
             selection.CurrentCell = new CellPosition(0, column);

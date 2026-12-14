@@ -287,10 +287,11 @@ public sealed partial class KumikoInputController
     }
 
     /// <summary>Selects the column of a clicked header when <see cref="KumikoSelectionModel.HeaderClickAction"/> says so, instead of sorting.</summary>
-    private static bool TrySelectClickedColumn(KumikoPointerEventArgs e, KumikoHitTestResult hit, KumikoSelectionModel selection)
+    private static bool TrySelectClickedColumn(int columnIndex, InputModifiers modifiers, KumikoSelectionModel selection)
     {
         if (!selection.SelectsCells || selection.HeaderClickAction != KumikoHeaderClickAction.SelectColumn) return false;
-        selection.HandleColumnSelection(hit.ColumnIndex, (e.Modifiers & InputModifiers.Shift) != 0, e.HasCommand);
+        selection.HandleColumnSelection(columnIndex, (modifiers & InputModifiers.Shift) != 0,
+            (modifiers & (InputModifiers.Control | InputModifiers.Meta)) != 0);
         return true;
     }
 

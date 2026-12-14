@@ -18,4 +18,11 @@ public enum KumikoContextTrigger
     /// finger neither taps nor scrolls.
     /// </summary>
     LongPress,
+
+    /// <summary>
+    /// The context-menu key (the Menu key or Shift+F10) on the current cell, a group header or the focused column header,
+    /// while <see cref="KumikoInputController.AllowHeaderKeyboardNavigation"/> is on. The position is the bottom left
+    /// corner of that cell or header.
+    /// </summary>
+    Keyboard,
 }

@@ -32,6 +32,10 @@ public sealed partial class KumikoRenderer
     /// <summary>Bottom of the column header row.</summary>
     private float ColumnHeaderBottom => _frame.Bands.ColumnHeaderBottom;
 
+    /// <summary>How far the header glyphs, placed for a row <see cref="KumikoStyle.HeaderHeight"/> tall, move down to stay in the middle of this one.</summary>
+    private float HeaderGlyphOffset(KumikoStyle style) =>
+        ColumnHeaderTop + (ColumnHeaderBottom - ColumnHeaderTop - style.HeaderHeight) / 2;
+
     /// <summary>
     /// Top of <paramref name="column"/>'s header cell: below its innermost band. A column in fewer bands than others
     /// reaches up over the band rows it has no band in.
@@ -166,7 +170,7 @@ public sealed partial class KumikoRenderer
         {
             float cellTop = HeaderCellTop(column), height = ColumnHeaderBottom - cellTop;
             DrawHeaderContent(ctx, column, index, new KumikoRect(x, cellTop, column.Width, height),
-                new KumikoRect(x + style.CellPadding, cellTop, column.Width - style.CellPadding * 2, height), style,
+                new KumikoRect(x + style.CellPadding, cellTop, GhostTextWidth(column, style), height), style,
                 column.HeaderCellStyle, _paintCache.HeaderText);
         }
         return true;

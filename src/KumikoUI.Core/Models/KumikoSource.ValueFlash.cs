@@ -52,7 +52,7 @@ public sealed partial class KumikoSource
         for (int c = 0; c < columns.Count; c++)
         {
             var column = columns[c];
-            if (column.ValueFlash == KumikoValueFlashMode.None || !column.IsVisible) continue;
+            if (column.ValueFlash == KumikoValueFlashMode.None || !column.IsShown) continue;
             if (!string.IsNullOrEmpty(propertyName) && !column.ValueDependsOn(propertyName)) continue;
 
             var cache = column.TextCache;

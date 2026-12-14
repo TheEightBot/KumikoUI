@@ -45,7 +45,7 @@ internal static class FrozenPanes
         for (int i = 0; i < columns.Count; i++)
         {
             var c = columns[i];
-            if (!c.IsVisible) continue;
+            if (!c.IsShown) continue;
             total += c.Width;
             if (c.FreezeMode != ColumnFreezeMode.None) frozen += c.Width;
         }
@@ -74,7 +74,7 @@ internal static class FrozenPanes
     /// <summary>Unpins <paramref name="column"/> while there is excess left, and returns what is left.</summary>
     private static float Suspend(KumikoColumn column, float excess)
     {
-        if (column.IsVisible && excess > 0)
+        if (column.IsShown && excess > 0)
         {
             column.SuspendedFreezeMode = column.FreezeMode;
             return excess - column.Width;
@@ -109,7 +109,7 @@ internal static class FrozenPanes
         for (int i = 0; i < columns.Count; i++)
         {
             var c = columns[i];
-            if (!c.IsVisible) continue;
+            if (!c.IsShown) continue;
             var pane = c.Pane;
             if (pane == ColumnFreezeMode.Left) left += c.Width;
             else if (pane == ColumnFreezeMode.Right) right += c.Width;
@@ -131,7 +131,7 @@ internal static class FrozenPanes
         if (pane != ColumnFreezeMode.None)
         {
             for (int i = 0; i < columnIndex; i++)
-                if (columns[i].IsVisible && columns[i].Pane == pane) x += columns[i].Width;
+                if (columns[i].IsShown && columns[i].Pane == pane) x += columns[i].Width;
             return x;
         }
 
@@ -139,7 +139,7 @@ internal static class FrozenPanes
         for (int i = 0; i < columns.Count; i++)
         {
             var c = columns[i];
-            if (!c.IsVisible) continue;
+            if (!c.IsShown) continue;
             int p = ScrollPass(c);
             if (p >= 0 && (p < pass || (p == pass && i < columnIndex))) x += c.Width;
         }

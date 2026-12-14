@@ -87,7 +87,7 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
             var current = Selection.CurrentCell;
             if (!current.IsValid || current.Row >= Source.RowCount) return default;
             if (Source.IsGroupHeaderRow(current.Row)) return CellId(current.Row, null);
-            return current.Column < Source.Columns.Count && Source.Columns[current.Column] is { IsVisible: true } column
+            return current.Column < Source.Columns.Count && Source.Columns[current.Column] is { IsShown: true } column
                 ? CellId(current.Row, column)
                 : RowId(current.Row);
         }
@@ -236,7 +236,7 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
         if (id.SubKey is KumikoColumn col)
         {
             column = IndexOf(Source.Columns, col);
-            if (column < 0 || !col.IsVisible) return default;
+            if (column < 0 || !col.IsShown) return default;
         }
 
         switch (id.Role)

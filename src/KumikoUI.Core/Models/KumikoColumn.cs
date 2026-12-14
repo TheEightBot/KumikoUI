@@ -250,7 +250,10 @@ public partial class KumikoColumn : INotifyPropertyChanged
     }
     private float _starWeight = 1f;
 
-    /// <summary>Is the column visible?</summary>
+    /// <summary>
+    /// Is the column visible? The choice of the app and the user; <see cref="IsShown"/> tells whether the grid shows it
+    /// now.
+    /// </summary>
     public bool IsVisible
     {
         get => _isVisible;
@@ -476,7 +479,7 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// that shows text.
     /// </summary>
     internal bool IsSearchable =>
-        _allowSearching && IsVisible &&
+        _allowSearching && IsShown &&
         ColumnType is not (KumikoColumnType.Boolean or KumikoColumnType.Image or KumikoColumnType.Template
             or KumikoColumnType.ProgressBar or KumikoColumnType.Selection or KumikoColumnType.RowDetailsToggle
             or KumikoColumnType.Sparkline) &&

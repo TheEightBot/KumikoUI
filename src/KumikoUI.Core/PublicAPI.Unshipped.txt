@@ -912,6 +912,7 @@ KumikoUI.Core.Input.HitRegion.FilterPanelClearAll = 26 -> KumikoUI.Core.Input.Hi
 KumikoUI.Core.Input.HitRegion.FilterRowCell = 20 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.FilterRowClear = 22 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.FilterRowOperator = 21 -> KumikoUI.Core.Input.HitRegion
+KumikoUI.Core.Input.HitRegion.FrozenDivider = 34 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.HeaderMenuButton = 17 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.HorizontalScrollBarThumb = 15 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.HorizontalScrollBarTrack = 16 -> KumikoUI.Core.Input.HitRegion
@@ -966,18 +967,36 @@ KumikoUI.Core.Input.KumikoCellsPastingEventArgs.Cells.get -> System.Collections.
 KumikoUI.Core.Input.KumikoCellsPastingEventArgs.ClippedColumns.get -> int
 KumikoUI.Core.Input.KumikoCellsPastingEventArgs.ClippedRows.get -> int
 KumikoUI.Core.Input.KumikoCellsPastingEventArgs.SkippedCells.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoCellInfo>!
+KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs
+KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
+KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs.KumikoColumnFreezeChangedEventArgs(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.ColumnFreezeMode oldMode, KumikoUI.Core.Models.ColumnFreezeMode newMode) -> void
+KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs.NewMode.get -> KumikoUI.Core.Models.ColumnFreezeMode
+KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs.OldMode.get -> KumikoUI.Core.Models.ColumnFreezeMode
 KumikoUI.Core.Input.KumikoColumnReorderedEventArgs.Band.get -> KumikoUI.Core.Models.KumikoColumnBand?
 KumikoUI.Core.Input.KumikoColumnReorderedEventArgs.Band.init -> void
 KumikoUI.Core.Input.KumikoColumnReorderedEventArgs.ColumnCount.get -> int
 KumikoUI.Core.Input.KumikoColumnReorderedEventArgs.ColumnCount.init -> void
 KumikoUI.Core.Input.KumikoContextRequestedEventArgs.Handled.get -> bool
 KumikoUI.Core.Input.KumikoContextRequestedEventArgs.Handled.set -> void
+KumikoUI.Core.Input.KumikoContextTrigger.Keyboard = 2 -> KumikoUI.Core.Input.KumikoContextTrigger
 KumikoUI.Core.Input.KumikoCursor.ResizeVertical = 3 -> KumikoUI.Core.Input.KumikoCursor
+KumikoUI.Core.Input.KumikoFocusArea
+KumikoUI.Core.Input.KumikoFocusArea.Cells = 0 -> KumikoUI.Core.Input.KumikoFocusArea
+KumikoUI.Core.Input.KumikoFocusArea.ColumnHeaders = 2 -> KumikoUI.Core.Input.KumikoFocusArea
+KumikoUI.Core.Input.KumikoFocusArea.FilterRow = 1 -> KumikoUI.Core.Input.KumikoFocusArea
+KumikoUI.Core.Input.KumikoFocusArea.GroupPanel = 3 -> KumikoUI.Core.Input.KumikoFocusArea
 KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoFullSwipeMode.Both = 3 -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoFullSwipeMode.Leading = 1 -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoFullSwipeMode.None = 0 -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoFullSwipeMode.Trailing = 2 -> KumikoUI.Core.Input.KumikoFullSwipeMode
+KumikoUI.Core.Input.KumikoGroupingDropEventArgs
+KumikoUI.Core.Input.KumikoGroupingDropEventArgs.Cancel.get -> bool
+KumikoUI.Core.Input.KumikoGroupingDropEventArgs.Cancel.set -> void
+KumikoUI.Core.Input.KumikoGroupingDropEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
+KumikoUI.Core.Input.KumikoGroupingDropEventArgs.Group.get -> KumikoUI.Core.Models.GroupDescription!
+KumikoUI.Core.Input.KumikoGroupingDropEventArgs.InsertIndex.get -> int
+KumikoUI.Core.Input.KumikoGroupingDropEventArgs.KumikoGroupingDropEventArgs(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.GroupDescription! group, int insertIndex) -> void
 KumikoUI.Core.Input.KumikoHapticKind.RefreshThreshold = 3 -> KumikoUI.Core.Input.KumikoHapticKind
 KumikoUI.Core.Input.KumikoHapticKind.SwipeThreshold = 4 -> KumikoUI.Core.Input.KumikoHapticKind
 KumikoUI.Core.Input.KumikoHitTestResult.Band.get -> KumikoUI.Core.Models.KumikoColumnBand?
@@ -997,8 +1016,14 @@ KumikoUI.Core.Input.KumikoHyperlinkTappedEventArgs.KumikoHyperlinkTappedEventArg
 KumikoUI.Core.Input.KumikoHyperlinkTappedEventArgs.Uri.get -> System.Uri?
 KumikoUI.Core.Input.KumikoInputController.AllowCellClearing.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowCellClearing.set -> void
+KumikoUI.Core.Input.KumikoInputController.AllowColumnFreezing.get -> bool
+KumikoUI.Core.Input.KumikoInputController.AllowColumnFreezing.set -> void
 KumikoUI.Core.Input.KumikoInputController.AllowDeleting.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowDeleting.set -> void
+KumikoUI.Core.Input.KumikoInputController.AllowGroupingByDrag.get -> bool
+KumikoUI.Core.Input.KumikoInputController.AllowGroupingByDrag.set -> void
+KumikoUI.Core.Input.KumikoInputController.AllowHeaderKeyboardNavigation.get -> bool
+KumikoUI.Core.Input.KumikoInputController.AllowHeaderKeyboardNavigation.set -> void
 KumikoUI.Core.Input.KumikoInputController.AllowPasting.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowPasting.set -> void
 KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.get -> bool
@@ -1028,6 +1053,7 @@ KumikoUI.Core.Input.KumikoInputController.ColumnChooserOnHeaderContext.set -> vo
 KumikoUI.Core.Input.KumikoInputController.ColumnChooserOpened -> System.EventHandler?
 KumikoUI.Core.Input.KumikoInputController.ColumnChooserShortcut.get -> KumikoUI.Core.Input.KumikoShortcut?
 KumikoUI.Core.Input.KumikoInputController.ColumnChooserShortcut.set -> void
+KumikoUI.Core.Input.KumikoInputController.ColumnFreezeChanged -> System.EventHandler<KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.ColumnMenuOpening -> System.EventHandler<KumikoUI.Core.Components.KumikoColumnMenuOpeningEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.CutSelection(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.DeleteRows(System.Collections.Generic.IEnumerable<object!>! items, KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
@@ -1038,8 +1064,13 @@ KumikoUI.Core.Input.KumikoInputController.FilterRowDelay.get -> int
 KumikoUI.Core.Input.KumikoInputController.FilterRowDelay.set -> void
 KumikoUI.Core.Input.KumikoInputController.FindNext(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.FindPrevious(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
+KumikoUI.Core.Input.KumikoInputController.FocusArea.get -> KumikoUI.Core.Input.KumikoFocusArea
+KumikoUI.Core.Input.KumikoInputController.FocusAreaChanged -> System.EventHandler?
+KumikoUI.Core.Input.KumikoInputController.FocusColumnHeader(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
+KumikoUI.Core.Input.KumikoInputController.FocusedHeader.get -> KumikoUI.Core.Models.KumikoColumn?
 KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.get -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.set -> void
+KumikoUI.Core.Input.KumikoInputController.GroupingDrop -> System.EventHandler<KumikoUI.Core.Input.KumikoGroupingDropEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.HeaderTooltipMode.get -> KumikoUI.Core.Input.KumikoTooltipMode
 KumikoUI.Core.Input.KumikoInputController.HeaderTooltipMode.set -> void
 KumikoUI.Core.Input.KumikoInputController.HoveredHit.get -> KumikoUI.Core.Input.KumikoHitTestResult
@@ -1376,6 +1407,10 @@ KumikoUI.Core.Models.KumikoColorScaleRule.Minimum.get -> double?
 KumikoUI.Core.Models.KumikoColorScaleRule.Minimum.set -> void
 KumikoUI.Core.Models.KumikoColumn.AllowConditionFilter.get -> bool
 KumikoUI.Core.Models.KumikoColumn.AllowConditionFilter.set -> void
+KumikoUI.Core.Models.KumikoColumn.AllowFreezing.get -> bool
+KumikoUI.Core.Models.KumikoColumn.AllowFreezing.set -> void
+KumikoUI.Core.Models.KumikoColumn.AllowGrouping.get -> bool
+KumikoUI.Core.Models.KumikoColumn.AllowGrouping.set -> void
 KumikoUI.Core.Models.KumikoColumn.AllowHide.get -> bool
 KumikoUI.Core.Models.KumikoColumn.AllowHide.set -> void
 KumikoUI.Core.Models.KumikoColumn.AllowSearching.get -> bool
@@ -1435,6 +1470,8 @@ KumikoUI.Core.Models.KumikoColumn.FilterPopupFactory.set -> void
 KumikoUI.Core.Models.KumikoColumn.FormatRules.get -> System.Collections.Generic.IList<KumikoUI.Core.Models.KumikoFormatRule!>!
 KumikoUI.Core.Models.KumikoColumn.GetUnboundValue(object! item) -> object?
 KumikoUI.Core.Models.KumikoColumn.HasUnboundValue(object! item) -> bool
+KumikoUI.Core.Models.KumikoColumn.HeaderTextWrap.get -> KumikoUI.Core.Rendering.KumikoTextWrap?
+KumikoUI.Core.Models.KumikoColumn.HeaderTextWrap.set -> void
 KumikoUI.Core.Models.KumikoColumn.HeaderTooltip.get -> string?
 KumikoUI.Core.Models.KumikoColumn.HeaderTooltip.set -> void
 KumikoUI.Core.Models.KumikoColumn.HyperlinkUriPath.get -> string?
@@ -1442,6 +1479,7 @@ KumikoUI.Core.Models.KumikoColumn.HyperlinkUriPath.set -> void
 KumikoUI.Core.Models.KumikoColumn.HyperlinkUriSelector.get -> System.Func<object!, System.Uri?>?
 KumikoUI.Core.Models.KumikoColumn.HyperlinkUriSelector.set -> void
 KumikoUI.Core.Models.KumikoColumn.IsAutoGenerated.get -> bool
+KumikoUI.Core.Models.KumikoColumn.IsShown.get -> bool
 KumikoUI.Core.Models.KumikoColumn.IsUnbound.get -> bool
 KumikoUI.Core.Models.KumikoColumn.IsUnbound.set -> void
 KumikoUI.Core.Models.KumikoColumn.PredefinedFilters.get -> System.Collections.Generic.IList<KumikoUI.Core.Models.KumikoPredefinedFilter!>!
@@ -1879,6 +1917,7 @@ KumikoUI.Core.Models.KumikoSource.GetPinPosition(object! item) -> KumikoUI.Core.
 KumikoUI.Core.Models.KumikoSource.GetQuery() -> KumikoUI.Core.Data.KumikoQuery!
 KumikoUI.Core.Models.KumikoSource.GetRowHeightOverride(object! item) -> float?
 KumikoUI.Core.Models.KumikoSource.GetRowPinPosition(int visibleRow) -> KumikoUI.Core.Models.KumikoPinPosition
+KumikoUI.Core.Models.KumikoSource.GroupDescriptionsChanged -> System.EventHandler?
 KumikoUI.Core.Models.KumikoSource.HasColumnSummary(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.SummaryType type) -> bool
 KumikoUI.Core.Models.KumikoSource.IncrementalLoading.get -> KumikoUI.Core.Data.KumikoIncrementalLoader!
 KumikoUI.Core.Models.KumikoSource.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?
@@ -1894,6 +1933,7 @@ KumikoUI.Core.Models.KumikoSource.IsSearchActive.get -> bool
 KumikoUI.Core.Models.KumikoSource.ItemCount.get -> int
 KumikoUI.Core.Models.KumikoSource.MarkDefaultColumnLayout() -> void
 KumikoUI.Core.Models.KumikoSource.MoveColumns(int fromIndex, int count, int toIndex) -> void
+KumikoUI.Core.Models.KumikoSource.MoveGroupDescription(int fromIndex, int toIndex) -> void
 KumikoUI.Core.Models.KumikoSource.MovePinnedItem(object! item, int newIndex) -> void
 KumikoUI.Core.Models.KumikoSource.NewRowPosition.get -> KumikoUI.Core.Models.KumikoNewRowPosition
 KumikoUI.Core.Models.KumikoSource.NewRowPosition.set -> void
@@ -1922,11 +1962,14 @@ KumikoUI.Core.Models.KumikoSource.SearchMatchCount.get -> int
 KumikoUI.Core.Models.KumikoSource.SearchText.get -> string!
 KumikoUI.Core.Models.KumikoSource.SearchText.set -> void
 KumikoUI.Core.Models.KumikoSource.SetColumnBands(System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.KumikoColumnBand!>? bands) -> void
+KumikoUI.Core.Models.KumikoSource.SetColumnFreezeMode(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.ColumnFreezeMode mode) -> void
 KumikoUI.Core.Models.KumikoSource.SetColumnSummary(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.SummaryType type, bool enabled) -> bool
 KumikoUI.Core.Models.KumikoSource.SetColumnVisible(KumikoUI.Core.Models.KumikoColumn! column, bool visible) -> bool
 KumikoUI.Core.Models.KumikoSource.SetFilterExpression(KumikoUI.Core.Models.KumikoFilterExpression? expression) -> void
 KumikoUI.Core.Models.KumikoSource.SetPinnedItems(System.Collections.Generic.IEnumerable<object!>? top, System.Collections.Generic.IEnumerable<object!>? bottom) -> void
 KumikoUI.Core.Models.KumikoSource.SetRowHeight(object! item, float? height) -> void
+KumikoUI.Core.Models.KumikoSource.ShowGroupedColumns.get -> bool
+KumikoUI.Core.Models.KumikoSource.ShowGroupedColumns.set -> void
 KumikoUI.Core.Models.KumikoSource.ShowSkeletonRows.get -> bool
 KumikoUI.Core.Models.KumikoSource.ShowSkeletonRows.set -> void
 KumikoUI.Core.Models.KumikoSource.SummaryChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoSummaryChangedEventArgs!>?
@@ -2031,6 +2074,18 @@ KumikoUI.Core.Models.KumikoStrings.AnnounceCellsPasted.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceCellsPasted.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceCellsSelected.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceCellsSelected.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnFrozenLeft.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnFrozenLeft.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnFrozenRight.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnFrozenRight.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeader.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeader.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderAscending.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderAscending.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderDescending.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderDescending.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderFiltered.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHeaderFiltered.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHidden.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHidden.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnLayoutReset.get -> string!
@@ -2039,6 +2094,8 @@ KumikoUI.Core.Models.KumikoStrings.AnnounceColumnMoved.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnMoved.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnShown.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnShown.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnUnfrozen.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceColumnUnfrozen.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceEditFormSaved.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceEditFormSaved.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceFilterApplied.get -> string!
@@ -2049,6 +2106,10 @@ KumikoUI.Core.Models.KumikoStrings.AnnounceFilterRowCell.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceFilterRowCell.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceFiltersCleared.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceFiltersCleared.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceGroupRemoved.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceGroupRemoved.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceGroupedBy.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceGroupedBy.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceLoadMoreCompleted.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceLoadMoreCompleted.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceLoadMoreFailed.get -> string!
@@ -2149,12 +2210,18 @@ KumikoUI.Core.Models.KumikoStrings.ColumnMenuColumns.get -> string!
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuColumns.init -> void
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuFilter.get -> string!
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuFilter.init -> void
+KumikoUI.Core.Models.KumikoStrings.ColumnMenuFreezeLeft.get -> string!
+KumikoUI.Core.Models.KumikoStrings.ColumnMenuFreezeLeft.init -> void
+KumikoUI.Core.Models.KumikoStrings.ColumnMenuFreezeRight.get -> string!
+KumikoUI.Core.Models.KumikoStrings.ColumnMenuFreezeRight.init -> void
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuGroupBy.get -> string!
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuGroupBy.init -> void
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuHide.get -> string!
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuHide.init -> void
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuName.get -> string!
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuName.init -> void
+KumikoUI.Core.Models.KumikoStrings.ColumnMenuUnfreeze.get -> string!
+KumikoUI.Core.Models.KumikoStrings.ColumnMenuUnfreeze.init -> void
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuUngroup.get -> string!
 KumikoUI.Core.Models.KumikoStrings.ColumnMenuUngroup.init -> void
 KumikoUI.Core.Models.KumikoStrings.ComboBoxColumnText.get -> string!
@@ -2283,6 +2350,8 @@ KumikoUI.Core.Models.KumikoStrings.FilterValuePlaceholder.get -> string!
 KumikoUI.Core.Models.KumikoStrings.FilterValuePlaceholder.init -> void
 KumikoUI.Core.Models.KumikoStrings.FilterValuesTab.get -> string!
 KumikoUI.Core.Models.KumikoStrings.FilterValuesTab.init -> void
+KumikoUI.Core.Models.KumikoStrings.GroupPanelHint.get -> string!
+KumikoUI.Core.Models.KumikoStrings.GroupPanelHint.init -> void
 KumikoUI.Core.Models.KumikoStrings.IconSetHigh.get -> string!
 KumikoUI.Core.Models.KumikoStrings.IconSetHigh.init -> void
 KumikoUI.Core.Models.KumikoStrings.IconSetLow.get -> string!
@@ -2391,6 +2460,8 @@ KumikoUI.Core.Models.KumikoStrings.TooManyCells.get -> string!
 KumikoUI.Core.Models.KumikoStrings.TooManyCells.init -> void
 KumikoUI.Core.Models.KumikoStyle.AllowRowResize.get -> bool
 KumikoUI.Core.Models.KumikoStyle.AllowRowResize.set -> void
+KumikoUI.Core.Models.KumikoStyle.AutoHeaderHeight.get -> bool
+KumikoUI.Core.Models.KumikoStyle.AutoHeaderHeight.set -> void
 KumikoUI.Core.Models.KumikoStyle.BandHeaderBackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Models.KumikoStyle.BandHeaderBackgroundColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.BandHeaderBorderColor.get -> KumikoUI.Core.Rendering.KumikoColor
@@ -2436,6 +2507,10 @@ KumikoUI.Core.Models.KumikoStyle.FilterRowPlaceholderColor.get -> KumikoUI.Core.
 KumikoUI.Core.Models.KumikoStyle.FilterRowPlaceholderColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.FilterRowTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Models.KumikoStyle.FilterRowTextColor.set -> void
+KumikoUI.Core.Models.KumikoStyle.HeaderMaxLines.get -> int
+KumikoUI.Core.Models.KumikoStyle.HeaderMaxLines.set -> void
+KumikoUI.Core.Models.KumikoStyle.HeaderTextWrap.get -> KumikoUI.Core.Rendering.KumikoTextWrap
+KumikoUI.Core.Models.KumikoStyle.HeaderTextWrap.set -> void
 KumikoUI.Core.Models.KumikoStyle.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Core.Models.KumikoStyle.HorizontalScrollBarVisibility.set -> void
 KumikoUI.Core.Models.KumikoStyle.HyperlinkColor.get -> KumikoUI.Core.Rendering.KumikoColor
@@ -2524,6 +2599,8 @@ KumikoUI.Core.Models.KumikoStyle.ShowEmptyView.get -> bool
 KumikoUI.Core.Models.KumikoStyle.ShowEmptyView.set -> void
 KumikoUI.Core.Models.KumikoStyle.ShowFilterRow.get -> bool
 KumikoUI.Core.Models.KumikoStyle.ShowFilterRow.set -> void
+KumikoUI.Core.Models.KumikoStyle.ShowGroupPanel.get -> bool
+KumikoUI.Core.Models.KumikoStyle.ShowGroupPanel.set -> void
 KumikoUI.Core.Models.KumikoStyle.SkeletonColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Models.KumikoStyle.SkeletonColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.SkeletonCornerRadius.get -> float
@@ -2556,14 +2633,20 @@ KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.get -> KumikoUI.Cor
 KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.AllowRowResize.get -> bool?
 KumikoUI.Core.Models.KumikoStyleOptions.AllowRowResize.set -> void
+KumikoUI.Core.Models.KumikoStyleOptions.AutoHeaderHeight.get -> bool?
+KumikoUI.Core.Models.KumikoStyleOptions.AutoHeaderHeight.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.FilterPanelVisibility.get -> KumikoUI.Core.Models.KumikoFilterPanelVisibility?
 KumikoUI.Core.Models.KumikoStyleOptions.FilterPanelVisibility.set -> void
+KumikoUI.Core.Models.KumikoStyleOptions.HeaderTextWrap.get -> KumikoUI.Core.Rendering.KumikoTextWrap?
+KumikoUI.Core.Models.KumikoStyleOptions.HeaderTextWrap.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility?
 KumikoUI.Core.Models.KumikoStyleOptions.HorizontalScrollBarVisibility.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.ShowEmptyView.get -> bool?
 KumikoUI.Core.Models.KumikoStyleOptions.ShowEmptyView.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.ShowFilterRow.get -> bool?
 KumikoUI.Core.Models.KumikoStyleOptions.ShowFilterRow.set -> void
+KumikoUI.Core.Models.KumikoStyleOptions.ShowGroupPanel.get -> bool?
+KumikoUI.Core.Models.KumikoStyleOptions.ShowGroupPanel.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility?
 KumikoUI.Core.Models.KumikoStyleOptions.VerticalScrollBarVisibility.set -> void
 KumikoUI.Core.Models.KumikoSummaryChangedEventArgs
@@ -3598,10 +3681,13 @@ const KumikoUI.Core.Components.KumikoColumnMenuItems.AutoFit = "AutoFit" -> stri
 const KumikoUI.Core.Components.KumikoColumnMenuItems.ClearSort = "ClearSort" -> string!
 const KumikoUI.Core.Components.KumikoColumnMenuItems.Columns = "Columns" -> string!
 const KumikoUI.Core.Components.KumikoColumnMenuItems.Filter = "Filter" -> string!
+const KumikoUI.Core.Components.KumikoColumnMenuItems.FreezeLeft = "FreezeLeft" -> string!
+const KumikoUI.Core.Components.KumikoColumnMenuItems.FreezeRight = "FreezeRight" -> string!
 const KumikoUI.Core.Components.KumikoColumnMenuItems.GroupBy = "GroupBy" -> string!
 const KumikoUI.Core.Components.KumikoColumnMenuItems.Hide = "Hide" -> string!
 const KumikoUI.Core.Components.KumikoColumnMenuItems.SortAscending = "SortAscending" -> string!
 const KumikoUI.Core.Components.KumikoColumnMenuItems.SortDescending = "SortDescending" -> string!
+const KumikoUI.Core.Components.KumikoColumnMenuItems.Unfreeze = "Unfreeze" -> string!
 const KumikoUI.Core.Components.KumikoColumnMenuItems.Ungroup = "Ungroup" -> string!
 const KumikoUI.Core.Components.KumikoRowMenuItems.Clear = "Clear" -> string!
 const KumikoUI.Core.Components.KumikoRowMenuItems.CollapseAllGroups = "CollapseAllGroups" -> string!

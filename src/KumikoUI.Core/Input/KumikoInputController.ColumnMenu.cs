@@ -115,7 +115,7 @@ public sealed partial class KumikoInputController
         var columns = dataSource.Columns;
         KumikoColumn? column = null;
         int current = selection.CurrentCell.IsValid ? selection.CurrentCell.Column : -1;
-        if (current >= 0 && current < columns.Count && columns[current].IsVisible)
+        if (current >= 0 && current < columns.Count && columns[current].IsShown)
         {
             column = columns[current];
         }
@@ -146,7 +146,7 @@ public sealed partial class KumikoInputController
     {
         EnsurePopupRedrawWired();
         int columnIndex = IndexOfColumn(dataSource.Columns, column);
-        if (columnIndex < 0 || !column.IsVisible || column.IsChrome) return false; // chrome: no menu
+        if (columnIndex < 0 || !column.IsShown || column.IsChrome) return false; // chrome: no menu
 
         var items = BuildColumnMenuItems(column, columnIndex, scroll, selection, style, dataSource);
         if (ColumnMenuOpening is { } handler)
@@ -221,7 +221,7 @@ public sealed partial class KumikoInputController
     /// <summary>
     /// The grid's default items for <paramref name="column"/>, as far as the grid and the column allow: sort
     /// ascending and descending and clear sort (sorting allowed), filter (filtering allowed), group by this column or
-    /// ungroup (the column has a property name), hide, and auto-fit (the column can be resized).
+    /// ungroup (the column has a property name and allows grouping), freeze and unfreeze (when the grid and the column allow it), hide, and auto-fit (the column can be resized).
     /// </summary>
     internal List<DrawnMenuItem> BuildColumnMenuItems(KumikoColumn column, int columnIndex,
         ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
@@ -266,7 +266,7 @@ public sealed partial class KumikoInputController
             });
         }
 
-        if (!string.IsNullOrEmpty(column.PropertyName) && !dataSource.IsTree) // a hierarchy is not grouped (#469)
+        if (!string.IsNullOrEmpty(column.PropertyName) && column.AllowGrouping && !dataSource.IsTree) // a hierarchy is not grouped (#469)
         {
             AddSeparator(items);
             string property = column.PropertyName;
@@ -274,8 +274,8 @@ public sealed partial class KumikoInputController
             {
                 items.Add(new DrawnMenuItem(KumikoColumnMenuItems.Ungroup, strings.ColumnMenuUngroup, () =>
                 {
-                    if (!CommitEditBeforeViewChange(dataSource, selection)) return;
-                    dataSource.RemoveGroupDescription(property);
+                    if (!CommitEditBeforeViewChange(dataSource, selection) || !IsGroupedBy(dataSource, property)) return;
+                    RemoveGroupLevel(dataSource.GroupDescriptions[LevelOf(dataSource, property)], dataSource);
                     Redraw();
                 }));
             }
@@ -284,16 +284,19 @@ public sealed partial class KumikoInputController
                 items.Add(new DrawnMenuItem(KumikoColumnMenuItems.GroupBy, strings.ColumnMenuGroupBy, () =>
                 {
                     if (!CommitEditBeforeViewChange(dataSource, selection) || IsGroupedBy(dataSource, property)) return;
-                    dataSource.AddGroupDescription(new GroupDescription(property));
+                    var group = new GroupDescription(property);
+                    dataSource.AddGroupDescription(group);
+                    AnnounceGroupedBy(group, dataSource);
                     Redraw();
                 }));
             }
         }
 
+        AddFreezeMenuItems(items, column, scroll, selection, style, dataSource); // #381
         AddSeparator(items);
         items.Add(new DrawnMenuItem(KumikoColumnMenuItems.Hide, strings.ColumnMenuHide, () =>
         {
-            if (!column.IsVisible || VisibleColumnCount(dataSource) <= 1) return;
+            if (!column.IsShown || VisibleColumnCount(dataSource) <= 1) return;
             if (!CommitEditBeforeViewChange(dataSource, selection)) return;
             column.IsVisible = false;
             Redraw();
@@ -351,7 +354,7 @@ public sealed partial class KumikoInputController
         int count = 0;
         var columns = dataSource.Columns;
         for (int i = 0; i < columns.Count; i++)
-            if (columns[i].IsVisible) count++;
+            if (columns[i].IsShown) count++;
         return count;
     }
 

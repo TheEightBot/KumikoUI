@@ -112,7 +112,7 @@ public sealed partial class KumikoLayoutEngine
         for (int i = 0; i < columns.Count; i++)
         {
             var col = columns[i];
-            if (!col.IsVisible) continue;
+            if (!col.IsShown) continue;
 
             if (col.SizeMode == ColumnSizeMode.Star)
             {
@@ -157,7 +157,7 @@ public sealed partial class KumikoLayoutEngine
         // No weight to share by (every Star column weighs 0): leave their widths as they are
         float totalWeight = 0f;
         for (int i = 0; i < count; i++)
-            if (columns[i].IsVisible && columns[i].SizeMode == ColumnSizeMode.Star)
+            if (columns[i].IsShown && columns[i].SizeMode == ColumnSizeMode.Star)
                 totalWeight += Math.Max(0f, columns[i].StarWeight);
         if (totalWeight <= 0f) return;
 
@@ -210,7 +210,7 @@ public sealed partial class KumikoLayoutEngine
     }
 
     private bool IsOpenStar(KumikoColumn col, int index) =>
-        col.IsVisible && col.SizeMode == ColumnSizeMode.Star && !_starSettled[index];
+        col.IsShown && col.SizeMode == ColumnSizeMode.Star && !_starSettled[index];
 
     private static float StarShare(KumikoColumn col, float space, float weights) =>
         weights > 0f ? space * (Math.Max(0f, col.StarWeight) / weights) : 0f;
@@ -226,7 +226,7 @@ public sealed partial class KumikoLayoutEngine
         for (int i = 0; i < columns.Count; i++)
         {
             var col = columns[i];
-            if (col.IsVisible)
+            if (col.IsShown)
                 col.HeaderFitWidth = MeasureHeaderFitWidth(col, measuringContext, style);
         }
     }
@@ -257,7 +257,7 @@ public sealed partial class KumikoLayoutEngine
                 col.ContentFitWidth = 0f;
                 continue;
             }
-            if (!col.IsVisible) continue;
+            if (!col.IsShown) continue;
 
             var font = CellFont(col, style);
             var measured = col.ContentMeasure;
@@ -333,7 +333,8 @@ public sealed partial class KumikoLayoutEngine
     /// <see cref="KumikoStyle.HeaderFont"/>), the header padding on both sides, room for the sort arrow when the
     /// column can be sorted (whether or not it is sorted now, so sorting it later does not truncate the header), for
     /// the filter icon when it can be filtered and for the column menu button when the headers show it, and a small
-    /// margin. The text measurement is cached on the column.
+    /// margin. The text measurement is cached on the column. A header that wraps (<see cref="KumikoStyle.HeaderTextWrap"/>)
+    /// counts with the narrowest width that shows all of it on the lines it may have, never less than its longest word.
     /// </summary>
     public float MeasureHeaderFitWidth(KumikoColumn column, IDrawingContext measuringContext, KumikoStyle style)
     {
@@ -343,10 +344,11 @@ public sealed partial class KumikoLayoutEngine
         string header = column.Header ?? string.Empty;
 
         var customRenderer = column.CustomHeaderRenderer ?? HeaderCellRenderer;
+        _headerMeasurePaint.Font = font;
+        int lines = customRenderer == null && style.HeaderWrapOf(column) != KumikoTextWrap.None ? HeaderLines(measuringContext, style) : 1; // #379
         var measured = column.HeaderMeasure;
-        if (!measured.IsCurrentFor(header, font, customRenderer))
+        if (!measured.IsCurrentFor(header, font, customRenderer, lines))
         {
-            _headerMeasurePaint.Font = font;
             float? custom = customRenderer == null
                 ? null
                 : MeasureCustomHeader(customRenderer, column, measuringContext, style, headerStyle);
@@ -354,7 +356,8 @@ public sealed partial class KumikoLayoutEngine
                 ? measuringContext.MeasureText(header, _headerMeasurePaint).Width
                 : 0f);
             if (float.IsNaN(textWidth) || textWidth < 0f) textWidth = 0f;
-            measured.Store(header, font, textWidth, customRenderer);
+            if (lines > 1) textWidth = MeasureWrappedHeaderWidth(header, textWidth, lines, measuringContext);
+            measured.Store(header, font, textWidth, customRenderer, lines);
         }
 
         float glyphs = (column.AllowSorting ? SortGlyphSpace : 0f) + (column.AllowFiltering ? FilterGlyphSpace : 0f)
@@ -391,7 +394,7 @@ public sealed partial class KumikoLayoutEngine
     {
         float w = 0;
         for (int i = 0; i < columns.Count; i++)
-            if (columns[i].IsVisible) w += columns[i].Width;
+            if (columns[i].IsShown) w += columns[i].Width;
         return w;
     }
 
@@ -434,7 +437,7 @@ public sealed partial class KumikoLayoutEngine
         for (int i = 0; i < columns.Count; i++)
         {
             var col = columns[i];
-            if (!col.IsVisible) continue;
+            if (!col.IsShown) continue;
             if (col.Pane != ColumnFreezeMode.Left) continue;
 
             result.Add((col, x, i));
@@ -470,7 +473,7 @@ public sealed partial class KumikoLayoutEngine
         for (int i = 0; i < columns.Count; i++)
         {
             var col = columns[i];
-            if (!col.IsVisible) continue;
+            if (!col.IsShown) continue;
             if (col.Pane != ColumnFreezeMode.Right) continue;
 
             result.Add((col, x, i));
@@ -512,7 +515,7 @@ public sealed partial class KumikoLayoutEngine
             for (int i = 0; i < columns.Count; i++)
             {
                 var col = columns[i];
-                if (!col.IsVisible || FrozenPanes.ScrollPass(col) != pass) continue;
+                if (!col.IsShown || FrozenPanes.ScrollPass(col) != pass) continue;
 
                 float colRight = x + col.Width;
 

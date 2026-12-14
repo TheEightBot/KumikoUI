@@ -86,7 +86,8 @@ public sealed partial class KumikoHitTester
         ScrollState scroll, KumikoStyle style,
         IReadOnlyList<KumikoColumn> columns, int totalRows,
         KumikoSource? dataSource = null,
-        KumikoPointerDeviceType deviceType = KumikoPointerDeviceType.Mouse, bool rowGrips = true)
+        KumikoPointerDeviceType deviceType = KumikoPointerDeviceType.Mouse, bool rowGrips = true,
+        bool frozenDivider = false)
     {
         PagerLayout.Apply(scroll, dataSource, style);
         if (scroll.PagerHeight > 0 && viewportY >= scroll.ViewportHeight)
@@ -114,7 +115,7 @@ public sealed partial class KumikoHitTester
         // Check grouping panel area
         var bands = KumikoGridGeometry.Compute(style, dataSource);
         float groupPanelOffset = bands.GroupPanelHeight;
-        if (dataSource != null && dataSource.IsGroupingActive)
+        if (dataSource != null && groupPanelOffset > 0)
         {
             if (viewportY < groupPanelOffset)
             {
@@ -301,6 +302,11 @@ public sealed partial class KumikoHitTester
             row = rowLayout.GetRowAtY(adjustedY, dataAreaTop, scroll, style);
         }
 
+        // The line beside a frozen pane (#381), only for the callers that ask; a group's rows are drawn over it
+        if (frozenDivider && adjustedY >= dataAreaTop && (row < 0 || row >= totalRows || dataSource == null || !dataSource.IsNonDataRow(row)) &&
+            FrozenDividerAt(viewportX, columns, scroll, style, deviceType) != ColumnFreezeMode.None)
+            return new KumikoHitInfo { Region = HitRegion.FrozenDivider, RowIndex = -1, ColumnIndex = -1, ContentX = effectiveContentX, ContentY = contentY };
+
         if (row < 0 || row >= totalRows)
         {
             return new KumikoHitInfo { Region = HitRegion.EmptyArea, ContentX = effectiveContentX, ContentY = contentY };
@@ -375,6 +381,20 @@ public sealed partial class KumikoHitTester
             : cell;
     }
 
+    /// <summary>
+    /// The frozen pane whose line is within reach of <paramref name="x"/>: half a resize grip on each side. Where the two
+    /// lines are that close, the nearer one.
+    /// </summary>
+    internal static ColumnFreezeMode FrozenDividerAt(float x, IReadOnlyList<KumikoColumn> columns, ScrollState scroll,
+        KumikoStyle style, KumikoPointerDeviceType device)
+    {
+        float reach = (device == KumikoPointerDeviceType.Touch ? style.TouchColumnResizeGripWidth : style.ColumnResizeGripWidth) / 2f;
+        float left = Math.Abs(x - FrozenDivider.LineX(columns, ColumnFreezeMode.Left, scroll, style)); // NaN without the pane
+        float right = Math.Abs(x - FrozenDivider.LineX(columns, ColumnFreezeMode.Right, scroll, style));
+        if (left <= reach && !(right < left)) return ColumnFreezeMode.Left;
+        return right <= reach ? ColumnFreezeMode.Right : ColumnFreezeMode.None;
+    }
+
     /// <summary>A hit on a group header row: its chevron, or the rest of the row.</summary>
     private static KumikoHitInfo GroupHeaderHit(
         int row, GroupHeaderInfo groupInfo, float viewportX, float effectiveContentX, float contentY, KumikoStyle style,
@@ -409,7 +429,7 @@ public sealed partial class KumikoHitTester
             for (int i = 0; i < columns.Count; i++)
             {
                 var col = columns[i];
-                if (!col.IsVisible || col.Pane != ColumnFreezeMode.Left) continue;
+                if (!col.IsShown || col.Pane != ColumnFreezeMode.Left) continue;
                 float colRight = x + col.Width;
                 var result = CheckHeaderColumn(columns, i, x, colRight, viewportX, effectiveContentX, contentY, style, deviceType);
                 if (result.HasValue) return result.Value;
@@ -425,7 +445,7 @@ public sealed partial class KumikoHitTester
             for (int i = 0; i < columns.Count; i++)
             {
                 var col = columns[i];
-                if (!col.IsVisible || col.Pane != ColumnFreezeMode.Right) continue;
+                if (!col.IsShown || col.Pane != ColumnFreezeMode.Right) continue;
                 float colRight = x + col.Width;
                 var result = CheckHeaderColumn(columns, i, x, colRight, viewportX, effectiveContentX, contentY, style, deviceType);
                 if (result.HasValue) return result.Value;
@@ -443,7 +463,7 @@ public sealed partial class KumikoHitTester
             {
                 int i = k % n;
                 var col = columns[i];
-                if (!col.IsVisible || FrozenPanes.ScrollPass(col) != k / n) continue;
+                if (!col.IsShown || FrozenPanes.ScrollPass(col) != k / n) continue;
                 float colRight = x + col.Width;
 
                 // The column menu button as drawn, like the filter icon, wins over a wide (touch) resize grip
@@ -535,7 +555,7 @@ public sealed partial class KumikoHitTester
         for (int j = index + 1; j < columns.Count; j++)
         {
             var c = columns[j];
-            if (c.IsVisible && c.Pane == pane) return c.Width;
+            if (c.IsShown && c.Pane == pane) return c.Width;
         }
         return float.PositiveInfinity;
     }
@@ -550,7 +570,7 @@ public sealed partial class KumikoHitTester
         for (int kk = k + 1; kk < 3 * n; kk++)
         {
             var c = columns[kk % n];
-            if (c.IsVisible && FrozenPanes.ScrollPass(c) == kk / n) return c.Width;
+            if (c.IsShown && FrozenPanes.ScrollPass(c) == kk / n) return c.Width;
         }
         return float.PositiveInfinity;
     }
@@ -653,7 +673,7 @@ public sealed partial class KumikoHitTester
             for (int i = 0; i < columns.Count; i++)
             {
                 var col = columns[i];
-                if (!col.IsVisible || col.Pane != ColumnFreezeMode.Left) continue;
+                if (!col.IsShown || col.Pane != ColumnFreezeMode.Left) continue;
                 if (viewportX >= x && viewportX < x + col.Width)
                 {
                     return new KumikoHitInfo
@@ -675,7 +695,7 @@ public sealed partial class KumikoHitTester
             for (int i = 0; i < columns.Count; i++)
             {
                 var col = columns[i];
-                if (!col.IsVisible || col.Pane != ColumnFreezeMode.Right) continue;
+                if (!col.IsShown || col.Pane != ColumnFreezeMode.Right) continue;
                 if (viewportX >= x && viewportX < x + col.Width)
                 {
                     return new KumikoHitInfo
@@ -698,7 +718,7 @@ public sealed partial class KumikoHitTester
         {
             int i = k % n;
             var col = columns[i];
-            if (!col.IsVisible || FrozenPanes.ScrollPass(col) != k / n) continue;
+            if (!col.IsShown || FrozenPanes.ScrollPass(col) != k / n) continue;
             if (scrollContentX >= cx && scrollContentX < cx + col.Width)
             {
                 return new KumikoHitInfo

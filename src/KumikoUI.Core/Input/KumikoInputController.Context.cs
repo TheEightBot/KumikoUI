@@ -63,6 +63,7 @@ public sealed partial class KumikoInputController
         {
             case InputAction.Pressed:
                 _nonPrimaryPressIgnored = false;
+                if (!_popupManager.HasActivePopups) LeaveHeaders(); // #370
                 _inertialScroller.Reset(); // a press stops a fling, whatever the button
                 if (_popupManager.HasActivePopups)
                 {

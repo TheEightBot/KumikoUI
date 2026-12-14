@@ -238,7 +238,7 @@ public sealed partial class KumikoRenderer
             for (int i = 0; i < columns.Count; i++)
             {
                 var col = columns[i];
-                if (!col.IsVisible) continue;
+                if (!col.IsShown) continue;
                 var cellRenderer = col.CustomCellRenderer ?? renderer.GetCellRenderer(col.ColumnType);
                 if (cellRenderer is not IMeasurableCellRenderer measurable) continue;
                 // The built-in text renderer measures only wrapping columns: skip the others without reading the text.

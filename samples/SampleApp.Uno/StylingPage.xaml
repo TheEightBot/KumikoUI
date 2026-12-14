@@ -37,6 +37,7 @@
                                Grid.Row="2"
                                RowHeight="44"
                                HeaderHeight="40"
+                               HeaderTextWrap="Word" AutoHeaderHeight="True"
                                EditTriggers="None"
                                GridDescription="Images and styling sample grid">
             <core:KumikoColumn Header="#" PropertyName="Id" Width="{kumiko:KumikoFloat Value=70}"
@@ -56,8 +57,8 @@
                     <core:KumikoDataBarRule FillColor="{kumiko:KumikoColor Value='#66638EC6'}" />
                 </core:KumikoColumn.FormatRules>
             </core:KumikoColumn>
-            <!-- 90 and above: green background (CellStyleResolver) -->
-            <core:KumikoColumn Header="Score" PropertyName="Score" Width="{kumiko:KumikoFloat Value=100}"
+            <!-- 90 and above: green background (CellStyleResolver); the long header wraps (HeaderTextWrap) -->
+            <core:KumikoColumn Header="Average review score" PropertyName="Score" Width="{kumiko:KumikoFloat Value=100}"
                                Format="N1" ColumnType="Numeric" TextAlignment="Right" >
                 <core:KumikoColumn.FormatRules>
                     <!-- A three-color scale over the column, and an arrow icon set announced as Low, Medium or High -->

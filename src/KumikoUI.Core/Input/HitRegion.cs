@@ -101,5 +101,11 @@ public enum HitRegion
     /// <summary>The bottom edge of a data row, where a drag resizes it (<see cref="Models.KumikoStyle.AllowRowResize"/>, #403).</summary>
     RowResizeGrip,
     /// <summary>The pager, the bar below the rows while paging is on (#345).</summary>
-    Pager
+    Pager,
+    /// <summary>
+    /// The line beside the left-frozen or right-frozen columns, over the rows (#381). A mouse or pen hovering it shows
+    /// the resize cursor while <see cref="KumikoInputController.AllowColumnFreezing"/> is on.
+    /// <see cref="KumikoHitTester"/> never reports it: its answer there is the cell below.
+    /// </summary>
+    FrozenDivider
 }

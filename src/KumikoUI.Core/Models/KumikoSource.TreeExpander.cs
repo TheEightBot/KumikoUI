@@ -35,7 +35,7 @@ public partial class KumikoSource
             for (int i = 0; i < _columns.Count; i++)
             {
                 var column = _columns[i];
-                if (!column.IsVisible) continue;
+                if (!column.IsShown) continue;
                 if (ReferenceEquals(column, _treeExpanderColumn)) { requestedShown = true; break; }
                 if (column.IsChrome) continue;
                 if (column.FreezeMode == ColumnFreezeMode.Left)

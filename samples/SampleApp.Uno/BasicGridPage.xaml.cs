@@ -53,6 +53,9 @@ public sealed partial class BasicGridPage : Page
         kumiko.ShowColumnMenuButton = true;
         kumiko.ColumnMenuOpening += OnColumnMenuOpening;
 
+        // The menu also freezes and unfreezes a column, and the line beside the frozen columns can be dragged (#381)
+        kumiko.AllowColumnFreezing = true;
+
         // The column chooser (#335): the Columns button, the column menu's Columns... item, or Ctrl+Alt+C
         // (Command+Option+C on a Mac) show, hide and reorder the columns; Reset brings back the columns as declared
         kumiko.ColumnChooserShortcut = new KumikoShortcut(KumikoKey.C, InputModifiers.Control | InputModifiers.Alt);

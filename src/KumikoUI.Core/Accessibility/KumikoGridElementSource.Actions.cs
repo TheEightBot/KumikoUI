@@ -93,7 +93,7 @@ public sealed partial class KumikoGridElementSource
     private int FocusColumn()
     {
         int current = Selection.CurrentCell.IsValid ? Selection.CurrentCell.Column : -1;
-        if (current >= 0 && current < Source.Columns.Count && Source.Columns[current].IsVisible) return current;
+        if (current >= 0 && current < Source.Columns.Count && Source.Columns[current].IsShown) return current;
         return Source.DisplayColumns.Count > 0 ? Source.ToColumnIndex(0) : -1;
     }
 

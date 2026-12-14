@@ -446,7 +446,7 @@ public sealed partial class KumikoSource : IDisposable
     public IReadOnlyList<KumikoColumn> Columns => _columns;
 
     /// <summary>
-    /// The visible columns in on-screen order: left-frozen columns, then scrolling columns, then right-frozen
+    /// The shown columns (<see cref="KumikoColumn.IsShown"/>) in on-screen order: left-frozen columns, then scrolling columns, then right-frozen
     /// columns, each group in <see cref="Columns"/> order. Hidden columns are left out. Keyboard navigation
     /// moves through this order. The list is cached and rebuilt only when the order changes; it is a snapshot,
     /// so read it again after changing the columns.
@@ -531,7 +531,7 @@ public sealed partial class KumikoSource : IDisposable
         {
             for (int i = 0; i < _columns.Count; i++)
             {
-                if (_columns[i].IsVisible && PaneOf(_columns[i]) == pass)
+                if (_columns[i].IsShown && PaneOf(_columns[i]) == pass)
                 {
                     columns.Add(_columns[i]);
                     indices.Add(i);
@@ -554,7 +554,7 @@ public sealed partial class KumikoSource : IDisposable
             for (int i = 0; i < _columns.Count; i++)
             {
                 var column = _columns[i];
-                if (!column.IsVisible || PaneOf(column) != pass) continue;
+                if (!column.IsShown || PaneOf(column) != pass) continue;
                 if (n >= _displayColumns.Length || !ReferenceEquals(_displayColumns[n], column) ||
                     _displayColumnIndices[n] != i)
                     return false;
@@ -1148,7 +1148,9 @@ public sealed partial class KumikoSource : IDisposable
         try
         {
             UnsubscribeFromColumns();
+            var replaced = _columns;
             _columns = columns.ToList();
+            OnGroupedColumnsReplaced(replaced); // KumikoSource.GroupedColumns.cs (#382)
             if (!_disposed && !_detached) SubscribeToColumns();
             UpdateSortCache();
             OnColumnsReplaced(); // the default layout for ResetColumnLayout (KumikoSource.Columns.cs)
@@ -1186,7 +1188,7 @@ public sealed partial class KumikoSource : IDisposable
     /// </summary>
     private void OnColumnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (_disposed || _detached) return;
+        if (_disposed || _detached || e.PropertyName == nameof(KumikoColumn.IsShown)) return; // follows another change (#382)
         VerifyAccess(); // column settings follow the source's UI-thread contract
         if (sender is KumikoColumn changed) OnColumnLayoutPropertyChanged(changed, e.PropertyName); // ColumnsChanged
         if (e.PropertyName != nameof(KumikoColumn.Width)) InvalidateFilterSummary(); // its header or format (#374)
@@ -1653,6 +1655,7 @@ public sealed partial class KumikoSource : IDisposable
     /// </summary>
     private void PruneGroupExpandedState()
     {
+        MarkGroupedColumns(); // every change of the grouping comes by here before the rebuild (#382)
         if (_groupExpandedState.Count == 0) return;
         // Runs only when the group descriptions change, so the LINQ allocation is fine here.
         var stale = _groupExpandedState.Keys.Where(path => !path.IsValidFor(_groupDescriptions)).ToList();
@@ -1741,18 +1744,20 @@ public sealed partial class KumikoSource : IDisposable
 
     /// <summary>
     /// Raised after the list of group descriptions changed through <see cref="AddGroupDescription"/>,
-    /// <see cref="InsertGroupDescription"/>, <see cref="RemoveGroupDescription"/>, <see cref="ClearGroupDescriptions"/>
-    /// or <see cref="SetGroupDescriptions"/> (once, when the batch ends), so a host can mirror a change made from
-    /// the UI (a grouping panel chip) into its bindable collection. Not raised for a change of a description's
+    /// <see cref="InsertGroupDescription"/>, <see cref="MoveGroupDescription"/>, <see cref="RemoveGroupDescription"/>,
+    /// <see cref="ClearGroupDescriptions"/> or <see cref="SetGroupDescriptions"/> (once, when the batch ends), so a
+    /// change the user made (a header dropped on the grouping panel, a chip) can be mirrored elsewhere. Not raised for a change of a description's
     /// sort direction, which keeps the same object.
     /// </summary>
-    internal event EventHandler? GroupDescriptionsChanged;
+    public event EventHandler? GroupDescriptionsChanged;
 
     private int _groupDescriptionsBatch;
 
     private void RaiseGroupDescriptionsChanged()
     {
-        if (_groupDescriptionsBatch == 0) GroupDescriptionsChanged?.Invoke(this, EventArgs.Empty);
+        if (_groupDescriptionsBatch > 0) return;
+        ReportGroupedColumns(); // #382
+        GroupDescriptionsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
@@ -1775,6 +1780,7 @@ public sealed partial class KumikoSource : IDisposable
         finally
         {
             _groupDescriptionsBatch--;
+            MarkGroupedColumns();
             EndUpdate();
         }
         RaiseGroupDescriptionsChanged();

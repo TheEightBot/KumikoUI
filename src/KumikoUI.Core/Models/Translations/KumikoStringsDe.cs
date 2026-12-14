@@ -302,5 +302,24 @@ internal static class KumikoStringsDe
         AccessibleGroupPanel = "Gruppierte Spalten",
         AccessibleSearchPrevious = "Vorheriger Treffer",
         AccessibleSearchNext = "Nächster Treffer",
+
+        // #347 grouping by the user
+        GroupPanelHint = "Spaltenkopf hierher ziehen, um danach zu gruppieren",
+        AnnounceGroupedBy = "Gruppiert nach {0}, Ebene {1}",
+        AnnounceGroupRemoved = "Gruppierung nach {0} entfernt",
+
+        // #370 keyboard access to the headers
+        AnnounceColumnHeader = "Spaltenkopf {0}",
+        AnnounceColumnHeaderAscending = "Spaltenkopf {0}, aufsteigend sortiert",
+        AnnounceColumnHeaderDescending = "Spaltenkopf {0}, absteigend sortiert",
+        AnnounceColumnHeaderFiltered = "{0}, gefiltert",
+
+        // #381 freezing columns
+        ColumnMenuFreezeLeft = "Links fixieren",
+        ColumnMenuFreezeRight = "Rechts fixieren",
+        ColumnMenuUnfreeze = "Fixierung aufheben",
+        AnnounceColumnFrozenLeft = "{0} links fixiert",
+        AnnounceColumnFrozenRight = "{0} rechts fixiert",
+        AnnounceColumnUnfrozen = "{0} nicht mehr fixiert",
     };
 }

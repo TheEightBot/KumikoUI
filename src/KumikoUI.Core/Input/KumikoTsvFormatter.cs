@@ -34,7 +34,7 @@ public static class KumikoTsvFormatter
     public static string Format(KumikoSource source, IEnumerable<int> rows, bool includeHeaders)
     {
         // Columns in the order the grid shows them: left-frozen pane, scrolling columns, right-frozen pane.
-        var columns = Export.KumikoExportColumns.InPaneOrder(source.Columns.Where(c => c.IsVisible && !c.IsChrome));
+        var columns = Export.KumikoExportColumns.InPaneOrder(source.Columns.Where(c => c.IsShown && !c.IsChrome));
         return Format(source, rows, columns, includeHeaders);
     }
 

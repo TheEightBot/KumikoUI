@@ -301,5 +301,24 @@ internal static class KumikoStringsJa
         AccessibleGroupPanel = "グループ化された列",
         AccessibleSearchPrevious = "前の一致",
         AccessibleSearchNext = "次の一致",
+
+        // #347 grouping by the user
+        GroupPanelHint = "列見出しをここにドラッグしてグループ化",
+        AnnounceGroupedBy = "{0} でグループ化、レベル {1}",
+        AnnounceGroupRemoved = "{0} のグループ化を解除しました",
+
+        // #370 keyboard access to the headers
+        AnnounceColumnHeader = "{0} 列見出し",
+        AnnounceColumnHeaderAscending = "{0} 列見出し、昇順で並べ替え済み",
+        AnnounceColumnHeaderDescending = "{0} 列見出し、降順で並べ替え済み",
+        AnnounceColumnHeaderFiltered = "{0}、フィルター適用中",
+
+        // #381 freezing columns
+        ColumnMenuFreezeLeft = "左に固定",
+        ColumnMenuFreezeRight = "右に固定",
+        ColumnMenuUnfreeze = "固定を解除",
+        AnnounceColumnFrozenLeft = "{0} を左に固定しました",
+        AnnounceColumnFrozenRight = "{0} を右に固定しました",
+        AnnounceColumnUnfrozen = "{0} の固定を解除しました",
     };
 }

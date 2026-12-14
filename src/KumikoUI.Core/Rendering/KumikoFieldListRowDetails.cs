@@ -62,7 +62,7 @@ public sealed class KumikoFieldListRowDetails : IKumikoRowDetailsRenderer
     }
 
     private bool IsListed(KumikoColumn column) =>
-        (Columns != null || !column.IsVisible) && !column.IsChrome && column.ColumnType != KumikoColumnType.Image;
+        (Columns != null || !column.IsShown) && !column.IsChrome && column.ColumnType != KumikoColumnType.Image;
 
     private static string GetText(in KumikoRowDetailsContext context, KumikoColumn column)
     {

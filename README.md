@@ -336,7 +336,7 @@ Each column is a `KumikoColumn`. Its `ColumnType` picks the cell renderer and th
                    IsReadOnly="True" AllowTabStop="False" />
 ```
 
-Column settings can be changed from code at any time: `KumikoColumn` raises `PropertyChanged` and the grid repaints and lays out again without `Refresh()`. Sort and filter state (`SortDirection`, `SortOrder`, `ActiveFilter`) belongs to the data source and is read-only on the column. Other per-column switches: `IsVisible`, `AllowSorting`, `AllowFiltering`, `AllowResize`, `AllowReorder`, `CustomComparer`, `CellStyle` and `HeaderCellStyle` (a `KumikoCellStyle`).
+Column settings can be changed from code at any time: `KumikoColumn` raises `PropertyChanged` and the grid repaints and lays out again without `Refresh()`. Sort and filter state (`SortDirection`, `SortOrder`, `ActiveFilter`) belongs to the data source and is read-only on the column. Other per-column switches: `IsVisible`, `AllowSorting`, `AllowFiltering`, `AllowResize`, `AllowReorder`, `AllowFreezing`, `CustomComparer`, `CellStyle` and `HeaderCellStyle` (a `KumikoCellStyle`).
 
 ### Computed and unbound columns
 
@@ -449,6 +449,16 @@ A Text, Numeric or Date cell shows one line and cuts it with an ellipsis; a line
 ```xml
 <core:KumikoColumn Header="Notes" PropertyName="Notes" Width="220" TextWrap="Word" />
 ```
+
+Column headers wrap too. `HeaderTextWrap` on the grid (or `KumikoStyle.HeaderTextWrap`) sets the mode for every header and `KumikoColumn.HeaderTextWrap` for one column. A wrapped header shows up to `KumikoStyle.HeaderMaxLines` lines (2 by default), as many as fit `HeaderHeight`. With `AutoHeaderHeight` the header row grows from `HeaderHeight` to fit the tallest of them, and shrinks back when the columns get wider; every pane has the same header height, and the filter row, the summaries and the rows move with it.
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Orders}" HeaderTextWrap="Word" AutoHeaderHeight="True">
+    <core:KumikoColumn Header="Expected delivery date" PropertyName="Due" Width="110" />
+</kumiko:KumikoDataGrid>
+```
+
+A column that wraps its header can be as narrow as those lines allow without cutting the text, so auto-fit and columns without a `Width` use that width instead of the one-line width. The height leaves room for the sort arrow in every sortable header, so sorting does not move the rows. A header drawn by a `CustomHeaderRenderer` does not wrap or count, unless it derives from `TextHeaderCellRenderer`.
 
 ### Row height
 
@@ -779,7 +789,7 @@ With a mouse, the cursor shows what a click does:
 
 Drag a column header sideways to move the column. A drag that starts on a header and moves more horizontally than vertically reorders instead of scrolling; set `AllowReorder="False"` on a column to keep it in place. The dragged header follows the pointer, and on release the column lands between the two columns on either side of the pointer: before the first column whose middle is right of it, or after the last one.
 
-A column moves only within its own pane: left-frozen columns among the left-frozen ones, scrolling columns among the scrolling ones and right-frozen columns among the right-frozen ones. A drop over another pane or over the row drag handle lands at the near end of the column's own pane, and a scrolling column hidden under a frozen pane is never the target. To move a column to another pane, change its `FreezeMode`.
+A column moves only within its own pane: left-frozen columns among the left-frozen ones, scrolling columns among the scrolling ones and right-frozen columns among the right-frozen ones. A drop over another pane or over the row drag handle lands at the near end of the column's own pane, and a scrolling column hidden under a frozen pane is never the target. To move a column to another pane, change its `FreezeMode`, or let the user do it ([Freezing by the user](#freezing-by-the-user)).
 
 The grid moves the column in both `DataSource.Columns` and its own `Columns` collection, then raises `ColumnReordered`. `OldIndex` and `NewIndex` are positions in `Columns` (the definition order, hidden columns included): the column is removed at `OldIndex` and inserted at `NewIndex`, so `NewIndex` is its index after the move. The on-screen position is its display index: left-frozen columns first, then scrolling, then right-frozen columns, each in `Columns` order, without hidden ones (`DataSource.DisplayColumns`).
 
@@ -951,6 +961,25 @@ Bands are plain objects without change notifications: replace `ColumnBands` (or 
 ```
 
 On a narrow screen the frozen columns can take too much of the width. When the columns do not all fit and the frozen ones together are wider than `KumikoStyle.MaxFrozenColumnsWidthRatio` of the grid (two thirds by default, less the row drag handle), the grid unpins columns until they fit: right-frozen columns first, starting with the one next to the scrolling columns, then left-frozen columns from the rightmost. An unpinned column scrolls with the others in the same on-screen order and is pinned again when the grid is wide enough; its `FreezeMode` does not change. So the two panes never overlap and every column can be scrolled to, tapped and reached with the keyboard.
+
+Setting `FreezeMode` keeps the column's place in `Columns`, so it can land in the middle of its new pane. `DataSource.SetColumnFreezeMode(column, mode)` also moves it beside the pane it came from: last of the left-frozen columns, first of the right-frozen ones, or, unfrozen, the nearest scrolling column. It is one `ColumnsChanged` and one repaint.
+
+#### Freezing by the user
+
+Set `AllowColumnFreezing` (off by default) to let the user freeze and unfreeze columns:
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Orders}" AllowColumnFreezing="True" IsColumnMenuEnabled="True">
+    <core:KumikoColumn Header="Order" PropertyName="Id" IsFrozen="True" AllowFreezing="False" />
+    <core:KumikoColumn Header="Customer" PropertyName="Customer" />
+    <core:KumikoColumn Header="Total" PropertyName="Total" />
+</kumiko:KumikoDataGrid>
+```
+
+- The [column menu](#column-menu) gets **Freeze left**, **Freeze right** and **Unfreeze**, whichever apply to the column. An item is disabled when the frozen columns would take more than `MaxFrozenColumnsWidthRatio` of the grid.
+- The line beside the frozen columns can be dragged over the rows, with a mouse, a pen or a finger. A line shows the column edge it will land on; every column up to there is frozen and the others are not. In the header, the same place still resizes the last frozen column. A grid with no frozen column has no line to drag: the menu freezes the first one.
+
+`AllowFreezing="False"` on a column keeps its pane: the menu has no items for it, and the line stops at it. `ColumnFreezeChanged` reports each column the user changed, with its `OldMode` and `NewMode`, a screen reader hears the change, and [saved layouts](#saving-and-restoring-the-layout) keep it.
 
 Pin the first rows so they stay visible while the rest scroll:
 
@@ -1539,7 +1568,7 @@ The same API is on `DataSource` (`SearchText`, `SearchFiltersRows`, `SearchMatch
 
 ## Grouping
 
-Add `GroupDescription`s to group rows, outermost first. Groups can be nested and expanded or collapsed. While grouping is active, a panel above the header shows one chip per level: tapping a chip flips that level's group order, and its remove button removes the level.
+Add `GroupDescription`s to group rows, outermost first. Groups can be nested and expanded or collapsed. While grouping is active, a panel above the header shows one chip per level (or always, with [`ShowGroupPanel`](#grouping-by-the-user)): tapping a chip flips that level's group order, and its remove button removes the level.
 
 Declare grouping in XAML (both hosts); the collection is kept in sync with the data source and can change at runtime:
 
@@ -1566,6 +1595,48 @@ kumiko.DataSource.ClearGroupDescriptions();
 ```
 
 The grid's `GroupDescriptions` and `GroupSummaryRows` replace whatever grouping was set on `DataSource` directly, so use one or the other. With a bound [`ViewState`](#keeping-the-view-in-the-view-model), `GroupDescriptions` mirrors the state's `Groups`, and the grouping panel's chips (remove, reverse) write back into the state. `GroupDescription` also has `Header`, `KeySelector` (group by a computed key), `DisplayTextSelector`, `GroupSortDirection` and `SortBySummary` ([sort groups by a summary](#sort-groups-by-a-summary)). Groups are ordered by their key (1, 2, 10; dates chronologically) and expanded by default. `GroupExpanding` and `GroupExpandedChanged` report expand and collapse. Dragging a row doesn't reorder it while grouping is active.
+
+### Hiding the grouped columns
+
+A grouped column repeats in every row what its group header says. Set `ShowGroupedColumns="False"` and the grid hides a column while the rows are grouped by it, and shows it again when that grouping level goes, whether from code, the bound collection, a chip or a dropped header:
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Employees}" ShowGroupedColumns="False">
+    <kumiko:KumikoDataGrid.GroupDescriptions>
+        <core:GroupDescription PropertyName="Department" />
+    </kumiko:KumikoDataGrid.GroupDescriptions>
+    <core:KumikoColumn Header="Name" PropertyName="Name" />
+    <core:KumikoColumn Header="Department" PropertyName="Department" />
+</kumiko:KumikoDataGrid>
+```
+
+The column's `IsVisible` does not change, so a saved layout keeps what the user chose; `KumikoColumn.IsShown` tells what the grid shows now. A column is hidden when its `PropertyName` is that of a grouping level, also when the level has a `KeySelector`: with one that groups dates by year, say, leave `ShowGroupedColumns` on to keep the dates in the rows. Copied rows leave the hidden column out, as on screen, and the search skips it. Exports still write it. The column chooser lists it as checked and locked.
+
+### Grouping by the user
+
+`ShowGroupPanel="True"` keeps the grouping panel above the header, also while nothing is grouped, so users can group the rows themselves:
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Orders}" ShowGroupPanel="True" />
+```
+
+- Dropping a column header on the panel groups by that column. A marker between the chips shows the level it gets; the header of a column that is grouped already moves its level. With a finger, hold the header first, as for a reorder.
+- Dragging a chip within the panel changes the order of the levels, and dragging it out of the panel removes the level. Groups whose path changes are expanded or collapsed by default again.
+- The [column menu](#column-menu) has the same actions without dragging: "Group by This Column" and "Ungroup".
+
+`AllowGrouping="False"` on a column keeps the user from grouping by it, by dragging or from the menu. `AllowGroupingByDrag="False"` turns the drags off and leaves the panel with its chips. The grid's `GroupDescriptions` collection follows every change, and a screen reader hears it.
+
+`GroupingDrop` is raised before a dropped header groups. Set `Cancel` to refuse it, or complete the level, for example to group dates by month:
+
+```csharp
+kumiko.GroupingDrop += (_, e) =>
+{
+    if (e.Column.PropertyName == "OrderDate")
+        e.Group.KeySelector = value => value is DateTime day ? new DateTime(day.Year, day.Month, 1) : null;
+};
+```
+
+In code, `DataSource.MoveGroupDescription(from, to)` moves a level, and `DataSource.GroupDescriptionsChanged` reports every change of the list.
 
 ### Sort groups by a summary
 
@@ -2415,6 +2486,29 @@ A shortcut bound to `KumikoKeyCommand.None` does nothing and is never used for t
 
 `PreviewKeyDown` (and, on both hosts, `PreviewKeyDownCommand`) is raised for every key press, after an open popup had its chance and before the cell editor and the grid: `KumikoPreviewKeyEventArgs` has the `Key`, `Character`, `Modifiers`, `IsEditing`, `CurrentCell` and the `Command` the grid would run (`None` for an unbound key and while editing). Set `Handled` to take the key: the grid and the editor never see it, and the host reports it handled. The arguments are one reused instance, so read them during the event. The editor's own keys (caret movement and the Enter, Escape and Tab rules of an open edit) are not remappable; intercept them in `PreviewKeyDown`. Take care when removing navigation keys: without them the grid can be unusable without a pointer. Remapping changes no screen-reader announcement. The Events page of both sample apps logs `PreviewKeyDown` and binds Ctrl+D.
 
+### Keys on the column headers
+
+Set `AllowHeaderKeyboardNavigation` (off by default) to let the keyboard reach the column headers and the [grouping panel](#grouping-by-the-user), so sorting, filtering and the header's menu need no pointer:
+
+```csharp
+kumiko.AllowHeaderKeyboardNavigation = true;
+```
+
+| Key | In the rows | On a column header | On a grouping chip |
+|---|---|---|---|
+| Ctrl/Cmd+Up, or Up on the first row | Go to the header of the current column (Up goes to the [filter row](#filter-row) first when it is shown) | Go to the grouping panel, when the grid is grouped | |
+| Down | | Go to the filter row when it is shown, otherwise back to the rows | Go to the current column's header |
+| Escape | | Back to the current cell | Back to the current cell |
+| Left, Right, Home, End | | Previous, next, first, last header on screen, scrolled into view | Previous, next, first, last level |
+| Enter, Space | | Sort, as a click does; with Ctrl/Cmd or Shift, add to the sort. On a selection column, check or clear every row | Reverse the level's sort |
+| Alt+Down | Open the filter popup of the current column | Open the filter popup; the header has the keyboard again when it closes | |
+| Menu key, Shift+F10 | Raise `ContextMenuRequested` for the current cell, then open the grid's own menu | The same for the header | |
+| Ctrl/Cmd+Left, Ctrl/Cmd+Right | | Move the column within its pane and band (`AllowReorder`), raising `ColumnReordered` | Move the level |
+| Delete, Backspace | | | Remove the level |
+| Tab, Shift+Tab | | Go on from the current cell, as in the rows | The same |
+
+The focused header is outlined like the current cell, whose place and the selection do not change. `ContextMenuRequested` raised by a key has `Trigger` `KumikoContextTrigger.Keyboard` and the bottom left corner of the cell or header as its position. A screen reader hears the header's name, its sort and whether it is filtered (with `AnnounceChanges` on). `InputController.FocusArea`, `FocusedHeader` and `FocusAreaChanged` tell where the keyboard is, and `FocusColumnHeader` moves it there in code.
+
 ### Keys per platform
 
 Each host captures the keyboard through a native input view, and that decides which keys arrive: a hidden `TextBox` on Uno, a `UITextInput` responder on MAUI for iOS and Mac Catalyst, an input view on MAUI for Android, and the grid's own platform view on MAUI for Windows. This table is derived from the host code (`KumikoUI.Uno/Input/InputMapping.cs`, `KumikoUI.Maui/KeyInputResponder.cs`, `KumikoUI.Maui/AndroidTextInputMapper.cs` and `KumikoUI.Maui/Input/WindowsKeyInput.cs`); the device results are in [docs/maui-verification.md](docs/maui-verification.md) and [docs/uno/verification.md](docs/uno/verification.md).
@@ -2432,6 +2526,7 @@ Each host captures the keyboard through a native input view, and that decides wh
 | Menu key, Shift+F10 | Yes | Yes (a keyboard with a Menu key, or Shift+F10) | Yes (the Menu key, or Shift+F10) | Yes |
 | Ctrl/Cmd+F (search panel) | Yes | Yes, with Cmd; claimed only while `AllowSearchPanel` is true or the panel is open | Yes (Ctrl or Meta) | Yes |
 | Ctrl/Cmd+Shift+F (filter row) | Yes | Yes, with Cmd; claimed only while the row is shown | Yes (Ctrl or Meta) | Yes |
+| Ctrl/Cmd+Up, Left, Right and Alt+Down (column headers) | Yes | Yes, with Cmd and Option; claimed only while `AllowHeaderKeyboardNavigation` is true and nothing edits text | Yes (Ctrl or Meta) | Yes |
 | Ctrl/Cmd+Shift+L (clear filters) | Yes | Yes, with Cmd; claimed only while the filter panel has something to clear | Yes (Ctrl or Meta) | Yes |
 
 On Android, pressing the grid gives it keyboard focus, so a hardware keyboard navigates it without opening an editor. The soft keyboard appears only while a cell editor or the filter popup's search box is open.
@@ -2816,6 +2911,8 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | Sizing | Type | Light | Meaning |
 |---|---|---|---|
 | `HeaderHeight` | `float` | 40 | Height of the header row (also the grid's `HeaderHeight`) |
+| `AutoHeaderHeight` | `bool` | false | Grow the header row to fit its wrapped text (also the grid's `AutoHeaderHeight`; see [Text wrapping](#text-wrapping)) |
+| `HeaderTextWrap`, `HeaderMaxLines` | `KumikoTextWrap`, `int` | `None`, 2 | How header text wraps (also the grid's `HeaderTextWrap`), and the most lines it shows |
 | `RowHeight` | `float` | 36 | Height of each data row in `Fixed` mode, and of group header and group summary rows (also the grid's `RowHeight`) |
 | `CellPadding` | `float` | 8 | Horizontal padding inside data cells |
 | `RowHeightMode` | `KumikoRowHeightMode` | `Fixed` | `Fixed` rows or `Auto` rows sized to their wrapped cells ([Row height](#row-height)) |
@@ -2910,6 +3007,7 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `GroupIndentWidth` | `float` | 24 | Indent per grouping level |
 | `GroupChevronSize` | `float` | 14 | Size of the chevron |
 | `StickyGroupHeaders` | `bool` | true | Pin the current groups' headers at the top while their rows scroll ([Sticky group headers](#sticky-group-headers)) |
+| `ShowGroupPanel` | `bool` | false | Always show the grouping panel, so headers can be dropped on it (also the grid's `ShowGroupPanel`; see [Grouping by the user](#grouping-by-the-user)) |
 | `GroupPanelHeight` | `float` | 40 | Height of the grouping panel |
 | `GroupPanelBackgroundColor` | `KumikoColor` | 248, 249, 252 | Background of the grouping panel |
 | `GroupPanelTextColor` | `KumikoColor` | 100, 105, 115 | Text in the grouping panel |
@@ -3098,6 +3196,12 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `ShowFilterRow` | `bool?` | null (style: off) | Show the [filter row](#filter-row) under the column headers. |
 | `FilterRowDelay` | `int` | 300 | Milliseconds the filter row waits after the last keystroke before filtering. |
 | `FilterPanelVisibility` | `KumikoFilterPanelVisibility?` | null (style: `Never`) | When the [filter panel](#filter-panel) is shown. |
+| `ShowGroupPanel` | `bool?` | null (style: off) | Always show the [grouping panel](#grouping-by-the-user), so the user can drop column headers on it. |
+| `HeaderTextWrap`, `AutoHeaderHeight` | `KumikoTextWrap?`, `bool?` | null (style: `None`, off) | [Wrap header text](#text-wrapping), and grow the header row to fit it. |
+| `ShowGroupedColumns` | `bool` | true | False hides a column while the rows are grouped by it ([Hiding the grouped columns](#hiding-the-grouped-columns)). |
+| `AllowGroupingByDrag` | `bool` | true | The user can group, reorder levels and remove them by dragging while `ShowGroupPanel` is on. |
+| `AllowHeaderKeyboardNavigation` | `bool` | false | The keyboard can reach the column headers and the grouping panel ([Keys on the column headers](#keys-on-the-column-headers)). |
+| `AllowColumnFreezing` | `bool` | false | The user can freeze and unfreeze columns from the column menu and by dragging the line beside the frozen columns ([Freezing by the user](#freezing-by-the-user)). |
 | `AllowSwiping`, `FullSwipeMode`, `SwipeItemWidth` | `bool`, `KumikoFullSwipeMode`, `double` | false, `None`, 72 | A finger swipes a row to reveal `LeadingSwipeItems` and `TrailingSwipeItems` ([Swipe row actions](#swipe-row-actions)). |
 
 Methods: `ScrollToRow`, `ScrollToItem`, `ScrollToColumn` ([Scrolling](#scrolling)), `ShowColumnMenu(column)` ([Column menu](#column-menu)), `FindNext`, `FindPrevious`, `ShowSearchPanel` and `CloseSearchPanel` ([Searching](#searching)), `ShowColumnChooser`, `CloseColumnChooser` and `IsColumnChooserOpen` ([Choosing columns](#choosing-columns)), `GetLayoutState`, `ApplyLayoutState` and `SaveLayoutStateAsync` ([Saving and restoring the layout](#saving-and-restoring-the-layout)) and `SetCellRenderer(KumikoColumnType, ICellRenderer)`, which replaces the built-in renderer for every column of a type. Read-only members give access to the engine: `DataSource` (`KumikoSource`: data, sort, filter, grouping, summaries, culture, strings), `Selection` (`KumikoSelectionModel`), `EditSession` and `InputController` (`KumikoInputController`).
@@ -3122,7 +3226,7 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 
 ### Events
 
-`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `CellPointerEntered`, `CellPointerExited`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `FilterValuesLoading`, `FilterPopupShown`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `RowResized`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `CellsClearing`, `CellsCleared`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
+`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `CellPointerEntered`, `CellPointerExited`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `GroupingDrop`, `FilterValuesLoading`, `FilterPopupShown`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `RowResized`, `ColumnReordered`, `ColumnResized`, `ColumnFreezeChanged`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `CellsClearing`, `CellsCleared`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
 
 `DataSource.ViewChanged` reports every change of the view once, with its kind (`Redraw`, `Rebuild`, `Insert`, `Remove`); `MapRow(oldRow)` follows a row from before the change to after it, and `GetViewRow(item)` finds an item's row.
 
@@ -3175,7 +3279,7 @@ MAUI cannot open a native menu at a point, so the sample app turns on the grid's
 
 ### Column menu
 
-Set `IsColumnMenuEnabled` and a right click or a long press on a column header opens the grid's own menu, drawn like the rest of the grid, so it looks the same on every platform and opens at the pointer: sort ascending and descending (with the type-aware labels of the filter popup, the current direction checked), clear sort, filter (opens the column's filter popup), group by this column or ungroup, hide, auto-fit width, and **Columns...**, which opens the [column chooser](#choosing-columns). Items follow the grid and the column: no sort items without `AllowSorting`, no filter item without `AllowFiltering`, no grouping item for a column without a `PropertyName`, no auto-fit for a column that cannot be resized, and hide is disabled for the last visible column. `ShowColumnMenuButton` adds a three-dot button to every header (left of the filter icon) that opens the menu with a tap, and the Menu key or Shift+F10 opens it for the current cell's column with its first item highlighted. `ShowColumnMenu(column)` opens it in code. The texts come from `KumikoStrings` (`ColumnMenuClearSort`, `ColumnMenuFilter`, `ColumnMenuGroupBy` and so on), and a screen reader hears the menu's name and item count when it opens and each item the keyboard moves to.
+Set `IsColumnMenuEnabled` and a right click or a long press on a column header opens the grid's own menu, drawn like the rest of the grid, so it looks the same on every platform and opens at the pointer: sort ascending and descending (with the type-aware labels of the filter popup, the current direction checked), clear sort, filter (opens the column's filter popup), group by this column or ungroup, freeze and unfreeze (with `AllowColumnFreezing`), hide, auto-fit width, and **Columns...**, which opens the [column chooser](#choosing-columns). Items follow the grid and the column: no sort items without `AllowSorting`, no filter item without `AllowFiltering`, no grouping item for a column without a `PropertyName`, no auto-fit for a column that cannot be resized, and hide is disabled for the last visible column. `ShowColumnMenuButton` adds a three-dot button to every header (left of the filter icon) that opens the menu with a tap, and the Menu key or Shift+F10 opens it for the current cell's column with its first item highlighted. `ShowColumnMenu(column)` opens it in code. The texts come from `KumikoStrings` (`ColumnMenuClearSort`, `ColumnMenuFilter`, `ColumnMenuGroupBy` and so on), and a screen reader hears the menu's name and item count when it opens and each item the keyboard moves to.
 
 A right click or a long press raises `ContextMenuRequested` first. The menu opens only when no handler set `e.Handled`, so an app that already shows its own header menu from that event sets it (for headers) before turning `IsColumnMenuEnabled` on:
 
@@ -3259,7 +3363,7 @@ The texts come from `KumikoStrings` (`RowMenuCopy`, `RowMenuCopyWithHeaders`, `R
 
 From highest to lowest: the explicit properties below, together with `RowHeight` and `HeaderHeight`; then whichever of `Theme` or `GridStyle` was assigned last; then the system theme, while `FollowSystemTheme` is on. The order of attributes in XAML does not matter. Assigning `GridStyle` or `ScrollSettings` null resets it to the preset or the default settings. Reading `GridStyle` gives the style the grid shows: the one you assigned, or the preset of the theme that replaced it.
 
-`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `AllowRowResize`, `ShowRowDragHandle`, `ShowEmptyView`, `ShowFilterRow` and `FilterPanelVisibility` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
+`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `AllowRowResize`, `ShowRowDragHandle`, `ShowEmptyView`, `ShowFilterRow`, `FilterPanelVisibility`, `ShowGroupPanel`, `HeaderTextWrap` and `AutoHeaderHeight` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
 
 ### Repainting
 
@@ -4521,7 +4625,7 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **MVVM Actions** | Action button columns bound to view model commands, per-column `EditTriggers`, MVVM selection |
 | **Custom Fonts** | Japanese headers with Noto Sans JP, and icon columns with Material Icons |
 | **Images** | Image columns from app assets, `ImageSource`s or `BitmapImage`s and web URLs over 10,000 rows, with the bounded `ImageCache` |
-| **Styling** | An image column, switching the icon set (`KumikoStyle.IconProvider`), per-cell and per-row styles (`CellStyleResolver`, `RowStyleResolver`) and `AlternateRowBackground` |
+| **Styling** | An image column, switching the icon set (`KumikoStyle.IconProvider`), per-cell and per-row styles (`CellStyleResolver`, `RowStyleResolver`), `AlternateRowBackground`, and wrapped headers (`HeaderTextWrap`, `AutoHeaderHeight`) |
 | **Events** | `CellTapped`, `HeaderTapped`, `ContextMenuRequested` and the other events in a log, the selection modes, a `CellValidator`, and saving and restoring the layout |
 | **Load More** | Orders loaded in batches from a simulated server (`KumikoIncrementalCollection<T>`), Automatic and Manual modes, a failed request and its retry row, sorting and totals over the loaded rows |
 | **Remote Data** | A simulated server that sorts, filters, groups and totals 5,000 orders (`RemoteSource`, `KumikoRemoteSource`), paging through row windows, server groups that load their rows when expanded, a failed request that keeps the rows, and Reload |

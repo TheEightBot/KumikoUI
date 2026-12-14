@@ -301,5 +301,24 @@ internal static class KumikoStringsKo
         AccessibleGroupPanel = "그룹화된 열",
         AccessibleSearchPrevious = "이전 일치 항목",
         AccessibleSearchNext = "다음 일치 항목",
+
+        // #347 grouping by the user
+        GroupPanelHint = "여기에 열 머리글을 끌어다 놓아 그룹화",
+        AnnounceGroupedBy = "{0}(으)로 그룹화됨, 수준 {1}",
+        AnnounceGroupRemoved = "{0} 그룹화 제거됨",
+
+        // #370 keyboard access to the headers
+        AnnounceColumnHeader = "{0} 열 머리글",
+        AnnounceColumnHeaderAscending = "{0} 열 머리글, 오름차순 정렬됨",
+        AnnounceColumnHeaderDescending = "{0} 열 머리글, 내림차순 정렬됨",
+        AnnounceColumnHeaderFiltered = "{0}, 필터링됨",
+
+        // #381 freezing columns
+        ColumnMenuFreezeLeft = "왼쪽에 고정",
+        ColumnMenuFreezeRight = "오른쪽에 고정",
+        ColumnMenuUnfreeze = "고정 해제",
+        AnnounceColumnFrozenLeft = "{0} 왼쪽에 고정됨",
+        AnnounceColumnFrozenRight = "{0} 오른쪽에 고정됨",
+        AnnounceColumnUnfrozen = "{0} 고정 해제됨",
     };
 }

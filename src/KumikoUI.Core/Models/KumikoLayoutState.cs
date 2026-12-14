@@ -402,7 +402,7 @@ public sealed class KumikoLayoutState
             var columns = source.Columns;
             for (int i = 0; i < columns.Count && saved.CurrentColumnKey != null; i++)
             {
-                if (columns[i].IsVisible && string.Equals(columns[i].LayoutKey, saved.CurrentColumnKey, StringComparison.Ordinal))
+                if (columns[i].IsShown && string.Equals(columns[i].LayoutKey, saved.CurrentColumnKey, StringComparison.Ordinal))
                 {
                     column = i;
                     break;

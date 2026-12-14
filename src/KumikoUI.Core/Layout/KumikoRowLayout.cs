@@ -809,7 +809,7 @@ internal sealed partial class KumikoRowLayout
         for (int i = 0; i < count; i++)
         {
             var col = columns[i];
-            var signature = new ColumnSignature(col.IsVisible, col.Width, col.TextWrap, col.CellStyle?.Font,
+            var signature = new ColumnSignature(col.IsShown, col.Width, col.TextWrap, col.CellStyle?.Font,
                 col.CellStyle?.Padding, col.CustomCellRenderer, ReferenceEquals(col, expander));
             if (changed || _columnSignature[i] != signature)
             {

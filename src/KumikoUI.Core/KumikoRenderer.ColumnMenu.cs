@@ -45,7 +45,7 @@ public sealed partial class KumikoRenderer
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
             // Left of the filter icon when one is drawn; the hit tester uses the same geometry
             var rect = InteractionGeometry.MenuButtonRect(screenX, col, style, AllowFiltering && col.AllowFiltering)
-                .Offset(0, ColumnHeaderTop);
+                .Offset(0, HeaderGlyphOffset(style));
             if (OverlayFor(HitRegion.HeaderMenuButton, -1, columnIndex, -1) is { } overlay)
                 ctx.FillRoundRect(rect.Inflate(4, 4), 4, overlay);
             style.IconProvider.DrawIcon(ctx, KumikoIcon.ColumnMenu, rect, _paintCache.FilterIcon);

@@ -64,7 +64,7 @@ public partial class KumikoSource
         foreach (var column in displayed)
             AddColumnFilter(parts, column);
         foreach (var column in _columns)
-            if (!column.IsVisible) AddColumnFilter(parts, column);
+            if (!column.IsShown) AddColumnFilter(parts, column);
         if (_filterExpression != null && IsFilterExpressionActive && ExpressionPart(_filterExpression) is { } expression)
             parts.Add(expression);
         if (_filterPredicate != null) parts.Add(new SummaryPart(_strings.FilterPanelCustomFilter));

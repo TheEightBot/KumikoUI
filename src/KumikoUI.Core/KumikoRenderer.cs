@@ -326,6 +326,10 @@ public sealed partial class KumikoRenderer : IDisposable
         // Frozen panes that do not fit the viewport give columns back to the scrolling pane (#268).
         FrozenPanes.Resolve(columns, style, scroll.ViewportWidth);
         scroll.ContentWidth = _layout.GetContentWidth(columns) + handleOffset + rightHandleWidth;
+        // A header row that fits its wrapped text (#379) is measured now, with the frame's widths.
+        if (style.AutoHeaderHeight &&
+            dataSource.SetMeasuredHeaderHeight(style, _layout.MeasureHeaderRowHeight(dataSource, ctx, style, AllowFiltering)))
+            _frame.Bands = KumikoGridGeometry.Compute(style, dataSource);
         // Rows of varying height (#320) are measured now, with the frame's widths, before the extent is known.
         float filterPanelHeight = KumikoGridGeometry.FilterPanelHeight(style, dataSource); // #374
         MeasureRowHeights(ctx, dataSource, scroll, style);
@@ -346,7 +350,7 @@ public sealed partial class KumikoRenderer : IDisposable
             _paintCache.Background);
 
         // Draw grouping panel above the header
-        if (dataSource.IsGroupingActive)
+        if (groupPanelOffset > 0)
         {
             DrawGroupingPanel(ctx, dataSource, scroll, style, groupPanelOffset);
         }
@@ -415,6 +419,8 @@ public sealed partial class KumikoRenderer : IDisposable
         DrawPager(ctx, dataSource, scroll, style); // below the rows (#345), KumikoRenderer.Paging.cs
 
         DrawFilterPanel(ctx, dataSource, scroll, style, filterPanelHeight); // #374
+
+        DrawFrozenDividerDrag(ctx, scroll, groupPanelOffset); // #381
 
         // Scroll bars over the rows (#316), in viewport coordinates
         _scrollBars.Draw(ctx, dataSource, scroll, style, _inputController);
@@ -819,6 +825,7 @@ public sealed partial class KumikoRenderer : IDisposable
             if (col.ColumnType == KumikoColumnType.Selection)
             {
                 DrawSelectionHeader(ctx, headerRect, style); // the check-all box, no text
+                DrawHeaderFocus(ctx, col, headerRect);
                 continue;
             }
 
@@ -836,6 +843,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
             DrawHeaderContent(ctx, col, columnIndex, headerRect,
                 cellRect, style, hStyle, colPaint);
+            DrawHeaderFocus(ctx, col, headerRect);
         }
     }
 
@@ -1232,7 +1240,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
             float arrowX = screenX + col.Width - style.CellPadding - 8;
-            float arrowCenterY = ColumnHeaderTop + style.HeaderHeight / 2;
+            float arrowCenterY = ColumnHeaderTop + (ColumnHeaderBottom - ColumnHeaderTop) / 2;
 
             // The arrow's 12 px square, centered on the 8 px wide arrow slot
             style.IconProvider.DrawIcon(ctx,
@@ -1266,7 +1274,7 @@ public sealed partial class KumikoRenderer : IDisposable
             bool hasActiveFilter = col.ActiveFilter != null && col.ActiveFilter.IsActive;
 
             // Right of header text, left of the sort arrow when one is drawn; the hit tester uses the same geometry
-            var iconRect = InteractionGeometry.FilterIconRect(screenX, col, style).Offset(0, ColumnHeaderTop);
+            var iconRect = InteractionGeometry.FilterIconRect(screenX, col, style).Offset(0, HeaderGlyphOffset(style));
             if (OverlayFor(HitRegion.HeaderFilterIcon, -1, columnIndex, -1) is { } iconOverlay)
                 ctx.FillRoundRect(iconRect.Inflate(4, 4), 4, iconOverlay);
             style.IconProvider.DrawIcon(ctx,
@@ -1295,7 +1303,11 @@ public sealed partial class KumikoRenderer : IDisposable
         ctx.DrawLine(0, panelHeight, scroll.ViewportWidth, panelHeight, _paintCache.GridLine);
 
         var groups = dataSource.GroupDescriptions;
-        if (groups.Count == 0) return;
+        if (groups.Count == 0)
+        {
+            DrawGroupPanelHint(ctx, dataSource, scroll, style, panelHeight); // #347
+            return;
+        }
 
         // Draw the group panel label
         float labelX = style.CellPadding + 2;
@@ -1377,6 +1389,8 @@ public sealed partial class KumikoRenderer : IDisposable
             style.IconProvider.DrawIcon(ctx, KumikoIcon.Remove,
                 new KumikoRect(removeX - 5, removeCenterY - 5, 10, 10),
                 _paintCache.GroupChipRemove);
+            if (ReferenceEquals(_inputController?.FocusedChip, group)) // the keyboard is on it (#370)
+                ctx.DrawRoundRect(chipRect, chipRadius, _paintCache.CurrentCellBorder);
 
             // Draw hierarchy arrow between group chips (except after last), then advance to the next chip
             if (g < groups.Count - 1)
@@ -1638,10 +1652,19 @@ public sealed partial class KumikoRenderer : IDisposable
 
         var textRect = new KumikoRect(
             dragScreenX + style.CellPadding, ghostTop,
-            col.Width - style.CellPadding * 2, ghostHeight);
+            GhostTextWidth(col, style), ghostHeight);
         DrawHeaderContent(ctx, col, dragColumnIndex, ghostRect, textRect, style, col.HeaderCellStyle,
             _paintCache.HeaderText);
     }
+
+    /// <summary>
+    /// The width a drag ghost gives a header's text: the ghost has no glyphs, so one line may use their room; a wrapped
+    /// header (#379) keeps it free, to break where the header itself does.
+    /// </summary>
+    private float GhostTextWidth(KumikoColumn col, KumikoStyle style) =>
+        col.Width - style.CellPadding * 2 - (style.HeaderWrapOf(col) == KumikoTextWrap.None
+            ? 0f
+            : SortGlyphSpace(col) + FilterGlyphSpace(col) + MenuButtonGlyphSpace(col));
 
     /// <summary>The shadow, background and border of a dragged header's ghost.</summary>
     private void DrawGhostFrame(IDrawingContext ctx, KumikoRect ghostRect, float lift)
@@ -1783,7 +1806,7 @@ public sealed partial class KumikoRenderer : IDisposable
         float cellX = handleOffset - scroll.OffsetX;
         for (int c = 0; c < columns.Count; c++)
         {
-            if (!columns[c].IsVisible) continue;
+            if (!columns[c].IsShown) continue;
             float colWidth = columns[c].Width;
 
             // Skip cells outside the visible area
@@ -1829,7 +1852,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
         if (_ghostTexts.Length < columns.Count) _ghostTexts = new string?[columns.Count];
         for (int c = 0; c < columns.Count; c++)
-            _ghostTexts[c] = columns[c].IsVisible ? dataSource.GetCellDisplayText(row, columns[c]) : null;
+            _ghostTexts[c] = columns[c].IsShown ? dataSource.GetCellDisplayText(row, columns[c]) : null;
         _ghostItem = item;
         _ghostColumnCount = columns.Count;
     }

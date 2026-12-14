@@ -43,6 +43,7 @@ public class KumikoSelectionColumn : KumikoColumn
         AllowSearching = false;
         AllowResize = false;
         AllowReorder = false;
+        AllowFreezing = false;
         AllowTabStop = false;
         TextAlignment = KumikoTextAlignment.Center;
     }

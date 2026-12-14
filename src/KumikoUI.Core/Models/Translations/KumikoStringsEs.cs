@@ -301,5 +301,24 @@ internal static class KumikoStringsEs
         AccessibleGroupPanel = "Columnas agrupadas",
         AccessibleSearchPrevious = "Coincidencia anterior",
         AccessibleSearchNext = "Coincidencia siguiente",
+
+        // #347 grouping by the user
+        GroupPanelHint = "Arrastre aquí un encabezado de columna para agrupar por él",
+        AnnounceGroupedBy = "Agrupado por {0}, nivel {1}",
+        AnnounceGroupRemoved = "Agrupación por {0} quitada",
+
+        // #370 keyboard access to the headers
+        AnnounceColumnHeader = "Encabezado de columna {0}",
+        AnnounceColumnHeaderAscending = "Encabezado de columna {0}, orden ascendente",
+        AnnounceColumnHeaderDescending = "Encabezado de columna {0}, orden descendente",
+        AnnounceColumnHeaderFiltered = "{0}, filtrada",
+
+        // #381 freezing columns
+        ColumnMenuFreezeLeft = "Inmovilizar a la izquierda",
+        ColumnMenuFreezeRight = "Inmovilizar a la derecha",
+        ColumnMenuUnfreeze = "Movilizar",
+        AnnounceColumnFrozenLeft = "{0} inmovilizada a la izquierda",
+        AnnounceColumnFrozenRight = "{0} inmovilizada a la derecha",
+        AnnounceColumnUnfrozen = "{0} ya no está inmovilizada",
     };
 }

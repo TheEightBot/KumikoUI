@@ -297,6 +297,20 @@ public partial class LocalizationTests
         AccessibleGroupPanel = "Gruppierte Spalten",
         AccessibleSearchPrevious = "Vorheriger Treffer",
         AccessibleSearchNext = "Nächster Treffer",
+
+        GroupPanelHint = "Spaltenkopf hierher ziehen, um danach zu gruppieren",
+        AnnounceGroupedBy = "Gruppiert nach {0}, Ebene {1}",
+        AnnounceGroupRemoved = "Gruppierung nach {0} entfernt",
+        AnnounceColumnHeader = "Spaltenkopf {0}",
+        AnnounceColumnHeaderAscending = "Spaltenkopf {0}, aufsteigend sortiert",
+        AnnounceColumnHeaderDescending = "Spaltenkopf {0}, absteigend sortiert",
+        AnnounceColumnHeaderFiltered = "{0}, gefiltert",
+        ColumnMenuFreezeLeft = "Links fixieren",
+        ColumnMenuFreezeRight = "Rechts fixieren",
+        ColumnMenuUnfreeze = "Fixierung aufheben",
+        AnnounceColumnFrozenLeft = "{0} links fixiert",
+        AnnounceColumnFrozenRight = "{0} rechts fixiert",
+        AnnounceColumnUnfrozen = "{0} nicht mehr fixiert",
     };
 
     private static IEnumerable<PropertyInfo> StringProperties =>
