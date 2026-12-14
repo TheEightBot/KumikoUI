@@ -380,6 +380,9 @@ public sealed partial class KumikoRenderer : IDisposable
         }
         editSession?.DrawEditor(ctx);
 
+        // A tooltip (#344) is over the cells and under the popups
+        PaintTooltip(ctx, dataSource, scroll, style);
+
         // Draw any popups (filter, etc.) on top of everything
         popupManager?.DrawPopups(ctx);
 

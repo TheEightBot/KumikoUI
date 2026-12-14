@@ -59,6 +59,26 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_VisibleTooltip_AllocatesNothing()
+    {
+        // A tooltip (#344) is laid out once when it opens; every frame after only draws it.
+        var grid = CreateGrid(featured: false);
+        var input = new KumikoUI.Core.Input.KumikoInputController { CellTooltipMode = KumikoUI.Core.Input.KumikoTooltipMode.Always };
+        grid.Renderer.InputController = input;
+        grid.Render(new NoOpDrawingContext());
+        input.HandlePointer(new KumikoUI.Core.Input.KumikoPointerEventArgs
+        {
+            X = 40, Y = 60, Action = KumikoUI.Core.Input.InputAction.Hover, Button = KumikoUI.Core.Input.PointerButton.None,
+        }, grid.Scroll, grid.Selection, grid.Style, grid.Source);
+        input.TooltipTimerElapsed();
+        grid.Render(new NoOpDrawingContext());
+        Assert.True(input.Tooltip.IsVisible);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+        Assert.True(input.Tooltip.IsVisible);
+    }
+
+    [Fact]
     public void SteadyState_EmptyView_AllocatesNothing()
     {
         // The empty view (#326): no items, then every row filtered out, then drawn through a custom renderer.

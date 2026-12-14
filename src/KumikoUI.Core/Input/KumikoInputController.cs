@@ -359,6 +359,7 @@ public sealed partial class KumikoInputController
             SetCursor(_isResizingColumn ? KumikoCursor.ResizeHorizontal : KumikoCursor.Default);
             if (_feedback.ClearHover()) Redraw();
             UpdateScrollBarHover(HitRegion.None, e.DeviceType); // KumikoInputController.ScrollBars.cs
+            EndTooltipTarget(); // KumikoInputController.Tooltip.cs (#344)
             return;
         }
 
@@ -367,6 +368,10 @@ public sealed partial class KumikoInputController
 
         // A position the host could not compute (a touch before the first layout) is nowhere.
         if (!float.IsFinite(e.X) || !float.IsFinite(e.Y)) return;
+
+        // A press, a release, a cancel or the wheel hides a tooltip (#344)
+        if (e.Action is InputAction.Pressed or InputAction.Released or InputAction.Cancelled or InputAction.Scroll)
+            HideTooltip();
 
         if (!AcceptPointer(e)) return;
 
@@ -403,6 +408,7 @@ public sealed partial class KumikoInputController
         if (_popupManager.HandlePointer(e))
         {
             if (action == InputAction.Hover) SetCursor(KumikoCursor.Default);
+            HideTooltip(); // a popup over the grid takes the pointer (#344)
             // A popup over the grid takes the pointer: clear both the hover and the press, then redraw if either changed.
             bool hoverCleared = _feedback.ClearHover();
             bool pressEnded = _feedback.EndPress();
@@ -543,6 +549,8 @@ public sealed partial class KumikoInputController
         if (_popupManager.HandleKey(e))
             return;
         if (RaisePreviewKeyDown(e, selection)) // an app takes the key before the grid acts on it (#342)
+            return;
+        if (HideTooltipForKey(e)) // Escape closes a visible tooltip first (#344)
             return;
         if (TryHandleSearchKey(e, scroll, selection, style, dataSource)) // Ctrl/Cmd+F (#317)
             return;
@@ -972,6 +980,7 @@ public sealed partial class KumikoInputController
             x, y, scroll, style, dataSource);
         SetCursor(_isResizingColumn ? KumikoCursor.ResizeHorizontal : CursorFor(hit.Region, target));
         UpdateScrollBarHover(hit.Region, deviceType);
+        UpdateTooltipTarget(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, x, y, deviceType, dataSource); // KumikoInputController.Tooltip.cs (#344)
         if (_feedback.SetHover(deviceType == KumikoPointerDeviceType.Touch || _isResizingColumn ? FeedbackTarget.None : target,
                 x, y, scroll))
             Redraw();
@@ -1481,6 +1490,15 @@ public sealed partial class KumikoInputController
             // Inside the open editor the press stays the editor's: no menu over it, and nothing is committed
             if (_editSession is { IsEditing: true, ActiveEditor: { } editor } && editor.HitTest(e.X, e.Y))
             {
+                e.Handled = true;
+                return;
+            }
+
+            // With ShowTooltipOnLongPress the long press shows the tooltip of the cell or header, not the menu (#344)
+            if (TryShowTooltipOnLongPress(e, hit, dataSource))
+            {
+                RequestHaptic(KumikoHapticKind.LongPress, e.DeviceType);
+                _pressConsumedByContext = true;
                 e.Handled = true;
                 return;
             }

@@ -2064,6 +2064,27 @@ The MAUI control drives the editors through `ITextInputSession` on every platfor
 
 To keep the edited cell visible above the soft keyboard on Android, set the activity's `WindowSoftInputMode` ([docs/TEXT-INPUT.md](docs/TEXT-INPUT.md#android)).
 
+### Tooltips
+
+Text that does not fit its cell or header can show in full in a tooltip, drawn by the grid itself (so it looks the same on every head) over the cells and under any popup. It is off by default.
+
+```xml
+<dg:KumikoDataGrid CellTooltipMode="WhenTruncated" HeaderTooltipMode="WhenTruncated" TooltipDelay="600" ShowTooltipOnLongPress="True" />
+```
+
+`CellTooltipMode` and `HeaderTooltipMode` are `Never` (the default), `WhenTruncated` (only when the text is cut off: wider than the cell, or more lines than the row shows in a wrapping column, or wider than the header's room) or `Always`. The tooltip shows after a mouse or pen has rested on the cell for `TooltipDelay` milliseconds, wraps at `KumikoStyle.TooltipMaxWidth`, and stays inside the viewport. A press, a key, the wheel or a scroll, an open popup or an edit on the cell hides it, and Escape closes it before it clears the selection. A finger does not hover; with `ShowTooltipOnLongPress` a long press shows it in place of the context menu and lifting the finger hides it.
+
+A column can override the grid and give other text:
+
+```csharp
+column.TooltipMode = KumikoTooltipMode.Always;                       // overrides CellTooltipMode for this column
+column.TooltipSelector = item => ((Order)item).Notes;                // the tooltip text; null or empty shows none
+column.HeaderTooltip = "Net of returns";                             // the header's tooltip, instead of its text
+grid.TooltipOpening += (s, e) => { if (e.RowIndex == 0) e.Cancel = true; };   // or replace e.Text
+```
+
+`KumikoStyle.TooltipBackgroundColor`, `TooltipTextColor`, `TooltipFont` and `TooltipMaxWidth` style it; the built-in themes set the colors.
+
 ### Copying rows
 
 Ctrl/Cmd+C copies the selected rows to the clipboard as tab-separated text that Excel and other spreadsheets paste into cells: one line per row, the visible columns in their on-screen order, values formatted as the cells show them. Set `ClipboardCopyIncludesHeaders` to start the text with a row of column headers. Copy, cut, paste and select-all also work inside cell editors and the filter popup's search box. A cut deletes the text only after the clipboard accepted it. The on-screen keyboard has no Ctrl key, so for touch turn on the [row menu](#row-menu): a long press on a row offers Copy and Copy with headers. Copy with headers always writes the header row, whatever `ClipboardCopyIncludesHeaders` says, and both produce the text Ctrl/Cmd+C would.

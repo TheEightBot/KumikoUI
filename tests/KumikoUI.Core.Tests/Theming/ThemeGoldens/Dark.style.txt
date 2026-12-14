@@ -116,5 +116,9 @@ SummaryRowHeight = 36
 SummaryRowLabelColor = KumikoColor(140, 140, 140, 255)
 SummaryRowLabelFont = Default 12 bold=False italic=False
 SummaryRowTextColor = KumikoColor(204, 204, 204, 255)
+TooltipBackgroundColor = KumikoColor(72, 76, 86, 255)
+TooltipFont = Default 12 bold=False italic=False
+TooltipMaxWidth = 320
+TooltipTextColor = KumikoColor(240, 240, 240, 255)
 TouchColumnResizeGripWidth = 24
 VerticalScrollBarVisibility = Auto

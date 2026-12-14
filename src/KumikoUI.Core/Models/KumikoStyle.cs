@@ -458,6 +458,22 @@ public sealed partial class KumikoStyle
     /// </summary>
     public KumikoColor ScrollBarTrackColor { get; set => Set(ref field, value); } = new(0, 0, 0, 20);
 
+    // ── Tooltips (#344) ──────────────────────────────────────────
+    /// <summary>Background color of a tooltip. Default: dark gray (the themes pick colors that contrast with their text).</summary>
+    public KumikoColor TooltipBackgroundColor { get; set => Set(ref field, value); } = new(50, 50, 50);
+
+    /// <summary>Text color of a tooltip. Default: white.</summary>
+    public KumikoColor TooltipTextColor { get; set => Set(ref field, value); } = KumikoColor.White;
+
+    /// <summary>Font of a tooltip. Default: the default family at 12 px.</summary>
+    public KumikoFont TooltipFont { get; set => Set(ref field, value); } = new("Default", 12);
+
+    /// <summary>
+    /// The widest a tooltip gets, in pixels; longer text wraps onto more lines. A tooltip is also never wider than the
+    /// grid. Default: 320.
+    /// </summary>
+    public float TooltipMaxWidth { get; set => Set(ref field, value); } = 320f;
+
     // ── Icons ────────────────────────────────────────────────────
     /// <summary>
     /// Draws every built-in glyph of the grid (group chevrons, sort arrows, filter buttons, grouping chip buttons,

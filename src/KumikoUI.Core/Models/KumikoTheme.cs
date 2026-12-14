@@ -97,6 +97,8 @@ public static class KumikoTheme
             ScrollBarThumbColor = new KumikoColor(255, 255, 255, 110),
             ScrollBarTrackColor = new KumikoColor(255, 255, 255, 20),
             BusyIndicatorColor = new KumikoColor(75, 166, 251),
+            TooltipBackgroundColor = new KumikoColor(72, 76, 86),
+            TooltipTextColor = new KumikoColor(240, 240, 240),
             BusyOverlayColor = new KumikoColor(30, 30, 30, 170),
             RefreshIndicatorBackgroundColor = new KumikoColor(58, 58, 62),
         };
@@ -181,6 +183,8 @@ public static class KumikoTheme
             ScrollBarThumbColor = new KumikoColor(0, 255, 255),
             ScrollBarTrackColor = new KumikoColor(255, 255, 255, 60),
             BusyIndicatorColor = new KumikoColor(255, 255, 0),
+            TooltipBackgroundColor = KumikoColor.White,
+            TooltipTextColor = KumikoColor.Black,
             BusyOverlayColor = new KumikoColor(0, 0, 0, 200),
             RefreshIndicatorBackgroundColor = KumikoColor.Black,
             RefreshIndicatorColor = new KumikoColor(255, 255, 0),

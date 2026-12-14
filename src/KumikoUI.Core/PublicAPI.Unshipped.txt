@@ -702,6 +702,8 @@ KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.set -> void
 KumikoUI.Core.Input.KumikoInputController.AllowSwiping.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowSwiping.set -> void
+KumikoUI.Core.Input.KumikoInputController.CellTooltipMode.get -> KumikoUI.Core.Input.KumikoTooltipMode
+KumikoUI.Core.Input.KumikoInputController.CellTooltipMode.set -> void
 KumikoUI.Core.Input.KumikoInputController.CheckAllToggled -> System.EventHandler<bool>?
 KumikoUI.Core.Input.KumikoInputController.CloseColumnChooser() -> void
 KumikoUI.Core.Input.KumikoInputController.CloseSearchPanel() -> void
@@ -719,6 +721,8 @@ KumikoUI.Core.Input.KumikoInputController.FindNext(KumikoUI.Core.Models.ScrollSt
 KumikoUI.Core.Input.KumikoInputController.FindPrevious(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.get -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.set -> void
+KumikoUI.Core.Input.KumikoInputController.HeaderTooltipMode.get -> KumikoUI.Core.Input.KumikoTooltipMode
+KumikoUI.Core.Input.KumikoInputController.HeaderTooltipMode.set -> void
 KumikoUI.Core.Input.KumikoInputController.IsColumnChooserOpen.get -> bool
 KumikoUI.Core.Input.KumikoInputController.IsColumnMenuEnabled.get -> bool
 KumikoUI.Core.Input.KumikoInputController.IsColumnMenuEnabled.set -> void
@@ -746,10 +750,15 @@ KumikoUI.Core.Input.KumikoInputController.ShowColumnMenu(KumikoUI.Core.Models.Ku
 KumikoUI.Core.Input.KumikoInputController.ShowColumnMenuButton.get -> bool
 KumikoUI.Core.Input.KumikoInputController.ShowColumnMenuButton.set -> void
 KumikoUI.Core.Input.KumikoInputController.ShowSearchPanel(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> void
+KumikoUI.Core.Input.KumikoInputController.ShowTooltipOnLongPress.get -> bool
+KumikoUI.Core.Input.KumikoInputController.ShowTooltipOnLongPress.set -> void
 KumikoUI.Core.Input.KumikoInputController.SwipeEnded -> System.EventHandler<KumikoUI.Core.Input.KumikoSwipeEndedEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.SwipeItemWidth.get -> float
 KumikoUI.Core.Input.KumikoInputController.SwipeItemWidth.set -> void
 KumikoUI.Core.Input.KumikoInputController.SwipeStarting -> System.EventHandler<KumikoUI.Core.Input.KumikoSwipeStartingEventArgs!>?
+KumikoUI.Core.Input.KumikoInputController.TooltipDelay.get -> int
+KumikoUI.Core.Input.KumikoInputController.TooltipDelay.set -> void
+KumikoUI.Core.Input.KumikoInputController.TooltipOpening -> System.EventHandler<KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.TrailingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
 KumikoUI.Core.Input.KumikoKey.B = 25 -> KumikoUI.Core.Input.KumikoKey
 KumikoUI.Core.Input.KumikoKey.ContextMenu = 23 -> KumikoUI.Core.Input.KumikoKey
@@ -882,6 +891,19 @@ KumikoUI.Core.Input.KumikoSwipeStartingEventArgs.DataItem.get -> object!
 KumikoUI.Core.Input.KumikoSwipeStartingEventArgs.Direction.get -> KumikoUI.Core.Input.KumikoSwipeDirection
 KumikoUI.Core.Input.KumikoSwipeStartingEventArgs.KumikoSwipeStartingEventArgs(object! dataItem, int rowIndex, KumikoUI.Core.Input.KumikoSwipeDirection direction) -> void
 KumikoUI.Core.Input.KumikoSwipeStartingEventArgs.RowIndex.get -> int
+KumikoUI.Core.Input.KumikoTooltipMode
+KumikoUI.Core.Input.KumikoTooltipMode.Always = 2 -> KumikoUI.Core.Input.KumikoTooltipMode
+KumikoUI.Core.Input.KumikoTooltipMode.Never = 0 -> KumikoUI.Core.Input.KumikoTooltipMode
+KumikoUI.Core.Input.KumikoTooltipMode.WhenTruncated = 1 -> KumikoUI.Core.Input.KumikoTooltipMode
+KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs
+KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs.Cancel.get -> bool
+KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs.Cancel.set -> void
+KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn?
+KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs.DataItem.get -> object?
+KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs.Region.get -> KumikoUI.Core.Input.HitRegion
+KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs.RowIndex.get -> int
+KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs.Text.get -> string?
+KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs.Text.set -> void
 KumikoUI.Core.KumikoRenderer.AutoFitColumns(System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>! columns, KumikoUI.Core.Models.KumikoSource! dataSource, KumikoUI.Core.Rendering.IDrawingContext! measuringContext, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoAutoFitScope scope) -> int
 KumikoUI.Core.KumikoRenderer.AutoFitColumnsAsync(System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>! columns, KumikoUI.Core.Models.KumikoSource! dataSource, KumikoUI.Core.Rendering.IDrawingContext! measuringContext, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoAutoFitScope scope, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 KumikoUI.Core.KumikoRenderer.EmptyViewRenderer.get -> KumikoUI.Core.Rendering.IKumikoEmptyViewRenderer?
@@ -976,6 +998,8 @@ KumikoUI.Core.Models.KumikoColumn.EditorMinimumSearchLength.get -> int
 KumikoUI.Core.Models.KumikoColumn.EditorMinimumSearchLength.set -> void
 KumikoUI.Core.Models.KumikoColumn.EditorSearchDelay.get -> System.TimeSpan
 KumikoUI.Core.Models.KumikoColumn.EditorSearchDelay.set -> void
+KumikoUI.Core.Models.KumikoColumn.HeaderTooltip.get -> string?
+KumikoUI.Core.Models.KumikoColumn.HeaderTooltip.set -> void
 KumikoUI.Core.Models.KumikoColumn.IsAutoGenerated.get -> bool
 KumikoUI.Core.Models.KumikoColumn.PredefinedFilters.get -> System.Collections.Generic.IList<KumikoUI.Core.Models.KumikoPredefinedFilter!>!
 KumikoUI.Core.Models.KumikoColumn.ClearUnboundValues() -> void
@@ -990,6 +1014,10 @@ KumikoUI.Core.Models.KumikoColumn.ShowInChooser.get -> bool
 KumikoUI.Core.Models.KumikoColumn.ShowInChooser.set -> void
 KumikoUI.Core.Models.KumikoColumn.TimeMinuteStep.get -> int
 KumikoUI.Core.Models.KumikoColumn.TimeMinuteStep.set -> void
+KumikoUI.Core.Models.KumikoColumn.TooltipMode.get -> KumikoUI.Core.Input.KumikoTooltipMode?
+KumikoUI.Core.Models.KumikoColumn.TooltipMode.set -> void
+KumikoUI.Core.Models.KumikoColumn.TooltipSelector.get -> System.Func<object!, string?>?
+KumikoUI.Core.Models.KumikoColumn.TooltipSelector.set -> void
 KumikoUI.Core.Models.KumikoColumn.Use24HourTime.get -> bool?
 KumikoUI.Core.Models.KumikoColumn.Use24HourTime.set -> void
 KumikoUI.Core.Models.KumikoColumn.ValueType.get -> System.Type?
@@ -1511,6 +1539,14 @@ KumikoUI.Core.Models.KumikoStyle.SearchHighlightColor.get -> KumikoUI.Core.Rende
 KumikoUI.Core.Models.KumikoStyle.SearchHighlightColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.ShowEmptyView.get -> bool
 KumikoUI.Core.Models.KumikoStyle.ShowEmptyView.set -> void
+KumikoUI.Core.Models.KumikoStyle.TooltipBackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoStyle.TooltipBackgroundColor.set -> void
+KumikoUI.Core.Models.KumikoStyle.TooltipFont.get -> KumikoUI.Core.Rendering.KumikoFont
+KumikoUI.Core.Models.KumikoStyle.TooltipFont.set -> void
+KumikoUI.Core.Models.KumikoStyle.TooltipMaxWidth.get -> float
+KumikoUI.Core.Models.KumikoStyle.TooltipMaxWidth.set -> void
+KumikoUI.Core.Models.KumikoStyle.TooltipTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoStyle.TooltipTextColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility?
