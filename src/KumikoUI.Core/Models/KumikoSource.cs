@@ -1899,12 +1899,16 @@ public sealed partial class KumikoSource : IDisposable
     /// Get unique display values for a column (for Excel-style checkbox filter).
     /// Returns sorted distinct values as strings.
     /// </summary>
-    public List<string> GetUniqueColumnValues(KumikoColumn column)
+    public List<string> GetUniqueColumnValues(KumikoColumn column) =>
+        GetDistinctColumnValues(column).ConvertAll(static v => v.Text!);
+
+    /// <summary>The values of <see cref="GetUniqueColumnValues"/>, each with the first raw value that shows it.</summary>
+    internal List<KumikoDistinctValue> GetDistinctColumnValues(KumikoColumn column)
     {
         // The same text rules as filtering: values that compare equal are one entry.
         // The column's own text rules when it sets FilterCompareOptions (#373), so the list and the filter agree.
         var comparer = column.ResolveFilterComparer(_comparer);
-        var values = new HashSet<string>(comparer.TextComparer);
+        var values = new Dictionary<string, object?>(comparer.TextComparer);
         var filters = PrepareFilters(column);
         var search = CaptureSearchFilter(_comparer);
         var expression = CaptureFilterExpression(_comparer); // #408
@@ -1921,11 +1925,11 @@ public sealed partial class KumikoSource : IDisposable
 
             var cellValue = ReadColumnValue(item, column);
             string displayText = FormatCellValue(cellValue, column);
-            values.Add(displayText);
+            values.TryAdd(displayText, cellValue);
         }
 
-        var sorted = values.ToList();
-        sorted.Sort(comparer.CompareText);
+        var sorted = values.Select(static v => new KumikoDistinctValue(v.Value, v.Key)).ToList();
+        sorted.Sort((a, b) => comparer.CompareText(a.Text!, b.Text!));
         return sorted;
     }
 

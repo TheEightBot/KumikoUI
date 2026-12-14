@@ -808,7 +808,7 @@ public class RemoteViewTests
     [Fact]
     public async Task DistinctValues_WithoutAServerList_AreTheLoadedValues()
     {
-        var (source, _, region, _) = CreateSource();
+        var (source, _, region, amount) = CreateSource();
         var server = new FakeRemoteSource(ServerQuery);
         source.RemoteSource = server;
         server.Last.Return(Orders(1, 2));
@@ -816,6 +816,7 @@ public class RemoteViewTests
         var values = await source.Remote.GetDistinctValuesAsync(region);
 
         Assert.Equal(new[] { "East", "West" }, values.Values.Select(v => v.Text));
+        Assert.All((await source.Remote.GetDistinctValuesAsync(amount)).Values, v => Assert.IsType<decimal>(v.Value));
     }
 
     // ── Contract types ──

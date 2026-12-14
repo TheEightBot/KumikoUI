@@ -229,7 +229,7 @@ public sealed class KumikoRemoteView
             return _owner.WithTexts(column, await values.GetDistinctValuesAsync(KumikoQuery.PropertyNameOf(column),
                 _owner.GetServerQuery().WithoutFilterOf(column), cancellationToken));
         }
-        return new KumikoDistinctValuesResult(_owner.GetUniqueColumnValues(column).Select(v => new KumikoDistinctValue(v, v)).ToArray())
+        return new KumikoDistinctValuesResult(_owner.GetDistinctColumnValues(column))
         {
             IsTruncated = IsActive && !HasAllRows,
         };
