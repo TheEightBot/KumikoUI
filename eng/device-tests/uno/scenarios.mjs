@@ -861,7 +861,7 @@ check('feature.group-panel', 'a header dragged to the panel groups, a chip dragg
   await t.scene({ ShowGroupPanel: true, AllowGroupingByDrag: true });
   const header = await t.header('Department'), s = await t.state();
   await t.drag(header, { cx: header.cx, cy: s.y + 14 }, { steps: 20 });
-  await t.event('GroupingDrop');
+  await t.event('GroupDropping');
   await t.wait('the rows are grouped', s => s.groups[0] === 'Department' && s.rows === 105, ['groups', 'rows']);
   await t.still();
   const chip = await t.region('GroupPanelChip');
@@ -926,7 +926,7 @@ check('feature.new-item-row', 'text typed in the new-item row adds an item', ['k
 });
 
 check('feature.row-edit', 'the cells of a row commit together, and Escape gives them all up', ['keyboard'], async t => {
-  await t.scene({ RowEditMode: 'Row' });
+  await t.scene({ EditCommitUnit: 'Row' });
   await t.edit(2, 'Name');
   await t.retype('Kim Lee');
   await t.device.key('Tab'); // Enter would leave the row

@@ -166,7 +166,7 @@ internal static class DeviceTestScenes
             case "PageSize": grid.PageSize = (int)Number(value); break;
             case "PageSizeOptions": grid.PageSizeOptions = value.Split(',').Select(int.Parse).ToList(); break;
             case "PagerPosition": grid.PagerPosition = Enum<KumikoPagerPosition>(value); break;
-            case "RowEditMode": grid.RowEditMode = Enum<KumikoRowEditMode>(value); break;
+            case "EditCommitUnit": grid.EditCommitUnit = Enum<KumikoEditCommitUnit>(value); break;
             case "ShowColumnMenuButton": grid.ShowColumnMenuButton = Bool(value); break;
             case "ShowFilterRow": grid.ShowFilterRow = Bool(value); break;
             case "ShowGroupPanel": grid.ShowGroupPanel = Bool(value); break;
@@ -175,7 +175,7 @@ internal static class DeviceTestScenes
             case "ShowSkeletonRows": grid.ShowSkeletonRows = Bool(value); break;
             case "TextScale": grid.TextScale = Number(value); break;
             case "TextScaling": grid.TextScaling = Enum<KumikoTextScaling>(value); break;
-            case "TooltipDelay": grid.TooltipDelay = (int)Number(value); break;
+            case "TooltipDelay": grid.TooltipDelay = TimeSpan.FromMilliseconds(Number(value)); break;
             case "Zoom": grid.ZoomFactor = Number(value); break;
             case "Culture":
                 grid.DataSource.Strings = value.Length == 0 ? KumikoStrings.Default : KumikoStrings.ForCulture(CultureInfo.GetCultureInfo(value));
