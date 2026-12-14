@@ -79,7 +79,12 @@ internal sealed class TestUiThread : IDisposable
 
     private sealed class QueueContext(TestUiThread owner) : SynchronizationContext
     {
-        public override void Post(SendOrPostCallback d, object? state) => owner._queue.Add((d, state));
+        // Background work may still post when a test is over; a UI that shut down drops such a post
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+            try { owner._queue.Add((d, state)); }
+            catch (InvalidOperationException) { }
+        }
 
         public override void Send(SendOrPostCallback d, object? state) => throw new NotSupportedException();
     }
