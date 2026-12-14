@@ -71,5 +71,5 @@ public static class KumikoSummaryMenu
         return items;
     }
 
-    private static string LabelText(KumikoStrings strings, SummaryType type) => strings.SummaryLabel(type).TrimEnd(' ', ':');
+    private static string LabelText(KumikoStrings strings, SummaryType type) => strings.SummaryLabel(type).TrimEnd(' ', ':', '\u00A0');
 }
