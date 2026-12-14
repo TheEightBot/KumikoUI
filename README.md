@@ -3204,6 +3204,19 @@ A sort, by one column or several, orders the children of each parent; rows never
 
 The keys are the data grid's, with Left and Right for the levels: see [Keyboard](#keyboard).
 
+### Saving the expansion of a tree
+
+`GetLayoutState`, `ApplyLayoutState` and `LayoutStateKey` work as on the data grid ([Saved layouts](#saving-and-restoring-automatically)). The part `GroupExpansion` holds which nodes are expanded, by the name `ItemKeySelector` gives each item; without a selector it is left out. Bind the items before the layout is applied: a key that no bound item has is dropped.
+
+```csharp
+tree.LayoutStateOptions = new KumikoLayoutCaptureOptions
+{
+    Parts = KumikoLayoutParts.Default | KumikoLayoutParts.GroupExpansion,
+    ItemKeySelector = item => ((Employee)item).Id.ToString()
+};
+tree.LayoutStateKey = "Folders";
+```
+
 A tree is never grouped: it has no grouping properties, and adding a group to its `DataSource` throws an `InvalidOperationException`. To group the roots, make the group the root level of the data. Rows are not dragged, deleted or loaded from a remote source through the control; change the collections instead.
 
 The API is experimental and can change in a minor release. Using it reports `KUMIKOEXP002` until the project suppresses it; see [Experimental API](docs/VERSIONING.md#experimental-api).

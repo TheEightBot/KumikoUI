@@ -172,6 +172,7 @@ public partial class KumikoSource : IHierarchyHost
             MirrorTreeToggle(row + 1, tree.Rows.Count - before);
         }
 
+        TreeExpansionChanged?.Invoke(this, EventArgs.Empty);
         if (raises)
             (expanded ? TreeNodeExpanded : TreeNodeCollapsed)?.Invoke(this, new KumikoTreeNodeEventArgs(node.Item, node.Level));
         return true;
@@ -187,14 +188,16 @@ public partial class KumikoSource : IHierarchyHost
         if (!_treeAdopted)
         {
             RequestRebuild();
-            return;
         }
-
-        ViewBuilder.FillTreeRows(_view, tree.Rows);
-        ViewVersion++;
-        ContentVersion++;
-        _rowLayout?.OnViewRebuilt();
-        RaiseTreeRowsChanged();
+        else
+        {
+            ViewBuilder.FillTreeRows(_view, tree.Rows);
+            ViewVersion++;
+            ContentVersion++;
+            _rowLayout?.OnViewRebuilt();
+            RaiseTreeRowsChanged();
+        }
+        TreeExpansionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>

@@ -204,6 +204,25 @@ public class TreeExpanderTests
     }
 
     [Fact]
+    public void ADoubleTap_TogglesTwice_AndAFingerTogglesToo()
+    {
+        var grid = Create(configure: g => g.Edit.EditTriggers = Core.Editing.EditTrigger.SingleTap | Core.Editing.EditTrigger.DoubleTap);
+        int tapped = 0;
+        grid.Input.RowDoubleTapped += (_, _) => tapped++;
+        grid.TapChevron(0);
+        grid.Tap(grid.ChevronX(0), grid.RowY(0), clicks: 2);
+        Assert.Equal(8, grid.Source.RowCount);
+        Assert.False(grid.Edit.IsEditing);
+        Assert.Equal(0, tapped);
+
+        float x = grid.ChevronX(0) + 18; // only a finger's margin reaches here
+        grid.Pointer(InputAction.Pressed, x, grid.RowY(0), deviceType: KumikoPointerDeviceType.Touch);
+        grid.Pointer(InputAction.Released, x, grid.RowY(0), timestampMs: 50, deviceType: KumikoPointerDeviceType.Touch);
+        Assert.Equal(4, grid.Source.RowCount);
+        Assert.Empty(grid.Selection.SelectedItems);
+    }
+
+    [Fact]
     public void HoveringTheChevron_ShowsAHandAndItsPill()
     {
         var grid = Create();

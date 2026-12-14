@@ -1,3 +1,5 @@
+#pragma warning disable KUMIKOEXP002 // the expansion of a tree grid
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 namespace KumikoUI.Core.Models;
@@ -74,6 +76,14 @@ public sealed class KumikoLayoutState
     public bool? DefaultGroupExpanded { get; set; }
 
     /// <summary>
+    /// Which nodes of a tree grid are expanded: what the <see cref="KumikoLayoutParts.GroupExpansion"/> part holds for a
+    /// tree, which has no groups. Needs <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/>. Null (always, for a data
+    /// grid) leaves the expansion as it is.
+    /// </summary>
+    [Experimental("KUMIKOEXP002", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
+    public KumikoNodeExpansionLayoutState? NodeExpansion { get; set; }
+
+    /// <summary>
     /// The selected items and the current cell, named by <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/>.
     /// Null leaves the selection as it is.
     /// </summary>
@@ -147,7 +157,12 @@ public sealed class KumikoLayoutState
         }
         if ((parts & KumikoLayoutParts.Grouping) != 0)
             CaptureGroups(source, state);
-        if ((parts & KumikoLayoutParts.GroupExpansion) != 0)
+        if (source.IsTree && (parts & KumikoLayoutParts.GroupExpansion) != 0)
+        {
+            if (selector == null) KumikoLayoutRestore.WarnNoItemKeySelector(KumikoLayoutParts.GroupExpansion);
+            else state.NodeExpansion = source.CaptureTreeExpansion(selector);
+        }
+        else if ((parts & KumikoLayoutParts.GroupExpansion) != 0)
         {
             state.DefaultGroupExpanded = source.DefaultGroupExpanded;
             state.ExpandedGroups = source.CaptureGroupExpansion();
@@ -344,6 +359,11 @@ public sealed class KumikoLayoutState
                 ApplyGroups(source, Groups);
             if (!source.IsTree && (parts & KumikoLayoutParts.GroupExpansion) != 0 && (ExpandedGroups != null || DefaultGroupExpanded != null))
                 source.RestoreGroupExpansion(DefaultGroupExpanded, ExpandedGroups);
+            if (source.IsTree && (parts & KumikoLayoutParts.GroupExpansion) != 0 && NodeExpansion != null)
+            {
+                if (options!.ItemKeySelector is { } itemKey) source.RestoreTreeExpansion(NodeExpansion, itemKey);
+                else KumikoLayoutRestore.WarnNoItemKeySelector(KumikoLayoutParts.GroupExpansion);
+            }
             if ((parts & KumikoLayoutParts.Summaries) != 0)
                 ApplySummaries(source, TableSummaryRows, GroupSummaryRows);
             if (FilterExpression != null && (parts & KumikoLayoutParts.Columns) != 0)

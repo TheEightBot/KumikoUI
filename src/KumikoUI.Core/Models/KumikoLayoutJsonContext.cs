@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 
 namespace KumikoUI.Core.Models;
@@ -14,6 +15,7 @@ namespace KumikoUI.Core.Models;
     AllowTrailingCommas = true,
     ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip)]
 [JsonSerializable(typeof(KumikoLayoutState))]
+[Experimental("KUMIKOEXP002")] // lets the generated code use KumikoLayoutState.NodeExpansion
 internal sealed partial class KumikoLayoutJsonContext : JsonSerializerContext
 {
 }

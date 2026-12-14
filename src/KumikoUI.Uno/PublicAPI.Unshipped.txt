@@ -196,6 +196,8 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AllowSorting.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AnnounceChanges.get -> bool
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AnnounceChanges.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ApplyLayoutState(KumikoUI.Core.Models.KumikoLayoutState! state) -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ApplyLayoutState(KumikoUI.Core.Models.KumikoLayoutState! state, KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AutoGenerateColumns.get -> KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AutoGenerateColumns.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.BackgroundRebuildThreshold.get -> int
@@ -226,6 +228,8 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.FollowSystemTheme.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.FrozenRowCount.get -> int
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.FrozenRowCount.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GetLayoutState() -> KumikoUI.Core.Models.KumikoLayoutState!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GetLayoutState(KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> KumikoUI.Core.Models.KumikoLayoutState!
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GridDescription.get -> string?
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GridDescription.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GridSelectionMode.get -> KumikoUI.Core.Models.KumikoSelectionMode
@@ -250,6 +254,15 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ItemsSource.get -> System.Collections.IEnumerable?
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ItemsSource.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.KumikoTreeGrid() -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutSaveDelay.get -> System.TimeSpan
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutSaveDelay.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateError -> System.EventHandler<KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateKey.get -> string?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateKey.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateOptions.get -> KumikoUI.Core.Models.KumikoLayoutCaptureOptions?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateOptions.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateStore.get -> KumikoUI.Core.Models.IKumikoLayoutStore?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateStore.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.MaxIndentLevel.get -> int
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.MaxIndentLevel.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.NodeCollapsed -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeEventArgs!>?
@@ -264,6 +277,7 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.RowHeight.get -> double
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.RowHeight.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.RowTapped -> System.EventHandler<KumikoUI.Core.Input.RowTappedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SaveLayoutStateAsync() -> System.Threading.Tasks.Task!
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ScrollToItem(object! item, KumikoUI.Core.Models.KumikoScrollPosition position = KumikoUI.Core.Models.KumikoScrollPosition.Nearest, bool expandAncestors = true) -> bool
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SearchFiltersRows.get -> bool
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SearchFiltersRows.set -> void
@@ -308,6 +322,10 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.IsExpandedByDefaultProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.IsReadOnlyProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.LayoutSaveDelayProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.LayoutStateKeyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.LayoutStateOptionsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.LayoutStateStoreProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.MaxIndentLevelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ParentIdPathProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.RootParentIdProperty -> Microsoft.UI.Xaml.DependencyProperty!

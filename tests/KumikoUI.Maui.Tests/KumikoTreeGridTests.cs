@@ -286,6 +286,66 @@ public class KumikoTreeGridTests
         Assert.Equal("a c", Rows(tree));
     }
 
+    // ── Saved layout (#468) ──
+
+    private sealed class Store : IKumikoLayoutStore
+    {
+        public string? Json;
+        public ValueTask<string?> LoadAsync(string key, CancellationToken cancellationToken) => new(Json);
+        public ValueTask SaveAsync(string key, string json, CancellationToken cancellationToken)
+        {
+            Json = json;
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    private static readonly KumikoLayoutCaptureOptions s_options = new()
+    {
+        Parts = KumikoLayoutParts.All,
+        ItemKeySelector = item => ((Folder)item).Id.ToString(),
+    };
+
+    [Fact]
+    public void TheLayout_HoldsTheExpansion()
+    {
+        var tree = NewFolders(expanded: false);
+        tree.Expand(s_a);
+        string json = tree.GetLayoutState(s_options).ToJson();
+
+        var other = NewFolders(expanded: false);
+        other.ApplyLayoutState(KumikoLayoutState.FromJson(json));
+        Assert.Equal("a c", Rows(other)); // the columns only
+        other.ApplyLayoutState(KumikoLayoutState.FromJson(json), s_options);
+        Assert.Equal("a b c", Rows(other));
+        Assert.Null(other.GetLayoutState().NodeExpansion);
+    }
+
+    [Fact]
+    public async Task LayoutStateKey_SavesAndRestoresTheExpansion()
+    {
+        var store = new Store();
+        var tree = Saving();
+        tree.Grid.AttachLayoutAutoSave();
+        tree.Expand(s_a);
+        await tree.SaveLayoutStateAsync();
+        Assert.Contains("\"keys\"", store.Json);
+
+        var other = Saving();
+        Assert.Equal("a c", Rows(other));
+        other.Grid.AttachLayoutAutoSave();
+        Assert.Equal("a b c", Rows(other));
+
+        KumikoTreeGrid Saving()
+        {
+            var t = NewFolders(expanded: false);
+            t.LayoutStateStore = store;
+            t.LayoutStateOptions = s_options;
+            t.LayoutSaveDelay = TimeSpan.FromMilliseconds(997);
+            t.LayoutStateKey = "tree";
+            return t;
+        }
+    }
+
     private static IEnumerable<string> Forwarded() =>
         ((IEnumerable<(BindableProperty Own, BindableProperty Inner)>)typeof(KumikoTreeGrid)
             .GetField("s_forwarded", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!)

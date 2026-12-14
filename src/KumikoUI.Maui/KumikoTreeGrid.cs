@@ -41,6 +41,7 @@ public partial class KumikoTreeGrid : ContentView
         _grid.PropertyChanged += OnGridPropertyChanged;
         InitializeEvents();
         InitializeNodeEvents();
+        InitializeLayoutEvents();
         Content = _grid;
         _contentSealed = true;
     }

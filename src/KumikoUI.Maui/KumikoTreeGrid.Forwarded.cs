@@ -389,4 +389,56 @@ public partial class KumikoTreeGrid
         get => (bool)GetValue(AnnounceChangesProperty);
         set => SetValue(AnnounceChangesProperty, value);
     }
+
+    // ── LayoutStateKey ──
+
+    /// <summary>Identifies the <see cref="LayoutStateKey"/> bindable property.</summary>
+    public static readonly BindableProperty LayoutStateKeyProperty =
+        Forward(nameof(LayoutStateKey), KumikoDataGrid.LayoutStateKeyProperty);
+
+    /// <summary>The name the layout is saved and restored under by itself; null (the default) for neither. Set a key to turn it on.</summary>
+    public string? LayoutStateKey
+    {
+        get => (string?)GetValue(LayoutStateKeyProperty);
+        set => SetValue(LayoutStateKeyProperty, value);
+    }
+
+    // ── LayoutStateOptions ──
+
+    /// <summary>Identifies the <see cref="LayoutStateOptions"/> bindable property.</summary>
+    public static readonly BindableProperty LayoutStateOptionsProperty =
+        Forward(nameof(LayoutStateOptions), KumikoDataGrid.LayoutStateOptionsProperty);
+
+    /// <summary>The parts of the layout that are saved by themselves, and how items are named in it. Null saves the columns. The expansion of the nodes is the part <see cref="KumikoLayoutParts.GroupExpansion"/>; it needs an <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/>.</summary>
+    public KumikoLayoutCaptureOptions? LayoutStateOptions
+    {
+        get => (KumikoLayoutCaptureOptions?)GetValue(LayoutStateOptionsProperty);
+        set => SetValue(LayoutStateOptionsProperty, value);
+    }
+
+    // ── LayoutStateStore ──
+
+    /// <summary>Identifies the <see cref="LayoutStateStore"/> bindable property.</summary>
+    public static readonly BindableProperty LayoutStateStoreProperty =
+        Forward(nameof(LayoutStateStore), KumikoDataGrid.LayoutStateStoreProperty);
+
+    /// <summary>Where layouts are kept. Null (the default) uses the store of the platform.</summary>
+    public IKumikoLayoutStore? LayoutStateStore
+    {
+        get => (IKumikoLayoutStore?)GetValue(LayoutStateStoreProperty);
+        set => SetValue(LayoutStateStoreProperty, value);
+    }
+
+    // ── LayoutSaveDelay ──
+
+    /// <summary>Identifies the <see cref="LayoutSaveDelay"/> bindable property.</summary>
+    public static readonly BindableProperty LayoutSaveDelayProperty =
+        Forward(nameof(LayoutSaveDelay), KumikoDataGrid.LayoutSaveDelayProperty);
+
+    /// <summary>How long a change waits for a further one before the layout is saved.</summary>
+    public TimeSpan LayoutSaveDelay
+    {
+        get => (TimeSpan)GetValue(LayoutSaveDelayProperty);
+        set => SetValue(LayoutSaveDelayProperty, value);
+    }
 }

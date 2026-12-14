@@ -42,6 +42,7 @@ public partial class KumikoTreeGrid : UserControl
         FollowGrid();
         InitializeEvents();
         InitializeNodeEvents();
+        InitializeLayoutEvents();
         Content = _grid;
         RegisterPropertyChangedCallback(ContentProperty, OnContentReplaced);
     }

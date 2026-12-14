@@ -109,6 +109,21 @@ public sealed partial class KumikoHierarchySource
         _expansionVersion++;
     }
 
+    /// <summary>The user's own expansion state: the default, and the keys of the nodes that differ from it.</summary>
+    internal (bool ExpandedByDefault, HashSet<object> Toggled) OwnExpansion => _ownExpansion ?? (_expandedByDefault, _toggled);
+
+    /// <summary>Replace the user's own expansion state. The nodes follow with the next build.</summary>
+    internal void RestoreExpansion(bool expandedByDefault, HashSet<object> toggled)
+    {
+        if (_ownExpansion.HasValue)
+        {
+            _ownExpansion = (expandedByDefault, toggled);
+            return;
+        }
+        (_expandedByDefault, _toggled) = (expandedByDefault, toggled);
+        _expansionVersion++;
+    }
+
     /// <summary>Expand or collapse every node, in the state of a filtered view and in the user's own.</summary>
     internal void SetEveryExpanded(bool expanded)
     {
