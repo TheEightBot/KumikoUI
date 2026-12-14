@@ -87,7 +87,7 @@ public sealed class KumikoSemanticsAdapterTests : IDisposable
         ((ISKCanvasView)view).OnPaintSurface(new SKPaintSurfaceEventArgs(_surface, new SKImageInfo(400, 300)));
     }
 
-    private KumikoSemanticTree Tree => _grid.SemanticTree!;
+    private KumikoSemanticTree Tree => _grid.GetSemanticTree()!;
 
     private KumikoSemanticId Cell(int row, int column)
     {
@@ -270,13 +270,13 @@ public sealed class KumikoSemanticsAdapterTests : IDisposable
     [Fact]
     public void TheTree_IsMadeWhenAskedFor_AndOffTakesItAway()
     {
-        Assert.Null(_grid.SemanticTree);
+        Assert.Null(_grid.GetSemanticTree());
         _ = _adapter.Spoken;
-        Assert.NotNull(_grid.SemanticTree);
+        Assert.NotNull(_grid.GetSemanticTree());
 
         _grid.AccessibilityTreeMode = KumikoAccessibilityTreeMode.Off;
         Assert.True(_adapter.Disposed);
-        Assert.Null(_grid.SemanticTree);
+        Assert.Null(_grid.GetSemanticTree());
         Assert.False(_adapter.SpeaksCurrentCell);
         Draw();
     }
@@ -384,7 +384,7 @@ public sealed class KumikoSemanticsAdapterTests : IDisposable
         _grid.AnnounceChanges = true;
 
         Assert.NotNull(Record.Exception(_grid.AnnounceCurrentCell));
-        Assert.Null(_grid.SemanticTree);
+        Assert.Null(_grid.GetSemanticTree());
     }
 
     [Fact]

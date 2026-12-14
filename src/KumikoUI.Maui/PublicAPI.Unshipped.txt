@@ -384,8 +384,8 @@ KumikoUI.Maui.MauiRowMenuItem.Key.set -> void
 KumikoUI.Maui.MauiRowMenuItem.MauiRowMenuItem() -> void
 KumikoUI.Maui.MauiRowMenuItem.Text.get -> string!
 KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
-[KUMIKOEXP001]KumikoUI.Maui.KumikoDataGrid.SemanticTree.get -> KumikoUI.Core.Accessibility.KumikoSemanticTree?
-[KUMIKOEXP001]KumikoUI.Maui.KumikoTreeGrid.SemanticTree.get -> KumikoUI.Core.Accessibility.KumikoSemanticTree?
+[KUMIKOEXP001]KumikoUI.Maui.KumikoDataGrid.GetSemanticTree() -> KumikoUI.Core.Accessibility.KumikoSemanticTree?
+[KUMIKOEXP001]KumikoUI.Maui.KumikoTreeGrid.GetSemanticTree() -> KumikoUI.Core.Accessibility.KumikoSemanticTree?
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AccessibilityTreeMode.get -> KumikoUI.Core.Accessibility.KumikoAccessibilityTreeMode
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AccessibilityTreeMode.set -> void

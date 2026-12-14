@@ -36,7 +36,7 @@ public partial class KumikoDataGrid : IKumikoSemanticsOwner
     /// with their own automation.
     /// </summary>
     [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
-    public KumikoSemanticTree? SemanticTree => _semanticsAdapter?.Tree;
+    public KumikoSemanticTree? GetSemanticTree() => _semanticsAdapter?.Tree;
 
     KumikoSemanticTree IKumikoSemanticsOwner.CreateSemanticTree() =>
         new(new KumikoGridElementSource(_engine) { Name = GridDescription, Description = GridHint ?? GetEmptyViewHint() });

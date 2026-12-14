@@ -185,9 +185,9 @@ public partial class KumikoTreeGrid : ContentView
     /// <summary>The edit session of the cell being edited.</summary>
     public EditSession EditSession => _grid.EditSession;
 
-    /// <inheritdoc cref="KumikoDataGrid.SemanticTree"/>
+    /// <inheritdoc cref="KumikoDataGrid.GetSemanticTree"/>
     [System.Diagnostics.CodeAnalysis.Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
-    public KumikoUI.Core.Accessibility.KumikoSemanticTree? SemanticTree => _grid.SemanticTree;
+    public KumikoUI.Core.Accessibility.KumikoSemanticTree? GetSemanticTree() => _grid.GetSemanticTree();
 
     /// <summary>Repaints the control, for a change nothing reports.</summary>
     public void Invalidate() => _grid.Invalidate();

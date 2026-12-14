@@ -4016,7 +4016,7 @@ A tree is never grouped: it has no grouping properties, and adding a group to it
 
 The filter row and filter panel, column bands, header wrapping, column freezing, cell selection, paste and clear, read-only cells, row edits, undo, row heights and details, tooltips, skeleton rows and zoom have the same properties and events as on `KumikoDataGrid`. The new-item row, pinned items, row dragging, paging, and virtual, remote and incremental sources are not available for a hierarchy: the control has no properties for them, and paging or a virtual source set on its `DataSource` is refused with an exception.
 
-The API is experimental and can change in a minor release. Using it reports `KUMIKOEXP002` until the project suppresses it; see [Experimental API](docs/VERSIONING.md#experimental-api).
+The API is experimental and can change in a minor release. Using it reports `KUMIKOEXP002` until the project suppresses it, and in an Uno app that uses it in XAML also `KUMIKOEXP001`, from the binding code Uno generates for `HierarchyBinding`; see [Experimental API](docs/VERSIONING.md#experimental-api).
 
 ## Paging
 
