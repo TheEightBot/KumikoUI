@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-14
+
+Fixes only: no API, dependency or default changes since 1.0.0. Uno apps should update, because a mouse or finger did not reach the grid in 1.0.0. Two of the fixes are for text that went into a cell without the user typing it there. The release notes list what an upgraded app can notice ([docs/release/1.0.1-release-notes.md](docs/release/1.0.1-release-notes.md)).
+
+### Fixed
+- Uno: the grid takes pointer input again. On Uno 7 the Skia drawing surface is not hit-testable, and the panel around it had no background, so a mouse press or a tap over the grid never reached it: nothing could be selected or edited with a mouse or a finger. The panel now has a transparent background (#496).
+- MAUI on Mac Catalyst: a function key that the grid does not use, such as F5, no longer types an invisible character into the current cell. It replaced the cell's value, and the next key that commits an edit, such as Enter, saved that.
+- Uno on Android: an input method's next word goes behind the last one, and the caret follows what is composed. After a composition that got shorter, as when Japanese kana turn into kanji or a typing error is corrected, the next word landed inside the last one ("日ご本" instead of "日本語").
+- Pressing OK in a column's filter popup no longer drops the conditions of a `FilterDescription` set from code. OK updates only the value selection and keeps `Condition1`, `Condition2` and `Combination`; with every value checked it removes the value list but keeps the conditions. Clear still removes the whole filter, conditions included (#414).
+- `KumikoDataGrid.GroupDescriptions` (MAUI and Uno) follows a grouping change made in the grid: removing a level with the grouping panel chip's remove button now removes it from the bound collection too, so a view model no longer keeps the removed group and brings it back the next time it changes the collection (#418).
+- A column's `HeaderCellStyle.TextAlignment` now aligns the header text (and the text of the column drag ghost) instead of being ignored. Center and Right align within the space left after the sort and filter glyphs. The default is still Left (#415).
+
 ## [1.0.0] - 2026-11-25
 
 The first stable release of all four packages. From this version on the public API follows Semantic Versioning: a breaking change waits for 2.0.0 ([docs/VERSIONING.md](docs/VERSIONING.md)). The changes below are those since 1.0.0-preview.1; coming from 0.2.0, read the [1.0.0-preview.1] section too. Follow-ups planned for 1.0.1 are in the [1.0.1 milestone](https://github.com/TheEightBot/KumikoUI/milestone/5).
@@ -422,7 +434,8 @@ First 1.0 prerelease. All four packages (KumikoUI.Core, KumikoUI.SkiaSharp, Kumi
 
 Versions 0.1.1, 0.1.2 and 0.1.5 were tagged but never published to NuGet.org.
 
-[Unreleased]: https://github.com/TheEightBot/KumikoUI/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/TheEightBot/KumikoUI/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/TheEightBot/KumikoUI/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/TheEightBot/KumikoUI/compare/v1.0.0-preview.1...v1.0.0
 [1.0.0-preview.1]: https://github.com/TheEightBot/KumikoUI/compare/v0.2.0...v1.0.0-preview.1
 [0.2.0]: https://github.com/TheEightBot/KumikoUI/compare/v0.1.10...v0.2.0

@@ -306,7 +306,7 @@ nothing. Package images as `Content`. The README's "Images" section covers the c
 
 ## Known limits
 
-These hold in 1.0.0. Open Uno items are in the [1.0.1 milestone](https://github.com/TheEightBot/KumikoUI/milestone/5); the longer-term plan is in [docs/ROADMAP.md](../ROADMAP.md).
+These hold in 1.0.0 and 1.0.1. Open Uno items are the [issues labeled `area:uno`](https://github.com/TheEightBot/KumikoUI/issues?q=is%3Aissue+is%3Aopen+label%3Aarea%3Auno); the longer-term plan is in [docs/ROADMAP.md](../ROADMAP.md).
 
 - **Verification differs per head.** CI compiles and packs all five heads and the unit tests run the
   platform-independent code on the desktop head. What was checked by hand on each head is in
