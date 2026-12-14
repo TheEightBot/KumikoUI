@@ -113,10 +113,10 @@ internal static class SparklineValues
 
     /// <summary>
     /// The text form of a series: <see cref="KumikoStrings.SparklineDescription"/> with the number of values, the first,
-    /// the last, the lowest and the highest, formatted in <paramref name="culture"/> with the column's format
-    /// ("G5" when it has none). Empty when the cell has no values.
+    /// the last, the lowest and the highest, formatted in <paramref name="culture"/> with <paramref name="format"/>,
+    /// the column's format ("G5" when it has none). Empty when the cell has no values.
     /// </summary>
-    internal static string Describe(object? value, KumikoColumn column, KumikoStrings strings, CultureInfo culture)
+    internal static string Describe(object? value, string? format, KumikoStrings strings, CultureInfo culture)
     {
         double[] buffer = Array.Empty<double>();
         int count = Read(value, ref buffer);
@@ -134,7 +134,7 @@ internal static class SparklineValues
         }
         if (numbers == 0) return string.Empty;
 
-        string format = column.DisplayFormat ?? "G5";
+        format ??= "G5";
         return string.Format(culture, strings.SparklineDescription, numbers.ToString(culture),
             first.ToString(format, culture), last.ToString(format, culture),
             low.ToString(format, culture), high.ToString(format, culture));

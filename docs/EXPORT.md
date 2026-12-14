@@ -87,6 +87,9 @@ the grid shows.
 `ValueMode`:
 
 - `DisplayText`: what the grid shows (numbers and dates as the column's format and the culture write them).
+- The display text is the one the grid shows, so a `Time` or `DateTime` column without a `Format` is written as a short
+  time or a short date and time, and a `Sparkline` column as the description of its values (in both modes: a series has no
+  raw text).
 - `RawValue`: invariant, round-trippable text: numbers with `R`, `DateTime` and `DateTimeOffset` as ISO 8601,
   `DateOnly` as `yyyy-MM-dd`, `TimeOnly` and `TimeSpan` in their invariant forms, booleans as `true` and `false`.
 - `Auto` (default): the format decides: display text for CSV (a CSV for a person who opens it in Excel wants what the

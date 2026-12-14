@@ -68,6 +68,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The empty view does not show while a remote source without rows waits for its answer (#390).
 
 ### Fixed
+- Exports write a `Time` or `DateTime` column without a `Format` as the grid shows it, with the short time or the short date and time. They wrote the seconds too, and an Excel sheet showed the date of a `Time` column.
+- `KumikoViewState` follows and keeps the checked predefined filters of a column (`FilterDescription.PredefinedFilterNames`): a change of only those was not written back or applied, and saving the state as a layout lost them.
+- `KumikoLayoutState.FromJson` loads a layout of a later version that holds an enum value this version does not know, without the filter condition, aggregate, summary row, group or column setting it is in, instead of refusing the whole layout. Version 1.0.0 cannot do that, and refuses a layout with a filter on a time value, which 1.1 saves.
+- A layout saved by 1.0.0 no longer clears a `GroupDescription.SortBySummary` set in code, which it knows nothing about.
 - A search with `SearchFiltersRows` no longer hides rows of a remote source's loaded window, nor reports the matches of the window as the count of the whole query: `SearchMatchCount` is -1 while the server has rows that are not loaded.
 - `KumikoGestureRecognizer` ignores a cancel for a pointer that is not down instead of stopping the fling its release started (#448).
 - The message of a refused value in the last row was cut off at the bottom of the grid; it is now drawn above the cell when there is no room below (#348).

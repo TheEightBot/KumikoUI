@@ -23,18 +23,20 @@ public sealed class KumikoExportSnapshot
     private readonly ExportEntry[] _entries;
     private readonly KumikoExportColumn[] _columns;
     private readonly KumikoComparer _comparer;
+    private readonly KumikoStrings _strings;
     private readonly bool _raw;
     private readonly int _firstDataColumn;
     private readonly string _formatName;
 
     private KumikoExportSnapshot(KumikoExportOptions options, ExportEntry[] entries, KumikoExportColumn[] columns,
-        KumikoComparer comparer, bool raw, KumikoExportValueMode valueMode, string formatName)
+        KumikoComparer comparer, KumikoStrings strings, bool raw, KumikoExportValueMode valueMode, string formatName)
     {
         _formatName = formatName;
         Options = options;
         _entries = entries;
         _columns = columns;
         _comparer = comparer;
+        _strings = strings;
         _raw = raw;
         ValueMode = valueMode;
         int frozen = 0;
@@ -119,9 +121,9 @@ public sealed class KumikoExportSnapshot
 
         var view = source.CaptureExportView(options.Rows, layout, out var allItems);
         var entries = BuildEntries(view, allItems, rowLayout, summaries && !all && selected == null, layout, selected);
+        if (layout == KumikoExportGroupLayout.Columns && !all) AddKeysOfPinnedRows(source, entries);
 
         var columns = new List<KumikoExportColumn>(gridColumns.Count + 2);
-        if (layout == KumikoExportGroupLayout.Columns && !all) AddKeysOfPinnedRows(source, entries);
         if (layout == KumikoExportGroupLayout.Columns && !all)
         {
             for (int level = 0; level < source.GroupDescriptions.Count; level++)
@@ -136,12 +138,10 @@ public sealed class KumikoExportSnapshot
         foreach (var c in gridColumns)
             columns.Add(new KumikoExportColumn(c, options.HeaderSelector?.Invoke(c) ?? c.Header ?? string.Empty, -1));
 
-        return new KumikoExportSnapshot(options, entries, columns.ToArray(), comparer,
+        return new KumikoExportSnapshot(options, entries, columns.ToArray(), comparer, source.Strings,
             valueMode == KumikoExportValueMode.RawValue, valueMode, formatName);
     }
 
-    private static ExportEntry[] BuildEntries(ViewSnapshot? view, System.Collections.IList? allItems, bool rowLayout,
-        bool summaries, KumikoExportGroupLayout layout, HashSet<object>? selected)
     /// <summary>Pinned rows are outside every group (#356): give them the keys of the groups their items belong to.</summary>
     private static void AddKeysOfPinnedRows(KumikoSource source, ExportEntry[] entries)
     {
@@ -157,6 +157,8 @@ public sealed class KumikoExportSnapshot
         }
     }
 
+    private static ExportEntry[] BuildEntries(ViewSnapshot? view, System.Collections.IList? allItems, bool rowLayout,
+        bool summaries, KumikoExportGroupLayout layout, HashSet<object>? selected)
     {
         var entries = new List<ExportEntry>(view?.ViewIndices.Count ?? allItems?.Count ?? 0);
 
@@ -278,7 +280,7 @@ public sealed class KumikoExportSnapshot
 
     /// <summary>
     /// The display text of <paramref name="value"/> for <paramref name="column"/>: its format applied in
-    /// <see cref="Culture"/>. A typed writer uses it as the text of a cell whose format it cannot express.
+    /// <see cref="Culture"/>, as the grid shows it (the description of a sparkline's values). A typed writer uses it as the text of a cell whose format it cannot express.
     /// </summary>
     /// <param name="value">The value.</param>
     /// <param name="column">The column whose format applies.</param>
@@ -286,7 +288,16 @@ public sealed class KumikoExportSnapshot
     public string FormatDisplayText(object? value, KumikoExportColumn column)
     {
         ArgumentNullException.ThrowIfNull(column);
-        return _comparer.Format(value, column.Format);
+        return FormatText(value, column, _comparer, _strings, raw: false);
+    }
+
+    /// <summary>The text of a cell: the display text, or with <paramref name="raw"/> the invariant text of its value.</summary>
+    internal static string FormatText(object? value, KumikoExportColumn column, KumikoComparer comparer, KumikoStrings strings, bool raw)
+    {
+        // A series has no text of its own: its description, in both modes (#401).
+        if (column.ColumnType == KumikoColumnType.Sparkline && value is not string)
+            return Rendering.SparklineValues.Describe(value, column.Format, strings, comparer.Culture);
+        return raw ? KumikoExportText.Invariant(value) : comparer.Format(value, column.Format);
     }
 
     /// <summary>
@@ -305,7 +316,7 @@ public sealed class KumikoExportSnapshot
             if (!columns[c].IsGroupKey) readers[c] = new ItemReader(columns[c].Accessor, columns[c].PropertyName);
         var row = new KumikoExportRow(columns.Length);
         var customizer = ExportCellCustomizer.IsNeeded(Options)
-            ? new ExportCellCustomizer(columns, Options, _comparer, _raw, _formatName)
+            ? new ExportCellCustomizer(columns, Options, _comparer, _strings, _raw, _formatName)
             : null;
 
         if (IncludeHeaders)
@@ -349,7 +360,7 @@ public sealed class KumikoExportSnapshot
                 continue;
             }
             object? value = reader.Read(item);
-            row.Set(c, value, _raw ? KumikoExportText.Invariant(value) : _comparer.Format(value, columns[c].Format));
+            row.Set(c, value, FormatText(value, columns[c], _comparer, _strings, _raw));
         }
     }
 
