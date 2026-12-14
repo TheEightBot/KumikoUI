@@ -63,6 +63,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `KumikoSource.ClearAllFilters` raises `FilterChanging` and `FilterChanged` for every filtered column (#374). Before, it raised neither, so handlers missed the change. A handler that cancels `FilterChanging` now keeps that column's filter.
 - The filter popup asks a remote source that lists distinct values (`KumikoRemoteCapabilities.DistinctValues`) for a column's values, instead of listing only the loaded rows' (#345).
 - The empty view does not show while a remote source without rows waits for its answer (#390).
+- Grouping by a column from the column menu, and removing, moving or adding a level with the grouping panel's chips, are announced to screen readers (`KumikoStrings.AnnounceGroupedBy` and `AnnounceGroupRemoved`), also the chip's remove button that 1.0.0 had (#347). `AnnounceChanges` set to false turns it off with the other announcements.
 
 ### Fixed
 - `KumikoGestureRecognizer` ignores a cancel for a pointer that is not down instead of stopping the fling its release started (#448).
