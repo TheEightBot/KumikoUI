@@ -35,10 +35,26 @@ public static class KumikoTsvFormatter
     {
         // Columns in the order the grid shows them: left-frozen pane, scrolling columns, right-frozen pane.
         var columns = Export.KumikoExportColumns.InPaneOrder(source.Columns.Where(c => c.IsVisible && c.ColumnType != KumikoColumnType.Selection));
-        if (columns.Count == 0) return string.Empty;
+        return Format(source, rows, columns, includeHeaders);
+    }
 
+    /// <summary>Formats the cells of the given visible rows and columns of <paramref name="source"/>.</summary>
+    /// <param name="source">The data source the rows belong to.</param>
+    /// <param name="rows">Visible row indices, written in ascending order; group rows and rows out of range are skipped.</param>
+    /// <param name="columns">The columns, written in this order.</param>
+    /// <param name="includeHeaders">Whether to start with a row of the column headers.</param>
+    /// <returns>The tab-separated text, empty when there is nothing to write.</returns>
+    public static string Format(KumikoSource source, IEnumerable<int> rows, IReadOnlyList<KumikoColumn> columns, bool includeHeaders)
+    {
         var ordered = new List<int>(rows);
         ordered.Sort();
+        return FormatAscending(source, ordered, columns, includeHeaders);
+    }
+
+    /// <summary>The same for rows that are ascending already, which are read one at a time.</summary>
+    internal static string FormatAscending(KumikoSource source, IEnumerable<int> ordered, IReadOnlyList<KumikoColumn> columns, bool includeHeaders)
+    {
+        if (columns.Count == 0) return string.Empty;
 
         var sb = new StringBuilder();
         if (includeHeaders)

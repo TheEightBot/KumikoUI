@@ -222,5 +222,20 @@ internal static class KumikoStringsPtBr
         IconSetMedium = "Médio",
         IconSetHigh = "Alto",
         AnnounceCellWithLevel = "{0} ({1})",
+
+        // #336 cell selection
+        AnnounceCellsSelected = "{0} células selecionadas",
+        AnnounceCellsCopied = "{0} células copiadas",
+        AnnounceCellCopied = "Célula copiada",
+        // #350 paste
+        AnnounceCellsPasted = "{0} células coladas",
+        AnnounceCellPasted = "Célula colada",
+        PasteSeveralRanges = "Não é possível colar várias células em mais de um intervalo",
+        TooManyCells = "Células demais para alterar de uma vez",
+        // #387 cut and clear
+        AnnounceCellsCleared = "{0} células limpas",
+        AnnounceCellCleared = "Célula limpa",
+        RowMenuCut = "Recortar",
+        RowMenuClear = "Limpar conteúdo",
     };
 }

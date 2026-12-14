@@ -82,5 +82,10 @@ public enum HitRegion
     /// The chevron of a tree grid row that has children (#463): a tap expands or collapses it. The hit's row and column
     /// are those of its cell.
     /// </summary>
-    TreeExpander
+    TreeExpander,
+    /// <summary>
+    /// The header above the row drag handles at the left, when cells are selected
+    /// (<see cref="Models.KumikoSelectionModel.Unit"/>): a click selects everything.
+    /// </summary>
+    SelectAllCorner
 }

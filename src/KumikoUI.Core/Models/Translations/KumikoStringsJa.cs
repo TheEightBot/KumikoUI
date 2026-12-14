@@ -222,5 +222,20 @@ internal static class KumikoStringsJa
         IconSetMedium = "中",
         IconSetHigh = "高",
         AnnounceCellWithLevel = "{0}（{1}）",
+
+        // #336 cell selection
+        AnnounceCellsSelected = "{0} 個のセルを選択しました",
+        AnnounceCellsCopied = "{0} 個のセルをコピーしました",
+        AnnounceCellCopied = "セルをコピーしました",
+        // #350 paste
+        AnnounceCellsPasted = "{0} 個のセルに貼り付けました",
+        AnnounceCellPasted = "セルに貼り付けました",
+        PasteSeveralRanges = "複数のセルを複数の範囲に貼り付けることはできません",
+        TooManyCells = "一度に変更するセルが多すぎます",
+        // #387 cut and clear
+        AnnounceCellsCleared = "{0} 個のセルをクリアしました",
+        AnnounceCellCleared = "セルをクリアしました",
+        RowMenuCut = "切り取り",
+        RowMenuClear = "内容をクリア",
     };
 }

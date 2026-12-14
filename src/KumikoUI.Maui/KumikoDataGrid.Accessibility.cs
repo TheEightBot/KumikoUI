@@ -129,7 +129,7 @@ public partial class KumikoDataGrid
 
     private void OnAnnounceTimerTick(object? sender, EventArgs e)
     {
-        if (_editSession.IsEditing) return;
+        if (_editSession.IsEditing || _inputController.IsSelectingCells) return; // a drag is announced when it ends (#336)
         var cell = _selection.CurrentCell;
         if (!cell.IsValid || cell.Column >= _dataSource.Columns.Count || cell.Row >= _dataSource.RowCount) return;
         if (_dataSource.IsGroupHeaderRow(cell.Row)) return;
@@ -140,9 +140,11 @@ public partial class KumikoDataGrid
             Announce(KumikoAnnouncements.SelectionBox(_dataSource.Strings, _selection.IsRowSelected(cell.Row)));
             return;
         }
-        Announce(KumikoAnnouncements.CurrentCell(_dataSource.Strings, column, DisplayColumnIndex(cell.Column), cell.Row,
-            _dataSource.GetCellAnnouncementText(cell.Row, column),
-            _editSession.IsLockedByResolver(_dataSource, cell.Row, column)));
+        Announce(KumikoAnnouncements.WithSelectedCells(
+            KumikoAnnouncements.CurrentCell(_dataSource.Strings, column, DisplayColumnIndex(cell.Column), cell.Row,
+                _dataSource.GetCellAnnouncementText(cell.Row, column),
+                _editSession.IsLockedByResolver(_dataSource, cell.Row, column)),
+            _selection));
     }
 
     private void OnAccessibilitySortChanged(object? sender, SortColumnsChangedEventArgs e)

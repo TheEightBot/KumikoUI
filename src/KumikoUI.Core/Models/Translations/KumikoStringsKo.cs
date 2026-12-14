@@ -222,5 +222,20 @@ internal static class KumikoStringsKo
         IconSetMedium = "보통",
         IconSetHigh = "높음",
         AnnounceCellWithLevel = "{0} ({1})",
+
+        // #336 cell selection
+        AnnounceCellsSelected = "셀 {0}개가 선택됨",
+        AnnounceCellsCopied = "셀 {0}개가 복사됨",
+        AnnounceCellCopied = "셀이 복사됨",
+        // #350 paste
+        AnnounceCellsPasted = "셀 {0}개에 붙여넣음",
+        AnnounceCellPasted = "셀에 붙여넣음",
+        PasteSeveralRanges = "여러 셀을 둘 이상의 범위에 붙여넣을 수 없습니다",
+        TooManyCells = "한 번에 변경하기에는 셀이 너무 많습니다",
+        // #387 cut and clear
+        AnnounceCellsCleared = "셀 {0}개가 지워짐",
+        AnnounceCellCleared = "셀이 지워짐",
+        RowMenuCut = "잘라내기",
+        RowMenuClear = "내용 지우기",
     };
 }

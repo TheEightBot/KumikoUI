@@ -76,6 +76,7 @@ public class AppCompatibilityTests
         HitRegion.FilterPanelClearAll => "FilterPanelClearAll",
         HitRegion.NewItemRow => "NewItemRow",
         HitRegion.TreeExpander => "TreeExpander",
+        HitRegion.SelectAllCorner => "SelectAllCorner",
         _ => throw new ArgumentOutOfRangeException(nameof(region), region, "a new HitRegion: name it here"),
     };
 }

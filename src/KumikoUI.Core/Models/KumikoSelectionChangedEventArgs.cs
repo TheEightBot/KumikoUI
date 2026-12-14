@@ -15,10 +15,29 @@ public sealed class KumikoSelectionChangedEventArgs : EventArgs
         CurrentCell = currentCell;
     }
 
-    /// <summary>The items that joined the selection.</summary>
+    /// <summary>The args of a cell selection change.</summary>
+    internal KumikoSelectionChangedEventArgs(IReadOnlyList<object> addedItems, IReadOnlyList<object> removedItems,
+        IReadOnlyList<int> selectedRows, CellPosition currentCell, KumikoSelectionUnit unit, KumikoCellSelection cellSelection)
+        : this(addedItems, removedItems, selectedRows, currentCell)
+    {
+        Unit = unit;
+        CellSelection = cellSelection;
+    }
+
+    /// <summary>What the grid selects: rows, or ranges of cells.</summary>
+    public KumikoSelectionUnit Unit { get; }
+
+    /// <summary>The selected cells after the change; empty with <see cref="KumikoSelectionUnit.Row"/>.</summary>
+    public KumikoCellSelection CellSelection { get; } = KumikoCellSelection.Empty;
+
+    /// <summary>
+    /// The items that joined the selection. With a cell unit: the items of the rows that became fully selected, worked
+    /// out when the list is first read.
+    /// </summary>
     public IReadOnlyList<object> AddedItems { get; }
 
-    /// <summary>The items that left the selection (deselected, or no longer visible).</summary>
+    /// <summary>The items that left the selection (deselected, or no longer visible); with a cell unit, whose
+    /// rows are no longer fully selected.</summary>
     public IReadOnlyList<object> RemovedItems { get; }
 
     /// <summary>The visible rows of all selected items after the change, in ascending order.</summary>

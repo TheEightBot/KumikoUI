@@ -222,5 +222,20 @@ internal static class KumikoStringsZhHans
         IconSetMedium = "中",
         IconSetHigh = "高",
         AnnounceCellWithLevel = "{0}（{1}）",
+
+        // #336 cell selection
+        AnnounceCellsSelected = "已选择 {0} 个单元格",
+        AnnounceCellsCopied = "已复制 {0} 个单元格",
+        AnnounceCellCopied = "已复制单元格",
+        // #350 paste
+        AnnounceCellsPasted = "已粘贴 {0} 个单元格",
+        AnnounceCellPasted = "已粘贴单元格",
+        PasteSeveralRanges = "无法将多个单元格粘贴到多个区域",
+        TooManyCells = "一次更改的单元格过多",
+        // #387 cut and clear
+        AnnounceCellsCleared = "已清除 {0} 个单元格",
+        AnnounceCellCleared = "已清除单元格",
+        RowMenuCut = "剪切",
+        RowMenuClear = "清除内容",
     };
 }

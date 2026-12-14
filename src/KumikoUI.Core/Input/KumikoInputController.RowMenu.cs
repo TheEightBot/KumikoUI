@@ -85,7 +85,7 @@ public sealed partial class KumikoInputController
         var column = columnIndex >= 0 && columnIndex < columns.Count ? columns[columnIndex] : null;
 
         // As a click would: the menu acts on the selection, so the current row is selected when it is not
-        if (!group && !selection.IsRowSelected(row)) selection.HandleRowSelection(row, shift: false, control: false);
+        if (!group) selection.SelectForContextMenu(row, columnIndex, KumikoSelectionChangeReason.Keyboard);
         EnsureCurrentCellVisible(scroll, selection, style, columns, dataSource);
         OpenRowMenu(row, column, column == null ? -1 : columnIndex,
             group ? HitRegion.GroupHeaderRow : HitRegion.Cell, point: null, KumikoPointerDeviceType.Mouse,
@@ -196,7 +196,7 @@ public sealed partial class KumikoInputController
         else
         {
             int selectedCount = selection.SelectedRows.Count(r => IsDataRow(dataSource, r));
-            bool canCopy = selectedCount > 0 && (Clipboard != null || ClipboardCopyRequested != null);
+            bool canCopy = (selection.SelectsCells ? !selection.CellSelection.IsEmpty : selectedCount > 0) && (Clipboard != null || ClipboardCopyRequested != null);
             items.Add(new DrawnMenuItem(KumikoRowMenuItems.Copy, strings.RowMenuCopy,
                 () => CopyFromRowMenu(withHeaders: false, selection, dataSource))
             {
@@ -207,6 +207,17 @@ public sealed partial class KumikoInputController
             {
                 IsEnabled = canCopy,
             });
+
+            if (CanClearByKey(selection)) // the items say what the keys do (#387)
+            {
+                items.Add(new DrawnMenuItem(KumikoRowMenuItems.Cut, strings.RowMenuCut,
+                    () => CutSelection(scroll, selection, style, dataSource))
+                {
+                    IsEnabled = canCopy,
+                });
+                items.Add(new DrawnMenuItem(KumikoRowMenuItems.Clear, strings.RowMenuClear,
+                    () => ClearSelectedCells(scroll, selection, style, dataSource)));
+            }
 
             bool canEdit = column != null && columnIndex >= 0 && CanEditFromRowMenu(column) &&
                 !_editSession!.IsLockedByResolver(dataSource, row, column); // #358
@@ -297,6 +308,14 @@ public sealed partial class KumikoInputController
     /// <summary>Copies the selection, with or without the header row, and announces how many rows went.</summary>
     private void CopyFromRowMenu(bool withHeaders, KumikoSelectionModel selection, KumikoSource dataSource)
     {
+        if (selection.SelectsCells)
+        {
+            long cells = CellBlock.ToCopy(selection)?.CellCount ?? 0;
+            if (CopyRows(selection, dataSource, withHeaders))
+                Announce(KumikoAnnouncements.CellsCopied(dataSource.Strings, cells, dataSource.Culture));
+            return;
+        }
+
         int rows = selection.SelectedRows.Count(r => IsDataRow(dataSource, r));
         if (CopyRows(selection, dataSource, withHeaders))
             Announce(KumikoAnnouncements.RowsCopied(dataSource.Strings, rows, dataSource.Culture));

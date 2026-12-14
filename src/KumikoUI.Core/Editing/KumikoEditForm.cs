@@ -444,7 +444,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         return column.ResolvePath(item.GetType()).CanWrite(item);
     }
 
-    private static KumikoEditFormChoice[] ChoicesOf(KumikoColumn column)
+    internal static KumikoEditFormChoice[] ChoicesOf(KumikoColumn column)
     {
         var choices = new List<KumikoEditFormChoice>();
         foreach (var entry in column.EditorItems!)

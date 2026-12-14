@@ -8,6 +8,13 @@ public sealed partial class KumikoInputController
     // The selection mode as of the last pointer event, so hover feedback can tell a usable box from a dimmed one
     private KumikoSelectionMode _selectionMode = KumikoSelectionMode.Extended;
 
+    // The selection as of the last pointer event, for the rows whose box is disabled (KumikoSelectionModel.CanSelectItem)
+    private KumikoSelectionModel? _pointerSelection;
+
+    /// <summary>Whether a tap on the box of data row <paramref name="row"/> does something.</summary>
+    private bool CanToggleRowBox(int row) =>
+        _pointerSelection is not { CanSelectItem: not null } model || model.IsSelectableRow(row) || model.IsRowSelected(row);
+
     /// <summary>
     /// Raised after a tap on the check-all box of a selection column's header changed the selection. The argument is
     /// <c>true</c> when it selected every row and <c>false</c> when it cleared the selection. The MAUI and Uno grids
@@ -90,7 +97,7 @@ public sealed partial class KumikoInputController
         var current = selection.CurrentCell;
         if (!current.IsValid || ColumnAt(dataSource, current.Column)?.ColumnType != KumikoColumnType.Selection)
             return false;
-        selection.HandleCheckBoxToggle(current.Row, shift);
+        selection.HandleCheckBoxToggle(current.Row, shift, KumikoSelectionChangeReason.Keyboard);
         Redraw();
         return true;
     }

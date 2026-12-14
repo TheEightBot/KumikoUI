@@ -116,7 +116,7 @@ public sealed partial class KumikoInputController
             if (!onEditedCell)
             {
                 if (!CommitEditBeforeViewChange(dataSource, selection, row)) return true;
-                if (!selection.IsRowSelected(row)) selection.HandleRowSelection(row, shift: false, control: false);
+                selection.SelectForContextMenu(row, hit.ColumnIndex, KumikoSelectionChangeReason.Pointer);
                 if (hit.ColumnIndex >= 0) selection.CurrentCell = new CellPosition(row, hit.ColumnIndex);
                 Redraw();
             }

@@ -87,4 +87,15 @@ public enum KumikoKeyCommand
     ExtendFirstCell,
     /// <summary>Moves to the last column of the last row and extends the selection.</summary>
     ExtendLastCell,
+
+    /// <summary>
+    /// Cuts the selected cells (<see cref="KumikoInputController.CutSelection"/>) when
+    /// <see cref="KumikoInputController.AllowCellClearing"/> is on; with nothing to cut the key is left unhandled.
+    /// </summary>
+    Cut,
+    /// <summary>
+    /// Pastes the clipboard's text into the cells (<see cref="KumikoInputController.PasteAsync"/>) when
+    /// <see cref="KumikoInputController.AllowPasting"/> is on; otherwise the key is left unhandled.
+    /// </summary>
+    Paste,
 }

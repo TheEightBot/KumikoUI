@@ -28,10 +28,14 @@
                               Toggled="OnColumnToggled" />
                 <ToggleSwitch x:Name="rowClickSwitch" IsOn="True" OnContent="Select on row tap" OffContent="Select on row tap"
                               Toggled="OnRowClickToggled" />
+                <ToggleSwitch x:Name="lockSwitch" OnContent="Lock done tasks" OffContent="Lock done tasks"
+                              Toggled="OnLockToggled" />
                 <Button Content="None" Click="OnModeClicked" Tag="None" />
                 <Button Content="Single" Click="OnModeClicked" Tag="Single" />
                 <Button Content="Multiple" Click="OnModeClicked" Tag="Multiple" />
                 <Button Content="Extended" Click="OnModeClicked" Tag="Extended" />
+                <Button Content="Select rows" Click="OnUnitClicked" Tag="Row" />
+                <Button Content="Select cells" Click="OnUnitClicked" Tag="Cell" />
             </StackPanel>
         </ScrollViewer>
 
@@ -39,6 +43,7 @@
                                Grid.Row="2"
                                ShowSelectionColumn="True"
                                GridSelectionMode="Multiple"
+                               AllowPasting="True"
                                AllowSorting="True"
                                GridDescription="Tasks with a column of selection check boxes">
             <kumiko:KumikoDataGrid.Columns>

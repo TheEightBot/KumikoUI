@@ -312,6 +312,7 @@ public sealed partial class KumikoInputController
     public bool IsAutoScrolling =>
         (_isDraggingRow && !InertialScroller.IsZero(_autoScrollVelocityY))
         || (_isDraggingColumn && !InertialScroller.IsZero(_autoScrollVelocityX))
+        || (IsSelectingCells && !(InertialScroller.IsZero(_autoScrollVelocityX) && InertialScroller.IsZero(_autoScrollVelocityY)))
         || IsPagingScrollBar;
 
     /// <summary>
@@ -431,6 +432,8 @@ public sealed partial class KumikoInputController
         var columns = dataSource.Columns;
         int totalRows = dataSource.RowCount;
         _selectionMode = selection.Mode;
+        _pointerSelection = selection;
+        _hitTester.HasSelectAllCorner = HasSelectAllCorner(selection);
 
         switch (action)
         {
@@ -529,6 +532,7 @@ public sealed partial class KumikoInputController
         _feedback.ClearHover();
         _feedback.EndPress();
         _animations.StopAll();
+        EndCellGesture();
         StopPullGesture(); // KumikoInputController.PullToRefresh.cs
         ResetScrollBars();
         AbortSwipe(); // KumikoInputController.Swipe.cs
@@ -695,7 +699,8 @@ public sealed partial class KumikoInputController
     /// column header drag holds it in a left or right edge band of the scrolling columns
     /// (<see cref="IsAutoScrolling"/>), scroll toward that edge by the band's speed times
     /// <paramref name="frameIntervalMs"/>. The ghost stays under the pointer, so the drop target follows the rows or
-    /// columns scrolling by. A press held on a scroll bar's track pages the same way, toward the pointer. Returns true while it keeps scrolling; false when there is nothing to do or the content edge was
+    /// columns scrolling by; a drag that selects cells near or beyond an edge of the cells extends the range as it
+    /// scrolls. A press held on a scroll bar's track pages the same way, toward the pointer. Returns true while it keeps scrolling; false when there is nothing to do or the content edge was
     /// reached (autoscroll then waits for the pointer to move again). Call it from the frame loop or timer that runs
     /// <see cref="UpdateInertialScroll"/>; it allocates nothing.
     /// </summary>
@@ -708,6 +713,7 @@ public sealed partial class KumikoInputController
         if (IsPagingScrollBar) return StepScrollBarPaging(scroll, frameIntervalMs);
 
         float seconds = Math.Max(0, frameIntervalMs) / 1000f;
+        if (IsSelectingCells) return StepCellAutoScroll(scroll, seconds); // KumikoInputController.CellSelection.cs
         float oldX = scroll.OffsetX, oldY = scroll.OffsetY;
         if (_isDraggingColumn)
         {
@@ -741,6 +747,7 @@ public sealed partial class KumikoInputController
         KumikoSource dataSource)
     {
         _inertialScroller.Reset();
+        EndCellGesture();
         _isPanning = false;
         _isResizingColumn = false;
         _isDraggingColumn = false;
@@ -820,6 +827,7 @@ public sealed partial class KumikoInputController
         // A press on a row's drag handle: the drag starts as soon as it moves, whatever the device or direction.
         if (hit.Region == HitRegion.RowDragHandle && style.ShowRowDragHandle && IsDataRow(dataSource, hit.RowIndex))
             _armedDragRow = hit.RowIndex;
+        BeginCellGesture(e, hit, selection, dataSource); // the cell units select on the press (#336)
 
         e.Handled = true;
     }
@@ -908,6 +916,8 @@ public sealed partial class KumikoInputController
             e.Handled = true;
             return;
         }
+
+        if (TryMoveCellGesture(e, scroll, selection, style, dataSource)) return; // drag-select (#336)
 
         float dx = _lastPanX - e.X;
         float dy = _lastPanY - e.Y;
@@ -1055,7 +1065,7 @@ public sealed partial class KumikoInputController
             case HitRegion.Cell when column?.ColumnType == KumikoColumnType.Selection && row >= 0 &&
                                      row < dataSource.RowCount && !dataSource.IsNonDataRow(row):
                 // The whole cell is the box's target, unless the mode has no selection
-                return _selectionMode == KumikoSelectionMode.None ? FeedbackTarget.None
+                return _selectionMode == KumikoSelectionMode.None || !CanToggleRowBox(row) ? FeedbackTarget.None
                     : new FeedbackTarget(HitRegion.Cell, row, columnIndex, -1, 0);
             case HitRegion.Cell when column != null && row >= 0 && row < dataSource.RowCount && !dataSource.IsNonDataRow(row):
                 if (GetInteractiveRenderer(column) is { } interactive)
@@ -1179,6 +1189,8 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (TryEndCellGesture(e, scroll, selection, style, dataSource)) return; // drag-select (#336)
+
         if (_isPanning)
         {
             _isPanning = false;
@@ -1239,6 +1251,7 @@ public sealed partial class KumikoInputController
         }
 
         if (TryHandleTreeExpanderRelease(e, hit, scroll, selection, style, dataSource)) return; // KumikoInputController.Tree.cs
+        if (TryHandleStripRelease(e, hit, selection, dataSource)) return;
 
         if (hit.Region == HitRegion.GroupSummaryRow || hit.Region == HitRegion.TableSummaryRow ||
             hit.Region == HitRegion.RowDragHandle)
@@ -1289,7 +1302,7 @@ public sealed partial class KumikoInputController
             bool ctrl = (e.Modifiers & InputModifiers.Control) != 0;
             bool shift = (e.Modifiers & InputModifiers.Shift) != 0;
 
-            if (AllowSorting)
+            if (!TrySelectClickedColumn(e, hit, selection) && AllowSorting)
             {
                 if (ctrl || shift)
                     dataSource.ToggleMultiSort(hit.Column);
@@ -1311,9 +1324,9 @@ public sealed partial class KumikoInputController
             // commits an open edit and clears the selection; a refused commit keeps both.
             _lastTapToggledCell = CellPosition.Invalid;
             if (CommitEditBeforeViewChange(dataSource, selection) &&
-                (selection.CurrentCell.IsValid || selection.SelectedItems.Count > 0))
+                (selection.CurrentCell.IsValid || selection.HasSelection))
             {
-                selection.Clear();
+                selection.Clear(KumikoSelectionChangeReason.Pointer);
                 Redraw();
             }
             e.Handled = true;
@@ -1331,9 +1344,6 @@ public sealed partial class KumikoInputController
 
         if (hit.Region == HitRegion.Cell && hit.RowIndex >= 0)
         {
-            bool shift = (e.Modifiers & InputModifiers.Shift) != 0;
-            bool ctrl = (e.Modifiers & InputModifiers.Control) != 0;
-
             // If editing, click outside editor → commit and continue to select. A refused commit keeps the
             // editor open with its message, and the selection where it is.
             if (!CommitEditBeforeViewChange(dataSource, selection, hit.RowIndex))
@@ -1342,8 +1352,7 @@ public sealed partial class KumikoInputController
                 return;
             }
 
-            selection.HandleRowSelection(hit.RowIndex, shift, ctrl);
-            selection.CurrentCell = new CellPosition(hit.RowIndex, hit.ColumnIndex);
+            bool acts = SelectClickedCell(e, hit, selection); // false: Shift, Ctrl or Cmd on a cell only selects (#336)
 
             var tappedItem = dataSource.GetItem(hit.RowIndex);
             RowTapped?.Invoke(this, new RowTappedEventArgs(hit.RowIndex, hit.ColumnIndex, tappedItem));
@@ -1367,7 +1376,7 @@ public sealed partial class KumikoInputController
                 _lastTapToggledCell = CellPosition.Invalid;
 
                 // Double-tap edit trigger
-                if (_editSession != null && hit.Column != null && GetInteractiveRenderer(hit.Column) == null &&
+                if (acts && _editSession != null && hit.Column != null && GetInteractiveRenderer(hit.Column) == null &&
                     (GetEffectiveEditTriggers(hit.Column) & EditTrigger.DoubleTap) != 0)
                 {
                     if (isBooleanCell)
@@ -1381,7 +1390,7 @@ public sealed partial class KumikoInputController
                     }
                 }
             }
-            else if (e.ClickCount == 1 && hit.Column != null)
+            else if (acts && e.ClickCount == 1 && hit.Column != null)
             {
                 _lastTapToggledCell = CellPosition.Invalid;
 
@@ -1428,6 +1437,7 @@ public sealed partial class KumikoInputController
         if (EndScrollBarPress(e)) return;
         _editorConsumedPointerDown = false;
         _headerLongPressColumn = -1;
+        EndCellGesture(); // keeps the range reached so far
 
         if (_isResizingColumn)
         {
@@ -1511,7 +1521,7 @@ public sealed partial class KumikoInputController
     {
         // A long press that arrives after the press became a pan or a drag (the host's timer allows a little
         // movement) belongs to that gesture: it neither selects nor edits.
-        if (_isPanning || _isDraggingRow || _isDraggingColumn || _isResizingColumn || _scrollBarPress != ScrollBarAxis.None)
+        if (_isPanning || _isDraggingRow || _isDraggingColumn || _isResizingColumn || IsSelectingCells || _scrollBarPress != ScrollBarAxis.None)
         {
             e.Handled = true;
             return;
@@ -1560,6 +1570,8 @@ public sealed partial class KumikoInputController
                 e.Handled = true;
                 return;
             }
+
+            if (TryHoldCell(e, hit, selection, dataSource)) return; // moving extends, lifting asks for the menu (#336)
 
             if (RequestContext(KumikoContextTrigger.LongPress, e, hit, selection, dataSource, scroll, style))
             {

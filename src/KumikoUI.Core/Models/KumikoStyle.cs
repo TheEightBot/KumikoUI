@@ -169,6 +169,13 @@ public sealed partial class KumikoStyle
     public KumikoColor CurrentCellBorderColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Focus;
     /// <summary>Border width of the current cell indicator in pixels.</summary>
     public float CurrentCellBorderWidth { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.FocusWidth;
+    /// <summary>
+    /// Color of the outline around the active range when cells are selected (<see cref="KumikoSelectionModel.Unit"/>).
+    /// <c>null</c> (the default) draws it in <see cref="CurrentCellBorderColor"/>.
+    /// </summary>
+    public KumikoColor? SelectionBorderColor { get; set => Set(ref field, value); }
+    /// <summary>Width in pixels of the outline around the active range; 0 draws none. Default 1.</summary>
+    public float SelectionBorderWidth { get; set => Set(ref field, value); } = 1f;
 
     /// <summary>General accent color used for interactive elements (checkmarks, etc.).</summary>
     public KumikoColor AccentColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Accent;

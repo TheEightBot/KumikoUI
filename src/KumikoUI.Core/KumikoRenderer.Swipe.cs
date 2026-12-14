@@ -57,6 +57,7 @@ public sealed partial class KumikoRenderer
         ctx.ClipRect(new KumikoRect(pane.Left, 0, pane.Width, scroll.ViewportHeight));
         DrawRows(ctx, dataSource, cols, row, row, scroll, selection, style, mode, frozenWidth, editSession,
             topSummaryHeight, frozenRowCount);
+        DrawActiveRangeOutline(ctx, dataSource, cols, row, row, scroll, style, topSummaryHeight, frozenRowCount);
         if (selection.CurrentCell.IsValid && selection.CurrentCell.Row == row)
             DrawCurrentCellBorder(ctx, cols, scroll, selection, style, mode, frozenWidth, dataSource, topSummaryHeight,
                 frozenRowCount);

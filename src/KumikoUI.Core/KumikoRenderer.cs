@@ -299,6 +299,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
         _paintCache.Update(style);
         BeginSelectionColumnFrame(selection);
+        BeginCellSelectionFrame(dataSource, selection);
         _search.BeginFrame(dataSource, selection);
         CaptureFeedback(scroll, style, groupPanelOffset);
 
@@ -657,6 +658,7 @@ public sealed partial class KumikoRenderer : IDisposable
     {
         DrawRows(ctx, dataSource, cols, firstRow, lastRow, scroll, selection, style, mode, frozenWidth, editSession,
             topSummaryHeight, frozenRowCount);
+        DrawActiveRangeOutline(ctx, dataSource, cols, firstRow, lastRow, scroll, style, topSummaryHeight, frozenRowCount);
         int currentRow = selection.CurrentCell.Row;
         bool currentInBand = currentRow < frozenRowCount || (currentRow >= firstRow && currentRow <= lastRow) ||
                              (_slideAnchor < 0 && currentRow > lastRow) || (_slideAnchor < 0 && currentRow < firstRow);
@@ -865,7 +867,7 @@ public sealed partial class KumikoRenderer : IDisposable
             dynamicRowStyle = ApplyRowRules(dynamicRowStyle, row, dataItem, dataSource); // #369
 
             bool isFrozenLeft = freezeMode == ColumnFreezeMode.Left;
-            bool isSelected = selection.IsRowSelected(row);
+            bool isSelected = selection.DrawsRowSelected(row);
             bool isFocused = hasCurrentRow && row == currentRow;
 
             // Resolve row background — prefer cached PaintCache instances for common cases
@@ -926,8 +928,13 @@ public sealed partial class KumikoRenderer : IDisposable
     {
         var expanderColumn = dataSource.TreeExpanderColumn; // null unless the source is a tree
         bool isContext = expanderColumn != null && IsTreeContextRow(dataSource, row);
+        bool isRowFilled = isSelected;
+        var selectedColumns = _cellSelection?.SelectedColumnsOf(row); // the selected cells of the row (#336)
         foreach (var (col, colX, origIdx) in visibleCols)
         {
+            if (_cellSelection != null)
+                isSelected = selectedColumns?.Contains(_displayPositions[origIdx]) == true ||
+                             (col.ColumnType == KumikoColumnType.Selection && _cellSelection.IsRowSelected(row));
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
 
             // A selection column has no value: its box shows whether the row is selected
@@ -951,6 +958,8 @@ public sealed partial class KumikoRenderer : IDisposable
                 _cellBackground.Color = colCellStyle.BackgroundColor.Value;
                 ctx.FillRect(new KumikoRect(screenX, rowY, col.Width, rowHeight), _cellBackground);
             }
+            if (isSelected && !isRowFilled && col.ColumnType != KumikoColumnType.Selection)
+                ctx.FillRect(new KumikoRect(screenX, rowY, col.Width, rowHeight), _paintCache.SelectionBackground);
 
             if (outcome.HasBar) DrawDataBar(ctx, screenX, rowY, col.Width, rowHeight, in outcome);
             if (_flashes != null) DrawValueFlash(ctx, dataItem, col, screenX, rowY, col.Width, rowHeight); // #399
@@ -1032,7 +1041,7 @@ public sealed partial class KumikoRenderer : IDisposable
             KumikoRowStyle? dynamicRowStyle = style.RowStyleResolver?.Invoke(dataItem);
             dynamicRowStyle = ApplyRowRules(dynamicRowStyle, row, dataItem, dataSource); // #369
 
-            bool isSelected = selection.IsRowSelected(row);
+            bool isSelected = selection.DrawsRowSelected(row);
             bool isFocused = hasCurrentRow && row == currentRow;
 
             // Resolve frozen row background — prefer cached PaintCache instances
@@ -1073,6 +1082,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
             FlushBorders(ctx); // #400: over the row's own grid line
         }
+        DrawActiveRangeOutline(ctx, dataSource, visibleCols, 0, frozenRowCount - 1, scroll, style, topSummaryHeight, frozenRowCount);
     }
 
     /// <summary>

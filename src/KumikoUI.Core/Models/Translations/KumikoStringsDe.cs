@@ -223,5 +223,20 @@ internal static class KumikoStringsDe
         IconSetMedium = "Mittel",
         IconSetHigh = "Hoch",
         AnnounceCellWithLevel = "{0} ({1})",
+
+        // #336 cell selection
+        AnnounceCellsSelected = "{0} Zellen ausgewählt",
+        AnnounceCellsCopied = "{0} Zellen kopiert",
+        AnnounceCellCopied = "Zelle kopiert",
+        // #350 paste
+        AnnounceCellsPasted = "{0} Zellen eingefügt",
+        AnnounceCellPasted = "Zelle eingefügt",
+        PasteSeveralRanges = "Mehrere Zellen können nicht in mehr als einen Bereich eingefügt werden",
+        TooManyCells = "Zu viele Zellen für eine Änderung",
+        // #387 cut and clear
+        AnnounceCellsCleared = "{0} Zellen geleert",
+        AnnounceCellCleared = "Zelle geleert",
+        RowMenuCut = "Ausschneiden",
+        RowMenuClear = "Inhalte löschen",
     };
 }

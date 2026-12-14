@@ -72,6 +72,11 @@ public sealed class KumikoKeyBindings
             table.Add(KumikoKey.ContextMenu, mods, KumikoKeyCommand.OpenContextMenu);
             if (control) table.Add(KumikoKey.A, mods, KumikoKeyCommand.SelectAll);
             if (command) table.Add(KumikoKey.C, mods, KumikoKeyCommand.Copy);
+            if (command && (mods & InputModifiers.Alt) == 0)
+            {
+                table.Add(KumikoKey.X, mods, KumikoKeyCommand.Cut);
+                table.Add(KumikoKey.V, mods, KumikoKeyCommand.Paste);
+            }
         }
 
         // Delete deletes rows alone, Backspace with Command (and not with Shift or Alt); every other combination is a

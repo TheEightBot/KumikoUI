@@ -2142,6 +2142,12 @@ public sealed partial class KumikoSource : IDisposable
     }
 
     /// <summary>
+    /// The keys of the rows as of the last <see cref="ViewChanged"/>; null while nobody listens. The array is never
+    /// changed: a structural change replaces it.
+    /// </summary>
+    internal object?[]? NotifiedRowKeys => _rowKeys;
+
+    /// <summary>
     /// The key of one visible row (see <see cref="GetRowKeys"/>), or null when the row is out of range.
     /// </summary>
     internal object? GetRowKey(int visibleRow)

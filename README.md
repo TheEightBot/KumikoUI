@@ -91,7 +91,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | Grouping | Nested groups, expand and collapse, sticky group headers, a grouping panel with chips |
 | Summaries | Table (top or bottom, bottom pinned as a footer by default), group and caption summaries: Sum, Average, Count, Min, Max, StdDev, StdDevPop, Var, VarPop, DistinctCount, Custom |
 | Editing | Text, numeric, date, combo box, picker and custom editors; input masks, validators and formatters on text editors; edit triggers per grid and per column; typed conversion and validation with messages |
-| Selection | None, Single, Multiple, Extended; item-based, so it survives sort, filter and regrouping; MVVM-bindable |
+| Selection | Rows, or ranges of cells; None, Single, Multiple, Extended; item-based, so it survives sort, filter and regrouping; MVVM-bindable |
 | Rows | Drag and drop reorder by handle or by row; fixed or auto row height sized to wrapped text, with a per-row height resolver ([Row height](#row-height)) |
 | Interaction | Hover and pressed feedback, short transitions (group expand and collapse, column drag), momentum presets for iOS, Android and desktop, optional haptics, and a context-menu event; every timing is listed in [docs/INTERACTION.md](docs/INTERACTION.md) |
 | Scrolling | Touch, wheel, trackpad and keyboard; overlay scroll bars that fade, drag and page; `ScrollToRow`, `ScrollToItem` and `ScrollToColumn`; bindable `VerticalOffset` and `HorizontalOffset`; a `Scrolled` event; optional content zoom with pinch and Ctrl/Cmd + wheel |
@@ -2054,7 +2054,7 @@ source.Strings = KumikoStrings.Default with
 | `Multiple` | Each tap toggles the item |
 | `Extended` (default) | A tap selects one item, Shift extends a range, Ctrl toggles |
 
-Selection is by row and tracks **items**, not row numbers: after a sort, filter, regroup or collection change the same items stay selected (items that are filtered out or removed leave the selection), and the current cell stays on its item and column. Group header and summary rows are never selected. Cell selection is planned for 1.x (#108).
+Selection is by row and tracks **items**, not row numbers: after a sort, filter, regroup or collection change the same items stay selected (items that are filtered out or removed leave the selection), and the current cell stays on its item and column. Group header and summary rows are never selected. To select cells instead of rows, see [Selecting cells](#selecting-cells).
 
 A tap on the empty part of the rows area (below the last row or right of the last column) commits an open edit and clears the selection and the current cell. Set `ClearSelectionOnEmptyAreaTap="False"` to keep them.
 
@@ -2076,6 +2076,70 @@ selection.SelectionChanged += (_, e) =>
     // e.AddedItems, e.RemovedItems, e.SelectedRows, e.CurrentCell
 };
 ```
+
+### Choosing what can be selected
+
+`CanSelectItem` gets a row's item and returns false for one that must never be selected, such as an inactive record:
+
+```csharp
+kumiko.CanSelectItem = item => ((Employee)item).IsActive;
+
+employee.IsActive = false;
+kumiko.RefreshSelectability(); // the rule's answer changed: drop the rows it rejects now
+```
+
+The rule holds for every way to select: taps, Ctrl and Shift, the keyboard, Ctrl+A, the selection column, `Selection` methods and bindings. A range or a select-all takes the rows it can and skips the rest. The current cell can still rest on such a row, so it can be read, copied from and edited: a tap or an arrow key moves there and leaves the selection as it was. In a selection column its box is drawn dimmed, and the header box is checked when every row that can be selected is. A row menu opened on it clears the selection, so Copy and Delete never act on rows elsewhere. An item your view model adds to a bound `SelectedItems` list is removed from the list again.
+
+To refuse a particular change instead, handle `SelectionChanging` (or bind `SelectionChangingCommand`, which gets the same arguments) and set `Cancel`:
+
+```csharp
+kumiko.SelectionChanging += (_, e) =>
+{
+    // e.AddedItems, e.RemovedItems, e.Reason (Pointer, Keyboard, SelectAll, Programmatic or Binding)
+    if (kumiko.Selection.SelectedItems.Count + e.AddedItems.Count - e.RemovedItems.Count > 10)
+        e.Cancel = true;
+};
+```
+
+A canceled change raises no `SelectionChanged` and leaves the bound properties as they were; a bound list is put back. The event is not raised for items that leave the selection because they left the view (filtered out or removed), and the selection cannot be changed from inside a handler.
+
+### Selecting cells
+
+Set `GridSelectionUnit` to select cells, one at a time or as ranges, as a spreadsheet does:
+
+```xml
+<kumiko:KumikoDataGrid GridSelectionUnit="Cell" />
+```
+
+| `KumikoSelectionUnit` | What is selected |
+|---|---|
+| `Row` (default) | Whole rows, as described above |
+| `Cell` | Cells and ranges of cells |
+| `RowOrCell` | The same, for grids where whole rows matter too: fully selected rows are highlighted over the full width, Space toggles a row, and with `AllowDeleting` on the Delete key deletes rows while nothing but whole rows is selected |
+
+`GridSelectionMode` still says how much: one cell (`Single`), a toggle per tap (`Multiple`) or ranges (`Extended`). In `Extended` mode:
+
+- A click selects a cell. Drag, or Shift-click, selects a range; Ctrl (Cmd) starts another one, and Ctrl-clicking a selected cell takes it out. Dragging past an edge scrolls.
+- With a finger, long-press a cell and drag; a drag without the long press scrolls as always. With `AllowRowDragDrop` on, the long press drags the row instead.
+- A click on a row's drag handle selects the row, and on the corner above the handles everything. `HeaderClickAction="SelectColumn"` makes a click on a column header select the column instead of sorting it.
+- Shift with the arrows, Home, End, Page Up and Page Down extends the range; Ctrl (Cmd) with an arrow goes to the first or last row or column. Ctrl+Space widens the range to its whole columns, Shift+Space to its whole rows, and Ctrl/Cmd+A selects everything.
+
+The selected cells are filled with `SelectionColor`, and the range that keys and drags change has an outline (`SelectionBorderColor`, `SelectionBorderWidth`).
+
+A range is a rectangle on the screen, across frozen panes and group rows alike (group rows hold no cells). It stays on its items and columns: after a sort, a filter or a regroup the same cells are selected, in as many rectangles as that takes, and cells whose row or column is hidden or removed leave the selection. Whole columns and select-all take in rows that arrive later. Only the rectangles are stored, so selecting everything in a grid with a million rows costs nothing.
+
+```csharp
+var selection = kumiko.Selection;
+selection.SelectRange(new CellPosition(0, 1), new CellPosition(9, 3)); // visible row, index into Columns
+selection.AddRange(KumikoCellRange.EntireColumns(2, 2));               // ranges count columns as displayed
+selection.SetSelectedRanges(new[] { new KumikoCellRange(0, 4, 0, 0) }); // top row, bottom row, first and last column
+
+KumikoCellSelection cells = kumiko.CellSelection;
+long count = cells.CellCount;
+foreach (KumikoCellInfo cell in cells.EnumerateCells()) { /* cell.Item, cell.Column */ }
+```
+
+`CellSelection` on the grid is a read-only bindable property that gets a new snapshot whenever the cells change. `SelectedItem`, `SelectedItems` and `SelectedRows` hold the rows whose cells are all selected, and so do layouts and `KumikoExportRows.Selected`. `SelectionChanged` is raised for every change of the cells, with the new `CellSelection` in its arguments and empty item lists when no whole row came or went; `SelectionChanging` can cancel it. `CanSelectItem` holds for cells too: a range passes over the rows it rejects.
 
 ### Selection in MVVM
 
@@ -2145,7 +2209,7 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 
 | Key | Outside an edit | While editing |
 |---|---|---|
-| Arrow keys | Move the current cell (Shift extends the row selection). On a group header, Right expands and Left collapses | Move the caret; a key the editor doesn't use commits and moves |
+| Arrow keys | Move the current cell (Shift extends the selection). When [cells are selected](#selecting-cells), Ctrl (Cmd) goes to the first or last row or column. On a group header, Right expands and Left collapses | Move the caret; a key the editor doesn't use commits and moves |
 | Right, Left in a `KumikoTreeGrid` | In the expander column, Right expands a collapsed row and Left collapses an expanded one; otherwise they move one cell. Left in the first cell of a row moves to the parent row | As above |
 | Home / End | First / last cell in the row; with Ctrl, first / last cell in the grid | Caret to the start / end |
 | Page Up / Page Down | Move one page of rows | Commit and move |
@@ -2154,17 +2218,18 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 | Enter | Run the first action button of an action cell, toggle a Boolean cell, toggle a group header, or open the editor (`F2Key` trigger); otherwise left to the page | Commit and move down (and keep editing when `DismissKeyboardOnEnter` is false) |
 | F2 | Toggle a Boolean cell or open the editor (`F2Key` trigger) | |
 | Escape | Take back the open [row edit](#editing-a-row-as-a-whole); otherwise clear the selection and the current cell; with nothing to clear, left to the page | Cancel the edit |
-| Space | Toggle a Boolean cell, toggle a group header, or toggle the current row's selection | Types a space |
-| Ctrl+A | Select all rows | Select all text |
-| Delete, Cmd+Backspace on Apple keyboards | Delete the selected rows when `AllowDeleting` is true, after `RowsDeleting` (see [Deleting rows](#deleting-rows)); otherwise left to the page | Delete the character after the caret |
-| Ctrl/Cmd+C | Copy the selected rows (see [Copying rows](#copying-rows)) | Copy the selected text |
+| Space | Toggle a Boolean cell, toggle a group header, or toggle the current row's selection. When [cells are selected](#selecting-cells), Ctrl+Space selects whole columns and Shift+Space whole rows | Types a space |
+| Ctrl+A | Select all rows; every cell when [cells are selected](#selecting-cells) (Cmd+A too) | Select all text |
+| Delete, Cmd+Backspace on Apple keyboards | Delete the selected rows when `AllowDeleting` is true, after `RowsDeleting` (see [Deleting rows](#deleting-rows)); while cells are selected, empty them instead ([Cutting and clearing cells](#cutting-and-clearing-cells)); otherwise left to the page | Delete the character after the caret |
+| Ctrl/Cmd+C | Copy the selected rows or cells (see [Copying rows](#copying-rows)) | Copy the selected text |
+| Ctrl/Cmd+X | Cut the selected cells (see [Cutting and clearing cells](#cutting-and-clearing-cells)); while rows are selected, left to the page | Cut |
+| Ctrl/Cmd+V | Paste into the cells when `AllowPasting` is true (see [Pasting cells](#pasting-cells)); otherwise left to the page | Paste |
 | Ctrl/Cmd+Z | Undo the last committed edit (with `IsUndoEnabled`, see [Undo and redo](#undo-and-redo)); with nothing to undo, left to the page | Undo typing |
 | Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z | Redo the last undone edit (with `IsUndoEnabled`) | Redo typing |
 | Menu key, Shift+F10 | Open the column menu of the current cell's column (with `IsColumnMenuEnabled`, see [Column menu](#column-menu)); otherwise left to the page | |
 | Ctrl/Cmd+F | Open the search panel, or return to it, when `AllowSearchPanel` is true; otherwise left to the page ([Searching](#searching)) | Commit the edit and open the search panel (when `AllowSearchPanel` is true) |
 | Ctrl/Cmd+Shift+F | Go to the [filter row](#filter-row) when it is shown; otherwise left to the page | Commit the edit and go to the filter row |
 | Ctrl/Cmd+Shift+L | Clear every filter while the [filter panel](#filter-panel) is shown and something is filtered; otherwise left to the page | Commit the edit and clear every filter |
-| Ctrl/Cmd+X, Ctrl/Cmd+V | | Cut, paste |
 | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | | Undo, redo (a word at a time) |
 | A character | Open the editor with that character (`Typing` trigger) | Type it |
 
@@ -2200,7 +2265,7 @@ Each host captures the keyboard through a native input view, and that decides wh
 | Home, End, Page Up, Page Down | Yes | Yes | Yes | Yes |
 | Tab, Shift+Tab | Yes | Yes | Yes; past the last tab stop Android moves focus on | Yes |
 | Escape, F2, Delete | Yes | Yes | Yes | Yes |
-| Cmd+Backspace (delete rows) | Yes, with Cmd (Windows key on Windows) | Yes, with Cmd; claimed only while `AllowDeleting` is true, rows are selected and no editor is open | No | No |
+| Cmd+Backspace (delete rows, clear cells) | Yes, with Cmd (Windows key on Windows) | Yes, with Cmd; claimed only while no editor is open and there are rows to delete (`AllowDeleting`) or cells to clear | No | No |
 | Ctrl+A, editor undo / redo | Yes; Cmd works as Ctrl on macOS, iOS and WebAssembly | Yes, with Cmd | Yes (Ctrl or Meta) | Yes |
 | Ctrl/Cmd+C, X, V | Yes | Yes | Yes | Yes |
 | Menu key, Shift+F10 | Yes | Yes (a keyboard with a Menu key, or Shift+F10) | Yes (the Menu key, or Shift+F10) | Yes |
@@ -2239,11 +2304,54 @@ grid.TooltipOpening += (s, e) => { if (e.RowIndex == 0) e.Cancel = true; };   //
 
 Ctrl/Cmd+C copies the selected rows to the clipboard as tab-separated text that Excel and other spreadsheets paste into cells: one line per row, the visible columns in their on-screen order, values formatted as the cells show them. Set `ClipboardCopyIncludesHeaders` to start the text with a row of column headers. Copy, cut, paste and select-all also work inside cell editors and the filter popup's search box. A cut deletes the text only after the clipboard accepted it. The on-screen keyboard has no Ctrl key, so for touch turn on the [row menu](#row-menu): a long press on a row offers Copy and Copy with headers. Copy with headers always writes the header row, whatever `ClipboardCopyIncludesHeaders` says, and both produce the text Ctrl/Cmd+C would.
 
+When [cells are selected](#selecting-cells), the selected cells are copied as one block, group rows and the selection column left out. Several ranges are copied together when they cover the same columns or the same rows; otherwise only the last range is.
+
 `Clipboard` (an `IKumikoClipboard`) defaults to the platform clipboard; assign another implementation to redirect copy and paste, or `null` to turn them off:
 
 ```csharp
 kumiko.ClipboardCopyIncludesHeaders = true;
 ```
+
+### Pasting cells
+
+Set `AllowPasting` and Ctrl/Cmd+V, while no editor is open, writes a block copied from a spreadsheet, another grid or this one into the cells. `PasteAsync()` does the same from a button, whatever `AllowPasting` says.
+
+```csharp
+kumiko.AllowPasting = true;
+bool pasted = await kumiko.PasteAsync();
+```
+
+- One value fills every [selected cell](#selecting-cells); while rows are selected it fills the current column of the selected rows.
+- A block is repeated over a selected range whose size is a multiple of its own. Otherwise it is written from the top left of the range, or from the current cell, down the rows and right along the columns as displayed, and what does not fit is cut off. Several ranges take only a single value.
+- Group rows, and rows that `CanSelectItem` rejects, are passed over. Read-only cells, and cells whose `CellBeginEdit` you cancel, keep their values.
+
+Each value is converted and validated like an edit, in the grid's culture, before anything is written; a combo box or picker column takes an entry's label or its value. With `PasteErrorBehavior="AbortAll"` (the default) one refused value stops the whole paste and opens that cell's editor with the message. With `SkipInvalid` the other cells are written. All of them are written as one change of the view, with a `CellValueChanged` for each, on the UI thread: half a million cells take about half a second on a desktop, and a paste into more than a million is refused.
+
+`CellsPasting` shows every target cell with its converted value or error before the write, and can change or cancel the paste. `CellsPasted` lists what changed, which is what you need to undo it:
+
+```csharp
+kumiko.CellsPasting += (_, e) =>
+{
+    foreach (KumikoPendingCell cell in e.Cells)
+        if (cell.Column.PropertyName == "Code" && cell.Value is string code) cell.Value = code.ToUpperInvariant();
+};
+kumiko.CellsPasted += (_, e) =>
+{
+    foreach (KumikoCellChange change in e.Changes) { /* change.Item, change.Column, change.OldValue, change.NewValue */ }
+};
+```
+
+In a browser, reading the clipboard can need the user's permission and answers later; the paste is dropped when the selection, the view or an edit changed in the meantime.
+
+### Cutting and clearing cells
+
+While [cells are selected](#selecting-cells) in an editable grid, the Delete key empties them and Ctrl/Cmd+X copies and then empties them. Set `AllowCellClearing="False"` to leave both keys to the page; `ClearSelectedCells()` and `CutSelection()` do the same from code whatever it says. A cell gets null, or 0 or false where its property takes no null, unless its column says otherwise:
+
+```csharp
+kumiko.Columns[2].ClearValue = "n/a";
+```
+
+Like a paste, the change is validated first (`PasteErrorBehavior` decides about refused values), leaves read-only cells alone, is one change of the view with a `CellValueChanged` per cell, and is refused above a million cells. `CellsClearing` can change or cancel it, and `CellsCleared` lists the old values for an undo. A cut empties exactly the cells that were copied, and nothing when the clipboard did not take the text.
 
 ---
 
@@ -2509,6 +2617,8 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `FocusedRowColor` | `KumikoColor` | 0, 120, 215, 30 | Highlight of the current row |
 | `AlternateRowColor` | `KumikoColor` | 245, 245, 245 | Background of every second row |
 | `SortIndicatorColor` | `KumikoColor` | 100, 100, 100 | Sort arrow in the header |
+| `SelectionBorderColor` | `KumikoColor?` | null | Outline of the active range when cells are selected; null uses `CurrentCellBorderColor` |
+| `SelectionBorderWidth` | `float` | 1 | Width of that outline; 0 draws none |
 | `CurrentCellBorderColor` | `KumikoColor` | 0, 120, 215 | Border of the current cell |
 | `CurrentCellBorderWidth` | `float` | 2 | Width of the current cell border |
 | `TooltipBackgroundColor`, `TooltipTextColor` | `KumikoColor` | `(50, 50, 50)`, white | Background and text of the drawn tooltip ([Tooltips](#tooltips)) |
@@ -2682,9 +2792,13 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `ViewState` | `KumikoViewState?` | null | The sort, filters, predicate and grouping owned by a view model; applied by the grid and written back on user changes ([Keeping the view in the view model](#keeping-the-view-in-the-view-model)). |
 | `GroupSummaryRows` | `ObservableCollection<GroupSummaryRow>` | empty | Summary rows after each group; synced to `DataSource`. |
 | `GridSelectionMode` | `KumikoSelectionMode` | `Extended` | None, Single, Multiple or Extended. |
+| `GridSelectionUnit` | `KumikoSelectionUnit` | `Row` | Row, Cell or RowOrCell ([Selecting cells](#selecting-cells)). |
+| `CellSelection` | `KumikoCellSelection` | empty | The selected cells; read-only. |
+| `HeaderClickAction` | `KumikoHeaderClickAction` | `Sort` | What a click on a header does when cells are selected: Sort or SelectColumn. |
 | `SelectedItem`, `SelectedItems`, `SelectedIndex`, `CurrentCell` | see [Selection in MVVM](#selection-in-mvvm) | | Selection state. |
 | `ClearSelectionOnEmptyAreaTap` | `bool` | true | A tap below the last row or right of the last column clears the selection. |
 | `ShowSelectionColumn` | `bool` | false | Adds a column of row check boxes with a check-all header as the first column ([Selection column](#selection-column)). |
+| `CanSelectItem` | `Func<object, bool>` | null | Decides which items can be selected ([Choosing what can be selected](#choosing-what-can-be-selected)); null allows every row. |
 | `SelectOnRowClick` | `bool` | true | False: a tap on a row only moves the current cell; check boxes and the keyboard select. |
 | `FrozenRowCount` | `int` | 0 | Top rows frozen while scrolling. |
 | `RowHeight`, `HeaderHeight` | `double` | 36, 40 | Row and header heights. |
@@ -2717,6 +2831,9 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `AllowZoomGestures` | `bool` | false | Zoom with a pinch and with Ctrl or Command and the wheel ([Zoom](#zoom)). |
 | `IsPullToRefreshEnabled`, `IsRefreshing`, `RefreshCommand`, `RefreshCommandParameter` | `bool`, `bool`, `ICommand?`, `object?` | false, false, null, null | Pull to refresh; `IsRefreshing` is two-way, and a pull also raises `Refreshing` ([Pull to refresh](#pull-to-refresh)). |
 | `Clipboard` | `IKumikoClipboard?` | the platform clipboard | Used for copy, cut and paste; null turns them off ([Copying rows](#copying-rows)). |
+| `AllowPasting` | `bool` | false | Ctrl/Cmd+V writes tab-separated text into the cells ([Pasting cells](#pasting-cells)). |
+| `PasteErrorBehavior` | `PasteErrorBehavior` | `AbortAll` | Whether one refused value stops a paste or a clearing (AbortAll) or only its cell (SkipInvalid). |
+| `AllowCellClearing` | `bool` | true | While cells are selected, the Delete key empties them and Ctrl/Cmd+X cuts them ([Cutting and clearing cells](#cutting-and-clearing-cells)). |
 | `ClipboardCopyIncludesHeaders` | `bool` | false | Ctrl/Cmd+C starts the copied text with the column headers. |
 | `RenderMode` | `KumikoRenderMode` | `Auto` | The drawing surface; `ActiveRenderMode` reports the one in use. MAUI: `Auto` rasterizes on the GPU (`SKGLView`) on Android and Mac Catalyst and on the CPU (`SKCanvasView`) on iOS and Windows; `Hardware` (the GPU view) and `Software` ask for one. Uno: `Auto` draws through Uno's GPU-backed `SKCanvasElement` on the Skia-rendered heads and through `SKXamlCanvas` elsewhere; `Hardware` and `Software` ask for one. |
 | `IsReadOnly` | `bool` | false | True refuses every edit, Boolean toggle and Tab stop; combines with `KumikoColumn.IsReadOnly`. |
@@ -2750,13 +2867,14 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 | `ContextMenuRequestedCommand` | `KumikoContextRequestedEventArgs` | The user asked for a context menu ([Context menus](#context-menus)). |
 | `CellValueChangedCommand` | `CellValueChangedEventArgs` | An edit changed a cell value. |
 | `SortChangedCommand` | `SortColumnsChangedEventArgs` | The sort changed. |
+| `SelectionChangingCommand` | `KumikoSelectionChangingEventArgs` | The selection is about to change; set `Cancel` to keep it. |
 | `SelectionChangedCommand` | `KumikoSelectionChangedEventArgs` | The selection changed. |
 
 `ShowColumnChooserCommand` is a read-only command of the grid itself, for a button to bind to: it opens the column chooser.
 
 ### Events
 
-`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanged`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
+`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `CellsClearing`, `CellsCleared`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
 
 `DataSource.ViewChanged` reports every change of the view once, with its kind (`Redraw`, `Rebuild`, `Insert`, `Remove`); `MapRow(oldRow)` follows a row from before the change to after it, and `GetViewRow(item)` finds an item's row.
 
@@ -2829,7 +2947,7 @@ While the menu is open it takes the keyboard (see [What each key does](#what-eac
 
 ### Row menu
 
-Set `IsRowMenuEnabled` and a right click, or a long press with a finger or a pen, on a data cell, a row's drag handle or a group header row opens the grid's own menu, drawn like the rest of the grid and opening at the pointer. On a data row it holds, in this order and as far as the grid allows: **Copy** and **Copy with headers** (disabled without a clipboard, see [Copying rows](#copying-rows)); **Edit**, which opens the editor of the cell you clicked (hidden for a read-only column or grid, a column whose edit triggers are `None`, and cells that are not edited, such as progress bars, selection boxes and action buttons); **Delete**, with `AllowDeleting` on in a writable grid, which runs the same path as the Delete key, `RowsDeleting` included, and reads "Delete 3 rows" when several are selected; the items of `LeadingSwipeItems` and `TrailingSwipeItems`, so swipe actions are reachable with a keyboard, a mouse and a screen reader; and the app's own `RowMenuItems`. A group header row offers **Expand all groups** and **Collapse all groups**. Every item acts on the selection, which the click already updated (a row that is not selected becomes the selection; a selected row keeps the whole selection).
+Set `IsRowMenuEnabled` and a right click, or a long press with a finger or a pen, on a data cell, a row's drag handle or a group header row opens the grid's own menu, drawn like the rest of the grid and opening at the pointer. On a data row it holds, in this order and as far as the grid allows: **Copy** and **Copy with headers** (disabled without a clipboard, see [Copying rows](#copying-rows)); **Cut** and **Clear contents**, while cells are selected and `AllowCellClearing` is on; **Edit**, which opens the editor of the cell you clicked (hidden for a read-only column or grid, a column whose edit triggers are `None`, and cells that are not edited, such as progress bars, selection boxes and action buttons); **Delete**, with `AllowDeleting` on in a writable grid, which runs the same path as the Delete key, `RowsDeleting` included, and reads "Delete 3 rows" when several are selected; the items of `LeadingSwipeItems` and `TrailingSwipeItems`, so swipe actions are reachable with a keyboard, a mouse and a screen reader; and the app's own `RowMenuItems`. A group header row offers **Expand all groups** and **Collapse all groups**. Every item acts on the selection, which the click already updated (a row that is not selected becomes the selection; a selected row keeps the whole selection).
 
 The right click or long press raises `ContextMenuRequested` first, and the menu opens only when no handler set `e.Handled`. The Menu key or Shift+F10 opens it for the current row, with the first item highlighted; with `IsColumnMenuEnabled` on too, the key opens the row menu while a row is current and the column menu otherwise. On a touch row where a long press starts a row drag (`AllowRowDragDrop`, or the drag handle), lift the finger without moving to open the menu; moving drags the row as before.
 

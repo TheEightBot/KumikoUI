@@ -125,18 +125,30 @@ public sealed partial class KumikoInputController
 
     /// <summary>
     /// The <see cref="KumikoKeyCommand.DeleteRows"/> command (Delete, or Command+Backspace, by default) with
-    /// <see cref="AllowDeleting"/> on, a writable grid and selected rows deletes them. Otherwise the key is left to the
-    /// page. Returns whether the key was taken.
+    /// <see cref="AllowDeleting"/> on, a writable grid and selected rows deletes them; when cells are selected, only in the
+    /// row-or-cell unit and when nothing but whole rows is selected. Other selected cells are cleared, with
+    /// <see cref="AllowCellClearing"/> on. Otherwise the key is left to the page. Returns whether the key was taken.
     /// </summary>
     private bool TryHandleDeleteKey(
         ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
-        if (!AllowDeleting || GridReadOnly || selection.SelectedRows.Count == 0) return false;
+        if (!CanDeleteByKey(selection)) return false;
+        if (!CanDeleteRowsByKey(selection))
+        {
+            ClearSelectedCells(scroll, selection, style, dataSource); // #387
+            return true;
+        }
 
         DeleteItems(GetSelectedItemsInViewOrder(selection, dataSource), KumikoRowsDeleteTrigger.Key,
             scroll, selection, style, dataSource);
         return true;
     }
+
+    /// <summary>Whether the Delete key does something: hosts that must claim the key beforehand ask.</summary>
+    internal bool CanDeleteByKey(KumikoSelectionModel selection) => CanDeleteRowsByKey(selection) || CanClearByKey(selection);
+
+    private bool CanDeleteRowsByKey(KumikoSelectionModel selection) =>
+        AllowDeleting && !GridReadOnly && selection.SelectedRows.Count > 0 && selection.SelectsWholeRowsOnly;
 
     /// <summary>The selected data rows' items, top to bottom.</summary>
     private static List<object> GetSelectedItemsInViewOrder(KumikoSelectionModel selection, KumikoSource dataSource)

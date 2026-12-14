@@ -68,6 +68,7 @@ public sealed partial class KumikoInputController
         if (TryHandleRowEditKey(e, scroll, selection, style, dataSource)) return; // Ctrl/Cmd+Enter, Escape (#351)
         TryLoadMoreFromKey(e, selection, dataSource); // past the last row: the load-more row (#318)
 
+        if (TryHandleCellSelectionKey(e, scroll, selection, style, dataSource)) return; // #336
         if (TryHandleTreeKey(e, scroll, selection, style, dataSource)) return; // KumikoInputController.Tree.cs
         if (_keyBindings.TryGetCommandFor(e, out var command))
             ExecuteKeyCommand(command, e, scroll, selection, style, dataSource, totalRows, pageSize);
@@ -238,11 +239,19 @@ public sealed partial class KumikoInputController
                 if (CopySelection(selection, dataSource))
                     e.Handled = true;
                 break;
+            case KumikoKeyCommand.Cut:
+                if (TryHandleCutKey(scroll, selection, style, dataSource)) e.Handled = true; // #387
+                else HandleUnboundKey(e, scroll, selection, style, dataSource);
+                break;
+            case KumikoKeyCommand.Paste:
+                if (TryHandlePasteKey(scroll, selection, style, dataSource)) e.Handled = true; // #350
+                else HandleUnboundKey(e, scroll, selection, style, dataSource);
+                break;
             case KumikoKeyCommand.ClearSelection:
                 // Clears the selection and the current cell; with nothing to clear the key is left to the host.
-                if (selection.CurrentCell.IsValid || selection.SelectedItems.Count > 0)
+                if (selection.CurrentCell.IsValid || selection.HasSelection)
                 {
-                    selection.Clear();
+                    selection.Clear(KumikoSelectionChangeReason.Keyboard);
                     Redraw();
                     e.Handled = true;
                 }

@@ -219,4 +219,30 @@ public class PerformanceBudgetTests
         Assert.True(renderer.FrameStats.FrameTimeMs > 0);
         Assert.Contains(ctx.Ops, op => op.Kind == DrawOpKind.TextInRect && op.Text != null && op.Text.EndsWith("/frame"));
     }
+
+    // Cell selection (#336): ranges, never a set of cells
+    [Fact]
+    public void SelectingEveryCell_CostsTheSameAsOne_AndSortingASelectedColumnStaysWithinBudget()
+    {
+        var (source, columns) = CreateSource();
+        var selection = new KumikoSelectionModel(source) { Unit = KumikoSelectionUnit.Cell };
+        selection.SelectionChanged += (_, _) => { };
+
+        long all = Allocated(() =>
+        {
+            selection.SelectCell(0, 0);
+            selection.SelectAll();
+            Assert.Equal(Rows * 4L, selection.CellSelection.CellCount);
+        });
+        Assert.True(all <= 8 * 1024, $"Selecting all allocated {all:N0} bytes.");
+
+        // Half the rows, which a sort scatters over the view: what the ranges add to the sort (measured 3.2 MB; 3 KB above)
+        bool descending = false;
+        void Sort() => source.SetSort(columns[1], (descending = !descending) ? KumikoSortDirection.Descending : KumikoSortDirection.Ascending);
+        selection.Clear();
+        long without = Allocated(Sort);
+        selection.SetSelectedRanges(new[] { new KumikoCellRange(0, Rows / 2, 0, 1) });
+        long with = Allocated(Sort);
+        Assert.True(with - without <= 6 * MiB, $"Following a sort allocated {with - without:N0} bytes.");
+    }
 }

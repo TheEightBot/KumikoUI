@@ -65,6 +65,8 @@ public sealed class PaintCache
     // ── Selection / Focus ────────────────────────────────────────
     /// <summary>Paint for the current-cell border highlight.</summary>
     public KumikoPaint CurrentCellBorder { get; private set; } = new();
+    /// <summary>Stroke of the outline around the active cell range.</summary>
+    public KumikoPaint SelectionBorder { get; private set; } = new();
 
     /// <summary>Paint for accent stroke effects (e.g., resize handles).</summary>
     public KumikoPaint AccentStroke { get; private set; } = new();
@@ -288,6 +290,12 @@ public sealed class PaintCache
         {
             Color = style.CurrentCellBorderColor,
             StrokeWidth = style.CurrentCellBorderWidth,
+            IsAntiAlias = true
+        };
+        SelectionBorder = new KumikoPaint
+        {
+            Color = style.SelectionBorderColor ?? style.CurrentCellBorderColor,
+            StrokeWidth = style.SelectionBorderWidth,
             IsAntiAlias = true
         };
         AccentStroke = new KumikoPaint
