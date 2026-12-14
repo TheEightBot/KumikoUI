@@ -2396,7 +2396,10 @@ public sealed partial class KumikoSource : IDisposable
     /// Format a cell value as display text: the column's <see cref="KumikoColumn.Format"/> in
     /// <see cref="Culture"/> for formattable values, otherwise <see cref="object.ToString"/>; empty for null.
     /// </summary>
-    public string FormatCellValue(object? value, KumikoColumn column) => _comparer.Format(value, column.DisplayFormat);
+    public string FormatCellValue(object? value, KumikoColumn column) =>
+        column.ColumnType == KumikoColumnType.Sparkline
+            ? Rendering.SparklineValues.Describe(value, column, Strings, Culture ?? CultureInfo.CurrentCulture) // #401
+            : _comparer.Format(value, column.DisplayFormat);
 
     // ── Display text cache (#68) ─────────────────────────────────
     //

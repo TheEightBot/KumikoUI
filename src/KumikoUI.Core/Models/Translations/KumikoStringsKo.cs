@@ -265,5 +265,8 @@ internal static class KumikoStringsKo
         FilterLoadedValuesOnly = "불러온 행의 값만 표시",
         AnnouncePageChanged = "{1}페이지 중 {0}페이지, {2}~{3}행.",
         AnnouncePageChangedUnknownTotal = "{0}페이지, {1}~{2}행.",
+
+        // #401 sparkline columns
+        SparklineDescription = "값 {0}개, 처음 {1}, 마지막 {2}, 최소 {3}, 최대 {4}",
     };
 }

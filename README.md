@@ -86,7 +86,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 |---|---|
 | Hosts | `KumikoDataGrid` for .NET MAUI and for the Uno Platform, with the same properties, commands and events |
 | Rendering | Only visible rows and columns are drawn; steady-state frames allocate nothing in the managed render loop; sorting, filtering and grouping of 10,000 rows or more run on a background thread ([Performance](#performance)) |
-| Column types | Text, Numeric, Boolean (optionally three-state), Date, Time, DateTime, ComboBox, Picker, Image, ProgressBar, Template (custom renderers such as the built-in action buttons) |
+| Column types | Text, Numeric, Boolean (optionally three-state), Date, Time, DateTime, ComboBox, Picker, Image, ProgressBar, Hyperlink, Sparkline, Template (custom renderers such as the built-in action buttons) |
 | Column layout | Fixed, Star and Auto (fitted to content) sizing; headers fit unless you set a width; resize by dragging or double-click auto-fit; wrapping text cells; drag a header to reorder; group columns under [stacked headers](#stacked-column-headers); freeze columns left or right and rows at the top; save and restore the layout as JSON |
 | Sorting | Header tap cycles through a type-aware first direction, the opposite direction and none; Shift or Ctrl adds columns to a multi-column sort |
 | Filtering | Filter popup per column with search, a value checklist (customizable per column, or replaced by a popup of your own), sort rows and OK / Cancel / Clear; an optional [filter row](#filter-row) under the headers that filters as you type; a [filter panel](#filter-panel) that says what is filtered, with Clear All; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
@@ -320,6 +320,8 @@ Each column is a `KumikoColumn`. Its `ColumnType` picks the cell renderer and th
 | `Picker` | Text | `DrawnScrollPicker` (scroll wheel) | Items from `EditorItems` or `EditorItemsString` |
 | `Image` | Image, centered in a square | none | A URL, file or asset name, bytes, a stream or a host image source, loaded off the UI thread; see [Images](#images) |
 | `ProgressBar` | Progress bar | none (read-only) | A number between `ProgressMinimum` (default 0) and `ProgressMaximum` (default 100); see [Progress bars](#progress-bars) |
+| `Sparkline` | Line, column or win/loss chart | none (read-only) | A `double[]`, a list of numbers or any enumerable of numbers; see [Sparklines](#sparklines) |
+| `Hyperlink` | Link-styled text | none | A URL, or text with `HyperlinkUriPath` or `HyperlinkUriSelector` naming the URL; see [Hyperlinks](#hyperlinks) |
 | `Template` | `CustomCellRenderer` (text if none) | `EditorFactory`, `EditorDescriptor`, an `ICellEditorProvider` renderer, or a text box | For action buttons and your own renderers |
 
 ```xml
@@ -523,6 +525,60 @@ For a per-value fill color or a different track, use a `Template` column with a 
 ```
 
 `FillColor` sets one fill color and `ColorSelector` picks it per value.
+
+### Hyperlinks
+
+A `Hyperlink` column draws its text like a link: `KumikoStyle.HyperlinkColor` (a blue; `HyperlinkHoverColor` under the pointer, the selection's text color in a selected row) with an underline (`HyperlinkUnderline`, default true), and the hand cursor over the text only, not the whole cell. A tap on the text, or Enter or Space on the current cell, raises `HyperlinkTapped` (and runs `HyperlinkTappedCommand` with the same arguments) and then opens the cell's URI through `UriLauncher`. Ctrl or Shift with the click only selects, and a tap beside the text selects the row as usual. The column sorts, filters, searches and copies as text and has no editor.
+
+The URI is the cell's value (a `Uri`, or text that is an absolute URI), or the property named by `HyperlinkUriPath`, or `HyperlinkUriSelector`, which wins and needs no reflection. Text such as `name@example.com` or `+1 555 0100` is not converted: expose `mailto:` or `tel:` text through the path or the selector.
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Companies}">
+    <kumiko:KumikoDataGrid.Columns>
+        <core:KumikoColumn Header="Website" PropertyName="Name" ColumnType="Hyperlink" HyperlinkUriPath="WebsiteUrl" />
+    </kumiko:KumikoDataGrid.Columns>
+</kumiko:KumikoDataGrid>
+```
+
+```csharp
+// Keep the launch for yourself: the grid opens nothing when Handled is set
+kumiko.HyperlinkTapped += (s, e) =>
+{
+    if (e.Uri?.Host == "intranet.example.com")
+    {
+        e.Handled = true;
+        Console.WriteLine($"Opening {e.Uri} inside the app");
+    }
+};
+kumiko.UriLauncher = null; // or turn launching off altogether: the event still fires
+```
+
+The grid only launches `http`, `https`, `mailto` and `tel` URIs; any other scheme raises the event with `Uri` set and is left to the app. The default launcher is the platform's (`Launcher.Default` on MAUI, `Windows.System.Launcher` on Uno); implement `IKumikoUriLauncher` to open links another way. A value that is not an absolute URI raises the event with a null `Uri`. The hyperlink color is part of the Dark and High Contrast themes.
+
+### Sparklines
+
+A `Sparkline` column draws a series of numbers as a small chart in the cell: `SparklineKind` is `Line` (the default), `Column` (a bar per value from the zero baseline) or `WinLoss` (bars of one height, up for a positive value, down for a negative one, none for zero). The cell's value is a `double[]` (or `float[]`, `int[]`, `long[]`, `decimal[]`), a list of numbers or any other enumerable of numbers; null draws nothing and `NaN` is a gap in a line and a missing bar. Arrays and lists are drawn without allocating; another enumerable allocates its enumerator for each cell drawn.
+
+Each cell uses its own scale; set `SparklineMinimum` and `SparklineMaximum` to draw every row on one scale so the rows can be compared (values beyond the scale are clamped to the cell). `SparklineColor` and `SparklineNegativeColor` (for bars below zero and a line's lowest marker) override `KumikoStyle.SparklineColor` and `SparklineNegativeColor`, which the Dark and High Contrast themes set. `SparklineShowMarkers` marks a line's first, last, highest and lowest points. A series longer than twice the cell's width in pixels is thinned (every n-th value is drawn), so a narrow cell can miss a peak.
+
+<!-- snippet: maui -->
+```xml
+<core:KumikoColumn Header="Trend" PropertyName="Trend" ColumnType="Sparkline" SparklineShowMarkers="True" />
+<core:KumikoColumn Header="Profit" PropertyName="Monthly" ColumnType="Sparkline" SparklineKind="Column"
+                   SparklineMinimum="-100" SparklineMaximum="100" SparklineColor="#2E8B57" SparklineNegativeColor="#CC1A1A" />
+```
+
+On Uno, colors come through `{kumiko:KumikoColor Value=...}`:
+
+<!-- snippet: uno -->
+```xml
+<core:KumikoColumn Header="Trend" PropertyName="Trend" ColumnType="Sparkline" SparklineShowMarkers="True" />
+<core:KumikoColumn Header="Results" PropertyName="Results" ColumnType="Sparkline" SparklineKind="WinLoss"
+                   SparklineMinimum="-1" SparklineMaximum="1"
+                   SparklineColor="{kumiko:KumikoColor Value='#2E8B57'}" SparklineNegativeColor="{kumiko:KumikoColor Value='#CC1A1A'}" />
+```
+
+The column is read-only, does not filter, search or total, and sorts only when you give it a `CustomComparer` (a header tap on it does nothing otherwise). It has no text, so an automatically sized column asks for 100 pixels. For copying, exporting and screen readers it has a text form: the number of values and the first, last, lowest and highest ("8 values, first 1, last 9, low 1, high 9"), formatted with the column's `Format` ("G5" when unset) in the grid's culture; the sentence is `KumikoStrings.SparklineDescription` and is translated in every shipped table. With `CellTooltipMode` set to `Always` (or a column `TooltipMode`) the tooltip shows the same text.
 
 ### Images
 
@@ -2346,13 +2402,13 @@ Outside an edit, the keys above are a table: `KeyBindings` (on the grid and on `
 
 ```csharp
 // Enter moves right instead of opening the editor
-grid.KeyBindings[new KumikoShortcut(KumikoKey.Enter, InputModifiers.None)] = KumikoKeyCommand.MoveRight;
+kumiko.KeyBindings[new KumikoShortcut(KumikoKey.Enter, InputModifiers.None)] = KumikoKeyCommand.MoveRight;
 
 // Escape no longer clears the selection: the key is left to the page
-grid.KeyBindings.Remove(new KumikoShortcut(KumikoKey.Escape, InputModifiers.None));
+kumiko.KeyBindings.Remove(new KumikoShortcut(KumikoKey.Escape, InputModifiers.None));
 
 // Ctrl+D selects all rows (letters, digits and F1 to F12 are keys too)
-grid.KeyBindings[new KumikoShortcut(KumikoKey.D, InputModifiers.Control)] = KumikoKeyCommand.SelectAll;
+kumiko.KeyBindings[new KumikoShortcut(KumikoKey.D, InputModifiers.Control)] = KumikoKeyCommand.SelectAll;
 ```
 
 A shortcut bound to `KumikoKeyCommand.None` does nothing and is never used for typing; a shortcut that is not in the table is not a grid command, and a character typed with it still opens the editor (`Typing` trigger). `Remove` and `None` both leave the key unhandled, so the page can use it. A letter or a digit reaches the grid as a key only with Ctrl (Cmd on Apple keyboards) held; F1 to F12 always do. The commands and the keys do the same thing as before: `Activate` is Enter, `BeginEdit` F2, `ToggleSelection` Space, `DeleteRows` Delete (it still needs `AllowDeleting`), `OpenContextMenu` the Menu key.
@@ -2389,7 +2445,7 @@ To keep the edited cell visible above the soft keyboard on Android, set the acti
 Text that does not fit its cell or header can show in full in a tooltip, drawn by the grid itself (so it looks the same on every head) over the cells and under any popup. It is off by default.
 
 ```xml
-<dg:KumikoDataGrid CellTooltipMode="WhenTruncated" HeaderTooltipMode="WhenTruncated" TooltipDelay="600" ShowTooltipOnLongPress="True" />
+<kumiko:KumikoDataGrid CellTooltipMode="WhenTruncated" HeaderTooltipMode="WhenTruncated" TooltipDelay="600" ShowTooltipOnLongPress="True" />
 ```
 
 `CellTooltipMode` and `HeaderTooltipMode` are `Never` (the default), `WhenTruncated` (only when the text is cut off: wider than the cell, or more lines than the row shows in a wrapping column, or wider than the header's room) or `Always`. The tooltip shows after a mouse or pen has rested on the cell for `TooltipDelay` milliseconds, wraps at `KumikoStyle.TooltipMaxWidth`, and stays inside the viewport. A press, a key, the wheel or a scroll, an open popup or an edit on the cell hides it, and Escape closes it before it clears the selection. A finger does not hover; with `ShowTooltipOnLongPress` a long press shows it in place of the context menu and lifting the finger hides it.
@@ -2397,10 +2453,11 @@ Text that does not fit its cell or header can show in full in a tooltip, drawn b
 A column can override the grid and give other text:
 
 ```csharp
+var column = kumiko.Columns[0];
 column.TooltipMode = KumikoTooltipMode.Always;                       // overrides CellTooltipMode for this column
-column.TooltipSelector = item => ((Order)item).Notes;                // the tooltip text; null or empty shows none
+column.TooltipSelector = item => ((Employee)item).Level;                // the tooltip text; null or empty shows none
 column.HeaderTooltip = "Net of returns";                             // the header's tooltip, instead of its text
-grid.TooltipOpening += (s, e) => { if (e.RowIndex == 0) e.Cancel = true; };   // or replace e.Text
+kumiko.TooltipOpening += (s, e) => { if (e.RowIndex == 0) e.Cancel = true; };   // or replace e.Text
 ```
 
 `KumikoStyle.TooltipBackgroundColor`, `TooltipTextColor`, `TooltipFont` and `TooltipMaxWidth` style it; the built-in themes set the colors.
@@ -2552,6 +2609,7 @@ To paste what the grid shows into a chat, an email or a bug report, render it to
 ```csharp
 using KumikoUI.SkiaSharp.Export;
 
+string path = Path.Combine(Path.GetTempPath(), "grid.png");
 await using var file = File.Create(path);
 await kumiko.ExportToImageAsync(file, new KumikoImageExportOptions
 {
@@ -2680,11 +2738,32 @@ kumiko.GridStyle = style;
 
 **Borders (#400).** Both style types also take a border: `BorderColor` (null draws none), `BorderWidth` (pixels, default 1) and `BorderSides` (`KumikoBorderSides`, flags `Left`, `Top`, `Right`, `Bottom`, `All`; default `All`). It is drawn inside the cell (or the row's cells), above the grid lines and under the current cell's border, so it is useful for a box around a cell that needs review, a thick line under a total row, a separator after every fifth row or a left accent bar on flagged rows. A row's `Left` and `Right` are the ends of the whole row, also with frozen columns. A column's `HeaderCellStyle` border outlines its header cell. The members merge like the others: the cell resolver's, then the column's.
 
+<!-- snippet: maui -->
+```xml
+<core:KumikoColumn Header="Total" PropertyName="Total" ColumnType="Numeric">
+    <core:KumikoColumn.CellStyle>
+        <core:KumikoCellStyle BorderColor="#CC1A1A" BorderWidth="2" BorderSides="Left,Bottom" />
+    </core:KumikoColumn.CellStyle>
+</core:KumikoColumn>
+```
+
+On Uno a color in XAML comes through `{kumiko:KumikoColor Value=...}` (Uno's XAML parser does not use the `KumikoColor` converter):
+
+<!-- snippet: uno -->
+```xml
+<core:KumikoColumn Header="Total" PropertyName="Total" ColumnType="Numeric">
+    <core:KumikoColumn.CellStyle>
+        <core:KumikoCellStyle BorderColor="{kumiko:KumikoColor Value='#CC1A1A'}" BorderWidth="2" BorderSides="Left,Bottom" />
+    </core:KumikoColumn.CellStyle>
+</core:KumikoColumn>
+```
+
 ```csharp
-style.RowStyleResolver = item => item is Employee { IsTotal: true }
+var style = kumiko.GridStyle;
+style.RowStyleResolver = item => item is Employee { Level: "Total" }
     ? new KumikoRowStyle { BorderColor = KumikoColor.Black, BorderWidth = 2, BorderSides = KumikoBorderSides.Top }
     : null;
-style.CellStyleResolver = (item, column) => column.PropertyName == "Salary" && item is Employee { NeedsReview: true }
+style.CellStyleResolver = (item, column) => column.PropertyName == "Salary" && item is Employee { Level: "Review" }
     ? new KumikoCellStyle { BorderColor = new KumikoColor(204, 26, 26) }
     : null;
 ```
@@ -2693,6 +2772,7 @@ style.CellStyleResolver = (item, column) => column.PropertyName == "Salary" && i
 
 Rules, color scales, data bars and icon sets are declared once per column in `KumikoColumn.FormatRules`, in XAML or in code, and need no `CellStyleResolver` lambda (#369):
 
+<!-- snippet: maui -->
 ```xml
 <core:KumikoColumn Header="Salary" PropertyName="Salary" ColumnType="Numeric">
     <core:KumikoColumn.FormatRules>
@@ -2704,6 +2784,20 @@ Rules, color scales, data bars and icon sets are declared once per column in `Ku
 </core:KumikoColumn>
 ```
 
+On Uno, the same with `KumikoColor` markup extensions:
+
+<!-- snippet: uno -->
+```xml
+<core:KumikoColumn Header="Salary" PropertyName="Salary" ColumnType="Numeric">
+    <core:KumikoColumn.FormatRules>
+        <core:KumikoValueRule Operator="Greater" Value="100000">
+            <core:KumikoValueRule.Style><core:KumikoCellStyle TextColor="{kumiko:KumikoColor Value='#CC1A1A'}" /></core:KumikoValueRule.Style>
+        </core:KumikoValueRule>
+        <core:KumikoColorScaleRule MinColor="{kumiko:KumikoColor Value='#F8696B'}" MidColor="{kumiko:KumikoColor Value='#FFEB84'}" MaxColor="{kumiko:KumikoColor Value='#63BE7B'}" />
+    </core:KumikoColumn.FormatRules>
+</core:KumikoColumn>
+```
+
 | Rule | What it does |
 |---|---|
 | `KumikoValueRule` | Applies its `Style` (any `KumikoCellStyle` member: colors, font, padding, alignment, border) to the cells whose value matches `Operator` (`Equal`, `NotEqual`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Between`, `Contains`, `StartsWith`, `EndsWith`, `IsBlank`, `IsNotBlank`) against `Value` (and `Value2` for `Between`, both ends included), or whose value `Predicate` accepts (code only; it wins over the operator). A `Value` written as text in XAML is converted to the cell's type once (numbers, dates, times, booleans, enums), with the invariant culture; text operators compare the cell's display text with the grid's culture, ignoring case. `ApplyToRow` styles the whole row (background, text color, font, border) instead of the cell |
@@ -2711,7 +2805,7 @@ Rules, color scales, data bars and icon sets are declared once per column in `Ku
 | `KumikoDataBarRule` | Draws a `FillColor` bar behind the text, as long as the value's place between the lowest and the highest value |
 | `KumikoIconSetRule` | Draws a three-level icon (`Arrows3`, `Circles3`, `Flags3`) in front of the text; `Thresholds` (default 33 and 67) are percentages of the range, `ShowValue` false leaves out the text. The level is also announced to screen readers after the cell's text ("Low", "Medium" or "High", in the grid's language) |
 
-Rules run in order for each cell; the first rule that sets a style member wins it, and `StopIfTrue` ends the evaluation for the cell once that rule applied. Cells that are not numbers get no scale, bar or icon. The style of a cell, strongest first: `CellStyleResolver`, the column's rules, the column's `CellStyle`, the row's style (`RowStyleResolver`, then the `ApplyToRow` rules), the grid's style. A rule's background is drawn like a resolver's: over the row's own background, selection included, so a selected cell with a rule background shows the rule's color; text color rules apply to selected cells too. A high-contrast theme can set `KumikoStyle.DisableConditionalColors` to turn scales and bars off while value rules and icons stay.
+Rules run in order for each cell; the first rule that sets a style member wins it, and `StopIfTrue` ends the evaluation for the cell once that rule applied. Cells that are not numbers get no scale, bar or icon. The style of a cell, strongest first: `CellStyleResolver`, the column's rules, the column's `CellStyle`, the row's style (`RowStyleResolver`, then the `ApplyToRow` rules), the grid's style. A rule's background is drawn like a resolver's: over the row's own background, selection included, so a selected cell with a rule background shows the rule's color; text color rules apply to selected cells too. Automatic row heights and tooltip truncation measure a cell with the font and padding its value rules set; `ApplyToRow` rules are not part of a measurement. A high-contrast theme can set `KumikoStyle.DisableConditionalColors` to turn scales and bars off while value rules and icons stay.
 
 The lowest and highest value of a column that has a scale, bar or icon set without explicit bounds is computed over the rows of the view once whenever the content changed (a new view, a collection or item change), never per frame, and the frames in between read the stored numbers. A column without such a rule is never scanned. Evaluation allocates nothing per cell. Conditional formatting is not exported (the Excel export keeps the column's static styles) and does not apply to group header, summary and table summary rows.
 
@@ -3027,9 +3121,23 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 
 ### Events
 
-`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `FilterValuesLoading`, `FilterPopupShown`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `RowResized`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `CellsClearing`, `CellsCleared`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
+`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `CellPointerEntered`, `CellPointerExited`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `FilterValuesLoading`, `FilterPopupShown`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `RowResized`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `CellsClearing`, `CellsCleared`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
 
 `DataSource.ViewChanged` reports every change of the view once, with its kind (`Redraw`, `Rebuild`, `Insert`, `Remove`); `MapRow(oldRow)` follows a row from before the change to after it, and `GetViewRow(item)` finds an item's row.
+
+### Pointer enter and exit
+
+`CellPointerEntered` and `CellPointerExited` report what a mouse or pen pointer hovers: a data cell, a header (also over its filter icon and menu button), a group row or a summary row. `KumikoCellPointerEventArgs` has the `Region`, `RowIndex` (-1 for a header), `ColumnIndex` and `Column` (-1 and null for a row that spans the grid), the row's `DataItem` (null for a header and the rows that are not data rows), the pointer's `X` and `Y` in viewport coordinates and its `DeviceType`. Moving onto another cell raises `CellPointerExited` for the old one and then `CellPointerEntered` for the new one; moving inside one cell raises nothing and allocates nothing. `HoveredHit` reads what the pointer is over (`KumikoHitTestResult.Empty` when it is over nothing).
+
+```csharp
+kumiko.CellPointerEntered += (s, e) =>
+{
+    if (e.DataItem is Employee employee) Console.WriteLine($"{employee.Name}, {e.Column?.Header}");
+};
+kumiko.CellPointerExited += (s, e) => Console.WriteLine("left");
+```
+
+`CellPointerExited` is also raised when the pointer leaves the grid, when a popup takes it and when the grid is disabled. A finger never hovers, so touch raises nothing (a pen does hover). Tracking pauses while a button is held (a drag, a resize or a pan) and resumes at the release. The target is re-checked on every pointer move and after a wheel scroll; a rebuild of the rows under a still pointer, and inertial or programmatic scrolling, are noticed at the pointer's next move. Hover must never be the only way to reach an action: keyboards and screen readers do not hover, and nothing is announced.
 
 ### Context menus
 

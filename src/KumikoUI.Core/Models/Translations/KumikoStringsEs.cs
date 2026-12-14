@@ -265,5 +265,8 @@ internal static class KumikoStringsEs
         FilterLoadedValuesOnly = "Solo valores de las filas cargadas",
         AnnouncePageChanged = "Página {0} de {1}, filas {2} a {3}.",
         AnnouncePageChangedUnknownTotal = "Página {0}, filas {1} a {2}.",
+
+        // #401 sparkline columns
+        SparklineDescription = "{0} valores, primero {1}, último {2}, mínimo {3}, máximo {4}",
     };
 }

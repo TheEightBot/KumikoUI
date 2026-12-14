@@ -139,7 +139,9 @@ public sealed partial class KumikoRenderer
             return false;
 
         var rowStyle = style.RowStyleResolver?.Invoke(item);
-        var cellStyle = ResolveCellStyle(style, column, item, rowStyle);
+        dataSource.GetCachedCellText(row, item, column, out var cellValue);
+        var ruleStyle = MeasureRuleStyle(column, cellValue, display, dataSource, style); // #369: a rule's font and padding
+        var cellStyle = ResolveCellStyle(style, column, item, rowStyle, ruleStyle);
         float padding = cellStyle?.Padding ?? style.CellPadding;
         float width = column.Width - padding * 2;
         var paint = _paintCache.CellTextPaint(cellStyle, style);

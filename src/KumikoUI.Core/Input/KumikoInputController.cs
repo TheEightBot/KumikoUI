@@ -370,6 +370,7 @@ public sealed partial class KumikoInputController
             if (_feedback.ClearHover()) Redraw();
             UpdateScrollBarHover(HitRegion.None, e.DeviceType); // KumikoInputController.ScrollBars.cs
             EndTooltipTarget(); // KumikoInputController.Tooltip.cs (#344)
+            EndCellHover(e.X, e.Y, e.DeviceType); // KumikoInputController.CellHover.cs (#397)
             return;
         }
 
@@ -419,6 +420,7 @@ public sealed partial class KumikoInputController
         {
             if (action == InputAction.Hover) SetCursor(KumikoCursor.Default);
             HideTooltip(); // a popup over the grid takes the pointer (#344)
+            EndCellHover(e.X, e.Y, e.DeviceType); // #397
             // A popup over the grid takes the pointer: clear both the hover and the press, then redraw if either changed.
             bool hoverCleared = _feedback.ClearHover();
             bool pressEnded = _feedback.EndPress();
@@ -537,6 +539,7 @@ public sealed partial class KumikoInputController
         _editorConsumedPointerDown = false;
         _inertialScroller.Reset();
         _feedback.ClearHover();
+        EndCellHover(_hoverPointerX, _hoverPointerY, KumikoPointerDeviceType.Mouse); // #397
         _feedback.EndPress();
         _animations.StopAll();
         EndCellGesture();
@@ -1018,6 +1021,7 @@ public sealed partial class KumikoInputController
             Redraw();
             SetCursor(ResizeCursor ?? KumikoCursor.Default);
             _feedback.ClearHover(); // the editor's own feedback; the redraw above shows it
+            EndCellHover(e.X, e.Y, e.DeviceType); // #397
             return;
         }
 
@@ -1037,6 +1041,7 @@ public sealed partial class KumikoInputController
         SetCursor(ResizeCursor ?? CursorFor(hit.Region, target));
         UpdateScrollBarHover(hit.Region, deviceType);
         UpdateTooltipTarget(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, x, y, deviceType, dataSource); // KumikoInputController.Tooltip.cs (#344)
+        UpdateCellHover(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, x, y, deviceType, dataSource); // KumikoInputController.CellHover.cs (#397)
         if (_feedback.SetHover(deviceType == KumikoPointerDeviceType.Touch || ResizeCursor != null ? FeedbackTarget.None : target,
                 x, y, scroll))
             Redraw();
@@ -1103,6 +1108,8 @@ public sealed partial class KumikoInputController
                 if (GetInteractiveRenderer(column) is { } interactive)
                 {
                     var bounds = GetInteractiveCellBounds(row, columnIndex, scroll, style, dataSource);
+                    if (interactive is HyperlinkCellRenderer link) // only the link text reacts (#375)
+                        return link.IsOverLink(column, row, bounds, x, y) ? new FeedbackTarget(HitRegion.Cell, row, columnIndex, -1, 0) : FeedbackTarget.None;
                     int control = interactive.GetControlIndexAt(bounds, x, y, dataSource.GetCellValue(row, column));
                     return control >= 0 ? new FeedbackTarget(HitRegion.Cell, row, columnIndex, -1, control) : FeedbackTarget.None;
                 }
@@ -1450,7 +1457,15 @@ public sealed partial class KumikoInputController
                     // after it runs: the cell value and bounds are taken first, and only a redraw follows.
                     var value = dataSource.GetCellValue(hit.RowIndex, hit.Column);
                     var bounds = GetInteractiveCellBounds(hit.RowIndex, hit.ColumnIndex, scroll, style, dataSource);
-                    interactive.OnCellTap(bounds, e.X, e.Y, value);
+                    if (interactive is HyperlinkCellRenderer link)
+                    {
+                        // A tap on the link text opens it; Ctrl and Shift keep their selection meaning (#375)
+                        if ((e.Modifiers & (InputModifiers.Shift | InputModifiers.Control | InputModifiers.Meta)) == 0 &&
+                            link.IsOverLink(hit.Column, hit.RowIndex, bounds, e.X, e.Y))
+                            ActivateHyperlink(dataSource, hit.RowIndex, hit.Column);
+                    }
+                    else
+                        interactive.OnCellTap(bounds, e.X, e.Y, value);
                 }
                 else if (isBooleanCell)
                 {
@@ -2094,9 +2109,10 @@ public sealed partial class KumikoInputController
     /// (<see cref="IInteractiveCellRenderer"/>), unless the column has an editor of its own, which wins.
     /// </summary>
     private static IInteractiveCellRenderer? GetInteractiveRenderer(KumikoColumn? column)
-        => column is { EditorFactory: null, EditorDescriptor: null } &&
-           column.CustomCellRenderer is IInteractiveCellRenderer interactive
-            ? interactive
+        => column is { EditorFactory: null, EditorDescriptor: null }
+            ? column.CustomCellRenderer is IInteractiveCellRenderer interactive ? interactive
+                : column is { CustomCellRenderer: null, ColumnType: KumikoColumnType.Hyperlink } ? HyperlinkCellRenderer.Shared
+                : null
             : null;
 
     private static IInteractiveCellRenderer? InteractiveRendererAt(KumikoSource dataSource, CellPosition cell)

@@ -719,7 +719,8 @@ public sealed partial class KumikoLayoutEngine
     /// <summary>Whether auto-fit measures the cell text of <paramref name="column"/> (see the scope overload of CalculateAutoFitWidth).</summary>
     internal static bool HasMeasurableText(KumikoColumn column) =>
         column.ColumnType is not (KumikoColumnType.Boolean or KumikoColumnType.Image or KumikoColumnType.ProgressBar
-            or KumikoColumnType.Selection or KumikoColumnType.RowDetailsToggle) && column.CustomCellRenderer is null;
+            or KumikoColumnType.Selection or KumikoColumnType.RowDetailsToggle
+            or KumikoColumnType.Sparkline) && column.CustomCellRenderer is null;
 
     /// <summary>
     /// The widest display text of <paramref name="column"/> among the data rows <paramref name="startRow"/> to
@@ -745,5 +746,11 @@ public sealed partial class KumikoLayoutEngine
 
     /// <summary>The fitted width of <paramref name="column"/> for a widest cell text of <paramref name="textWidth"/>.</summary>
     internal float FinishAutoFitWidth(KumikoColumn column, float textWidth, IDrawingContext ctx, KumikoStyle style) =>
-        Clamp(ContentFit(column, MeasureHeaderFitWidth(column, ctx, style), textWidth, style), column.MinWidth, column.MaxWidth);
+        Clamp(ContentFit(column, MeasureHeaderFitWidth(column, ctx, style),
+            // A sparkline has no text to measure: it asks for a chart's width (#401)
+            column.ColumnType == KumikoColumnType.Sparkline ? Math.Max(textWidth, SparklineAutoWidth) : textWidth, style),
+            column.MinWidth, column.MaxWidth);
+
+    /// <summary>The content width an automatically sized sparkline column asks for, before the cell padding.</summary>
+    internal const float SparklineAutoWidth = 100f;
 }

@@ -131,6 +131,19 @@ public sealed partial class KumikoRenderer
         return any ? s : null;
     }
 
+    /// <summary>
+    /// The style a column's value rules give a cell, for measuring it (a wrapping cell's row height, a tooltip's
+    /// truncation test): the same style a frame draws the cell with, so the font and padding a rule sets are measured.
+    /// Only cells that are measured are evaluated, never every visible cell. Rules that style the whole row
+    /// (<see cref="KumikoValueRule.ApplyToRow"/>) are not part of a measurement.
+    /// </summary>
+    private KumikoCellStyle? MeasureRuleStyle(KumikoColumn column, object? value, string text, KumikoSource dataSource, KumikoStyle style)
+    {
+        if (column.FormatRuleCount == 0 || column.ColumnType == KumikoColumnType.Selection) return null;
+        var scratch = default(RuleOutcome);
+        return EvaluateCellRules(column, value, text, dataSource, style, ref scratch);
+    }
+
     private static bool IsFinite(double d) => !double.IsNaN(d) && !double.IsInfinity(d);
 
     /// <summary>Copies the members <paramref name="source"/> sets into the members of <paramref name="target"/> that are still null.</summary>

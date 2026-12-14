@@ -199,6 +199,22 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
         }
     }
 
+    /// <summary>Opens a hyperlink cell's URI with the platform launcher (#375); a failure reports false.</summary>
+    internal sealed class UnoKumikoUriLauncher : IKumikoUriLauncher
+    {
+        public async Task<bool> LaunchAsync(Uri uri)
+        {
+            try
+            {
+                return await Windows.System.Launcher.LaunchUriAsync(uri);
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or TaskCanceledException)
+            {
+                return false;
+            }
+        }
+    }
+
     /// <summary>The Uno clipboard behind <see cref="IKumikoClipboard"/>.</summary>
     internal sealed class UnoKumikoClipboard : IKumikoClipboard
     {

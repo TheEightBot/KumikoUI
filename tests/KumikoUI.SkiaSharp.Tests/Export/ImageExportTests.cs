@@ -510,6 +510,8 @@ public class ImageExportTests : IDisposable
 
     // ── Golden ──
 
+    // Compared like the other grid goldens (GoldenImage): block averages with a tolerance, so the glyph rasterizers of
+    // macOS, Windows and Linux agree. The test fonts are embedded, and the size is compared exactly.
     [Fact]
     public async Task AllRows_MatchesTheGoldenImage()
     {

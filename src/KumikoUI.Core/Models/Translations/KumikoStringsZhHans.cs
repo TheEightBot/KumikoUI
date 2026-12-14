@@ -265,5 +265,8 @@ internal static class KumikoStringsZhHans
         FilterLoadedValuesOnly = "仅显示已加载行的值",
         AnnouncePageChanged = "第 {0} 页，共 {1} 页，第 {2} 到 {3} 行。",
         AnnouncePageChangedUnknownTotal = "第 {0} 页，第 {1} 到 {2} 行。",
+
+        // #401 sparkline columns
+        SparklineDescription = "{0} 个值，第一个 {1}，最后一个 {2}，最低 {3}，最高 {4}",
     };
 }

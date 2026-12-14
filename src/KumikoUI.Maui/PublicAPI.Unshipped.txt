@@ -35,6 +35,8 @@ KumikoUI.Maui.KumikoDataGrid.CanSelectItem.get -> System.Func<object!, bool>?
 KumikoUI.Maui.KumikoDataGrid.CanSelectItem.set -> void
 KumikoUI.Maui.KumikoDataGrid.CanUndo.get -> bool
 KumikoUI.Maui.KumikoDataGrid.CancelRowEdit() -> void
+KumikoUI.Maui.KumikoDataGrid.CellPointerEntered -> System.EventHandler<KumikoUI.Core.Input.KumikoCellPointerEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.CellPointerExited -> System.EventHandler<KumikoUI.Core.Input.KumikoCellPointerEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.CellReadOnlyResolver.get -> System.Func<object!, KumikoUI.Core.Models.KumikoColumn!, bool>?
 KumikoUI.Maui.KumikoDataGrid.CellReadOnlyResolver.set -> void
 KumikoUI.Maui.KumikoDataGrid.CellSelection.get -> KumikoUI.Core.Models.KumikoCellSelection!
@@ -124,6 +126,10 @@ KumikoUI.Maui.KumikoDataGrid.HeaderTooltipMode.get -> KumikoUI.Core.Input.Kumiko
 KumikoUI.Maui.KumikoDataGrid.HeaderTooltipMode.set -> void
 KumikoUI.Maui.KumikoDataGrid.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Maui.KumikoDataGrid.HorizontalScrollBarVisibility.set -> void
+KumikoUI.Maui.KumikoDataGrid.HoveredHit.get -> KumikoUI.Core.Input.KumikoHitTestResult
+KumikoUI.Maui.KumikoDataGrid.HyperlinkTapped -> System.EventHandler<KumikoUI.Core.Input.KumikoHyperlinkTappedEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.HyperlinkTappedCommand.get -> System.Windows.Input.ICommand?
+KumikoUI.Maui.KumikoDataGrid.HyperlinkTappedCommand.set -> void
 KumikoUI.Maui.KumikoDataGrid.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?
 KumikoUI.Maui.KumikoDataGrid.IncrementalSource.set -> void
 KumikoUI.Maui.KumikoDataGrid.InvalidateRange(int start, int count) -> void
@@ -327,6 +333,8 @@ KumikoUI.Maui.KumikoDataGrid.TrailingSwipeItems.get -> System.Collections.Generi
 KumikoUI.Maui.KumikoDataGrid.Undo() -> bool
 KumikoUI.Maui.KumikoDataGrid.UndoCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Maui.KumikoDataGrid.Unpin(object! item) -> void
+KumikoUI.Maui.KumikoDataGrid.UriLauncher.get -> KumikoUI.Core.Input.IKumikoUriLauncher?
+KumikoUI.Maui.KumikoDataGrid.UriLauncher.set -> void
 KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibility.set -> void
 KumikoUI.Maui.KumikoDataGrid.ViewState.get -> KumikoUI.Core.Models.KumikoViewState?
@@ -564,6 +572,7 @@ static readonly KumikoUI.Maui.KumikoDataGrid.HeaderCellRendererProperty -> Micro
 static readonly KumikoUI.Maui.KumikoDataGrid.HeaderClickActionProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.HeaderTooltipModeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.HorizontalScrollBarVisibilityProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.HyperlinkTappedCommandProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.IncrementalSourceProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.IsBusyProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.IsColumnMenuEnabledProperty -> Microsoft.Maui.Controls.BindableProperty!

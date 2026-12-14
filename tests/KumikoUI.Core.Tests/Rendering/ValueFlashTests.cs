@@ -154,6 +154,35 @@ public class ValueFlashTests
         Assert.Single(r.Flashes(ctx, PriceX));
     }
 
+    [Fact]
+    public void SeveralChangesOfOneItemBetweenFrames_FlashEveryChangedColumn()
+    {
+        var r = new Rig();
+
+        r.Items[2].Price = 500;
+        r.Items[2].Note = "z";
+        r.Items[2].Price = 1;   // the same cell again: the cache entry is already stale, it still flashes (down from what was shown)
+
+        var ctx = r.H.Render();
+        Assert.Single(r.Flashes(ctx, NoteX));
+        var price = Assert.Single(r.Flashes(ctx, PriceX));
+        Assert.True(Rig.Same(price.Color, r.Style.ValueFlashDownColor));
+    }
+
+    [Fact]
+    public void ChangeOfEveryProperty_ThenAnother_FlashesBoth()
+    {
+        var r = new Rig();
+
+        r.Items[1].Raise(null);          // nothing differs: no flash, but every cache entry of the item goes stale
+        r.Items[1].Note = "z";
+        r.Items[1].Price = 5;
+
+        var ctx = r.H.Render();
+        Assert.Single(r.Flashes(ctx, NoteX));
+        Assert.Single(r.Flashes(ctx, PriceX));
+    }
+
     // ── Up and down ──
 
     [Fact]

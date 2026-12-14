@@ -127,4 +127,27 @@ public class KumikoDataGridInputEventsTests
         Assert.Equal((1, 1), (cellEvents, headerEvents));
         Assert.Equal(KumikoSortDirection.Ascending, grid.Columns[0].SortDirection);
     }
+
+    [Fact]
+    public void HoveringTheGrid_RaisesCellPointerEnteredAndExited_AndReportsHoveredHit()
+    {
+        var grid = Grid();
+        var log = new List<string>();
+        grid.CellPointerEntered += (_, e) => log.Add($"in {e.RowIndex},{e.ColumnIndex}");
+        grid.CellPointerExited += (_, e) => log.Add($"out {e.RowIndex},{e.ColumnIndex}");
+        var scroll = new ScrollState { ViewportWidth = 400, ViewportHeight = 400 };
+
+        void Hover(float x, float y, InputAction action = InputAction.Hover) =>
+            grid.InputController.HandlePointer(new KumikoPointerEventArgs { X = x, Y = y, Action = action, Button = PointerButton.None },
+                scroll, grid.Selection, grid.GridStyle, grid.DataSource);
+
+        Hover(60, RowY(grid, 1));
+        Assert.Equal(1, grid.HoveredHit.RowIndex);
+        Hover(150, RowY(grid, 1));
+        Hover(150, RowY(grid, 1) + 2); // inside the cell
+        Hover(0, 0, InputAction.Exited);
+
+        Assert.Equal(new[] { "in 1,0", "out 1,0", "in 1,1", "out 1,1" }, log);
+        Assert.Equal(HitRegion.None, grid.HoveredHit.Region);
+    }
 }

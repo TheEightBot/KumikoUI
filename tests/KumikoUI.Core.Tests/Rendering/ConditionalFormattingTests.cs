@@ -732,4 +732,58 @@ public class ConditionalFormattingTests
 
         Assert.Equal(Red, Assert.Single(TextOf(ctx, "1000")).Color);
     }
+
+    // ── Measuring ──
+
+    private static float RowHeightWith(KumikoCellStyle? ruleStyle)
+    {
+        var h = Grid(g =>
+        {
+            g.Style.RowHeightMode = KumikoRowHeightMode.Auto;
+            var city = g.Column("City");
+            city.TextWrap = KumikoTextWrap.Word;
+            city.Width = 100;
+            foreach (var p in g.People) p.City = "a city with quite a long name";
+            g.Source.SetItems(g.People);
+            if (ruleStyle != null)
+                city.FormatRules.Add(new KumikoValueRule { Operator = KumikoRuleOperator.IsNotBlank, Style = ruleStyle });
+        });
+        h.Render();
+        return h.Source.RowLayout.GetRowHeight(0, h.Style);
+    }
+
+    // The recording context measures every font alike, so the font path (the same style object) is covered through padding.
+    [Fact]
+    public void AutoRowHeight_MeasuresThePaddingARuleSets()
+    {
+        float plain = RowHeightWith(null);
+
+        float widePadding = RowHeightWith(new KumikoCellStyle { Padding = 30f });
+        float colorOnly = RowHeightWith(new KumikoCellStyle { TextColor = Red });
+
+        Assert.True(widePadding > plain, $"{widePadding} > {plain}");
+        Assert.Equal(plain, colorOnly);
+    }
+
+    [Fact]
+    public void TheTooltipsTruncationTest_UsesTheRulesFontAndPadding()
+    {
+        // Text that fits the cell in the grid's font but not with a rule's wide padding
+        var h = Grid(g => g.Column("City").Width = 150);
+        var input = new KumikoUI.Core.Input.KumikoInputController { CellTooltipMode = KumikoUI.Core.Input.KumikoTooltipMode.WhenTruncated };
+        h.Renderer.InputController = input;
+        h.Source.Columns.Single(c => c.PropertyName == "City").FormatRules.Add(
+            new KumikoValueRule { Operator = KumikoRuleOperator.IsNotBlank, Style = new KumikoCellStyle { Padding = 60f } });
+        h.Render();
+
+        input.HandlePointer(new KumikoUI.Core.Input.KumikoPointerEventArgs
+        {
+            X = 250 + 75, Y = h.RowTop(0) + 18, Action = KumikoUI.Core.Input.InputAction.Hover,
+            Button = KumikoUI.Core.Input.PointerButton.None,
+        }, h.Scroll, h.Selection, h.Style, h.Source);
+        input.TooltipTimerElapsed();
+        h.Render();
+
+        Assert.True(input.Tooltip.IsVisible, "\"Oslo\" is cut off by a 60 px padding on a 150 px column");
+    }
 }

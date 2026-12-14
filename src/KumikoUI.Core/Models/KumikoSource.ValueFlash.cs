@@ -85,7 +85,9 @@ public sealed partial class KumikoSource
         for (int i = 0; i < entries.Length; i++)
         {
             ref var e = ref entries[i];
-            if (e.Stamp != _textStamp || e.Seen != _textFrame || !ReferenceEquals(e.Item, item)) continue; // valid, and drawn by the last frame
+            // Drawn by the last frame. The stamp is not checked: an earlier change of the same item before the next frame
+            // marked the entry stale, but its value is still the one the cell shows, so a second change flashes too.
+            if (e.Seen != _textFrame || !ReferenceEquals(e.Item, item)) continue;
             value = e.Value;
             return true;
         }

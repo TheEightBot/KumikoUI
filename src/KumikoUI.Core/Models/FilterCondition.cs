@@ -38,7 +38,7 @@ public sealed class FilterCondition
     {
         return columnType switch
         {
-            KumikoColumnType.Text or KumikoColumnType.ComboBox or KumikoColumnType.Picker
+            KumikoColumnType.Text or KumikoColumnType.ComboBox or KumikoColumnType.Picker or KumikoColumnType.Hyperlink
                 => EvaluateText(cellValue, comparer),
             KumikoColumnType.Numeric or KumikoColumnType.ProgressBar => EvaluateNumeric(cellValue, comparer),
             KumikoColumnType.Date => EvaluateDate(cellValue, comparer),

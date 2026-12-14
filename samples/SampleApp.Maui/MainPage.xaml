@@ -168,6 +168,20 @@
                                      ProgressMaximum="100"
                                      Format="N0" />
 
+                <!-- SPARKLINE column — a small line chart of the series -->
+                <core:KumikoColumn Header="Trend"
+                                     PropertyName="Trend"
+                                     Width="120"
+                                     ColumnType="Sparkline"
+                                     SparklineShowMarkers="True" />
+
+                <!-- HYPERLINK column — the name opens the person's profile page -->
+                <core:KumikoColumn Header="Profile"
+                                     PropertyName="Name"
+                                     Width="120"
+                                     ColumnType="Hyperlink"
+                                     HyperlinkUriPath="ProfileUrl" />
+
                 <!-- TEMPLATE column — numeric up/down for Rating (fully declarative) -->
                 <core:KumikoColumn Header="Rating"
                                      PropertyName="Rating"

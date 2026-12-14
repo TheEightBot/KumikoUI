@@ -59,5 +59,24 @@ public enum KumikoColumnType
     /// <see cref="KumikoRowDetailsColumn"/>, which applies the column's defaults. It has no cell text, is never edited,
     /// sorted or filtered, and is left out of copy.
     /// </summary>
-    RowDetailsToggle
+    RowDetailsToggle,
+
+    /// <summary>
+    /// Link-styled text (#375): drawn in <see cref="KumikoStyle.HyperlinkColor"/> with an underline, with a hand cursor over the
+    /// text. A tap on the text, or Enter or Space on the current cell, raises <c>HyperlinkTapped</c> and then opens the cell's
+    /// URI through the host's <c>UriLauncher</c> (<c>http</c>, <c>https</c>, <c>mailto</c> and <c>tel</c> only). The URI is the cell's value,
+    /// or <see cref="KumikoColumn.HyperlinkUriPath"/> or <see cref="KumikoColumn.HyperlinkUriSelector"/> when the text
+    /// differs from the link. Sorts, filters, searches and copies as text; it has no editor.
+    /// </summary>
+    Hyperlink,
+
+    /// <summary>
+    /// A small chart of a series of numbers (#401): a line, columns or win/loss bars, chosen by
+    /// <see cref="KumikoColumn.SparklineKind"/>. The value is a <c>double[]</c>, a list of numbers or any other
+    /// enumerable of numbers; <see cref="double.NaN"/> is a gap. Read-only: it has no editor, and it does not sort
+    /// (unless the column has a <see cref="KumikoColumn.CustomComparer"/>), filter, search or total. Copying and
+    /// exporting give a description of the series, such as "5 values, first 1, last 9, low 1, high 9"
+    /// (<see cref="KumikoStrings.SparklineDescription"/>), which a screen reader announces too.
+    /// </summary>
+    Sparkline
 }

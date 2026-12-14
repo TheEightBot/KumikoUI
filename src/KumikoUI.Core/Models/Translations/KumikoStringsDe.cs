@@ -266,5 +266,8 @@ internal static class KumikoStringsDe
         FilterLoadedValuesOnly = "Nur Werte der geladenen Zeilen",
         AnnouncePageChanged = "Seite {0} von {1}, Zeilen {2} bis {3}.",
         AnnouncePageChangedUnknownTotal = "Seite {0}, Zeilen {1} bis {2}.",
+
+        // #401 sparkline columns
+        SparklineDescription = "{0} Werte, erster {1}, letzter {2}, niedrigster {3}, höchster {4}",
     };
 }

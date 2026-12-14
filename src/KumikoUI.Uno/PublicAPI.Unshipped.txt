@@ -1,4 +1,8 @@
 #nullable enable
+KumikoUI.Uno.KumikoColorExtension
+KumikoUI.Uno.KumikoColorExtension.KumikoColorExtension() -> void
+KumikoUI.Uno.KumikoColorExtension.Value.get -> string!
+KumikoUI.Uno.KumikoColorExtension.Value.set -> void
 KumikoUI.Uno.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
 KumikoUI.Uno.KumikoDataGrid.AddingNewItem -> System.EventHandler<KumikoUI.Core.Editing.KumikoAddingNewItemEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.AllowCellClearing.get -> bool
@@ -35,6 +39,8 @@ KumikoUI.Uno.KumikoDataGrid.CanSelectItem.get -> System.Func<object!, bool>?
 KumikoUI.Uno.KumikoDataGrid.CanSelectItem.set -> void
 KumikoUI.Uno.KumikoDataGrid.CanUndo.get -> bool
 KumikoUI.Uno.KumikoDataGrid.CancelRowEdit() -> void
+KumikoUI.Uno.KumikoDataGrid.CellPointerEntered -> System.EventHandler<KumikoUI.Core.Input.KumikoCellPointerEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.CellPointerExited -> System.EventHandler<KumikoUI.Core.Input.KumikoCellPointerEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.CellReadOnlyResolver.get -> System.Func<object!, KumikoUI.Core.Models.KumikoColumn!, bool>?
 KumikoUI.Uno.KumikoDataGrid.CellReadOnlyResolver.set -> void
 KumikoUI.Uno.KumikoDataGrid.CellSelection.get -> KumikoUI.Core.Models.KumikoCellSelection!
@@ -124,6 +130,10 @@ KumikoUI.Uno.KumikoDataGrid.HeaderTooltipMode.get -> KumikoUI.Core.Input.KumikoT
 KumikoUI.Uno.KumikoDataGrid.HeaderTooltipMode.set -> void
 KumikoUI.Uno.KumikoDataGrid.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Uno.KumikoDataGrid.HorizontalScrollBarVisibility.set -> void
+KumikoUI.Uno.KumikoDataGrid.HoveredHit.get -> KumikoUI.Core.Input.KumikoHitTestResult
+KumikoUI.Uno.KumikoDataGrid.HyperlinkTapped -> System.EventHandler<KumikoUI.Core.Input.KumikoHyperlinkTappedEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.HyperlinkTappedCommand.get -> System.Windows.Input.ICommand?
+KumikoUI.Uno.KumikoDataGrid.HyperlinkTappedCommand.set -> void
 KumikoUI.Uno.KumikoDataGrid.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?
 KumikoUI.Uno.KumikoDataGrid.IncrementalSource.set -> void
 KumikoUI.Uno.KumikoDataGrid.InvalidateRange(int start, int count) -> void
@@ -327,6 +337,8 @@ KumikoUI.Uno.KumikoDataGrid.TrailingSwipeItems.get -> System.Collections.Generic
 KumikoUI.Uno.KumikoDataGrid.Undo() -> bool
 KumikoUI.Uno.KumikoDataGrid.UndoCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Uno.KumikoDataGrid.Unpin(object! item) -> void
+KumikoUI.Uno.KumikoDataGrid.UriLauncher.get -> KumikoUI.Core.Input.IKumikoUriLauncher?
+KumikoUI.Uno.KumikoDataGrid.UriLauncher.set -> void
 KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibility.set -> void
 KumikoUI.Uno.KumikoDataGrid.ViewState.get -> KumikoUI.Core.Models.KumikoViewState?
@@ -567,6 +579,7 @@ static readonly KumikoUI.Uno.KumikoDataGrid.HeaderCellRendererProperty -> Micros
 static readonly KumikoUI.Uno.KumikoDataGrid.HeaderClickActionProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.HeaderTooltipModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.HorizontalScrollBarVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.HyperlinkTappedCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.IncrementalSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.IsBusyProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.IsColumnMenuEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!

@@ -265,5 +265,8 @@ internal static class KumikoStringsJa
         FilterLoadedValuesOnly = "読み込み済みの行の値のみ表示",
         AnnouncePageChanged = "{1} ページ中 {0} ページ目、{2}～{3} 行。",
         AnnouncePageChangedUnknownTotal = "{0} ページ目、{1}～{2} 行。",
+
+        // #401 sparkline columns
+        SparklineDescription = "{0} 個の値、最初 {1}、最後 {2}、最小 {3}、最大 {4}",
     };
 }
