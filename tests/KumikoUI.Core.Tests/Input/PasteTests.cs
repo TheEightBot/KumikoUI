@@ -199,7 +199,8 @@ public class PasteTests
     [Fact]
     public void AnEnormousTarget_IsRefused_BeforeItsCellsAreCollected()
     {
-        var g = Grid(250_000, KumikoSelectionUnit.Cell);
+        var g = Grid(2_001, KumikoSelectionUnit.Cell);
+        g.Source.SetColumns(Enumerable.Range(0, 500).Select(_ => new KumikoColumn { PropertyName = "Name" }));
         g.Selection.SelectAll();
         Paste(g, "1");
         Assert.Equal(KumikoStrings.Default.TooManyCells, _pasting!.CancelReason);

@@ -72,9 +72,12 @@ public sealed partial class KumikoInputController
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(dataSource);
-        return CommitEditBeforeViewChange(dataSource, selection) && CanClearCells(selection) &&
-            CellBlock.ToCopy(selection) is { } block && CopySelection(selection, dataSource) &&
-            ClearCells(block, scroll, selection, style, dataSource);
+        if (!CommitEditBeforeViewChange(dataSource, selection) || !CanClearCells(selection)) return false;
+        var selected = selection.CellSelection.State;
+        if (CellBlock.ToCopy(selection) is not { } block || !CopySelection(selection, dataSource)) return false;
+
+        // A copy handler may have changed the view or the selection: the block's rows would be other items now
+        return ReferenceEquals(selected, selection.CellSelection.State) && ClearCells(block, scroll, selection, style, dataSource);
     }
 
     /// <summary>Whether there are selected cells that could be cleared.</summary>

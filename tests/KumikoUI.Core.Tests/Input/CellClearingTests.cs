@@ -144,6 +144,17 @@ public class CellClearingTests
     }
 
     [Fact]
+    public void Cut_ClearsNothing_WhenACopyHandlerMovedTheRows()
+    {
+        var g = Grid();
+        g.Selection.SelectCell(0, 0);
+        g.Input.ClipboardCopyRequested += (_, _) => g.Source.SetSort(g.Age, KumikoSortDirection.Descending);
+        Assert.True(Cut(g));
+        Assert.DoesNotContain(g.Items, item => item.Name == null);
+        Assert.Null(_clearing);
+    }
+
+    [Fact]
     public void TheClearValueOfAColumn_IsConvertedAndWritten()
     {
         var g = Grid();
@@ -264,7 +275,8 @@ public class CellClearingTests
     [Fact]
     public void AnEnormousSelection_IsRefused()
     {
-        var g = Grid(rows: 250_000);
+        var g = Grid(rows: 2_001);
+        g.Source.SetColumns(Enumerable.Range(0, 500).Select(_ => new KumikoColumn { PropertyName = "Name" }));
         g.Selection.SelectAll();
         Assert.True(Delete(g));
         Assert.Equal(KumikoStrings.Default.TooManyCells, _clearing!.CancelReason);
