@@ -134,11 +134,6 @@ def machine_info():
     return prlctl("list", "-i", NAME).stdout
 
 
-def shares_clipboard():
-    """Whether a copy in the machine also lands on the Mac's clipboard."""
-    return not re.search(r"Shared clipboard mode:\s*off", machine_info())
-
-
 def shared(path):
     """The path in the virtual machine of a file of the Mac, through the machine's shared folders."""
     path = Path(path).resolve()
@@ -163,7 +158,7 @@ def wake():
     if not shutil.which("prlctl"):
         raise Missing("prlctl was not found: the Windows targets need Parallels Desktop")
     info = machine_info()
-    if not info:
+    if not re.search(r"^State: ", info, re.M):
         raise Missing(f"there is no virtual machine '{NAME}' (KUMIKO_WINDOWS_VM names another)")
     state = re.search(r"^State: (\w+)", info, re.M).group(1)
     if state == "running":
@@ -368,7 +363,7 @@ def prepare(driver, target, paused, out):
             raise VmError("the sample does not build in the virtual machine:\n" + "\n".join(errors[:5] or [text[-500:]]))
     elif driver.powershell(f"Test-Path '{WORK}\\src\\{arguments[0]}\\bin'", out / "built.log")[1].strip() != "True":
         raise Missing("there is no build in the virtual machine: run without --no-build (with KUMIKO_WINDOWS_VM_KEEP=1 it stays there)")
-    env = {"KUMIKO_VM_MAILBOX": str(driver.mailbox), "KUMIKO_VM_WORK": WORK, "KUMIKO_VM_OUT": shared(out), "KUMIKO_VM_CLIPBOARD": "shared" if shares_clipboard() else "own"}
+    env = {"KUMIKO_VM_MAILBOX": str(driver.mailbox), "KUMIKO_VM_WORK": WORK, "KUMIKO_VM_OUT": shared(out)}
     if package:
         env["KUMIKO_VM_APP"] = register(driver, package, out)
     wait_until_free(driver, paused, say)
@@ -402,7 +397,9 @@ def run(target, command):
 
 def finish(driver, out, keep):
     """Settings first: the driver restores them when it ends, and a new one when it could not."""
-    driver = Driver(driver.mailbox)
+    driver.closed.set()
+    with driver.lock:  # its last ping is answered
+        driver = Driver(driver.mailbox)
     try:
         driver.call("stop-all")
         left = driver.call("settings")["to-restore"]

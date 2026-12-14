@@ -85,6 +85,9 @@ Rules for every target:
 - Test hooks belong in the samples, behind a debug build or a launch argument, not in the libraries' public API.
 - For each group of checks, prove once that it can fail.
 
+The three Windows targets have never run a check, because their virtual machine was in use: see
+[windows/README.md](windows/README.md).
+
 ## Scenarios
 
 The same names on every target, so that the results form one matrix:

@@ -21,13 +21,12 @@ export class Windows {
     browserZoom: 'there is no browser',
     windowSize: 'the display scale belongs to the user of the virtual machine; every check here runs at its 200%, and a live change was walked by hand (docs/uno/verification.md, note 37)',
     ime: 'no input method that composes is installed in the virtual machine, and injected keys leave the Japanese one in direct input (docs/uno/verification.md, note 37)',
-    clipboard: 'the virtual machine shares its clipboard with the Mac (Parallels: shared clipboard mode on), so a copy in it would replace what the user of the Mac has copied',
+    clipboard: 'this target has no clipboard checks: the virtual machine shares its clipboard with the Mac (Parallels: shared clipboard mode on), so a copy in it would replace what the user of the Mac has copied',
   };
 
   constructor({ out }) {
     this.out = out;
     this.held = [];
-    if (process.env.KUMIKO_VM_CLIPBOARD === 'own') this.can.add('clipboard');
   }
 
   async start() {
@@ -158,11 +157,6 @@ export class Windows {
   type(text) { return this.driver.call('type', { text }); }
 
   selectAll() { return this.key('a', ['Control']); }
-
-  // ── Clipboard: only of a virtual machine that keeps it to itself ──
-
-  readClipboard() { return this.driver.call('clipboard'); }
-  writeClipboard(text) { return this.driver.call('clipboard', { text }); }
 
   // ── System settings: the driver restores what was there, also after a run that was cut off ──
 

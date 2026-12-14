@@ -256,9 +256,7 @@ class Windows(Device):
         time.sleep(2)  # nothing tells when every program has been told; the check before this one sees the grid follow in less
 
     def clipboard(self, text=None):
-        if os.environ.get("KUMIKO_VM_CLIPBOARD") != "own":
-            raise Unavailable("the virtual machine shares its clipboard with the Mac (Parallels: shared clipboard mode on), so a copy in it would replace what the user of the Mac has copied")
-        return self.call("clipboard", text=text)
+        raise Unavailable("this target has no clipboard checks: the virtual machine shares its clipboard with the Mac (Parallels: shared clipboard mode on), so a copy in it would replace what the user of the Mac has copied")
 
     def check_cursor(self, name):
         wait_for(lambda: self.call("cursor"), lambda shown: shown == CURSORS[name], f"Windows shows the pointer '{CURSORS[name]}'", 10)

@@ -82,4 +82,4 @@ def take_focus(t):
 
 @check("a11y.speech", "Narrator reads the grid", only=ONLY)
 def speech(t):
-    raise Unavailable("not decided yet")
+    raise Unavailable("Narrator was not tried: starting it changes what the user of the virtual machine sees and hears, and the machine was never free. The element tree, the actions and the events are checked instead")

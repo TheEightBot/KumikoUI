@@ -243,5 +243,5 @@ check('text.ime', 'characters outside the basic plane are typed and deleted whol
 });
 
 check('a11y.speech', 'Narrator reads the grid', [], async () => {
-  throw new Unavailable('not decided yet');
+  throw new Unavailable('Narrator was not tried: starting it changes what the user of the virtual machine sees and hears, and the machine was never free. The element tree, the actions and the events are checked instead');
 });
