@@ -382,6 +382,7 @@ public sealed partial class KumikoRenderer : IDisposable
                 scrollClipLeft, scrollClipLeft + scrollClipWidth, adjustedViewportHeight - pinnedFooterHeight));
         }
         editSession?.DrawEditor(ctx);
+        _inputController?.DrawFilterRowEditor(ctx, scroll, style, dataSource); // #343
 
         // Draw any popups (filter, etc.) on top of everything
         popupManager?.DrawPopups(ctx);

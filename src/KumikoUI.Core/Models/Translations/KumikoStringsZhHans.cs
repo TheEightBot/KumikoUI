@@ -179,5 +179,14 @@ internal static class KumikoStringsZhHans
         // #407 aggregate picker
         SummaryMenu = "汇总",
         SummaryNone = "无",
+
+        // #343 filter row
+        FilterRowPlaceholder = "筛选…",
+        FilterRowValueCount = "{0} 个值",
+        FilterRowCustomFilter = "自定义筛选",
+        FilterRowOperatorMenuName = "{0} 筛选运算符",
+        AnnounceFilterRowCell = "{0} 筛选：{1}",
+        AnnounceFilterApplied = "{0} 已按 {1} 筛选，{2} 行",
+        AnnounceFilterRemoved = "已取消 {0} 的筛选，{1} 行",
     };
 }

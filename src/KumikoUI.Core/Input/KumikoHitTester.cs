@@ -7,7 +7,7 @@ namespace KumikoUI.Core.Input;
 /// Performs hit testing against the grid layout.
 /// Determines what the user clicked/touched.
 /// </summary>
-public sealed class KumikoHitTester
+public sealed partial class KumikoHitTester
 {
     /// <summary>
     /// The regions the renderer measured and drew in its last frame (the grouping panel's chips), set when a renderer
@@ -157,6 +157,12 @@ public sealed class KumikoHitTester
 
         // Check if in header area (header doesn't scroll vertically)
         bool inHeader = adjustedY < bands.HeaderBottom;
+
+        if (inHeader && bands.FilterRowHeight > 0 && adjustedY >= bands.ColumnHeaderBottom)
+        {
+            return HitTestFilterRow(HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, -1, columns, scroll,
+                frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset), viewportX, style, scroll, columns);
+        }
 
         if (inHeader)
         {

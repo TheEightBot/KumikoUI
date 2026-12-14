@@ -52,5 +52,14 @@ public enum HitRegion
     /// An item revealed beside a row swiped open (#329, see <see cref="KumikoInputController.AllowSwiping"/>); the hit's
     /// row index is the swiped row.
     /// </summary>
-    SwipeItem
+    SwipeItem,
+    /// <summary>
+    /// A column's cell in the filter row (#343, see <see cref="KumikoUI.Core.Models.KumikoStyle.ShowFilterRow"/>),
+    /// outside its operator and its clear button.
+    /// </summary>
+    FilterRowCell,
+    /// <summary>The operator of a filter row cell, which opens the list of operators.</summary>
+    FilterRowOperator,
+    /// <summary>The clear button of a filter row cell whose column is filtered.</summary>
+    FilterRowClear
 }

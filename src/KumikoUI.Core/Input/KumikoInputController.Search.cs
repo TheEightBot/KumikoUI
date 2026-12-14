@@ -213,6 +213,7 @@ public sealed partial class KumikoInputController
 
     private void FocusSearchPanel(DrawnSearchPanel panel)
     {
+        LeaveFilterRow(_searchSource); // the keyboard goes to one of them (#343)
         panel.IsFocused = true;
         // The platform keyboard (the soft keyboard on mobile) goes to the panel's box, and its caret blinks.
         KeyboardFocusRequested?.Invoke(this, EventArgs.Empty);

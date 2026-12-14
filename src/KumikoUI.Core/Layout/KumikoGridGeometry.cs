@@ -5,8 +5,8 @@ namespace KumikoUI.Core.Layout;
 /// <summary>
 /// The grid's fixed bands above the rows, computed in one place from the style and the source, so the renderer, the hit
 /// tester, the input controller, the scroller and the popups agree on where the header ends and the data area starts.
-/// From the top of the viewport: the grouping panel (while grouping), the column headers, the top summary rows, then
-/// the data area. A value type that reads only counts and style heights: computing it is cheap and allocates nothing.
+/// From the top of the viewport: the grouping panel (while grouping), the column headers, the filter row (#343, when
+/// shown), the top summary rows, then the data area. A value type that reads only counts and style heights: computing it is cheap and allocates nothing.
 /// </summary>
 /// <remarks>
 /// The header and summary edges are measured from the bottom of the grouping panel, the coordinate space the renderer
@@ -24,7 +24,10 @@ internal readonly struct KumikoGridGeometry
     /// <summary>Bottom of the column header row (<see cref="KumikoStyle.HeaderHeight"/> below its top).</summary>
     public float ColumnHeaderBottom { get; private init; }
 
-    /// <summary>Bottom of the whole header band, where the top summary rows start.</summary>
+    /// <summary>Height of the filter row, directly under the column headers; 0 when it is not shown.</summary>
+    public float FilterRowHeight { get; private init; }
+
+    /// <summary>Bottom of the whole header band (the filter row included), where the top summary rows start.</summary>
     public float HeaderBottom { get; private init; }
 
     /// <summary>Bottom of the top summary rows, where the data area (frozen rows first) starts.</summary>
@@ -41,12 +44,14 @@ internal readonly struct KumikoGridGeometry
     /// <param name="source">Grouping and summary rows; null for a grid with neither.</param>
     public static KumikoGridGeometry Compute(KumikoStyle style, KumikoSource? source)
     {
-        float headerBottom = style.HeaderHeight;
+        float filterRow = style.ShowFilterRow ? Math.Max(0f, style.FilterRowHeight) : 0f;
+        float headerBottom = style.HeaderHeight + filterRow;
         return new KumikoGridGeometry
         {
             GroupPanelHeight = source is { IsGroupingActive: true } ? style.GroupPanelHeight : 0f,
             ColumnHeaderTop = 0f,
             ColumnHeaderBottom = style.HeaderHeight,
+            FilterRowHeight = filterRow,
             HeaderBottom = headerBottom,
             DataAreaTop = headerBottom + (source?.TopSummaryCount ?? 0) * style.SummaryRowHeight,
         };

@@ -179,5 +179,14 @@ internal static class KumikoStringsFr
         // #407 aggregate picker
         SummaryMenu = "Synthèses",
         SummaryNone = "Aucune",
+
+        // #343 filter row
+        FilterRowPlaceholder = "Filtrer…",
+        FilterRowValueCount = "{0} valeurs",
+        FilterRowCustomFilter = "Filtre personnalisé",
+        FilterRowOperatorMenuName = "Opérateur de filtre de {0}",
+        AnnounceFilterRowCell = "Filtre de {0} : {1}",
+        AnnounceFilterApplied = "{0} filtré par {1}, {2} lignes",
+        AnnounceFilterRemoved = "Filtre supprimé pour {0}, {1} lignes",
     };
 }

@@ -186,6 +186,13 @@ public partial class LocalizationTests
         ComboBoxSearching = "Suche...",
         ComboBoxNoMatches = "Keine Treffer",
         ComboBoxColumnText = "{0} = {1}",
+        FilterRowPlaceholder = "Filtern...",
+        FilterRowValueCount = "{0} Werte",
+        FilterRowCustomFilter = "Eigener Filter",
+        FilterRowOperatorMenuName = "Filteroperator für {0}",
+        AnnounceFilterRowCell = "Filter für {0}: {1}",
+        AnnounceFilterApplied = "{0} gefiltert: {1}, {2} Zeilen",
+        AnnounceFilterRemoved = "Filter von {0} entfernt, {1} Zeilen",
     };
 
     private static IEnumerable<PropertyInfo> StringProperties =>

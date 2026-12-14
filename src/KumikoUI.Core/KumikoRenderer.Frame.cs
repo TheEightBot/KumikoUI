@@ -172,7 +172,7 @@ public sealed partial class KumikoRenderer
             // the header band is drawn after it with only the pane clip.
             DrawPaneRows(ctx, dataSource, cols, f.FirstRow, f.LastRow, scroll, selection, style, pane, f.FrozenWidth,
                 editSession, f.TopSummaryHeight, f.FrozenRowCount, f.DataClip, rightLeft, rightWidth);
-            PaintHeaderBand(ctx, f, pane, cols, scroll, style, rightLeft, rightWidth);
+            PaintHeaderBand(ctx, f, pane, cols, dataSource, scroll, style, rightLeft, rightWidth);
 
             if (f.FrozenRowCount > 0)
                 DrawFrozenRows(ctx, dataSource, cols, f.FrozenRowCount, scroll, selection, style, pane, f.FrozenWidth,
@@ -182,13 +182,14 @@ public sealed partial class KumikoRenderer
 
     /// <summary>The header band of a pane: header cells, sort indicators, filter icons and column menu buttons.</summary>
     private void PaintHeaderBand(IDrawingContext ctx, GridFrame f, ColumnFreezeMode pane,
-        List<(KumikoColumn Column, float X, int OriginalIndex)> cols, ScrollState scroll, KumikoStyle style,
-        float rightLeft, float rightWidth)
+        List<(KumikoColumn Column, float X, int OriginalIndex)> cols, KumikoSource dataSource, ScrollState scroll,
+        KumikoStyle style, float rightLeft, float rightWidth)
     {
         DrawHeader(ctx, cols, scroll, style, pane, f.FrozenWidth, rightLeft, rightWidth, f.HandleOffset, f.RightHandleWidth);
         DrawSortIndicators(ctx, cols, scroll, style, pane, f.FrozenWidth, f.IsMultiSort);
         DrawFilterIcons(ctx, cols, scroll, style, pane, f.FrozenWidth);
         DrawColumnMenuButtons(ctx, cols, scroll, style);
+        if (f.Bands.FilterRowHeight > 0) DrawFilterRow(ctx, f, pane, cols, dataSource, scroll, style); // #343
     }
 
     /// <summary>

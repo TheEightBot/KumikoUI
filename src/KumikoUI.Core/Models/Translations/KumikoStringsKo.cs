@@ -179,5 +179,14 @@ internal static class KumikoStringsKo
         // #407 aggregate picker
         SummaryMenu = "요약",
         SummaryNone = "없음",
+
+        // #343 filter row
+        FilterRowPlaceholder = "필터…",
+        FilterRowValueCount = "값 {0}개",
+        FilterRowCustomFilter = "사용자 지정 필터",
+        FilterRowOperatorMenuName = "{0} 필터 연산자",
+        AnnounceFilterRowCell = "{0} 필터: {1}",
+        AnnounceFilterApplied = "{0} 필터 적용: {1}, {2}개 행",
+        AnnounceFilterRemoved = "{0}의 필터가 해제됨, {1}개 행",
     };
 }

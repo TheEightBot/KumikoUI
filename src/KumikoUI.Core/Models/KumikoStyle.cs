@@ -60,6 +60,9 @@ public sealed partial class KumikoStyle
         HeaderBackgroundColor = tokens.SurfaceVariant;
         CellTextColor = tokens.Text;
         EmptyViewTextColor = tokens.TextSecondary;
+        FilterRowBackgroundColor = tokens.Surface;
+        FilterRowTextColor = tokens.Text;
+        FilterRowPlaceholderColor = tokens.TextSecondary;
         AccentColor = tokens.Accent;
         GridLineColor = tokens.Border;
         GridLineWidth = tokens.BorderWidth;

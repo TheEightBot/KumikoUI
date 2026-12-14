@@ -179,5 +179,14 @@ internal static class KumikoStringsJa
         // #407 aggregate picker
         SummaryMenu = "集計",
         SummaryNone = "なし",
+
+        // #343 filter row
+        FilterRowPlaceholder = "フィルター…",
+        FilterRowValueCount = "{0} 個の値",
+        FilterRowCustomFilter = "カスタム フィルター",
+        FilterRowOperatorMenuName = "{0} のフィルター演算子",
+        AnnounceFilterRowCell = "{0} のフィルター: {1}",
+        AnnounceFilterApplied = "{0} を {1} でフィルターしました、{2} 行",
+        AnnounceFilterRemoved = "{0} のフィルターを解除しました、{1} 行",
     };
 }

@@ -282,12 +282,13 @@ public sealed partial class KumikoInputController
 
     /// <summary>
     /// The text-input surface that has the keyboard, for a host's native text-input adapter: the open
-    /// filter popup's focused text box (its search box, or a condition's value box), else the active editor's, else null.
+    /// filter popup's focused text box (its search box, or a condition's value box), else the filter row's editor, else the
+    /// active editor's, else null.
     /// While the filter popup has the keyboard on something else (an operator drop-down), this is null.
     /// </summary>
     public ITextInputSession? ActiveTextInput => _activeFilterPopup != null
         ? _activeFilterPopup.ActiveTextInput
-        : ColumnChooserTextInput ?? SearchPanelTextInput ?? _editSession?.ActiveTextInput;
+        : ColumnChooserTextInput ?? SearchPanelTextInput ?? FilterRowTextInput ?? _editSession?.ActiveTextInput;
 
     /// <summary>
     /// Raised when a column edge is double-clicked, requesting auto-fit width. The built-in hosts answer it with
@@ -410,6 +411,12 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (HandleFilterRowPointer(e, action, scroll, style, dataSource)) // KumikoInputController.FilterRow.cs (#343)
+        {
+            if (_feedback.ClearHover()) Redraw();
+            return;
+        }
+
         if (HandleSwipePointer(e, action, scroll, selection, style, dataSource)) return; // KumikoInputController.Swipe.cs
 
         var columns = dataSource.Columns;
@@ -518,6 +525,8 @@ public sealed partial class KumikoInputController
         AbortSwipe(); // KumikoInputController.Swipe.cs
         if (_popupManager.HasActivePopups) _popupManager.CloseAll();
         if (_editSession is { IsEditing: true }) _editSession.CancelEdit();
+        LeaveFilterRow(null, apply: false); // KumikoInputController.FilterRow.cs
+        _filterRowSwallowPress = false;
         SetCursor(KumikoCursor.Default);
         Redraw();
     }
@@ -541,6 +550,8 @@ public sealed partial class KumikoInputController
 
         // ── Popup priority: popups always get first crack at keyboard ──
         if (_popupManager.HandleKey(e))
+            return;
+        if (TryHandleFilterRowKey(e, scroll, selection, style, dataSource)) // before Ctrl/Cmd+F: Ctrl/Cmd+Shift+F (#343)
             return;
         if (TryHandleSearchKey(e, scroll, selection, style, dataSource)) // Ctrl/Cmd+F (#317)
             return;
@@ -1226,7 +1237,7 @@ public sealed partial class KumikoInputController
     {
         HitRegion.HeaderResizeGrip => KumikoCursor.ResizeHorizontal,
         HitRegion.HeaderFilterIcon or HitRegion.GroupChevron or HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove
-            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton => KumikoCursor.Hand,
+            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.FilterRowOperator or HitRegion.FilterRowClear => KumikoCursor.Hand,
         HitRegion.Cell or HitRegion.LoadMoreRow when !target.IsNone => KumikoCursor.Hand,
         _ => KumikoCursor.Default,
     };
@@ -1249,6 +1260,8 @@ public sealed partial class KumikoInputController
                 return new FeedbackTarget(HitRegion.HeaderFilterIcon, -1, columnIndex, -1, -1);
             case HitRegion.HeaderMenuButton when IsColumnMenuEnabled:
                 return new FeedbackTarget(HitRegion.HeaderMenuButton, -1, columnIndex, -1, -1);
+            case HitRegion.FilterRowOperator or HitRegion.FilterRowClear:
+                return new FeedbackTarget(region, -1, columnIndex, -1, -1);
             case HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove:
                 return new FeedbackTarget(region, -1, -1, group, -1);
             case HitRegion.GroupChevron or HitRegion.GroupHeaderRow:
@@ -1443,6 +1456,7 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (TryHandleFilterRowRelease(e, hit, scroll, selection, style, dataSource)) return; // #343
         if (TryHandleColumnMenuButtonRelease(e, hit, scroll, selection, style, dataSource)) return;
         if (hit.Region == HitRegion.LoadMoreRow)
         {
@@ -2330,6 +2344,7 @@ public sealed partial class KumikoInputController
         ArgumentNullException.ThrowIfNull(dataSource);
         if (_editSession != null && _editSession.IsEditing) return true;
         if (_activeFilterPopup != null || _columnChooser != null) return true; // Tab moves through the popup (#325, #335)
+        if (_filterRowColumn != null) return NextFilterCell(_filterRowColumn, backwards ? -1 : 1, dataSource) != null; // #343
         return FindNextTabStop(selection.CurrentCell, dataSource, backwards ? -1 : 1).IsValid;
     }
 
