@@ -66,6 +66,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Grouping by a column from the column menu, and removing, moving or adding a level with the grouping panel's chips, are announced to screen readers (`KumikoStrings.AnnounceGroupedBy` and `AnnounceGroupRemoved`), also the chip's remove button that 1.0.0 had (#347). `AnnounceChanges` set to false turns it off with the other announcements.
 
 ### Fixed
+
+- On iOS a tap of a finger no longer counts as a secondary click as well. The second press closed the filter popup and the column menu that the tap had opened, and asked for a context menu. Right clicks of a mouse or trackpad are unchanged.
 - `KumikoGestureRecognizer` ignores a cancel for a pointer that is not down instead of stopping the fling its release started (#448).
 - The message of a refused value in the last row was cut off at the bottom of the grid; it is now drawn above the cell when there is no room below (#348).
 - A double tap no longer toggles a check box in a read-only grid, and `EditSession.ToggleBooleanCell` honors `EditSession.IsReadOnly` as documented (#358).
