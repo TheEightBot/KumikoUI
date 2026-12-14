@@ -50,7 +50,7 @@ public partial class KumikoDataGrid
     /// with their own automation.
     /// </summary>
     [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
-    public KumikoSemanticTree? SemanticTree => _semanticPeers?.Tree;
+    public KumikoSemanticTree? GetSemanticTree() => _semanticPeers?.Tree;
 
     /// <summary>Whether a client reads the grid cell by cell, so the grid does not announce the current cell as well.</summary>
     private bool IsSemanticTreeActive => _semanticPeers is { IsActive: true };

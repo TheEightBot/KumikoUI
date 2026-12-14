@@ -30,8 +30,9 @@
       self-contained; PRI257: default language not in included resources. Suppress template noise.
     -->
     <NoWarn>$(NoWarn);NU1507;NETSDK1201;PRI257</NoWarn>
-    <!-- The Tree Grid page uses KumikoTreeGrid, which is experimental (docs/VERSIONING.md). No other page needs this. -->
-    <NoWarn>$(NoWarn);KUMIKOEXP002</NoWarn>
+    <!-- The Tree Grid page uses KumikoTreeGrid, which is experimental (docs/VERSIONING.md); KUMIKOEXP001 is for the binding
+         code Uno generates for its HierarchyBinding. No other page needs these. -->
+    <NoWarn>$(NoWarn);KUMIKOEXP001;KUMIKOEXP002</NoWarn>
 
     <!-- This is a sample app, not a NuGet package. -->
     <IsPackable>false</IsPackable>

@@ -43,7 +43,7 @@ internal static class KumikoStringsZhHans
         EnterOneOf = "请输入以下值之一：{0}。",
         EnterValidValue = "请输入有效的值。",
         ValueCouldNotBeSaved = "无法保存该值。",
-        AccessibleGridName = "数据表格",
+        AccessibleGridName = "数据网格",
         AccessibleGridHint = "{0} 行，{1} 列",
         AccessibleGridHintWithCell = "{0} 行，{1} 列，当前单元格为第 {2} 行第 {3} 列",
         AnnounceCurrentCell = "{0}：{1}，第 {2} 行，第 {3} 列",
@@ -105,7 +105,7 @@ internal static class KumikoStringsZhHans
         ExpandRowDetails = "展开详细信息",
         CollapseRowDetails = "折叠详细信息",
         AccessibleRowDetailsHint = "按 Alt+向下键打开行的详细信息",
-        SearchPlaceholder = "在表格中查找",
+        SearchPlaceholder = "在网格中查找",
         SearchMatchCount = "{0} / {1}",
         SearchMatchTotal = "{0} 个匹配项",
         SearchNoMatches = "无匹配项",
@@ -177,8 +177,8 @@ internal static class KumikoStringsZhHans
         EditFormSave = "保存",
         EditFormCancel = "取消",
         EditFormNoValue = "(无)",
-        EditFormChecked = "已选中",
-        EditFormUnchecked = "未选中",
+        EditFormChecked = "已勾选",
+        EditFormUnchecked = "未勾选",
         EditFormCannotAdd = "无法添加记录。",
         AnnounceEditFormSaved = "已保存",
         // #376 input masks
@@ -202,7 +202,7 @@ internal static class KumikoStringsZhHans
         // #343 filter row
         FilterRowPlaceholder = "筛选…",
         FilterRowValueCount = "{0} 个值",
-        FilterRowCustomFilter = "自定义筛选",
+        FilterRowCustomFilter = "自定义筛选器",
         FilterRowOperatorMenuName = "{0} 筛选运算符",
         AnnounceFilterRowCell = "{0} 筛选：{1}",
         AnnounceFilterApplied = "{0} 已按 {1} 筛选，{2} 行",
@@ -263,8 +263,8 @@ internal static class KumikoStringsZhHans
         RowLoading = "正在加载",
         AnnounceLoading = "正在加载",
         FilterLoadedValuesOnly = "仅显示已加载行的值",
-        AnnouncePageChanged = "第 {0} 页，共 {1} 页，第 {2} 到 {3} 行。",
-        AnnouncePageChangedUnknownTotal = "第 {0} 页，第 {1} 到 {2} 行。",
+        AnnouncePageChanged = "第 {0} 页，共 {1} 页，第 {2} 至 {3} 行。",
+        AnnouncePageChangedUnknownTotal = "第 {0} 页，第 {1} 至 {2} 行。",
 
         // #401 sparkline columns
         SparklineDescription = "{0} 个值，第一个 {1}，最后一个 {2}，最低 {3}，最高 {4}",

@@ -141,6 +141,50 @@ public class KumikoTreeGridTests
     }
 
     [Fact]
+    public void TheNewerFeatures_ReachTheGrid_AndWorkOnTheTree()
+    {
+        var tree = NewTree();
+        tree.ItemsSource = new[] { new Folder("a", 1, 0, new Folder("b", 2, 1)) };
+        tree.ChildrenPath = "Children";
+        double zoom = 0;
+        tree.ZoomChanged += (_, _) => zoom = tree.ZoomFactor;
+        tree.ZoomFactor = 2;
+        tree.ShowFilterRow = true;
+        tree.GridSelectionUnit = KumikoSelectionUnit.Cell;
+        tree.IsUndoEnabled = true;
+        tree.CellReadOnlyResolver = (item, _) => ((Folder)item).Name == "b";
+        tree.ColumnBands.Add(new KumikoColumnBand { Key = "k", Header = "Band" });
+        tree.Columns[0].BandKey = "k";
+
+        Assert.Equal((2d, 2f, 2d), (tree.Grid.ZoomFactor, tree.InputController.ZoomFactor, zoom));
+        Assert.True(tree.GridStyle.ShowFilterRow);
+        Assert.Equal(KumikoSelectionUnit.Cell, tree.Selection.Unit);
+        Assert.True(tree.EditSession.UndoStack.IsEnabled);
+        Assert.True(tree.EditSession.IsCellReadOnly(tree.DataSource.GetItem(1), tree.Columns[0]));
+        Assert.Same(tree.Grid.ColumnBands, tree.ColumnBands);
+
+        tree.InputController.ZoomFactor = 1.5f; // a pinch
+        Assert.Equal(1.5, tree.ZoomFactor);
+    }
+
+    [Fact]
+    public void ForwardedEvents_ComeFromTheTree()
+    {
+        var tree = NewTree();
+        object? sender = null;
+        tree.ZoomChanged += (s, _) => sender = s;
+        tree.InputController.ZoomFactor = 1.5f;
+        Assert.Same(tree, sender);
+        // Every event of the tree that the grid has too follows the grid's
+        var grid = typeof(KumikoDataGrid).GetEvents().Where(e => e.DeclaringType == typeof(KumikoDataGrid)).Select(e => e.Name).ToHashSet();
+        foreach (var e in typeof(KumikoTreeGrid).GetEvents().Where(e => e.DeclaringType == typeof(KumikoTreeGrid) && grid.Contains(e.Name)))
+        {
+            var field = typeof(KumikoDataGrid).GetField(e.Name, BindingFlags.Instance | BindingFlags.NonPublic);
+            if (field is not null) Assert.True(field.GetValue(tree.Grid) is not null, e.Name); // none: the event is another object's
+        }
+    }
+
+    [Fact]
     public void Theme_AssignedItsDefault_IsStillAnAssignment()
     {
         var tree = new KumikoTreeGrid();

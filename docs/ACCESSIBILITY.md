@@ -46,7 +46,7 @@ A tree control needs nothing extra: its root has the role `TreeGrid`, its rows c
 
 ## The hosts
 
-Every grid has `AccessibilityTreeMode` (`Auto` or `Off`) and the read-only, experimental `SemanticTree`, which is null until an assistive technology has asked for it.
+Every grid has `AccessibilityTreeMode` (`Auto` or `Off`) and the experimental `GetSemanticTree()`, which returns null until an assistive technology has asked for it.
 
 ### UI Automation
 

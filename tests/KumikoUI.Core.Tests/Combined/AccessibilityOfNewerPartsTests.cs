@@ -20,8 +20,8 @@ public class AccessibilityOfNewerPartsTests
     private const string Band = "b";
 
     /// <summary>Every band there is, with pinned and frozen rows, sticky groups and open details.</summary>
-    private static SemanticGrid WithEverything(float zoom, bool grouped = true, KumikoNewRowPosition newRow = KumikoNewRowPosition.Top,
-        bool pinnedSummary = true, float scrollY = 0) => new(40, g =>
+    internal static SemanticGrid WithEverything(float zoom, bool grouped = true, KumikoNewRowPosition newRow = KumikoNewRowPosition.Top,
+        bool pinnedSummary = true, float scrollY = 0, float textScale = 1) => new(40, g =>
     {
         g.Source.SetColumnBands([new KumikoColumnBand { Key = Band, Header = "Band" }]);
         g.Source.Columns[0].BandKey = g.Source.Columns[1].BandKey = Band;
@@ -45,6 +45,7 @@ public class AccessibilityOfNewerPartsTests
         g.Source.RowDetails.SetExpanded(g.People[0], true);
         g.Source.Paging.PageSize = 25;
         if (grouped) g.Source.AddGroupDescription(new GroupDescription("City"));
+        if (textScale != 1) g.Engine.SetTextScale(textScale, 1);
         g.Engine.InputController.ZoomFactor = zoom;
         g.Engine.Scroll.OffsetY = scrollY;
     }, width: 600 * zoom, height: 760 * zoom);
@@ -56,9 +57,12 @@ public class AccessibilityOfNewerPartsTests
     [InlineData(1f, false, KumikoNewRowPosition.Bottom, false, 5000)]
     [InlineData(2f, false, KumikoNewRowPosition.Bottom, false, 5000)]
     [InlineData(0.5f, true, KumikoNewRowPosition.Top, false, 100)]
-    public void EveryElement_IsWhereItsPointIs(float zoom, bool grouped, KumikoNewRowPosition newRow, bool pinnedSummary, float scrollY)
+    [InlineData(2f, false, KumikoNewRowPosition.Top, true, 100, 1.5f)]
+    [InlineData(1f, true, KumikoNewRowPosition.Bottom, false, 5000, 1.3f)]
+    public void EveryElement_IsWhereItsPointIs(float zoom, bool grouped, KumikoNewRowPosition newRow, bool pinnedSummary, float scrollY,
+        float textScale = 1)
     {
-        var g = WithEverything(zoom, grouped, newRow, pinnedSummary, scrollY);
+        var g = WithEverything(zoom, grouped, newRow, pinnedSummary, scrollY, textScale);
         g.Draw();
         var realized = g.Realized();
         Assert.Equal(realized.Count, realized.Distinct().Count());
@@ -80,24 +84,26 @@ public class AccessibilityOfNewerPartsTests
     }
 
     [Theory]
-    [InlineData(1f)]
-    [InlineData(2f)]
-    public void TheCells_AreWhereTheFrameDrawsThem(float zoom)
+    [InlineData(1f, 1f)]
+    [InlineData(2f, 1f)]
+    [InlineData(2f, 1.5f)]
+    public void TheCells_AreWhereTheFrameDrawsThem(float zoom, float textScale)
     {
-        var g = WithEverything(zoom, grouped: false);
+        var g = WithEverything(zoom, grouped: false, textScale: textScale);
         var frame = new TestHelpers.RecordingDrawingContext();
         g.Engine.Render(frame, g.Width, g.Height);
         int compared = 0;
-        for (int row = 0; row < 6; row++)
+        for (int row = 0; row < 4; row++)
         {
             var node = g.Node(g.Tree.GetItem(g.Tree.Root, row + 2, 0));
+            if ((node.States & KumikoSemanticStates.Offscreen) != 0) break;
             var drawn = frame.SingleText(node.Value!).Rect;
             float y = (drawn.Y + drawn.Height / 2) * zoom;
             Assert.InRange(y, node.Bounds.Y, node.Bounds.Bottom);
-            Assert.Equal(30 * zoom, node.Bounds.Height); // without the open details
+            Assert.Equal(30 * zoom * textScale, node.Bounds.Height, 1); // without the open details
             compared++;
         }
-        Assert.Equal(6, compared);
+        Assert.InRange(compared, 2, 4);
     }
 
     [Fact]

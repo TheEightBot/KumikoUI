@@ -341,20 +341,20 @@ public sealed class KumikoSemanticPeersTests : IDisposable
     [Fact]
     public void NothingIsMade_UntilAClientAsks_AndOffKeepsOneElement()
     {
-        Assert.Null(_grid.SemanticTree);
+        Assert.Null(_grid.GetSemanticTree());
         _ = Root.GetName();
         _ = Root.GetHelpText();
         Draw();
-        Assert.Null(_grid.SemanticTree);
+        Assert.Null(_grid.GetSemanticTree());
 
         _ = Children(Root);
-        Assert.NotNull(_grid.SemanticTree);
+        Assert.NotNull(_grid.GetSemanticTree());
 
         _grid.AccessibilityTreeMode = KumikoAccessibilityTreeMode.Off;
-        Assert.Null(_grid.SemanticTree);
+        Assert.Null(_grid.GetSemanticTree());
         Assert.Null(Root.GetPattern(PatternInterface.Grid));
         Assert.DoesNotContain(Root.GetChildren() ?? [], p => p is KumikoNodePeer);
-        Assert.Null(_grid.SemanticTree);
+        Assert.Null(_grid.GetSemanticTree());
         Assert.Equal("Data grid", Root.GetName());
 
         _grid.AccessibilityTreeMode = KumikoAccessibilityTreeMode.Auto;
@@ -367,7 +367,7 @@ public sealed class KumikoSemanticPeersTests : IDisposable
         KumikoDataGrid.ShowsVirtualPeers = false;
         Assert.DoesNotContain(Root.GetChildren() ?? [], p => p is KumikoNodePeer);
         Assert.Null(Root.GetPattern(PatternInterface.Grid));
-        Assert.Null(_grid.SemanticTree);
+        Assert.Null(_grid.GetSemanticTree());
     }
 
     [Fact]
@@ -392,7 +392,7 @@ public sealed class KumikoSemanticPeersTests : IDisposable
         _grid.GridDescription = "People";
         _grid.GridHint = "All of them";
 
-        var tree = _grid.SemanticTree!;
+        var tree = _grid.GetSemanticTree()!;
         Assert.True(tree.TryGetNode(tree.Root, out var node));
         Assert.Equal(("People", "All of them"), (node.Name, node.Description));
         Assert.Equal("People", Root.GetName());

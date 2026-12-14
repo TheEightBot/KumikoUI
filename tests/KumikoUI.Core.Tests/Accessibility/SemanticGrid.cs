@@ -10,8 +10,10 @@ namespace KumikoUI.Core.Tests.Accessibility;
 /// <summary>A grid with its accessibility tree, as a host sets them up: 400 x 300, rows and header of 30.</summary>
 internal sealed class SemanticGrid
 {
-    public sealed class Person
+    public sealed class Person : System.ComponentModel.INotifyPropertyChanged
     {
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+        public void Changed(string property) => PropertyChanged?.Invoke(this, new(property));
         public string Name { get; set; } = "";
         public int Age { get; set; }
         public string City { get; set; } = "";

@@ -950,6 +950,8 @@ Bands group neighboring columns under a shared header, in up to 8 levels. Add a 
 
 Bands are plain objects without change notifications: replace `ColumnBands` (or call `KumikoSource.SetColumnBands`) after changing the keys of a band already in use.
 
+From top to bottom, a grid that shows everything has: the group panel, the column bands, the column headers, the filter row, the top summaries, the new-item row at the top, the rows pinned to the top, the frozen rows, the scrolling rows, the frozen and pinned rows at the bottom, the load-more row, the new-item row at the bottom, the bottom summaries, the filter panel and the pager. The summaries are fixed above the filter panel unless `PinBottomSummaryRows` is off.
+
 ### Frozen columns and rows
 
 ```xml
@@ -2831,7 +2833,7 @@ style.RowStyleResolver = item =>
 kumiko.GridStyle = style;
 ```
 
-`KumikoCellStyle` has `BackgroundColor`, `TextColor`, `Font`, `Padding` and `TextAlignment`; `KumikoRowStyle` has `BackgroundColor`, `TextColor` and `Font` (a row's height comes from `RowHeightMode` and `RowHeightResolver`, see [Row height](#row-height)). Every member is nullable, and null means "no override". A cell's style is composed from the cell resolver, then the column's `CellStyle`, then `ReadOnlyCellStyle` for a [read-only cell](#read-only-cells), then the row resolver's text color and font, then the grid style; the row resolver's background is drawn behind unselected rows. Resolvers run for every visible cell on every frame, so return cached instances rather than allocating new ones where you can.
+`KumikoCellStyle` has `BackgroundColor`, `TextColor`, `Font`, `Padding` and `TextAlignment`; `KumikoRowStyle` has `BackgroundColor`, `TextColor` and `Font` (a row's height comes from `RowHeightMode` and `RowHeightResolver`, see [Row height](#row-height)). Every member is nullable, and null means "no override". A cell's style is composed from the cell resolver, then the column's [format rules](#conditional-formatting), then the column's `CellStyle`, then `ReadOnlyCellStyle` for a [read-only cell](#read-only-cells), then the row resolver's text color and font, then the grid style; the row resolver's background is drawn behind unselected rows. Resolvers run for every visible cell on every frame, so return cached instances rather than allocating new ones where you can.
 
 **Borders (#400).** Both style types also take a border: `BorderColor` (null draws none), `BorderWidth` (pixels, default 1) and `BorderSides` (`KumikoBorderSides`, flags `Left`, `Top`, `Right`, `Bottom`, `All`; default `All`). It is drawn inside the cell (or the row's cells), above the grid lines and under the current cell's border, so it is useful for a box around a cell that needs review, a thick line under a total row, a separator after every fifth row or a left accent bar on flagged rows. A row's `Left` and `Right` are the ends of the whole row, also with frozen columns. A column's `HeaderCellStyle` border outlines its header cell. The members merge like the others: the cell resolver's, then the column's.
 
@@ -2902,7 +2904,7 @@ On Uno, the same with `KumikoColor` markup extensions:
 | `KumikoDataBarRule` | Draws a `FillColor` bar behind the text, as long as the value's place between the lowest and the highest value |
 | `KumikoIconSetRule` | Draws a three-level icon (`Arrows3`, `Circles3`, `Flags3`) in front of the text; `Thresholds` (default 33 and 67) are percentages of the range, `ShowValue` false leaves out the text. The level is also announced to screen readers after the cell's text ("Low", "Medium" or "High", in the grid's language) |
 
-Rules run in order for each cell; the first rule that sets a style member wins it, and `StopIfTrue` ends the evaluation for the cell once that rule applied. Cells that are not numbers get no scale, bar or icon. The style of a cell, strongest first: `CellStyleResolver`, the column's rules, the column's `CellStyle`, the row's style (`RowStyleResolver`, then the `ApplyToRow` rules), the grid's style. A rule's background is drawn like a resolver's: over the row's own background, selection included, so a selected cell with a rule background shows the rule's color; text color rules apply to selected cells too. Automatic row heights and tooltip truncation measure a cell with the font and padding its value rules set; `ApplyToRow` rules are not part of a measurement. A high-contrast theme can set `KumikoStyle.DisableConditionalColors` to turn scales and bars off while value rules and icons stay.
+Rules run in order for each cell; the first rule that sets a style member wins it, and `StopIfTrue` ends the evaluation for the cell once that rule applied. Cells that are not numbers get no scale, bar or icon. The style of a cell, strongest first: `CellStyleResolver`, the column's rules, the column's `CellStyle`, `ReadOnlyCellStyle` for a cell that `CellReadOnlyResolver` locks, the row's style (`RowStyleResolver`, then the `ApplyToRow` rules), the grid's style. A rule's background is drawn like a resolver's: over the row's own background, selection included, so a selected cell with a rule background shows the rule's color; text color rules apply to selected cells too. Automatic row heights and tooltip truncation measure a cell with the font and padding its value rules set; `ApplyToRow` rules are not part of a measurement. A high-contrast theme can set `KumikoStyle.DisableConditionalColors` to turn scales and bars off while value rules and icons stay.
 
 The lowest and highest value of a column that has a scale, bar or icon set without explicit bounds is computed over the rows of the view once whenever the content changed (a new view, a collection or item change), never per frame, and the frames in between read the stored numbers. A column without such a rule is never scanned. Evaluation allocates nothing per cell. Conditional formatting is not exported (the Excel export keeps the column's static styles) and does not apply to group header, summary and table summary rows.
 
@@ -4012,7 +4014,9 @@ tree.LayoutStateKey = "Folders";
 
 A tree is never grouped: it has no grouping properties, and adding a group to its `DataSource` throws an `InvalidOperationException`. To group the roots, make the group the root level of the data. Rows are not dragged, deleted or loaded from a remote source through the control; change the collections instead.
 
-The API is experimental and can change in a minor release. Using it reports `KUMIKOEXP002` until the project suppresses it; see [Experimental API](docs/VERSIONING.md#experimental-api).
+The filter row and filter panel, column bands, header wrapping, column freezing, cell selection, paste and clear, read-only cells, row edits, undo, row heights and details, tooltips, skeleton rows and zoom have the same properties and events as on `KumikoDataGrid`. The new-item row, pinned items, row dragging, paging, and virtual, remote and incremental sources are not available for a hierarchy: the control has no properties for them, and paging or a virtual source set on its `DataSource` is refused with an exception.
+
+The API is experimental and can change in a minor release. Using it reports `KUMIKOEXP002` until the project suppresses it, and in an Uno app that uses it in XAML also `KUMIKOEXP001`, from the binding code Uno generates for `HierarchyBinding`; see [Experimental API](docs/VERSIONING.md#experimental-api).
 
 ## Paging
 
