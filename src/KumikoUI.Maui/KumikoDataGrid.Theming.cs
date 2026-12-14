@@ -191,6 +191,7 @@ public partial class KumikoDataGrid
     // Subscribes while the grid is attached and following the system; called again whenever either changes.
     private void RefreshFollowing()
     {
+        _systemAccessibility.FollowTheme = _appearance.ShouldFollowSystem;
         var wanted = _appearance.ShouldFollowSystem && !_themingDisconnected ? Application.Current : null;
         if (ReferenceEquals(wanted, _themedApplication))
             return;
