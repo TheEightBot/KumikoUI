@@ -62,6 +62,14 @@ internal static class InputMapping
         _ => KumikoKey.None
     };
 
+    /// <summary>
+    /// Whether a <c>TextBox</c> marks the key handled before the handlers of its <c>KeyDown</c> event are called: Delete, and
+    /// Ctrl/Cmd with A, Y or Z (#328, #363).
+    /// </summary>
+    public static bool IsKeptByTextBox(KumikoKey key, InputModifiers modifiers) =>
+        key == KumikoKey.Delete ||
+        (key is KumikoKey.A or KumikoKey.Y or KumikoKey.Z && (modifiers & (InputModifiers.Control | InputModifiers.Meta)) != 0);
+
     // ── Context-menu key (#319) ──
 
     /// <summary>

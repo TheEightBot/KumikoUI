@@ -73,6 +73,9 @@ internal sealed class KumikoTextInputAdapter
     /// <summary>Whether an input-method composition is in progress in the proxy.</summary>
     public bool IsComposing => _composing;
 
+    /// <summary>Whether the adapter is writing the proxy: the change it raises is not the user's.</summary>
+    public bool IsWritingProxy => _writing > 0;
+
     // ── Sync ─────────────────────────────────────────────────────
 
     /// <summary>
@@ -362,12 +365,14 @@ internal sealed class KumikoTextInputAdapter
     /// picks up: printable keys, plain letters that double as shortcuts, Space while editing, and every key
     /// during a composition, which belongs to the input method.
     /// </summary>
-    public KeyResult? OnKeyDown(KumikoKey key)
+    public KeyResult? OnKeyDown(KumikoKey key) => OnKeyDown(key, _target.Modifiers);
+
+    /// <summary><see cref="OnKeyDown(KumikoKey)"/> with modifiers that did not come from the keyboard state.</summary>
+    public KeyResult? OnKeyDown(KumikoKey key, InputModifiers modifiers)
     {
         _keyHandledOnKeyDown = KumikoKey.None; // a new keystroke: any earlier Tab/Enter echo is stale
         if (key == KumikoKey.None || _composing) return null;
 
-        var modifiers = _target.Modifiers;
         if (KumikoKeyLookup.IsTextKey(key) &&
             (modifiers & (InputModifiers.Control | InputModifiers.Meta)) == 0)
             return null; // a plain letter: typed
