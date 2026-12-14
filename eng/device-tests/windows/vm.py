@@ -195,21 +195,25 @@ def build_driver():
 def start_driver():
     program = build_driver()
     paused = wake()
-    mailbox = BUILD / "windows-mailbox" / f"{time.strftime('%H%M%S')}-{os.getpid()}"
-    mailbox.mkdir(parents=True)
-    # A program without a console: prlctl starts it and returns at once
-    prlctl("exec", NAME, "--current-user", shared(program), shared(mailbox), WORK)
-    end = time.monotonic() + 60
-    while not (mailbox / "ready").exists():
-        if (mailbox / "failed").exists():
-            raise VmError("the driver did not start: " + (mailbox / "failed").read_text(errors="replace")[:1500])
-        if time.monotonic() > end:
-            raise Missing(f"the driver did not start in '{NAME}': is somebody signed in, and is the .NET 10 runtime installed? ({machine_state()})")
-        time.sleep(0.05)
-    driver = Driver(mailbox)
-    driver.call("ping")
-    driver.keep_alive()
-    return driver, paused
+    said = ""
+    for attempt in range(2):  # a busy machine now and then does not start a program it is asked for
+        mailbox = BUILD / "windows-mailbox" / f"{time.strftime('%H%M%S')}-{os.getpid()}"
+        mailbox.mkdir(parents=True)
+        # A program without a console: prlctl starts it and returns at once
+        started = prlctl("exec", NAME, "--current-user", shared(program), shared(mailbox), WORK)
+        said = (started.stdout + started.stderr).strip()[:300]
+        end = time.monotonic() + 45
+        while time.monotonic() < end:
+            if (mailbox / "failed").exists():
+                raise VmError("the driver did not start: " + (mailbox / "failed").read_text(errors="replace")[:1500])
+            if (mailbox / "ready").exists():
+                driver = Driver(mailbox)
+                driver.call("ping")
+                driver.keep_alive()
+                return driver, paused
+            time.sleep(0.05)
+        mailbox.rename(mailbox.with_name(mailbox.name + "-late"))  # one that starts later finds no mailbox and ends
+    raise Missing(f"the driver did not start in '{NAME}': is somebody signed in, and is the .NET 10 runtime installed? ({machine_state()}{'; ' + said if said else ''})")
 
 
 def wait_until_free(driver, paused, log):
@@ -294,7 +298,7 @@ def dotnet(driver, *arguments, log, timeout=BUILD_TIMEOUT, check=True):
         "NUGET_PACKAGES": rf"{WORK}\packages",
         "NUGET_FALLBACK_PACKAGES": rf"{driver.call('machine')['profile']}\.nuget\packages",
     }
-    return driver.execute("dotnet.exe", *arguments, "-nodeReuse:false", log=log, timeout=timeout, cwd=rf"{WORK}\src", env=env, check=check)
+    return driver.execute("dotnet.exe", *arguments, "-nodeReuse:false", "-m:2", log=log, timeout=timeout, cwd=rf"{WORK}\src", env=env, check=check)
 
 
 # ── The targets ──
