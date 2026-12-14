@@ -1493,6 +1493,10 @@ KumikoUI.Core.Models.KumikoStyle.SearchCurrentHighlightColor.get -> KumikoUI.Cor
 KumikoUI.Core.Models.KumikoStyle.SearchCurrentHighlightColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.SearchHighlightColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Models.KumikoStyle.SearchHighlightColor.set -> void
+KumikoUI.Core.Models.KumikoStyle.SelectionBorderColor.get -> KumikoUI.Core.Rendering.KumikoColor?
+KumikoUI.Core.Models.KumikoStyle.SelectionBorderColor.set -> void
+KumikoUI.Core.Models.KumikoStyle.SelectionBorderWidth.get -> float
+KumikoUI.Core.Models.KumikoStyle.SelectionBorderWidth.set -> void
 KumikoUI.Core.Models.KumikoStyle.ShowEmptyView.get -> bool
 KumikoUI.Core.Models.KumikoStyle.ShowEmptyView.set -> void
 KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
@@ -1616,6 +1620,7 @@ KumikoUI.Core.Rendering.PaintCache.GroupSummaryBackground.get -> KumikoUI.Core.R
 KumikoUI.Core.Rendering.PaintCache.GroupSummaryText.get -> KumikoUI.Core.Rendering.KumikoPaint!
 KumikoUI.Core.Rendering.PaintCache.SearchCurrentHighlight.get -> KumikoUI.Core.Rendering.KumikoPaint!
 KumikoUI.Core.Rendering.PaintCache.SearchHighlight.get -> KumikoUI.Core.Rendering.KumikoPaint!
+KumikoUI.Core.Rendering.PaintCache.SelectionBorder.get -> KumikoUI.Core.Rendering.KumikoPaint!
 KumikoUI.Core.Rendering.PaintCache.SummaryLabel.get -> KumikoUI.Core.Rendering.KumikoPaint!
 KumikoUI.Core.Rendering.SummaryCellRenderContext
 KumikoUI.Core.Rendering.SummaryCellRenderContext.Bounds.get -> KumikoUI.Core.Rendering.KumikoRect

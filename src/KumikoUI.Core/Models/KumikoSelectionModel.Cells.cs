@@ -527,6 +527,11 @@ public sealed partial class KumikoSelectionModel
     /// </summary>
     internal CellColumnSet? SelectedColumnsOf(int row) => _ranges.Length == 0 ? null : CellState.ColumnsOf(row);
 
+    /// <summary>The active range to outline, or null when there is none or it is a single cell.</summary>
+    internal KumikoCellRange? OutlinedRange =>
+        _ranges.Length > 0 && CellState.Ranges is { Length: > 0 } ranges && ranges[^1] is { } active &&
+        (active.RowCount > 1 || active.ColumnCount > 1) ? active : null;
+
     /// <summary>Whether the whole row is drawn selected: in the row-or-cell unit, when all its cells are.</summary>
     internal bool DrawsRowSelected(int row) =>
         _unit switch
