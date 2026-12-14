@@ -60,7 +60,7 @@ export class Windows {
 
   /** After each check: no listener stays, because a listening client changes what the grid tells. */
   async settle() {
-    if (this.listening) await this.listen(false);
+    if (this.listening) await this.listen('off');
   }
 
   call(json) { return this.driver.call('line', { port: PORT, text: json }); }
@@ -186,9 +186,10 @@ export class Windows {
     await this.act(node, action === 'activate' ? 'invoke' : action);
   }
 
-  async listen(on) {
-    await this.driver.call('listen', { on });
-    this.listening = on;
+  /** To 'announcements' alone, or to 'all' that a screen reader follows; 'off' ends it. */
+  async listen(to) {
+    await this.driver.call('listen', { to });
+    this.listening = to !== 'off';
     await this.driver.call('events', { clear: true });
   }
 
@@ -197,7 +198,7 @@ export class Windows {
   /** What the app asked the platform to announce since the last call. The first call starts listening. */
   async announcements() {
     if (!this.listening) {
-      await this.listen(true);
+      await this.listen('announcements');
       return [];
     }
     return (await this.events(true)).filter(e => e.type === 'notification').map(e => e.text);

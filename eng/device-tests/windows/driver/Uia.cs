@@ -179,21 +179,24 @@ internal static class Uia
     private static readonly List<JsonObject> s_events = [];
     private static Listener? s_listener;
 
-    /// <summary>Follows the app's events, as a screen reader does. Also makes the app see that a client listens.</summary>
-    public static unsafe void Listen(bool on)
+    /// <summary>
+    /// Follows the app's events. "announcements" are the notifications alone; "all" is what a screen reader follows, and the app sees
+    /// the difference: for such a client the grid raises focus events in place of announcing the current cell. "off" ends it.
+    /// </summary>
+    public static unsafe void Listen(string what)
     {
-        if (on == s_listener is not null) return;
-        if (!on)
+        if (s_listener is not null)
         {
             s_uia.RemoveAllEventHandlers();
             s_listener = null;
-            return;
         }
+        if (what == "off") return;
         s_listener = new Listener(AppWindow.Owner(AppWindow.Handle));
         var request = Request();
         var root = s_uia.ElementFromHandle(AppWindow.Handle);
-        s_uia.AddFocusChangedEventHandler(request, s_listener);
         s_uia.AddNotificationEventHandler(root, TreeScope.TreeScope_Subtree, request, s_listener);
+        if (what == "announcements") return;
+        s_uia.AddFocusChangedEventHandler(request, s_listener);
         foreach (var id in new[] { UIA_EVENT_ID.UIA_LiveRegionChangedEventId, UIA_EVENT_ID.UIA_SelectionItem_ElementSelectedEventId, UIA_EVENT_ID.UIA_LayoutInvalidatedEventId })
             s_uia.AddAutomationEventHandler(id, root, TreeScope.TreeScope_Subtree, request, s_listener);
         UIA_PROPERTY_ID[] properties = [UIA_NamePropertyId, UIA_ValueValuePropertyId, UIA_ItemStatusPropertyId, UIA_ToggleToggleStatePropertyId, UIA_ExpandCollapseExpandCollapseStatePropertyId];

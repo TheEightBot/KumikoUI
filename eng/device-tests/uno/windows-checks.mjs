@@ -162,7 +162,7 @@ check('a11y.actions', 'the table scrolls by a page, and a cell below comes into 
 check('a11y.focus', 'each key tells a listening client the new current cell once, and the focused element is that cell', ['cells', 'hardwareKeys'], async t => {
   await t.scene({ EditTriggers: 'None' });
   await inside(t);
-  await t.device.listen(true);
+  await t.device.listen('all');
   await t.press(await t.cell(1, 'Name'));
   await t.wait('the cell is current', s => s.current?.[0] === 1, ['current']);
   await until('the platform follows', async () => (await t.device.events()).some(e => e.type === 'focus' && e.name === personName(1)));

@@ -498,6 +498,18 @@ internal static partial class DeviceTestTools
 	private static bool IsWindowVisible(KumikoDataGrid grid) => grid.Handler?.PlatformView is Android.Views.View { IsShown: true, HasWindowFocus: true };
 
 	private static object Native(JsonElement body, HttpRequest request) => throw new NotSupportedException("read the tree with UiAutomation");
+#elif WINDOWS
+	/// <summary>The grid's top-left corner in pixels of the window's client area, and the pixels per DIP.</summary>
+	private static (double X, double Y, double Density) ScreenOrigin(KumikoDataGrid grid)
+	{
+		if (grid.Handler?.PlatformView is not Microsoft.UI.Xaml.UIElement { XamlRoot: { } root } view) return (0, 0, 0);
+		var corner = view.TransformToVisual(null).TransformPoint(default);
+		return (corner.X * root.RasterizationScale, corner.Y * root.RasterizationScale, root.RasterizationScale);
+	}
+
+	private static bool IsWindowVisible(KumikoDataGrid grid) => grid.Handler?.PlatformView is Microsoft.UI.Xaml.UIElement { XamlRoot.IsHostVisible: true };
+
+	private static object Native(JsonElement body, HttpRequest request) => throw new NotSupportedException("read the tree through UI Automation");
 #elif !(IOS || MACCATALYST)
 	private static (double X, double Y, double Density) ScreenOrigin(KumikoDataGrid grid) => (0, 0, 1);
 

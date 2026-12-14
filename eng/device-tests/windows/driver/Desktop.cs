@@ -33,6 +33,7 @@ internal static class Desktop
             ["width"] = PInvoke.GetSystemMetrics(Windows.Win32.UI.WindowsAndMessaging.SYSTEM_METRICS_INDEX.SM_CXSCREEN),
             ["height"] = PInvoke.GetSystemMetrics(Windows.Win32.UI.WindowsAndMessaging.SYSTEM_METRICS_INDEX.SM_CYSCREEN),
             ["freeGB"] = new DriveInfo("C").AvailableFreeSpace >> 30,
+            ["profile"] = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             ["version"] = Environment.OSVersion.VersionString,
         };
     }

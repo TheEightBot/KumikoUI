@@ -53,7 +53,7 @@ internal static class Network
         if ((string?)request["body"] is { } body) message.Content = new StringContent(body, Encoding.UTF8, "application/json");
         foreach (var (name, value) in request["headers"]?.AsObject() ?? [])
             if (!name.Equals("content-type", StringComparison.OrdinalIgnoreCase)) message.Headers.TryAddWithoutValidation(name, (string?)value);
-        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds((double?)request["timeout"] ?? 60));
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds((double?)request["seconds"] ?? 60));
         try
         {
             using var answer = s_http.Send(message, HttpCompletionOption.ResponseContentRead, limit.Token);

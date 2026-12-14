@@ -127,7 +127,7 @@ internal static class Settings
         {
             var info = new HIGHCONTRASTW { cbSize = (uint)sizeof(HIGHCONTRASTW), dwFlags = (HIGHCONTRASTW_FLAGS)flags, lpszDefaultScheme = name };
             if (!PInvoke.SystemParametersInfo(SYSTEM_PARAMETERS_INFO_ACTION.SPI_SETHIGHCONTRAST, info.cbSize, &info,
-                SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS.SPIF_UPDATEINIFILE | SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS.SPIF_SENDCHANGE))
+                SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS.SPIF_SENDCHANGE)) // not kept in the profile: the next sign-in has the user's setting in any case
                 throw new DriverException($"the contrast theme cannot be set: {Marshal.GetLastPInvokeErrorMessage()}");
         }
     }

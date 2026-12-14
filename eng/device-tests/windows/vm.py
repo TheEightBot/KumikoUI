@@ -6,14 +6,15 @@ folder of its own, WORK.
 
 Command line, for the shell scripts in ../targets and for work by hand:
     vm.py run <target> <command...>   prepares the machine, builds the target, runs the command with KUMIKO_VM_* set, and cleans up
+                                      (KUMIKO_WINDOWS_VM_KEEP=1 leaves the build there for --no-build)
     vm.py clean                       removes everything the tests left in the machine
 """
 
-import itertools
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -50,12 +51,14 @@ class Driver:
     def __init__(self, mailbox):
         self.mailbox = Path(mailbox)
         self.lock = threading.Lock()
-        self.numbers = itertools.count(1)
         self.closed = threading.Event()
 
     def call(self, cmd, timeout=60, **arguments):
         with self.lock:
-            number = next(self.numbers)
+            # The number goes on from one program to the next: vm.py prepares, the checks work, vm.py cleans up
+            count = self.mailbox / "count"
+            number = int(count.read_text()) + 1 if count.exists() else 1
+            count.write_text(str(number))
             request, answer = self.mailbox / f"{number}.req", self.mailbox / f"{number}.res"
             part = self.mailbox / f"{number}.part"
             part.write_text(json.dumps({"cmd": cmd, **arguments}))
@@ -204,6 +207,7 @@ def start_driver():
             raise Missing(f"the driver did not start in '{NAME}': is somebody signed in, and is the .NET 10 runtime installed? ({machine_state()})")
         time.sleep(0.05)
     driver = Driver(mailbox)
+    driver.call("ping")
     driver.keep_alive()
     return driver, paused
 
@@ -288,5 +292,143 @@ def dotnet(driver, *arguments, log, timeout=BUILD_TIMEOUT, check=True):
         "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "MSBUILDDISABLENODEREUSE": "1", "DOTNET_CLI_UI_LANGUAGE": "en",
         # New packages go to the tests' own folder; those the user has are read from theirs
         "NUGET_PACKAGES": rf"{WORK}\packages",
+        "NUGET_FALLBACK_PACKAGES": rf"{driver.call('machine')['profile']}\.nuget\packages",
     }
     return driver.execute("dotnet.exe", *arguments, "-nodeReuse:false", log=log, timeout=timeout, cwd=rf"{WORK}\src", env=env, check=check)
+
+
+# ── The targets ──
+
+MARK = rf"{WORK}\this-folder-belongs-to-the-device-tests.txt"
+FREE = 10  # GB on the machine's disk that a build needs
+
+# The build, and for an app package the folder with its AppxManifest.xml
+TARGETS = {
+    "maui-windows": (["samples/SampleApp.Maui", "-f", "net10.0-windows10.0.19041.0", "-c", "Debug"], None),
+    "uno-winappsdk": (["samples/SampleApp.Uno", "-f", "net10.0-windows10.0.26100", "-c", "Release", "-p:KumikoDeviceTests=true"],
+                      r"samples\SampleApp.Uno\bin\Release\net10.0-windows10.0.26100"),
+    "uno-windows-desktop": (["samples/SampleApp.Uno", "-f", "net10.0-desktop", "-c", "Release", "-p:KumikoDeviceTests=true"], None),
+}
+
+
+def say(text):
+    print(text, flush=True)
+
+
+def claim_folder(driver, out):
+    """WORK is removed at the end, so it must be a folder that the tests made."""
+    driver.powershell(
+        f"if ((Get-ChildItem -Force '{WORK}' | Where-Object Name -ne 'settings-to-restore.json') -and -not (Test-Path '{MARK}')) {{ 'not ours'; exit 1 }}; "
+        f"Set-Content '{MARK}' 'KumikoUI, eng/device-tests/windows/vm.py: made and removed by the device tests.'", out / "folder.log")
+
+
+def register(driver, folder, out):
+    """Installs the package from the build output, for this user only, and returns the id to start it with."""
+    _, text = driver.powershell(
+        f"$m = Get-ChildItem -Recurse '{WORK}\\src\\{folder}' -Filter AppxManifest.xml | Where-Object FullName -notlike '*\\AppX\\*' | Select-Object -First 1; "
+        "if (-not $m) { $m = Get-ChildItem -Recurse '" + rf"{WORK}\src\{folder}" + "' -Filter AppxManifest.xml | Select-Object -First 1 }; "
+        "if (-not $m) { 'no AppxManifest.xml'; exit 1 }; "
+        "$x = [xml](Get-Content $m.FullName); $n = $x.Package.Identity.Name; "
+        f"Get-AppxPackage -Name $n | ForEach-Object {{ if ($_.InstallLocation -like '{WORK}*') {{ Remove-AppxPackage $_ }} else {{ 'installed by somebody else: ' + $_.InstallLocation; exit 1 }} }}; "
+        "Add-AppxPackage -Register $m.FullName; "
+        "'app=' + (Get-AppxPackage -Name $n).PackageFamilyName + '!' + @($x.Package.Applications.Application)[0].Id", out / "register.log", timeout=300, cwd="C:\\")
+    return re.search(r"^app=(.+)$", text, re.M).group(1).strip()
+
+
+def unregister(driver, out):
+    """Removes every package that was installed from WORK."""
+    driver.powershell(f"Get-AppxPackage | Where-Object InstallLocation -like '{WORK}*' | ForEach-Object {{ $_.PackageFullName; Remove-AppxPackage $_ }}",
+                      out / "unregister.log", timeout=300, cwd="C:\\")
+
+
+def clean(driver, out):
+    """Leaves the machine as it was: no package, no folder. The driver has restored the settings before."""
+    unregister(driver, out)
+    driver.powershell(f"if (Test-Path '{MARK}') {{ cmd /c rd /s /q '\\\\?\\{WORK}' }}; if (Test-Path '{WORK}') {{ Start-Sleep 3; cmd /c rd /s /q '\\\\?\\{WORK}' }}; "
+                      f"if (Test-Path '{WORK}') {{ 'still there: ' + (Get-ChildItem -Recurse -Force '{WORK}' | Select-Object -First 5 -Expand FullName); exit 1 }}", out / "clean.log", timeout=900, cwd="C:\\")
+
+
+def prepare(driver, target, paused, out):
+    """Builds, waits until nobody uses the machine, and returns the variables of the checks."""
+    claim_folder(driver, out)
+    arguments, package = TARGETS[target]
+    if os.environ.get("DT_BUILD", "1") == "1":
+        free = driver.call("machine")["freeGB"]
+        if free < FREE:
+            raise Missing(f"only {free} GB are free on the disk of '{NAME}'; a build needs {FREE}")
+        say(f"building in the virtual machine (log: {out / 'build.log'})")
+        send_source(driver, out)
+        code, text = dotnet(driver, "build", *arguments, "-nologo", "-v:m", log=out / "build.log", check=False)
+        if code:
+            errors = sorted({re.sub(r" \[.*", "", line.strip()) for line in text.splitlines() if re.search(r"\berror\b", line)})
+            raise VmError("the sample does not build in the virtual machine:\n" + "\n".join(errors[:5] or [text[-500:]]))
+    elif driver.powershell(f"Test-Path '{WORK}\\src\\{arguments[0]}\\bin'", out / "built.log")[1].strip() != "True":
+        raise Missing("there is no build in the virtual machine: run without --no-build (with KUMIKO_WINDOWS_VM_KEEP=1 it stays there)")
+    env = {"KUMIKO_VM_MAILBOX": str(driver.mailbox), "KUMIKO_VM_WORK": WORK, "KUMIKO_VM_OUT": shared(out), "KUMIKO_VM_CLIPBOARD": "shared" if shares_clipboard() else "own"}
+    if package:
+        env["KUMIKO_VM_APP"] = register(driver, package, out)
+    wait_until_free(driver, paused, say)
+    return env
+
+
+def run(target, command):
+    sys.path.insert(0, str(Path(__file__).parents[1] / "lib"))
+    import results
+
+    out = Path(os.environ["DT_OUT"])
+    driver, env, code = None, {}, 1
+    try:
+        try:
+            driver, paused = start_driver()
+            env = prepare(driver, target, paused, out)
+        except (Missing, InUse) as reason:
+            env = {"KUMIKO_VM_MISSING": str(reason)}
+        except VmError as error:
+            results.add("harness", "the sample is built in the virtual machine", "failed", str(error))
+            return 1
+        if driver:
+            driver.closed.set()  # the checks keep it alive from here
+        code = subprocess.run(command, env=dict(os.environ, **env), stdin=subprocess.DEVNULL).returncode
+        return code
+    finally:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        if driver:
+            finish(driver, out, keep=os.environ.get("DT_BUILD") == "0" or os.environ.get("KUMIKO_WINDOWS_VM_KEEP") == "1")
+
+
+def finish(driver, out, keep):
+    """Settings first: the driver restores them when it ends, and a new one when it could not."""
+    driver = Driver(driver.mailbox)
+    try:
+        driver.call("stop-all")
+        left = driver.call("settings")["to-restore"]
+        if left:
+            driver.call("restore-all")
+    except VmError:
+        driver, _ = start_driver()  # restores the settings as it starts
+    driver.closed.set()
+    driver = Driver(driver.mailbox)
+    driver.keep_alive()
+    try:
+        unregister(driver, out) if keep else clean(driver, out)
+        say("the virtual machine is as before" + (f", except for {WORK}" if keep else ""))
+    finally:
+        driver.close()
+        shutil.rmtree(driver.mailbox, ignore_errors=True)
+
+
+def main():
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    if sys.argv[1] == "run":
+        return run(sys.argv[2], sys.argv[3:])
+    if sys.argv[1] == "clean":
+        out = BUILD / "logs"
+        out.mkdir(parents=True, exist_ok=True)
+        driver, _ = start_driver()
+        finish(driver, out, keep=False)
+        return 0
+    sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
