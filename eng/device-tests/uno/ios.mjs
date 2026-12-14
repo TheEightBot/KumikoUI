@@ -11,15 +11,17 @@ const run = promisify(execFile);
 const PHONE = 'KumikoUI-Uno-iPhone-27', TYPE = 'com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro';
 const BUNDLE = 'com.eightbot.kumikoui.sampleapp.uno';
 const XCODE = '/Applications/Xcode-27.0.0.app';
-const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', PageUp: 'pageup', PageDown: 'pagedown' };
+const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', PageUp: 'pageup', PageDown: 'pagedown', F5: '\uF708', F9: '\uF70C', F13: '\uF710' };
+const TYPED = { Enter: '\n', Backspace: '\b' };
 const MODIFIERS = { Shift: 1 << 17, Control: 1 << 18, Alt: 1 << 19, Meta: 1 << 20 };
-const SIZES = { 1: 'large', 1.3: 'extra-extra-extra-large' }; // 17 and 23 points
+const SIZES = { 1: 'large', 1.5: 'extra-extra-extra-large' }; // 17 and 23 points
 const KEYBOARD = 19; // XCUIElementTypeKeyboard
 
 class Ios {
   primary = 'Touch';
   command = 'Meta';
   narrow = true;
+  unusedKeys = ['F5', 'F9', 'F13'];
   can = new Set(['touch', 'pinch', 'keyboard', 'clipboard', 'ime', 'softKeyboard', 'theme', 'contrast', 'textSize', 'platformTree', 'cells', 'speech']);
   reasons = {
     hardwareKeys: 'Uno 7.0.65 raises no KeyDown for a hardware keyboard on iOS: its view controller hands on the keys of a TV remote only',
@@ -166,9 +168,19 @@ class Ios {
   async key(name, modifiers = []) {
     // A tap leaves the keyboard where it is, so that it does not raise the soft keyboard, and there is no pointer to press with
     if (!(await this.app('state')).gridHasFocus) await this.app('focusGrid');
+    // These come through the system's text input, as from the on-screen keyboard: Uno leaves the keys themselves alone
+    if (!modifiers.length && TYPED[name]) return this.type(TYPED[name]);
     await this.driver('key', { key: KEYS[name] ?? name.toLowerCase(), modifiers: modifiers.reduce((bits, m) => bits | MODIFIERS[m], 0) });
     // iOS asks once before an app reads what another one copied
     if (name === 'v' && modifiers.includes('Meta')) await this.driver('press', { label: 'Allow Paste', seconds: 3 });
+  }
+
+  async escape() { throw new Unavailable('only a hardware keyboard has Escape, and Uno 7.0.65 raises no KeyDown for one on iOS'); }
+
+  /** Enter ends the typing. */
+  async hideKeyboard() {
+    await this.key('Enter');
+    await until('the soft keyboard is hidden', async () => !(await this.driver('tree')).elements.some(e => e.type === KEYBOARD));
   }
 
   type(text) { return this.driver('type', { text }); }

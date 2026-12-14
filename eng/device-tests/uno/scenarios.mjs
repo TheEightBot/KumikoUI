@@ -254,7 +254,7 @@ check('base.theme-button', 'the theme button of the sample goes through its them
   const seen = new Set([first.background + first.foreground]);
   for (let i = 0; i < 2; i++) {
     const before = await t.state();
-    await t.press(button);
+    await t.press(await place() ?? button); // its text changes with the theme
     const s = await t.wait('the colors change', s => s.background + s.foreground !== before.background + before.foreground, ['background', 'foreground']);
     seen.add(s.background + s.foreground);
   }
@@ -573,6 +573,29 @@ check('base.keys-off', 'with clearing, undo and pasting off, Delete, Ctrl+Z and 
   t.equal((await t.app('events')).filter(e => e.event === 'CellsPasted' || e.event === 'CellValueChanged'), [], 'events');
 });
 
+check('base.unused-keys', 'a function key that the grid does not use opens no editor, changes no cell and reaches the app', ['keyboard'], async t => {
+  await t.scene();
+  await t.pressForKeys(await t.cell(2, 'Name'));
+  await t.wait('the cell is current', s => s.current?.[0] === 2, ['current']);
+  const reaches = t.device.can.has('hardwareKeys');
+  for (const key of t.device.unusedKeys) {
+    const before = (await t.events('PageKeyDown')).length;
+    await t.device.key(key);
+    if (reaches) await until(`${key} reaches the page`, async () => (await t.events('PageKeyDown')).length > before);
+    await t.still();
+    const s = await t.state();
+    t.ok(!s.editing, `${key} opened an editor with ${JSON.stringify(s.text)}`);
+    t.equal(s.inputBox?.[0], '', `what ${key} left in the box the grid takes text through`);
+    // What a key typed unseen would be committed by the next one
+    await t.device.key('ArrowDown');
+    await t.device.key('ArrowUp');
+    await t.still();
+    t.equal(await t.values('Name', 2, 2), [personName(2), personName(3)], `the cells after ${key}`);
+    t.equal((await t.state()).current, s.current, 'the current cell');
+  }
+  t.equal((await t.events()).filter(e => /^Cell(BeginEdit|EndEdit|ValueChanged)/.test(e.event)), [], 'events');
+});
+
 check('base.press-once', 'one press is one press: no second one, no right press and no menu', [], async t => {
   await t.scene({ IsRowMenuEnabled: true });
   await t.press(await t.cell(2, 'Name'));
@@ -818,6 +841,7 @@ check('os.text-size', 'the grid grows with the system\'s text size and shrinks b
 // ── Text ──
 
 check('text.ime', 'an input method composes Japanese in the editor, and the commit replaces the composition', ['ime'], async t => {
+  await t.device.prepareIme?.();
   await t.scene();
   await t.edit(1, 'Name');
   await t.device.selectAll();
@@ -936,7 +960,7 @@ check('feature.group-panel', 'a header dragged to the panel groups, a chip dragg
   await t.wait('the rows are grouped', s => s.groups[0] === 'Department' && s.rows === 105, ['groups', 'rows']);
   await t.still();
   const chip = await t.region('GroupPanelChip');
-  await t.dragHeader({ cx: chip.x + 20, cy: chip.cy }, { cx: chip.x + 60, cy: s.y + s.height / 2 });
+  await t.drag({ cx: chip.x + 20, cy: chip.cy }, { cx: chip.x + 60, cy: s.y + s.height / 2 }, { steps: 20 });
   await t.wait('the rows are not grouped any more', s => s.groups.length === 0 && s.rows === 100, ['groups', 'rows']);
 });
 
@@ -1010,7 +1034,7 @@ check('feature.row-edit', 'the cells of a row commit together, and Escape gives 
   await t.retype('Nobody');
   await t.device.key('Tab');
   await t.wait('the row is being edited', s => s.rowEditing, ['rowEditing', 'editing']);
-  for (let i = 0; i < 3 && (await t.state()).editing; i++) await t.device.key('Escape'); // the next cell's list, then its editor
+  for (let i = 0; i < 3 && (await t.state()).editing; i++) await t.escape(); // the next cell's list, then its editor
   await t.wait('no editor is open', s => s.rowEditing && !s.editing, ['rowEditing', 'editing']);
   await t.device.key('Escape');
   t.equal((await t.event('RowEditEnded')).committed, false, 'the row edit given up');

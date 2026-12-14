@@ -17,7 +17,7 @@ const IME = `${DRIVER}/.TestIme`;
 const READER = 'com.google.android.marvin.talkback';
 const TALKBACK = `${READER}/com.google.android.marvin.talkback.TalkBackService`;
 const APP_PORT = 47811; // what the app listens on when nothing tells it another one
-const KEYS = { ArrowUp: 19, ArrowDown: 20, ArrowLeft: 21, ArrowRight: 22, Enter: 66, Tab: 61, Escape: 111, Space: 62, F2: 132, Delete: 112, Backspace: 67,
+const KEYS = { ArrowUp: 19, ArrowDown: 20, ArrowLeft: 21, ArrowRight: 22, Enter: 66, Tab: 61, Escape: 111, Space: 62, F2: 132, F5: 135, F9: 139, MediaPlayPause: 85, Calculator: 210, Delete: 112, Backspace: 67,
   Home: 122, End: 123, PageUp: 92, PageDown: 93 };
 for (let i = 0; i < 26; i++) KEYS[String.fromCharCode(97 + i)] = 29 + i;
 const MODIFIERS = { Shift: 0x41, Alt: 0x12, Control: 0x3000, Meta: 0x30000 };
@@ -27,6 +27,7 @@ class Android {
   primary = 'Touch';
   command = 'Control';
   narrow = true;
+  unusedKeys = ['F5', 'F9', 'Calculator', 'MediaPlayPause'];
   wheelPixelsPerNotch = 100;
   can = new Set(['touch', 'pinch', 'mouse', 'keyboard', 'hardwareKeys', 'clipboard', 'ime', 'softKeyboard', 'theme', 'textSize',
     'platformTree', 'cells', 'identity', 'platformActions', 'announce', 'speech']);
@@ -255,6 +256,9 @@ class Android {
     await until('the test input method runs', async () => (await this.driver('ime')).running, 20_000);
   }
 
+  // Chosen before the edit: Uno loses the marks of a composition when the keyboard changes during one
+  prepareIme() { return this.testKeyboard(); }
+
   async compose(texts, commit, check) {
     await this.testKeyboard();
     await until('the input method is connected to the editor', async () => (await this.driver('ime')).editing, 10_000);
@@ -275,7 +279,10 @@ class Android {
   async readClipboard() { await this.testKeyboard(); return (await this.driver('clipboard')).text; }
   async writeClipboard(text) { await this.testKeyboard(); await this.driver('clipboard', { set: text }); }
 
-  async keyboardShown() { return /mInputShown=true/.test(await this.shell('dumpsys input_method')); }
+  async keyboardShown() {
+    // Its window still takes presses while it slides away
+    return /mInputShown=true/.test(await this.shell('dumpsys input_method')) || /isOnScreen=true/.test(await this.shell('dumpsys window InputMethod'));
+  }
 
   /** Escape hides the on-screen keyboard first, which keeps the key. */
   async hideKeyboard() {

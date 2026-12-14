@@ -14,7 +14,7 @@ const KEYS = {
   Enter: { code: 36, text: '\r' }, Tab: { code: 48, text: '\t' }, Space: { code: 49, text: ' ' }, Backspace: { code: 51, text: '\x7f' }, Escape: { code: 53, text: '\x1b' },
   ArrowLeft: { code: 123, function: 0xF702 }, ArrowRight: { code: 124, function: 0xF703 }, ArrowDown: { code: 125, function: 0xF701 }, ArrowUp: { code: 126, function: 0xF700 },
   Home: { code: 115, function: 0xF729 }, End: { code: 119, function: 0xF72B }, PageUp: { code: 116, function: 0xF72C }, PageDown: { code: 121, function: 0xF72D },
-  Delete: { code: 117, function: 0xF728 }, F2: { code: 120, function: 0xF705 },
+  Delete: { code: 117, function: 0xF728 }, F2: { code: 120, function: 0xF705 }, F5: { code: 96, function: 0xF708 }, F9: { code: 101, function: 0xF70C }, F13: { code: 105, function: 0xF710 },
 };
 const MODIFIERS = { Shift: [56, 1 << 17], Control: [59, 1 << 18], Alt: [58, 1 << 19], Meta: [55, 1 << 20] };
 
@@ -23,6 +23,7 @@ class Desktop {
   wheelPixelsPerNotch = 100;
   command = 'Meta';
   gridRole = 'AXTable';
+  unusedKeys = ['F5', 'F9', 'F13'];
   can = new Set(['mouse', 'touch', 'pinch', 'wheel', 'keyboard', 'hardwareKeys', 'ime', 'clipboard', 'contrast', 'textSize', 'theme', 'cursor', 'announce', 'platformTree', 'tabOut', 'clipboardRefusal']);
   reasons = {
     cells: 'Uno exposes a drawn control as one element on macOS (docs/uno/verification.md): the grid is one element, checked by a11y.tree',

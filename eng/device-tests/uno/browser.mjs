@@ -12,7 +12,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
   '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 const KEYS = {
   Enter: [13, '\r'], Escape: [27], Tab: [9], Backspace: [8], Delete: [46], Space: [32, ' ', ' '], Home: [36], End: [35], PageUp: [33], PageDown: [34],
-  ArrowLeft: [37], ArrowUp: [38], ArrowRight: [39], ArrowDown: [40], F2: [113],
+  ArrowLeft: [37], ArrowUp: [38], ArrowRight: [39], ArrowDown: [40], F2: [113], F5: [116], F9: [120], F13: [124], MediaPlayPause: [179],
 };
 const MODIFIERS = { Alt: 1, Control: 2, Meta: 4, Shift: 8 };
 const MODIFIER_CODES = { Alt: 18, Control: 17, Meta: 91, Shift: 16 };
@@ -58,6 +58,7 @@ class Browser {
   wheelPixelsPerNotch = 100;
   command = 'Meta';
   textSizeOnLoad = true;
+  unusedKeys = ['F5', 'F9', 'F13', 'MediaPlayPause'];
   gridTextField = true; // the grid's focused input is an element of its own
   can = new Set(['mouse', 'touch', 'pinch', 'wheel', 'keyboard', 'hardwareKeys', 'ime', 'clipboard', 'contrast', 'textSize', 'theme', 'browserZoom', 'cursor', 'announce', 'platformTree', 'windowSize', 'tabOut', 'clipboardRefusal', 'clipboardPermission']);
   reasons = {

@@ -154,6 +154,7 @@ internal static partial class DeviceTestHost
         page.Children.Add(view);
         page.Children.Add(after);
 
+        page.KeyDown += (_, e) => Log("PageKeyDown", ("key", e.Key.ToString())); // what the grid leaves to the app
         s_events.Clear();
         s_frame!.Content = new Page { Content = page };
         Watch(view);
