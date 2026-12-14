@@ -148,12 +148,12 @@ public partial class KumikoTreeGrid
 
     /// <summary>Identifies the <see cref="PasteErrorBehavior"/> dependency property.</summary>
     public static readonly DependencyProperty PasteErrorBehaviorProperty =
-        Forward(nameof(PasteErrorBehavior), typeof(PasteErrorBehavior), KumikoDataGrid.PasteErrorBehaviorProperty, PasteErrorBehavior.AbortAll);
+        Forward(nameof(PasteErrorBehavior), typeof(KumikoPasteErrorBehavior), KumikoDataGrid.PasteErrorBehaviorProperty, KumikoPasteErrorBehavior.AbortAll);
 
     /// <inheritdoc cref="KumikoDataGrid.PasteErrorBehavior"/>
-    public PasteErrorBehavior PasteErrorBehavior
+    public KumikoPasteErrorBehavior PasteErrorBehavior
     {
-        get => (PasteErrorBehavior)GetValue(PasteErrorBehaviorProperty);
+        get => (KumikoPasteErrorBehavior)GetValue(PasteErrorBehaviorProperty);
         set => SetValue(PasteErrorBehaviorProperty, value);
     }
 

@@ -30,17 +30,17 @@ public partial class KumikoDataGrid
     /// <summary>Identifies the <see cref="PasteErrorBehavior"/> dependency property.</summary>
     public static readonly DependencyProperty PasteErrorBehaviorProperty =
         DependencyProperty.Register(
-            nameof(PasteErrorBehavior), typeof(PasteErrorBehavior), typeof(KumikoDataGrid),
-            new PropertyMetadata(PasteErrorBehavior.AbortAll, (d, e) =>
-                ((KumikoDataGrid)d)._inputController.PasteErrorBehavior = (PasteErrorBehavior)e.NewValue));
+            nameof(PasteErrorBehavior), typeof(KumikoPasteErrorBehavior), typeof(KumikoDataGrid),
+            new PropertyMetadata(KumikoPasteErrorBehavior.AbortAll, (d, e) =>
+                ((KumikoDataGrid)d)._inputController.PasteErrorBehavior = (KumikoPasteErrorBehavior)e.NewValue));
 
     /// <summary>
     /// What a change of many cells does when some of the new values are refused: write nothing and show the first one in
-    /// its editor (<see cref="KumikoUI.Core.Input.PasteErrorBehavior.AbortAll"/>, the default), or write the others.
+    /// its editor (<see cref="KumikoUI.Core.Input.KumikoPasteErrorBehavior.AbortAll"/>, the default), or write the others.
     /// </summary>
-    public PasteErrorBehavior PasteErrorBehavior
+    public KumikoPasteErrorBehavior PasteErrorBehavior
     {
-        get => (PasteErrorBehavior)GetValue(PasteErrorBehaviorProperty);
+        get => (KumikoPasteErrorBehavior)GetValue(PasteErrorBehaviorProperty);
         set => SetValue(PasteErrorBehaviorProperty, value);
     }
 

@@ -44,7 +44,7 @@ public partial class KumikoSource
 
     /// <summary>
     /// Shows or hides <paramref name="column"/>, as the column chooser does. Hiding is refused when the column's
-    /// <see cref="KumikoColumn.AllowHide"/> is false, and for the last visible column (a selection column does not
+    /// <see cref="KumikoColumn.AllowHiding"/> is false, and for the last visible column (a selection column does not
     /// count, so the grid always keeps a data column). A change raises <see cref="ColumnsChanged"/> and repaints, as
     /// setting <see cref="KumikoColumn.IsVisible"/> does; a current cell on a hidden column moves to the nearest
     /// visible column.
@@ -68,10 +68,10 @@ public partial class KumikoSource
 
     /// <summary>
     /// Whether <paramref name="column"/> may be hidden by the user: it is visible, its
-    /// <see cref="KumikoColumn.AllowHide"/> is true, and another visible column that is not a selection column remains.
+    /// <see cref="KumikoColumn.AllowHiding"/> is true, and another visible column that is not a selection column remains.
     /// </summary>
     internal bool CanHideColumn(KumikoColumn column) =>
-        column.IsVisible && column.AllowHide && HasOtherVisibleDataColumn(column);
+        column.IsVisible && column.AllowHiding && HasOtherVisibleDataColumn(column);
 
     /// <summary>Whether a visible column other than <paramref name="column"/>, and not a selection or row details column, remains.</summary>
     internal bool HasOtherVisibleDataColumn(KumikoColumn column)

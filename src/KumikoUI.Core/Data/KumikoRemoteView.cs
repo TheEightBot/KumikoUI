@@ -182,24 +182,27 @@ public sealed class KumikoRemoteView
     }
 
     /// <summary>
-    /// The distinct display values of <paramref name="column"/> for a filter's value list: the server's, under the current
+    /// The distinct values of <paramref name="column"/> for a filter's value list: the server's, under the current
     /// query without the column's own filter, when the source implements <see cref="IKumikoDistinctValuesSource"/> and
     /// says <see cref="KumikoRemoteCapabilities.DistinctValues"/>; otherwise the values of the loaded rows
     /// (<see cref="KumikoSource.GetUniqueColumnValues"/>).
     /// </summary>
     /// <param name="column">The column.</param>
     /// <param name="cancellationToken">Cancels the server call.</param>
-    /// <returns>The values.</returns>
+    /// <returns>The values, each with the text the grid shows for it.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="column"/> is null.</exception>
-    public async Task<IReadOnlyList<string>> GetDistinctValuesAsync(KumikoColumn column, CancellationToken cancellationToken = default)
+    public async Task<KumikoDistinctValuesResult> GetDistinctValuesAsync(KumikoColumn column, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(column);
         if (_source is IKumikoDistinctValuesSource values && Capabilities.HasFlag(KumikoRemoteCapabilities.DistinctValues))
         {
-            return await values.GetDistinctValuesAsync(KumikoQuery.PropertyNameOf(column),
-                _owner.GetServerQuery().WithoutFilterOf(column), cancellationToken);
+            return _owner.WithTexts(column, await values.GetDistinctValuesAsync(KumikoQuery.PropertyNameOf(column),
+                _owner.GetServerQuery().WithoutFilterOf(column), cancellationToken));
         }
-        return _owner.GetUniqueColumnValues(column);
+        return new KumikoDistinctValuesResult(_owner.GetUniqueColumnValues(column).Select(v => new KumikoDistinctValue(v, v)).ToArray())
+        {
+            IsTruncated = IsActive && !HasAllRows,
+        };
     }
 
     /// <summary>
@@ -382,24 +385,25 @@ public sealed class KumikoRemoteView
         var request = new KumikoRemoteRequest(
             query,
             grouped ? 0 : pager != null ? PageStart(pager) : _windowStart,
-            pager?.PageSize ?? _windowSize,
-            groupPath: null,
-            summaries: caps.HasFlag(KumikoRemoteCapabilities.Summaries)
+            pager?.PageSize ?? _windowSize)
+        {
+            Summaries = caps.HasFlag(KumikoRemoteCapabilities.Summaries)
                 ? _owner.RemoteSummaryDescriptions(table: true, groups: grouped)
-                : null,
-            includeTotalCount: caps.HasFlag(KumikoRemoteCapabilities.TotalCount),
-            reason: reason,
-            returnsGroups: grouped);
+                : Array.Empty<SummaryColumnDescription>(),
+            IncludeTotalCount = caps.HasFlag(KumikoRemoteCapabilities.TotalCount),
+            Reason = reason,
+            ReturnsGroups = grouped,
+        };
         LastRequest = request;
         _ = RunAsync(source, request, _generation, node: null);
         ReportState();
     }
 
-    /// <summary>Send the request for one expanded server group's rows or child groups.</summary>
     /// <summary>The first row of the pager's page (a page number past the range of rows asks for the last possible row).</summary>
     private static int PageStart(KumikoPager pager) =>
         (int)Math.Min(int.MaxValue - pager.PageSize, (long)pager.PageIndex * pager.PageSize);
 
+    /// <summary>Send the request for one expanded server group's rows or child groups.</summary>
     private void StartGroup(RemoteGroupNode node)
     {
         if (_source is not { } source || node.State is RemoteLoadState.Loading or RemoteLoadState.Loaded) return;
@@ -409,14 +413,16 @@ public sealed class KumikoRemoteView
         var request = new KumikoRemoteRequest(
             tree.Query,
             0,
-            _windowSize,
-            groupPath: node.KeyChain(),
-            summaries: caps.HasFlag(KumikoRemoteCapabilities.Summaries) && returnsGroups
+            _windowSize)
+        {
+            GroupPath = node.KeyChain(),
+            Summaries = caps.HasFlag(KumikoRemoteCapabilities.Summaries) && returnsGroups
                 ? _owner.RemoteSummaryDescriptions(table: false, groups: true)
-                : null,
-            includeTotalCount: caps.HasFlag(KumikoRemoteCapabilities.TotalCount),
-            reason: KumikoRemoteRequestReason.GroupExpanded,
-            returnsGroups: returnsGroups);
+                : Array.Empty<SummaryColumnDescription>(),
+            IncludeTotalCount = caps.HasFlag(KumikoRemoteCapabilities.TotalCount),
+            Reason = KumikoRemoteRequestReason.GroupExpanded,
+            ReturnsGroups = returnsGroups,
+        };
         node.State = RemoteLoadState.Loading;
         _ = RunAsync(source, request, _generation, node);
         ReportState();

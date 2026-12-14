@@ -263,6 +263,7 @@ internal static class KumikoStringsJa
         RowLoading = "読み込み中",
         AnnounceLoading = "読み込み中",
         FilterLoadedValuesOnly = "読み込み済みの行の値のみ表示",
+        FilterValuesTruncated = "一部の値は表示されていません",
         AnnouncePageChanged = "{1} ページ中 {0} ページ目、{2}～{3} 行。",
         AnnouncePageChangedUnknownTotal = "{0} ページ目、{1}～{2} 行。",
 

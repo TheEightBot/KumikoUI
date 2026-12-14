@@ -125,7 +125,7 @@ public class UndoStackTests
         Assert.False(f.Stack.Undo());
 
         Assert.Equal(2, f.Changed.Count);
-        Assert.Same(f.People[0], f.Changed[1].Item);
+        Assert.Same(f.People[0], f.Changed[1].DataItem);
         Assert.Equal((0, 1, 5, 20), (f.Changed[1].RowIndex, f.Changed[1].ColumnIndex, f.Changed[1].OldValue, f.Changed[1].NewValue));
 
         Assert.True(f.Stack.Redo());
@@ -143,7 +143,7 @@ public class UndoStackTests
         var f = new Fixture(enabled: false);
         f.Set(f.People[2], f.Age, "5");
         f.Edit.ToggleBooleanCell(1, 2, f.Active, f.Grid.Source);
-        Assert.Equal(new object[] { f.People[2], f.People[1] }, f.Changed.Select(e => e.Item!));
+        Assert.Equal(new object[] { f.People[2], f.People[1] }, f.Changed.Select(e => e.DataItem!));
     }
 
     [Fact]
@@ -216,7 +216,7 @@ public class UndoStackTests
         var f = new Fixture();
         f.People[0].Age = 90;
         f.People[1].Age = 91;
-        f.Stack.Record(new KumikoCellChange[] { new(f.People[0], f.Age, 20, 90), new(f.People[1], f.Age, 21, 91) });
+        f.Stack.Record(new KumikoCellChange[] { new(f.People[0], f.Age) { OldValue = 20, NewValue = 90 }, new(f.People[1], f.Age) { OldValue = 21, NewValue = 91 } });
         Assert.True(f.Stack.Undo());
         Assert.Equal(20, f.People[0].Age);
         Assert.Equal(21, f.People[1].Age);
@@ -353,7 +353,7 @@ public class UndoStackTests
 
         Assert.True(f.Stack.Undo());
         var applied = Assert.Single(f.Applied);
-        Assert.Same(f.People[2], Assert.Single(applied.Changes).Item);
+        Assert.Same(f.People[2], Assert.Single(applied.Changes).DataItem);
         Assert.Equal(new[] { KumikoUndoSkipReason.ItemRemoved, KumikoUndoSkipReason.ReadOnly, KumikoUndoSkipReason.ValueChanged,
             KumikoUndoSkipReason.ColumnRemoved }, applied.Skipped.Select(s => s.Reason));
         Assert.Equal((50, 51, 99, 23, "x"), (removed.Age, locked.Age, f.People[1].Age, f.People[2].Age, f.People[2].Name));
@@ -518,7 +518,7 @@ public class UndoStackTests
         f.Edit.CellValueChanged += (_, e) =>
         {
             nested = f.Stack.Undo();
-            f.Stack.Record(new[] { new KumikoCellChange(e.Item!, e.Column, 1, 2) });
+            f.Stack.Record(new[] { new KumikoCellChange(e.DataItem!, e.Column) { OldValue = 1, NewValue = 2 } });
         };
         Assert.True(f.Stack.Undo());
         Assert.False(nested);

@@ -86,7 +86,7 @@ public class VariableRowHeightTests
             calls++;
             Assert.Equal(KumikoRowHeightMode.Fixed, c.Mode);
             Assert.Equal(36f, c.DefaultHeight);
-            return ((Note)c.Item).Pinned ? 56 : null;
+            return ((Note)c.DataItem).Pinned ? 56 : null;
         };
 
         g.Render();
@@ -105,7 +105,7 @@ public class VariableRowHeightTests
     public void AResolver_CanAdjustTheMeasuredHeight_AndInvalidResultsMeanTheModeHeight()
     {
         var g = new RowHeightGrid(i => i < 2 ? 3 : 1);
-        g.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.Row switch
+        g.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.RowIndex switch
         {
             0 => c.MeasureContentHeight() + 10,
             1 => float.NaN,
@@ -190,7 +190,7 @@ public class VariableRowHeightTests
     {
         // Rows alternate 100 and 20 px: a 360 px page holds six of them.
         var g = new RowHeightGrid(_ => 1);
-        g.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.Row % 2 == 0 ? 100 : 20;
+        g.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.RowIndex % 2 == 0 ? 100 : 20;
         g.Render();
         g.Selection.CurrentCell = new CellPosition(0, 0);
 
@@ -206,7 +206,7 @@ public class VariableRowHeightTests
     public void ARowTallerThanTheViewport_ShowsItsTop_AndStaysPutWhileItsTopIsOnScreen()
     {
         var g = new RowHeightGrid(_ => 1);
-        g.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.Row == 5 ? 1000 : null;
+        g.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.RowIndex == 5 ? 1000 : null;
         g.Render();
 
         // Row 5 starts 180 px down, on screen: Nearest leaves it alone; Start puts its top at the top

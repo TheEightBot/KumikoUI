@@ -45,9 +45,9 @@ public partial class KumikoSource
     /// <returns>The query.</returns>
     public KumikoQuery GetQuery()
     {
-        var sorts = new List<KumikoSortDescriptor>();
+        var sorts = new List<KumikoSortState>();
         foreach (var column in ActiveSortColumns)
-            sorts.Add(new KumikoSortDescriptor(KumikoQuery.PropertyNameOf(column), column.SortDirection));
+            sorts.Add(new KumikoSortState(column.LayoutKey, column.SortDirection));
         Dictionary<string, string>? names = null;
         foreach (var column in _columns)
         {

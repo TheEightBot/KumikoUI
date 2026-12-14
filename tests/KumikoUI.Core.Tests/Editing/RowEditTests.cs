@@ -107,7 +107,7 @@ public class RowEditTests
         {
             Edit.RowValidating += (_, e) =>
             {
-                var trip = (Trip)e.Item;
+                var trip = (Trip)e.DataItem;
                 if (trip.End > trip.Start) return;
                 e.Result = CellValidationResult.Error("End must be after Start");
                 e.ErrorColumn = End;
@@ -220,8 +220,8 @@ public class RowEditTests
 
         var ended = Assert.Single(f.Ended);
         Assert.True(ended.Committed);
-        Assert.Same(f.Trips[0], ended.Item);
-        Assert.Equal(new[] { new KumikoCellChange(f.Trips[0], f.Start, 10, 7), new(f.Trips[0], f.End, 20, 30) }, ended.Changes);
+        Assert.Same(f.Trips[0], ended.DataItem);
+        Assert.Equal(new[] { new KumikoCellChange(f.Trips[0], f.Start) { OldValue = 10, NewValue = 7 }, new(f.Trips[0], f.End) { OldValue = 20, NewValue = 30 } }, ended.Changes);
         Assert.Equal(new[] { "Begin", "End" }, f.Editable(0).Calls);
         Assert.Equal(1, f.Grid.Selection.CurrentCell.Row);
         Assert.Equal(2, pending!.Count);

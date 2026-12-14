@@ -432,7 +432,7 @@ public sealed partial class EditSession
         {
             CellValueChanged?.Invoke(this, new CellValueChangedEventArgs(
                 editedCell.Row, editedCell.Column, column, oldValue, newValue)
-            { Item = item });
+            { DataItem = item });
         }
 
         // A warning (accepted) or an informational message goes with the committed value
@@ -591,7 +591,7 @@ public sealed partial class EditSession
             rowIndex, columnIndex, column, currentValue, newValue, committed: true));
         CellValueChanged?.Invoke(this, new CellValueChangedEventArgs(
             rowIndex, columnIndex, column, currentValue, newValue)
-        { Item = item });
+        { DataItem = item });
         if (result is { ErrorMessage: { Length: > 0 } })
             ValidationFailed?.Invoke(this, new CellValidationEventArgs(
                 rowIndex, columnIndex, column, item, newValue, result, committed: true));

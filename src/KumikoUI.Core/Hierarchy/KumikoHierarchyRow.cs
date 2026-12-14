@@ -15,7 +15,7 @@ public readonly struct KumikoHierarchyRow : IEquatable<KumikoHierarchyRow>
     public KumikoHierarchyNode? Node { get; }
 
     /// <summary>The data item, or null for a default row.</summary>
-    public object? Item => Node?.Item;
+    public object? DataItem => Node?.DataItem;
 
     /// <summary>The depth of the row: 0 for a root.</summary>
     public int Level => Node?.Level ?? 0;

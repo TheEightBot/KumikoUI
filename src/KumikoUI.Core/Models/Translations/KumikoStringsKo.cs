@@ -263,6 +263,7 @@ internal static class KumikoStringsKo
         RowLoading = "불러오는 중",
         AnnounceLoading = "불러오는 중",
         FilterLoadedValuesOnly = "불러온 행의 값만 표시",
+        FilterValuesTruncated = "일부 값은 목록에 없습니다",
         AnnouncePageChanged = "{1}페이지 중 {0}페이지, {2}~{3}행.",
         AnnouncePageChangedUnknownTotal = "{0}페이지, {1}~{2}행.",
 

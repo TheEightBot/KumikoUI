@@ -263,6 +263,7 @@ internal static class KumikoStringsPtBr
         RowLoading = "Carregando",
         AnnounceLoading = "Carregando",
         FilterLoadedValuesOnly = "Somente valores das linhas carregadas",
+        FilterValuesTruncated = "Nem todos os valores estão listados",
         AnnouncePageChanged = "Página {0} de {1}, linhas {2} a {3}.",
         AnnouncePageChangedUnknownTotal = "Página {0}, linhas {1} a {2}.",
 

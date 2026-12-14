@@ -28,7 +28,7 @@ public sealed partial class EditSession
     /// <summary>
     /// Raised in <see cref="KumikoEditMode.Form"/> mode when an edit trigger (a double tap, Enter, F2, typing, the row
     /// menu's Edit) fires on a data row of an editable grid: the host opens the form for
-    /// <see cref="KumikoEditFormRequestedEventArgs.Item"/> (<see cref="CreateEditForm"/>).
+    /// <see cref="KumikoEditFormRequestedEventArgs.DataItem"/> (<see cref="CreateEditForm"/>).
     /// </summary>
     public event EventHandler<KumikoEditFormRequestedEventArgs>? EditFormRequested;
 

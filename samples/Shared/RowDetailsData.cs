@@ -98,7 +98,7 @@ public sealed class TicketNotePanel : IKumikoRowDetailsRenderer
     }
 
     /// <inheritdoc />
-    public void Draw(IDrawingContext ctx, in KumikoRowDetailsContext context)
+    public void Render(IDrawingContext ctx, in KumikoRowDetailsContext context)
     {
         _text.Font = context.Style.CellFont;
         _text.Color = context.Style.CellTextColor;

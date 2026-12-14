@@ -69,9 +69,9 @@ public class ExportingCellTests
             ExportingCell = cell =>
             {
                 if (cell.RowKind == KumikoExportRowKind.Data)
-                    seen.Add((cell.Item, cell.Column?.PropertyName, cell.Value, cell.ColumnIndex));
+                    seen.Add((cell.DataItem, cell.Column?.PropertyName, cell.Value, cell.ColumnIndex));
                 else
-                    Assert.Null(cell.Item);
+                    Assert.Null(cell.DataItem);
             },
         };
         var people = People();

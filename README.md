@@ -914,7 +914,7 @@ kumiko.ColumnsChanged += (_, e) =>
     Console.WriteLine($"{e.Kind} {e.Column?.Header}: {kumiko.GetLayoutState().ToJson().Length} bytes of layout");
 ```
 
-A tap on a row toggles its column (the whole row is the target, as tall as a grid row), and dragging the grip moves the column. A column moves only within its pane, as a header drag does: a frozen column shows a pin, and a drop on another pane is refused. Hidden columns keep their place and can be moved too. While a search is active the grips are dimmed and the list cannot be reordered. The last visible column cannot be hidden, and neither can a column with `AllowHide="False"`; `ShowInChooser="False"` leaves a column out of the list (a selection column never appears). A sorted or filtered column shows its sort or filter glyph, so a hidden column that still orders or filters the rows can be told apart; hiding a column keeps its sort and filter. Hiding the current cell's column moves the current cell to the nearest visible column, and an open edit is committed first.
+A tap on a row toggles its column (the whole row is the target, as tall as a grid row), and dragging the grip moves the column. A column moves only within its pane, as a header drag does: a frozen column shows a pin, and a drop on another pane is refused. Hidden columns keep their place and can be moved too. While a search is active the grips are dimmed and the list cannot be reordered. The last visible column cannot be hidden, and neither can a column with `AllowHiding="False"`; `ShowInChooser="False"` leaves a column out of the list (a selection column never appears). A sorted or filtered column shows its sort or filter glyph, so a hidden column that still orders or filters the rows can be told apart; hiding a column keeps its sort and filter. Hiding the current cell's column moves the current cell to the nearest visible column, and an open edit is committed first.
 
 The chooser works from the keyboard alone: it opens with the keyboard in the search box; Down moves into the list, where Up, Down, Home, End, PageUp and PageDown move, Space or Enter toggles, and Alt+Up or Alt+Down moves the column; Tab and Shift+Tab cycle the search box, the list, **Show all**, **Reset** and the close button; Escape clears the search, then closes. A screen reader hears the panel and its size when it opens, each column the keyboard reaches ("Salary, checked, 3 of 12"), and every change ("Salary hidden", "Salary moved to position 3 of 12", "Column layout reset"); the texts are `KumikoStrings` members (`ColumnChooserTitle`, `AnnounceColumnHidden` and so on).
 
@@ -1042,7 +1042,7 @@ public sealed class NotePanel : IKumikoRowDetailsRenderer
     public float Measure(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
         24 + ctx.MeasureText(((Employee)context.Item).Level, _paint, context.Bounds.Width - 24, KumikoTextWrap.Word).Height;
 
-    public void Draw(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
+    public void Render(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
         ctx.DrawTextInRect(((Employee)context.Item).Level, context.Bounds.Inflate(-12, -12), _paint,
             KumikoTextAlignment.Left, KumikoVerticalAlignment.Top, clip: true, KumikoTextWrap.Word);
 }
@@ -1053,7 +1053,7 @@ public sealed class NotePanel : IKumikoRowDetailsRenderer
 - **Scrolling.** The panel is part of its row and as wide as the grid, whatever the horizontal scroll. Opening a row scrolls until its panel shows (`DataSource.RowDetails.ScrollIntoViewOnExpand`); a row that opens or closes above the visible ones does not move them.
 - **State.** Open rows are remembered by item, so they stay open through sorting, filtering, grouping and edits, and are forgotten when the item leaves `ItemsSource`.
 - **Events.** `RowDetailsExpanding` can cancel; `RowDetailsExpandedChanged` and `RowDetailsExpandedCommand` follow a change, for example to load what the panel shows.
-- **Taps.** A tap on the panel does not select the row. Implement `IInteractiveRowDetailsRenderer` for buttons and links in it. Return the panel's text from `GetAccessibleText`, and the screen reader reads it when the panel opens.
+- **Taps.** A tap on the panel does not select the row. Implement `IKumikoInteractiveRowDetailsRenderer` for buttons and links in it. Return the panel's text from `GetAccessibleText`, and the screen reader reads it when the panel opens.
 
 ---
 
@@ -3187,7 +3187,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `IsPullToRefreshEnabled`, `IsRefreshing`, `RefreshCommand`, `RefreshCommandParameter` | `bool`, `bool`, `ICommand?`, `object?` | false, false, null, null | Pull to refresh; `IsRefreshing` is two-way, and a pull also raises `Refreshing` ([Pull to refresh](#pull-to-refresh)). |
 | `Clipboard` | `IKumikoClipboard?` | the platform clipboard | Used for copy, cut and paste; null turns them off ([Copying rows](#copying-rows)). |
 | `AllowPasting` | `bool` | false | Ctrl/Cmd+V writes tab-separated text into the cells ([Pasting cells](#pasting-cells)). |
-| `PasteErrorBehavior` | `PasteErrorBehavior` | `AbortAll` | Whether one refused value stops a paste or a clearing (AbortAll) or only its cell (SkipInvalid). |
+| `PasteErrorBehavior` | `KumikoPasteErrorBehavior` | `AbortAll` | Whether one refused value stops a paste or a clearing (AbortAll) or only its cell (SkipInvalid). |
 | `AllowCellClearing` | `bool` | true | While cells are selected, the Delete key empties them and Ctrl/Cmd+X cuts them ([Cutting and clearing cells](#cutting-and-clearing-cells)). |
 | `ClipboardCopyIncludesHeaders` | `bool` | false | Ctrl/Cmd+C starts the copied text with the column headers. |
 | `ClipboardCopyFormulaInjection` | `KumikoFormulaInjection` | `None` | Whether copied text that a spreadsheet would run as a formula gets a leading apostrophe (`Prefix`). |

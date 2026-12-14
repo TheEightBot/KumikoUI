@@ -16,8 +16,8 @@ public sealed partial class KumikoInputController
     /// </summary>
     public bool AllowPasting { get; set; }
 
-    /// <summary>What a paste does when some values are refused. Default <see cref="PasteErrorBehavior.AbortAll"/>.</summary>
-    public PasteErrorBehavior PasteErrorBehavior { get; set; } = PasteErrorBehavior.AbortAll;
+    /// <summary>What a paste does when some values are refused. Default <see cref="KumikoPasteErrorBehavior.AbortAll"/>.</summary>
+    public KumikoPasteErrorBehavior PasteErrorBehavior { get; set; } = KumikoPasteErrorBehavior.AbortAll;
 
     /// <summary>
     /// Raised before a paste writes anything, with every target cell and its converted value or error. A handler can
@@ -172,7 +172,7 @@ public sealed partial class KumikoInputController
     private void ShowRefusal(
         KumikoPendingCell refused, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
-        if (dataSource.IndexOfRowKey(refused.Item) == refused.RowIndex)
+        if (dataSource.IndexOfRowKey(refused.DataItem) == refused.RowIndex)
         {
             selection.CurrentCell = new CellPosition(refused.RowIndex, refused.ColumnIndex);
             if (_editSession!.EditMode == KumikoEditMode.InCell) TryBeginEdit(selection, dataSource, scroll, style, null);

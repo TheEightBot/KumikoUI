@@ -21,7 +21,7 @@ public class RowHeightIntegrationTests
     {
         var grid = new LoadMoreGrid(rows: 3, configure: g => g.Loader.Mode = KumikoLoadMoreMode.Manual);
         grid.Style.RowHeightMode = mode;
-        grid.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.Row == 1 ? 80 : null;
+        grid.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.RowIndex == 1 ? 80 : null;
         grid.Frame();
         Assert.Equal(LoadMoreRowKind.LoadMore, grid.Loader.RowKind);
         return grid;
@@ -96,7 +96,7 @@ public class RowHeightIntegrationTests
         {
             g.Style.VerticalScrollBarVisibility = KumikoScrollBarVisibility.Always;
             g.Source.FrozenRowCount = 2;
-            g.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.Row < 2 ? 60 : null;
+            g.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.RowIndex < 2 ? 60 : null;
         });
         h.Render();
 

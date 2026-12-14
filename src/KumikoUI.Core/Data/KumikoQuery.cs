@@ -22,20 +22,21 @@ public sealed class KumikoQuery
     /// <param name="filters">The active column filters.</param>
     /// <param name="groups">The group levels, outermost first.</param>
     public KumikoQuery(
-        IEnumerable<KumikoSortDescriptor>? sorts,
+        IEnumerable<KumikoSortState>? sorts,
         IEnumerable<FilterDescription>? filters,
         IEnumerable<GroupDescription>? groups)
     {
-        Sorts = sorts?.ToArray() ?? Array.Empty<KumikoSortDescriptor>();
+        Sorts = sorts?.ToArray() ?? Array.Empty<KumikoSortState>();
         Filters = filters?.ToArray() ?? Array.Empty<FilterDescription>();
         Groups = groups?.ToArray() ?? Array.Empty<GroupDescription>();
     }
 
     /// <summary>
-    /// The sort keys in priority order (primary first). Each names the column's <see cref="KumikoColumn.PropertyName"/>,
-    /// or its <see cref="KumikoColumn.Key"/> when it has no property name (see <see cref="KumikoSortDescriptor"/>).
+    /// The sort keys in priority order (primary first), none with <see cref="KumikoSortDirection.None"/> in a query the grid
+    /// builds. Each names its column by key, as in a <see cref="KumikoViewState"/>: map
+    /// <see cref="KumikoSortState.ColumnKey"/> with <see cref="GetPropertyName"/> to get the property to sort by.
     /// </summary>
-    public IReadOnlyList<KumikoSortDescriptor> Sorts { get; }
+    public IReadOnlyList<KumikoSortState> Sorts { get; }
 
     /// <summary>
     /// The active column filters (<see cref="FilterDescription.IsActive"/>), in column order. A filter's column is
@@ -74,7 +75,7 @@ public sealed class KumikoQuery
     /// The property a column key stands for: the <see cref="KumikoColumn.PropertyName"/> of the column with that
     /// <see cref="KumikoColumn.Key"/>, or <paramref name="columnKey"/> itself when no such column has another name.
     /// </summary>
-    /// <param name="columnKey">The key of a column, as in a <see cref="KumikoFilterExpression"/>.</param>
+    /// <param name="columnKey">The key of a column, as in <see cref="Sorts"/> or a <see cref="KumikoFilterExpression"/>.</param>
     /// <returns>The property name.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="columnKey"/> is null.</exception>
     public string GetPropertyName(string columnKey)
@@ -110,16 +111,6 @@ public sealed class KumikoQuery
     internal static string PropertyNameOf(KumikoColumn column) =>
         !string.IsNullOrEmpty(column.PropertyName) ? column.PropertyName : column.Key ?? string.Empty;
 }
-
-/// <summary>
-/// One sort key of a <see cref="KumikoQuery"/>: a property and a direction. The property is the column's
-/// <see cref="KumikoColumn.PropertyName"/>, or its <see cref="KumikoColumn.Key"/> for a column that has no property name
-/// (one that reads its value through <see cref="KumikoColumn.ValueAccessor"/>); such a column needs a key a server
-/// understands to be sorted remotely.
-/// </summary>
-/// <param name="PropertyName">The property to sort by.</param>
-/// <param name="Direction">The direction; never <see cref="KumikoSortDirection.None"/> in a query the grid builds.</param>
-public readonly record struct KumikoSortDescriptor(string PropertyName, KumikoSortDirection Direction);
 
 /// <summary>Which parts of a <see cref="KumikoQuery"/> a <see cref="KumikoQueryChangedEventArgs"/> reports as changed.</summary>
 [Flags]

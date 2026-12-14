@@ -16,7 +16,7 @@ public class CellSelectionModelTests
         });
 
     private static string Cells(KumikoSelectionModel s) =>
-        string.Join(" ", s.CellSelection.EnumerateCells().Select(c => $"{((InputGrid.Item)c.Item).Name}.{c.Column.Header}"));
+        string.Join(" ", s.CellSelection.EnumerateCells().Select(c => $"{((InputGrid.Item)c.DataItem).Name}.{c.Column.Header}"));
 
     // ── Unit and mode ──
 

@@ -374,7 +374,7 @@ public class PinnedRowsGridTests
     {
         var g = Pinned(more: x =>
         {
-            x.Style.RowHeightResolver = (in KumikoRowHeightContext c) => ((InputGrid.Item)c.Item).Name switch
+            x.Style.RowHeightResolver = (in KumikoRowHeightContext c) => ((InputGrid.Item)c.DataItem).Name switch
             {
                 "N05" => 50f, "N02" => 60f, "N00" => 80f, _ => (float?)null,
             };

@@ -42,8 +42,8 @@ public class RowDetailsModelTests
     {
         var (source, items) = Create();
         var log = new List<string>();
-        source.RowDetails.Expanding += (_, e) => log.Add($"ing {((Item)e.Item).Name} {e.Row} {e.IsExpanding}");
-        source.RowDetails.ExpandedChanged += (_, e) => log.Add($"ed {((Item)e.Item).Name} {e.IsExpanded}");
+        source.RowDetails.Expanding += (_, e) => log.Add($"ing {((Item)e.DataItem).Name} {e.RowIndex} {e.IsExpanding}");
+        source.RowDetails.ExpandedChanged += (_, e) => log.Add($"ed {((Item)e.DataItem).Name} {e.IsExpanded}");
 
         Assert.True(source.RowDetails.SetExpanded(items[2], true));
         Assert.True(source.RowDetails.SetExpanded(items[2], true));
@@ -82,7 +82,7 @@ public class RowDetailsModelTests
         var (source, items) = Create();
         source.RowDetails.AllowMultipleExpanded = false;
         var closed = new List<object>();
-        source.RowDetails.ExpandedChanged += (_, e) => { if (!e.IsExpanded) closed.Add(e.Item); };
+        source.RowDetails.ExpandedChanged += (_, e) => { if (!e.IsExpanded) closed.Add(e.DataItem); };
 
         source.RowDetails.SetExpanded(items[0], true);
         source.RowDetails.SetExpanded(items[3], true);

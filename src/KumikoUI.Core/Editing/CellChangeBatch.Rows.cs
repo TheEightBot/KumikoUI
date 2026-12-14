@@ -16,7 +16,7 @@ internal sealed partial class CellChangeBatch
         public IEditableObject? Editable { get; set; }
 
         public KumikoCellChange[] Changes => Cells.Where(cell => cell.Error == null)
-            .Select(cell => new KumikoCellChange(cell.Item, cell.Column, cell.OldValue, cell.Value)).ToArray();
+            .Select(cell => new KumikoCellChange(cell.DataItem, cell.Column) { OldValue = cell.OldValue, NewValue = cell.Value }).ToArray();
 
         /// <summary>Refuses the row; the message goes to one of its cells and the others are refused with it.</summary>
         public void Refuse(CellValidationResult result, KumikoColumn? errorColumn)
@@ -38,9 +38,9 @@ internal sealed partial class CellChangeBatch
         var byItem = new Dictionary<object, RowWrite>(ReferenceEqualityComparer.Instance);
         foreach (var cell in writes)
         {
-            if (!byItem.TryGetValue(cell.Item, out var row))
+            if (!byItem.TryGetValue(cell.DataItem, out var row))
             {
-                byItem[cell.Item] = row = new RowWrite(cell.Item) { Editable = EditSession.TryBeginEdit(cell.Item) };
+                byItem[cell.DataItem] = row = new RowWrite(cell.DataItem) { Editable = EditSession.TryBeginEdit(cell.DataItem) };
                 _rows.Add(row);
             }
             row.Cells.Add(cell);

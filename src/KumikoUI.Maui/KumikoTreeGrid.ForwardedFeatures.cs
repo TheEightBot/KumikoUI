@@ -138,9 +138,9 @@ public partial class KumikoTreeGrid
     public static readonly BindableProperty PasteErrorBehaviorProperty = Forward(nameof(PasteErrorBehavior), KumikoDataGrid.PasteErrorBehaviorProperty);
 
     /// <inheritdoc cref="KumikoDataGrid.PasteErrorBehavior"/>
-    public PasteErrorBehavior PasteErrorBehavior
+    public KumikoPasteErrorBehavior PasteErrorBehavior
     {
-        get => (PasteErrorBehavior)GetValue(PasteErrorBehaviorProperty);
+        get => (KumikoPasteErrorBehavior)GetValue(PasteErrorBehaviorProperty);
         set => SetValue(PasteErrorBehaviorProperty, value);
     }
 

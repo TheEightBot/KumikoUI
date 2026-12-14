@@ -44,7 +44,7 @@ public sealed class KumikoRemoteVirtualSource : IKumikoVirtualSource
     internal async Task<KumikoRemoteResult> FetchAsync(KumikoQuery query, int start, int count,
         IReadOnlyList<SummaryColumnDescription>? summaries, bool includeTotal, KumikoRemoteRequestReason reason,
         CancellationToken cancellationToken) =>
-        await Source.QueryAsync(new KumikoRemoteRequest(query, start, count, null, summaries, includeTotal, reason),
+        await Source.QueryAsync(new KumikoRemoteRequest(query, start, count) { Summaries = summaries, IncludeTotalCount = includeTotal, Reason = reason },
             cancellationToken).ConfigureAwait(false)
         ?? throw new InvalidOperationException("The remote source returned no result.");
 

@@ -435,7 +435,7 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// <see cref="KumikoSource.SetColumnVisible"/> refuses to hide it. Default true. Setting <see cref="IsVisible"/> in
     /// code is not affected.
     /// </summary>
-    public bool AllowHide
+    public bool AllowHiding
     {
         get => _allowHide;
         set => SetField(ref _allowHide, value);

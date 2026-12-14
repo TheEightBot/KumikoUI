@@ -93,7 +93,7 @@ internal sealed partial class ViewBuilder
         {
             if ((visited++ & CheckMask) == 0) ct.ThrowIfCancellationRequested();
             node.ItemIndex = items.Count;
-            items.Add(node.Item);
+            items.Add(node.DataItem);
             tree.Nodes.Add(node);
         });
 

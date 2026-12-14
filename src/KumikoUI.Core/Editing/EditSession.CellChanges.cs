@@ -46,8 +46,8 @@ public sealed partial class EditSession
             if (!columnIndexes.TryGetValue(change.Column, out int column))
                 columnIndexes[change.Column] = column = IndexOfColumn(dataSource, change.Column);
             handlers(this, new CellValueChangedEventArgs(
-                dataSource.IndexOfRowKey(change.Item), column, change.Column, change.OldValue, change.NewValue)
-                { Item = change.Item });
+                dataSource.IndexOfRowKey(change.DataItem), column, change.Column, change.OldValue, change.NewValue)
+                { DataItem = change.DataItem });
         }
     }
 
@@ -71,7 +71,7 @@ public sealed partial class EditSession
             }
             CurrentValidation = refusal;
         }
-        ValidationFailed?.Invoke(this, new CellValidationEventArgs(cell.RowIndex, cell.ColumnIndex, cell.Column, cell.Item,
+        ValidationFailed?.Invoke(this, new CellValidationEventArgs(cell.RowIndex, cell.ColumnIndex, cell.Column, cell.DataItem,
             cell.Value ?? cell.Text, refusal, committed: false));
         NeedsRedraw?.Invoke(this, EventArgs.Empty);
     }

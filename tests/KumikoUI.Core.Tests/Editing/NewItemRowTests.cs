@@ -283,7 +283,7 @@ public class NewItemRowTests
         Assert.Equal(("Ann", 7, true, "Bonn"), (person.Name, person.Age, person.Active, person.City));
         Assert.Equal(new[] { "validating", "inserted", "ended", "committed" }, order);
         var added = Assert.Single(f.Added);
-        Assert.Same(person, added.Item);
+        Assert.Same(person, added.DataItem);
         Assert.Equal(3, added.SourceIndex);
         Assert.True(Assert.Single(f.Ended).Committed);
         Assert.Equal(4, f.Ended[0].Changes.Count);
@@ -494,7 +494,7 @@ public class NewItemRowTests
         var f = new Fixture();
         f.Edit.RowValidating += (_, e) =>
         {
-            if (((Person)e.Item).Age > 0) return;
+            if (((Person)e.DataItem).Age > 0) return;
             e.Result = CellValidationResult.Error("Age?");
             e.ErrorColumn = f.Age;
         };
@@ -617,7 +617,7 @@ public class NewItemRowTests
     public void AnItemAHandlerAddedItself_IsNotAddedTwice()
     {
         var f = new Fixture();
-        f.Edit.RowValidating += (_, e) => f.People.Add((Person)e.Item);
+        f.Edit.RowValidating += (_, e) => f.People.Add((Person)e.DataItem);
         f.Grid.Tap(10, f.RowY);
         f.Type("Ann");
         Assert.True(f.Edit.CommitRowEdit(f.Grid.Source));
@@ -746,9 +746,9 @@ public class NewItemRowTests
         Assert.True(asked.IsNewItem);
         Assert.Equal(-1, asked.RowIndex);
         Assert.False(f.Edit.IsNewItemPending);
-        var form = f.Edit.CreateEditForm(asked.DataSource, asked.Item, asked.IsNewItem);
+        var form = f.Edit.CreateEditForm(asked.DataSource, asked.DataItem, asked.IsNewItem);
         Assert.True(form.TryCommit());
-        Assert.Same(asked.Item, Assert.Single(f.Added).Item);
+        Assert.Same(asked.DataItem, Assert.Single(f.Added).DataItem);
         Assert.Equal(4, f.People.Count);
     }
 

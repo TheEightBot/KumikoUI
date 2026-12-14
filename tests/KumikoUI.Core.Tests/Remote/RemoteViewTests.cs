@@ -50,8 +50,8 @@ public class RemoteViewTests
 
         Assert.Equal(new[]
         {
-            new KumikoSortDescriptor("Amount", KumikoSortDirection.Descending),
-            new KumikoSortDescriptor("OrderId", KumikoSortDirection.Ascending),
+            new KumikoSortState("Amount", KumikoSortDirection.Descending),
+            new KumikoSortState("OrderId", KumikoSortDirection.Ascending),
         }, query.Sorts);
         Assert.Same(filter, Assert.Single(query.Filters));
         Assert.Same(filter, query.FindFilter("region"));
@@ -196,7 +196,7 @@ public class RemoteViewTests
         Assert.Equal(3, server.Calls.Count);
         var request = server.Last.Request;
         Assert.Equal(KumikoRemoteRequestReason.QueryChanged, request.Reason);
-        Assert.Equal(new KumikoSortDescriptor("Amount", KumikoSortDirection.Ascending), Assert.Single(request.Query.Sorts));
+        Assert.Equal(new KumikoSortState("Amount", KumikoSortDirection.Ascending), Assert.Single(request.Query.Sorts));
         Assert.Equal(0, request.Skip);
         Assert.Equal(50, request.Take);
     }
@@ -682,7 +682,7 @@ public class RemoteViewTests
         {
             Groups = new[]
             {
-                new KumikoRemoteGroup("East", 3, new Dictionary<string, object?> { ["Amount:Sum"] = 600m, ["Amount:Average"] = 200m }),
+                new KumikoRemoteGroup("East", 3) { Summaries = new Dictionary<string, object?> { ["Amount:Sum"] = 600m, ["Amount:Average"] = 200m } },
             },
             Summaries = new Dictionary<string, object?> { ["Id:Count"] = 3 },
         });
@@ -746,7 +746,7 @@ public class RemoteViewTests
             (property, query, _) =>
             {
                 asked = query;
-                return Task.FromResult<IReadOnlyList<string>>(new[] { property, "North" });
+                return Task.FromResult(KumikoDistinctValuesResult.FromValues(new[] { property, "North" }));
             });
         source.RemoteSource = server;
         source.SetColumnFilter(region, new FilterDescription(region) { SelectedValues = new HashSet<string> { "West" } });
@@ -754,7 +754,8 @@ public class RemoteViewTests
 
         var values = await source.Remote.GetDistinctValuesAsync(region);
 
-        Assert.Equal(new[] { "Region", "North" }, values);
+        Assert.Equal(new KumikoDistinctValue[] { new("Region", "Region"), new("North", "North") }, values.Values);
+        Assert.False(values.IsTruncated);
         Assert.True(server.Capabilities.HasFlag(KumikoRemoteCapabilities.DistinctValues));
         Assert.Same(amount, Assert.Single(asked!.Filters).Column);
     }
@@ -769,7 +770,7 @@ public class RemoteViewTests
 
         var values = await source.Remote.GetDistinctValuesAsync(region);
 
-        Assert.Equal(new[] { "East", "West" }, values);
+        Assert.Equal(new[] { "East", "West" }, values.Values.Select(v => v.Text));
     }
 
     // ── Contract types ──
@@ -780,11 +781,11 @@ public class RemoteViewTests
         var query = new KumikoQuery(null, null, new[] { new GroupDescription("Region") });
         Assert.Throws<ArgumentOutOfRangeException>(() => new KumikoRemoteRequest(query, -1, 10));
         Assert.Throws<ArgumentOutOfRangeException>(() => new KumikoRemoteRequest(query, 0, 0));
-        Assert.Throws<ArgumentException>(() => new KumikoRemoteRequest(query, 0, 10, new object?[] { "A", "B" }));
+        Assert.Throws<ArgumentException>(() => new KumikoRemoteRequest(query, 0, 10) { GroupPath = new object?[] { "A", "B" } });
 
-        var top = new KumikoRemoteRequest(query, 0, 10, returnsGroups: true);
+        var top = new KumikoRemoteRequest(query, 0, 10) { ReturnsGroups = true };
         var rows = new KumikoRemoteRequest(query, 0, 10);
-        var group = new KumikoRemoteRequest(query, 0, 10, new object?[] { null }, returnsGroups: true);
+        var group = new KumikoRemoteRequest(query, 0, 10) { GroupPath = new object?[] { null }, ReturnsGroups = true };
         Assert.True(top.ReturnsGroups);
         Assert.False(rows.ReturnsGroups);
         Assert.False(group.ReturnsGroups);

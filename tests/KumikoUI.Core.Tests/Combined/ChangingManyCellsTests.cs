@@ -86,20 +86,20 @@ public class ChangingManyCellsTests
     {
         var g = Grid();
         g.Edit.UndoStack.IsEnabled = true;
-        g.Input.PasteErrorBehavior = PasteErrorBehavior.AbortAll;
+        g.Input.PasteErrorBehavior = KumikoPasteErrorBehavior.AbortAll;
         SelectCells(g, 0, 1, 1, 1);
         Paste(g, "1\nno number");
         g.Edit.CancelEdit(); // the refused cell was opened
         Assert.False(g.Edit.UndoStack.CanUndo);
         Assert.Equal(20, g.Items[0].Age);
 
-        g.Input.PasteErrorBehavior = PasteErrorBehavior.SkipInvalid;
+        g.Input.PasteErrorBehavior = KumikoPasteErrorBehavior.SkipInvalid;
         KumikoUndoAppliedEventArgs? undone = null;
         g.Edit.UndoStack.Applied += (_, e) => undone = e;
         SelectCells(g, 0, 1, 1, 1);
         Paste(g, "1\nno number");
         g.Edit.UndoStack.Undo();
-        Assert.Same(g.Items[0], Assert.Single(undone!.Changes).Item);
+        Assert.Same(g.Items[0], Assert.Single(undone!.Changes).DataItem);
     }
 
     // ── Read-only cells and columns without a value to edit ──
@@ -113,7 +113,7 @@ public class ChangingManyCellsTests
         SelectCells(g, 0, 2, 0, 0);
         Paste(g, "x");
         Assert.Equal("x/20/Oslo N01/21/Rome x/22/Oslo", Show(g));
-        Assert.Same(g.Items[1], Assert.Single(pasting!.SkippedCells).Item);
+        Assert.Same(g.Items[1], Assert.Single(pasting!.SkippedCells).DataItem);
 
         SelectCells(g, 0, 2, 0, 0);
         g.Key(KumikoKey.Delete);
@@ -159,8 +159,8 @@ public class ChangingManyCellsTests
         var g = Grid(g => g.Edit.RowEditMode = KumikoRowEditMode.Row);
         var validated = new List<(object Item, int Cells)>();
         var ended = new List<(object Item, bool Committed)>();
-        g.Edit.RowValidating += (_, e) => validated.Add((e.Item, e.PendingChanges.Count));
-        g.Edit.RowEditEnded += (_, e) => ended.Add((e.Item, e.Committed));
+        g.Edit.RowValidating += (_, e) => validated.Add((e.DataItem, e.PendingChanges.Count));
+        g.Edit.RowEditEnded += (_, e) => ended.Add((e.DataItem, e.Committed));
         SelectCells(g, 0, 1, 0, 1);
         Paste(g, "a\t1\nb\t2");
         Assert.Equal(new[] { ((object)g.Items[0], 2), (g.Items[1], 2) }, validated);
@@ -169,9 +169,9 @@ public class ChangingManyCellsTests
     }
 
     [Theory]
-    [InlineData(PasteErrorBehavior.AbortAll, "N00/20/Oslo N01/21/Rome N02/22/Oslo")]
-    [InlineData(PasteErrorBehavior.SkipInvalid, "a/1/Oslo N01/21/Rome N02/22/Oslo")]
-    public void InRowMode_ARefusedRowIsNotChanged(PasteErrorBehavior behavior, string expected)
+    [InlineData(KumikoPasteErrorBehavior.AbortAll, "N00/20/Oslo N01/21/Rome N02/22/Oslo")]
+    [InlineData(KumikoPasteErrorBehavior.SkipInvalid, "a/1/Oslo N01/21/Rome N02/22/Oslo")]
+    public void InRowMode_ARefusedRowIsNotChanged(KumikoPasteErrorBehavior behavior, string expected)
     {
         var g = Grid(g => g.Edit.RowEditMode = KumikoRowEditMode.Row);
         g.Input.PasteErrorBehavior = behavior;
@@ -182,7 +182,7 @@ public class ChangingManyCellsTests
         g.Edit.ValidationFailed += (_, e) => refusals.Add(e);
         g.Edit.RowValidating += (_, e) =>
         {
-            if (((InputGrid.Item)e.Item).Age != 2) return;
+            if (((InputGrid.Item)e.DataItem).Age != 2) return;
             e.Result = CellValidationResult.Error("not 2");
             e.ErrorColumn = g.Age;
         };
@@ -191,8 +191,8 @@ public class ChangingManyCellsTests
         g.Edit.CancelEdit();
         g.Edit.CancelRowEdit(g.Source);
         Assert.Equal(expected, Show(g));
-        Assert.Equal(behavior == PasteErrorBehavior.SkipInvalid, g.Edit.UndoStack.CanUndo);
-        if (behavior == PasteErrorBehavior.AbortAll)
+        Assert.Equal(behavior == KumikoPasteErrorBehavior.SkipInvalid, g.Edit.UndoStack.CanUndo);
+        if (behavior == KumikoPasteErrorBehavior.AbortAll)
         {
             Assert.Null(pasted);
             Assert.Same(g.Age, Assert.Single(refusals).Column);
@@ -219,9 +219,9 @@ public class ChangingManyCellsTests
     }
 
     [Theory]
-    [InlineData(PasteErrorBehavior.AbortAll)]
-    [InlineData(PasteErrorBehavior.SkipInvalid)]
-    public void InRowMode_AnEditableObjectIsToldAboutItsRow(PasteErrorBehavior behavior)
+    [InlineData(KumikoPasteErrorBehavior.AbortAll)]
+    [InlineData(KumikoPasteErrorBehavior.SkipInvalid)]
+    public void InRowMode_AnEditableObjectIsToldAboutItsRow(KumikoPasteErrorBehavior behavior)
     {
         var records = new[] { new Record { Name = "A" }, new Record { Name = "B", Throws = true } };
         var g = Grid(g =>
@@ -239,7 +239,7 @@ public class ChangingManyCellsTests
         Assert.Equal("end x", records[0].Calls[1]);
         Assert.Equal(new[] { "begin B", "cancel" }, records[1].Calls.Take(2));
         Assert.Equal("B", records[1].Name);
-        Assert.Equal(behavior == PasteErrorBehavior.AbortAll ? "A" : "x", records[0].Name);
+        Assert.Equal(behavior == KumikoPasteErrorBehavior.AbortAll ? "A" : "x", records[0].Name);
     }
 
     [Fact]
@@ -322,7 +322,7 @@ public class ChangingManyCellsTests
     {
         var g = Grid();
         var items = new List<object?>();
-        g.Edit.CellValueChanged += (_, e) => items.Add(e.Item);
+        g.Edit.CellValueChanged += (_, e) => items.Add(e.DataItem);
         SelectCells(g, 0, 1, 0, 0);
         g.Key(KumikoKey.Delete);
         Assert.Equal(new object?[] { g.Items[0], g.Items[1] }, items);

@@ -352,7 +352,7 @@ public sealed partial class EditSession
         {
             int index = _rowChanges.FindIndex(change => ReferenceEquals(change.Column, column));
             if (index >= 0) _rowChanges[index] = _rowChanges[index] with { NewValue = newValue };
-            else _rowChanges.Add(new KumikoCellChange(item, column, oldValue, newValue));
+            else _rowChanges.Add(new KumikoCellChange(item, column) { OldValue = oldValue, NewValue = newValue });
             _rowWarningShown = false;
             ClearRowValidation();
             if (_rowIsNew) _rowSource!.InvalidateNewRowText();

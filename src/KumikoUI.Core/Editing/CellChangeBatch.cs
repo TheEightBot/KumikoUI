@@ -50,7 +50,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
     public void AddCleared(int row, int columnIndex, KumikoColumn column, PasteField? cut = null)
     {
         if (NewCell(row, columnIndex, column, null, cut) is not { } cell) return;
-        Check(cell, EmptyValue(cell.Item, column));
+        Check(cell, EmptyValue(cell.DataItem, column));
         _cells.Add(cell);
     }
 
@@ -72,7 +72,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
     /// <summary>Whether a paste could write the cell's present value.</summary>
     private bool CanComeBack(KumikoPendingCell cell) =>
         TryConvertCopied(cell, cell.OldValue, out var value) && Equals(value, cell.OldValue) &&
-        session.CheckValue(cell.RowIndex, cell.ColumnIndex, cell.Item, cell.Column, value, source.Strings) is null or { IsValid: true };
+        session.CheckValue(cell.RowIndex, cell.ColumnIndex, cell.DataItem, cell.Column, value, source.Strings) is null or { IsValid: true };
 
     /// <summary>
     /// Takes the value the grid copied rather than its text, so nothing the text does not show is lost: in the same column
@@ -84,7 +84,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
         if (!ReferenceEquals(field.From, cell.Column))
         {
             if (PicksFromList(cell.Column)) return false;
-            var type = EditSession.TargetType(cell.Item, cell.Column, cell.OldValue);
+            var type = EditSession.TargetType(cell.DataItem, cell.Column, cell.OldValue);
             type = type == null ? null : Nullable.GetUnderlyingType(type) ?? type;
             if (type == typeof(string) || (type != null && field.Value is { } copied && !type.IsInstanceOfType(copied) &&
                 !(IsNumber(type) && IsNumber(copied.GetType())) && !(IsTime(type) && IsTime(copied.GetType())))) return false;
@@ -101,20 +101,20 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
     private bool TryConvertCopied(KumikoPendingCell cell, object? copied, out object? value)
     {
         value = copied;
-        return EditSession.TargetType(cell.Item, cell.Column, copied) is not { } type ||
+        return EditSession.TargetType(cell.DataItem, cell.Column, copied) is not { } type ||
             KumikoValueConverter.TryConvert(copied, type, source.Comparer.Culture, source.Strings, out value, out _);
     }
 
     /// <summary>
-    /// Writes the cells that are not skipped. With <see cref="PasteErrorBehavior.AbortAll"/> a refused value leaves every
+    /// Writes the cells that are not skipped. With <see cref="KumikoPasteErrorBehavior.AbortAll"/> a refused value leaves every
     /// cell as it was and is returned; otherwise the refused cells are in <see cref="InvalidCells"/>.
     /// </summary>
-    public KumikoPendingCell? Write(PasteErrorBehavior errorBehavior)
+    public KumikoPendingCell? Write(KumikoPasteErrorBehavior errorBehavior)
     {
         foreach (var cell in _cells.Where(cell => !cell.Skip))
         {
             // A handler may have changed the item itself: that value is the one to go back to, and to undo to
-            object? now = KumikoSource.ReadItemValue(cell.Item, cell.Column);
+            object? now = KumikoSource.ReadItemValue(cell.DataItem, cell.Column);
             bool changed = !Equals(now, cell.OldValue);
             if (changed) cell.OldValue = now;
             if (cell.IsReplaced || (changed && cell.Error == null)) Check(cell, cell.Value);
@@ -124,13 +124,13 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
         foreach (var cell in _cells.Where(cell => !cell.Skip))
         {
             if (cell.Error == null) writes.Add(cell);
-            else if (errorBehavior == PasteErrorBehavior.AbortAll) return cell;
+            else if (errorBehavior == KumikoPasteErrorBehavior.AbortAll) return cell;
             else _invalid.Add(cell);
         }
         writes.RemoveAll(cell => Equals(cell.Value, cell.OldValue));
         if (writes.Count == 0) return null;
 
-        bool all = errorBehavior == PasteErrorBehavior.AbortAll;
+        bool all = errorBehavior == KumikoPasteErrorBehavior.AbortAll;
         using (source.BeginUpdate())
         {
             BeginRows(writes);
@@ -139,7 +139,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
             for (; done < writes.Count && !(failed && all); done++)
             {
                 var cell = writes[done];
-                if (source.TrySetItemValue(cell.Item, cell.Column, cell.Value, out var error)) continue;
+                if (source.TrySetItemValue(cell.DataItem, cell.Column, cell.Value, out var error)) continue;
                 cell.Refuse(CellValidationResult.Error(error ?? source.Strings.ValueCouldNotBeSaved));
                 failed = true;
             }
@@ -149,7 +149,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
             {
                 foreach (var cell in writes.Where(cell => cell.Error == null))
                 {
-                    if (EditSession.ValidateItem(cell.Item, cell.Column) is { IsValid: false } refused)
+                    if (EditSession.ValidateItem(cell.DataItem, cell.Column) is { IsValid: false } refused)
                     {
                         cell.Refuse(refused);
                         failed = true;
@@ -172,7 +172,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
         }
 
         foreach (var cell in writes.Where(cell => cell.Error == null))
-            _changes.Add(new KumikoCellChange(cell.Item, cell.Column, cell.OldValue, cell.Value));
+            _changes.Add(new KumikoCellChange(cell.DataItem, cell.Column) { OldValue = cell.OldValue, NewValue = cell.Value });
         session.RecordChanges(_changes, source); // one step to undo (#363)
         session.RaiseValuesChanged(_changes, source);
         ReportRows();
@@ -182,7 +182,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
     /// <summary>Writes the values back that the cells had, the last one first.</summary>
     private void Restore(IEnumerable<KumikoPendingCell> cells)
     {
-        foreach (var cell in cells.Reverse()) source.TrySetItemValue(cell.Item, cell.Column, cell.OldValue, out _);
+        foreach (var cell in cells.Reverse()) source.TrySetItemValue(cell.DataItem, cell.Column, cell.OldValue, out _);
     }
 
     /// <summary>The column's <see cref="KumikoColumn.ClearValue"/>, else null where the type takes it, else the type's default.</summary>
@@ -222,7 +222,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
         if (value != null || cell.OldValue != null)
         {
             // Clearing a cell without a declared type is always possible: only a new value has to be like the old one
-            if (EditSession.TargetType(cell.Item, cell.Column, value == null ? null : cell.OldValue) is { } targetType &&
+            if (EditSession.TargetType(cell.DataItem, cell.Column, value == null ? null : cell.OldValue) is { } targetType &&
                 !TryConvert(value, targetType, cell.Column, out value, out var conversionError))
             {
                 cell.SetChecked(null, CellValidationResult.Error(conversionError ?? strings.EnterValidValue));
@@ -235,7 +235,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
     /// <summary>Gives the cell its converted value and what the validators say about it.</summary>
     private void Accept(KumikoPendingCell cell, object? value) =>
         cell.SetChecked(value, Equals(value, cell.OldValue) ? null
-            : session.CheckValue(cell.RowIndex, cell.ColumnIndex, cell.Item, cell.Column, value, source.Strings));
+            : session.CheckValue(cell.RowIndex, cell.ColumnIndex, cell.DataItem, cell.Column, value, source.Strings));
 
     /// <summary>Converts like an edit; a number may also be written as the column's format shows it ("$1,234.50", "12.3%").</summary>
     private bool TryConvert(object? value, Type type, KumikoColumn column, out object? result, out string? error)

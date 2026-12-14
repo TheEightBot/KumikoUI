@@ -166,11 +166,22 @@ public partial class KumikoSource
     };
 
     /// <summary>The values of <paramref name="column"/> the server lists, under the other columns' filters.</summary>
-    internal Task<IReadOnlyList<string>> GetServerDistinctValuesAsync(KumikoColumn column) =>
+    internal async Task<KumikoDistinctValuesResult> GetServerDistinctValuesAsync(KumikoColumn column) =>
         VirtualDistinctValues is { } values
-            ? values.GetDistinctValuesAsync(KumikoQuery.PropertyNameOf(column), GetVirtualQuery().WithoutFilterOf(column),
-                CancellationToken.None)
-            : Remote.GetDistinctValuesAsync(column);
+            ? WithTexts(column, await values.GetDistinctValuesAsync(KumikoQuery.PropertyNameOf(column),
+                GetVirtualQuery().WithoutFilterOf(column), CancellationToken.None))
+            : await Remote.GetDistinctValuesAsync(column);
+
+    /// <summary>A server's values with the text the grid shows for each, which its filter compares.</summary>
+    internal KumikoDistinctValuesResult WithTexts(KumikoColumn column, KumikoDistinctValuesResult result)
+    {
+        if (result.Values.All(static v => v.Text != null)) return result;
+        return new KumikoDistinctValuesResult(result.Values
+            .Select(v => v.Text != null ? v : v with { Text = FormatCellValue(v.Value, column) }).ToArray())
+        {
+            IsTruncated = result.IsTruncated,
+        };
+    }
 
     /// <summary>The next row at or after <paramref name="row"/> worth asking for an item: skips unloaded pages at once.</summary>
     internal int NextLoadedRow(int row) => _view.Virtual is { } rows ? rows.NextLoadedRow(row) : row;

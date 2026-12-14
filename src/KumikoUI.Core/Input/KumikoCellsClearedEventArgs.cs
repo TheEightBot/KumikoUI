@@ -16,7 +16,7 @@ public sealed class KumikoCellsClearedEventArgs : EventArgs
     /// <summary>The cells whose value changed, in the order they were written.</summary>
     public IReadOnlyList<KumikoCellChange> Changes { get; }
 
-    /// <summary>The cells that kept their value because an empty one was refused (<see cref="PasteErrorBehavior.SkipInvalid"/>).</summary>
+    /// <summary>The cells that kept their value because an empty one was refused (<see cref="KumikoPasteErrorBehavior.SkipInvalid"/>).</summary>
     public IReadOnlyList<KumikoPendingCell> InvalidCells { get; }
 
     /// <summary>Whether the cells were cut rather than cleared.</summary>

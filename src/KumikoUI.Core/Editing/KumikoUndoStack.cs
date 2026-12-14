@@ -148,7 +148,7 @@ public sealed class KumikoUndoStack
         ArgumentNullException.ThrowIfNull(step);
         foreach (var change in step)
         {
-            if (change.Item == null || change.Column == null)
+            if (change.DataItem == null || change.Column == null)
                 throw new ArgumentException("Every change needs an item and a column.", nameof(step));
         }
         Add(step);
@@ -174,7 +174,7 @@ public sealed class KumikoUndoStack
     {
         if (!_isEnabled || _applying) return;
         Attach(source);
-        Add(new[] { new KumikoCellChange(item, column, oldValue, KumikoSource.ReadItemValue(item, column)) });
+        Add(new[] { new KumikoCellChange(item, column) { OldValue = oldValue, NewValue = KumikoSource.ReadItemValue(item, column) } });
     }
 
     /// <summary>Records the changes of a committed row or form as one step, with the values the item holds now.</summary>
@@ -182,7 +182,7 @@ public sealed class KumikoUndoStack
     {
         if (!_isEnabled || _applying || changes.Count == 0) return;
         Attach(source);
-        Add(changes.Select(c => c with { NewValue = KumikoSource.ReadItemValue(c.Item, c.Column) }).ToArray());
+        Add(changes.Select(c => c with { NewValue = KumikoSource.ReadItemValue(c.DataItem, c.Column) }).ToArray());
     }
 
     private void Add(IReadOnlyList<KumikoCellChange> changes)
@@ -209,9 +209,9 @@ public sealed class KumikoUndoStack
         Dictionary<(ItemKey, KumikoColumn), int>? places = changes.Count > 1 ? new(changes.Count) : null;
         foreach (var change in changes)
         {
-            if (places != null && !places.TryAdd((new ItemKey(change.Item), change.Column), merged.Count))
+            if (places != null && !places.TryAdd((new ItemKey(change.DataItem), change.Column), merged.Count))
             {
-                int place = places[(new ItemKey(change.Item), change.Column)];
+                int place = places[(new ItemKey(change.DataItem), change.Column)];
                 merged[place] = merged[place] with { NewValue = change.NewValue };
             }
             else

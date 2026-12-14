@@ -157,9 +157,9 @@ KumikoUI.SkiaSharp.Export.KumikoPdfStyle.SummaryTextColor.init -> void
 KumikoUI.SkiaSharp.Export.KumikoPdfStyle.TextColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.SkiaSharp.Export.KumikoPdfStyle.TextColor.init -> void
 KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs
-KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs.Exception.get -> System.Exception!
+KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs.Error.get -> System.Exception!
 KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs.Family.get -> string!
-KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs.KumikoFontRegistrationFailedEventArgs(string! family, string! source, System.Exception! exception) -> void
+KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs.KumikoFontRegistrationFailedEventArgs(string! family, string! source, System.Exception! error) -> void
 KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs.Source.get -> string!
 KumikoUI.SkiaSharp.SkiaDrawingContext.MeasureText(string! text, int start, int length, KumikoUI.Core.Rendering.KumikoPaint! paint) -> KumikoUI.Core.Rendering.KumikoSize
 [KUMIKOEXP001]KumikoUI.SkiaSharp.SkiaDrawingContext.DrawArc(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void

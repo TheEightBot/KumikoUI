@@ -4,21 +4,21 @@ namespace KumikoUI.Core.Editing;
 public sealed class KumikoRowEditEndedEventArgs : EventArgs
 {
     /// <summary>Creates the event data.</summary>
-    /// <param name="item">The row's item.</param>
+    /// <param name="dataItem">The row's item.</param>
     /// <param name="committed">Whether the changes were kept.</param>
     /// <param name="changes">The changed cells.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="item"/> or <paramref name="changes"/> is null.</exception>
-    public KumikoRowEditEndedEventArgs(object item, bool committed, IReadOnlyList<KumikoCellChange> changes)
+    /// <exception cref="ArgumentNullException"><paramref name="dataItem"/> or <paramref name="changes"/> is null.</exception>
+    public KumikoRowEditEndedEventArgs(object dataItem, bool committed, IReadOnlyList<KumikoCellChange> changes)
     {
-        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(dataItem);
         ArgumentNullException.ThrowIfNull(changes);
-        Item = item;
+        DataItem = dataItem;
         Committed = committed;
         Changes = changes;
     }
 
     /// <summary>The row's item.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
 
     /// <summary>True when the changes were kept, false when they were taken back.</summary>
     public bool Committed { get; }

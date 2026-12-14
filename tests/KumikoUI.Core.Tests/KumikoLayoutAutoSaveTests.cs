@@ -286,7 +286,7 @@ public class KumikoLayoutAutoSaveTests
         var error = Assert.Single(h.Errors);
         Assert.Equal(KumikoLayoutStateOperation.Restore, error.Operation);
         Assert.Equal("grid", error.Key);
-        Assert.IsAssignableFrom<System.Text.Json.JsonException>(error.Exception);
+        Assert.IsAssignableFrom<System.Text.Json.JsonException>(error.Error);
         Assert.Equal(KumikoColumn.DefaultWidth, h.Age.Width);
         Assert.True(h.AutoSave.IsTracking);
 
@@ -324,7 +324,7 @@ public class KumikoLayoutAutoSaveTests
         thrown.AutoSave.Attach();
         var first = Assert.Single(thrown.Errors);
         Assert.Equal(KumikoLayoutStateOperation.Load, first.Operation);
-        Assert.IsType<IOException>(first.Exception);
+        Assert.IsType<IOException>(first.Error);
         Assert.True(thrown.AutoSave.IsTracking);
 
         using var faulted = new Harness();
@@ -347,7 +347,7 @@ public class KumikoLayoutAutoSaveTests
 
         var error = Assert.Single(h.Errors);
         Assert.Equal(KumikoLayoutStateOperation.Load, error.Operation);
-        Assert.Equal("boom", error.Exception.Message);
+        Assert.Equal("boom", error.Error.Message);
         Assert.True(h.AutoSave.IsTracking);
     }
 
