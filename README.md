@@ -65,6 +65,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 - [Incremental Loading](#incremental-loading)
 - [Remote Data](#remote-data)
 - [Paging](#paging)
+- [Data Virtualization](#data-virtualization)
 - [Empty View](#empty-view)
 - [Performance](#performance)
 - [Live Data](#live-data)
@@ -3143,8 +3144,8 @@ A filter's value list shows the values of the loaded rows; a source that also im
 `IKumikoDistinctValuesSource` (or a `KumikoRemoteSource` given a distinct-values delegate) can list every value on the
 server: the filter popup asks for it, and `DataSource.Remote.GetDistinctValuesAsync(column)` returns it. The grid announces "Loading rows.", the row count and
 failures to screen readers (`KumikoStrings.AnnounceRemoteLoading`, `AnnounceRemoteLoaded`, `RemoteLoadFailed`,
-`AnnounceRemoteLoadFailed`). Rows on demand for very large tables, with placeholder rows while a window loads, build on
-this contract and are not part of it yet.
+`AnnounceRemoteLoadFailed`). To scroll through a very large table with rows on demand, use the same source as a
+[virtual source](#data-virtualization).
 
 | Member | Default | Meaning |
 |---|---|---|
@@ -3224,6 +3225,78 @@ What else changes while paging is on:
 
 In Core it is all `KumikoSource.Paging` (a `KumikoPager`), and `DrawnPager` draws the bar over one, so a custom control
 can show it anywhere.
+
+---
+
+## Data Virtualization
+
+A table with millions of rows behind an API can be scrolled like a local list. Set `VirtualSource` and the grid asks for
+the number of rows, so the scroll extent is right at once, and then only for the rows on and next to the screen. Rows that
+are still to come show a placeholder bar per cell.
+
+<!-- snippet: shared -->
+```csharp
+public sealed class EmployeeTable : IKumikoVirtualSource
+{
+    public Task<int> GetCountAsync(KumikoQuery query, CancellationToken cancellationToken) =>
+        Task.FromResult(2_000_000); // ask the server, with query.Filters
+
+    public Task<IReadOnlyList<object>> GetRangeAsync(
+        int start, int count, KumikoQuery query, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<object>>( // ask the server, with query.Sorts and query.Filters
+            Enumerable.Range(start, count).Select(i => (object)new Employee { Name = $"Employee {i}" }).ToList());
+}
+```
+
+```csharp
+kumiko.VirtualSource = new EmployeeTable();
+kumiko.RangeLoadFailed += (_, e) => Console.WriteLine($"Rows {e.Start} to {e.Start + e.Count - 1}: {e.Error.Message}");
+
+kumiko.ScrollToRow(1_499_999);   // requests the rows there, nothing in between
+kumiko.InvalidateRange(0, 100);  // these rows changed, or failed: load them again
+```
+
+A server written for [`RemoteSource`](#remote-data) works too, when it can tell its `TotalCount`:
+`kumiko.VirtualSource = new KumikoRemoteVirtualSource(server)`. The count, the server's table summaries and the first rows
+then come with one request.
+
+- **Requests** are for whole pages of `VirtualPageSize` rows. They wait until the scroll rests for `VirtualScrollDebounce`,
+  so a fling asks only for where it ends, and a request whose rows have left the screen is canceled. Moving on to the next
+  page asks for the one after it as well (`VirtualPrefetchPages`).
+- **Memory** holds `VirtualMaxCachedPages` pages; the ones not shown for the longest time are dropped and requested again
+  when they come back.
+- **Sorting and filtering** are sent with the query, which drops the rows, the selection and the current cell and reads the
+  count again. Grouping is off. A filter predicate or a filter expression cannot be sent, so setting one throws.
+- **Failures** raise `RangeLoadFailed` and are announced. The rows keep their placeholders until `InvalidateRange` or until
+  the user scrolls back to them. A `Count` of 0 means that the row count could not be read; `DataSource.Refresh()` asks for
+  it again.
+- **Rows that are not loaded** can hold the current cell, so the keyboard moves through them, but they cannot be selected
+  or edited, and a tap on one raises no row event. A screen reader hears "Loading", then the value once it is there.
+  `DataSource.IsRowLoaded(row)` tells; `DataSource.GetItem(row)` returns `KumikoSource.PlaceholderItem` for them. Ctrl+A
+  selects the loaded rows, and a selected row stays selected when it is dropped and loaded again.
+- **Over the loaded rows only**: export, printing and copying, and the values the filter popup lists (it says so), unless
+  the source also implements `IKumikoDistinctValuesSource`. Search does not look into a virtual source. Table summaries
+  come from a `KumikoRemoteVirtualSource` with the `Summaries` capability and are blank otherwise.
+- **Row heights** are all `RowHeight`; automatic heights would need every row.
+- **One way to load at a time.** While a virtual source is set, setting `PageSize`, `IncrementalSource` or `RemoteSource`
+  throws `InvalidOperationException`, and the other way around. `ItemsSource` is kept aside and comes back when
+  `VirtualSource` is cleared.
+
+| Member | Default | Meaning |
+|---|---|---|
+| `VirtualSource` | null | The table (`IKumikoVirtualSource`) |
+| `VirtualPageSize` | 100 | Rows per request |
+| `VirtualMaxCachedPages` | 50 | Pages kept in memory |
+| `VirtualPrefetchPages` | 1 | Pages loaded ahead in the direction of the scroll |
+| `VirtualScrollDebounce` | 80 ms | How long the scroll rests before rows are requested |
+| `RangeLoadFailed` | | A range could not be loaded: `Start`, `Count`, `Error`; a handler can set `ErrorText` |
+| `InvalidateRange(start, count)` | | Loads rows again |
+
+`KumikoStyle.PlaceholderRowColor` colors the placeholder bars. Scroll positions are `float` pixels: beyond about 16 million
+pixels (some 450,000 rows of the default height) the content moves in steps of 2 to 8 pixels instead of 1.
+
+In Core it is `KumikoSource.VirtualSource`, `Virtualization` (the options), `IsRowLoaded`, `InvalidateRange` and
+`RangeLoadFailed`.
 
 ---
 
@@ -3674,6 +3747,7 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **Load More** | Orders loaded in batches from a simulated server (`KumikoIncrementalCollection<T>`), Automatic and Manual modes, a failed request and its retry row, sorting and totals over the loaded rows |
 | **Remote Data** | A simulated server that sorts, filters, groups and totals 5,000 orders (`RemoteSource`, `KumikoRemoteSource`), paging through row windows, server groups that load their rows when expanded, a failed request that keeps the rows, and Reload |
 | **Paging** | 1,234 orders in pages, local or from the simulated server, with the drawn pager or the app's own buttons, page and total summaries, and a failed page with its Retry |
+| **Data Virtualization** | Two million orders behind a slow pretend API (`VirtualSource`): jump anywhere, sort and filter on the server, placeholder rows, and a failed range loaded again |
 | **Data Table** | A `DataTable` bound through its `DataView` (`KumikoUI.Data`): columns from `ColumnsFor`, rows added and deleted in code, the view's own sort and filter, and edits the table refuses |
 
 - `samples/SampleApp.Maui`: .NET MAUI (iOS, Mac Catalyst, Android, Windows).

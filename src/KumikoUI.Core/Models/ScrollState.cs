@@ -11,6 +11,7 @@ public sealed class ScrollState
     private float _bottomInset;
     private float _surfaceHeight;
     private float _pagerHeight;
+    private double _lostY; // what ScrollBy could not add: past 16 million pixels a float holds only whole even pixels
 
     /// <summary>
     /// Raised when <see cref="OffsetX"/> or <see cref="OffsetY"/> changes, once per change: setting a property
@@ -86,8 +87,13 @@ public sealed class ScrollState
         SetOffsets(Math.Clamp(_offsetX, 0, MaxOffsetX), Math.Clamp(_offsetY, 0, MaxOffsetY));
 
     /// <summary>Scrolls by the specified deltas and clamps the result.</summary>
-    public void ScrollBy(float dx, float dy) =>
-        SetOffsets(Math.Clamp(_offsetX + dx, 0, MaxOffsetX), Math.Clamp(_offsetY + dy, 0, MaxOffsetY));
+    public void ScrollBy(float dx, float dy)
+    {
+        double y = Math.Clamp(_offsetY + _lostY + dy, 0, MaxOffsetY);
+        SetOffsets(Math.Clamp(_offsetX + dx, 0, MaxOffsetX), (float)y);
+        double lost = y - _offsetY;
+        _lostY = Math.Abs(lost) > 0.01 ? lost : 0; // slow scrolling moves on even in a table of millions of rows (#360)
+    }
 
     /// <summary>
     /// Scrolls to the given offsets, clamped to the valid range, raising <see cref="ScrollChanged"/> once when either
@@ -101,6 +107,7 @@ public sealed class ScrollState
     private void SetOffsets(float x, float y)
     {
         float oldX = _offsetX, oldY = _offsetY;
+        _lostY = 0;
         if (oldX.Equals(x) && oldY.Equals(y)) return;
         _offsetX = x;
         _offsetY = y;

@@ -165,8 +165,9 @@ public partial class KumikoDataGrid
             Announce(KumikoAnnouncements.SelectionBox(_dataSource.Strings, _selection.IsRowSelected(cell.Row)), important: false);
             return;
         }
+        _announcedRowLoading = !_dataSource.IsRowLoaded(cell.Row); // #360
         Announce(KumikoAnnouncements.CurrentCell(_dataSource.Strings, column, DisplayColumnIndex(cell.Column), cell.Row,
-            _dataSource.GetCellDisplayText(cell.Row, column)), important: false);
+            KumikoAnnouncements.CellText(_dataSource, cell.Row, column)), important: false);
     }
 
     private void OnAccessibilitySortChanged(object? sender, SortColumnsChangedEventArgs e)

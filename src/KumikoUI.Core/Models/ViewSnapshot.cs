@@ -29,6 +29,18 @@ internal sealed class ViewSnapshot
     /// <summary>The filtered and sorted source indices.</summary>
     public List<int> ViewIndices = new();
 
+    /// <summary>
+    /// The rows of a virtual source (#360), or null: every row <c>r</c> is then row <c>r</c> of the cache, which may not
+    /// have loaded it. The lists of this snapshot stay empty, so building it costs nothing for any number of rows.
+    /// </summary>
+    public Data.VirtualRowCache? Virtual;
+
+    /// <summary>The number of rows of <see cref="Virtual"/> when the view was published.</summary>
+    public int VirtualCount;
+
+    /// <summary>The number of visible rows.</summary>
+    public int RowCount => Virtual != null ? VirtualCount : FlatView?.Count ?? ViewIndices.Count;
+
     // ── Client paging (#345) ─────────────────────────────────────
 
     /// <summary>
@@ -127,6 +139,7 @@ internal sealed class ViewSnapshot
         AllIndices = null;
         PageSize = PageIndex = RequestedPageIndex = 0;
         ViewIndices.Clear();
+        Virtual = null;
         ResetRows();
         TableSummarySlots.Clear();
         SourceIndexByItem = null;

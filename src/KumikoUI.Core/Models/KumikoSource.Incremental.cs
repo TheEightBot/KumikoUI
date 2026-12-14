@@ -12,13 +12,15 @@ public partial class KumikoSource
     /// <see cref="IKumikoIncrementalSource"/> themselves. Null (the default) uses the items when they implement it.
     /// Replacing it cancels a batch in flight. See <see cref="IncrementalLoading"/>.
     /// </summary>
-    /// <exception cref="InvalidOperationException">Set while paging is on (<see cref="Paging"/>): the two exclude each other.</exception>
+    /// <exception cref="InvalidOperationException">Set while paging is on (<see cref="Paging"/>) or a <see cref="VirtualSource"/> is set: they exclude each other.</exception>
     public IKumikoIncrementalSource? IncrementalSource
     {
         get => _incremental?.ExplicitSource;
         set
         {
             if (value == null && _incremental == null) return;
+            if (value != null && IsVirtualActive)
+                throw new InvalidOperationException(ExclusiveVirtualMessage);
             if (value != null && IsPagingActive)
                 throw new InvalidOperationException(KumikoPager.ExclusiveIncrementalMessage);
             IncrementalLoading.ExplicitSource = value;
@@ -69,6 +71,6 @@ public partial class KumikoSource
         if (_updateDepth > 0)
             _pendingRedraw = true;
         else if (_viewChanged != null && _rowKeys != null)
-            _viewChanged.Invoke(this, KumikoViewChangedEventArgs.Redraw(_rowKeys));
+            _viewChanged.Invoke(this, RedrawArgs(_rowKeys));
     }
 }

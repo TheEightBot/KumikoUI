@@ -193,6 +193,8 @@ internal static class KumikoStringsKo
         PagerLoadFailed = "페이지를 불러올 수 없습니다.",
         PagerRetry = "다시 시도",
         FilterPageValuesOnly = "이 페이지의 값만 표시",
+        RowLoading = "불러오는 중",
+        FilterLoadedValuesOnly = "불러온 행의 값만 표시",
         AnnouncePageChanged = "{1}페이지 중 {0}페이지, {2}~{3}행.",
         AnnouncePageChangedUnknownTotal = "{0}페이지, {1}~{2}행.",
     };

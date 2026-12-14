@@ -386,6 +386,7 @@ public sealed partial class KumikoRenderer : IDisposable
         popupManager?.DrawPopups(ctx);
 
         ObserveLoadMore(dataSource, scroll, style); // after the frame: may schedule the next batch (#318)
+        ObserveVirtualRows(dataSource); // and the rows on screen that are not loaded (#360)
 
         if (stats != null)
         {
@@ -818,7 +819,8 @@ public sealed partial class KumikoRenderer : IDisposable
 
             // Resolve conditional row style
             object dataItem = dataSource.GetItem(row);
-            KumikoRowStyle? dynamicRowStyle = style.RowStyleResolver?.Invoke(dataItem);
+            bool isLoaded = dataSource.IsRowLoaded(row); // #360: a row to be loaded has no item to style or show
+            KumikoRowStyle? dynamicRowStyle = isLoaded ? style.RowStyleResolver?.Invoke(dataItem) : null;
 
             bool isFrozenLeft = freezeMode == ColumnFreezeMode.Left;
             bool isSelected = selection.IsRowSelected(row);
@@ -856,8 +858,11 @@ public sealed partial class KumikoRenderer : IDisposable
             if (row == _fadeRow && (isSelected || isFocused))
                 FadeInHighlight(ctx, rowRect, unselectedPaint);
 
-            DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
-                isSelected, editSession);
+            if (!isLoaded)
+                DrawPlaceholderCells(ctx, visibleCols, row, rowY, rowHeight, scroll, style);
+            else
+                DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
+                    isSelected, editSession);
         }
     }
 
@@ -958,7 +963,8 @@ public sealed partial class KumikoRenderer : IDisposable
 
             // Resolve conditional row style
             object dataItem = dataSource.GetItem(row);
-            KumikoRowStyle? dynamicRowStyle = style.RowStyleResolver?.Invoke(dataItem);
+            bool isLoaded = dataSource.IsRowLoaded(row); // #360: a row to be loaded has no item to style or show
+            KumikoRowStyle? dynamicRowStyle = isLoaded ? style.RowStyleResolver?.Invoke(dataItem) : null;
 
             bool isSelected = selection.IsRowSelected(row);
             bool isFocused = hasCurrentRow && row == currentRow;
@@ -988,8 +994,11 @@ public sealed partial class KumikoRenderer : IDisposable
             if (row == _fadeRow && (isSelected || isFocused))
                 FadeInHighlight(ctx, rowRect, unselectedPaint);
 
-            DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
-                isSelected, editSession);
+            if (!isLoaded)
+                DrawPlaceholderCells(ctx, visibleCols, row, rowY, rowHeight, scroll, style);
+            else
+                DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
+                    isSelected, editSession);
 
             // The row fill covers the grid lines drawn before it, so a frozen row gets its own
             if (style.ShowHorizontalGridLines)

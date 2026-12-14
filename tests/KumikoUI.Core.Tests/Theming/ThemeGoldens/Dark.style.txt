@@ -81,6 +81,7 @@ PagerFont = null
 PagerHeight = 40
 PagerTextColor = null
 PinBottomSummaryRows = True
+PlaceholderRowColor = KumikoColor(60, 60, 60, 255)
 PressedOverlayColor = KumikoColor(255, 255, 255, 41)
 RefreshIndicatorBackgroundColor = KumikoColor(58, 58, 62, 255)
 RefreshIndicatorColor = null

@@ -18,7 +18,7 @@ public partial class KumikoSource
         VerifyAccess();
         EnsureView();
         allItems = null;
-        if (rows == KumikoExportRows.All)
+        if (rows == KumikoExportRows.All || IsVirtualActive) // with a virtual source, the rows loaded so far (#360)
         {
             allItems = ReadItems; // the view's copy while other threads may change the collection (#410)
             return null;

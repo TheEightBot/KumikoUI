@@ -240,6 +240,9 @@ KumikoUI.Core.Data.IKumikoIncrementalSource.HasMoreItems.get -> bool
 KumikoUI.Core.Data.IKumikoIncrementalSource.LoadMoreItemsAsync(int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
 KumikoUI.Core.Data.IKumikoPropertyValidator
 KumikoUI.Core.Data.IKumikoPropertyValidator.Validate(object! item, object? value, KumikoUI.Core.Models.KumikoStrings! strings) -> KumikoUI.Core.Editing.CellValidationResult?
+KumikoUI.Core.Data.IKumikoVirtualSource
+KumikoUI.Core.Data.IKumikoVirtualSource.GetCountAsync(KumikoUI.Core.Data.KumikoQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+KumikoUI.Core.Data.IKumikoVirtualSource.GetRangeAsync(int start, int count, KumikoUI.Core.Data.KumikoQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<object!>!>!
 KumikoUI.Core.Data.KumikoAnnotationValidator
 KumikoUI.Core.Data.KumikoAnnotationValidator.Attributes.get -> System.Collections.Generic.IReadOnlyList<System.ComponentModel.DataAnnotations.ValidationAttribute!>!
 KumikoUI.Core.Data.KumikoAnnotationValidator.DisplayName.get -> string!
@@ -408,6 +411,28 @@ KumikoUI.Core.Data.KumikoPagingMode.None = 0 -> KumikoUI.Core.Data.KumikoPagingM
 KumikoUI.Core.Data.KumikoPagingMode.Server = 2 -> KumikoUI.Core.Data.KumikoPagingMode
 KumikoUI.Core.Data.KumikoPropertyAccessor.KumikoPropertyAccessor(string! name, System.Type! propertyType, System.Func<object!, object?>? getter, System.Action<object!, object?>? setter, KumikoUI.Core.Data.IKumikoPropertyValidator? validator) -> void
 KumikoUI.Core.Data.KumikoPropertyAccessor.Validator.get -> KumikoUI.Core.Data.IKumikoPropertyValidator?
+KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs
+KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs.Count.get -> int
+KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs.Error.get -> System.Exception!
+KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs.ErrorText.get -> string?
+KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs.ErrorText.set -> void
+KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs.KumikoRangeLoadFailedEventArgs(int start, int count, System.Exception! error) -> void
+KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs.Start.get -> int
+KumikoUI.Core.Data.KumikoRemoteVirtualSource
+KumikoUI.Core.Data.KumikoRemoteVirtualSource.GetCountAsync(KumikoUI.Core.Data.KumikoQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+KumikoUI.Core.Data.KumikoRemoteVirtualSource.GetRangeAsync(int start, int count, KumikoUI.Core.Data.KumikoQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<object!>!>!
+KumikoUI.Core.Data.KumikoRemoteVirtualSource.KumikoRemoteVirtualSource(KumikoUI.Core.Data.IKumikoRemoteSource! source) -> void
+KumikoUI.Core.Data.KumikoRemoteVirtualSource.Source.get -> KumikoUI.Core.Data.IKumikoRemoteSource!
+KumikoUI.Core.Data.KumikoVirtualizationOptions
+KumikoUI.Core.Data.KumikoVirtualizationOptions.KumikoVirtualizationOptions() -> void
+KumikoUI.Core.Data.KumikoVirtualizationOptions.MaxCachedPages.get -> int
+KumikoUI.Core.Data.KumikoVirtualizationOptions.MaxCachedPages.set -> void
+KumikoUI.Core.Data.KumikoVirtualizationOptions.PageSize.get -> int
+KumikoUI.Core.Data.KumikoVirtualizationOptions.PageSize.set -> void
+KumikoUI.Core.Data.KumikoVirtualizationOptions.PrefetchPages.get -> int
+KumikoUI.Core.Data.KumikoVirtualizationOptions.PrefetchPages.set -> void
+KumikoUI.Core.Data.KumikoVirtualizationOptions.ScrollDebounce.get -> System.TimeSpan
+KumikoUI.Core.Data.KumikoVirtualizationOptions.ScrollDebounce.set -> void
 KumikoUI.Core.Editing.EditSession.AnnotationValidation.get -> KumikoUI.Core.Editing.KumikoAnnotationValidation
 KumikoUI.Core.Editing.EditSession.AnnotationValidation.set -> void
 KumikoUI.Core.Editing.KumikoAnnotationValidation
@@ -1196,14 +1221,17 @@ KumikoUI.Core.Models.KumikoSource.FilterExpressionChanged -> System.EventHandler
 KumikoUI.Core.Models.KumikoSource.IncrementalLoading.get -> KumikoUI.Core.Data.KumikoIncrementalLoader!
 KumikoUI.Core.Models.KumikoSource.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?
 KumikoUI.Core.Models.KumikoSource.IncrementalSource.set -> void
+KumikoUI.Core.Models.KumikoSource.InvalidateRange(int start, int count) -> void
 KumikoUI.Core.Models.KumikoSource.InvalidateRowHeight(object! item) -> void
 KumikoUI.Core.Models.KumikoSource.InvalidateRowHeights() -> void
 KumikoUI.Core.Models.KumikoSource.IsFiltered.get -> bool
+KumikoUI.Core.Models.KumikoSource.IsRowLoaded(int visibleRow) -> bool
 KumikoUI.Core.Models.KumikoSource.IsSearchActive.get -> bool
 KumikoUI.Core.Models.KumikoSource.ItemCount.get -> int
 KumikoUI.Core.Models.KumikoSource.MarkDefaultColumnLayout() -> void
 KumikoUI.Core.Models.KumikoSource.Paging.get -> KumikoUI.Core.Data.KumikoPager!
 KumikoUI.Core.Models.KumikoSource.QueryChanged -> System.EventHandler<KumikoUI.Core.Data.KumikoQueryChangedEventArgs!>?
+KumikoUI.Core.Models.KumikoSource.RangeLoadFailed -> System.EventHandler<KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs!>?
 KumikoUI.Core.Models.KumikoSource.Remote.get -> KumikoUI.Core.Data.KumikoRemoteView!
 KumikoUI.Core.Models.KumikoSource.RemoteSource.get -> KumikoUI.Core.Data.IKumikoRemoteSource?
 KumikoUI.Core.Models.KumikoSource.RemoteSource.set -> void
@@ -1221,6 +1249,9 @@ KumikoUI.Core.Models.KumikoSource.SetFilterExpression(KumikoUI.Core.Models.Kumik
 KumikoUI.Core.Models.KumikoSource.UseCultureStrings.get -> bool
 KumikoUI.Core.Models.KumikoSource.UseCultureStrings.set -> void
 KumikoUI.Core.Models.KumikoSource.ViewUpdatePendingChanged -> System.EventHandler?
+KumikoUI.Core.Models.KumikoSource.VirtualSource.get -> KumikoUI.Core.Data.IKumikoVirtualSource?
+KumikoUI.Core.Models.KumikoSource.VirtualSource.set -> void
+KumikoUI.Core.Models.KumikoSource.Virtualization.get -> KumikoUI.Core.Data.KumikoVirtualizationOptions!
 KumikoUI.Core.Models.KumikoSource.VisibleColumnCount.get -> int
 KumikoUI.Core.Models.KumikoStrings.AllRowsSelected.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AllRowsSelected.init -> void
@@ -1364,6 +1395,8 @@ KumikoUI.Core.Models.KumikoStrings.FilterDateEquals.get -> string!
 KumikoUI.Core.Models.KumikoStrings.FilterDateEquals.init -> void
 KumikoUI.Core.Models.KumikoStrings.FilterDateNotEquals.get -> string!
 KumikoUI.Core.Models.KumikoStrings.FilterDateNotEquals.init -> void
+KumikoUI.Core.Models.KumikoStrings.FilterLoadedValuesOnly.get -> string!
+KumikoUI.Core.Models.KumikoStrings.FilterLoadedValuesOnly.init -> void
 KumikoUI.Core.Models.KumikoStrings.FilterNumberEquals.get -> string!
 KumikoUI.Core.Models.KumikoStrings.FilterNumberEquals.init -> void
 KumikoUI.Core.Models.KumikoStrings.FilterNumberGreaterThan.get -> string!
@@ -1436,6 +1469,8 @@ KumikoUI.Core.Models.KumikoStrings.PrintJobName.get -> string!
 KumikoUI.Core.Models.KumikoStrings.PrintJobName.init -> void
 KumikoUI.Core.Models.KumikoStrings.RemoteLoadFailed.get -> string!
 KumikoUI.Core.Models.KumikoStrings.RemoteLoadFailed.init -> void
+KumikoUI.Core.Models.KumikoStrings.RowLoading.get -> string!
+KumikoUI.Core.Models.KumikoStrings.RowLoading.init -> void
 KumikoUI.Core.Models.KumikoStrings.RowMenuCollapseAllGroups.get -> string!
 KumikoUI.Core.Models.KumikoStrings.RowMenuCollapseAllGroups.init -> void
 KumikoUI.Core.Models.KumikoStrings.RowMenuCopy.get -> string!
@@ -1524,6 +1559,8 @@ KumikoUI.Core.Models.KumikoStyle.PagerHeight.get -> float
 KumikoUI.Core.Models.KumikoStyle.PagerHeight.set -> void
 KumikoUI.Core.Models.KumikoStyle.PagerTextColor.get -> KumikoUI.Core.Rendering.KumikoColor?
 KumikoUI.Core.Models.KumikoStyle.PagerTextColor.set -> void
+KumikoUI.Core.Models.KumikoStyle.PlaceholderRowColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoStyle.PlaceholderRowColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.RefreshIndicatorBackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Models.KumikoStyle.RefreshIndicatorBackgroundColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.RefreshIndicatorColor.get -> KumikoUI.Core.Rendering.KumikoColor?
@@ -1797,6 +1834,7 @@ static KumikoUI.Core.Export.KumikoPrintExtensions.PrintAsync(this KumikoUI.Core.
 static KumikoUI.Core.Input.KumikoShortcut.operator !=(KumikoUI.Core.Input.KumikoShortcut left, KumikoUI.Core.Input.KumikoShortcut right) -> bool
 static KumikoUI.Core.Input.KumikoShortcut.operator ==(KumikoUI.Core.Input.KumikoShortcut left, KumikoUI.Core.Input.KumikoShortcut right) -> bool
 static KumikoUI.Core.Layout.KumikoScroller.GetRowHeight(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoStyle! style, int row) -> float
+static KumikoUI.Core.Models.KumikoAnnouncements.CellText(KumikoUI.Core.Models.KumikoSource! source, int visibleRow, KumikoUI.Core.Models.KumikoColumn! column) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.CheckAllBox(KumikoUI.Core.Models.KumikoStrings! strings, bool? state) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.CheckAllToggled(KumikoUI.Core.Models.KumikoStrings! strings, bool allSelected, int rowCount, System.Globalization.CultureInfo? culture = null) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.ColumnChooserEntry(KumikoUI.Core.Models.KumikoStrings! strings, string! columnLabel, bool visible, bool canToggle, int position, int count) -> string!
@@ -1810,6 +1848,7 @@ static KumikoUI.Core.Models.KumikoAnnouncements.LoadMoreStarted(KumikoUI.Core.Mo
 static KumikoUI.Core.Models.KumikoAnnouncements.MenuItem(KumikoUI.Core.Models.KumikoStrings! strings, KumikoUI.Core.Components.DrawnMenuItem! item) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.MenuOpened(KumikoUI.Core.Models.KumikoStrings! strings, string! menuName, int itemCount) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.PageChanged(KumikoUI.Core.Models.KumikoStrings! strings, KumikoUI.Core.Data.KumikoPager! pager, System.Globalization.CultureInfo? culture = null) -> string?
+static KumikoUI.Core.Models.KumikoAnnouncements.RangeLoadFailed(KumikoUI.Core.Models.KumikoStrings! strings, KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs! args, System.Globalization.CultureInfo? culture = null) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.RefreshStateChanged(KumikoUI.Core.Models.KumikoStrings! strings, bool isRefreshing) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.RemoteStateChanged(KumikoUI.Core.Models.KumikoStrings! strings, KumikoUI.Core.Data.KumikoRemoteView! remote, int loadedRowCount, System.Globalization.CultureInfo? culture = null) -> string?
 static KumikoUI.Core.Models.KumikoAnnouncements.RowsCopied(KumikoUI.Core.Models.KumikoStrings! strings, int rowCount, System.Globalization.CultureInfo? culture = null) -> string!
@@ -1826,6 +1865,7 @@ static KumikoUI.Core.Models.KumikoColumnFilterState.FromCondition(string! column
 static KumikoUI.Core.Models.KumikoColumnFilterState.FromValues(string! columnKey, System.Collections.Generic.IEnumerable<string!>! values) -> KumikoUI.Core.Models.KumikoColumnFilterState!
 static KumikoUI.Core.Models.KumikoSortState.operator !=(KumikoUI.Core.Models.KumikoSortState? left, KumikoUI.Core.Models.KumikoSortState? right) -> bool
 static KumikoUI.Core.Models.KumikoSortState.operator ==(KumikoUI.Core.Models.KumikoSortState? left, KumikoUI.Core.Models.KumikoSortState? right) -> bool
+static KumikoUI.Core.Models.KumikoSource.PlaceholderItem.get -> object!
 static KumikoUI.Core.Models.KumikoViewState.FromLayoutState(KumikoUI.Core.Models.KumikoLayoutState! layout) -> KumikoUI.Core.Models.KumikoViewState!
 static KumikoUI.Core.Models.KumikoFilterExpression.And(params KumikoUI.Core.Models.KumikoFilterExpression![]! children) -> KumikoUI.Core.Models.KumikoFilterExpression!
 static KumikoUI.Core.Models.KumikoFilterExpression.Not(KumikoUI.Core.Models.KumikoFilterExpression! child) -> KumikoUI.Core.Models.KumikoFilterExpression!

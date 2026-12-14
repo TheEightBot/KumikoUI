@@ -213,7 +213,7 @@ public sealed class KumikoIncrementalLoader
     }
 
     /// <summary>Inactive in remote mode (#359) and while paging (#345): those decide which rows there are.</summary>
-    private bool IsBlocked => _owner.IsRemoteActive || _owner.IsPagingActive;
+    private bool IsBlocked => _owner.IsRemoteActive || _owner.IsPagingActive || _owner.IsVirtualActive;
 
     /// <summary>The trigger of the batch in flight (or the last one).</summary>
     internal KumikoLoadMoreTrigger LastTrigger { get; private set; }

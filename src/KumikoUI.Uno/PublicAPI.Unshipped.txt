@@ -67,6 +67,7 @@ KumikoUI.Uno.KumikoDataGrid.HorizontalScrollBarVisibility.get -> KumikoUI.Core.M
 KumikoUI.Uno.KumikoDataGrid.HorizontalScrollBarVisibility.set -> void
 KumikoUI.Uno.KumikoDataGrid.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?
 KumikoUI.Uno.KumikoDataGrid.IncrementalSource.set -> void
+KumikoUI.Uno.KumikoDataGrid.InvalidateRange(int start, int count) -> void
 KumikoUI.Uno.KumikoDataGrid.InvalidateRowHeight(object! item) -> void
 KumikoUI.Uno.KumikoDataGrid.InvalidateRowHeights() -> void
 KumikoUI.Uno.KumikoDataGrid.IsBusy.get -> bool
@@ -133,6 +134,7 @@ KumikoUI.Uno.KumikoDataGrid.PrintAsync(KumikoUI.Core.Export.KumikoExportOptions?
 KumikoUI.Uno.KumikoDataGrid.PrintCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Uno.KumikoDataGrid.PrintService.get -> KumikoUI.Core.Export.IKumikoPrintService?
 KumikoUI.Uno.KumikoDataGrid.PrintService.set -> void
+KumikoUI.Uno.KumikoDataGrid.RangeLoadFailed -> System.EventHandler<KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.RefreshCommand.get -> System.Windows.Input.ICommand?
 KumikoUI.Uno.KumikoDataGrid.RefreshCommand.set -> void
 KumikoUI.Uno.KumikoDataGrid.RefreshCommandParameter.get -> object?
@@ -192,6 +194,16 @@ KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibility.get -> KumikoUI.Core.Mod
 KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibility.set -> void
 KumikoUI.Uno.KumikoDataGrid.ViewState.get -> KumikoUI.Core.Models.KumikoViewState?
 KumikoUI.Uno.KumikoDataGrid.ViewState.set -> void
+KumikoUI.Uno.KumikoDataGrid.VirtualMaxCachedPages.get -> int
+KumikoUI.Uno.KumikoDataGrid.VirtualMaxCachedPages.set -> void
+KumikoUI.Uno.KumikoDataGrid.VirtualPageSize.get -> int
+KumikoUI.Uno.KumikoDataGrid.VirtualPageSize.set -> void
+KumikoUI.Uno.KumikoDataGrid.VirtualPrefetchPages.get -> int
+KumikoUI.Uno.KumikoDataGrid.VirtualPrefetchPages.set -> void
+KumikoUI.Uno.KumikoDataGrid.VirtualScrollDebounce.get -> System.TimeSpan
+KumikoUI.Uno.KumikoDataGrid.VirtualScrollDebounce.set -> void
+KumikoUI.Uno.KumikoDataGrid.VirtualSource.get -> KumikoUI.Core.Data.IKumikoVirtualSource?
+KumikoUI.Uno.KumikoDataGrid.VirtualSource.set -> void
 KumikoUI.Uno.UnoRowMenuItem
 KumikoUI.Uno.UnoRowMenuItem.Action.get -> System.Action?
 KumikoUI.Uno.UnoRowMenuItem.Action.set -> void
@@ -273,6 +285,11 @@ static readonly KumikoUI.Uno.KumikoDataGrid.SwipeItemWidthProperty -> Microsoft.
 static readonly KumikoUI.Uno.KumikoDataGrid.TotalItemCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.ViewStateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.VirtualMaxCachedPagesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.VirtualPageSizeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.VirtualPrefetchPagesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.VirtualScrollDebounceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.VirtualSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.UnoRowMenuItem.CommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.UnoRowMenuItem.CommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.UnoRowMenuItem.IsEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!

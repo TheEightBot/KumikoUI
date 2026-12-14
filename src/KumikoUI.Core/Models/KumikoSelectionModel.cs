@@ -60,7 +60,7 @@ public sealed partial class KumikoSelectionModel
     }
 
     /// <summary>The data item of the current cell, or null when there is none or it is on a group row.</summary>
-    public object? CurrentItem => _currentKey is GroupRowKey ? null : _currentKey;
+    public object? CurrentItem => _currentKey is GroupRowKey or VirtualRowKey ? null : _currentKey;
 
     /// <summary>The column of the current cell, or null (a saved layout names it).</summary>
     internal KumikoColumn? CurrentColumn => _currentColumn;
@@ -377,6 +377,7 @@ public sealed partial class KumikoSelectionModel
     /// </summary>
     private void OnViewChanged(object? sender, KumikoViewChangedEventArgs e)
     {
+        if (Source.IsVirtualActive) FollowVirtualRows(e); // #360: the items of the rows change as they are loaded
         if (e.IsStructural)
         {
             Change(() =>
@@ -384,7 +385,7 @@ public sealed partial class KumikoSelectionModel
                 _rows.Clear();
                 foreach (var item in _items.ToArray())
                 {
-                    int row = e.GetViewRow(item);
+                    int row = ViewRowOf(e, item, _rowOfItem[item]);
                     if (row >= 0)
                     {
                         _rowOfItem[item] = row;
@@ -398,13 +399,13 @@ public sealed partial class KumikoSelectionModel
                 }
             });
 
-            _anchorRow = _anchorKey != null ? e.GetViewRow(_anchorKey) : -1;
+            _anchorRow = _anchorKey != null ? ViewRowOf(e, _anchorKey, _anchorRow) : -1;
             if (_anchorRow < 0) _anchorKey = null;
         }
 
         if (_currentKey == null) return;
         var previousCell = _currentCell;
-        int currentRow = e.IsStructural ? e.GetViewRow(_currentKey) : _currentCell.Row;
+        int currentRow = e.IsStructural ? ViewRowOf(e, _currentKey, _currentCell.Row) : _currentCell.Row;
         if (currentRow < 0)
         {
             _currentKey = null;
@@ -461,7 +462,7 @@ public sealed partial class KumikoSelectionModel
     {
         int start = Math.Max(0, Math.Min(fromRow, toRow));
         int end = Math.Min(Source.RowCount - 1, Math.Max(fromRow, toRow));
-        for (int row = start; row <= end; row++)
+        for (int row = Source.NextLoadedRow(start); row <= end; row = Source.NextLoadedRow(row + 1))
             AddRow(row);
     }
 

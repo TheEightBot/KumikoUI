@@ -696,7 +696,7 @@ internal sealed partial class ViewBuilder
         // rows that cover only the page (#345).
         var remote = settings.RemoteTableSummaries;
         // Without pages a Page row covers the same rows as any other, so it shares their aggregates.
-        bool separatePage = view.AllIndices != null || remote != null;
+        bool separatePage = view.Virtual == null && (view.AllIndices != null || remote != null);
         bool IsPage(SummaryRowSpec row) => row.PageScope && separatePage;
 
         // One aggregate per property and scope: every table summary row of a scope covers the same rows.
@@ -824,6 +824,8 @@ internal sealed partial class ViewBuilder
     /// </summary>
     public static object? RowKeyOf(ViewSnapshot view, int visibleRow)
     {
+        if (view.Virtual is { } rows)
+            return visibleRow >= 0 && visibleRow < view.VirtualCount ? rows.KeyOf(visibleRow) : null; // #360
         var flat = view.FlatView;
         if (flat == null)
             return visibleRow >= 0 && visibleRow < view.ViewIndices.Count ? view.Items[view.ViewIndices[visibleRow]] : null;

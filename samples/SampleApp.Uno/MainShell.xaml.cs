@@ -80,6 +80,7 @@ public sealed partial class MainShell : Page
             "LoadMore" => typeof(LoadMorePage),
             "RemoteData" => typeof(RemoteDataPage),
             "Paging" => typeof(PagingPage),
+            "VirtualData" => typeof(VirtualDataPage),
             "SelectionColumn" => typeof(SelectionColumnPage),
             "AutoColumns" => typeof(AutoColumnsPage),
             "DictionaryRows" => typeof(DictionaryRowsPage),

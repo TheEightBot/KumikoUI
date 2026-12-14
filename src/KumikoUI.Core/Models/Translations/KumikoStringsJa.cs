@@ -193,6 +193,8 @@ internal static class KumikoStringsJa
         PagerLoadFailed = "ページを読み込めませんでした。",
         PagerRetry = "再試行",
         FilterPageValuesOnly = "このページの値のみ表示",
+        RowLoading = "読み込み中",
+        FilterLoadedValuesOnly = "読み込み済みの行の値のみ表示",
         AnnouncePageChanged = "{1} ページ中 {0} ページ目、{2}～{3} 行。",
         AnnouncePageChangedUnknownTotal = "{0} ページ目、{1}～{2} 行。",
     };

@@ -1546,6 +1546,13 @@ public sealed partial class KumikoInputController
             selection.HandleRowSelection(hit.RowIndex, shift, ctrl);
             selection.CurrentCell = new CellPosition(hit.RowIndex, hit.ColumnIndex);
 
+            if (!dataSource.IsRowLoaded(hit.RowIndex)) // #360: the cell is current, and there is nothing else to do
+            {
+                Redraw();
+                e.Handled = true;
+                return;
+            }
+
             var tappedItem = dataSource.GetItem(hit.RowIndex);
             RowTapped?.Invoke(this, new RowTappedEventArgs(hit.RowIndex, hit.ColumnIndex, tappedItem));
             if (CellTapped != null && hit.Column != null)
@@ -2385,17 +2392,21 @@ public sealed partial class KumikoInputController
 
         int totalRows = dataSource.RowCount;
         int row = from.Row;
-        if (row >= 0 && row < totalRows && !dataSource.IsNonDataRow(row) && nextInRow >= 0)
+        if (row >= 0 && row < totalRows && !IsGroupRow(dataSource, row) && nextInRow >= 0)
             return new CellPosition(row, nextInRow);
 
         // Wrap to the first (last) tab stop of the next (previous) data row
         row += direction;
-        while (row >= 0 && row < totalRows && dataSource.IsNonDataRow(row))
+        while (row >= 0 && row < totalRows && IsGroupRow(dataSource, row))
             row += direction;
         if (row < 0 || row >= totalRows) return CellPosition.Invalid;
 
         return new CellPosition(row, direction > 0 ? firstStop : lastStop);
     }
+
+    /// <summary>Whether the row is a group header or summary; a row still to be loaded (#360) is a place Tab can go.</summary>
+    private static bool IsGroupRow(KumikoSource source, int row) =>
+        source.IsGroupHeaderRow(row) || source.IsGroupSummaryRow(row);
 
     /// <summary>
     /// Move the current cell to the next tab stop in <paramref name="direction"/> (+1 forward, -1 back), select

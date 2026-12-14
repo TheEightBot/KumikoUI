@@ -15,15 +15,15 @@ public sealed partial class DrawnFilterPopup
 
     /// <summary>The note below the value list, or null.</summary>
     internal string? ValuesNote => _loadingValues ? _dataSource.Strings.ComboBoxSearching
-        : _pageValuesOnly ? _dataSource.Strings.FilterPageValuesOnly : null;
+        : !_pageValuesOnly ? null
+        : _dataSource.IsVirtualActive ? _dataSource.Strings.FilterLoadedValuesOnly : _dataSource.Strings.FilterPageValuesOnly;
 
     private float ValuesNoteHeight => _loadingValues || _pageValuesOnly ? NoteHeight : 0;
 
     /// <summary>The distinct values to list now; with a server that lists them, none until they arrive.</summary>
     private IReadOnlyList<KumikoFilterValue> LoadValues()
     {
-        if (_dataSource.IsRemoteActive && _dataSource.Remote.Capabilities.HasFlag(KumikoRemoteCapabilities.DistinctValues) &&
-            _dataSource.Remote.Source is IKumikoDistinctValuesSource)
+        if (_dataSource.HasServerDistinctValues)
         {
             _loadingValues = true;
             _ = LoadServerValuesAsync();
@@ -37,7 +37,7 @@ public sealed partial class DrawnFilterPopup
 
     private IReadOnlyList<KumikoFilterValue> LoadLocalValues()
     {
-        _pageValuesOnly = _dataSource.PagingOrNull?.Mode == KumikoPagingMode.Server;
+        _pageValuesOnly = _dataSource.PagingOrNull?.Mode == KumikoPagingMode.Server || _dataSource.IsVirtualActive;
         var values = _dataSource.GetFilterValues(_column);
         if (!_pageValuesOnly || _column.ActiveFilter?.SelectedValues is not { Count: > 0 } selected) return values;
 
@@ -55,7 +55,7 @@ public sealed partial class DrawnFilterPopup
         try
         {
             // Resumes on the UI thread when there is a context.
-            values = _dataSource.GetFilterValues(_column, await _dataSource.Remote.GetDistinctValuesAsync(_column));
+            values = _dataSource.GetFilterValues(_column, await _dataSource.GetServerDistinctValuesAsync(_column));
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {

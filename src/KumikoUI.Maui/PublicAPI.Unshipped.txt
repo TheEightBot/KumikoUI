@@ -67,6 +67,7 @@ KumikoUI.Maui.KumikoDataGrid.HorizontalScrollBarVisibility.get -> KumikoUI.Core.
 KumikoUI.Maui.KumikoDataGrid.HorizontalScrollBarVisibility.set -> void
 KumikoUI.Maui.KumikoDataGrid.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?
 KumikoUI.Maui.KumikoDataGrid.IncrementalSource.set -> void
+KumikoUI.Maui.KumikoDataGrid.InvalidateRange(int start, int count) -> void
 KumikoUI.Maui.KumikoDataGrid.InvalidateRowHeight(object! item) -> void
 KumikoUI.Maui.KumikoDataGrid.InvalidateRowHeights() -> void
 KumikoUI.Maui.KumikoDataGrid.IsBusy.get -> bool
@@ -133,6 +134,7 @@ KumikoUI.Maui.KumikoDataGrid.PrintAsync(KumikoUI.Core.Export.KumikoExportOptions
 KumikoUI.Maui.KumikoDataGrid.PrintCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Maui.KumikoDataGrid.PrintService.get -> KumikoUI.Core.Export.IKumikoPrintService?
 KumikoUI.Maui.KumikoDataGrid.PrintService.set -> void
+KumikoUI.Maui.KumikoDataGrid.RangeLoadFailed -> System.EventHandler<KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.RefreshCommand.get -> System.Windows.Input.ICommand?
 KumikoUI.Maui.KumikoDataGrid.RefreshCommand.set -> void
 KumikoUI.Maui.KumikoDataGrid.RefreshCommandParameter.get -> object?
@@ -192,6 +194,16 @@ KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibility.get -> KumikoUI.Core.Mo
 KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibility.set -> void
 KumikoUI.Maui.KumikoDataGrid.ViewState.get -> KumikoUI.Core.Models.KumikoViewState?
 KumikoUI.Maui.KumikoDataGrid.ViewState.set -> void
+KumikoUI.Maui.KumikoDataGrid.VirtualMaxCachedPages.get -> int
+KumikoUI.Maui.KumikoDataGrid.VirtualMaxCachedPages.set -> void
+KumikoUI.Maui.KumikoDataGrid.VirtualPageSize.get -> int
+KumikoUI.Maui.KumikoDataGrid.VirtualPageSize.set -> void
+KumikoUI.Maui.KumikoDataGrid.VirtualPrefetchPages.get -> int
+KumikoUI.Maui.KumikoDataGrid.VirtualPrefetchPages.set -> void
+KumikoUI.Maui.KumikoDataGrid.VirtualScrollDebounce.get -> System.TimeSpan
+KumikoUI.Maui.KumikoDataGrid.VirtualScrollDebounce.set -> void
+KumikoUI.Maui.KumikoDataGrid.VirtualSource.get -> KumikoUI.Core.Data.IKumikoVirtualSource?
+KumikoUI.Maui.KumikoDataGrid.VirtualSource.set -> void
 KumikoUI.Maui.MauiRowMenuItem
 KumikoUI.Maui.MauiRowMenuItem.Action.get -> System.Action?
 KumikoUI.Maui.MauiRowMenuItem.Action.set -> void
@@ -273,6 +285,11 @@ static readonly KumikoUI.Maui.KumikoDataGrid.SwipeItemWidthProperty -> Microsoft
 static readonly KumikoUI.Maui.KumikoDataGrid.TotalItemCountProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibilityProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.ViewStateProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.VirtualMaxCachedPagesProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.VirtualPageSizeProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.VirtualPrefetchPagesProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.VirtualScrollDebounceProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.VirtualSourceProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.MauiRowMenuItem.CommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.MauiRowMenuItem.CommandProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.MauiRowMenuItem.IsEnabledProperty -> Microsoft.Maui.Controls.BindableProperty!

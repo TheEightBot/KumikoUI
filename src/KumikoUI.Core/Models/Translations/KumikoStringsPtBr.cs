@@ -193,6 +193,8 @@ internal static class KumikoStringsPtBr
         PagerLoadFailed = "Não foi possível carregar a página.",
         PagerRetry = "Tentar novamente",
         FilterPageValuesOnly = "Somente valores desta página",
+        RowLoading = "Carregando",
+        FilterLoadedValuesOnly = "Somente valores das linhas carregadas",
         AnnouncePageChanged = "Página {0} de {1}, linhas {2} a {3}.",
         AnnouncePageChangedUnknownTotal = "Página {0}, linhas {1} a {2}.",
     };

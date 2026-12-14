@@ -193,6 +193,8 @@ internal static class KumikoStringsIt
         PagerLoadFailed = "Impossibile caricare la pagina.",
         PagerRetry = "Riprova",
         FilterPageValuesOnly = "Solo valori di questa pagina",
+        RowLoading = "Caricamento",
+        FilterLoadedValuesOnly = "Solo valori delle righe caricate",
         AnnouncePageChanged = "Pagina {0} di {1}, righe da {2} a {3}.",
         AnnouncePageChangedUnknownTotal = "Pagina {0}, righe da {1} a {2}.",
     };

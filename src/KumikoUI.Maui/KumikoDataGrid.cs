@@ -97,6 +97,7 @@ public partial class KumikoDataGrid : ContentView
         InitializeLoadMore();
         InitializeRemote(); // KumikoDataGrid.Remote.cs (#359)
         InitializePaging(); // KumikoDataGrid.Paging.cs (#345)
+        InitializeVirtual(); // KumikoDataGrid.Virtual.cs (#360)
         InitializeBusy(); // KumikoDataGrid.Busy.cs (#327)
         InitializeLayoutAutoSave(); // KumikoDataGrid.LayoutAutoSave.cs (#411)
         // Grid-wide search, its panel and its announcements (KumikoDataGrid.Search.cs, #317)

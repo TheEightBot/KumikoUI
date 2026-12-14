@@ -42,6 +42,7 @@
             <NavigationViewItem Content="Load More" Tag="LoadMore" />
             <NavigationViewItem Content="Remote Data" Tag="RemoteData" />
             <NavigationViewItem Content="Paging" Tag="Paging" />
+            <NavigationViewItem Content="Data Virtualization" Tag="VirtualData" />
             <NavigationViewItem Content="Selection Column" Tag="SelectionColumn" />
             <NavigationViewItem Content="Auto Columns" Tag="AutoColumns" />
             <NavigationViewItem Content="Dictionary Rows" Tag="DictionaryRows" />

@@ -105,6 +105,37 @@ public class RenderAllocationTests
         Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
 
+    private sealed class SilentVirtualSource : IKumikoVirtualSource
+    {
+        public Task<int> GetCountAsync(KumikoQuery query, CancellationToken cancellationToken) => Task.FromResult(2_000_000);
+
+        // Rows up to 1000 load, the others never do
+        public Task<IReadOnlyList<object>> GetRangeAsync(int start, int count, KumikoQuery query, CancellationToken cancellationToken) =>
+            start >= 1000
+                ? new TaskCompletionSource<IReadOnlyList<object>>().Task
+                : Task.FromResult<IReadOnlyList<object>>(Enumerable.Range(start, count).Select(i => new Row { Name = $"R{i}" }).ToArray());
+    }
+
+    [Fact]
+    public void SteadyState_VirtualRows_AllocateNothing()
+    {
+        // Rows of a virtual source (#360): placeholders on screen, loaded rows, and both.
+        SynchronizationContext.SetSynchronizationContext(null);
+        var grid = CreateGrid(featured: false);
+        grid.Source.VirtualSource = new SilentVirtualSource();
+        grid.Source.FrozenRowCount = 1;
+        MeasureSteadyState(grid.Render);
+        Assert.True(grid.Source.IsRowLoaded(1));
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+
+        foreach (int row in new[] { 997, 50_000 })
+        {
+            grid.Scroll.OffsetY = row * grid.Style.RowHeight;
+            Assert.Equal(0, MeasureSteadyState(grid.Render));
+            Assert.False(grid.Source.IsRowLoaded(row + 5));
+        }
+    }
+
     private sealed class BadgeGroupHeaderRenderer : IGroupHeaderRenderer
     {
         private readonly KumikoPaint _badge = new() { Color = new KumikoColor(30, 120, 220) };

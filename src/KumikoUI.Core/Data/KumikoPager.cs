@@ -89,7 +89,7 @@ public sealed class KumikoPager
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">Set below 0.</exception>
     /// <exception cref="InvalidOperationException">
-    /// Paging is turned on while <see cref="KumikoSource.IncrementalSource"/> is set.
+    /// Paging is turned on while <see cref="KumikoSource.IncrementalSource"/> or <see cref="KumikoSource.VirtualSource"/> is set.
     /// </exception>
     public int PageSize
     {
@@ -333,6 +333,7 @@ public sealed class KumikoPager
         ArgumentOutOfRangeException.ThrowIfNegative(value, nameof(PageSize));
         _owner.VerifyOwnerThread();
         if (value == _pageSize) return;
+        if (value > 0 && _owner.IsVirtualActive) throw new InvalidOperationException(KumikoSource.ExclusiveVirtualMessage); // #360
         int oldSize = _pageSize;
         int target = _pageIndex;
         if (!_indexPending)

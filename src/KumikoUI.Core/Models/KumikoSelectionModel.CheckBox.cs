@@ -125,7 +125,7 @@ public sealed partial class KumikoSelectionModel
 
         int start = Math.Max(0, Math.Min(fromRow, toRow));
         int end = Math.Min(Source.RowCount - 1, Math.Max(fromRow, toRow));
-        for (int row = start; row <= end; row++)
+        for (int row = Source.NextLoadedRow(start); row <= end; row = Source.NextLoadedRow(row + 1))
         {
             if (IsDataRow(row)) RemoveItem(Source.GetItem(row));
         }

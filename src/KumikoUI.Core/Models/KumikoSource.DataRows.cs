@@ -22,7 +22,7 @@ public partial class KumikoSource
             EnsureView();
             var view = _view;
             var flat = view.FlatView;
-            if (flat == null) return view.ViewIndices.Count;
+            if (flat == null) return view.RowCount;
 
             if (_dataRowCountVersion != ViewVersion || !ReferenceEquals(_dataRowCountFlat, flat) ||
                 _dataRowCountRows != flat.Count)
