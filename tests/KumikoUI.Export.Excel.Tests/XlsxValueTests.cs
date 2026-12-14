@@ -202,4 +202,31 @@ public class XlsxValueTests
         // Every one of them maps to a number format (none falls back to text).
         Assert.All(Cells(bytes).Values.Where(c => c.Ref.EndsWith("2", StringComparison.Ordinal) && c.Ref.Length <= 3), c => Assert.Null(c.Type));
     }
+
+    [Fact]
+    public async Task ColumnTypesWithTheirOwnFormat_LookAsInTheGrid()
+    {
+        var source = new KumikoUI.Core.Models.KumikoSource { Culture = CultureInfo.GetCultureInfo("en-US") };
+        var moment = new DateTime(2026, 1, 2, 15, 4, 5);
+        source.SetColumns(new[]
+        {
+            new KumikoUI.Core.Models.KumikoColumn { Header = "t", ColumnType = KumikoUI.Core.Models.KumikoColumnType.Time, ValueAccessor = _ => moment },
+            new KumikoUI.Core.Models.KumikoColumn { Header = "span", ColumnType = KumikoUI.Core.Models.KumikoColumnType.Time, ValueAccessor = _ => moment.TimeOfDay },
+            new KumikoUI.Core.Models.KumikoColumn { Header = "dt", ColumnType = KumikoUI.Core.Models.KumikoColumnType.DateTime, ValueAccessor = _ => moment },
+            new KumikoUI.Core.Models.KumikoColumn { Header = "trend", ColumnType = KumikoUI.Core.Models.KumikoColumnType.Sparkline, ValueAccessor = _ => new[] { 1d, 3d } },
+        });
+        source.SetItems(new List<object> { new() });
+
+        var bytes = await ExportAsync(source);
+        AssertValid(bytes);
+        var cells = Cells(bytes);
+
+        string time = NumberFormat(bytes, cells["A2"].Style);
+        Assert.DoesNotContain("ss", time);
+        Assert.DoesNotContain("yy", time);
+        Assert.Equal(time, NumberFormat(bytes, cells["B2"].Style));
+        Assert.DoesNotContain("ss", NumberFormat(bytes, cells["C2"].Style));
+        Assert.Contains("yy", NumberFormat(bytes, cells["C2"].Style));
+        Assert.StartsWith("2 values", cells["D2"].Text);
+    }
 }

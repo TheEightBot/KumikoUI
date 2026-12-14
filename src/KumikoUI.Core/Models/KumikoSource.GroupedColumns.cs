@@ -26,7 +26,7 @@ public sealed partial class KumikoSource
             _showGroupedColumns = value;
             MarkGroupedColumns();
             if (_groupedColumnsChanged == null) return;
-            if (_searchFiltersRows && _searchText.Length > 0) RequestRebuild(); // the search reads the shown columns
+            if (SearchHidesLocalRows) RequestRebuild(); // the search reads the shown columns
             ReportGroupedColumns();
         }
     }

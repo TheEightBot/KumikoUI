@@ -50,7 +50,7 @@ public class CellClearingTests
         Assert.Null(g.Items[0].Name);
         Assert.Equal((1, 5), (views, values));
         Assert.Equal(5, _cleared!.Changes.Count);
-        Assert.Equal(new KumikoCellChange(g.Items[0], g.Name, "N00", null), _cleared.Changes[0]);
+        Assert.Equal(new KumikoCellChange(g.Items[0], g.Name) { OldValue = "N00" }, _cleared.Changes[0]);
         Assert.False(_cleared.IsCut);
         Assert.Equal(new[] { "5 cells cleared" }, _said);
         Assert.Equal(2, g.Selection.SelectedRanges.Count);
@@ -98,12 +98,12 @@ public class CellClearingTests
         g.Selection.SelectCell(0, 0);
         Delete(g);
         Assert.Equal((4, (string?)null), (g.Items.Count, g.Items[0].Name));
-        g.Selection.SelectRows(0, 0, add: false);
+        g.Selection.SelectRows(0, 0);
         Delete(g);
         Assert.Equal((3, "N01"), (g.Items.Count, g.Items[0].Name));
 
         g.Input.AllowDeleting = false;
-        g.Selection.SelectRows(0, 0, add: false);
+        g.Selection.SelectRows(0, 0);
         Delete(g);
         Assert.Equal((3, (string?)null, 0), (g.Items.Count, g.Items[0].Name, g.Items[0].Age));
     }
@@ -253,7 +253,7 @@ public class CellClearingTests
         Assert.Equal("N00", ((DrawnTextBox)g.Edit.ActiveEditor!).Text);
         g.Key(KumikoKey.Escape);
 
-        g.Input.PasteErrorBehavior = PasteErrorBehavior.SkipInvalid;
+        g.Input.PasteErrorBehavior = KumikoPasteErrorBehavior.SkipInvalid;
         g.Selection.SetSelectedRanges(new[] { new KumikoCellRange(0, 0, 0, 1) });
         Delete(g);
         Assert.Equal("N00/0/Oslo", Show(g, 1));

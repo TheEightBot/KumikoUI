@@ -270,10 +270,10 @@ public class KumikoTreeGridTests
         var tree = NewFolders(expanded: false);
         var log = new List<string>();
         bool cancel = false;
-        tree.NodeExpanding += (s, e) => { log.Add("expanding " + Name(s, e.Item)); e.Cancel = cancel; };
-        tree.NodeExpanded += (s, e) => log.Add("expanded " + Name(s, e.Item));
-        tree.NodeCollapsing += (s, e) => { log.Add("collapsing " + Name(s, e.Item)); e.Cancel = cancel; };
-        tree.NodeCollapsed += (s, e) => log.Add("collapsed " + Name(s, e.Item));
+        tree.NodeExpanding += (s, e) => { log.Add("expanding " + Name(s, e.DataItem)); e.Cancel = cancel; };
+        tree.NodeExpanded += (s, e) => log.Add("expanded " + Name(s, e.DataItem));
+        tree.NodeCollapsing += (s, e) => { log.Add("collapsing " + Name(s, e.DataItem)); e.Cancel = cancel; };
+        tree.NodeCollapsed += (s, e) => log.Add("collapsed " + Name(s, e.DataItem));
 
         Assert.False(tree.IsExpanded(s_a));
         Assert.True(tree.Expand(s_a));

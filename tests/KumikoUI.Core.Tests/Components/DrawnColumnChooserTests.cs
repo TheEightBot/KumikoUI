@@ -185,8 +185,8 @@ public class DrawnColumnChooserTests
     {
         var f = new Fixture(x =>
         {
-            x.Age.AllowHide = false;
-            x.City.AllowHide = false;
+            x.Age.AllowHiding = false;
+            x.City.AllowHiding = false;
             x.City.IsVisible = false;
         });
 

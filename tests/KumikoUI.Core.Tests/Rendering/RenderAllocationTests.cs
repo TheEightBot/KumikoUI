@@ -392,7 +392,7 @@ public class RenderAllocationTests
     {
         // The bar of the edited row, and the message of a refused row at its cell (#351).
         var grid = CreateGrid(featured: true);
-        var edit = new KumikoUI.Core.Editing.EditSession { RowEditMode = KumikoUI.Core.Editing.KumikoRowEditMode.Row };
+        var edit = new KumikoUI.Core.Editing.EditSession { EditCommitUnit = KumikoUI.Core.Editing.KumikoEditCommitUnit.Row };
         edit.RowValidating += (_, e) => e.Result = KumikoUI.Core.Editing.CellValidationResult.Error("no");
         int column = grid.Source.Columns.ToList().FindIndex(c => c.ColumnType == KumikoColumnType.Boolean);
         int row = Enumerable.Range(0, 50).First(r => !grid.Source.IsNonDataRow(r));

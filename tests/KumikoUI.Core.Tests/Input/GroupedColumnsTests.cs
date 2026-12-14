@@ -152,13 +152,15 @@ public class GroupedColumnsTests
     }
 
     [Fact]
-    public void Copying_LeavesTheColumnOut_AndExportingWritesIt()
+    public void CopyingAndExporting_LeaveTheColumnOut()
     {
         var g = Grid();
         Group(g, "City");
         string copied = KumikoTsvFormatter.Format(g.Source, new[] { 1 }, includeHeaders: true);
         Assert.StartsWith("Name\tAge\tDept\tScore", copied);
-        Assert.StartsWith("Name,Age,City,Dept,Score", g.Source.ExportToCsvString());
+        Assert.StartsWith("Name,Age,Dept,Score", g.Source.ExportToCsvString());
+        Assert.StartsWith("Name,Age,City,Dept,Score",
+            g.Source.ExportToCsvString(new KumikoUI.Core.Export.KumikoExportOptions { IncludeHiddenColumns = true }));
     }
 
     [Fact]

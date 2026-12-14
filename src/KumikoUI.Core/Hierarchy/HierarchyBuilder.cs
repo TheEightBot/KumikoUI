@@ -106,7 +106,7 @@ internal static class HierarchyBuilder
         while (stack.TryPop(out var node))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var children = binding.GetChildren(node.Item);
+            var children = binding.GetChildren(node.DataItem);
             node.ObservedChildren = children as INotifyCollectionChanged;
             node.Relation = children;
             if (children is null)
@@ -158,7 +158,7 @@ internal static class HierarchyBuilder
         foreach (var node in all)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var parentId = binding.GetParentId(node.Item);
+            var parentId = binding.GetParentId(node.DataItem);
             node.Relation = parentId;
             if (parentId is null)
             {
@@ -171,7 +171,7 @@ internal static class HierarchyBuilder
             }
             else
             {
-                result.Issues.Add(new KumikoHierarchyIssue(KumikoHierarchyIssueKind.Orphan, node.Item, null));
+                result.Issues.Add(new KumikoHierarchyIssue(KumikoHierarchyIssueKind.Orphan, node.DataItem, null));
                 result.AllRoots.Add(node);
             }
         }
@@ -191,7 +191,7 @@ internal static class HierarchyBuilder
                 cursor = cursor.Parent!; // unreached nodes always have a parent, or they would be roots
             cursor.Parent!.AllChildren!.Remove(cursor);
             cursor.Parent = null;
-            result.Issues.Add(new KumikoHierarchyIssue(KumikoHierarchyIssueKind.Cycle, cursor.Item, null));
+            result.Issues.Add(new KumikoHierarchyIssue(KumikoHierarchyIssueKind.Cycle, cursor.DataItem, null));
             result.AllRoots.Add(cursor);
             Reach(cursor);
         }
@@ -238,7 +238,7 @@ internal static class HierarchyBuilder
 
         siblings.Sort((a, b) =>
         {
-            int c = comparer.Compare(a.Item, b.Item);
+            int c = comparer.Compare(a.DataItem, b.DataItem);
             return c != 0 ? c : a.Ordinal.CompareTo(b.Ordinal);
         });
     }
@@ -277,7 +277,7 @@ internal static class HierarchyBuilder
     /// <summary>Recomputes one node's match, visibility and visible children from its (already decided) children.</summary>
     internal static void UpdateVisibility(KumikoHierarchyNode node, Predicate<object>? filter)
     {
-        node.IsMatch = filter is null || filter(node.Item);
+        node.IsMatch = filter is null || filter(node.DataItem);
         if (node.AllChildren is { } children)
         {
             node.VisibleChildren = VisibleOf(children, filter);

@@ -264,7 +264,7 @@ public partial class KumikoDataGrid
     public double RowHeight
     {
         get => (double)GetValue(RowHeightProperty);
-        set => SetValue(RowHeightProperty, value);
+        set => SetStyleValue(RowHeightProperty, value);
     }
 
     private static void OnRowHeightChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -287,7 +287,7 @@ public partial class KumikoDataGrid
     public double HeaderHeight
     {
         get => (double)GetValue(HeaderHeightProperty);
-        set => SetValue(HeaderHeightProperty, value);
+        set => SetStyleValue(HeaderHeightProperty, value);
     }
 
     private static void OnHeaderHeightChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

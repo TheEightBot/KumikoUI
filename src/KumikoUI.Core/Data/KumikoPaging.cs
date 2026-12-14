@@ -40,6 +40,12 @@ public enum KumikoPageChangeReason
 
     /// <summary>The page size changed; the new page is the one that holds the first row of the old one.</summary>
     PageSizeChanged,
+
+    /// <summary>
+    /// The items were replaced, or the rows now end before the page. Only <see cref="KumikoPager.PageChanged"/> reports it:
+    /// it cannot be canceled.
+    /// </summary>
+    RowsChanged,
 }
 
 /// <summary>Where the grid draws its pager.</summary>
@@ -86,12 +92,22 @@ public sealed class KumikoPageChangedEventArgs : EventArgs
     /// <param name="pageIndex">The zero-based page now shown.</param>
     /// <param name="pageCount">The number of pages, or -1 when unknown.</param>
     /// <param name="rowsOnPage">The number of rows on the page.</param>
-    public KumikoPageChangedEventArgs(int pageIndex, int pageCount, int rowsOnPage)
+    /// <param name="oldPageIndex">The zero-based page shown before.</param>
+    /// <param name="reason">Why the page changed.</param>
+    public KumikoPageChangedEventArgs(int pageIndex, int pageCount, int rowsOnPage, int oldPageIndex, KumikoPageChangeReason reason)
     {
+        OldPageIndex = oldPageIndex;
+        Reason = reason;
         PageIndex = pageIndex;
         PageCount = pageCount;
         RowsOnPage = rowsOnPage;
     }
+
+    /// <summary>The zero-based page shown before.</summary>
+    public int OldPageIndex { get; }
+
+    /// <summary>Why the page changed: the last reason, when several changes led to the page now shown.</summary>
+    public KumikoPageChangeReason Reason { get; }
 
     /// <summary>The zero-based page now shown.</summary>
     public int PageIndex { get; }

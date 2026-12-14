@@ -7,6 +7,10 @@ namespace KumikoUI.Core.Models;
 // source's thread, so the view returned here is never kept.
 public partial class KumikoSource
 {
+    /// <summary>The key text of the group of <paramref name="description"/> that <paramref name="item"/> belongs to.</summary>
+    internal string GetGroupKeyText(GroupDescription description, object item) =>
+        ComputeGroupKey(description, FindColumnByValueName(description.PropertyName), item).DisplayText;
+
     /// <summary>
     /// The view an export of <paramref name="rows"/> in <paramref name="layout"/> reads: the published view when it
     /// already is what the export needs, otherwise a view built on the side (the live view is not touched) with every

@@ -18,7 +18,7 @@ namespace KumikoUI.Core.Components;
 /// order within each pane, with hidden columns in their place. A column moves only within its pane, and a column
 /// whose <see cref="KumikoColumn.AllowReorder"/> is false has no grip. While a search is active the grips are dimmed
 /// and the list cannot be reordered. The last visible column's box, and the box of a visible column whose
-/// <see cref="KumikoColumn.AllowHide"/> is false, are disabled. Frozen columns show a pin, and a sorted or filtered
+/// <see cref="KumikoColumn.AllowHiding"/> is false, are disabled. Frozen columns show a pin, and a sorted or filtered
 /// column its sort or filter glyph, so a hidden column that still orders or filters the rows can be told apart.
 /// </para>
 /// <para>
@@ -614,7 +614,7 @@ public sealed partial class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
 
         // The box: checked when the column is visible, disabled when the user may not change it
         bool isChecked = column.IsVisible;
-        bool enabled = !isChecked || (column.AllowHide && visibleData > 1 && !column.HiddenByGrouping); // grouped away: nothing to hide (#382)
+        bool enabled = !isChecked || (column.AllowHiding && visibleData > 1 && !column.HiddenByGrouping); // grouped away: nothing to hide (#382)
         var box = new KumikoRect(row.X + GripWidth, centerY - CheckboxSize / 2, CheckboxSize, CheckboxSize);
         var boxColor = !enabled ? DisabledColor : isChecked ? AccentColor : BorderColor;
         if (isChecked)

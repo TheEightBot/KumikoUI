@@ -15,6 +15,15 @@ internal sealed class ExportGroup
         Title = caption == null ? title : title + caption;
     }
 
+    /// <summary>A level of the groups a pinned row would be in: it has a key, but no header.</summary>
+    public ExportGroup(int level, string keyText, ExportGroup? parent)
+    {
+        Level = level;
+        KeyText = keyText;
+        Parent = parent;
+        Title = string.Empty;
+    }
+
     public int Level { get; }
 
     public ExportGroup? Parent { get; }

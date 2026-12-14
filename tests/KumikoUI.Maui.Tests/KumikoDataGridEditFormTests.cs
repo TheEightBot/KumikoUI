@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using KumikoUI.Core.Data;
 using KumikoUI.Core.Editing;
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Models;
@@ -55,6 +56,35 @@ public class KumikoDataGridEditFormTests
         h.Grid.EditMode = KumikoEditMode.Form;
 
         Assert.Equal(KumikoEditMode.Form, h.Grid.EditSession.EditMode);
+    }
+
+    private sealed class Rows : IKumikoVirtualSource
+    {
+        public Task<int> GetCountAsync(KumikoQuery query, CancellationToken cancellationToken) => Task.FromResult(1);
+
+        public Task<IReadOnlyList<object>> GetRangeAsync(int startIndex, int count, KumikoQuery query, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<object>>([new Person { Name = "Alice" }]);
+    }
+
+    [Fact]
+    public void ARowThatGoes_WhileItsFormIsRefused_IsShownAndAnnouncedByThePage()
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        var h = new Harness();
+        h.Grid.VirtualSource = new Rows();
+        h.Grid.DataSource.VirtualRowsOrNull!.ObserveFrame(0, 0, 0);
+        h.Grid.EditSession.CellValidator = (_, _, _) => CellValidationResult.Error("No.");
+        Assert.True(h.Grid.ShowEditForm(h.Grid.DataSource.GetItem(0)));
+        var announced = new List<string>();
+        h.Page.SaveRefused += (_, message) => announced.Add(message);
+        h.Find<Entry>()[0].Text = "Bob";
+
+        h.Grid.DataSource.ToggleSort(h.Grid.DataSource.Columns[0]);
+
+        Assert.True(h.Page.Form.IsOpen);
+        Assert.Empty(h.Dismissed);
+        Assert.Equal(KumikoStrings.Default.EditFormRowGone, Assert.Single(announced));
+        Assert.Contains(h.Find<Label>(), label => label.IsVisible && label.Text == KumikoStrings.Default.EditFormRowGone);
     }
 
     [Fact]
@@ -144,7 +174,7 @@ public class KumikoDataGridEditFormTests
         h.Grid.InputController.HandleKey(new KumikoKeyEventArgs { Key = KumikoKey.F2 },
             new ScrollState { ViewportWidth = 600, ViewportHeight = 400 }, h.Grid.Selection, h.Grid.GridStyle, h.Grid.DataSource);
 
-        Assert.Same(h.People[1], h.Page.Form.Item);
+        Assert.Same(h.People[1], h.Page.Form.DataItem);
         Assert.False(h.Grid.EditSession.IsEditing);
     }
 

@@ -42,7 +42,7 @@ public class KumikoDataGridNewRowTests
         object? parameter = null;
         var committed = new List<object>();
         grid.AddingNewItem += (_, e) => e.NewItem = item;
-        grid.NewItemCommitted += (_, e) => committed.Add(e.Item);
+        grid.NewItemCommitted += (_, e) => committed.Add(e.DataItem);
         grid.NewItemCommittedCommand = new Command<object>(e => parameter = e);
 
         Assert.True(grid.BeginAddNew());
@@ -51,7 +51,7 @@ public class KumikoDataGridNewRowTests
 
         Assert.Same(item, people[1]);
         Assert.Same(item, Assert.Single(committed));
-        Assert.Same(item, Assert.IsType<KumikoNewItemCommittedEventArgs>(parameter).Item);
+        Assert.Same(item, Assert.IsType<KumikoNewItemCommittedEventArgs>(parameter).DataItem);
     }
 
     [Theory]

@@ -180,6 +180,7 @@ internal static class KumikoStringsPtBr
         EditFormChecked = "Marcado",
         EditFormUnchecked = "Desmarcado",
         EditFormCannotAdd = "Não foi possível adicionar o registro.",
+        EditFormRowGone = "As linhas foram carregadas novamente, portanto este formulário não pode mais ser salvo. Cancele e abra o registro novamente.",
         AnnounceEditFormSaved = "Salvo",
         // #376 input masks
         EnterCompleteValue = "Digite um valor completo.",
@@ -263,6 +264,7 @@ internal static class KumikoStringsPtBr
         RowLoading = "Carregando",
         AnnounceLoading = "Carregando",
         FilterLoadedValuesOnly = "Somente valores das linhas carregadas",
+        FilterValuesTruncated = "Nem todos os valores estão listados",
         AnnouncePageChanged = "Página {0} de {1}, linhas {2} a {3}.",
         AnnouncePageChangedUnknownTotal = "Página {0}, linhas {1} a {2}.",
 

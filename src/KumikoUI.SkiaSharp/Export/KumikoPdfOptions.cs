@@ -17,8 +17,8 @@ public sealed record KumikoPdfOptions
     /// <summary>Which way round the paper is used. Default <see cref="KumikoPageOrientation.Auto"/>.</summary>
     public KumikoPageOrientation Orientation { get; init; } = KumikoPageOrientation.Auto;
 
-    /// <summary>The margin on every side of the page, in points. Default 36 (half an inch).</summary>
-    public float Margins { get; init; } = 36f;
+    /// <summary>The margins of the page, in points: one number for every side, or a value per side. Default 36 (half an inch).</summary>
+    public KumikoPageMargins Margins { get; init; } = 36f;
 
     /// <summary>How the columns are fitted to the page width. Default <see cref="KumikoPdfColumnFitting.ShrinkToFit"/>.</summary>
     public KumikoPdfColumnFitting ColumnFitting { get; init; } = KumikoPdfColumnFitting.ShrinkToFit;

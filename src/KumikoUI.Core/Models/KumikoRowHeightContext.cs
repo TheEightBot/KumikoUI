@@ -6,8 +6,8 @@ namespace KumikoUI.Core.Models;
 /// </summary>
 internal interface IRowContentMeasurer
 {
-    /// <summary>The <see cref="KumikoRowHeightMode.Auto"/> height of <paramref name="row"/>, clamped to the style's limits.</summary>
-    float MeasureContentHeight(int row, object item);
+    /// <summary>The <see cref="KumikoRowHeightMode.Auto"/> height of <paramref name="rowIndex"/>, clamped to the style's limits.</summary>
+    float MeasureContentHeight(int rowIndex, object dataItem);
 }
 
 /// <summary>
@@ -18,11 +18,11 @@ public readonly struct KumikoRowHeightContext
     private readonly IRowContentMeasurer? _measurer;
     private readonly float _scale = 1f; // of the grid's text (#367): the app sees and returns heights without it
 
-    internal KumikoRowHeightContext(object item, int row, KumikoRowHeightMode mode, float defaultHeight,
+    internal KumikoRowHeightContext(object dataItem, int rowIndex, KumikoRowHeightMode mode, float defaultHeight,
         IRowContentMeasurer? measurer)
     {
-        Item = item;
-        Row = row;
+        DataItem = dataItem;
+        RowIndex = rowIndex;
         Mode = mode;
         DefaultHeight = defaultHeight;
         _measurer = measurer;
@@ -39,10 +39,10 @@ public readonly struct KumikoRowHeightContext
     internal KumikoRowHeightContext Unscaled(float scale) => new(this, scale);
 
     /// <summary>The row's data item.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
 
     /// <summary>The row's index in the flat view; it changes with sorting, filtering and grouping.</summary>
-    public int Row { get; }
+    public int RowIndex { get; }
 
     /// <summary>The grid's <see cref="KumikoStyle.RowHeightMode"/>.</summary>
     public KumikoRowHeightMode Mode { get; }
@@ -58,5 +58,5 @@ public readonly struct KumikoRowHeightContext
     /// for a context the grid did not create.
     /// </summary>
     /// <returns>The row's content height in pixels.</returns>
-    public float MeasureContentHeight() => _measurer is { } measurer ? measurer.MeasureContentHeight(Row, Item) / _scale : DefaultHeight;
+    public float MeasureContentHeight() => _measurer is { } measurer ? measurer.MeasureContentHeight(RowIndex, DataItem) / _scale : DefaultHeight;
 }

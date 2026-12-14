@@ -10,7 +10,7 @@ namespace KumikoUI.Core.Data;
 public sealed class KumikoRemoteSource : IKumikoRemoteSource, IKumikoDistinctValuesSource
 {
     private readonly Func<KumikoRemoteRequest, CancellationToken, Task<KumikoRemoteResult>> _query;
-    private readonly Func<string, KumikoQuery, CancellationToken, Task<IReadOnlyList<string>>>? _distinctValues;
+    private readonly Func<string, KumikoQuery, CancellationToken, Task<KumikoDistinctValuesResult>>? _distinctValues;
 
     /// <summary>Creates a source.</summary>
     /// <param name="capabilities">What <paramref name="query"/> does on the server.</param>
@@ -23,7 +23,7 @@ public sealed class KumikoRemoteSource : IKumikoRemoteSource, IKumikoDistinctVal
     public KumikoRemoteSource(
         KumikoRemoteCapabilities capabilities,
         Func<KumikoRemoteRequest, CancellationToken, Task<KumikoRemoteResult>> query,
-        Func<string, KumikoQuery, CancellationToken, Task<IReadOnlyList<string>>>? distinctValues = null)
+        Func<string, KumikoQuery, CancellationToken, Task<KumikoDistinctValuesResult>>? distinctValues = null)
     {
         ArgumentNullException.ThrowIfNull(query);
         _query = query;
@@ -42,7 +42,7 @@ public sealed class KumikoRemoteSource : IKumikoRemoteSource, IKumikoDistinctVal
 
     /// <inheritdoc />
     /// <exception cref="NotSupportedException">No distinct-values delegate was supplied.</exception>
-    public Task<IReadOnlyList<string>> GetDistinctValuesAsync(string propertyName, KumikoQuery query,
+    public Task<KumikoDistinctValuesResult> GetDistinctValuesAsync(string propertyName, KumikoQuery query,
         CancellationToken cancellationToken) =>
         _distinctValues is { } values
             ? values(propertyName, query, cancellationToken)

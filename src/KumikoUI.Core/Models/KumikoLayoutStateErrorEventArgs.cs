@@ -9,12 +9,12 @@ public sealed class KumikoLayoutStateErrorEventArgs : EventArgs
     /// <summary>Initializes a new instance of the <see cref="KumikoLayoutStateErrorEventArgs"/> class.</summary>
     /// <param name="operation">The step that failed.</param>
     /// <param name="key">The <c>LayoutStateKey</c> in use.</param>
-    /// <param name="exception">What went wrong.</param>
-    public KumikoLayoutStateErrorEventArgs(KumikoLayoutStateOperation operation, string key, Exception exception)
+    /// <param name="error">What went wrong.</param>
+    public KumikoLayoutStateErrorEventArgs(KumikoLayoutStateOperation operation, string key, Exception error)
     {
         Operation = operation;
         Key = key;
-        Exception = exception;
+        Error = error;
     }
 
     /// <summary>The step that failed.</summary>
@@ -24,5 +24,5 @@ public sealed class KumikoLayoutStateErrorEventArgs : EventArgs
     public string Key { get; }
 
     /// <summary>What went wrong, for example the <see cref="System.Text.Json.JsonException"/> of a corrupt saved layout.</summary>
-    public Exception Exception { get; }
+    public Exception Error { get; }
 }

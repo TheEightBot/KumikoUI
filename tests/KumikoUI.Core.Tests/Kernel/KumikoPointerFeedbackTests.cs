@@ -47,7 +47,7 @@ public class KumikoTransitionTests
     [Fact]
     public void Update_EasesOutToTheEnd_ThenStops()
     {
-        var t = new KumikoTransition(100);
+        var t = new KumikoTransition(TimeSpan.FromMilliseconds(100));
         Assert.False(t.IsRunning);
         Assert.Equal(1f, t.Progress);
 
@@ -63,7 +63,7 @@ public class KumikoTransitionTests
     [Fact]
     public void Stop_EndsItWhereItIs()
     {
-        var t = new KumikoTransition(100);
+        var t = new KumikoTransition(TimeSpan.FromMilliseconds(100));
         t.Start();
         t.Stop();
         Assert.False(t.Update(16));
@@ -71,11 +71,10 @@ public class KumikoTransitionTests
     }
 
     [Theory]
-    [InlineData(0f)]
-    [InlineData(-5f)]
-    [InlineData(float.NaN)]
-    public void ADurationThatIsNotPositive_Throws(float duration) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new KumikoTransition(duration));
+    [InlineData(0)]
+    [InlineData(-5)]
+    public void ADurationThatIsNotPositive_Throws(int milliseconds) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new KumikoTransition(TimeSpan.FromMilliseconds(milliseconds)));
 
     [Fact]
     public void EaseOut_ClampsItsInput()

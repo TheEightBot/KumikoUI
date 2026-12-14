@@ -125,8 +125,12 @@ public partial class KumikoDataGrid
     /// when the grid is not attached, or while the restore has not finished (so a layout that was never read cannot
     /// replace the saved one with the defaults).
     /// </summary>
+    /// <param name="cancellationToken">
+    /// Goes to the store and ends the wait. A layout whose write it stopped stays unsaved until the next automatic save.
+    /// </param>
     /// <returns>A task that completes when the layout has been written.</returns>
-    public Task SaveLayoutStateAsync() => _layoutAutoSave.FlushAsync();
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public Task SaveLayoutStateAsync(CancellationToken cancellationToken = default) => _layoutAutoSave.FlushAsync(cancellationToken);
 
     // The handler connected: restore once. Called before the surface draws its first frame.
     internal void AttachLayoutAutoSave() => _layoutAutoSave.Attach();

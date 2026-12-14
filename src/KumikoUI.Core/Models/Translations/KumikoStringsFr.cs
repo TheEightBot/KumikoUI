@@ -180,6 +180,7 @@ internal static class KumikoStringsFr
         EditFormChecked = "Coché",
         EditFormUnchecked = "Non coché",
         EditFormCannotAdd = "Impossible d'ajouter l'enregistrement.",
+        EditFormRowGone = "Les lignes ont été rechargées et ce formulaire ne peut plus être enregistré. Annulez et ouvrez de nouveau l'enregistrement.",
         AnnounceEditFormSaved = "Enregistré",
         // #376 input masks
         EnterCompleteValue = "Saisissez une valeur complète.",
@@ -263,6 +264,7 @@ internal static class KumikoStringsFr
         RowLoading = "Chargement",
         AnnounceLoading = "Chargement",
         FilterLoadedValuesOnly = "Valeurs des lignes chargées uniquement",
+        FilterValuesTruncated = "Toutes les valeurs ne sont pas listées",
         AnnouncePageChanged = "Page {0} sur {1}, lignes {2} à {3}.",
         AnnouncePageChangedUnknownTotal = "Page {0}, lignes {1} à {2}.",
 

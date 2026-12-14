@@ -21,7 +21,7 @@ public class CellSelectionReconcileTests
     }
 
     private static IEnumerable<string> Cells(KumikoSelectionModel s) =>
-        s.CellSelection.EnumerateCells().Select(c => $"{((Row)c.Item).Id}{c.Column.Header}").Order();
+        s.CellSelection.EnumerateCells().Select(c => $"{((Row)c.DataItem).Id}{c.Column.Header}").Order();
 
     [Fact]
     public void Sort_KeepsTheSameCells_AndSortingBackJoinsTheRange()
@@ -72,7 +72,7 @@ public class CellSelectionReconcileTests
     public void Group_SpansTheHeaders_AndCollapseDropsTheRowsInside()
     {
         var (source, s, _, _) = Grid(6);
-        s.SelectColumns(0, 0, add: false);
+        s.SelectDisplayColumns(0, 0);
         s.SetSelectedRanges(new[] { new KumikoCellRange(0, 5, 0, 0) });
 
         source.AddGroupDescription(new GroupDescription("Group")); // x: 0 2 4, y: 1 3 5
@@ -112,7 +112,7 @@ public class CellSelectionReconcileTests
     public void WholeAxes_FollowTheView()
     {
         var (source, s, items, columns) = Grid(3);
-        s.SelectColumns(1, 1, add: false);
+        s.SelectDisplayColumns(1, 1);
         items.Add(new Row(50, "x"));
         Assert.Equal(4, s.CellSelection.CellCount);
         Assert.True(s.IsCellSelected(items[3], columns[1]));
@@ -121,7 +121,7 @@ public class CellSelectionReconcileTests
         source.SetFilter(null);
         Assert.Equal(4, s.CellSelection.CellCount);
 
-        s.SelectRows(1, 1, add: false);
+        s.SelectRows(1, 1);
         columns[3].IsVisible = false;
         Assert.Equal(3, s.CellSelection.CellCount);
         columns[3].IsVisible = true;
@@ -222,7 +222,7 @@ public class CellSelectionReconcileTests
             {
                 s.SetSelectedRanges(Enumerable.Range(0, 3).Select(_ =>
                     new KumikoCellRange(random.Next(source.RowCount), random.Next(source.RowCount), random.Next(4), random.Next(4))));
-                expected = s.CellSelection.EnumerateCells().Select(c => ((Row)c.Item, c.Column)).ToHashSet();
+                expected = s.CellSelection.EnumerateCells().Select(c => ((Row)c.DataItem, c.Column)).ToHashSet();
             }
             Select();
 
@@ -245,7 +245,7 @@ public class CellSelectionReconcileTests
                 var rows = Enumerable.Range(0, source.RowCount).Where(r => !source.IsNonDataRow(r)).Select(r => (Row)source.GetItem(r)).ToHashSet();
                 expected.RemoveWhere(cell => !rows.Contains(cell.Item1) || !cell.Item2.IsVisible);
                 Assert.Equal(expected.Select(c => (c.Item1.Id, c.Item2.Header)).Order(),
-                    s.CellSelection.EnumerateCells().Select(c => (((Row)c.Item).Id, c.Column.Header)).Order());
+                    s.CellSelection.EnumerateCells().Select(c => (((Row)c.DataItem).Id, c.Column.Header)).Order());
                 Assert.Equal(expected.Count, s.CellSelection.CellCount);
             }
         }

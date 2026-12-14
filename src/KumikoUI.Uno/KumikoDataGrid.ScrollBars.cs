@@ -34,7 +34,7 @@ public partial class KumikoDataGrid
     public KumikoScrollBarVisibility VerticalScrollBarVisibility
     {
         get => (KumikoScrollBarVisibility)GetValue(VerticalScrollBarVisibilityProperty);
-        set => SetValue(VerticalScrollBarVisibilityProperty, value);
+        set => SetStyleValue(VerticalScrollBarVisibilityProperty, value);
     }
 
     /// <summary>Identifies the <see cref="HorizontalScrollBarVisibility"/> dependency property.</summary>
@@ -57,6 +57,6 @@ public partial class KumikoDataGrid
     public KumikoScrollBarVisibility HorizontalScrollBarVisibility
     {
         get => (KumikoScrollBarVisibility)GetValue(HorizontalScrollBarVisibilityProperty);
-        set => SetValue(HorizontalScrollBarVisibilityProperty, value);
+        set => SetStyleValue(HorizontalScrollBarVisibilityProperty, value);
     }
 }

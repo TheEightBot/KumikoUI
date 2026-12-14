@@ -18,7 +18,7 @@ public sealed class KumikoExportColumn
         {
             IsFrozen = column.IsFrozen;
             PropertyName = column.PropertyName ?? string.Empty;
-            Format = column.Format;
+            Format = column.DisplayFormat;
             Width = column.Width;
             TextAlignment = column.TextAlignment;
             ColumnType = column.ColumnType;
@@ -43,7 +43,10 @@ public sealed class KumikoExportColumn
     /// <summary>The column's property name (case as given), or empty.</summary>
     public string PropertyName { get; }
 
-    /// <summary>The column's .NET format string (<see cref="KumikoColumn.Format"/>), or <c>null</c>.</summary>
+    /// <summary>
+    /// The .NET format string the grid shows the column's values with: its <see cref="KumikoColumn.Format"/>, else the
+    /// default of a <see cref="KumikoColumnType.Time"/> ("t") or <see cref="KumikoColumnType.DateTime"/> ("g") column, else <c>null</c>.
+    /// </summary>
     public string? Format { get; }
 
     /// <summary>The column's width in the grid, in device-independent units.</summary>

@@ -20,10 +20,10 @@ public partial class KumikoDataGrid
     /// </summary>
     /// <param name="destination">A writable stream, written from its current position; it need not be seekable and is not closed.</param>
     /// <param name="options">
-    /// What to draw. The control's size, scroll offsets and selection replace the corresponding members of the options
+    /// What to draw. The control's size, scroll offsets, selection and renderer settings replace the corresponding members of the options
     /// (<see cref="KumikoImageExportOptions.ViewportWidth"/>, <see cref="KumikoImageExportOptions.ViewportHeight"/>,
     /// <see cref="KumikoImageExportOptions.OffsetX"/>, <see cref="KumikoImageExportOptions.OffsetY"/>,
-    /// <see cref="KumikoImageExportOptions.SelectionModel"/>). With <see langword="null"/> the image is the viewport at the
+    /// <see cref="KumikoImageExportOptions.SelectionModel"/>, <see cref="KumikoImageExportOptions.Renderer"/>). With <see langword="null"/> the image is the viewport at the
     /// display's density, so it is as sharp as the screen.
     /// </param>
     /// <param name="cancellationToken">Cancels the export before it draws and before it writes.</param>
@@ -37,7 +37,14 @@ public partial class KumikoDataGrid
         options ??= new KumikoImageExportOptions { Scale = ExportDensity() };
         if (_scroll.ViewportWidth > 0 && _scroll.ViewportHeight > 0)
             options = options with { ViewportWidth = _scroll.ViewportWidth, ViewportHeight = _scroll.ViewportHeight };
-        options = options with { OffsetX = _scroll.OffsetX, OffsetY = _scroll.OffsetY, SelectionModel = _selection, CellReadOnlyResolver = _editSession.CellReadOnlyResolver };
+        options = options with
+        {
+            OffsetX = _scroll.OffsetX,
+            OffsetY = _scroll.OffsetY,
+            SelectionModel = _selection,
+            CellReadOnlyResolver = _editSession.CellReadOnlyResolver,
+            Renderer = _renderer,
+        };
         return KumikoImageExporter.ExportToImageAsync(_dataSource, _style, destination, options, _imageCache, cancellationToken);
     }
 

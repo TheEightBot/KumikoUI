@@ -152,8 +152,11 @@ internal sealed class XlsxSheetWriter
                 WriteSerial(x, c, number, XlsxDates.TimeFraction(time.Ticks), Xf(xfs, styleBase + (int)XlsxValueKind.Time), Xf(xfs, styleBase), value, column);
                 return;
             case TimeSpan span:
+                // A time column shows a span within a day as a time of day, as the grid does.
+                var spanKind = column.ColumnType == KumikoColumnType.Time && span >= TimeSpan.Zero && span < TimeSpan.FromDays(1)
+                    ? XlsxValueKind.Time : XlsxValueKind.Duration;
                 WriteSerial(x, c, number, span.Ticks >= 0 ? (double)span.Ticks / TimeSpan.TicksPerDay : null,
-                    Xf(xfs, styleBase + (int)XlsxValueKind.Duration), Xf(xfs, styleBase), value, column);
+                    Xf(xfs, styleBase + (int)spanKind), Xf(xfs, styleBase), value, column);
                 return;
         }
 

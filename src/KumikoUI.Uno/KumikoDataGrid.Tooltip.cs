@@ -54,16 +54,16 @@ public partial class KumikoDataGrid
     /// <summary>Identifies the <see cref="TooltipDelay"/> dependency property.</summary>
     public static readonly DependencyProperty TooltipDelayProperty =
         DependencyProperty.Register(
-            nameof(TooltipDelay), typeof(int), typeof(KumikoDataGrid),
-            new PropertyMetadata(600, (d, e) => ((KumikoDataGrid)d)._inputController.TooltipDelay = (int)e.NewValue));
+            nameof(TooltipDelay), typeof(TimeSpan), typeof(KumikoDataGrid),
+            new PropertyMetadata(KumikoInputController.DefaultTooltipDelay, (d, e) => ((KumikoDataGrid)d)._inputController.TooltipDelay = (TimeSpan)e.NewValue));
 
     /// <summary>
-    /// Milliseconds the pointer must rest on a cell or header before its tooltip shows. Moving within the same cell does
-    /// not restart it. Default 600; negative values are treated as 0.
+    /// How long the pointer must rest on a cell or header before its tooltip shows. Moving within the same cell does
+    /// not restart it. Default 600 ms; a negative value is treated as zero. In XAML: <c>0:0:0.6</c>.
     /// </summary>
-    public int TooltipDelay
+    public TimeSpan TooltipDelay
     {
-        get => (int)GetValue(TooltipDelayProperty);
+        get => (TimeSpan)GetValue(TooltipDelayProperty);
         set => SetValue(TooltipDelayProperty, value);
     }
 

@@ -43,9 +43,9 @@ public sealed class KumikoRowDetails
         set
         {
             if (ReferenceEquals(field, value)) return;
-            if (field is IInteractiveRowDetailsRenderer old) old.RedrawRequested -= OnRendererRedrawRequested;
+            if (field is IKumikoInteractiveRowDetailsRenderer old) old.RedrawRequested -= OnRendererRedrawRequested;
             field = value;
-            if (value is IInteractiveRowDetailsRenderer interactive) interactive.RedrawRequested += OnRendererRedrawRequested;
+            if (value is IKumikoInteractiveRowDetailsRenderer interactive) interactive.RedrawRequested += OnRendererRedrawRequested;
             OnHeightsChanged();
         }
     }

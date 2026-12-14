@@ -250,13 +250,13 @@ public class CellReadOnlyResolverTests
     {
         var grid = new InputGrid(3);
         object? seen = null;
-        grid.Edit.CellBeginEdit += (_, e) => seen = e.Item;
+        grid.Edit.CellBeginEdit += (_, e) => seen = e.DataItem;
         grid.Select(2, 0);
         grid.Key(KumikoKey.F2);
         Assert.Same(grid.Items[2], seen);
 
         var (flagGrid, flags, _) = Flags();
-        flagGrid.Edit.CellBeginEdit += (_, e) => seen = e.Item;
+        flagGrid.Edit.CellBeginEdit += (_, e) => seen = e.DataItem;
         flagGrid.Tap(40, flagGrid.RowY(1));
         Assert.Same(flags[1], seen);
     }

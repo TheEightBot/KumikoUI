@@ -96,7 +96,7 @@ public class PasteTests
         Assert.Equal((0, 1, 2), (g.Items[0].Score, g.Items[1].Score, g.Items[2].Score));
         Assert.Equal((1, 1), (_pasting!.ClippedRows, _pasting.ClippedColumns));
         Assert.Equal(4, _pasted!.Changes.Count);
-        Assert.Equal(new KumikoCellChange(g.Items[1], g.Dept, "Ops", "a"), _pasted.Changes[0]);
+        Assert.Equal(new KumikoCellChange(g.Items[1], g.Dept) { OldValue = "Ops", NewValue = "a" }, _pasted.Changes[0]);
         Assert.Equal(new[] { "4 cells pasted" }, _said);
         Assert.Empty(g.Selection.SelectedRows);
     }
@@ -285,11 +285,11 @@ public class PasteTests
     public void SkipInvalid_WritesTheRest()
     {
         var g = Grid(3);
-        g.Input.PasteErrorBehavior = PasteErrorBehavior.SkipInvalid;
+        g.Input.PasteErrorBehavior = KumikoPasteErrorBehavior.SkipInvalid;
         g.Select(0, 0);
         Paste(g, "a\tx\nb\t2");
         Assert.Equal("a/20/Oslo b/2/Rome", Show(g, 2));
-        Assert.Same(g.Items[0], Assert.Single(_pasted!.InvalidCells).Item);
+        Assert.Same(g.Items[0], Assert.Single(_pasted!.InvalidCells).DataItem);
         Assert.Equal(3, _pasted.Changes.Count);
         Assert.Equal(new[] { "3 cells pasted" }, _said);
         Assert.False(g.Edit.IsEditing);
@@ -338,7 +338,7 @@ public class PasteTests
         public string this[string name] => From > To ? "The period ends before it starts" : "";
     }
 
-    private InputGrid PeriodGrid(out List<Period> periods, PasteErrorBehavior behavior)
+    private InputGrid PeriodGrid(out List<Period> periods, KumikoPasteErrorBehavior behavior)
     {
         var g = Grid();
         g.Input.PasteErrorBehavior = behavior;
@@ -352,7 +352,7 @@ public class PasteTests
     [Fact]
     public void TheItems_ValidateThemselves_WithAllValuesInPlace()
     {
-        var g = PeriodGrid(out var periods, PasteErrorBehavior.AbortAll);
+        var g = PeriodGrid(out var periods, KumikoPasteErrorBehavior.AbortAll);
         Paste(g, "5\t9\n6\t8"); // From alone would be past the old To
         Assert.Equal((5, 9, 6, 8), (periods[0].From, periods[0].To, periods[1].From, periods[1].To));
 
@@ -363,7 +363,7 @@ public class PasteTests
     [Fact]
     public void AnItemThatRefusesItsValues_GetsTheOldOnesBack_WhileOthersAreWritten()
     {
-        var g = PeriodGrid(out var periods, PasteErrorBehavior.SkipInvalid);
+        var g = PeriodGrid(out var periods, KumikoPasteErrorBehavior.SkipInvalid);
         Paste(g, "4\t3\n6\t8");
         Assert.Equal((1, 2, 6, 8), (periods[0].From, periods[0].To, periods[1].From, periods[1].To));
         Assert.Equal(2, _pasted!.InvalidCells.Count);
@@ -410,7 +410,7 @@ public class PasteTests
             },
         });
         g.Source.SetItems(items);
-        g.Input.PasteErrorBehavior = PasteErrorBehavior.SkipInvalid;
+        g.Input.PasteErrorBehavior = KumikoPasteErrorBehavior.SkipInvalid;
         g.Select(0, 0);
         Paste(g, "bob\n1\n7");
         Assert.Equal(new[] { 2, 1, 0 }, items.Select(i => i.Owner));
@@ -457,6 +457,26 @@ public class PasteTests
         }
         answer.SetResult("late");
         Assert.DoesNotContain(g.Items, item => item.Name == "late");
+    }
+
+    [Fact]
+    public async Task ACanceledPaste_PastesNothing_EvenWhenTheClipboardAnswers()
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        var g = Grid();
+        var answer = new TaskCompletionSource<string?>();
+        _clipboard.Read = () => answer.Task;
+        g.Select(0, 0);
+        using var cancellation = new CancellationTokenSource();
+        var paste = g.Input.PasteAsync(g.Scroll, g.Selection, g.Style, g.Source, cancellation.Token);
+
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => paste);
+        answer.SetResult("late");
+
+        Assert.DoesNotContain(g.Items, item => item.Name == "late");
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            g.Input.PasteAsync(g.Scroll, g.Selection, g.Style, g.Source, cancellation.Token));
     }
 
     [Fact]

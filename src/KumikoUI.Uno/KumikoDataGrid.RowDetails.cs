@@ -252,7 +252,7 @@ public partial class KumikoDataGrid
         return result;
     }
 
-    private void OnRowDetailsToggled(object? sender, KumikoRowDetailsChangedEventArgs e) => AnnounceRowDetails(e.Item);
+    private void OnRowDetailsToggled(object? sender, KumikoRowDetailsChangedEventArgs e) => AnnounceRowDetails(e.DataItem);
 
     private void OnRowDetailsExpandedForCommand(object? sender, KumikoRowDetailsChangedEventArgs e)
         => KumikoCommands.TryExecute(RowDetailsExpandedCommand, e);

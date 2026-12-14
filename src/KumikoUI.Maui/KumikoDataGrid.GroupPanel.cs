@@ -58,9 +58,9 @@ public partial class KumikoDataGrid
     /// Raised when the user drops a column header on the grouping panel, before the grid groups by the column. A handler
     /// may complete the new grouping level (a <see cref="GroupDescription.KeySelector"/>, say), or cancel the drop.
     /// </summary>
-    public event EventHandler<KumikoGroupingDropEventArgs>? GroupingDrop
+    public event EventHandler<KumikoGroupDroppingEventArgs>? GroupDropping
     {
-        add => _inputController.GroupingDrop += value;
-        remove => _inputController.GroupingDrop -= value;
+        add => _inputController.GroupDropping += value;
+        remove => _inputController.GroupDropping -= value;
     }
 }

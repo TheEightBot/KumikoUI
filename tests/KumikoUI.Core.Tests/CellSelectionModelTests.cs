@@ -1,3 +1,4 @@
+using KumikoUI.Core.Input;
 using KumikoUI.Core.Models;
 using KumikoUI.Core.Tests.Input;
 
@@ -16,7 +17,7 @@ public class CellSelectionModelTests
         });
 
     private static string Cells(KumikoSelectionModel s) =>
-        string.Join(" ", s.CellSelection.EnumerateCells().Select(c => $"{((InputGrid.Item)c.Item).Name}.{c.Column.Header}"));
+        string.Join(" ", s.CellSelection.EnumerateCells().Select(c => $"{((InputGrid.Item)c.DataItem).Name}.{c.Column.Header}"));
 
     // ── Unit and mode ──
 
@@ -31,6 +32,48 @@ public class CellSelectionModelTests
         Assert.Empty(g.Selection.SelectedRanges);
         Assert.True(g.Selection.IsCellSelected(1, 2));
         Assert.False(g.Selection.IsCellSelected(2, 2));
+    }
+
+    [Theory]
+    [InlineData(KumikoSelectionUnit.Row)]
+    [InlineData(KumikoSelectionUnit.Cell)]
+    public void SelectionChanged_TellsWhy(KumikoSelectionUnit unit)
+    {
+        var g = new InputGrid(5);
+        g.Selection.Unit = unit;
+        var reasons = new List<KumikoSelectionChangeReason>();
+        g.Selection.SelectionChanged += (_, e) => reasons.Add(e.Reason);
+
+        g.Tap(20, g.RowY(1));
+        g.Key(KumikoKey.Down);
+        g.Selection.SelectRows(0, 1);
+        g.Selection.SelectAll();
+        g.Source.SetItems(g.Items.Take(2).ToList()); // the other rows are gone
+
+        Assert.Equal(new[]
+        {
+            KumikoSelectionChangeReason.Pointer, KumikoSelectionChangeReason.Keyboard, KumikoSelectionChangeReason.Programmatic,
+            KumikoSelectionChangeReason.SelectAll, KumikoSelectionChangeReason.ViewChanged,
+        }, reasons);
+    }
+
+    [Fact]
+    public void SelectColumns_TakesColumns_InDisplayOrder()
+    {
+        var g = new InputGrid(5);
+        g.Selection.Unit = KumikoSelectionUnit.Cell;
+        var columns = g.Source.DisplayColumns.ToArray();
+
+        g.Selection.SelectColumns(columns[1], columns[0]);
+        var range = Assert.Single(g.Selection.SelectedRanges);
+        Assert.True(range is { SpansAllRows: true, FirstDisplayColumn: 0, LastDisplayColumn: 1 });
+
+        g.Selection.SelectColumns(columns[2], columns[2], KumikoSelectionOperation.Add);
+        Assert.Equal(2, g.Selection.SelectedRanges.Count);
+
+        g.Selection.SelectColumns(columns[2], new KumikoColumn { PropertyName = "Other" });
+        Assert.Equal(2, g.Selection.SelectedRanges.Count);
+        Assert.Throws<ArgumentNullException>(() => g.Selection.SelectColumns(null!, columns[0]));
     }
 
     [Fact]
@@ -314,8 +357,8 @@ public class CellSelectionModelTests
 
         g.Selection.SelectCell(1, 1);
         g.Selection.SelectCell(1, 1);
-        g.Selection.SelectRows(0, 2, add: false);
-        g.Selection.SelectRows(2, 3, add: false);
+        g.Selection.SelectRows(0, 2);
+        g.Selection.SelectRows(2, 3);
 
         Assert.Equal(3, changes.Count);
         Assert.Empty(changes[0].AddedItems);
@@ -363,8 +406,8 @@ public class CellSelectionModelTests
     public void Deselect_OfAWholeColumn_KeepsTheRestWhole()
     {
         var g = Grid(4);
-        g.Selection.SelectColumns(0, 2, add: false);
-        g.Selection.DeselectRange(KumikoCellRange.EntireColumns(1, 1));
+        g.Selection.SelectDisplayColumns(0, 2);
+        g.Selection.DeselectRange(KumikoCellRange.EntireDisplayColumns(1, 1));
 
         Assert.Equal(8, g.Selection.CellSelection.CellCount);
         Assert.All(g.Selection.SelectedRanges, r => Assert.True(r.SpansAllRows));
@@ -385,10 +428,10 @@ public class CellSelectionModelTests
                 var range = random.Next(8) switch
                 {
                     0 => KumikoCellRange.EntireRows(top, bottom),
-                    1 => KumikoCellRange.EntireColumns(first, last),
+                    1 => KumikoCellRange.EntireDisplayColumns(first, last),
                     _ => new KumikoCellRange(top, bottom, first, last),
                 };
-                var cells = from r in Enumerable.Range(0, 9) from c in Enumerable.Range(0, 5) where range.Contains(r, c) select (r, c);
+                var cells = from r in Enumerable.Range(0, 9) from c in Enumerable.Range(0, 5) where range.ContainsDisplayCell(r, c) select (r, c);
                 if (random.Next(2) == 0)
                 {
                     g.Selection.AddRange(range);

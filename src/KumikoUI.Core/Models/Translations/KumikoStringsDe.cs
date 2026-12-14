@@ -181,6 +181,7 @@ internal static class KumikoStringsDe
         EditFormChecked = "Aktiviert",
         EditFormUnchecked = "Deaktiviert",
         EditFormCannotAdd = "Der Datensatz konnte nicht hinzugefügt werden.",
+        EditFormRowGone = "Die Zeilen wurden neu geladen, daher kann dieses Formular nicht mehr gespeichert werden. Brechen Sie ab und öffnen Sie den Datensatz erneut.",
         AnnounceEditFormSaved = "Gespeichert",
         // #376 input masks
         EnterCompleteValue = "Geben Sie einen vollständigen Wert ein.",
@@ -264,6 +265,7 @@ internal static class KumikoStringsDe
         RowLoading = "Wird geladen",
         AnnounceLoading = "Wird geladen",
         FilterLoadedValuesOnly = "Nur Werte der geladenen Zeilen",
+        FilterValuesTruncated = "Nicht alle Werte sind aufgeführt",
         AnnouncePageChanged = "Seite {0} von {1}, Zeilen {2} bis {3}.",
         AnnouncePageChangedUnknownTotal = "Seite {0}, Zeilen {1} bis {2}.",
 

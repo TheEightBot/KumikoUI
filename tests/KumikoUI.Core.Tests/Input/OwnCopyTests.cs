@@ -185,7 +185,7 @@ public class OwnCopyTests
 
         Assert.Equal((null, -1), (g.Orders[0].Note, g.Orders[0].Count));
         Assert.Equal((null, 0), (g.Orders[1].Note, g.Orders[1].Count));
-        Assert.Same(g.Orders[0], Assert.Single(clearing!.SkippedCells).Item);
+        Assert.Same(g.Orders[0], Assert.Single(clearing!.SkippedCells).DataItem);
 
         g.Select(0, 0, 5, 5);
         Assert.True(g.Input.ClearSelectedCells(g.Scroll, g.Selection, g.Style, g.Source)); // a clear has no such rule

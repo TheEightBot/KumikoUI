@@ -268,7 +268,7 @@ internal sealed class PdfPageWriter : IPdfPageSink
     {
         var layout = _layout;
         var style = layout.Style;
-        float left = layout.Margin;
+        float left = layout.Margins.Left;
         var contentRect = new KumikoRect(left, 0, layout.ContentWidth, layout.PageHeight);
 
         if (_pageText.Header is { } header)
@@ -290,7 +290,7 @@ internal sealed class PdfPageWriter : IPdfPageSink
         if (text.Length == 0) return;
         _text.Font = _layout.PageTextFont;
         _text.Color = _layout.Style.PageTextColor;
-        context.DrawTextInRect(text, new KumikoRect(_layout.Margin, top, _layout.ContentWidth, _layout.PageTextHeight), _text,
+        context.DrawTextInRect(text, new KumikoRect(_layout.Margins.Left, top, _layout.ContentWidth, _layout.PageTextHeight), _text,
             KumikoTextAlignment.Center, KumikoVerticalAlignment.Center, clip: true);
     }
 

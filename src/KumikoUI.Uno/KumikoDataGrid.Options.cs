@@ -52,9 +52,41 @@ public partial class KumikoDataGrid
     /// <summary>Re-apply the explicit style settings after the style was replaced.</summary>
     private void ApplyStyleOptions()
     {
+        TakeLocalValues();
         if (_styleOptions.HasOverrides)
             _styleOptions.Apply(_engine.AppStyle);
         _rowHeightOptions.Apply(_engine.AppStyle);
+    }
+
+    /// <summary>
+    /// An explicit value wins over the style also when it equals the property's default. Setting one raises no change
+    /// here, unlike in MAUI, so these are read when the style is replaced.
+    /// </summary>
+    private void TakeLocalValues()
+    {
+        if (IsSet(RowHeightProperty)) _styleOptions.RowHeight = (float)RowHeight;
+        if (IsSet(HeaderHeightProperty)) _styleOptions.HeaderHeight = (float)HeaderHeight;
+        if (IsSet(VerticalScrollBarVisibilityProperty)) _styleOptions.VerticalScrollBarVisibility = VerticalScrollBarVisibility;
+        if (IsSet(HorizontalScrollBarVisibilityProperty)) _styleOptions.HorizontalScrollBarVisibility = HorizontalScrollBarVisibility;
+
+        var style = _engine.AppStyle;
+        if (IsSet(RowHeightModeProperty)) _rowHeightOptions.SetMode(RowHeightMode, style);
+        if (IsSet(MinRowHeightProperty)) _rowHeightOptions.SetMinRowHeight(MinRowHeight, style);
+        if (IsSet(MaxRowHeightProperty)) _rowHeightOptions.SetMaxRowHeight(MaxRowHeight, style);
+        if (IsSet(CellVerticalPaddingProperty)) _rowHeightOptions.SetCellVerticalPadding(CellVerticalPadding, style);
+        if (IsSet(RowHeightResolverProperty)) _rowHeightOptions.SetResolver(RowHeightResolver, style);
+    }
+
+    private bool IsSet(DependencyProperty property) => ReadLocalValue(property) != DependencyProperty.UnsetValue;
+
+    /// <summary>Sets a property that is written into the style; a value equal to the current one is written too.</summary>
+    private void SetStyleValue(DependencyProperty property, object? value)
+    {
+        bool raisesNoChange = Equals(GetValue(property), value);
+        SetValue(property, value);
+        if (!raisesNoChange) return;
+        ApplyStyleOptions();
+        Invalidate();
     }
 
     // ── Invalidate ──

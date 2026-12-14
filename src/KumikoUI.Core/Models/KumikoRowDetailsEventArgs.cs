@@ -8,18 +8,18 @@ namespace KumikoUI.Core.Models;
 /// </summary>
 public sealed class KumikoRowDetailsExpandingEventArgs : CancelEventArgs
 {
-    internal KumikoRowDetailsExpandingEventArgs(object item, int row, bool isExpanding)
+    internal KumikoRowDetailsExpandingEventArgs(object dataItem, int rowIndex, bool isExpanding)
     {
-        Item = item;
-        Row = row;
+        DataItem = dataItem;
+        RowIndex = rowIndex;
         IsExpanding = isExpanding;
     }
 
     /// <summary>The row's item.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
 
     /// <summary>The item's row in the current view, or -1 when it has none (a filter or a collapsed group hides it).</summary>
-    public int Row { get; }
+    public int RowIndex { get; }
 
     /// <summary>Whether the details are about to open (<c>true</c>) or close.</summary>
     public bool IsExpanding { get; }
@@ -28,14 +28,14 @@ public sealed class KumikoRowDetailsExpandingEventArgs : CancelEventArgs
 /// <summary>Data for <see cref="KumikoRowDetails.ExpandedChanged"/>.</summary>
 public sealed class KumikoRowDetailsChangedEventArgs : EventArgs
 {
-    internal KumikoRowDetailsChangedEventArgs(object item, bool isExpanded)
+    internal KumikoRowDetailsChangedEventArgs(object dataItem, bool isExpanded)
     {
-        Item = item;
+        DataItem = dataItem;
         IsExpanded = isExpanded;
     }
 
     /// <summary>The row's item.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
 
     /// <summary>Whether its details are open now.</summary>
     public bool IsExpanded { get; }

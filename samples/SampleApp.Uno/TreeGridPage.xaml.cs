@@ -23,8 +23,8 @@ public sealed partial class TreeGridPage : Page
         folders.ItemsSource = _folders;
         staff.ItemsSource = _staff;
         folders.Expand(_folders[0]);
-        folders.NodeExpanded += (_, e) => status.Text = $"Expanded {((FolderItem)e.Item).Name} at level {e.Level}";
-        folders.NodeCollapsed += (_, e) => status.Text = $"Collapsed {((FolderItem)e.Item).Name} at level {e.Level}";
+        folders.NodeExpanded += (_, e) => status.Text = $"Expanded {((FolderItem)e.DataItem).Name} at level {e.Level}";
+        folders.NodeCollapsed += (_, e) => status.Text = $"Collapsed {((FolderItem)e.DataItem).Name} at level {e.Level}";
 
         _timer.Tick += (_, _) => TreeGridData.Tick(_folders, _step++);
         Unloaded += (_, _) => SetLive(false);

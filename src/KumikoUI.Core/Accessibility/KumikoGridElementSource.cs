@@ -537,7 +537,7 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
             {
                 for (int i = 0; i < shown.Count; i++)
                 {
-                    if (!Selection.CellSelection.Contains(row, i)) continue;
+                    if (!Selection.CellSelection.ContainsDisplayCell(row, i)) continue;
                     if (maximum-- <= 0) return;
                     buffer.Add(CellId(row, shown[i]));
                 }
