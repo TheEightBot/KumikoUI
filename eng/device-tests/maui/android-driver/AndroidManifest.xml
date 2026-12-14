@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android side of eng/device-tests: UiAutomation for touches and the accessibility tree, a test input method for
+     composition and the clipboard, and a text-to-speech engine that writes down what a screen reader says. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.kumikoui.devicetests">
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="35" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <application android:label="KumikoUI device tests" android:debuggable="true" android:hasCode="true">
+        <service android:name=".TestIme" android:label="KumikoUI test input method" android:exported="true"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/method" />
+        </service>
+        <service android:name=".TestSpeech" android:label="KumikoUI test speech" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.TTS_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.speech.tts" android:resource="@xml/tts" />
+        </service>
+        <activity android:name=".CheckVoiceData" android:exported="true" android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.CHECK_TTS_DATA" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+    <instrumentation android:name=".Driver" android:targetPackage="com.kumikoui.devicetests" android:label="KumikoUI device tests" />
+</manifest>

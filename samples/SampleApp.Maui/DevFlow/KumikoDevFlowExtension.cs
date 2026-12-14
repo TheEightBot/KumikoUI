@@ -45,7 +45,7 @@ public static class KumikoDevFlowExtension
 				Namespace,
 				"KumikoUI sample: grid state and cell geometry for canvas-drawn KumikoDataGrid instances",
 				"1.0.0",
-				["page", "state", "cell", "header", "hit-test", "rows", "find", "group-row", "popup", "scroll", "edit", "render"]);
+				["page", "state", "cell", "header", "hit-test", "rows", "find", "group-row", "popup", "scroll", "edit", "render", .. DeviceTestTools.Names]);
 
 			var readOnly = new ExtensionToolAnnotations { ReadOnly = true, Idempotent = true, Category = "kumikoui" };
 
@@ -109,6 +109,10 @@ public static class KumikoDevFlowExtension
 				"update only while showFrameStats is on).",
 				"POST", "render", request => OnMainThread(request, Render),
 				annotations: new ExtensionToolAnnotations { Idempotent = true, Category = "kumikoui" });
+
+			// The tools of eng/device-tests (DeviceTestTools.cs)
+			DeviceTestTools.Map((name, description, method, handler) => extension.MapTool(name, description, method, name, handler,
+				annotations: new ExtensionToolAnnotations { ReadOnly = method == "GET", Category = "kumikoui" }));
 		});
 
 	// ── Tools ──
