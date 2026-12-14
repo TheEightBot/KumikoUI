@@ -210,8 +210,9 @@ jobs:
           --no-restore -c Release
 
       # No public type may share a simple name with another KumikoUI type or a type of MAUI, WinUI/Uno, WPF,
-      # Windows Forms, Avalonia or the community toolkits' grids (eng/TypeNameCheck; see CONTRIBUTING.md).
-      - name: Check public type names — Core + SkiaSharp + Export.Excel + Data
+      # Windows Forms, Avalonia or the community toolkits' grids, and no public member may hide one it inherits
+      # from MAUI, WinUI or Uno (eng/TypeNameCheck; see CONTRIBUTING.md).
+      - name: Check public type and member names — Core + SkiaSharp + Export.Excel + Data
         run: dotnet run --project eng/TypeNameCheck/TypeNameCheck.csproj -c Release
           -- src/KumikoUI.Core/bin/Release/net10.0/KumikoUI.Core.dll
           src/KumikoUI.SkiaSharp/bin/Release/net10.0/KumikoUI.SkiaSharp.dll
@@ -327,7 +328,7 @@ jobs:
         run: dotnet build src/KumikoUI.Maui/KumikoUI.Maui.csproj
           --no-restore -c Release
 
-      - name: Check public type names — Maui
+      - name: Check public type and member names — Maui
         run: dotnet run --project eng/TypeNameCheck/TypeNameCheck.csproj -c Release
           -- src/KumikoUI.Maui/bin/Release/net10.0-windows10.0.19041.0/KumikoUI.Core.dll
           src/KumikoUI.Maui/bin/Release/net10.0-windows10.0.19041.0/KumikoUI.SkiaSharp.dll
@@ -367,7 +368,7 @@ jobs:
         run: dotnet build src/KumikoUI.Uno/KumikoUI.Uno.csproj
           --no-restore -c Release
 
-      - name: Check public type names — Uno
+      - name: Check public type and member names — Uno
         run: dotnet run --project eng/TypeNameCheck/TypeNameCheck.csproj -c Release
           -- src/KumikoUI.Uno/bin/Release/net10.0-desktop/KumikoUI.Core.dll
           src/KumikoUI.Uno/bin/Release/net10.0-desktop/KumikoUI.SkiaSharp.dll

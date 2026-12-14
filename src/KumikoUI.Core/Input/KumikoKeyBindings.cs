@@ -21,7 +21,7 @@ namespace KumikoUI.Core.Input;
 /// Bindings apply while no cell is being edited, except <see cref="KumikoKeyCommand.CommitRow"/>,
 /// <see cref="KumikoKeyCommand.ClearFilters"/>, <see cref="KumikoKeyCommand.FocusFilterRow"/> and the paging commands, which
 /// also work during an edit when bound with Control, Alt or Meta. The editor's own keys (caret movement, Enter, Escape and
-/// Tab during an edit) are not remappable; use <see cref="KumikoInputController.PreviewKeyDown"/> to intercept them.
+/// Tab during an edit) are not remappable; use <see cref="KumikoInputController.GridKeyDown"/> to intercept them.
 /// Removing the navigation keys can make the grid unusable without a pointer, and screen-reader announcements do
 /// not change with a remap. Control stands for the platform's command key as
 /// <see cref="KumikoShortcut"/> does, but a lookup is by the modifiers the host reports, so on Apple keyboards bind

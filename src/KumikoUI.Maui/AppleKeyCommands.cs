@@ -44,7 +44,7 @@ internal static class AppleKeyCommands
     /// <summary>
     /// Whether a key press goes no further than the grid: always for the keys KumikoUI 1.0 took, and for the others (the
     /// function keys, a letter or digit with Command or Control, the menu key) only when the grid or the app's
-    /// <c>PreviewKeyDown</c> <paramref name="handled"/> it, so the shortcuts of the app around the grid keep working.
+    /// <c>GridKeyDown</c> <paramref name="handled"/> it, so the shortcuts of the app around the grid keep working.
     /// </summary>
     public static bool IsTaken(KumikoKey key, bool handled) => handled || IsNavigationKey(key);
 

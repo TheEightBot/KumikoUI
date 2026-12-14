@@ -22,6 +22,14 @@
     <WarningsAsErrors>$(WarningsAsErrors);CS1591;CS1570;CS1571;CS1572;CS1573;CS1574;CS1580;CS1581;CS1584;CS1587;CS1589;CS1590;CS1592;CS1658;CS1710;CS1711;CS1712;CS1723;CS1734</WarningsAsErrors>
   </PropertyGroup>
   <!--
+    A member that hides an inherited one by accident (CS0108, CS0114) is an error in the shipped libraries: on a host control
+    it takes the framework's member away from the app (a grid event PreviewKeyDown hid UIElement.PreviewKeyDown, #342).
+    eng/TypeNameCheck compares the members with Uno's, WinUI's and MAUI's base types on any OS, also where `new` is used.
+  -->
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src'))">
+    <WarningsAsErrors>$(WarningsAsErrors);CS0108;CS0114</WarningsAsErrors>
+  </PropertyGroup>
+  <!--
     Public API tracking for the four shipped libraries (those that set KumikoTrackPublicApi, #54). The analyzer compares
     the public surface with the PublicAPI.*.txt files next to the project:
       - PublicAPI.Shipped.txt / PublicAPI.Unshipped.txt hold the members present in every target framework.

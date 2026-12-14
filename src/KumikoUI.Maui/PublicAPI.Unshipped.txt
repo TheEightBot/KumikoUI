@@ -127,6 +127,9 @@ KumikoUI.Maui.KumikoDataGrid.FullSwipeMode.get -> KumikoUI.Core.Input.KumikoFull
 KumikoUI.Maui.KumikoDataGrid.FullSwipeMode.set -> void
 KumikoUI.Maui.KumikoDataGrid.GetLayoutState(KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> KumikoUI.Core.Models.KumikoLayoutState!
 KumikoUI.Maui.KumikoDataGrid.GoToPage(int pageIndex) -> bool
+KumikoUI.Maui.KumikoDataGrid.GridKeyDown -> System.EventHandler<KumikoUI.Core.Input.KumikoGridKeyEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.GridKeyDownCommand.get -> System.Windows.Input.ICommand?
+KumikoUI.Maui.KumikoDataGrid.GridKeyDownCommand.set -> void
 KumikoUI.Maui.KumikoDataGrid.GridSelectionUnit.get -> KumikoUI.Core.Models.KumikoSelectionUnit
 KumikoUI.Maui.KumikoDataGrid.GridSelectionUnit.set -> void
 KumikoUI.Maui.KumikoDataGrid.GroupDropping -> System.EventHandler<KumikoUI.Core.Input.KumikoGroupDroppingEventArgs!>?
@@ -241,9 +244,6 @@ KumikoUI.Maui.KumikoDataGrid.PinnedItemSelector.set -> void
 KumikoUI.Maui.KumikoDataGrid.PinnedItemsChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoPinnedItemsChangedEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.PinnedTopItems.get -> System.Collections.IList?
 KumikoUI.Maui.KumikoDataGrid.PinnedTopItems.set -> void
-KumikoUI.Maui.KumikoDataGrid.PreviewKeyDown -> System.EventHandler<KumikoUI.Core.Input.KumikoPreviewKeyEventArgs!>?
-KumikoUI.Maui.KumikoDataGrid.PreviewKeyDownCommand.get -> System.Windows.Input.ICommand?
-KumikoUI.Maui.KumikoDataGrid.PreviewKeyDownCommand.set -> void
 KumikoUI.Maui.KumikoDataGrid.PreviousPage() -> bool
 KumikoUI.Maui.KumikoDataGrid.PrintAsync(KumikoUI.Core.Export.KumikoExportOptions? options = null, KumikoUI.SkiaSharp.Export.KumikoPdfOptions? pdf = null, string? jobName = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<KumikoUI.Core.Export.KumikoPrintResult>!
 KumikoUI.Maui.KumikoDataGrid.PrintCommand.get -> System.Windows.Input.ICommand!
@@ -372,6 +372,7 @@ KumikoUI.Maui.KumikoDataGrid.VirtualSource.set -> void
 KumikoUI.Maui.KumikoDataGrid.ZoomChanged -> System.EventHandler?
 KumikoUI.Maui.KumikoDataGrid.ZoomFactor.get -> double
 KumikoUI.Maui.KumikoDataGrid.ZoomFactor.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.GridKeyDown -> System.EventHandler<KumikoUI.Core.Input.KumikoGridKeyEventArgs!>?
 KumikoUI.Maui.MauiRowMenuItem
 KumikoUI.Maui.MauiRowMenuItem.Action.get -> System.Action?
 KumikoUI.Maui.MauiRowMenuItem.Action.set -> void
@@ -545,7 +546,6 @@ KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ParentIdPath.set -> void
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.PasteErrorBehavior.get -> KumikoUI.Core.Input.KumikoPasteErrorBehavior
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.PasteErrorBehavior.set -> void
-[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.PreviewKeyDown -> System.EventHandler<KumikoUI.Core.Input.KumikoPreviewKeyEventArgs!>?
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.RootParentId.get -> object?
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.RootParentId.set -> void
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.RowDetailsExpandedChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoRowDetailsChangedEventArgs!>?
@@ -612,6 +612,7 @@ KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ZoomFactor.get -> double
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ZoomFactor.set -> void
 [KUMIKOEXP002]override KumikoUI.Maui.KumikoTreeGrid.OnPropertyChanged(string? propertyName = null) -> void
+static readonly KumikoUI.Maui.KumikoDataGrid.GridKeyDownCommandProperty -> Microsoft.Maui.Controls.BindableProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.AccessibilityTreeModeProperty -> Microsoft.Maui.Controls.BindableProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.AllowCellClearingProperty -> Microsoft.Maui.Controls.BindableProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.AllowColumnFreezingProperty -> Microsoft.Maui.Controls.BindableProperty!
@@ -787,7 +788,6 @@ static readonly KumikoUI.Maui.KumikoDataGrid.PasteErrorBehaviorProperty -> Micro
 static readonly KumikoUI.Maui.KumikoDataGrid.PinnedBottomItemsProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.PinnedItemSelectorProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.PinnedTopItemsProperty -> Microsoft.Maui.Controls.BindableProperty!
-static readonly KumikoUI.Maui.KumikoDataGrid.PreviewKeyDownCommandProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.RefreshCommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.RefreshCommandProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.RemoteSourceProperty -> Microsoft.Maui.Controls.BindableProperty!

@@ -578,7 +578,7 @@ public sealed partial class KumikoInputController
         // ── Popup priority: popups always get first crack at keyboard ──
         if (_popupManager.HandleKey(e) || TryHandleCustomFilterPopupKey(e)) // the second: #353
             return;
-        if (RaisePreviewKeyDown(e, selection)) // an app takes the key before the grid acts on it (#342)
+        if (RaiseGridKeyDown(e, selection)) // an app takes the key before the grid acts on it (#342)
             return;
         if (HideTooltipForKey(e)) // Escape closes a visible tooltip first (#344)
             return;

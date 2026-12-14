@@ -3,11 +3,11 @@ using KumikoUI.Core.Models;
 
 namespace KumikoUI.Core.Input;
 
-/// <summary>Remappable keys (#342): <see cref="KeyBindings"/>, <see cref="PreviewKeyDown"/> and the commands the keys run.</summary>
+/// <summary>Remappable keys (#342): <see cref="KeyBindings"/>, <see cref="GridKeyDown"/> and the commands the keys run.</summary>
 public sealed partial class KumikoInputController
 {
     private KumikoKeyBindings _keyBindings = KumikoKeyBindings.CreateDefault();
-    private readonly KumikoPreviewKeyEventArgs _previewKey = new();
+    private readonly KumikoGridKeyEventArgs _gridKey = new();
 
     /// <summary>
     /// Which key runs which command while no cell is being edited. The default is <see cref="KumikoKeyBindings.CreateDefault"/>,
@@ -22,19 +22,19 @@ public sealed partial class KumikoInputController
 
     /// <summary>
     /// Raised for every key press before the grid acts on it, after an open popup has had its chance and before the cell
-    /// editor does (<see cref="KumikoPreviewKeyEventArgs.IsEditing"/> says which). Set
-    /// <see cref="KumikoPreviewKeyEventArgs.Handled"/> to take the key. Not raised for key releases.
+    /// editor does (<see cref="KumikoGridKeyEventArgs.IsEditing"/> says which). Set
+    /// <see cref="KumikoGridKeyEventArgs.Handled"/> to take the key. Not raised for key releases.
     /// </summary>
-    public event EventHandler<KumikoPreviewKeyEventArgs>? PreviewKeyDown;
+    public event EventHandler<KumikoGridKeyEventArgs>? GridKeyDown;
 
-    /// <summary>Raises <see cref="PreviewKeyDown"/> for a key press; true when a handler took the key.</summary>
-    private bool RaisePreviewKeyDown(KumikoKeyEventArgs e, KumikoSelectionModel selection)
+    /// <summary>Raises <see cref="GridKeyDown"/> for a key press; true when a handler took the key.</summary>
+    private bool RaiseGridKeyDown(KumikoKeyEventArgs e, KumikoSelectionModel selection)
     {
-        var handler = PreviewKeyDown;
+        var handler = GridKeyDown;
         if (handler == null) return false;
 
         bool editing = _editSession is { IsEditing: true };
-        var args = _previewKey;
+        var args = _gridKey;
         args.Key = e.Key;
         args.Character = e.Character;
         args.Modifiers = e.Modifiers;

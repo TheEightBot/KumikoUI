@@ -139,7 +139,7 @@ public class FeatureKeyBindingsTests
     {
         var g = new InputGrid();
         var seen = new List<KumikoKeyCommand>();
-        g.Input.PreviewKeyDown += (_, e) => seen.Add(e.Command);
+        g.Input.GridKeyDown += (_, e) => seen.Add(e.Command);
 
         g.Key(KumikoKey.Z, InputModifiers.Meta);
         g.Key(KumikoKey.Enter, InputModifiers.Control);
