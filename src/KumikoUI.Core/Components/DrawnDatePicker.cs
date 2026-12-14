@@ -72,12 +72,14 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
     // Calendar layout constants
     private const int DaysPerWeek = 7;
     private const int MaxWeeks = 6;
-    private const float DayCellSize = 32f;
-    private const float HeaderHeight = 36f;
-    private const float NavRowHeight = 32f;
-    private const float DropdownItemHeight = 26f;
-    private const float MonthDropdownWidth = 110f;
-    private const float YearDropdownWidth = 70f;
+    private const float MaxCalendarScale = 1.5f; // the calendar still fits a phone
+    private float _textScale = 1f; // of the grid's style (#367)
+    private float DayCellSize => 32f * _textScale;
+    private float HeaderHeight => 36f * _textScale;
+    private float NavRowHeight => 32f * _textScale;
+    private float DropdownItemHeight => 26f * _textScale;
+    private float MonthDropdownWidth => 110f * _textScale;
+    private float YearDropdownWidth => 70f * _textScale;
     private const float YearDropdownMaxHeight = 200f;
     private const float YearDragThreshold = 4f;
 
@@ -228,6 +230,7 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
     public void ApplyTheme(KumikoStyle style)
     {
         IconProvider = style.IconProvider;
+        _textScale = Math.Min(style.TextScale, MaxCalendarScale);
         ApplyFont(style.CellFont);
         var bg = style.BackgroundColor;
         var txt = style.CellTextColor;

@@ -84,7 +84,7 @@ public partial class KumikoDataGrid
     /// </summary>
     public KumikoStyle GridStyle
     {
-        get => (KumikoStyle?)GetValue(GridStyleProperty) ?? _style;
+        get => (KumikoStyle?)GetValue(GridStyleProperty) ?? _engine.AppStyle;
         set
         {
             var unchanged = ReferenceEquals(GetValue(GridStyleProperty), value);
@@ -177,15 +177,14 @@ public partial class KumikoDataGrid
 
     private void SetStyle(KumikoStyle style)
     {
-        _style = style;
         _engine.Style = style; // also gives it to the edit session
         ApplyStyleOptions();
-        _editSession.Style = style;
+        _editSession.Style = _style; // with the options applied
         InvalidateSurface();
     }
 
-    private static KumikoThemeMode GetSystemTheme()
-        => Application.Current?.RequestedTheme == AppTheme.Dark ? KumikoThemeMode.Dark : KumikoThemeMode.Light;
+    private KumikoThemeMode GetSystemTheme()
+        => _systemAccessibility.SystemTheme(Application.Current?.RequestedTheme == AppTheme.Dark);
 
     // Subscribes while the grid is attached and following the system; called again whenever either changes.
     private void RefreshFollowing()
@@ -213,6 +212,7 @@ public partial class KumikoDataGrid
     private void DisconnectTheming()
     {
         _themingDisconnected = true;
+        _systemAccessibility.Detach();
         RefreshFollowing();
     }
 

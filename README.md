@@ -89,7 +89,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | Column types | Text, Numeric, Boolean (optionally three-state), Date, Time, DateTime, ComboBox, Picker, Image, ProgressBar, Template (custom renderers such as the built-in action buttons) |
 | Column layout | Fixed, Star and Auto (fitted to content) sizing; headers fit unless you set a width; resize by dragging or double-click auto-fit; wrapping text cells; drag a header to reorder; group columns under [stacked headers](#stacked-column-headers); freeze columns left or right and rows at the top; save and restore the layout as JSON |
 | Sorting | Header tap cycles through a type-aware first direction, the opposite direction and none; Shift or Ctrl adds columns to a multi-column sort |
-| Filtering | Filter popup per column with search, a value checklist (customizable per column), sort rows and OK / Cancel / Clear; an optional [filter row](#filter-row) under the headers that filters as you type; a [filter panel](#filter-panel) that says what is filtered, with Clear All; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
+| Filtering | Filter popup per column with search, a value checklist (customizable per column, or replaced by a popup of your own), sort rows and OK / Cancel / Clear; an optional [filter row](#filter-row) under the headers that filters as you type; a [filter panel](#filter-panel) that says what is filtered, with Clear All; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
 | Grouping | Nested groups, expand and collapse, sticky group headers, a grouping panel with chips |
 | Summaries | Table (top or bottom, bottom pinned as a footer by default), group and caption summaries: Sum, Average, Count, Min, Max, StdDev, StdDevPop, Var, VarPop, DistinctCount, Custom |
 | Editing | Text, numeric, date, combo box, picker and custom editors; input masks, validators and formatters on text editors; edit triggers per grid and per column; typed conversion and validation with messages |
@@ -1346,7 +1346,7 @@ The checked names are `FilterDescription.PredefinedFilterNames`; a saved `Kumiko
 
 #### Customizing the filter popup
 
-An app can change the popup's value list with `FilterValuesLoading`, which both hosts expose.
+An app can change the popup's value list with `FilterValuesLoading` and replace the whole popup of one column with `FilterPopupFactory`.
 
 `FilterValuesLoading` runs once each time a popup builds its Values list, after the column's distinct values are loaded and before they are sorted. `KumikoFilterValuesLoadingEventArgs.Values` holds `KumikoFilterValue`s (`Value` is what the filter holds, `DisplayText` is what the popup shows, searches and announces). Relabel, remove, add and reorder them; without a handler the list is what it was before. The list is sorted by display text (the blank entry first) unless the handler sets `KeepOrder`. The popup selects and filters by `Value`, so a relabeled entry ("NY" shown as "New York") filters correctly. An entry no row has can be added, and checking only such entries filters every row out. A bucketed entry ("Q1 2026" for many dates) needs a matching condition or a `SetFilter` predicate, because the value list compares display text.
 
@@ -1361,7 +1361,30 @@ kumiko.FilterValuesLoading += (_, e) =>
 };
 ```
 
-The Filter Popup page of both sample apps shows a relabeled State list and a reordered Status list.
+`KumikoColumn.FilterPopupFactory` replaces the content of one column's popup with a `DrawnComponent` of your own, or one of the drawn editors. It gets a `KumikoFilterPopupContext`: the `Column`, the `Source`, the grid's `Style` and the column's `ActiveFilter`. `Apply(filter)` sets the filter through `SetColumnFilter`, so `FilterChanging` and `FilterChanged` run, and closes the popup; `Apply(null)` clears it; `Close()` changes nothing.
+
+```csharp
+var amountColumn = new KumikoColumn { Header = "Amount", PropertyName = "Amount", ColumnType = KumikoColumnType.Numeric };
+amountColumn.FilterPopupFactory = context =>
+{
+    // A box that keeps the rows of at least the typed amount
+    var box = new DrawnTextBox { Bounds = new KumikoRect(0, 0, 160, 32) };
+    box.Committed += (_, _) => context.Apply(double.TryParse(box.Text, out double least)
+        ? new FilterDescription(context.Column)
+        {
+            Condition1 = new FilterCondition { NumericOperator = NumericFilterOperator.GreaterThanOrEqual, Value = least },
+        }
+        : null);
+    return box;
+};
+kumiko.Columns.Add(amountColumn);
+```
+
+Give the component its size in `Bounds`. The grid places it below the header like the built-in popup, applies the theme to the drawn editors (a component of your own takes its colors and fonts from `Style`), and sends it every key first. Escape closes the popup when the component leaves it alone, as does a press outside, and no key reaches the grid behind it. A `DrawnTextBox`, or any component that implements `ITextInputSession`, gets input methods and the soft keyboard. Returning null shows the built-in popup, and calling `Apply` or `Close` inside the factory opens none. The column's predefined filters, sort rows and conditions belong to the built-in popup, so your component offers what it needs of them. A screen reader does not read into your component.
+
+`FilterPopupShown` reports each popup after it opened, with the `Column` and the `Popup` (the `DrawnFilterPopup` or your component).
+
+The Filter Popup page of both sample apps shows a relabeled State list, a reordered Status list and a popup of ranges for an Amount column.
 
 #### Filter expressions across columns
 
@@ -2590,7 +2613,27 @@ On .NET MAUI the theme can follow the app's theme binding:
 <kumiko:KumikoDataGrid Theme="{AppThemeBinding Light=Light, Dark=Dark}" />
 ```
 
-**Following the system theme.** `FollowSystemTheme` is on by default until you set `Theme` or `GridStyle`: the grid then shows the Light or Dark preset to match the operating system or app theme, and switches when it changes, so a default grid is dark in a dark app. Assigning `Theme` or `GridStyle` turns following off, unless you also set `FollowSystemTheme` yourself. The grid never switches to `HighContrast` by itself.
+**Following the system theme.** `FollowSystemTheme` is on by default until you set `Theme` or `GridStyle`: the grid then shows the Light or Dark preset to match the operating system or app theme, and switches when it changes, so a default grid is dark in a dark app. Assigning `Theme` or `GridStyle` turns following off, unless you also set `FollowSystemTheme` yourself.
+
+**Following the system's contrast and text size.** While the grid follows the system theme, it shows the `HighContrast` preset when the operating system asks for higher contrast, and goes back when it stops; set `FollowSystemContrast` false to keep Light or Dark. A grid with its own `Theme` or `GridStyle` is never switched.
+
+Text size is opt-in: with `TextScaling="FollowSystem"` the fonts and the heights of rows, the header, summaries and the group panel are multiplied by the system's text size, on top of `TextScale`, a factor of your own (it works without `TextScaling` too). `EffectiveTextScale` is the result, kept within 0.5 to 3. Your `KumikoStyle` is not modified: the grid draws with a copy made by `KumikoStyle.CreateScaled`, so `GridStyle`, `RowHeight` and the other properties keep the unscaled values, and a `RowHeightResolver` works in them. The fonts of column, row and cell styles scale too; column widths, paddings and icons in cells do not, so call `AutoFitColumns()` if the text no longer fits. Popups grow with the text as far as they fit the grid, and calendars up to 150%.
+
+```xml
+<kumiko:KumikoDataGrid TextScaling="FollowSystem" TextScale="1.1" />
+```
+
+| Platform | Contrast | Text size |
+|---|---|---|
+| Windows (MAUI, Uno) | Contrast themes | Text size |
+| iOS | Increase Contrast | Larger Text (Dynamic Type) |
+| Mac Catalyst (MAUI) | Increase Contrast | Not supported: macOS gives most Catalyst apps the default size |
+| Android, MAUI | Not supported | Font size |
+| Android, Uno | High contrast text | Font size |
+| Browser (Uno) | `prefers-contrast: more` and `forced-colors` | The font size of the page's root element over 16 px, read when the grid loads |
+| Uno desktop on macOS and Linux | What Uno reports | What Uno reports |
+
+Changes while the app runs apply at once, except where the table says otherwise. Where a system has no such setting, nothing happens.
 
 ### Custom style
 
@@ -2930,6 +2973,9 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `Theme` | `KumikoThemeMode` | `Light` | Built-in theme; bindable. |
 | `GridStyle` | `KumikoStyle` | the Light style | The full style; bindable. |
 | `FollowSystemTheme` | `bool` | true until a theme or style is set | Follow the system light/dark setting at run time ([Built-in themes](#built-in-themes)). |
+| `FollowSystemContrast` | `bool` | true | Show the high contrast preset while the operating system asks for higher contrast, if the grid follows the system theme ([Built-in themes](#built-in-themes)). |
+| `TextScaling`, `TextScale` | `KumikoTextScaling`, `double` | `None`, 1 | Follow the system's text size, and a factor of your own ([Built-in themes](#built-in-themes)). |
+| `EffectiveTextScale` | `double` (read-only) | 1 | The factor the text is drawn at. |
 | `ScrollSettings` | `ScrollSettings` | defaults | Scrolling and inertia ([Scrolling](#scrolling)); bindable. |
 | `VerticalOffset`, `HorizontalOffset` | `double` | 0 | The scroll offsets; two-way ([Scrolling](#scrolling)). |
 | `ZoomFactor` | `double` | 1 | Magnifies the grid's whole content; two-way ([Zoom](#zoom)). |
@@ -2981,7 +3027,7 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 
 ### Events
 
-`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `RowResized`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `CellsClearing`, `CellsCleared`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
+`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `FilterValuesLoading`, `FilterPopupShown`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `RowResized`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `CellsClearing`, `CellsCleared`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
 
 `DataSource.ViewChanged` reports every change of the view once, with its kind (`Redraw`, `Rebuild`, `Insert`, `Remove`); `MapRow(oldRow)` follows a row from before the change to after it, and `GetViewRow(item)` finds an item's row.
 
@@ -4259,7 +4305,7 @@ This is the current state, not the goal. The 1.0 target and the plan are in [doc
 - **Keyboard.** The grid can be used without a pointer on Uno and on MAUI for every platform, and never traps Tab. See [Keys per platform](#keys-per-platform).
 - **Hidden input fields.** Most hosts keep an invisible native view to receive keyboard input: on MAUI, a `KeyInputResponder` on Apple platforms and an input view on Android (on Windows the grid itself takes the keyboard focus); on Uno, a `TextBox`. It is kept out of the accessibility tree and takes no pointer input.
 - **Right-to-left layout is not supported in 1.0.** Under a right-to-left ancestor (`FlowDirection`) the grid still draws left to right instead of mirroring; mirrored layout is tracked in #80.
-- **Contrast and text size.** `KumikoThemeMode.HighContrast` is a high-contrast preset; the grid doesn't switch to it when the operating system's high-contrast mode is on. Font sizes come from `KumikoStyle` and don't follow the operating system's text-size setting.
+- **Contrast and text size.** While the grid follows the system theme, it switches to the high-contrast preset (`KumikoThemeMode.HighContrast`) when the operating system asks for higher contrast. It follows the operating system's text size when you set `TextScaling` to `FollowSystem`. [Built-in themes](#built-in-themes) lists what each platform supports.
 
 ---
 

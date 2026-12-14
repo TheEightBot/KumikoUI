@@ -270,7 +270,8 @@ public sealed partial class KumikoLayoutEngine
         }
     }
 
-    private static KumikoFont CellFont(KumikoColumn column, KumikoStyle style) => column.CellStyle?.Font ?? style.CellFont;
+    private static KumikoFont CellFont(KumikoColumn column, KumikoStyle style) =>
+        column.CellStyle?.Font is { } font ? style.ScaleFont(font) : style.CellFont;
 
     // The wider of the header fit and the widest cell text with the cell padding on both sides and the buffer.
     private static float ContentFit(KumikoColumn column, float headerFit, float textWidth, KumikoStyle style) =>
@@ -337,7 +338,7 @@ public sealed partial class KumikoLayoutEngine
     public float MeasureHeaderFitWidth(KumikoColumn column, IDrawingContext measuringContext, KumikoStyle style)
     {
         var headerStyle = column.HeaderCellStyle;
-        var font = headerStyle?.Font ?? style.HeaderFont;
+        var font = headerStyle?.Font is { } headerFont ? style.ScaleFont(headerFont) : style.HeaderFont;
         float padding = headerStyle?.Padding ?? style.HeaderPadding;
         string header = column.Header ?? string.Empty;
 

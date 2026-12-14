@@ -41,13 +41,15 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
     public const float MinItemHeight = 28f;
 
     private const float Padding = 6f;
-    private const float TitleHeight = 30f;
-    private const float SearchBoxHeight = 30f;
-    private const float FooterHeight = 34f;
+    private float _textScale = 1f; // of the grid's style (#367)
+    private float PanelWidth => DefaultWidth * _textScale;
+    private float TitleHeight => 30f * _textScale;
+    private float SearchBoxHeight => 30f * _textScale;
+    private float FooterHeight => 34f * _textScale;
     private const float SeparatorMargin = 4f;
     private const float GripWidth = 22f;
-    private const float CheckboxSize = 16f;
-    private const float CloseSize = 26f;
+    private float CheckboxSize => 16f * _textScale;
+    private float CloseSize => 26f * _textScale;
     private const float BadgeSize = 12f;
     private const float ScrollbarHitWidth = 12f;
     private const float MinThumbHeight = 20f;
@@ -56,7 +58,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
     private const int WheelRowsPerNotch = 3;
 
     // The fixed parts of the panel's height: everything but the list.
-    private const float ChromeHeight = Padding + TitleHeight + SearchBoxHeight + SeparatorMargin + 1 + SeparatorMargin +
+    private float ChromeHeight => Padding + TitleHeight + SearchBoxHeight + SeparatorMargin + 1 + SeparatorMargin +
                                        SeparatorMargin + 1 + SeparatorMargin + FooterHeight + Padding;
 
     private readonly KumikoSource _source;
@@ -336,11 +338,13 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
         DisabledColor = PlaceholderColor.WithAlpha(160);
         double accentLuminance = (0.299 * style.AccentColor.R + 0.587 * style.AccentColor.G + 0.114 * style.AccentColor.B) / 255.0;
         CheckmarkColor = accentLuminance > 0.5 ? KumikoColor.Black : KumikoColor.White;
+        _textScale = style.TextScale;
         Font = style.CellFont;
         TitleFont = style.HeaderFont;
-        SmallFont = new KumikoFont(style.CellFont.Family, Math.Max(10f, style.CellFont.Size - 1));
+        SmallFont = new KumikoFont(style.CellFont.Family, Math.Max(10f * _textScale, style.CellFont.Size - _textScale));
         _search.SelectionHighlightColor = style.AccentColor.WithAlpha(80);
         ItemHeight = style.RowHeight;
+        Bounds = new KumikoRect(Bounds.X, Bounds.Y, PanelWidth, ComputeHeight());
         InvalidateVisual();
     }
 
@@ -431,7 +435,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
     void IMeasuredPopup.Measure(IDrawingContext ctx)
     {
         EnsureEntries();
-        if (Bounds.Width < DefaultWidth - 0.01f) Bounds = new KumikoRect(Bounds.X, Bounds.Y, DefaultWidth, Bounds.Height);
+        if (Bounds.Width < PanelWidth - 0.01f) Bounds = new KumikoRect(Bounds.X, Bounds.Y, PanelWidth, Bounds.Height);
     }
 
     private float ComputeHeight()
@@ -445,7 +449,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
     {
         float height = ComputeHeight();
         if (Math.Abs(Bounds.Height - height) < 0.01f && Bounds.Width > 0) return;
-        Bounds = new KumikoRect(Bounds.X, Bounds.Y, Bounds.Width > 0 ? Bounds.Width : DefaultWidth, height);
+        Bounds = new KumikoRect(Bounds.X, Bounds.Y, Bounds.Width > 0 ? Bounds.Width : PanelWidth, height);
     }
 
     private float ListHeight => Math.Max(0, Bounds.Height - ChromeHeight);

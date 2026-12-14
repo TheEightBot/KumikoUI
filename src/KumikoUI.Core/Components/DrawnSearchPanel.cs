@@ -14,11 +14,12 @@ namespace KumikoUI.Core.Components;
 /// </summary>
 internal sealed class DrawnSearchPanel : DrawnComponent
 {
-    internal const float PanelWidth = 300f;
-    internal const float PanelHeight = 38f;
+    private float _textScale = 1f; // of the grid's style (#367)
+    internal float PanelWidth => 300f * _textScale;
+    internal float PanelHeight => 38f * _textScale;
     private const float Padding = 6f;
-    private const float ButtonSize = 26f;
-    private const float CountWidth = 70f;
+    private float ButtonSize => 26f * _textScale;
+    private float CountWidth => 70f * _textScale;
     private const float Gap = 4f;
 
     private readonly KumikoSource _source;
@@ -67,10 +68,21 @@ internal sealed class DrawnSearchPanel : DrawnComponent
     public KumikoColor PlaceholderColor { get; set; } = new(160, 160, 160);
     public KumikoColor NoMatchesColor { get; set; } = new(200, 40, 40);
 
+    /// <summary>The largest text scale the panel takes, so it still fits the grid; set before <see cref="ApplyTheme"/>.</summary>
+    internal float MaxTextScale { get; set; } = float.PositiveInfinity;
+
     /// <summary>Takes the panel's colors from the grid's style, as the filter popup does.</summary>
     public void ApplyTheme(KumikoStyle style)
     {
         IconProvider = style.IconProvider;
+        float scale = Math.Min(style.TextScale, MaxTextScale);
+        if (scale != _textScale)
+        {
+            Font = Font with { Size = Font.Size * scale / _textScale };
+            _textScale = scale;
+            _box.Font = Font;
+            Bounds = new KumikoRect(Bounds.X, Bounds.Y, PanelWidth, PanelHeight);
+        }
         BackgroundColor = style.BackgroundColor;
         TextColor = style.CellTextColor;
         BorderColor = style.HeaderBorderColor;
@@ -246,7 +258,7 @@ internal sealed class DrawnSearchPanel : DrawnComponent
     {
         if (_hoverTarget == target || _pressTarget == target)
             ctx.FillRoundRect(rect, 4, Paints.Get(color: HoverColor));
-        const float iconSize = 12f;
+        float iconSize = 12f * _textScale;
         var iconRect = new KumikoRect(rect.X + (rect.Width - iconSize) / 2, rect.Y + (rect.Height - iconSize) / 2, iconSize, iconSize);
         IconProvider.DrawIcon(ctx, icon, iconRect, Paints.Get(color: TextColor, strokeWidth: 1.5f));
     }

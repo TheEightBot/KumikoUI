@@ -50,8 +50,8 @@ public partial class KumikoDataGrid
     private void ApplyStyleOptions()
     {
         if (_styleOptions.HasOverrides)
-            _styleOptions.Apply(_style);
-        _rowHeightOptions.Apply(_style);
+            _styleOptions.Apply(_engine.AppStyle);
+        _rowHeightOptions.Apply(_engine.AppStyle);
     }
 
     // ── Invalidate ──
@@ -425,6 +425,17 @@ public partial class KumikoDataGrid
     {
         add => _dataSource.FilterValuesLoading += value;
         remove => _dataSource.FilterValuesLoading -= value;
+    }
+
+    /// <summary>
+    /// Raised after a column's filter popup has opened, with the column and the popup: the built-in
+    /// <see cref="KumikoUI.Core.Components.DrawnFilterPopup"/>, or the component the column's
+    /// <see cref="KumikoColumn.FilterPopupFactory"/> returned.
+    /// </summary>
+    public event EventHandler<KumikoUI.Core.Components.KumikoFilterPopupEventArgs>? FilterPopupShown
+    {
+        add => _inputController.FilterPopupShown += value;
+        remove => _inputController.FilterPopupShown -= value;
     }
 
     /// <summary>Raised once for every change to the data or the visible rows (see <see cref="KumikoSource.ViewChanged"/>).</summary>

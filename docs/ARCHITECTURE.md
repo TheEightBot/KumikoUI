@@ -238,7 +238,7 @@ The suite's colors, fonts and metrics are defined once, in `KumikoThemeTokens` (
 2. Column `KumikoCellStyle`
 3. Grid defaults from `KumikoStyle`
 
-On the hosts, explicit style properties (`RowHeight`, `ShowHorizontalGridLines`, ...) are held in `KumikoStyleOptions` and re-applied over whatever theme or style is current, and `FollowSystemTheme` picks the theme from the app.
+On the hosts, explicit style properties (`RowHeight`, `ShowHorizontalGridLines`, ...) are held in `KumikoStyleOptions` and re-applied over whatever theme or style is current, and `FollowSystemTheme` picks the theme from the app. The operating system's contrast and text size reach a host through `ISystemAccessibilitySettings` and the shared `SystemAccessibilityFollower` (`src/KumikoUI.Hosting`). The text scale belongs to `KumikoGridEngine`: it keeps the app's style and draws a copy from `KumikoStyle.CreateScaled`, made again only when the style's `Version`, the instance or the scale changes, so the engine's `Style` is always the one to lay out, hit test and draw with.
 
 ### O(1) Incremental Updates
 `KumikoSource.TryIncrementalUpdate` handles simple `INotifyCollectionChanged` Add/Remove operations without a full rebuild (`RebuildCore`) when no sort, filter, group, or summary transforms are active.

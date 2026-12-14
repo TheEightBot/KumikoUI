@@ -42,6 +42,7 @@ public partial class KumikoTreeGrid
             Pull(own, inner);
             return;
         }
+        if (e.PropertyName == nameof(EffectiveTextScale)) OnPropertyChanged(nameof(EffectiveTextScale));
     }
 
     /// <summary>Follow every property the grid gave a value of its own.</summary>
@@ -363,6 +364,51 @@ public partial class KumikoTreeGrid
         get => _grid.FollowSystemTheme;
         set => SetValue(FollowSystemThemeProperty, value);
     }
+
+    // ── FollowSystemContrast ──
+
+    /// <summary>Identifies the <see cref="FollowSystemContrast"/> bindable property.</summary>
+    public static readonly BindableProperty FollowSystemContrastProperty =
+        Forward(nameof(FollowSystemContrast), KumikoDataGrid.FollowSystemContrastProperty);
+
+    /// <summary>
+    /// Whether the control switches to the high contrast theme while the system asks for higher contrast and it follows the
+    /// system theme (<see cref="KumikoDataGrid.FollowSystemContrast"/>). True by default.
+    /// </summary>
+    public bool FollowSystemContrast
+    {
+        get => (bool)GetValue(FollowSystemContrastProperty);
+        set => SetValue(FollowSystemContrastProperty, value);
+    }
+
+    // ── TextScaling ──
+
+    /// <summary>Identifies the <see cref="TextScaling"/> bindable property.</summary>
+    public static readonly BindableProperty TextScalingProperty =
+        Forward(nameof(TextScaling), KumikoDataGrid.TextScalingProperty);
+
+    /// <summary>Whether the text follows the system's text size (<see cref="KumikoDataGrid.TextScaling"/>). Off by default.</summary>
+    public KumikoTextScaling TextScaling
+    {
+        get => (KumikoTextScaling)GetValue(TextScalingProperty);
+        set => SetValue(TextScalingProperty, value);
+    }
+
+    // ── TextScale ──
+
+    /// <summary>Identifies the <see cref="TextScale"/> bindable property.</summary>
+    public static readonly BindableProperty TextScaleProperty =
+        Forward(nameof(TextScale), KumikoDataGrid.TextScaleProperty);
+
+    /// <summary>A factor for the size of the text and rows, on top of the system's (<see cref="KumikoDataGrid.TextScale"/>). 1 by default.</summary>
+    public double TextScale
+    {
+        get => (double)GetValue(TextScaleProperty);
+        set => SetValue(TextScaleProperty, value);
+    }
+
+    /// <summary>The factor the text is drawn at (<see cref="KumikoDataGrid.EffectiveTextScale"/>).</summary>
+    public double EffectiveTextScale => _grid.EffectiveTextScale;
 
     // ── GridDescription ──
 

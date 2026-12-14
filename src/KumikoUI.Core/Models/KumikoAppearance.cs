@@ -53,6 +53,17 @@ public sealed class KumikoAppearance
     public KumikoThemeMode Resolve(KumikoThemeMode theme, KumikoThemeMode system)
         => Apply(ShouldFollowSystem ? system : theme)!.Value;
 
+    /// <summary>
+    /// The system theme a host passes to the methods above: high contrast when the operating system asks for it and the
+    /// grid honors it, whatever the light or dark theme; else dark or light (#367).
+    /// </summary>
+    /// <param name="dark">Whether the system theme is dark.</param>
+    /// <param name="highContrast">Whether the operating system asks for higher contrast.</param>
+    /// <param name="followContrast">The grid's <c>FollowSystemContrast</c>.</param>
+    internal static KumikoThemeMode SystemTheme(bool dark, bool highContrast, bool followContrast) =>
+        highContrast && followContrast ? KumikoThemeMode.HighContrast
+        : dark ? KumikoThemeMode.Dark : KumikoThemeMode.Light;
+
     private KumikoThemeMode? Apply(KumikoThemeMode? theme)
     {
         if (theme != null) AppliedTheme = theme;

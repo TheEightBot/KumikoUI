@@ -16,6 +16,7 @@ internal interface IRowContentMeasurer
 public readonly struct KumikoRowHeightContext
 {
     private readonly IRowContentMeasurer? _measurer;
+    private readonly float _scale = 1f; // of the grid's text (#367): the app sees and returns heights without it
 
     internal KumikoRowHeightContext(object item, int row, KumikoRowHeightMode mode, float defaultHeight,
         IRowContentMeasurer? measurer)
@@ -26,6 +27,16 @@ public readonly struct KumikoRowHeightContext
         DefaultHeight = defaultHeight;
         _measurer = measurer;
     }
+
+    private KumikoRowHeightContext(in KumikoRowHeightContext scaled, float scale)
+    {
+        this = scaled;
+        _scale = scaled._scale * scale;
+        DefaultHeight = scaled.DefaultHeight / scale;
+    }
+
+    /// <summary>The same row with its heights as they are before the text scale.</summary>
+    internal KumikoRowHeightContext Unscaled(float scale) => new(this, scale);
 
     /// <summary>The row's data item.</summary>
     public object Item { get; }
@@ -47,5 +58,5 @@ public readonly struct KumikoRowHeightContext
     /// for a context the grid did not create.
     /// </summary>
     /// <returns>The row's content height in pixels.</returns>
-    public float MeasureContentHeight() => _measurer?.MeasureContentHeight(Row, Item) ?? DefaultHeight;
+    public float MeasureContentHeight() => _measurer is { } measurer ? measurer.MeasureContentHeight(Row, Item) / _scale : DefaultHeight;
 }

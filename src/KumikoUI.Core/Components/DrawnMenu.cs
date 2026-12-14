@@ -37,6 +37,7 @@ public sealed class DrawnMenu : DrawnComponent, IMeasuredPopup
     /// <summary>The height of an item when the menu was opened with a finger: a 44 px touch target.</summary>
     public const float TouchItemHeight = 44f;
 
+    private float _textScale = 1f; // of the grid's style (#367)
     private const float VerticalPadding = 4f;
     private const float SeparatorHeight = 9f;
     private const float HorizontalPadding = 12f;
@@ -45,7 +46,7 @@ public sealed class DrawnMenu : DrawnComponent, IMeasuredPopup
     private const float HighlightInset = 4f;
     private const float CornerRadius = 6f;
     private const float MinMenuWidth = 160f;
-    private const float MaxMenuWidth = 360f;
+    private float MaxMenuWidth => 360f * _textScale;
     private const float TrailingSpace = 12f;
     private const float ScrollbarWidth = 4f;
     private const float DragThreshold = 6f;
@@ -214,6 +215,8 @@ public sealed class DrawnMenu : DrawnComponent, IMeasuredPopup
         ArgumentNullException.ThrowIfNull(style);
         IconProvider = style.IconProvider;
         Font = style.CellFont;
+        ItemHeight *= style.TextScale / _textScale;
+        _textScale = style.TextScale;
         BackgroundColor = style.BackgroundColor;
         TextColor = style.CellTextColor;
         BorderColor = style.HeaderBorderColor;

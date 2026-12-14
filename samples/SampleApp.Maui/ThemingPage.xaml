@@ -23,6 +23,11 @@
             <Button Text="Ocean Blue" Clicked="OnOceanBlueClicked" Margin="4,0,0,4" />
             <Button Text="Forest Green" Clicked="OnForestGreenClicked" Margin="4,0,0,4" />
             <Button Text="Sunset" Clicked="OnSunsetClicked" Margin="4,0,0,4" />
+            <!-- The system's theme, contrast and text size -->
+            <Button Text="Follow System" Clicked="OnFollowSystemClicked" Margin="4,0,0,4" />
+            <Button Text="Smaller Text" Clicked="OnSmallerTextClicked" Margin="4,0,0,4" />
+            <Button Text="Larger Text" Clicked="OnLargerTextClicked" Margin="4,0,0,4" />
+            <Label x:Name="systemStatus" VerticalOptions="Center" Margin="4,0,0,4" />
         </FlexLayout>
         </ScrollView>
 
