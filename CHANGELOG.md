@@ -68,6 +68,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The empty view does not show while a remote source without rows waits for its answer (#390).
 
 ### Fixed
+- Image export draws with the grid's custom cell, header, group header, summary and empty view renderers, its empty view text and its header settings (the new `KumikoImageExportOptions.Renderer`, which the grids fill in), and starts no load of a source that loads rows as they come into view.
+- Uno: a property that overrides the style (`RowHeight`, `HeaderHeight`, `RowHeightMode`, `MinRowHeight`, `MaxRowHeight`, `CellVerticalPadding`, `RowHeightResolver`, the scroll bar visibilities) wins over `GridStyle` and `Theme` also when it is set to its default value, as on MAUI.
+- Uno: the grid element of the accessibility tree has the empty view's text as its description, as on MAUI.
 - Exports write a `Time` or `DateTime` column without a `Format` as the grid shows it, with the short time or the short date and time. They wrote the seconds too, and an Excel sheet showed the date of a `Time` column.
 - `KumikoViewState` follows and keeps the checked predefined filters of a column (`FilterDescription.PredefinedFilterNames`): a change of only those was not written back or applied, and saving the state as a layout lost them.
 - `KumikoLayoutState.FromJson` loads a layout of a later version that holds an enum value this version does not know, without the filter condition, aggregate, summary row, group or column setting it is in, instead of refusing the whole layout. Version 1.0.0 cannot do that, and refuses a layout with a filter on a time value, which 1.1 saves.

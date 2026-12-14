@@ -1,3 +1,4 @@
+using KumikoUI.Core.Data;
 using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
 using KumikoUI.SkiaSharp.Export;
@@ -159,5 +160,79 @@ public class ImageExportOfNewerPartsTests : IDisposable
         using var image = await Export(source, style, All with { CellReadOnlyResolver = (_, column) => column.PropertyName == "Age" });
         Assert.NotEqual(Orange, At(image, 4, style.HeaderHeight + 6));
         Assert.Equal(Orange, At(image, 124, style.HeaderHeight + 6));
+    }
+
+    // ── The grid's settings, and no side effects ──
+
+    private sealed class FillRenderer(KumikoColor color) : ICellRenderer
+    {
+        private readonly KumikoPaint _paint = new() { Color = color };
+        public void Render(IDrawingContext ctx, in CellRenderContext cell) => ctx.FillRect(cell.Bounds, _paint);
+    }
+
+    [Fact]
+    public async Task TheRenderersOfTheGrid_AreUsed()
+    {
+        var source = NewSource(2);
+        source.Columns[1].ColumnType = KumikoColumnType.Numeric;
+        using var grid = new KumikoUI.Core.KumikoRenderer { AllowFiltering = false };
+        grid.SetCellRenderer(KumikoColumnType.Numeric, new FillRenderer(Orange));
+
+        using var plain = await Export(source, NewStyle(), All);
+        using var custom = await Export(source, NewStyle(), All with { Renderer = grid });
+
+        float row = NewStyle().HeaderHeight + 18;
+        Assert.NotEqual(Orange, At(plain, 140, row));
+        Assert.Equal(Orange, At(custom, 140, row));
+        // The header without its filter icon
+        int Header(SKBitmap image) => Enumerable.Range(100, 18).Sum(x => Enumerable.Range(5, 30).Count(y => image.GetPixel(x, y) != image.GetPixel(2, 2)));
+        Assert.True(Header(custom) < Header(plain));
+    }
+
+    [Fact]
+    public async Task TheEmptyViewOfTheGrid_IsUsed()
+    {
+        var source = NewSource(0);
+        var options = new KumikoImageExportOptions { ViewportWidth = 200, ViewportHeight = 200 };
+        using var none = new KumikoUI.Core.KumikoRenderer { EmptyViewText = " " };
+        using var busy = new KumikoUI.Core.KumikoRenderer { IsBusy = true };
+
+        using var plain = await Export(source, NewStyle(), options);
+        using var custom = await Export(source, NewStyle(), options with { Renderer = none });
+        using var whileBusy = await Export(source, NewStyle(), options with { Renderer = busy });
+
+        static int Ink(SKBitmap image) => Enumerable.Range(0, 200).Sum(x => Enumerable.Range(60, 130).Count(y => image.GetPixel(x, y) != image.GetPixel(1, 195)));
+        Assert.True(Ink(plain) > 0);
+        Assert.Equal(0, Ink(custom));
+        Assert.Equal(0, Ink(whileBusy));
+    }
+
+    [Fact]
+    public async Task Exporting_StartsNoLoad()
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        var rows = new CountingSource();
+        var source = new KumikoSource();
+        source.SetColumns([new KumikoColumn { Header = "Name", PropertyName = "Name", Width = 120 }]);
+        source.VirtualSource = rows;
+        Assert.Equal(1000, source.RowCount);
+        int before = rows.Requests;
+
+        using var image = await Export(source, NewStyle(), Range(700, 5));
+        await Task.Delay(200);
+
+        Assert.Equal(before, rows.Requests);
+    }
+
+    private sealed class CountingSource : IKumikoVirtualSource
+    {
+        private int _requests;
+        public int Requests => Volatile.Read(ref _requests);
+        public Task<int> GetCountAsync(KumikoQuery query, CancellationToken cancellationToken) => Task.FromResult(1000);
+        public Task<IReadOnlyList<object>> GetRangeAsync(int start, int count, KumikoQuery query, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref _requests);
+            return Task.FromResult<IReadOnlyList<object>>(Enumerable.Range(start, count).Select(i => new Item { Name = "P" + i }).ToArray());
+        }
     }
 }

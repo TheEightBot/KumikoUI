@@ -17,6 +17,8 @@ KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.OffsetX.get -> float
 KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.OffsetX.init -> void
 KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.OffsetY.get -> float
 KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.OffsetY.init -> void
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.Renderer.get -> KumikoUI.Core.KumikoRenderer?
+KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.Renderer.init -> void
 KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.RowCount.get -> int
 KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.RowCount.init -> void
 KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.Scale.get -> float
