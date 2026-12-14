@@ -108,6 +108,34 @@ public class Person
 
 On iOS and Mac Catalyst, current OS versions require apps to adopt the UIScene lifecycle. The [project README](https://github.com/TheEightBot/KumikoUI#readme) and `samples/SampleApp.Maui` show the setup.
 
+## Tree grid (experimental)
+
+`KumikoTreeGrid` shows hierarchical items with the data grid's columns, sorting, filtering, selection and editing. Set `ChildrenPath` when each item has a collection of children, or `IdPath` and `ParentIdPath` for a flat list:
+
+```xml
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dg="clr-namespace:KumikoUI.Maui;assembly=KumikoUI.Maui"
+             xmlns:core="clr-namespace:KumikoUI.Core.Models;assembly=KumikoUI.Core"
+             x:Class="MyApp.FoldersPage">
+
+    <dg:KumikoTreeGrid ItemsSource="{Binding Folders}" ChildrenPath="Children">
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="240" />
+        <core:KumikoColumn Header="Size" PropertyName="Size" ColumnType="Numeric" Width="100" />
+    </dg:KumikoTreeGrid>
+</ContentPage>
+```
+
+Its API can change in a minor release; accept that in the project file:
+
+```xml
+<PropertyGroup>
+  <NoWarn>$(NoWarn);KUMIKOEXP002</NoWarn>
+</PropertyGroup>
+```
+
+See [Tree Grid](https://github.com/TheEightBot/KumikoUI/blob/main/README.md#tree-grid-experimental) in the project README.
+
 ## Documentation
 
 - [Project README](https://github.com/TheEightBot/KumikoUI#readme): column types, editing, validation, theming, fonts and more.

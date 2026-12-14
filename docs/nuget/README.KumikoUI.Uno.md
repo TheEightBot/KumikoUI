@@ -104,6 +104,34 @@ public class Person
 
 `Columns` is the content property of `KumikoDataGrid`, so columns go directly inside the element. To use a custom font, register it before the first grid renders with `KumikoFonts.RegisterFromAppPackageAsync("Family", "ms-appx:///Assets/Fonts/File.ttf")`.
 
+## Tree grid (experimental)
+
+`KumikoTreeGrid` shows hierarchical items with the data grid's columns, sorting, filtering, selection and editing. Set `ChildrenPath` when each item has a collection of children, or `IdPath` and `ParentIdPath` for a flat list:
+
+```xml
+<Page x:Class="MyApp.FoldersPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:kumiko="using:KumikoUI.Uno"
+      xmlns:core="using:KumikoUI.Core.Models">
+
+    <kumiko:KumikoTreeGrid ItemsSource="{Binding Folders}" ChildrenPath="Children">
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=240}" />
+        <core:KumikoColumn Header="Size" PropertyName="Size" ColumnType="Numeric" Width="{kumiko:KumikoFloat Value=100}" />
+    </kumiko:KumikoTreeGrid>
+</Page>
+```
+
+Its API can change in a minor release; accept that in the project file:
+
+```xml
+<PropertyGroup>
+  <NoWarn>$(NoWarn);KUMIKOEXP002</NoWarn>
+</PropertyGroup>
+```
+
+See [Tree Grid](https://github.com/TheEightBot/KumikoUI/blob/main/README.md#tree-grid-experimental) in the project README.
+
 ## Documentation
 
 - [Project README](https://github.com/TheEightBot/KumikoUI#readme): column types, editing, validation, theming, fonts and more.

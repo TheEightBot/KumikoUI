@@ -3178,6 +3178,19 @@ Say how items are related in one of three ways:
 | A flat list in which each item names its parent | `IdPath` and `ParentIdPath`, and `RootParentId` when roots have a parent id other than null, such as `0` |
 | Anything else (delegates, an id comparer) | `HierarchyBinding`, a `KumikoHierarchyBinding` made in code; it wins over the paths |
 
+A flat list of people who each name a manager, with 0 for nobody:
+
+```xml
+<kumiko:KumikoTreeGrid ItemsSource="{Binding Employees}" IdPath="Id" ParentIdPath="ManagerId" RootParentId="0" IsExpandedByDefault="True">
+    <kumiko:KumikoTreeGrid.Columns>
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="240" />
+        <core:KumikoColumn Header="Title" PropertyName="Title" Width="160" />
+    </kumiko:KumikoTreeGrid.Columns>
+</kumiko:KumikoTreeGrid>
+```
+
+The Tree Grid page of both [sample apps](samples/README.md) shows the two shapes, with live changes and a tree of 100,100 items.
+
 Paths are read through the [accessors](#native-aot-and-trimming) generated for a type marked `[KumikoGridItem]`, so they work under Native AOT and full trimming. Changes of observable collections at any level, of a replaced child collection and of a parent id update the rows; they must happen on the UI thread. An item whose parent is missing becomes a root.
 
 ### Expander column

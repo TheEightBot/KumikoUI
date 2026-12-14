@@ -132,6 +132,12 @@
             Icon="icon_actions.png"
             ContentTemplate="{DataTemplate local:SwipeActionsPage}"
             Route="SwipeActionsPage" />
+
+        <ShellContent
+            Title="Tree Grid"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:TreeGridPage}"
+            Route="TreeGridPage" />
     </TabBar>
 
 </Shell>
