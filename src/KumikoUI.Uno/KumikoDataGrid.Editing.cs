@@ -144,7 +144,7 @@ public partial class KumikoDataGrid
         _textInput.Sync();
         QueueTextInputSync();
         switch (SoftKeyboardPolicy.Decide(
-            _editSession.IsEditing, _inputController.ActiveTextInput != null, hadFocus, _lastPointerWasTouch))
+            _editSession.IsEditing || _inputController.IsFilterRowEditing, _inputController.ActiveTextInput != null, hadFocus, _lastPointerWasTouch))
         {
             case SoftKeyboardAction.Hide:
                 // An editor that takes no typed text (a scroll picker, a date picker, a combo box) needs the proxy's
@@ -171,7 +171,7 @@ public partial class KumikoDataGrid
 
     private void HideSoftKeyboardForNonTextEditor()
     {
-        if (_editSession.IsEditing && _inputController.ActiveTextInput == null)
+        if ((_editSession.IsEditing || _inputController.IsFilterRowEditing) && _inputController.ActiveTextInput == null)
             HideSoftKeyboard();
     }
 
@@ -336,7 +336,7 @@ public partial class KumikoDataGrid
     {
         public ITextInputSession? ActiveTextInput => grid._inputController.ActiveTextInput;
 
-        public bool IsEditing => grid._editSession.IsEditing;
+        public bool IsEditing => grid._editSession.IsEditing || grid._inputController.IsFilterRowEditing;
 
         // KeyRoutedEventArgs.KeyboardModifiers is [NotImplemented] on the Skia/WASM heads: read the live state.
         public InputModifiers Modifiers => InputMapping.GetLiveModifiers();

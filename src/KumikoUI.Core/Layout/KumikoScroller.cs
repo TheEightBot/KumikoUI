@@ -349,14 +349,13 @@ public static class KumikoScroller
     /// <param name="style">Row, header, summary and drag handle sizes.</param>
     public static void RefreshContentExtents(ScrollState scroll, KumikoSource source, KumikoStyle style)
     {
-        float groupPanel = source.IsGroupingActive ? style.GroupPanelHeight : 0;
-        float summaries = (source.TopSummaryCount + source.BottomSummaryCount) * style.SummaryRowHeight;
+        float summaries = source.BottomSummaryCount * style.SummaryRowHeight;
         var rows = source.RowLayout;
         float rowsHeight = rows.IsUniform(style)
             ? source.RowCount * style.RowHeight
             : (float)rows.GetTotalHeight(style);
-        scroll.ContentHeight = style.HeaderHeight + rowsHeight + groupPanel + summaries
-            + LoadMoreRowLayout.GetHeight(source, style);
+        scroll.ContentHeight = KumikoGridGeometry.Compute(style, source).ViewportDataAreaTop + rowsHeight + summaries
+            + LoadMoreRowLayout.GetHeight(source, style) + KumikoGridGeometry.FilterPanelHeight(style, source);
 
         var (leftHandle, rightHandle) = GetHandleWidths(style);
         float width = 0;
@@ -372,20 +371,15 @@ public static class KumikoScroller
     /// </summary>
     internal static float GetScrollableRowsViewportHeight(ScrollState scroll, KumikoStyle style, KumikoSource? source)
     {
-        float groupPanelHeight = source != null && source.IsGroupingActive ? style.GroupPanelHeight : 0;
-        float topSummaryHeight = source != null ? source.TopSummaryCount * style.SummaryRowHeight : 0;
         float frozenRowHeight = source?.RowLayout.GetFrozenHeight(style) ?? 0;
-        float pinnedFooterHeight = style.GetPinnedBottomSummaryHeight(source?.BottomSummaryCount ?? 0);
-        return scroll.ViewportHeight - groupPanelHeight - style.HeaderHeight - topSummaryHeight
+        float pinnedFooterHeight = KumikoGridGeometry.PinnedBottomHeight(style, source);
+        return scroll.ViewportHeight - KumikoGridGeometry.Compute(style, source).ViewportDataAreaTop
             - frozenRowHeight - pinnedFooterHeight;
     }
 
     /// <summary>The top of the scrolling rows at offset 0: below the group panel, header and top summaries, plus the frozen rows.</summary>
-    private static float GetRowsTop(KumikoSource source, KumikoStyle style)
-    {
-        float groupPanel = source.IsGroupingActive ? style.GroupPanelHeight : 0;
-        return groupPanel + style.HeaderHeight + source.TopSummaryCount * style.SummaryRowHeight;
-    }
+    private static float GetRowsTop(KumikoSource source, KumikoStyle style) =>
+        KumikoGridGeometry.Compute(style, source).ViewportDataAreaTop;
 
     private static (float Left, float Right) GetHandleWidths(KumikoStyle style)
     {

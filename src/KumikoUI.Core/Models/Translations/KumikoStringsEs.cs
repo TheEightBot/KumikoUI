@@ -179,5 +179,31 @@ internal static class KumikoStringsEs
         // #407 aggregate picker
         SummaryMenu = "Resúmenes",
         SummaryNone = "Ninguno",
+
+        // #343 filter row
+        FilterRowPlaceholder = "Filtrar…",
+        FilterRowValueCount = "{0} valores",
+        FilterRowCustomFilter = "Filtro personalizado",
+        FilterRowOperatorMenuName = "Operador de filtro de {0}",
+        AnnounceFilterRowCell = "Filtro de {0}: {1}",
+        AnnounceFilterApplied = "{0} filtrado por {1}, {2} filas",
+        AnnounceFilterRemoved = "Se quitó el filtro de {0}, {1} filas",
+
+        // #374 filter panel
+        FilterPanelClearAll = "Borrar todo",
+        FilterPanelNoFilters = "Sin filtros",
+        FilterPanelCustomFilter = "Filtro personalizado",
+        FilterPanelSearch = "Búsqueda: {0}",
+        FilterPanelValueList = "{0} es {1}",
+        FilterPanelContains = "{0} contiene {1}",
+        FilterPanelNotContains = "{0} no contiene {1}",
+        FilterPanelStartsWith = "{0} empieza por {1}",
+        FilterPanelEndsWith = "{0} termina en {1}",
+        FilterPanelEmpty = "{0} está vacío",
+        FilterPanelNotEmpty = "{0} no está vacío",
+        FilterPanelAnd = "{0} y {1}",
+        FilterPanelOr = "{0} o {1}",
+        FilterPanelNot = "no ({0})",
+        AnnounceFiltersCleared = "Se borraron todos los filtros",
     };
 }

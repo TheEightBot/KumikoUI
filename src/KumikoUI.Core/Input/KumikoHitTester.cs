@@ -7,7 +7,7 @@ namespace KumikoUI.Core.Input;
 /// Performs hit testing against the grid layout.
 /// Determines what the user clicked/touched.
 /// </summary>
-public sealed class KumikoHitTester
+public sealed partial class KumikoHitTester
 {
     /// <summary>
     /// The regions the renderer measured and drew in its last frame (the grouping panel's chips), set when a renderer
@@ -85,18 +85,27 @@ public sealed class KumikoHitTester
         // Pinned bottom summary footer first: it is drawn last, at the bottom of the viewport, over the
         // scrolling rows — and over the header and grouping panel when the viewport is short — so a
         // point inside it must never reach anything underneath.
+        // The filter panel (#374) lies below the footer, at the very bottom.
+        float filterPanelHeight = KumikoGridGeometry.FilterPanelHeight(style, dataSource);
+        if (filterPanelHeight > 0 && viewportY >= scroll.ViewportHeight - filterPanelHeight)
+            return new KumikoHitInfo
+            {
+                Region = RenderedRegions?.FilterPanelClear.Contains(viewportX, viewportY) == true
+                    ? HitRegion.FilterPanelClearAll : HitRegion.FilterPanel,
+                ContentX = viewportX, ContentY = viewportY,
+            };
         int bottomSummaryCount = dataSource?.BottomSummaryCount ?? 0;
         float pinnedFooterHeight = style.GetPinnedBottomSummaryHeight(bottomSummaryCount);
-        if (pinnedFooterHeight > 0 && viewportY >= scroll.ViewportHeight - pinnedFooterHeight)
+        if (pinnedFooterHeight > 0 && viewportY >= scroll.ViewportHeight - filterPanelHeight - pinnedFooterHeight)
         {
             return new KumikoHitInfo { Region = HitRegion.TableSummaryRow, ContentX = viewportX, ContentY = viewportY };
         }
 
         // Check grouping panel area
-        float groupPanelOffset = 0;
+        var bands = KumikoGridGeometry.Compute(style, dataSource);
+        float groupPanelOffset = bands.GroupPanelHeight;
         if (dataSource != null && dataSource.IsGroupingActive)
         {
-            groupPanelOffset = style.GroupPanelHeight;
             if (viewportY < groupPanelOffset)
             {
                 return HitTestGroupPanel(viewportX, viewportY, style, dataSource, deviceType);
@@ -156,19 +165,28 @@ public sealed class KumikoHitTester
         float contentY = adjustedY + scroll.OffsetY;
 
         // Check if in header area (header doesn't scroll vertically)
-        bool inHeader = adjustedY < style.HeaderHeight;
+        bool inHeader = adjustedY < bands.HeaderBottom;
+
+        if (inHeader && bands.FilterRowHeight > 0 && adjustedY >= bands.ColumnHeaderBottom)
+        {
+            return HitTestFilterRow(HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, -1, columns, scroll,
+                frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset), viewportX, style, scroll, columns);
+        }
+
+        if (bands.ColumnHeaderTop > 0 && adjustedY < bands.ColumnHeaderTop)
+        {
+            return HitTestBandRows(viewportX, adjustedY, effectiveContentX, contentY, scroll, style, dataSource!, deviceType); // #346
+        }
 
         if (inHeader)
         {
-            return HitTestHeader(columnAreaViewportX, effectiveContentX, contentY, columns, scroll, style,
+            var header = HitTestHeader(columnAreaViewportX, effectiveContentX, contentY, columns, scroll, style,
                 frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset, deviceType);
+            return header.Column == null ? header : header with { HeaderLevel = dataSource?.BandDepth ?? 0 };
         }
 
-        // Account for top summary height
-        float topSummaryHeight = dataSource != null ? dataSource.TopSummaryCount * style.SummaryRowHeight : 0;
-
         // Check if in top summary area
-        if (adjustedY >= style.HeaderHeight && adjustedY < style.HeaderHeight + topSummaryHeight)
+        if (adjustedY >= bands.HeaderBottom && adjustedY < bands.DataAreaTop)
         {
             return new KumikoHitInfo { Region = HitRegion.TableSummaryRow, ContentX = effectiveContentX, ContentY = contentY };
         }
@@ -179,7 +197,7 @@ public sealed class KumikoHitTester
         float frozenRowHeight = rowLayout.GetFrozenHeight(style);
 
         // Data area — find row (offset by top summary height and frozen rows)
-        float dataAreaTop = style.HeaderHeight + topSummaryHeight;
+        float dataAreaTop = bands.DataAreaTop;
 
         // Sticky group headers (#174) are drawn over the scrolling rows, so a point on one hits that group's header,
         // never the row beneath. Outermost first: it is drawn on top of a pushed-up inner header.
@@ -726,6 +744,8 @@ internal readonly struct KumikoHitInfo
     public float ContentY { get; init; }
     public int GroupDescriptionIndex { get; init; } = -1;
     public int SwipeItemIndex { get; init; } = -1; // the item of a SwipeItem hit (#329)
+    public KumikoColumnBand? Band { get; init; } // of a BandHeader or BandResizeGrip hit (#346)
+    public int HeaderLevel { get; init; } = -1;
 
     public KumikoHitTestResult ToResult() => new()
     {
@@ -736,5 +756,7 @@ internal readonly struct KumikoHitInfo
         ContentX = ContentX,
         ContentY = ContentY,
         GroupDescriptionIndex = GroupDescriptionIndex,
+        Band = Band,
+        HeaderLevel = HeaderLevel,
     };
 }

@@ -103,6 +103,7 @@ public sealed partial class KumikoInputController
     // A touch long press on a reorderable column header arms two outcomes (#288): moving past DragThreshold starts the
     // column drag, lifting with no movement raises ContextRequested. The column index and the long press position.
     private int _headerLongPressColumn = -1;
+    private KumikoColumnBand? _headerLongPressBand; // with a band's header (#346)
     private float _headerLongPressX, _headerLongPressY;
 
     // The device of the press in progress: a touch drag on a row pans, a mouse or pen drag reorders it.
@@ -284,12 +285,13 @@ public sealed partial class KumikoInputController
 
     /// <summary>
     /// The text-input surface that has the keyboard, for a host's native text-input adapter: the open
-    /// filter popup's focused text box (its search box, or a condition's value box), else the active editor's, else null.
+    /// filter popup's focused text box (its search box, or a condition's value box), else the filter row's editor, else the
+    /// active editor's, else null.
     /// While the filter popup has the keyboard on something else (an operator drop-down), this is null.
     /// </summary>
     public ITextInputSession? ActiveTextInput => _activeFilterPopup != null
         ? _activeFilterPopup.ActiveTextInput
-        : ColumnChooserTextInput ?? SearchPanelTextInput ?? _editSession?.ActiveTextInput;
+        : ColumnChooserTextInput ?? SearchPanelTextInput ?? FilterRowTextInput ?? _editSession?.ActiveTextInput;
 
     /// <summary>
     /// Raised when a column edge is double-clicked, requesting auto-fit width. The built-in hosts answer it with
@@ -412,6 +414,12 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (HandleFilterRowPointer(e, action, scroll, style, dataSource)) // KumikoInputController.FilterRow.cs (#343)
+        {
+            if (_feedback.ClearHover()) Redraw();
+            return;
+        }
+
         if (HandleSwipePointer(e, action, scroll, selection, style, dataSource)) return; // KumikoInputController.Swipe.cs
 
         var columns = dataSource.Columns;
@@ -520,6 +528,8 @@ public sealed partial class KumikoInputController
         AbortSwipe(); // KumikoInputController.Swipe.cs
         if (_popupManager.HasActivePopups) _popupManager.CloseAll();
         if (_editSession is { IsEditing: true }) _editSession.CancelEdit();
+        LeaveFilterRow(null, apply: false); // KumikoInputController.FilterRow.cs
+        _filterRowSwallowPress = false;
         SetCursor(KumikoCursor.Default);
         Redraw();
     }
@@ -543,6 +553,10 @@ public sealed partial class KumikoInputController
 
         // ── Popup priority: popups always get first crack at keyboard ──
         if (_popupManager.HandleKey(e))
+            return;
+        if (TryHandleFilterPanelKey(e, selection, style, dataSource)) // Ctrl/Cmd+Shift+L (#374)
+            return;
+        if (TryHandleFilterRowKey(e, scroll, selection, style, dataSource)) // before Ctrl/Cmd+F: Ctrl/Cmd+Shift+F (#343)
             return;
         if (TryHandleSearchKey(e, scroll, selection, style, dataSource)) // Ctrl/Cmd+F (#317)
             return;
@@ -1012,6 +1026,7 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (TryBeginBandResize(e, hit, dataSource)) return; // #346
         if (hit.Region == HitRegion.HeaderResizeGrip && hit.Column != null)
         {
             // Double-click on resize grip = auto-fit column width
@@ -1099,7 +1114,7 @@ public sealed partial class KumikoInputController
             int column = _headerLongPressColumn;
             _headerLongPressColumn = -1;
             if (column < columns.Count && CommitEditBeforeViewChange(dataSource, selection))
-                BeginColumnDrag(column, _headerLongPressX, e.X, scroll, style, columns);
+                BeginColumnDrag(column, _headerLongPressX, e.X, scroll, style, columns, _headerLongPressBand);
             e.Handled = true;
             return;
         }
@@ -1136,11 +1151,11 @@ public sealed partial class KumikoInputController
                 // Check if this started on a header (potential column reorder)
                 var startHit = _hitTester.HitTest(_lastPanX, _lastPanY, scroll, style, columns, totalRows, dataSource,
                     _pressDeviceType);
-                if (startHit.Region == HitRegion.HeaderCell && startHit.Column?.AllowReorder == true &&
+                if (CanDragHeader(startHit) &&
                     Math.Abs(e.X - _lastPanX) > Math.Abs(e.Y - _lastPanY) &&
                     CommitEditBeforeViewChange(dataSource, selection))
                 {
-                    BeginColumnDrag(startHit.ColumnIndex, _lastPanX, e.X, scroll, style, columns);
+                    BeginColumnDrag(startHit.ColumnIndex, _lastPanX, e.X, scroll, style, columns, startHit.Band);
                     e.Handled = true;
                     return;
                 }
@@ -1226,9 +1241,10 @@ public sealed partial class KumikoInputController
     /// </summary>
     private static KumikoCursor CursorFor(HitRegion region, FeedbackTarget target) => region switch
     {
-        HitRegion.HeaderResizeGrip => KumikoCursor.ResizeHorizontal,
+        HitRegion.HeaderResizeGrip or HitRegion.BandResizeGrip => KumikoCursor.ResizeHorizontal,
         HitRegion.HeaderFilterIcon or HitRegion.GroupChevron or HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove
-            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton => KumikoCursor.Hand,
+            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.FilterRowOperator or HitRegion.FilterRowClear => KumikoCursor.Hand,
+        HitRegion.FilterPanelClearAll when !target.IsNone => KumikoCursor.Hand,
         HitRegion.Cell or HitRegion.LoadMoreRow when !target.IsNone => KumikoCursor.Hand,
         _ => KumikoCursor.Default,
     };
@@ -1251,6 +1267,10 @@ public sealed partial class KumikoInputController
                 return new FeedbackTarget(HitRegion.HeaderFilterIcon, -1, columnIndex, -1, -1);
             case HitRegion.HeaderMenuButton when IsColumnMenuEnabled:
                 return new FeedbackTarget(HitRegion.HeaderMenuButton, -1, columnIndex, -1, -1);
+            case HitRegion.FilterRowOperator or HitRegion.FilterRowClear:
+                return new FeedbackTarget(region, -1, columnIndex, -1, -1);
+            case HitRegion.FilterPanelClearAll when AllowFiltering:
+                return new FeedbackTarget(region, -1, -1, -1, -1);
             case HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove:
                 return new FeedbackTarget(region, -1, -1, group, -1);
             case HitRegion.GroupChevron or HitRegion.GroupHeaderRow:
@@ -1319,6 +1339,11 @@ public sealed partial class KumikoInputController
         if (_isResizingColumn)
         {
             _isResizingColumn = false;
+            if (TryFinishBandResize(columns))
+            {
+                e.Handled = true;
+                return;
+            }
 
             // Only a drag that changed the width resized the column: a click on the grip (the first click of a
             // double-click that auto-fits, say) raises nothing.
@@ -1338,7 +1363,7 @@ public sealed partial class KumikoInputController
             int held = _headerLongPressColumn;
             _headerLongPressColumn = -1;
             var heldHit = _hitTester.HitTest(e.X, e.Y, scroll, style, columns, totalRows, dataSource, e.DeviceType);
-            if (heldHit.Region == HitRegion.HeaderCell && heldHit.ColumnIndex == held)
+            if (heldHit.Region is HitRegion.HeaderCell or HitRegion.BandHeader && heldHit.ColumnIndex == held && heldHit.Band == _headerLongPressBand)
                 RequestContext(KumikoContextTrigger.LongPress, e, heldHit, selection, dataSource, scroll, style);
             e.Handled = true;
             return;
@@ -1348,7 +1373,7 @@ public sealed partial class KumikoInputController
         {
             var dragged = _dragColumnIndex >= 0 && _dragColumnIndex < columns.Count ? columns[_dragColumnIndex] : null;
             float releasedAt = DragColumnScreenX;
-            FinishColumnReorder(e.X, scroll, columns, style);
+            FinishColumnReorder(e.X, scroll, columns, style, dataSource);
             _isDraggingColumn = false;
             _dragColumnIndex = -1;
             _autoScrollVelocityX = 0;
@@ -1445,6 +1470,8 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (TryHandleFilterPanelRelease(e, hit.Region, selection, dataSource)) return; // #374
+        if (TryHandleFilterRowRelease(e, hit, scroll, selection, style, dataSource)) return; // #343
         if (TryHandleColumnMenuButtonRelease(e, hit, scroll, selection, style, dataSource)) return;
         if (hit.Region == HitRegion.LoadMoreRow)
         {
@@ -1621,6 +1648,7 @@ public sealed partial class KumikoInputController
         if (_isResizingColumn)
         {
             _isResizingColumn = false;
+            _resizeBand = null;
             SetCursor(KumikoCursor.Default);
             e.Handled = true;
             return;
@@ -1729,10 +1757,10 @@ public sealed partial class KumikoInputController
             }
 
             // A touch long press on a reorderable header waits: moving starts the column drag, lifting asks for the menu.
-            if (e.DeviceType == KumikoPointerDeviceType.Touch && hit.Region == HitRegion.HeaderCell &&
-                hit.Column?.AllowReorder == true)
+            if (e.DeviceType == KumikoPointerDeviceType.Touch && CanDragHeader(hit))
             {
                 _headerLongPressColumn = hit.ColumnIndex;
+                _headerLongPressBand = hit.Band;
                 _headerLongPressX = e.X;
                 _headerLongPressY = e.Y;
                 RequestHaptic(KumikoHapticKind.LongPress, e.DeviceType);
@@ -1785,6 +1813,11 @@ public sealed partial class KumikoInputController
 
     private void HandleColumnResize(KumikoPointerEventArgs e, IReadOnlyList<KumikoColumn> columns)
     {
+        if (_resizeBand != null)
+        {
+            ResizeBandColumns(e.X); // #346
+            return;
+        }
         if (_resizeColumnIndex < 0 || _resizeColumnIndex >= columns.Count) return;
 
         var col = columns[_resizeColumnIndex];
@@ -1800,9 +1833,16 @@ public sealed partial class KumikoInputController
 
     private void FinishColumnReorder(
         float dropX, ScrollState scroll,
-        IReadOnlyList<KumikoColumn> columns, KumikoStyle style)
+        IReadOnlyList<KumikoColumn> columns, KumikoStyle style, KumikoSource dataSource)
     {
         if (_dragColumnIndex < 0 || _dragColumnIndex >= columns.Count) return;
+
+        if (dataSource.BandDepth > 0) // a column stays in its band, a band in its parent (#346)
+        {
+            if (ColumnDragGeometry.DropAmongBands(dataSource, _dragColumnIndex, DragBand, dropX, scroll, style) is { } move)
+                ColumnReordered?.Invoke(this, move);
+            return;
+        }
 
         // Pane-aware: the slot among the other columns of the dragged column's own pane (ColumnDragGeometry).
         int dropIndex = ColumnDragGeometry.DropIndex(columns, _dragColumnIndex, dropX, scroll, style);
@@ -1875,9 +1915,10 @@ public sealed partial class KumikoInputController
     /// </summary>
     private void BeginColumnDrag(
         int columnIndex, float grabX, float pointerX, ScrollState scroll, KumikoStyle style,
-        IReadOnlyList<KumikoColumn> columns)
+        IReadOnlyList<KumikoColumn> columns, KumikoColumnBand? band = null)
     {
         _isDraggingColumn = true;
+        DragBand = band;
         _dragColumnIndex = columnIndex;
         float columnLeft = ColumnDragGeometry.ScreenLeft(columns, columnIndex, scroll, style);
         _dragColumnOffset = float.IsNaN(columnLeft) ? 0 : grabX - columnLeft;
@@ -2098,7 +2139,7 @@ public sealed partial class KumikoInputController
             if (x + popupWidth > scroll.ViewportWidth)
                 x = scroll.ViewportWidth - popupWidth - 4;
             if (x < 0) x = 4;
-            return new KumikoRect(x, style.HeaderHeight, column.Width, 0);
+            return new KumikoRect(x, KumikoGridGeometry.HeaderHeight(style, dataSource), column.Width, 0);
         }
 
         // Wire events
@@ -2198,7 +2239,7 @@ public sealed partial class KumikoInputController
     private static KumikoRect GetInteractiveCellBounds(
         int row, int col, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
-        float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
+        float groupPanelOffset = KumikoGridGeometry.Compute(style, dataSource).GroupPanelHeight;
         float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
         var cell = GetCellScreenBounds(row, col, scroll, style, dataSource.Columns, groupPanelOffset, topSummaryHeight, dataSource);
         float padding = dataSource.Columns[col].CellStyle?.Padding ?? style.CellPadding;
@@ -2261,7 +2302,7 @@ public sealed partial class KumikoInputController
         }
 
         // Calculate cell bounds on screen (accounting for group panel offset and top summaries)
-        float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
+        float groupPanelOffset = KumikoGridGeometry.Compute(style, dataSource).GroupPanelHeight;
         float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
         var cellBounds = GetCellScreenBounds(row, col, scroll, style, dataSource.Columns, groupPanelOffset, topSummaryHeight, dataSource);
         if (cellBounds.Width <= 0 || cellBounds.Height <= 0) return false;
@@ -2300,7 +2341,7 @@ public sealed partial class KumikoInputController
     {
         // Calculate Y position accounting for frozen rows (fixed) and the scroll offset (the rest)
         var rowLayout = dataSource?.RowLayout ?? KumikoRowLayout.Detached;
-        float rowY = rowLayout.GetRowY(row, style.HeaderHeight + topSummaryHeight, scroll.OffsetY, style) + groupPanelOffset;
+        float rowY = rowLayout.GetRowY(row, KumikoGridGeometry.HeaderHeight(style, dataSource) + topSummaryHeight, scroll.OffsetY, style) + groupPanelOffset;
         float rowHeight = rowLayout.GetRowHeight(row, style);
 
         // X position by the column's pane, as drawn (#268: frozen panes that do not fit are unpinned)
@@ -2332,6 +2373,7 @@ public sealed partial class KumikoInputController
         ArgumentNullException.ThrowIfNull(dataSource);
         if (_editSession != null && _editSession.IsEditing) return true;
         if (_activeFilterPopup != null || _columnChooser != null) return true; // Tab moves through the popup (#325, #335)
+        if (_filterRowColumn != null) return NextFilterCell(_filterRowColumn, backwards ? -1 : 1, dataSource) != null; // #343
         return FindNextTabStop(selection.CurrentCell, dataSource, backwards ? -1 : 1).IsValid;
     }
 
@@ -2444,7 +2486,7 @@ public sealed partial class KumikoInputController
     /// <summary>Whether viewport point (<paramref name="x"/>, <paramref name="y"/>) is on the check box of a Boolean cell.</summary>
     private static bool IsOnCheckBox(float x, float y, CellPosition cell, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
-        float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
+        float groupPanelOffset = KumikoGridGeometry.Compute(style, dataSource).GroupPanelHeight;
         float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
         var cellBounds = GetCellScreenBounds(cell.Row, cell.Column, scroll, style, dataSource.Columns,
             groupPanelOffset, topSummaryHeight, dataSource);
@@ -2462,9 +2504,8 @@ public sealed partial class KumikoInputController
     /// </summary>
     private static bool IsInRowsArea(float y, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
-        float top = (dataSource.IsGroupingActive ? style.GroupPanelHeight : 0) + style.HeaderHeight
-            + dataSource.TopSummaryCount * style.SummaryRowHeight;
-        float bottom = scroll.ViewportHeight - style.GetPinnedBottomSummaryHeight(dataSource.BottomSummaryCount);
+        float top = KumikoGridGeometry.Compute(style, dataSource).ViewportDataAreaTop;
+        float bottom = scroll.ViewportHeight - KumikoGridGeometry.PinnedBottomHeight(style, dataSource);
         return y >= top && y < bottom;
     }
 }

@@ -7,7 +7,7 @@ using KumikoUI.Core.Rendering;
 /// Computes column widths (star sizing), total content dimensions,
 /// and determines visible row/column ranges for virtualized rendering.
 /// </summary>
-public sealed class KumikoLayoutEngine
+public sealed partial class KumikoLayoutEngine
 {
     // Header room for the glyphs a header can show beside its text: the sort arrow (8) and its gap (4), and the
     // filter icon (10) and its gap (4). The renderer reserves the same space while it draws them.
@@ -77,6 +77,7 @@ public sealed class KumikoLayoutEngine
         int lastVisibleRow)
     {
         UpdateHeaderFitWidths(columns, measuringContext, style);
+        FitBandHeaders(dataSource, measuringContext, style); // KumikoLayoutEngine.Bands.cs (#346)
         UpdateContentFitWidths(columns, dataSource, measuringContext, style, firstVisibleRow, lastVisibleRow);
         ComputeColumnWidths(columns, viewportWidth);
     }
@@ -535,8 +536,9 @@ public sealed class KumikoLayoutEngine
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(style);
         var rows = source.RowLayout;
-        if (rows.IsUniform(style)) return GetContentHeight(source.RowCount, style);
-        return style.HeaderHeight + (float)rows.GetTotalHeight(style);
+        float header = KumikoGridGeometry.HeaderHeight(style, source);
+        if (rows.IsUniform(style)) return header + source.RowCount * style.RowHeight;
+        return header + (float)rows.GetTotalHeight(style);
     }
 
     /// <summary>The height of the frozen rows of <paramref name="source"/> as laid out now.</summary>
@@ -568,13 +570,14 @@ public sealed class KumikoLayoutEngine
         ArgumentNullException.ThrowIfNull(source);
         var rows = source.RowLayout;
         int frozen = source.EffectiveFrozenRowCount;
+        float header = KumikoGridGeometry.HeaderHeight(style, source);
         if (rows.IsUniform(style))
-            return GetVisibleRowRangeWithOffset(scroll, style, source.RowCount, topOffset, frozen);
+            return GetUniformRowRange(scroll, style, source.RowCount, header + topOffset, frozen);
 
         int totalRows = source.RowCount;
         if (totalRows - frozen <= 0) return (0, -1);
         float frozenHeight = rows.GetFrozenHeight(style);
-        float scrollingHeight = scroll.ViewportHeight - style.HeaderHeight - topOffset - frozenHeight;
+        float scrollingHeight = scroll.ViewportHeight - header - topOffset - frozenHeight;
         return rows.GetVisibleScrollingRows(scroll.OffsetY, scrollingHeight, style);
     }
 
@@ -583,7 +586,7 @@ public sealed class KumikoLayoutEngine
     /// </summary>
     public float GetContentHeight(int rowCount, KumikoStyle style)
     {
-        return style.HeaderHeight + rowCount * style.RowHeight;
+        return KumikoGridGeometry.HeaderHeight(style, null) + rowCount * style.RowHeight;
     }
 
     /// <summary>
@@ -600,7 +603,12 @@ public sealed class KumikoLayoutEngine
     /// frozenRowCount rows are excluded from the scrollable range (they are drawn separately).
     /// </summary>
     public (int First, int Last) GetVisibleRowRangeWithOffset(
-        ScrollState scroll, KumikoStyle style, int totalRows, float topOffset, int frozenRowCount = 0)
+        ScrollState scroll, KumikoStyle style, int totalRows, float topOffset, int frozenRowCount = 0) =>
+        GetUniformRowRange(scroll, style, totalRows, KumikoGridGeometry.HeaderHeight(style, null) + topOffset, frozenRowCount);
+
+    // Rows of one height: the scrolling rows on screen, with the data area starting at dataAreaTop.
+    private static (int First, int Last) GetUniformRowRange(
+        ScrollState scroll, KumikoStyle style, int totalRows, float dataAreaTop, int frozenRowCount)
     {
         if (totalRows == 0) return (0, -1);
 
@@ -609,7 +617,7 @@ public sealed class KumikoLayoutEngine
         if (scrollableRowCount <= 0) return (0, -1); // all rows are frozen, none to scroll
 
         float frozenRowHeight = effectiveFrozen * style.RowHeight;
-        float headerBottom = style.HeaderHeight + topOffset + frozenRowHeight;
+        float headerBottom = dataAreaTop + frozenRowHeight;
         float scrollY = scroll.OffsetY;
         float viewportBottom = scrollY + scroll.ViewportHeight;
 

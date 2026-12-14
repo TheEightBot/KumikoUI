@@ -52,5 +52,25 @@ public enum HitRegion
     /// An item revealed beside a row swiped open (#329, see <see cref="KumikoInputController.AllowSwiping"/>); the hit's
     /// row index is the swiped row.
     /// </summary>
-    SwipeItem
+    SwipeItem,
+    /// <summary>
+    /// A column's cell in the filter row (#343, see <see cref="KumikoUI.Core.Models.KumikoStyle.ShowFilterRow"/>),
+    /// outside its operator and its clear button.
+    /// </summary>
+    FilterRowCell,
+    /// <summary>The operator of a filter row cell, which opens the list of operators.</summary>
+    FilterRowOperator,
+    /// <summary>The clear button of a filter row cell whose column is filtered.</summary>
+    FilterRowClear,
+    /// <summary>
+    /// The header cell of a column band (#346); the hit's <see cref="KumikoHitTestResult.Band"/> is the band and its
+    /// column index the first column of the band's cell.
+    /// </summary>
+    BandHeader,
+    /// <summary>The right edge of a column band's header cell, which resizes the band's columns.</summary>
+    BandResizeGrip,
+    /// <summary>The filter panel at the bottom of the grid (#374, see <see cref="KumikoUI.Core.Models.KumikoStyle.FilterPanelVisibility"/>), outside its button.</summary>
+    FilterPanel,
+    /// <summary>The button of the filter panel that clears every filter.</summary>
+    FilterPanelClearAll
 }

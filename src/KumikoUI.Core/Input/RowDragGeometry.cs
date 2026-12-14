@@ -19,8 +19,7 @@ internal static class RowDragGeometry
 {
     /// <summary>The top of the rows: below the grouping panel, the header and the top summary rows.</summary>
     public static float DataAreaTop(KumikoStyle style, KumikoSource dataSource) =>
-        (dataSource.IsGroupingActive ? style.GroupPanelHeight : 0) + style.HeaderHeight +
-        dataSource.TopSummaryCount * style.SummaryRowHeight;
+        Layout.KumikoGridGeometry.Compute(style, dataSource).ViewportDataAreaTop;
 
     /// <summary>The top of the scrolling rows: below the frozen rows.</summary>
     public static float ScrollableTop(KumikoStyle style, KumikoSource dataSource) =>
@@ -28,7 +27,7 @@ internal static class RowDragGeometry
 
     /// <summary>The bottom of the rows area: the viewport bottom, or the top of the pinned summary footer.</summary>
     public static float RowsBottom(ScrollState scroll, KumikoStyle style, KumikoSource dataSource) =>
-        scroll.ViewportHeight - style.GetPinnedBottomSummaryHeight(dataSource.BottomSummaryCount);
+        scroll.ViewportHeight - Layout.KumikoGridGeometry.PinnedBottomHeight(style, dataSource);
 
     /// <summary>The top of visible row <paramref name="row"/>: fixed for a frozen row, scrolled otherwise.</summary>
     public static float RowTop(int row, ScrollState scroll, KumikoStyle style, KumikoSource dataSource) =>

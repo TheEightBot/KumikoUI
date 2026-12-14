@@ -169,7 +169,7 @@ public sealed partial class KumikoInputController
         KumikoRect Anchor()
         {
             _popupManager.Viewport = new KumikoRect(0, 0, scroll.ViewportWidth, scroll.ViewportHeight);
-            float top = (dataSource.IsGroupingActive ? style.GroupPanelHeight : 0) + style.HeaderHeight + 6;
+            float top = Layout.KumikoGridGeometry.Compute(style, dataSource).ViewportHeaderBottom + 6;
             float x = Math.Max(4, scroll.ViewportWidth - DrawnSearchPanel.PanelWidth - 12);
             return new KumikoRect(x, top, DrawnSearchPanel.PanelWidth, 0);
         }
@@ -213,6 +213,7 @@ public sealed partial class KumikoInputController
 
     private void FocusSearchPanel(DrawnSearchPanel panel)
     {
+        LeaveFilterRow(_searchSource); // the keyboard goes to one of them (#343)
         panel.IsFocused = true;
         // The platform keyboard (the soft keyboard on mobile) goes to the panel's box, and its caret blinks.
         KeyboardFocusRequested?.Invoke(this, EventArgs.Empty);

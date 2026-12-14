@@ -137,6 +137,7 @@
 		<Compile Include="../Shared/FilterPopupDemo.cs" Link="Shared/FilterPopupDemo.cs" />
 		<Compile Include="../Shared/DataTableData.cs" Link="Shared/DataTableData.cs" />
 		<Compile Include="../Shared/TenureYearsComputer.cs" Link="Shared/TenureYearsComputer.cs" />
+		<Compile Include="../Shared/QuarterlySalesData.cs" Link="Shared/QuarterlySalesData.cs" />
 	</ItemGroup>
 
 </Project>

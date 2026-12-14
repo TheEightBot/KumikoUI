@@ -132,6 +132,12 @@
             Icon="icon_actions.png"
             ContentTemplate="{DataTemplate local:SwipeActionsPage}"
             Route="SwipeActionsPage" />
+
+        <ShellContent
+            Title="Quarterly Sales"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:QuarterlySalesPage}"
+            Route="QuarterlySalesPage" />
     </TabBar>
 
 </Shell>

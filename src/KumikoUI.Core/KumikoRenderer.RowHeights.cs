@@ -107,7 +107,7 @@ public sealed partial class KumikoRenderer
     private static float ClampMeasureOffset(float offset, KumikoSource source, ScrollState scroll, KumikoStyle style,
         float groupPanelOffset, float topSummaryHeight, float bottomSummaryHeight)
     {
-        float content = style.HeaderHeight + RowsHeight(source, style) + groupPanelOffset + topSummaryHeight
+        float content = KumikoGridGeometry.HeaderHeight(style, source) + RowsHeight(source, style) + groupPanelOffset + topSummaryHeight
             + bottomSummaryHeight + LoadMoreRowLayout.GetHeight(source, style);
         float max = Math.Max(0, content + scroll.BottomInset - scroll.ViewportHeight);
         return Math.Clamp(offset, 0, max);

@@ -18,7 +18,11 @@ public readonly record struct KumikoHitTestResult
     public HitRegion Region { get; init; }
     /// <summary>Zero-based visible row index, or -1 when the hit is not on a row.</summary>
     public int RowIndex { get; init; } = -1;
-    /// <summary>Zero-based column index, or -1 when the hit is not on a column.</summary>
+    /// <summary>
+    /// Zero-based column index, or -1 when the hit is not on a column. On a column band's header
+    /// (<see cref="HitRegion.BandHeader"/>, <see cref="HitRegion.BandResizeGrip"/>) it is the first column of the band's
+    /// cell, and <see cref="Column"/> is null.
+    /// </summary>
     public int ColumnIndex { get; init; } = -1;
     /// <summary>Column under the hit point, or null when none.</summary>
     public KumikoColumn? Column { get; init; }
@@ -29,6 +33,14 @@ public readonly record struct KumikoHitTestResult
 
     /// <summary>Index into GroupDescriptions for GroupPanelChip/GroupPanelChipRemove hits.</summary>
     public int GroupDescriptionIndex { get; init; } = -1;
+
+    /// <summary>The column band whose header was hit (#346), or null.</summary>
+    public KumikoColumnBand? Band { get; init; }
+    /// <summary>
+    /// The header row that was hit: the band row (0 is the outermost) on a band's header,
+    /// <see cref="KumikoSource.BandDepth"/> on a column's header, and -1 outside the headers.
+    /// </summary>
+    public int HeaderLevel { get; init; } = -1;
 
     /// <summary>A result that hit nothing (<see cref="HitRegion.None"/>).</summary>
     public static KumikoHitTestResult Empty => new() { Region = HitRegion.None };

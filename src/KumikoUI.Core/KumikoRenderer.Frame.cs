@@ -19,6 +19,9 @@ public sealed partial class KumikoRenderer
 {
     private readonly GridFrame _frame = new();
 
+    /// <summary>The bottom of the header band in this frame, below the grouping panel (<see cref="KumikoGridGeometry"/>).</summary>
+    private float HeaderBottom => _frame.Bands.HeaderBottom;
+
     /// <summary>
     /// The rows the last frame laid out: which rows are on screen and where each sits. A pane drawn beside the grid on
     /// the same surface (a Gantt chart's bars, a pivot grid's row headers) reads it to draw the same rows at the same
@@ -37,8 +40,11 @@ public sealed partial class KumikoRenderer
     /// </summary>
     private sealed class GridFrame
     {
+        /// <summary>The header and the other fixed bands above the rows.</summary>
+        public KumikoGridGeometry Bands;
+
         public float GroupPanelOffset, TopSummaryHeight, BottomSummaryHeight, LoadMoreHeight;
-        public float HandleOffset, RightHandleWidth, EffectiveViewportWidth, AdjustedViewportHeight;
+        public float HandleOffset, RightHandleWidth, EffectiveViewportWidth, AdjustedViewportHeight, FilterPanelHeight;
         public float FrozenWidth, RightFrozenWidth, RightFrozenLeft, ScrollClipLeft, ScrollClipWidth;
         public int FrozenRowCount;
         public float FrozenRowHeight, DataAreaTop, DataClipBottom, DataClipHeight, ScrollingRowsTop, PinnedBandBottom;
@@ -103,14 +109,14 @@ public sealed partial class KumikoRenderer
 
         // Data rows start after header + top summaries + frozen rows. The vertical offset may have been clamped
         // since the range was first computed (the row count or viewport changed), so compute it again.
-        f.DataAreaTop = style.HeaderHeight + f.TopSummaryHeight;
+        f.DataAreaTop = f.Bands.DataAreaTop;
         var (firstRow, lastRow) = _layout.GetVisibleRowRangeWithOffset(scroll, style, dataSource, f.TopSummaryHeight);
         _lastFirstRow = firstRow;
         _lastLastRow = lastRow;
         f.IsMultiSort = dataSource.IsMultiSortActive;
 
         // Vertical extent rows may paint in: below header + top summaries, above a pinned footer.
-        f.DataClipBottom = f.AdjustedViewportHeight - (style.PinBottomSummaryRows ? f.BottomSummaryHeight : 0);
+        f.DataClipBottom = f.AdjustedViewportHeight - (style.PinBottomSummaryRows ? f.BottomSummaryHeight : 0) - f.FilterPanelHeight;
         f.DataClipHeight = Math.Max(0, f.DataClipBottom - f.DataAreaTop);
         f.DataClip = new KumikoRect(0, f.DataAreaTop, scroll.ViewportWidth, f.DataClipHeight);
         f.ScrollingRowsTop = f.DataAreaTop + f.FrozenRowHeight;
@@ -171,7 +177,7 @@ public sealed partial class KumikoRenderer
             // the header band is drawn after it with only the pane clip.
             DrawPaneRows(ctx, dataSource, cols, f.FirstRow, f.LastRow, scroll, selection, style, pane, f.FrozenWidth,
                 editSession, f.TopSummaryHeight, f.FrozenRowCount, f.DataClip, rightLeft, rightWidth);
-            PaintHeaderBand(ctx, f, pane, cols, scroll, style, rightLeft, rightWidth);
+            PaintHeaderBand(ctx, f, pane, cols, dataSource, scroll, style, rightLeft, rightWidth);
 
             if (f.FrozenRowCount > 0)
                 DrawFrozenRows(ctx, dataSource, cols, f.FrozenRowCount, scroll, selection, style, pane, f.FrozenWidth,
@@ -181,13 +187,15 @@ public sealed partial class KumikoRenderer
 
     /// <summary>The header band of a pane: header cells, sort indicators, filter icons and column menu buttons.</summary>
     private void PaintHeaderBand(IDrawingContext ctx, GridFrame f, ColumnFreezeMode pane,
-        List<(KumikoColumn Column, float X, int OriginalIndex)> cols, ScrollState scroll, KumikoStyle style,
-        float rightLeft, float rightWidth)
+        List<(KumikoColumn Column, float X, int OriginalIndex)> cols, KumikoSource dataSource, ScrollState scroll,
+        KumikoStyle style, float rightLeft, float rightWidth)
     {
         DrawHeader(ctx, cols, scroll, style, pane, f.FrozenWidth, rightLeft, rightWidth, f.HandleOffset, f.RightHandleWidth);
+        if (_bandSource != null) DrawPaneBands(ctx, f, pane, cols, scroll, style); // #346
         DrawSortIndicators(ctx, cols, scroll, style, pane, f.FrozenWidth, f.IsMultiSort);
         DrawFilterIcons(ctx, cols, scroll, style, pane, f.FrozenWidth);
         DrawColumnMenuButtons(ctx, cols, scroll, style);
+        if (f.Bands.FilterRowHeight > 0) DrawFilterRow(ctx, f, pane, cols, dataSource, scroll, style); // #343
     }
 
     /// <summary>
@@ -203,7 +211,7 @@ public sealed partial class KumikoRenderer
 
         if (dataSource.TopSummaryCount > 0)
             DrawTableSummaryRows(ctx, dataSource, allCols, scroll, style, f.FrozenWidth,
-                dataSource.ComputedTopSummaries, style.HeaderHeight, f.HandleOffset);
+                dataSource.ComputedTopSummaries, f.Bands.HeaderBottom, f.HandleOffset);
 
         if (dataSource.BottomSummaryCount > 0 && !style.PinBottomSummaryRows)
         {
@@ -215,7 +223,7 @@ public sealed partial class KumikoRenderer
 
         // Full-width rows (group headers + group summaries) outside the column clips, clipped to the data area
         // (below header + top summaries) so they don't scroll over the header
-        float dataClipTop = style.HeaderHeight + f.TopSummaryHeight;
+        float dataClipTop = f.DataAreaTop;
         using (KumikoPaneClip.Begin(ctx,
                    new KumikoRect(0, dataClipTop, scroll.ViewportWidth, f.AdjustedViewportHeight - dataClipTop)))
         {
@@ -229,7 +237,7 @@ public sealed partial class KumikoRenderer
                         Math.Max(0, f.AdjustedViewportHeight - _slideTop)));
                 }
 
-                float rowY = rows.GetRowY(row, style.HeaderHeight + f.TopSummaryHeight, scroll.OffsetY, style)
+                float rowY = rows.GetRowY(row, f.DataAreaTop, scroll.OffsetY, style)
                     + RowShift(row);
 
                 if (dataSource.IsGroupHeaderRow(row))
@@ -273,7 +281,7 @@ public sealed partial class KumikoRenderer
         // keyboard ensure-visible exclude this band (see KumikoHitTester / EnsureCurrentCellVisible).
         if (dataSource.BottomSummaryCount > 0 && style.PinBottomSummaryRows)
         {
-            float pinnedBottomSummaryY = f.AdjustedViewportHeight - f.BottomSummaryHeight;
+            float pinnedBottomSummaryY = f.AdjustedViewportHeight - f.FilterPanelHeight - f.BottomSummaryHeight;
             DrawTableSummaryRows(ctx, dataSource, allCols, scroll, style, f.FrozenWidth,
                 dataSource.ComputedBottomSummaries, pinnedBottomSummaryY, f.HandleOffset);
         }

@@ -1151,6 +1151,7 @@ public sealed partial class KumikoSource : IDisposable
         if (_disposed || _detached) return;
         VerifyAccess(); // column settings follow the source's UI-thread contract
         if (sender is KumikoColumn changed) OnColumnLayoutPropertyChanged(changed, e.PropertyName); // ColumnsChanged
+        if (e.PropertyName != nameof(KumikoColumn.Width)) InvalidateFilterSummary(); // its header or format (#374)
         if (SearchFilterAffectedBy(e.PropertyName) || // which rows the search keeps (#317)
             sender is KumikoColumn referenced && FilterExpressionAffectedBy(referenced, e.PropertyName)) // #408
         {
@@ -1774,6 +1775,7 @@ public sealed partial class KumikoSource : IDisposable
         if (predicate != null && _remote?.ServerFilters == true)
             throw new InvalidOperationException(PredicateRemoteMessage);
         _filterPredicate = predicate;
+        InvalidateFilterSummary();
         RequestRebuild();
         NoteQueryChanged(KumikoQueryChanges.Filter);
     }
@@ -1794,6 +1796,7 @@ public sealed partial class KumikoSource : IDisposable
         if (changingArgs.Cancel) return;
 
         column.ActiveFilter = filter;
+        InvalidateFilterSummary();
         RequestRebuild();
 
         // Raise changed event
@@ -1804,16 +1807,22 @@ public sealed partial class KumikoSource : IDisposable
     /// <summary>
     /// Clear all column filters, the filter predicate (<see cref="SetFilter"/>) and the cross-column filter
     /// expression (<see cref="SetFilterExpression"/>, which raises <see cref="FilterExpressionChanged"/>).
+    /// <see cref="FilterChanging"/> is raised first for every filtered column and can keep that column's filter;
+    /// <see cref="FilterChanged"/> follows for every column that was cleared, after the one rebuild.
     /// </summary>
     public void ClearAllFilters()
     {
         VerifyAccess();
         if (_filterPredicate == null && _filterExpression == null && _columns.All(c => c.ActiveFilter == null)) return;
-        foreach (var col in _columns)
+        var cleared = ColumnsToClear(); // FilterChanging may keep some (#374)
+        if (_filterPredicate == null && _filterExpression == null && cleared.Count == 0) return;
+        foreach (var col in cleared)
             col.ActiveFilter = null;
         _filterPredicate = null;
         var oldExpression = StoreFilterExpression(null);
         RequestRebuild();
+        foreach (var col in cleared)
+            FilterChanged?.Invoke(this, new FilterChangedEventArgs(col, ActiveFilters));
         NoteQueryChanged(KumikoQueryChanges.Filter);
         if (oldExpression != null)
             FilterExpressionChanged?.Invoke(this, new KumikoFilterExpressionChangedEventArgs(oldExpression, null));

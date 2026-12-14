@@ -179,5 +179,31 @@ internal static class KumikoStringsJa
         // #407 aggregate picker
         SummaryMenu = "集計",
         SummaryNone = "なし",
+
+        // #343 filter row
+        FilterRowPlaceholder = "フィルター…",
+        FilterRowValueCount = "{0} 個の値",
+        FilterRowCustomFilter = "カスタム フィルター",
+        FilterRowOperatorMenuName = "{0} のフィルター演算子",
+        AnnounceFilterRowCell = "{0} のフィルター: {1}",
+        AnnounceFilterApplied = "{0} を {1} でフィルターしました、{2} 行",
+        AnnounceFilterRemoved = "{0} のフィルターを解除しました、{1} 行",
+
+        // #374 filter panel
+        FilterPanelClearAll = "すべてクリア",
+        FilterPanelNoFilters = "フィルターなし",
+        FilterPanelCustomFilter = "カスタム フィルター",
+        FilterPanelSearch = "検索: {0}",
+        FilterPanelValueList = "{0} が {1}",
+        FilterPanelContains = "{0} が {1} を含む",
+        FilterPanelNotContains = "{0} が {1} を含まない",
+        FilterPanelStartsWith = "{0} が {1} で始まる",
+        FilterPanelEndsWith = "{0} が {1} で終わる",
+        FilterPanelEmpty = "{0} が空白",
+        FilterPanelNotEmpty = "{0} が空白ではない",
+        FilterPanelAnd = "{0} かつ {1}",
+        FilterPanelOr = "{0} または {1}",
+        FilterPanelNot = "({0}) ではない",
+        AnnounceFiltersCleared = "すべてのフィルターをクリアしました",
     };
 }

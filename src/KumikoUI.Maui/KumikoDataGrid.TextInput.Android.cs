@@ -405,7 +405,7 @@ public partial class KumikoDataGrid
     {
         if (_androidInputView is not { } view || _androidInputHost is not { } host || !TryGetTouchScale(out float scale))
             return;
-        if (_editSession is not { IsEditing: true, ActiveEditor: { IsVisible: true } editor })
+        if ((_inputController.FilterRowEditor ?? (_editSession.IsEditing ? _editSession.ActiveEditor : null)) is not { IsVisible: true } editor)
             return;
 
         var b = ToControlUnits(editor.Bounds);

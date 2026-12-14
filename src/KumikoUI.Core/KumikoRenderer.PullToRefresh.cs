@@ -39,7 +39,7 @@ public sealed partial class KumikoRenderer
         var pull = input.PullToRefresh;
         if (!pull.IsVisible) return;
 
-        float top = groupPanelOffset + style.HeaderHeight;
+        float top = groupPanelOffset + HeaderBottom;
         if (scroll.ViewportHeight <= top || scroll.ViewportWidth <= 0) return;
 
         const float diameter = PullIndicatorDiameter;

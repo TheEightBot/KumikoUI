@@ -215,7 +215,7 @@ public sealed partial class KumikoInputController
     private static KumikoRect HeaderAnchor(KumikoColumn column, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
         float x = HeaderScreenX(column, scroll, dataSource, style);
-        float bottom = (dataSource.IsGroupingActive ? style.GroupPanelHeight : 0f) + style.HeaderHeight;
+        float bottom = KumikoGridGeometry.Compute(style, dataSource).ViewportHeaderBottom;
         return new KumikoRect(x, bottom, column.Width, 0);
     }
 

@@ -179,5 +179,31 @@ internal static class KumikoStringsZhHans
         // #407 aggregate picker
         SummaryMenu = "汇总",
         SummaryNone = "无",
+
+        // #343 filter row
+        FilterRowPlaceholder = "筛选…",
+        FilterRowValueCount = "{0} 个值",
+        FilterRowCustomFilter = "自定义筛选",
+        FilterRowOperatorMenuName = "{0} 筛选运算符",
+        AnnounceFilterRowCell = "{0} 筛选：{1}",
+        AnnounceFilterApplied = "{0} 已按 {1} 筛选，{2} 行",
+        AnnounceFilterRemoved = "已取消 {0} 的筛选，{1} 行",
+
+        // #374 filter panel
+        FilterPanelClearAll = "全部清除",
+        FilterPanelNoFilters = "无筛选器",
+        FilterPanelCustomFilter = "自定义筛选器",
+        FilterPanelSearch = "搜索：{0}",
+        FilterPanelValueList = "{0} 为 {1}",
+        FilterPanelContains = "{0} 包含 {1}",
+        FilterPanelNotContains = "{0} 不包含 {1}",
+        FilterPanelStartsWith = "{0} 开头是 {1}",
+        FilterPanelEndsWith = "{0} 结尾是 {1}",
+        FilterPanelEmpty = "{0} 为空",
+        FilterPanelNotEmpty = "{0} 不为空",
+        FilterPanelAnd = "{0} 且 {1}",
+        FilterPanelOr = "{0} 或 {1}",
+        FilterPanelNot = "非 ({0})",
+        AnnounceFiltersCleared = "已清除所有筛选器",
     };
 }

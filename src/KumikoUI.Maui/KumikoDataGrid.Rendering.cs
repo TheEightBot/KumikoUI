@@ -87,6 +87,8 @@ public partial class KumikoDataGrid
         area = KumikoRect.Empty;
         if (_editSession is { IsEditing: true, ActiveEditor: { IsVisible: true } editor })
             area = editor.Bounds;
+        if (_inputController.FilterRowEditor is { IsVisible: true } filterEditor)
+            area = KumikoCaretFrame.Union(area, filterEditor.Bounds); // #343
         if (_inputController.PopupManager.TryGetVisibleBounds(out var popups))
             area = KumikoCaretFrame.Union(area, popups);
         area = ToControlUnits(area);

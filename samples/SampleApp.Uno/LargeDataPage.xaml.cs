@@ -136,6 +136,8 @@ public sealed partial class LargeDataPage : Page
 
     private void OnShowSearchPanelClicked(object sender, RoutedEventArgs e) => kumiko.ShowSearchPanel();
 
+    private void OnFilterRowToggled(object sender, RoutedEventArgs e) => kumiko.ShowFilterRow = filterRowSwitch.IsOn;
+
     // The count of a large grid arrives after a moment (it is counted in the background): SearchChanged says when.
     private void OnSearchChanged(object? sender, EventArgs e)
     {

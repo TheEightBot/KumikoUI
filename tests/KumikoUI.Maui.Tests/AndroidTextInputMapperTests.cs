@@ -509,6 +509,7 @@ public class AndroidTextInputMapperTests
     [InlineData(M.KeycodeY, KumikoKey.Y)]
     [InlineData(M.KeycodeZ, KumikoKey.Z)]
     [InlineData(M.KeycodeF, KumikoKey.F)] // Ctrl+F: the search panel (#317)
+    [InlineData(M.KeycodeL, KumikoKey.L)] // Ctrl+Shift+L: clear every filter (#374)
     public void Shortcuts_WithControlOrMeta_AreKeys_PlainTheyAreText(int keyCode, KumikoKey expected)
     {
         var m = new M();

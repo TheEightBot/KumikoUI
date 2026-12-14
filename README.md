@@ -84,9 +84,9 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | Hosts | `KumikoDataGrid` for .NET MAUI and for the Uno Platform, with the same properties, commands and events |
 | Rendering | Only visible rows and columns are drawn; steady-state frames allocate nothing in the managed render loop; sorting, filtering and grouping of 10,000 rows or more run on a background thread ([Performance](#performance)) |
 | Column types | Text, Numeric, Boolean (optionally three-state), Date, Time, DateTime, ComboBox, Picker, Image, ProgressBar, Template (custom renderers such as the built-in action buttons) |
-| Column layout | Fixed, Star and Auto (fitted to content) sizing; headers fit unless you set a width; resize by dragging or double-click auto-fit; wrapping text cells; drag a header to reorder; freeze columns left or right and rows at the top; save and restore the layout as JSON |
+| Column layout | Fixed, Star and Auto (fitted to content) sizing; headers fit unless you set a width; resize by dragging or double-click auto-fit; wrapping text cells; drag a header to reorder; group columns under [stacked headers](#stacked-column-headers); freeze columns left or right and rows at the top; save and restore the layout as JSON |
 | Sorting | Header tap cycles through a type-aware first direction, the opposite direction and none; Shift or Ctrl adds columns to a multi-column sort |
-| Filtering | Filter popup per column with search, a value checklist (customizable per column), sort rows and OK / Cancel / Clear; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
+| Filtering | Filter popup per column with search, a value checklist (customizable per column), sort rows and OK / Cancel / Clear; an optional [filter row](#filter-row) under the headers that filters as you type; a [filter panel](#filter-panel) that says what is filtered, with Clear All; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
 | Grouping | Nested groups, expand and collapse, sticky group headers, a grouping panel with chips |
 | Summaries | Table (top or bottom, bottom pinned as a footer by default), group and caption summaries: Sum, Average, Count, Min, Max, StdDev, StdDevPop, Var, VarPop, DistinctCount, Custom |
 | Editing | Text, numeric, date, combo box, picker and custom editors; input masks, validators and formatters on text editors; edit triggers per grid and per column; typed conversion and validation with messages |
@@ -842,6 +842,34 @@ The shortcut is off by default because Ctrl+Alt is AltGr on Windows, and AltGr+C
 
 `DataSource.ColumnsChanged` (re-surfaced by the grid as `ColumnsChanged`) is raised for every visibility, freeze and order change, from the chooser, a header drag, the column menu or code, and once for a reset; inside `BeginUpdate` the changes are raised once at the end. In code, `DataSource.SetColumnVisible(column, visible)` applies the chooser's rules and returns false when it refuses, `DataSource.ResetColumnLayout()` is the **Reset** button, and `DataSource.MarkDefaultColumnLayout()` makes the current layout the one Reset restores. Restoring a saved layout with `ApplyLayoutState` does not change that default.
 
+### Stacked column headers
+
+Bands group neighboring columns under a shared header, in up to 8 levels. Add a `KumikoColumnBand` to the grid's `ColumnBands` for each one and set a column's `BandKey` to the `Key` of its innermost band; a band joins another through `ParentKey` (add the parent first). A column in fewer bands than others gets a taller header, and without bands the header does not change.
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Sales}">
+    <kumiko:KumikoDataGrid.ColumnBands>
+        <core:KumikoColumnBand Key="sales" Header="Sales" />
+        <core:KumikoColumnBand Key="q1" Header="Q1" ParentKey="sales" />
+        <core:KumikoColumnBand Key="q2" Header="Q2" ParentKey="sales" />
+    </kumiko:KumikoDataGrid.ColumnBands>
+    <kumiko:KumikoDataGrid.Columns>
+        <core:KumikoColumn Header="Region" PropertyName="Region" IsFrozen="True" />
+        <core:KumikoColumn Header="North" PropertyName="Q1North" BandKey="q1" />
+        <core:KumikoColumn Header="South" PropertyName="Q1South" BandKey="q1" />
+        <core:KumikoColumn Header="North" PropertyName="Q2North" BandKey="q2" />
+    </kumiko:KumikoDataGrid.Columns>
+</kumiko:KumikoDataGrid>
+```
+
+- Dragging a band's right edge resizes its columns in proportion, within their minimum and maximum; a double-click fits them. `AllowResize="False"` on the band turns both off. Columns without a set width are at least wide enough, together, for the band's text.
+- Dragging a band moves it with its columns among the bands and columns next to it in its parent (`AllowReorder`), and dragging a column moves it within its band. A band move raises `ColumnReordered` once, with `Band` and `ColumnCount` set.
+- Sorting, filtering and the column menu stay on the columns' own headers. While the grid scrolls sideways, a band's text stays in the part of the band that is visible.
+- Columns that share a band but are not next to each other, or are in different panes, get a band cell each. Code can cause that: `KumikoSource.ReorderColumn`, `SetColumns` and the column chooser are not limited to a band.
+- The style's `BandHeaderHeight`, `BandHeaderBackgroundColor`, `BandHeaderTextColor`, `BandHeaderFont` and `BandHeaderBorderColor` set the look, and a band's `HeaderCellStyle` and `HeaderTextAlignment` override it. Exports contain the column headers, not the bands.
+
+Bands are plain objects without change notifications: replace `ColumnBands` (or call `KumikoSource.SetColumnBands`) after changing the keys of a band already in use.
+
 ### Frozen columns and rows
 
 ```xml
@@ -1164,7 +1192,43 @@ kumiko.DataSource.SetFilter(null);
 kumiko.DataSource.ClearAllFilters();
 ```
 
-`FilterChanging` and `FilterChanged` report filter changes.
+`FilterChanging` and `FilterChanged` report filter changes, also those of `ClearAllFilters`: `FilterChanging` is raised for every filtered column first and can keep its filter, `FilterChanged` for every cleared one afterwards.
+
+#### Filter row
+
+`ShowFilterRow="True"` adds a row of filter cells under the column headers. Typing in a cell filters its column, 300 ms after the last keystroke (`FilterRowDelay`; 0 filters on every keystroke) or at once with Enter. The symbol on the left of a cell is its operator (`*a*` contains, `a*` starts with, `≥` at least, and so on); tapping it lists the operators. A filtered cell has a clear button on its right.
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Orders}" ShowFilterRow="True" />
+```
+
+What a cell takes depends on the column:
+
+| Column | Filter cell |
+|---|---|
+| Text, Picker | Text with a text operator (contains, unless `DefaultTextFilterOperator` says otherwise) |
+| Numeric, ProgressBar | A number in the grid's culture; it may start with an operator, as in `>= 1000` |
+| Date | A date, typed or picked from the calendar |
+| DateTime, Time | A typed date and time, or time, applied with Enter or when you leave the cell |
+| ComboBox | One of the column's values, from a drop-down |
+| Boolean | Checked rows, unchecked rows, or no filter, one after the other |
+| Image, Template, Selection | None |
+
+The row edits the same column filters as the popup, so it works with `SetColumnFilter`, `FilterChanging` (cancelable), saved layouts and `KumikoViewState`. A filter it cannot show as one condition is summarized ("3 values", "Custom filter") and stays until the user types in the cell. `KumikoColumn.ShowInFilterRow="False"` leaves a column's cell blank, as do `AllowFiltering` and (for text, number and date columns) `AllowConditionFilter` when off; `AllowedFilterOperatorsString` limits the operators. The row is a fixed part of the header: it does not scroll vertically, frozen columns keep their cells, and it is not exported or printed.
+
+With the keyboard, Up on the first row or Ctrl/Cmd+Shift+F enters the filter row. Left, Right, Home, End, Tab and Shift+Tab move between its cells, typing, Enter or F2 edits one, Alt+Down lists the operators, Delete clears, and Down or Escape returns to the rows. While editing, Escape puts the previous filter back. A screen reader hears each cell's filter and the number of rows left after a change (with `AnnounceChanges` on).
+
+#### Filter panel
+
+`FilterPanelVisibility="WhenFiltered"` shows a bar at the bottom of the grid while anything is filtered, so nobody takes filtered rows for missing ones. It says what is filtered, for example "Department is Marketing, Sales and Salary > 50,000", and its **Clear all** button removes every filter. `Always` keeps the bar there and says "No filters" when there is none; the default is `Never`.
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Orders}" FilterPanelVisibility="WhenFiltered" />
+```
+
+The text covers the column filters, the filter expression, the `SetFilter` predicate (as "Custom filter", since it has no description) and a search that hides rows (`SearchFiltersRows`). A value list names three values and counts the rest. It is one line, cut off with an ellipsis when it does not fit. `kumiko.DataSource.GetFilterSummary()` returns the same text for a label of your own.
+
+Ctrl/Cmd+Shift+L does what the button does while the bar is shown. Both commit an open edit, raise `FilterPanelClearRequested` (set `Cancel` to keep the filters), clear the filters and a search that hides rows, and announce it to a screen reader. With `AllowFiltering` off the bar has no button. The bar takes its height (`FilterPanelHeight` of the style) from the rows, below the pinned summary rows.
 
 #### Predefined filters
 
@@ -1895,7 +1959,7 @@ source.Strings = KumikoStrings.Default with
 };
 ```
 
-`KumikoStrings` is a record: start from `KumikoStrings.Default` (English) and replace what you need. It covers the grouping panel label and the group for empty values, the default summary labels, the filter popup (including its type-aware sort rows, its `FilterValuesTab` and `FilterConditionsTab`, `FilterAnd`, `FilterOr`, `FilterValuePlaceholder` and one string per condition operator: `FilterText*`, `FilterNumber*` and `FilterDate*`), the search panel, the empty view (`EmptyViewNoItems` and `EmptyViewNoMatches`), the PDF export's "(continued)" and page footer (`ExportGroupContinued`, `ExportPageFooter`, `ExportPageFooterWithoutCount`), the default print job name (`PrintJobName`) and the validation messages. A message with `{0}` is a format string; keep the placeholder. Setting `Strings` or `Culture` rebuilds the view, so group headers and summaries follow.
+`KumikoStrings` is a record: start from `KumikoStrings.Default` (English) and replace what you need. It covers the filter panel and its summary (`FilterPanel...`; the phrases put the column at `{0}` and the value at `{1}`), the grouping panel label and the group for empty values, the default summary labels, the filter popup (including its type-aware sort rows, its `FilterValuesTab` and `FilterConditionsTab`, `FilterAnd`, `FilterOr`, `FilterValuePlaceholder` and one string per condition operator: `FilterText*`, `FilterNumber*` and `FilterDate*`), the search panel, the empty view (`EmptyViewNoItems` and `EmptyViewNoMatches`), the PDF export's "(continued)" and page footer (`ExportGroupContinued`, `ExportPageFooter`, `ExportPageFooterWithoutCount`), the default print job name (`PrintJobName`) and the validation messages. A message with `{0}` is a format string; keep the placeholder. Setting `Strings` or `Culture` rebuilds the view, so group headers and summaries follow.
 
 ---
 
@@ -2016,6 +2080,8 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 | Ctrl/Cmd+C | Copy the selected rows (see [Copying rows](#copying-rows)) | Copy the selected text |
 | Menu key, Shift+F10 | Open the column menu of the current cell's column (with `IsColumnMenuEnabled`, see [Column menu](#column-menu)); otherwise left to the page | |
 | Ctrl/Cmd+F | Open the search panel, or return to it, when `AllowSearchPanel` is true; otherwise left to the page ([Searching](#searching)) | Commit the edit and open the search panel (when `AllowSearchPanel` is true) |
+| Ctrl/Cmd+Shift+F | Go to the [filter row](#filter-row) when it is shown; otherwise left to the page | Commit the edit and go to the filter row |
+| Ctrl/Cmd+Shift+L | Clear every filter while the [filter panel](#filter-panel) is shown and something is filtered; otherwise left to the page | Commit the edit and clear every filter |
 | Ctrl/Cmd+X, Ctrl/Cmd+V | | Cut, paste |
 | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | | Undo, redo (a word at a time) |
 | A character | Open the editor with that character (`Typing` trigger) | Type it |
@@ -2038,6 +2104,8 @@ Each host captures the keyboard through a native input view, and that decides wh
 | Ctrl/Cmd+C, X, V | Yes | Yes | Yes | Yes |
 | Menu key, Shift+F10 | Yes | Yes (a keyboard with a Menu key, or Shift+F10) | Yes (the Menu key, or Shift+F10) | Yes |
 | Ctrl/Cmd+F (search panel) | Yes | Yes, with Cmd; claimed only while `AllowSearchPanel` is true or the panel is open | Yes (Ctrl or Meta) | Yes |
+| Ctrl/Cmd+Shift+F (filter row) | Yes | Yes, with Cmd; claimed only while the row is shown | Yes (Ctrl or Meta) | Yes |
+| Ctrl/Cmd+Shift+L (clear filters) | Yes | Yes, with Cmd; claimed only while the filter panel has something to clear | Yes (Ctrl or Meta) | Yes |
 
 On Android, pressing the grid gives it keyboard focus, so a hardware keyboard navigates it without opening an editor. The soft keyboard appears only while a cell editor or the filter popup's search box is open.
 
@@ -2276,6 +2344,10 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 |---|---|---|---|
 | `HeaderBorderColor` | `KumikoColor` | 200, 200, 200 | Line below the header row |
 | `HeaderPadding` | `float` | 8 | Padding inside header cells (instead of `CellPadding`) |
+| `BandHeaderHeight` | `float` | 32 | Height of each row of [bands](#stacked-column-headers) above the column headers |
+| `BandHeaderBackgroundColor`, `BandHeaderTextColor` | `KumikoColor` | 230, 230, 230 and Black | Background and text of a band's header |
+| `BandHeaderFont` | `KumikoFont` | 14, bold | Text of a band's header |
+| `BandHeaderBorderColor` | `KumikoColor` | 200, 200, 200 | Lines beside and below a band's header |
 
 | Grid lines and alternate rows | Type | Light | Meaning |
 |---|---|---|---|
@@ -2378,6 +2450,13 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `ShowEmptyView` | `bool` | true | Draw the message while the view has no rows (also the grid's `ShowEmptyView`; see [Empty View](#empty-view)) |
 | `EmptyViewTextColor` | `KumikoColor` | 110, 110, 110 | The message's color (150 on Dark, white on HighContrast) |
 | `EmptyViewFont` | `KumikoFont?` | null | The message's font; null uses `CellFont` |
+| `ShowFilterRow` | `bool` | false | Show the filter row under the column headers (also the grid's `ShowFilterRow`; see [Filter row](#filter-row)) |
+| `FilterRowHeight` | `float` | 36 | Height of the filter row |
+| `FilterRowBackgroundColor`, `FilterRowTextColor`, `FilterRowPlaceholderColor` | `KumikoColor` | theme surface, text and secondary text | The filter row's background, its values, and its operators and placeholder |
+| `FilterPanelVisibility` | `KumikoFilterPanelVisibility` | `Never` | When the filter panel is shown: `Never`, `WhenFiltered` or `Always` (also the grid's `FilterPanelVisibility`; see [Filter panel](#filter-panel)) |
+| `FilterPanelHeight` | `float` | 32 | Height of the filter panel |
+| `FilterPanelBackgroundColor`, `FilterPanelTextColor` | `KumikoColor` | theme surface variant and text | The filter panel's background and text; its button uses `AccentColor` |
+| `FilterPanelFont` | `KumikoFont` | 12 | The filter panel's text and button |
 
 | Busy indicator | Type | Light | Meaning |
 |---|---|---|---|
@@ -2406,6 +2485,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 |---|---|---|---|
 | `ItemsSource` | `IEnumerable` | null | The rows; an `INotifyCollectionChanged` source is followed. |
 | `Columns` | `ObservableCollection<KumikoColumn>` | empty | Column definitions (the XAML content property). Never null. |
+| `ColumnBands` | `ObservableCollection<KumikoColumnBand>` | empty | The bands over the column headers ([Stacked column headers](#stacked-column-headers)). Never null. |
 | `AutoGenerateColumns` | `KumikoAutoGenerateColumnsMode` | `None` | Build columns from the item properties: `Auto` when none is declared, `Merge` for unbound properties ([Generated columns](#generated-columns)). |
 | `TableSummaryRows` | `ObservableCollection<TableSummaryRow>` | empty | Table summary rows. |
 | `GroupDescriptions` | `ObservableCollection<GroupDescription>` | empty | Grouping, outermost first; synced to `DataSource`. |
@@ -2457,6 +2537,9 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `SearchText` | `string` | empty | The grid-wide search; two-way, it follows the search panel ([Searching](#searching)). |
 | `SearchFiltersRows` | `bool` | false | The search also hides the rows with no match. |
 | `AllowSearchPanel` | `bool` | false | Ctrl/Cmd+F opens the drawn search panel. |
+| `ShowFilterRow` | `bool?` | null (style: off) | Show the [filter row](#filter-row) under the column headers. |
+| `FilterRowDelay` | `int` | 300 | Milliseconds the filter row waits after the last keystroke before filtering. |
+| `FilterPanelVisibility` | `KumikoFilterPanelVisibility?` | null (style: `Never`) | When the [filter panel](#filter-panel) is shown. |
 | `AllowSwiping`, `FullSwipeMode`, `SwipeItemWidth` | `bool`, `KumikoFullSwipeMode`, `double` | false, `None`, 72 | A finger swipes a row to reveal `LeadingSwipeItems` and `TrailingSwipeItems` ([Swipe row actions](#swipe-row-actions)). |
 
 Methods: `ScrollToRow`, `ScrollToItem`, `ScrollToColumn` ([Scrolling](#scrolling)), `ShowColumnMenu(column)` ([Column menu](#column-menu)), `FindNext`, `FindPrevious`, `ShowSearchPanel` and `CloseSearchPanel` ([Searching](#searching)), `ShowColumnChooser`, `CloseColumnChooser` and `IsColumnChooserOpen` ([Choosing columns](#choosing-columns)), `GetLayoutState`, `ApplyLayoutState` and `SaveLayoutStateAsync` ([Saving and restoring the layout](#saving-and-restoring-the-layout)) and `SetCellRenderer(KumikoColumnType, ICellRenderer)`, which replaces the built-in renderer for every column of a type. Read-only members give access to the engine: `DataSource` (`KumikoSource`: data, sort, filter, grouping, summaries, culture, strings), `Selection` (`KumikoSelectionModel`), `EditSession` and `InputController` (`KumikoInputController`).
@@ -2479,7 +2562,7 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 
 ### Events
 
-`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanged`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
+`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanged`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
 
 `DataSource.ViewChanged` reports every change of the view once, with its kind (`Redraw`, `Rebuild`, `Insert`, `Remove`); `MapRow(oldRow)` follows a row from before the change to after it, and `GetViewRow(item)` finds an item's row.
 
@@ -2602,7 +2685,7 @@ The texts come from `KumikoStrings` (`RowMenuCopy`, `RowMenuCopyWithHeaders`, `R
 
 From highest to lowest: the explicit properties below, together with `RowHeight` and `HeaderHeight`; then whichever of `Theme` or `GridStyle` was assigned last; then the system theme, while `FollowSystemTheme` is on. The order of attributes in XAML does not matter. Assigning `GridStyle` or `ScrollSettings` null resets it to the preset or the default settings.
 
-`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `ShowRowDragHandle` and `ShowEmptyView` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
+`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `ShowRowDragHandle`, `ShowEmptyView`, `ShowFilterRow` and `FilterPanelVisibility` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
 
 ### Repainting
 

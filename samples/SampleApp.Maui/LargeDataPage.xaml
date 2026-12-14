@@ -65,6 +65,11 @@
                 <CheckBox x:Name="searchFilterCheck" CheckedChanged="OnSearchFilterChanged" />
                 <Label Text="Only matching rows" VerticalOptions="Center" />
             </HorizontalStackLayout>
+            <!-- Filter row (#343): type under a header to filter its column; Ctrl/Cmd+Shift+F goes there -->
+            <HorizontalStackLayout Margin="8,0,0,4" VerticalOptions="Center">
+                <CheckBox x:Name="filterRowCheck" CheckedChanged="OnFilterRowChanged" />
+                <Label Text="Filter row" VerticalOptions="Center" />
+            </HorizontalStackLayout>
             <Button Text="Find panel" Clicked="OnShowSearchPanelClicked" Margin="4,0,0,4" />
             <Label x:Name="searchLabel" VerticalOptions="Center" Margin="8,0" />
         </FlexLayout>
@@ -73,6 +78,7 @@
         <dg:KumikoDataGrid x:Name="kumiko"
                          Grid.Row="2"
                          ItemsSource="{Binding Items}"
+                         FilterPanelVisibility="WhenFiltered"
                          ShowFrameStats="{Binding IsChecked, Source={x:Reference frameStatsCheck}}"
                          AllowSearchPanel="True"
                          AllowZoomGestures="True"

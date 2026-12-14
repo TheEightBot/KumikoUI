@@ -27,10 +27,10 @@ public sealed partial class KumikoRenderer
     /// the modes that have no check-all (<see cref="KumikoSelectionMode.Single"/>, <see cref="KumikoSelectionMode.None"/>)
     /// the header stays empty. Allocation-free.
     /// </summary>
-    private void DrawSelectionHeader(IDrawingContext ctx, KumikoColumn col, float screenX, KumikoStyle style)
+    private void DrawSelectionHeader(IDrawingContext ctx, KumikoRect headerRect, KumikoStyle style)
     {
         if (!_hasCheckAll) return;
-        var box = CheckBoxGlyph.BoxBounds(new KumikoRect(screenX, 0, col.Width, style.HeaderHeight));
+        var box = CheckBoxGlyph.BoxBounds(headerRect);
         var state = !_checkAllState.HasValue ? DrawnCheckState.Indeterminate
             : _checkAllState.Value ? DrawnCheckState.Checked
             : DrawnCheckState.Unchecked;

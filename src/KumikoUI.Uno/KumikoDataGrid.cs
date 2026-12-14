@@ -88,6 +88,7 @@ public partial class KumikoDataGrid : UserControl
         Columns = new ObservableCollection<KumikoColumn>();
         DataContextChanged += OnGridDataContextChanged;
         TableSummaryRows = new ObservableCollection<TableSummaryRow>();
+        ColumnBands = new ObservableCollection<KumikoColumnBand>(); // KumikoDataGrid.ColumnBands.cs (#346)
 
         // Grouping collections, option storage and command wiring (KumikoDataGrid.Options.cs)
         InitializeOptions();
@@ -197,7 +198,7 @@ public partial class KumikoDataGrid : UserControl
 
     private void OnColumnReordered(object? sender, KumikoColumnReorderedEventArgs e)
     {
-        _dataSource.ReorderColumn(e.OldIndex, e.NewIndex); // Columns follows (KumikoDataGrid.Layout.cs)
+        _dataSource.ApplyColumnReorder(e); // one column, or a band with its columns; Columns follows (KumikoDataGrid.Layout.cs)
         ColumnReordered?.Invoke(this, e);
     }
 
@@ -207,7 +208,10 @@ public partial class KumikoDataGrid : UserControl
 
         // Samples the rows on screen plus the first and last rows of the view, never every row (#24); a Star or
         // Auto column becomes Fixed at the fitted width so it keeps it.
-        _renderer.AutoFitColumn(e.Column, _dataSource, measurer.Context, _style);
+        if (e.Band is { } band)
+            _renderer.AutoFitBand(band, e.ColumnIndex, _dataSource, measurer.Context, _style); // its columns (#346)
+        else
+            _renderer.AutoFitColumn(e.Column, _dataSource, measurer.Context, _style);
         InvalidateSurface();
     }
 
