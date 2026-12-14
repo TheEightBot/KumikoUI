@@ -68,6 +68,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - On iOS a tap of a finger no longer counts as a secondary click as well. The second press closed the filter popup and the column menu that the tap had opened, and asked for a context menu. Right clicks of a mouse or trackpad are unchanged.
+- On iOS and Mac Catalyst, Command+Z and Command+Shift+Z undo and redo the grid's edits (#363). UIKit gave the keys to the window's undo manager, which knows nothing of the grid.
 - `KumikoGestureRecognizer` ignores a cancel for a pointer that is not down instead of stopping the fling its release started (#448).
 - The message of a refused value in the last row was cut off at the bottom of the grid; it is now drawn above the cell when there is no room below (#348).
 - A double tap no longer toggles a check box in a read-only grid, and `EditSession.ToggleBooleanCell` honors `EditSession.IsReadOnly` as documented (#358).

@@ -146,7 +146,8 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
     public Func<bool>? CanHandleDelete { get; set; }
 
     /// <summary>
-    /// Asked before Command+Y is claimed, which KumikoUI 1.0 left to the app. Returning false (or null) leaves it to UIKit.
+    /// Asked before Command+Y is claimed, which KumikoUI 1.0 left to the app, and before the grid's <see cref="UndoManager"/>
+    /// is used. Returning false (or null) leaves them to UIKit.
     /// </summary>
     public Func<bool>? CanHandleRedo { get; set; }
 
@@ -282,6 +283,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
     public override bool CanPerform(Selector action, NSObject? withSender)
     {
         if (action.Name is "copy:" or "cut:" or "paste:" or "selectAll:") return !_bridge.HasMarkedText;
+        if (action.Name == "undoManager") return !_bridge.HasMarkedText && (CanHandleRedo?.Invoke() ?? false);
         return CanPerformCore(action, withSender);
     }
 
@@ -296,6 +298,34 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
 
     /// <inheritdoc/>
     public override void SelectAll(NSObject? sender) => _sendKey(KumikoKey.A, InputModifiers.Control);
+
+    private GridUndoManager? _undoManager;
+
+    /// <summary>
+    /// What UIKit undoes with at Command+Z and Command+Shift+Z. It looks for an undo manager before it looks at key commands,
+    /// and the window's, which knows nothing of the grid's edits, would take the keys (#363).
+    /// </summary>
+    public override NSUndoManager UndoManager => _undoManager ??= new GridUndoManager(this);
+
+    private sealed class GridUndoManager(KeyInputResponder owner) : NSUndoManager
+    {
+        private readonly WeakReference<KeyInputResponder> _owner = new(owner); // the responder holds this object
+
+        public override bool CanUndo => Claims;
+
+        public override bool CanRedo => Claims;
+
+        private bool Claims => _owner.TryGetTarget(out var owner) && (owner.CanHandleRedo?.Invoke() ?? false);
+
+        public override void Undo() => Send(InputModifiers.Control);
+
+        public override void Redo() => Send(InputModifiers.Control | InputModifiers.Shift);
+
+        private void Send(InputModifiers modifiers)
+        {
+            if (_owner.TryGetTarget(out var owner)) owner._sendKey(KumikoKey.Z, modifiers);
+        }
+    }
 
     // ── Hardware keys that are not key commands ──────────────────
 
