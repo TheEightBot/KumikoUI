@@ -633,6 +633,7 @@ public sealed partial class KumikoSource : IDisposable
     private void SetItemsCore(IEnumerable items)
     {
         ItemsReplacing?.Invoke(); // an open row edit commits first (#351)
+        ItemsForgotten?.Invoke(); // and the undo history ends (#363)
         _detached = false;
         CaptureOwner();
         _needsResync = false;
@@ -696,6 +697,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         if (_disposed || _detached) return;
         _detached = true;
+        ItemsForgotten?.Invoke();
         UnsubscribeFromColumns();
         UnsubscribeFromCollection();
         UnsubscribeFromItemPropertyChanged();
@@ -741,6 +743,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        ItemsForgotten?.Invoke();
         _incremental?.OnDisposed(); // cancels a batch in flight (#318)
         _remote?.OnDisposed();      // cancels the requests in flight (#359)
         _localItems = _itemsArgument = null;
@@ -828,6 +831,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         if (_disposed || _detached) return;
         if (IsForeignThreadChange()) return; // rejected (throws) or marshaled to the source's thread (#410)
+        if (e.Action == NotifyCollectionChangedAction.Reset && !ReferenceEquals(e, s_bindingListReset)) ItemsForgotten?.Invoke();
         ContentVersion++;
         _collectionVersion++;
         // A view over the bound collection must follow it now; a view over a copy of the items (one built while

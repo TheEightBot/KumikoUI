@@ -1756,6 +1756,26 @@ kumiko.EditFormOpening += (_, e) =>
 };
 ```
 
+### Undo and redo
+
+With `IsUndoEnabled` the grid remembers committed cell edits, and Ctrl/Cmd+Z takes them back:
+
+```csharp
+kumiko.IsUndoEnabled = true;
+
+using (kumiko.EditSession.UndoStack.BeginGroup("Discount")) // several edits, one step
+{
+    // edits committed here, and changes given to UndoStack.Record, undo together
+}
+
+kumiko.Undo();
+kumiko.Redo();
+```
+
+A step is one committed cell or check box, one saved [edit form](#editing-in-a-form) or, with `RowEditMode="Row"`, one [row](#editing-a-row-as-a-whole). Steps refer to the item and the column, so they still work after sorting, filtering or grouping; the restored cell becomes current and scrolls into view. Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z redoes, until a new edit is made; while a text editor is open, the keys undo its typing instead. `Undo()`, `Redo()`, `UndoCommand` and `RedoCommand` are for toolbar buttons, with `CanUndo` and `CanRedo`, and `MaxUndoDepth` (100) limits the history. `CellValueChanged` is raised for each restored cell, with its `Item`, so an app that saves on that event saves it; `RowValidating` and `RowEditEnded` are not raised.
+
+A cell is left alone when its item or column is gone, when it is read-only now or when something else changed it since the edit, and on redo also when validation refuses the value. `EditSession.UndoStack.Applied` reports the changed and the skipped cells with the reason. Adding and deleting rows is not undone. `UndoStack.Record` adds changes your code has already written to the items. The history holds on to the items in it, and is cleared when `ItemsSource` is replaced, when the collection raises a reset (a `DataView` does when its sort or filter changes), and when the grid is detached.
+
 ### Deleting rows
 
 Set `AllowDeleting` and the Delete key removes the selected rows from `ItemsSource` (on a Mac keyboard the key labeled Delete arrives as Backspace, so Command+Backspace does the same; plain Backspace never deletes rows). The key works while no editor is open, in a grid that is not read-only, and with at least one selected row: with no selection it stays with the page. `DeleteSelectedRows()` does the same from code or a button, whatever `AllowDeleting` says, and `DeleteRows(items)` removes given items, selected or not (a swipe item's or a row button's one row), through the same flow.
@@ -2072,6 +2092,8 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 | Ctrl+A | Select all rows | Select all text |
 | Delete, Cmd+Backspace on Apple keyboards | Delete the selected rows when `AllowDeleting` is true, after `RowsDeleting` (see [Deleting rows](#deleting-rows)); otherwise left to the page | Delete the character after the caret |
 | Ctrl/Cmd+C | Copy the selected rows (see [Copying rows](#copying-rows)) | Copy the selected text |
+| Ctrl/Cmd+Z | Undo the last committed edit (with `IsUndoEnabled`, see [Undo and redo](#undo-and-redo)); with nothing to undo, left to the page | Undo typing |
+| Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z | Redo the last undone edit (with `IsUndoEnabled`) | Redo typing |
 | Menu key, Shift+F10 | Open the column menu of the current cell's column (with `IsColumnMenuEnabled`, see [Column menu](#column-menu)); otherwise left to the page | |
 | Ctrl/Cmd+F | Open the search panel, or return to it, when `AllowSearchPanel` is true; otherwise left to the page ([Searching](#searching)) | Commit the edit and open the search panel (when `AllowSearchPanel` is true) |
 | Ctrl/Cmd+X, Ctrl/Cmd+V | | Cut, paste |
@@ -2511,6 +2533,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `CellReadOnlyResolver` | `Func<object, KumikoColumn, bool>?` | null | True for a cell that must not be edited ([Read-only cells](#read-only-cells)); bindable. |
 | `RowEditMode`, `CommitRowEditOnFocusLoss`, `RowEditEndedCommand` | `KumikoRowEditMode`, `bool`, `ICommand?` | `Cell`, true, null | Keep or discard the edited cells of a row together ([Editing a row as a whole](#editing-a-row-as-a-whole)); bindable. |
 | `NewRowPosition`, `NewItemCommittedCommand` | `KumikoNewRowPosition`, `ICommand?` | `None`, null | The row that adds an item in place ([Adding rows in the grid](#adding-rows-in-the-grid)); bindable. |
+| `IsUndoEnabled`, `MaxUndoDepth` | `bool`, `int` | false, 100 | Undo and redo of committed edits ([Undo and redo](#undo-and-redo)); bindable. `CanUndo`, `CanRedo`, `UndoCommand` and `RedoCommand` are read-only. |
 | `AllowSorting`, `AllowFiltering` | `bool` | true | False stops header-tap sorting, or hides and disables the header filter icons; a grid-level false wins over the column's setting. |
 | `IsColumnMenuEnabled` | `bool` | false | The grid's own column menu on a header right click or long press, the header menu button and the Menu key ([Column menu](#column-menu)). |
 | `ShowColumnMenuButton` | `bool` | false | A menu button (three dots) in every header that opens the column menu with a tap; shown while `IsColumnMenuEnabled` is on. |

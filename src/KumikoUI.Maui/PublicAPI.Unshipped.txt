@@ -20,6 +20,8 @@ KumikoUI.Maui.KumikoDataGrid.BeginAddNew() -> bool
 KumikoUI.Maui.KumikoDataGrid.BusyIndicatorDelay.get -> System.TimeSpan
 KumikoUI.Maui.KumikoDataGrid.BusyIndicatorDelay.set -> void
 KumikoUI.Maui.KumikoDataGrid.CanPrint.get -> bool
+KumikoUI.Maui.KumikoDataGrid.CanRedo.get -> bool
+KumikoUI.Maui.KumikoDataGrid.CanUndo.get -> bool
 KumikoUI.Maui.KumikoDataGrid.CancelRowEdit() -> void
 KumikoUI.Maui.KumikoDataGrid.CellReadOnlyResolver.get -> System.Func<object!, KumikoUI.Core.Models.KumikoColumn!, bool>?
 KumikoUI.Maui.KumikoDataGrid.CellReadOnlyResolver.set -> void
@@ -89,6 +91,8 @@ KumikoUI.Maui.KumikoDataGrid.IsRefreshing.get -> bool
 KumikoUI.Maui.KumikoDataGrid.IsRefreshing.set -> void
 KumikoUI.Maui.KumikoDataGrid.IsRowMenuEnabled.get -> bool
 KumikoUI.Maui.KumikoDataGrid.IsRowMenuEnabled.set -> void
+KumikoUI.Maui.KumikoDataGrid.IsUndoEnabled.get -> bool
+KumikoUI.Maui.KumikoDataGrid.IsUndoEnabled.set -> void
 KumikoUI.Maui.KumikoDataGrid.LayoutSaveDelay.get -> System.TimeSpan
 KumikoUI.Maui.KumikoDataGrid.LayoutSaveDelay.set -> void
 KumikoUI.Maui.KumikoDataGrid.LayoutStateError -> System.EventHandler<KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs!>?
@@ -117,6 +121,8 @@ KumikoUI.Maui.KumikoDataGrid.LoadMoreThreshold.get -> int
 KumikoUI.Maui.KumikoDataGrid.LoadMoreThreshold.set -> void
 KumikoUI.Maui.KumikoDataGrid.MaxRowHeight.get -> double
 KumikoUI.Maui.KumikoDataGrid.MaxRowHeight.set -> void
+KumikoUI.Maui.KumikoDataGrid.MaxUndoDepth.get -> int
+KumikoUI.Maui.KumikoDataGrid.MaxUndoDepth.set -> void
 KumikoUI.Maui.KumikoDataGrid.MinRowHeight.get -> double
 KumikoUI.Maui.KumikoDataGrid.MinRowHeight.set -> void
 KumikoUI.Maui.KumikoDataGrid.NewItemCommitted -> System.EventHandler<KumikoUI.Core.Editing.KumikoNewItemCommittedEventArgs!>?
@@ -128,6 +134,8 @@ KumikoUI.Maui.KumikoDataGrid.PrintAsync(KumikoUI.Core.Export.KumikoExportOptions
 KumikoUI.Maui.KumikoDataGrid.PrintCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Maui.KumikoDataGrid.PrintService.get -> KumikoUI.Core.Export.IKumikoPrintService?
 KumikoUI.Maui.KumikoDataGrid.PrintService.set -> void
+KumikoUI.Maui.KumikoDataGrid.Redo() -> bool
+KumikoUI.Maui.KumikoDataGrid.RedoCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Maui.KumikoDataGrid.RefreshCommand.get -> System.Windows.Input.ICommand?
 KumikoUI.Maui.KumikoDataGrid.RefreshCommand.set -> void
 KumikoUI.Maui.KumikoDataGrid.RefreshCommandParameter.get -> object?
@@ -188,6 +196,8 @@ KumikoUI.Maui.KumikoDataGrid.SwipeItemWidth.get -> double
 KumikoUI.Maui.KumikoDataGrid.SwipeItemWidth.set -> void
 KumikoUI.Maui.KumikoDataGrid.SwipeStarting -> System.EventHandler<KumikoUI.Core.Input.KumikoSwipeStartingEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.TrailingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
+KumikoUI.Maui.KumikoDataGrid.Undo() -> bool
+KumikoUI.Maui.KumikoDataGrid.UndoCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Maui.KumikoDataGrid.VerticalScrollBarVisibility.set -> void
 KumikoUI.Maui.KumikoDataGrid.ViewState.get -> KumikoUI.Core.Models.KumikoViewState?
@@ -212,6 +222,8 @@ static readonly KumikoUI.Maui.KumikoDataGrid.AllowSwipingProperty -> Microsoft.M
 static readonly KumikoUI.Maui.KumikoDataGrid.AnnotationValidationProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AutoGenerateColumnsProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.BusyIndicatorDelayProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.CanRedoProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.CanUndoProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.CellReadOnlyResolverProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.CellVerticalPaddingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.CollectionSyncRootProperty -> Microsoft.Maui.Controls.BindableProperty!
@@ -235,6 +247,7 @@ static readonly KumikoUI.Maui.KumikoDataGrid.IsLoadingMoreProperty -> Microsoft.
 static readonly KumikoUI.Maui.KumikoDataGrid.IsPullToRefreshEnabledProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.IsRefreshingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.IsRowMenuEnabledProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.IsUndoEnabledProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.LayoutSaveDelayProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.LayoutStateKeyProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.LayoutStateOptionsProperty -> Microsoft.Maui.Controls.BindableProperty!
@@ -247,6 +260,7 @@ static readonly KumikoUI.Maui.KumikoDataGrid.LoadMoreModeProperty -> Microsoft.M
 static readonly KumikoUI.Maui.KumikoDataGrid.LoadMoreStateProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.LoadMoreThresholdProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.MaxRowHeightProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.MaxUndoDepthProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.MinRowHeightProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.NewItemCommittedCommandProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.NewRowPositionProperty -> Microsoft.Maui.Controls.BindableProperty!

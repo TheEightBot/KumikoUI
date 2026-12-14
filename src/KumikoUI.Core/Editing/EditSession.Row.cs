@@ -17,6 +17,7 @@ public sealed partial class EditSession
     private bool _rowEnding;                 // the row is being validated, committed or canceled
     private bool _rowWarningShown;
     private CellValidationResult? _rowValidation;
+    private KumikoSource? _cellSource;       // the source of a cell written without a row edit
     private KumikoColumn? _rowErrorColumn;
 
     /// <summary>The selection whose current cell shows where a refused row is wrong.</summary>
@@ -192,6 +193,7 @@ public sealed partial class EditSession
         var changes = _rowChanges.Where(change => !Equals(change.OldValue, change.NewValue)).ToArray();
         bool isNew = _rowIsNew;
         ForgetRow(source);
+        if (committed && !isNew) _undoStack?.RecordRow(source, changes); // one step for the row (#363)
         NeedsRedraw?.Invoke(this, EventArgs.Empty);
         if (committed || !isNew || changes.Length > 0)
             EditorAnnouncementRequested?.Invoke(!committed ? source.Strings.AnnounceRowRestored
@@ -288,7 +290,11 @@ public sealed partial class EditSession
     /// </summary>
     private bool BeginRowWrite(KumikoSource source, object item)
     {
-        if (!UsesRowEdits) return false;
+        if (!UsesRowEdits)
+        {
+            _cellSource = source;
+            return false;
+        }
         _rowWriting = true;
         if (_rowItem != null) return false;
         OpenRow(source, item, isNew: false);
@@ -326,7 +332,11 @@ public sealed partial class EditSession
     private void EndRowWrite(bool opened, bool written, object item, KumikoColumn column, object? oldValue, object? newValue)
     {
         _rowWriting = false;
-        if (_rowItem == null) return;
+        if (_rowItem == null)
+        {
+            if (written) _undoStack?.RecordCell(_cellSource!, item, column, oldValue); // a step of its own (#363)
+            return;
+        }
         if (written)
         {
             int index = _rowChanges.FindIndex(change => ReferenceEquals(change.Column, column));

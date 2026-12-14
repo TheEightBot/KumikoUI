@@ -71,6 +71,7 @@ public sealed partial class KumikoSource
                 return;
 
             default:
+                if (e.ListChangedType == ListChangedType.Reset) ItemsForgotten?.Invoke(); // (#363)
                 OnSourceCollectionChanged(list, s_bindingListReset);
                 return;
         }

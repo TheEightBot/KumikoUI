@@ -133,4 +133,22 @@ public class DataViewEditingTests
         session.CancelRowEdit(source);
         Assert.Equal(1, table.Rows[0]["Id"]);
     }
+
+    [Fact]
+    public void AnEdit_IsUndoneAndRedone()
+    {
+        KumikoDataTable.Use();
+        var table = new DataTable();
+        table.Columns.Add("Qty", typeof(int));
+        table.Rows.Add(DBNull.Value);
+        var (session, source) = Edit(table, "Qty", "7");
+        session.UndoStack.IsEnabled = true;
+        Assert.True(session.CommitEdit(source));
+        Assert.Equal(7, table.Rows[0]["Qty"]);
+
+        Assert.True(session.UndoStack.Undo());
+        Assert.Equal(DBNull.Value, table.Rows[0]["Qty"]);
+        Assert.True(session.UndoStack.Redo());
+        Assert.Equal(7, table.Rows[0]["Qty"]);
+    }
 }

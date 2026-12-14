@@ -268,8 +268,9 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         if (changes.Count > 0)
         {
             int viewRow = DataSource.IndexOfItem(Item);
+            if (!IsNewItem) _session.UndoStack.RecordRow(DataSource, ToCellChanges(changes)); // one step (#363)
             foreach (var (field, value) in changes)
-                _session.RaiseFormValueChanged(new CellValueChangedEventArgs(viewRow, field.ColumnIndex, field.Column, field.OriginalValue, value));
+                _session.RaiseFormValueChanged(new CellValueChangedEventArgs(viewRow, field.ColumnIndex, field.Column, field.OriginalValue, value) { Item = Item });
         }
         Close(committed: true);
         if (changes.Count > 0 || IsNewItem) _session.RaiseFormRowSaved(Item, ToCellChanges(changes));

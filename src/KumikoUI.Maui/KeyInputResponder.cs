@@ -55,9 +55,9 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
             cmds.Add(UIKeyCommand.Create((NSString)input, UIKeyModifierFlags.Shift, _navKeySelector));
         }
 
-        // Command+A/C/X/V/Z (and Shift+Z for redo): select all, copy, cut, paste, undo, redo. UIKit does not
+        // Command+A/C/X/V/Z/Y (and Shift+Z for redo): select all, copy, cut, paste, undo, redo. UIKit does not
         // deliver a letter pressed with Command through InsertText or PressesBegan, so each is a key command.
-        foreach (var letter in new[] { "a", "c", "x", "v", "z" })
+        foreach (var letter in new[] { "a", "c", "x", "v", "z", "y" })
             cmds.Add(UIKeyCommand.Create((NSString)letter, UIKeyModifierFlags.Command, _navKeySelector));
         cmds.Add(UIKeyCommand.Create((NSString)"z", UIKeyModifierFlags.Command | UIKeyModifierFlags.Shift, _navKeySelector));
 
@@ -179,6 +179,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
                 "x" => KumikoKey.X,
                 "v" => KumikoKey.V,
                 "z" => KumikoKey.Z,
+                "y" => KumikoKey.Y,
                 _ => null
             }
         };

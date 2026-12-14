@@ -640,6 +640,7 @@ public sealed partial class KumikoInputController
 
         // ── Normal-mode key handling ──
 
+        if (TryHandleUndoKey(e, scroll, selection, style, dataSource)) return;    // Ctrl/Cmd+Z, Y (#363)
         if (TryHandleRowEditKey(e, scroll, selection, style, dataSource)) return; // Ctrl/Cmd+Enter, Escape (#351)
         TryLoadMoreFromKey(e, selection, dataSource); // past the last row: the load-more row (#318)
 
