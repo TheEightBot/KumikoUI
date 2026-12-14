@@ -154,7 +154,7 @@ class Ios {
   doubleTap(x, y) { return this.gesture([[[0, x, y], [40, x, y]], [[140, x, y], [180, x, y]]]); }
 
   touchDrag(points, { holdMs = 0, steps = 12, stepMs = 10, before } = {}) {
-    stepMs = Math.max(stepMs, 150 / steps); // XCTest drops a drag of a few moves
+    stepMs = Math.max(stepMs, (holdMs ? 600 : 150) / steps); // XCTest drops a drag of a few moves
     const path = [[0, ...points[0]]];
     if (holdMs) path.push([holdMs = Math.max(holdMs, 1200), ...points[0]]); // XCTest cuts a hold short on a busy Mac
     points.slice(1).forEach((p, i) => path.push([holdMs + (i + 1) * steps * stepMs, ...p]));
