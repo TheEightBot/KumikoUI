@@ -76,6 +76,7 @@ MaxRowHeight = null
 MinRowHeight = null
 PinBottomSummaryRows = True
 PressedOverlayColor = KumikoColor(0, 0, 0, 31)
+ReadOnlyCellStyle = null
 RefreshIndicatorBackgroundColor = KumikoColor(255, 255, 255, 255)
 RefreshIndicatorColor = null
 RightFrozenColumnBackgroundColor = KumikoColor(250, 250, 250, 255)

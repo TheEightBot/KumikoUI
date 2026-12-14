@@ -1589,6 +1589,19 @@ A column's `EditTriggers` overrides the grid's (#6); `null`, the default, inheri
 
 Read-only columns (`IsReadOnly="True"`) never open an editor or toggle.
 
+### Read-only cells
+
+Whether a cell may be edited often depends on its row. `CellReadOnlyResolver` (a host property, also on `EditSession`) is called with the row's item and the column, and returns true for a cell that must not be edited:
+
+```csharp
+kumiko.CellReadOnlyResolver = (item, column) =>
+    item is Employee { IsActive: false } && column.PropertyName is "Salary" or "Department";
+
+kumiko.GridStyle.ReadOnlyCellStyle = new KumikoCellStyle { TextColor = KumikoColor.Gray }; // optional
+```
+
+A cell is editable only when neither the grid's `IsReadOnly`, nor the column's, nor the resolver locks it (`EditSession.IsCellReadOnly(item, column)` is the combined answer). No edit path gets around it: taps, F2, Enter, typing, Tab, check boxes, the row menu's Edit and the fields of an [edit form](#editing-in-a-form). Tab skips the locked cells; when the next 50 rows have nothing to edit, it moves to the next row instead of searching on. `ReadOnlyCellStyle` draws locked cells differently, under the cell resolver's and the column's own style and over the row resolver's, and a screen reader hears "read only" on them. The resolver is asked at each edit attempt, so it follows the item without further calls, and for every visible cell on every frame once a `ReadOnlyCellStyle` is set: keep it cheap. It does not disable action buttons, does not keep a row from being deleted, and does not close an editor that is already open.
+
 ### Input masks, validators and formatters
 
 The editor of a Text or Numeric column can take a fixed format (#376). `EditorMask` is a small pattern language: `#` is a digit, `A` a letter, `*` any character, `\` makes the next character a literal (`\#` is a '#'), and every other character is a literal. The editor inserts the literals itself while the user types, pastes or commits an input-method composition (`555` then `1` is `555-1` in `###-####`), drops characters that do not fit the next position, and Backspace over a literal deletes the input character before it. While editing, unfilled positions are drawn with `EditorMaskPromptChar` (default `_`) in the placeholder color; the prompt is drawing only and never part of the text.
@@ -2232,7 +2245,7 @@ style.RowStyleResolver = item =>
 kumiko.GridStyle = style;
 ```
 
-`KumikoCellStyle` has `BackgroundColor`, `TextColor`, `Font`, `Padding` and `TextAlignment`; `KumikoRowStyle` has `BackgroundColor`, `TextColor` and `Font` (a row's height comes from `RowHeightMode` and `RowHeightResolver`, see [Row height](#row-height)). Every member is nullable, and null means "no override". A cell's style is composed from the cell resolver, then the column's `CellStyle`, then the row resolver's text color and font, then the grid style; the row resolver's background is drawn behind unselected rows. Resolvers run for every visible cell on every frame, so return cached instances rather than allocating new ones where you can.
+`KumikoCellStyle` has `BackgroundColor`, `TextColor`, `Font`, `Padding` and `TextAlignment`; `KumikoRowStyle` has `BackgroundColor`, `TextColor` and `Font` (a row's height comes from `RowHeightMode` and `RowHeightResolver`, see [Row height](#row-height)). Every member is nullable, and null means "no override". A cell's style is composed from the cell resolver, then the column's `CellStyle`, then `ReadOnlyCellStyle` for a [read-only cell](#read-only-cells), then the row resolver's text color and font, then the grid style; the row resolver's background is drawn behind unselected rows. Resolvers run for every visible cell on every frame, so return cached instances rather than allocating new ones where you can.
 
 ### KumikoStyle reference
 
@@ -2393,6 +2406,7 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 |---|---|---|---|
 | `CellStyleResolver` | `Func<object, KumikoColumn, KumikoCellStyle?>?` | null | Per-cell overrides from the row item and column |
 | `RowStyleResolver` | `Func<object, KumikoRowStyle?>?` | null | Per-row overrides from the row item |
+| `ReadOnlyCellStyle` | `KumikoCellStyle?` | null | Cells that `CellReadOnlyResolver` locks ([Read-only cells](#read-only-cells)) |
 
 ---
 
@@ -2447,6 +2461,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `ClipboardCopyIncludesHeaders` | `bool` | false | Ctrl/Cmd+C starts the copied text with the column headers. |
 | `RenderMode` | `KumikoRenderMode` | `Auto` | The drawing surface; `ActiveRenderMode` reports the one in use. MAUI: `Auto` rasterizes on the GPU (`SKGLView`) on Android and Mac Catalyst and on the CPU (`SKCanvasView`) on iOS and Windows; `Hardware` (the GPU view) and `Software` ask for one. Uno: `Auto` draws through Uno's GPU-backed `SKCanvasElement` on the Skia-rendered heads and through `SKXamlCanvas` elsewhere; `Hardware` and `Software` ask for one. |
 | `IsReadOnly` | `bool` | false | True refuses every edit, Boolean toggle and Tab stop; combines with `KumikoColumn.IsReadOnly`. |
+| `CellReadOnlyResolver` | `Func<object, KumikoColumn, bool>?` | null | True for a cell that must not be edited ([Read-only cells](#read-only-cells)); bindable. |
 | `AllowSorting`, `AllowFiltering` | `bool` | true | False stops header-tap sorting, or hides and disables the header filter icons; a grid-level false wins over the column's setting. |
 | `IsColumnMenuEnabled` | `bool` | false | The grid's own column menu on a header right click or long press, the header menu button and the Menu key ([Column menu](#column-menu)). |
 | `ShowColumnMenuButton` | `bool` | false | A menu button (three dots) in every header that opens the column menu with a tap; shown while `IsColumnMenuEnabled` is on. |

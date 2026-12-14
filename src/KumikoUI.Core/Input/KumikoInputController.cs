@@ -2233,6 +2233,7 @@ public sealed partial class KumikoInputController
 
         var column = dataSource.Columns[col];
         if (column.IsReadOnly || _editSession.IsReadOnly) return false;
+        if (_editSession.IsLockedByResolver(dataSource, row, column)) return false; // #358
 
         // An interactive cell (action buttons) is acted on, never edited
         if (GetInteractiveRenderer(column) != null) return false;
@@ -2365,6 +2366,8 @@ public sealed partial class KumikoInputController
                 nextInRow = c;
         }
         if (firstStop < 0) return CellPosition.Invalid;
+        if (_editSession?.CellReadOnlyResolver != null) // tab stops differ per row (KumikoInputController.TabStops.cs)
+            return FindNextUnlockedTabStop(from, dataSource, direction, direction > 0 ? firstStop : lastStop);
 
         int totalRows = dataSource.RowCount;
         int row = from.Row;
@@ -2415,7 +2418,7 @@ public sealed partial class KumikoInputController
     /// <summary>
     /// Whether <paramref name="cell"/> is an editable Boolean data cell that a tap or Space may toggle: there is
     /// an edit session, the column is a Boolean column that is not read-only and whose edit triggers are not
-    /// <see cref="EditTrigger.None"/>.
+    /// <see cref="EditTrigger.None"/>, and no per-cell rule (<see cref="EditSession.CellReadOnlyResolver"/>) locks it.
     /// </summary>
     private bool CanToggleBooleanCell(CellPosition cell, KumikoSource dataSource)
     {
@@ -2423,7 +2426,8 @@ public sealed partial class KumikoInputController
         if (cell.Row >= dataSource.RowCount || dataSource.IsNonDataRow(cell.Row)) return false;
         var column = ColumnAt(dataSource, cell.Column);
         return column is { ColumnType: KumikoColumnType.Boolean, IsReadOnly: false } &&
-               GetEffectiveEditTriggers(column) != EditTrigger.None;
+               GetEffectiveEditTriggers(column) != EditTrigger.None &&
+               !_editSession.IsLockedByResolver(dataSource, cell.Row, column);
     }
 
     /// <summary>

@@ -253,6 +253,7 @@ public sealed partial class KumikoRenderer : IDisposable
     {
         var stats = ShowFrameStats ? FrameStats : null;
         stats?.BeginFrame();
+        BeginReadOnlyFrame(style, editSession); // KumikoRenderer.ReadOnly.cs
 
         var columns = dataSource.Columns;
 
@@ -438,7 +439,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
     /// <summary>
     /// The style of one cell: the cell resolver's values over the column's <see cref="KumikoColumn.CellStyle"/>,
-    /// with the row resolver's text color and font under both. With no resolver override this is the column's
+    /// then the read-only style of a locked cell (#358), with the row resolver's text color and font under all. With no resolver override this is the column's
     /// own style; otherwise the values are composed into one instance reused for every cell, so the column's
     /// style and the resolvers' results (which may be shared or cached) are never modified. It is valid only
     /// while the cell is drawn.
@@ -447,16 +448,17 @@ public sealed partial class KumikoRenderer : IDisposable
     {
         var columnStyle = col.CellStyle;
         var cellStyle = style.CellStyleResolver != null && dataItem != null ? style.CellStyleResolver(dataItem, col) : null;
+        var lockedStyle = ResolveReadOnlyStyle(dataItem, col);
         bool rowOverrides = rowStyle != null && (rowStyle.TextColor != null || rowStyle.Font.HasValue);
-        if (cellStyle == null && !rowOverrides)
+        if (cellStyle == null && lockedStyle == null && !rowOverrides)
             return columnStyle;
 
         var effective = _effectiveCellStyle;
-        effective.BackgroundColor = cellStyle?.BackgroundColor ?? columnStyle?.BackgroundColor;
-        effective.TextColor = cellStyle?.TextColor ?? columnStyle?.TextColor ?? rowStyle?.TextColor;
-        effective.Font = cellStyle?.Font ?? columnStyle?.Font ?? rowStyle?.Font;
-        effective.Padding = cellStyle?.Padding ?? columnStyle?.Padding;
-        effective.TextAlignment = cellStyle?.TextAlignment ?? columnStyle?.TextAlignment;
+        effective.BackgroundColor = cellStyle?.BackgroundColor ?? columnStyle?.BackgroundColor ?? lockedStyle?.BackgroundColor;
+        effective.TextColor = cellStyle?.TextColor ?? columnStyle?.TextColor ?? lockedStyle?.TextColor ?? rowStyle?.TextColor;
+        effective.Font = cellStyle?.Font ?? columnStyle?.Font ?? lockedStyle?.Font ?? rowStyle?.Font;
+        effective.Padding = cellStyle?.Padding ?? columnStyle?.Padding ?? lockedStyle?.Padding;
+        effective.TextAlignment = cellStyle?.TextAlignment ?? columnStyle?.TextAlignment ?? lockedStyle?.TextAlignment;
         return effective;
     }
 

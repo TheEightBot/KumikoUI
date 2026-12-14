@@ -84,6 +84,7 @@ internal static class KumikoStringsIt
         CheckStateChecked = "selezionato",
         CheckStateUnchecked = "non selezionato",
         CheckStateMixed = "parzialmente selezionato",
+        AnnounceReadOnlyCell = "{0}, sola lettura",
         AnnounceRowsDeleted = "{0} righe eliminate",
         AnnounceRowDeleted = "Riga eliminata",
         SearchPlaceholder = "Cerca nella griglia",

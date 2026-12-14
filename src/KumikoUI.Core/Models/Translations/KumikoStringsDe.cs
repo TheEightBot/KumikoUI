@@ -84,6 +84,7 @@ internal static class KumikoStringsDe
         CheckStateChecked = "ausgewählt",
         CheckStateUnchecked = "nicht ausgewählt",
         CheckStateMixed = "teilweise ausgewählt",
+        AnnounceReadOnlyCell = "{0}, schreibgeschützt",
         AnnounceRowsDeleted = "{0} Zeilen gelöscht",
         AnnounceRowDeleted = "Zeile gelöscht",
         SearchPlaceholder = "Im Raster suchen",

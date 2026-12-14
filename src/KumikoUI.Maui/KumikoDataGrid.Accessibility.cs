@@ -141,7 +141,8 @@ public partial class KumikoDataGrid
             return;
         }
         Announce(KumikoAnnouncements.CurrentCell(_dataSource.Strings, column, DisplayColumnIndex(cell.Column), cell.Row,
-            _dataSource.GetCellDisplayText(cell.Row, column)));
+            _dataSource.GetCellDisplayText(cell.Row, column),
+            _editSession.IsLockedByResolver(_dataSource, cell.Row, column)));
     }
 
     private void OnAccessibilitySortChanged(object? sender, SortColumnsChangedEventArgs e)

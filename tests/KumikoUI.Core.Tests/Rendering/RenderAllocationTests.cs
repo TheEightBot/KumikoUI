@@ -114,6 +114,18 @@ public class RenderAllocationTests
         Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
 
+    [Fact]
+    public void SteadyState_ReadOnlyCellStyle_AllocatesNothing()
+    {
+        // Every other row locked by a per-cell rule and drawn in the read-only style (#358).
+        var grid = CreateGrid(featured: true);
+        var edit = new KumikoUI.Core.Editing.EditSession { CellReadOnlyResolver = static (item, _) => ((Row)item).Code % 2 == 0 };
+        grid.Style.ReadOnlyCellStyle = new KumikoCellStyle { TextColor = KumikoColor.Gray };
+
+        Assert.Equal(0, MeasureSteadyState(ctx =>
+            grid.Renderer.Render(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, editSession: edit)));
+    }
+
     private sealed class BarSummaryRenderer : ISummaryCellRenderer
     {
         private readonly KumikoPaint _bar = new() { Color = new KumikoColor(200, 0, 0) };

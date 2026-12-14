@@ -84,6 +84,7 @@ internal static class KumikoStringsPtBr
         CheckStateChecked = "marcado",
         CheckStateUnchecked = "não marcado",
         CheckStateMixed = "parcialmente marcado",
+        AnnounceReadOnlyCell = "{0}, somente leitura",
         AnnounceRowsDeleted = "{0} linhas excluídas",
         AnnounceRowDeleted = "Linha excluída",
         SearchPlaceholder = "Pesquisar na grade",

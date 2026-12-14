@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Per-cell read-only rules (#358): `CellReadOnlyResolver` on both hosts and on `EditSession` (`Func<object, KumikoColumn, bool>`, null by default) locks single cells by their row's item, in every edit path: taps, F2, Enter, typing, Tab, check boxes, the row menu's Edit, `BeginEdit` and the fields of an edit form. Tab skips locked cells and looks at 50 rows at most, so a large grid of locked rows is not scanned. `EditSession.IsCellReadOnly(item, column)` combines the grid's, the column's and the resolver's answer, `KumikoStyle.ReadOnlyCellStyle` draws the locked cells differently, screen readers hear "read only" on them (`KumikoStrings.AnnounceReadOnlyCell`, translated), and `CellBeginEditEventArgs.Item` is the row's item.
+
+### Fixed
+- A double tap no longer toggles a check box in a read-only grid, and `EditSession.ToggleBooleanCell` honors `EditSession.IsReadOnly` as documented (#358).
+
 ## [1.1.0-preview.1] - 2026-12-14
 
 The first preview of 1.1: new features for the data grid and its engine, two new packages (KumikoUI.Export.Excel and KumikoUI.Data) and the fixes planned for 1.0.1. Nothing in the frozen 1.0.0 API was removed or changed. A preview carries no compatibility promise: API that is new here can still change before 1.1.0 ([docs/VERSIONING.md](docs/VERSIONING.md)). In particular, the control kernel API (#444 to #449, #453, #454) is experimental by that policy but does not carry the `[Experimental]` attribute yet; it will before 1.1.0, and apps that use it directly will then need the `KUMIKOEXP001` suppression.

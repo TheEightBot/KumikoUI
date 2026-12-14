@@ -84,6 +84,7 @@ internal static class KumikoStringsEs
         CheckStateChecked = "marcado",
         CheckStateUnchecked = "no marcado",
         CheckStateMixed = "marcado parcialmente",
+        AnnounceReadOnlyCell = "{0}, solo lectura",
         AnnounceRowsDeleted = "{0} filas eliminadas",
         AnnounceRowDeleted = "Fila eliminada",
         SearchPlaceholder = "Buscar en la cuadrícula",

@@ -240,10 +240,11 @@ public sealed partial class EditSession
 
         var item = dataSource.GetItem(rowIndex);
         if (column.IsComputedReadOnly(item)) return false; // an expression or computer without a write-back (#378)
+        if (IsLockedByResolver(item, column)) return false; // a per-cell rule (#358)
         var cellValue = dataSource.GetCellValue(rowIndex, column);
 
         // Raise begin-edit event (cancelable)
-        var args = new CellBeginEditEventArgs(rowIndex, columnIndex, column, cellValue);
+        var args = new CellBeginEditEventArgs(rowIndex, columnIndex, column, cellValue, item);
         CellBeginEdit?.Invoke(this, args);
         if (args.Cancel) return false;
 
@@ -512,7 +513,7 @@ public sealed partial class EditSession
     /// <param name="dataSource">The source the row belongs to.</param>
     public void ToggleBooleanCell(int rowIndex, int columnIndex, KumikoColumn column, KumikoSource dataSource)
     {
-        if (column.IsReadOnly) return;
+        if (_isReadOnly || column.IsReadOnly) return;
         if (rowIndex < 0 || rowIndex >= dataSource.RowCount || dataSource.IsNonDataRow(rowIndex)) return;
 
         if (_isEditing && !CommitEdit(_editDataSource ?? dataSource)) return;
@@ -521,11 +522,12 @@ public sealed partial class EditSession
 
         var item = dataSource.GetItem(rowIndex);
         if (column.IsComputedReadOnly(item)) return; // an expression or computer without a write-back (#378)
+        if (IsLockedByResolver(item, column)) return; // a per-cell rule (#358)
         var currentValue = dataSource.GetCellValue(rowIndex, column);
         var newValue = NextBooleanValue(currentValue, column.IsThreeState);
 
         // Raise begin-edit (cancelable)
-        var beginArgs = new CellBeginEditEventArgs(rowIndex, columnIndex, column, currentValue);
+        var beginArgs = new CellBeginEditEventArgs(rowIndex, columnIndex, column, currentValue, item);
         CellBeginEdit?.Invoke(this, beginArgs);
         if (beginArgs.Cancel) return;
 

@@ -207,7 +207,8 @@ public sealed partial class KumikoInputController
                 IsEnabled = canCopy,
             });
 
-            bool canEdit = column != null && columnIndex >= 0 && CanEditFromRowMenu(column);
+            bool canEdit = column != null && columnIndex >= 0 && CanEditFromRowMenu(column) &&
+                !_editSession!.IsLockedByResolver(dataSource, row, column); // #358
             bool canDelete = AllowDeleting && !GridReadOnly;
             if (canEdit || canDelete) AddSeparator(items);
 

@@ -16,7 +16,8 @@ namespace KumikoUI.Core.Editing;
 /// <b>Fields.</b> One <see cref="KumikoEditFormField"/> per visible column, in on-screen order, except columns with nothing
 /// to show or edit: image, progress bar and selection columns, columns of action buttons (an interactive cell renderer),
 /// and columns with no property path, accessor or setter. Template columns are edited as text. A field is read-only when
-/// its column is, when the grid is read-only, or when its value cannot be written.
+/// its column is, when the grid is read-only, when <see cref="EditSession.CellReadOnlyResolver"/> locks the cell, or when
+/// its value cannot be written.
 /// </para>
 /// <para>
 /// <b>Commit.</b> <see cref="TryCommit(out IReadOnlyList{KumikoEditFormField})"/> takes every changed field, converts its
@@ -47,7 +48,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         DataSource = dataSource;
         Item = item;
         IsNewItem = isNewItem;
-        _fields = BuildFields(dataSource, item, session.IsReadOnly);
+        _fields = BuildFields(session, dataSource, item);
         SaveCommand = new FormCommand(() => TryCommit(), () => IsOpen);
         CancelCommand = new FormCommand(Cancel, () => IsOpen);
         foreach (var field in _fields) field.PropertyChanged += OnFieldPropertyChanged;
@@ -356,7 +357,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
 
     // ── Fields ──────────────────────────────────────────────────
 
-    private static KumikoEditFormField[] BuildFields(KumikoSource dataSource, object item, bool gridReadOnly)
+    private static KumikoEditFormField[] BuildFields(EditSession session, KumikoSource dataSource, object item)
     {
         var culture = dataSource.Comparer.Culture;
         var columns = dataSource.Columns;
@@ -367,7 +368,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
             int columnIndex = IndexOf(columns, column);
             var kind = KindOf(column);
             var value = ReadValue(item, column);
-            bool readOnly = gridReadOnly || column.IsReadOnly || !CanWrite(item, column) ||
+            bool readOnly = session.IsCellReadOnly(item, column) || !CanWrite(item, column) ||
                             kind == KumikoEditFormFieldKind.Time && value is TimeSpan span && (span < TimeSpan.Zero || span >= TimeSpan.FromDays(1));
             var choices = kind == KumikoEditFormFieldKind.Choice ? ChoicesOf(column) : Array.Empty<KumikoEditFormChoice>();
             string label = string.IsNullOrEmpty(column.Header) ? column.PropertyName : column.Header;
