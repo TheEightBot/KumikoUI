@@ -73,13 +73,6 @@ internal sealed class KumikoTextInputAdapter
     /// <summary>Whether an input-method composition is in progress in the proxy.</summary>
     public bool IsComposing => _composing;
 
-    /// <summary>
-    /// Whether Escape goes to Core while a word is being composed. Android's keyboards mark every word as composed while it
-    /// is typed, on a hardware keyboard too, and take the Escape that is meant for them before the app sees it: one that
-    /// arrives cancels the edit. Elsewhere it belongs to the input method.
-    /// </summary>
-    public bool EscapeCancelsWhileComposing { get; init; }
-
     /// <summary>Whether the adapter is writing the proxy: the change it raises is not the user's.</summary>
     public bool IsWritingProxy => _writing > 0;
 
@@ -378,12 +371,7 @@ internal sealed class KumikoTextInputAdapter
     public KeyResult? OnKeyDown(KumikoKey key, InputModifiers modifiers)
     {
         _keyHandledOnKeyDown = KumikoKey.None; // a new keystroke: any earlier Tab/Enter echo is stale
-        if (key == KumikoKey.None) return null;
-        if (_composing)
-        {
-            if (!EscapeCancelsWhileComposing || key != KumikoKey.Escape) return null;
-            OnCompositionEnded(); // the word is typed text: Escape is for the edit, not for a composition
-        }
+        if (key == KumikoKey.None || _composing) return null;
 
         if (KumikoKeyLookup.IsTextKey(key) &&
             (modifiers & (InputModifiers.Control | InputModifiers.Meta)) == 0)

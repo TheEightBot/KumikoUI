@@ -94,10 +94,7 @@ public partial class KumikoDataGrid
         if (OperatingSystem.IsBrowser()) UpdateProxyAccessibility();
         else AutomationProperties.SetAccessibilityView(_inputProxy, AccessibilityView.Raw);
         _root.Children.Add(_inputProxy);
-        return new KumikoTextInputAdapter(new TextBoxTextInputProxy(this), new GridTextInputTarget(this))
-        {
-            EscapeCancelsWhileComposing = OperatingSystem.IsAndroid(),
-        };
+        return new KumikoTextInputAdapter(new TextBoxTextInputProxy(this), new GridTextInputTarget(this));
     }
 
     /// <summary>Subscribes the proxy's events. Idempotent: Uno raises <c>Loaded</c> again on navigation back.</summary>
