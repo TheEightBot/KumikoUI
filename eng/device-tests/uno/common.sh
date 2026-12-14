@@ -28,7 +28,7 @@ build() {
   local verb=$1
   shift
   echo "building (log: $DT_OUT/build.log)"
-  if ! dotnet "$verb" "$DT_ROOT/samples/SampleApp.Uno" -c Release -nologo -p:KumikoDeviceTests=true "$@" >"$DT_OUT/build.log" 2>&1; then
+  if ! dotnet "$verb" "$DT_ROOT/samples/SampleApp.Uno" -c Release -nologo -m:4 -p:KumikoDeviceTests=true "$@" >"$DT_OUT/build.log" 2>&1; then
     python3 "$results" add harness "the sample builds" failed "$(grep -m3 -E 'error ' "$DT_OUT/build.log" | cut -c1-300 || tail -3 "$DT_OUT/build.log")"
     exit 1
   fi

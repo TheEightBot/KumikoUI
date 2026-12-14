@@ -77,21 +77,6 @@ def show(t, what):
     t.app.settle()
 
 
-@check("text.languages", "no label is cut off in any shipped language: pager, filter panel, menus, popups and dialogs")
-def languages(t):
-    problems, texts = [], {}
-    for language in LANGUAGES:
-        for place, open_place in PLACES.items():
-            strings = open_place(t, language)
-            drawn = {text["text"] for text in t.app.texts()}
-            texts.setdefault(place, {})[language] = drawn
-            problems += [f"{language}, {place}: {label}" for label in cut_labels(t, strings)]
-    for place, by_language in texts.items():
-        same = [language for language in LANGUAGES if language != "en" and by_language[language] <= by_language["en"]]
-        expect(not same, f"{place} is not translated in {same}")
-    expect(not problems, "cut off: " + "; ".join(problems))
-
-
 def open_in(t, language, **options):
     # Short values, so that only the grid's own labels can be too long
     t.app.open(culture=language, rows=60, columns=options.pop("columns", ["Id", "Name", "Salary"]), **options)
@@ -105,7 +90,7 @@ def pager(t, language):
 
 
 def filter_panel(t, language):
-    strings = open_in(t, language, grid={"FilterPanelVisibility": "Always", "ShowFilterRow": True, "NewRowPosition": "Top", "ShowGroupPanel": True})
+    strings = open_in(t, language, columns=["Name", "Department"], grid={"FilterPanelVisibility": "Always", "ShowFilterRow": True, "NewRowPosition": "Top", "ShowGroupPanel": True})
     t.app.do("search", text="Person 0")
     t.app.settle()
     return strings
@@ -146,5 +131,22 @@ def column_chooser(t, language):
     return strings
 
 
-PLACES = {"the pager": pager, "the filter panel and row": filter_panel, "the column menu": column_menu, "the row menu": row_menu,
-          "the filter popup": filter_popup, "the edit form": edit_form, "the column chooser": column_chooser}
+def check_languages(place, open_place):
+    @check("text.languages", f"no label of {place} is cut off or left in English in any shipped language")
+    def languages(t):
+        problems, english = [], set()
+        for language in LANGUAGES:
+            strings = open_place(t, language)
+            labels = {text["text"] for text in t.app.texts()}
+            problems += [f"{language}: {label}" for label in cut_labels(t, strings)]
+            if language == "en":
+                english = labels
+            elif labels <= english:
+                problems.append(f"{language}: every label is English")
+        expect(not problems, "; ".join(problems))
+
+
+for place, open_place in {"the pager": pager, "the filter panel and row": filter_panel, "the column menu": column_menu,
+                          "the row menu": row_menu, "the filter popup": filter_popup, "the edit form": edit_form,
+                          "the column chooser": column_chooser}.items():
+    check_languages(place, open_place)

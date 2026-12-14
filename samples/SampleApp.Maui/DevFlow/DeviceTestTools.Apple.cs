@@ -1,8 +1,10 @@
 #if IOS || MACCATALYST
+#pragma warning disable KUMIKOEXP001 // reads the ids of the semantic tree
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using CoreGraphics;
 using Foundation;
+using KumikoUI.Core.Accessibility;
 using KumikoUI.Maui;
 using ObjCRuntime;
 using UIKit;
@@ -17,15 +19,16 @@ internal static partial class DeviceTestTools
 	{
 		if (grid.Handler?.PlatformView is not UIView { Window: { } window } view) return (0, 0, 0);
 		var point = window.ConvertPointToWindow(view.ConvertPointToView(CGPoint.Empty, window), null);
-		return (point.X, point.Y, 1);
+		return ((double)point.X, (double)point.Y, 1);
 	}
 
 	private static bool IsWindowVisible(KumikoDataGrid grid) => grid.Handler?.PlatformView is UIView { Window.Hidden: false };
 
 	/// <summary>
 	/// Reads the grid's elements through UIKit's own accessibility protocol, as VoiceOver does, or sends one of them what
-	/// VoiceOver sends. Body: nothing, or <c>index</c> and <c>action</c> (activate, escape, scroll-down, scroll-up, focus,
-	/// custom with <c>name</c>), or <c>compose</c>/<c>commit</c> with <c>text</c> for the text input protocol.
+	/// VoiceOver sends. Body: nothing, or <c>identity</c> and <c>action</c> (activate, escape, scroll-down, scroll-up, focus,
+	/// custom with <c>name</c>), or <c>editing</c>, <c>compose</c> or <c>commit</c> for the text input protocol, or
+	/// <c>keyboard</c> to make the grid's input view first responder.
 	/// </summary>
 	private static object Native(JsonElement body, HttpRequest request)
 	{
@@ -42,26 +45,29 @@ internal static partial class DeviceTestTools
 			TextInput(root).InsertText(committed.GetString()!);
 			return new { };
 		}
+		if (body.TryGetProperty("keyboard", out _)) return new { focused = FindTextInput(root.Window!, false) is UIView view && view.BecomeFirstResponder() };
+		if (body.TryGetProperty("editing", out _)) return new { editing = FindTextInput(root.Window!) is not null };
 
 		var elements = new List<NSObject>();
 		Collect(root, elements, 0);
-		if (body.TryGetProperty("index", out var index))
-			return new { done = Perform(elements[index.GetInt32()], body.GetProperty("action").GetString()!, body) };
-		return new { gridIsElement = root.IsAccessibilityElement, elements = elements.Select(Describe).ToArray() };
+		if (body.TryGetProperty("identity", out var identity))
+		{
+			var element = elements.Find(e => e.Handle.Handle.ToString() == identity.GetString()) ?? throw new InvalidOperationException("the element is gone");
+			return new { done = Perform(element, body.GetProperty("action").GetString()!, body) };
+		}
+		return new { elements = elements.Select(e => Describe(e, root)).ToArray() };
 	}
 
-	private static IUITextInput TextInput(UIView root)
-	{
-		// The grid's hidden input view is in the grid's window, and first responder while a cell is edited
-		return Find(root.Window!) ?? throw new InvalidOperationException("no text input view is first responder");
+	private static IUITextInput TextInput(UIView root) =>
+		FindTextInput(root.Window!) ?? throw new InvalidOperationException("no text input view is first responder");
 
-		static IUITextInput? Find(UIView view)
-		{
-			if (view.IsFirstResponder && view is IUITextInput input) return input;
-			foreach (var child in view.Subviews)
-				if (Find(child) is { } found) return found;
-			return null;
-		}
+	/// <summary>The view that edits: the grid's input view is in its window, and first responder while a cell is edited.</summary>
+	private static IUITextInput? FindTextInput(UIView view, bool editing = true)
+	{
+		if ((view.IsFirstResponder || !editing) && view is IUITextInput input) return input;
+		foreach (var child in view.Subviews)
+			if (FindTextInput(child, editing) is { } found) return found;
+		return null;
 	}
 
 	private static void Collect(NSObject item, List<NSObject> found, int depth)
@@ -81,7 +87,7 @@ internal static partial class DeviceTestTools
 			foreach (var child in view.Subviews) Collect(child, found, depth + 1);
 	}
 
-	private static object Describe(NSObject item)
+	private static object Describe(NSObject item, UIView root)
 	{
 		var frame = ((NSValue)item.ValueForKey(new NSString("accessibilityFrame"))).CGRectValue;
 		return new
@@ -93,7 +99,10 @@ internal static partial class DeviceTestTools
 			actions = item.ValueForKey(new NSString("accessibilityCustomActions")) is NSArray actions
 				? NSArray.FromArray<UIAccessibilityCustomAction>(actions).Select(a => a.Name).ToArray() : [],
 			identity = item.Handle.Handle.ToString(),
-			x = frame.X, y = frame.Y, width = frame.Width, height = frame.Height,
+			isGrid = ReferenceEquals(item, root) || item is UIView,
+			// UIKit has no trait for a text box that is not a UIKit one, so this is the element's own id
+			isTextBox = item.GetType().GetProperty("Id")?.GetValue(item) is KumikoSemanticId { Role: KumikoSemanticRole.TextBox },
+			x = (double)frame.X, y = (double)frame.Y, width = (double)frame.Width, height = (double)frame.Height,
 		};
 	}
 

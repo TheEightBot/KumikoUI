@@ -249,4 +249,18 @@ public class InputMappingTests
 
         Assert.Equal(InputModifiers.Control | InputModifiers.Alt, result);
     }
+
+    [Theory]
+    [InlineData(KumikoKey.Delete, InputModifiers.None, true)]
+    [InlineData(KumikoKey.Delete, InputModifiers.Shift, true)]
+    [InlineData(KumikoKey.A, InputModifiers.Control, true)]
+    [InlineData(KumikoKey.Z, InputModifiers.Control, true)]
+    [InlineData(KumikoKey.Z, InputModifiers.Meta | InputModifiers.Control | InputModifiers.Shift, true)]
+    [InlineData(KumikoKey.Y, InputModifiers.Control, true)]
+    [InlineData(KumikoKey.Z, InputModifiers.None, false)] // typed
+    [InlineData(KumikoKey.C, InputModifiers.Control, false)]
+    [InlineData(KumikoKey.V, InputModifiers.Control, false)]
+    [InlineData(KumikoKey.Backspace, InputModifiers.None, false)]
+    public void IsKeptByTextBox_NamesTheKeysATextBoxHandlesBeforeItsKeyDownHandlers(KumikoKey key, InputModifiers modifiers, bool expected) =>
+        Assert.Equal(expected, InputMapping.IsKeptByTextBox(key, modifiers));
 }

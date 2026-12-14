@@ -265,6 +265,7 @@ internal sealed partial class KumikoControlHost
         var evt = ToCorePointer(e, point, action, clickCount);
         _engine.HandlePointer(evt);
         e.Handled = evt.Handled;
+        KeepBrowserZoom(evt);
     }
 
     /// <summary>The Core event of a WinUI pointer point.</summary>

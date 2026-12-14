@@ -104,6 +104,7 @@ internal static partial class DeviceTestHost
                 return true;
             case "scroll": return Grid.ScrollToRow((int)Number(args, "row"), KumikoScrollPosition.Start);
             case "focus": return (FindElement(s_frame!, Text(args, "name")) as Control)?.Focus(FocusState.Programmatic) ?? false;
+            case "focusGrid": return (Microsoft.UI.Xaml.Input.FocusManager.FindFirstFocusableElement(Grid) as Control ?? Grid).Focus(FocusState.Programmatic);
             case "export":
                 var stream = new MemoryStream();
                 s_image = ExportAsync(Grid, stream);

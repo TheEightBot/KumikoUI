@@ -207,6 +207,29 @@ def focus_scroll(t):
         t.app.wait(lambda s: s["scroll"]["y"] == 0, "the first row is in view")
 
 
+@check("a11y.focus", "a tap gives the grid the hardware keyboard, and it keeps it after an edit")
+def focus_keyboard(t):
+    t.app.open()
+    t.tap_cell(3, "Name")
+    t.app.wait(lambda s: s["current"] and s["current"]["row"] == 3, "the tap makes the cell the current one")
+    t.send_key("down")
+    t.app.wait(lambda s: s["current"]["row"] == 4, "the arrow key moves the current cell after a tap")
+    t.double_tap_cell(4, "Name")
+    t.app.wait(lambda s: s["edit"]["isEditing"], "a double tap opens the editor")
+    t.send_key("escape")
+    t.app.wait(lambda s: not s["edit"]["isEditing"], "Escape ends the edit")
+    t.send_key("down")
+    t.app.wait(lambda s: s["current"]["row"] == 5, "the arrow key moves the current cell after an edit")
+
+
+@check("a11y.tree", "XCUITest, another client of the platform's tree, sees the same elements at the same places", only=("ios",))
+def tree_xcuitest(t):
+    t.app.open(columns=["Name", "Department"], rows=8)
+    seen = {(e.label, round(e.x), round(e.y)) for e in t.page_elements()}
+    missing = [e for e in t.elements() if (e.label, round(e.x), round(e.y)) not in seen]
+    expect(not missing, f"XCUITest does not see {missing[:5]}")
+
+
 # ── Announcements ──
 
 
@@ -230,6 +253,7 @@ def announce(t):
     t.tap_cell(1, "Name")
     t.app.wait(lambda s: s["current"], "a cell is current")
     wait_for(t.elements, bool, "the tree is read")
+    wait_for(t.announcements, lambda said: any("Person 002" in text for text in said), "the tapped cell is announced")
     said = announced(t, lambda: t.key("down"), "Person 003", "the current cell")
     equal(len(said), 1, f"one key, one announcement: {said}")
 
@@ -347,8 +371,31 @@ def speech_announce(t):
         wait_for(lambda: t.driver("speech")["spoken"], lambda said: any("Sorted by Department" in text for text in said), "the sort is spoken")
 
 
-@check("a11y.speech", "the screen reader reads the grid", only=("ios", "catalyst"), unavailable={
-    "ios": "VoiceOver does not run in the iOS simulator; the element tree, the actions and the announcements are checked instead",
+@check("a11y.speech", "VoiceOver reads each cell once on the way through the rows, with its column", only=("ios",))
+def speech_voice_over(t):
+    t.app.open(columns=["Name", "Department", "Active"], rows=20)
+    with t.screen_reader():
+        said = t.voice_until("Person 003")
+        equal(said.count("Person 003"), 1, f"how often the cell is said, in {said!r}")
+        expect("Name" in said, f"the cell is read without its column: {said!r}")
+        said = t.voice("next")
+        expect(said.count("Finance") == 1 and "Department" in said, f"after Person 003 comes {said!r}")
+        said = t.voice("next")
+        expect("Active" in said and "checked" in said, f"the check box is read as {said!r}")
+        said = t.voice("next")
+        expect("Person 004" in said, f"after the check box comes {said!r}")
+
+
+@check("a11y.speech", "VoiceOver says that a header is one, and how it is sorted", only=("ios",))
+def speech_voice_over_header(t):
+    t.app.open(columns=["Name", "Department"], rows=20)
+    t.app.do("sort", column="Name")
+    with t.screen_reader():
+        said = t.voice_until("eading", step="previous")
+        expect("ascending" in said.lower() or "Department" in said, f"the header is read as {said!r}")
+
+
+@check("a11y.speech", "the screen reader reads the grid", only=("catalyst",), unavailable={
     "catalyst": "VoiceOver is a setting of this Mac, which the tests must not change; the element tree, the actions and the announcements are checked instead",
 })
 def speech_apple(t):

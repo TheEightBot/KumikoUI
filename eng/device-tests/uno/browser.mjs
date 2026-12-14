@@ -58,7 +58,7 @@ class Browser {
   wheelPixelsPerNotch = 100;
   command = 'Meta';
   textSizeOnLoad = true;
-  can = new Set(['mouse', 'touch', 'pinch', 'wheel', 'keyboard', 'hardwareKeys', 'ime', 'clipboard', 'contrast', 'textSize', 'theme', 'browserZoom', 'cursor', 'announce', 'platformTree', 'windowSize', 'tabOut']);
+  can = new Set(['mouse', 'touch', 'pinch', 'wheel', 'keyboard', 'hardwareKeys', 'ime', 'clipboard', 'contrast', 'textSize', 'theme', 'browserZoom', 'cursor', 'announce', 'platformTree', 'windowSize', 'tabOut', 'clipboardRefusal', 'clipboardPermission']);
   reasons = {
     cells: 'Uno exposes a drawn control as one element in the browser (docs/uno/verification.md): the grid is one role=grid element, checked by a11y.tree',
     speech: 'no screen reader can read headless Chrome: VoiceOver needs the Mac\'s accessibility settings, which a test run must not change',
@@ -113,7 +113,10 @@ class Browser {
     await this.page.send('Page.enable');
     await this.page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     await this.page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-    await this.page.send('Browser.grantPermissions', { origin: this.origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
+    await this.refuseClipboard(false);
+    await this.page.send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.__refused = 0;
+      const write = Clipboard.prototype.writeText;
+      Clipboard.prototype.writeText = function (text) { return write.call(this, text).catch(e => { globalThis.__refused++; throw e; }); };` });
     await this.page.send('Page.navigate', { url: this.origin });
     await until('the app answers', async () => (await this.call('{"cmd":"ping"}')).includes('true'), 120_000);
   }
@@ -249,7 +252,7 @@ class Browser {
   }
 
   /** Two fingers side by side around (x, y), from one distance to another while their middle moves by (dx, dy). */
-  async pinch(x, y, from, to, { dx = 0, dy = 0, steps = 15 } = {}) {
+  async pinch(x, y, from, to, { dx = 0, dy = 0, steps = 15, before } = {}) {
     const at = i => {
       const half = (from + (to - from) * i / steps) / 2, mx = x + dx * i / steps, my = y + dy * i / steps;
       return [[mx - half, my], [mx + half, my]];
@@ -257,6 +260,7 @@ class Browser {
     await this.touch('touchStart', [at(0)[0]]);
     await this.touch('touchStart', at(0));
     for (let i = 1; i <= steps; i++) { await this.touch('touchMove', at(i)); await sleep(10); }
+    await before?.();
     await this.touch('touchEnd', []);
   }
 
@@ -315,6 +319,15 @@ class Browser {
     await this.evaluate(`navigator.clipboard.writeText(${JSON.stringify(text)})`);
   }
 
+  /** Takes the permission to write and to read the clipboard from the page, or gives it back. */
+  async refuseClipboard(on) {
+    if (!on) await this.page.send('Browser.grantPermissions', { origin: this.origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
+    else for (const permission of [{ name: 'clipboard-write' }, { name: 'clipboard-write', allowWithoutSanitization: true }, { name: 'clipboard-read', allowWithoutSanitization: true }])
+      await this.page.send('Browser.setPermission', { origin: this.origin, permission, setting: 'denied' });
+  }
+
+  refusedWrites() { return this.evaluate('globalThis.__refused'); }
+
   // ── System settings as the browser tells them ──
 
   async media(features) {
@@ -365,7 +378,11 @@ class Browser {
 
   /** What the live regions said since the last call. */
   async announcements() {
-    await this.enableAccessibility();
+    if (!this.accessible) {
+      await this.enableAccessibility();
+      await until('the page says that its accessibility is on', () => this.evaluate('globalThis.__said.some(x => /enabled/i.test(x))'), 3000).catch(() => {});
+      await this.evaluate('void globalThis.__said.splice(0)');
+    }
     return this.evaluate('globalThis.__said.splice(0)');
   }
 

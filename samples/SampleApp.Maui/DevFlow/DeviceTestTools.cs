@@ -28,7 +28,7 @@ namespace SampleApp.Maui;
 internal static partial class DeviceTestTools
 {
 	/// <summary>The names of the tools, for the extension's description.</summary>
-	public static readonly string[] Names = ["dt-open", "dt-close", "dt-set", "dt-state", "dt-nodes", "dt-log", "dt-texts", "dt-do", "dt-native"];
+	public static readonly string[] Names = ["dt-open", "dt-close", "dt-set", "dt-state", "dt-nodes", "dt-log", "dt-texts", "dt-do", "dt-image", "dt-native"];
 
 	private static readonly List<string> s_announcements = [];
 	private static bool s_recording;
@@ -43,6 +43,7 @@ internal static partial class DeviceTestTools
 		map("dt-nodes", "Device tests: name, role and bounds of every part that the grid describes.", "GET", request => Run(request, (_, _) => Nodes()));
 		map("dt-log", "Device tests: the events and the announcements so far. Params: clear.", "POST", request => Run(request, ReadLog));
 		map("dt-texts", "Device tests: the texts of one frame, and which of them are cut off.", "GET", request => Run(request, (_, _) => Texts()));
+		map("dt-image", "Device tests: the grid drawn now, as a PNG of one pixel per DIP, in base64.", "GET", request => Run(request, (_, _) => Image()));
 		map("dt-do", "Device tests: changes the data or the page from the app's side. Body: action and its arguments.", "POST", RunAction);
 		map("dt-native", "Device tests: the native accessibility elements of the grid (iOS and Mac Catalyst), and actions on them.", "POST", request => Run(request, Native));
 	}
@@ -410,6 +411,18 @@ internal static partial class DeviceTestTools
 				if (view is Label or Button && view is { IsVisible: true, Width: > 0 })
 					recorder.Texts.Add(DescribeNative(view));
 		return new { texts = recorder.Texts };
+	}
+
+	private static object Image()
+	{
+		var grid = Page.Grid;
+		using var bitmap = new SKBitmap(Math.Max(1, (int)grid.Width), Math.Max(1, (int)grid.Height));
+		using var canvas = new SKCanvas(bitmap);
+		using var context = new SkiaDrawingContext(canvas);
+		Engine(grid).Render(context, (float)grid.Width, (float)grid.Height);
+		canvas.Flush();
+		using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+		return new { png = Convert.ToBase64String(data.ToArray()) };
 	}
 
 	private static object DescribeNative(View view)

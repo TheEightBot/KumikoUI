@@ -22,11 +22,13 @@ class Desktop {
   primary = 'Mouse';
   wheelPixelsPerNotch = 100;
   command = 'Meta';
+  pageGap = 'Uno\'s macOS bridge loses the tree of the whole window after a page change (docs/uno/verification.md, F4, #277)';
   gridRole = 'AXTable';
-  can = new Set(['mouse', 'touch', 'pinch', 'wheel', 'keyboard', 'hardwareKeys', 'ime', 'clipboard', 'contrast', 'textSize', 'theme', 'cursor', 'announce', 'platformTree', 'tabOut']);
+  can = new Set(['mouse', 'touch', 'pinch', 'wheel', 'keyboard', 'hardwareKeys', 'ime', 'clipboard', 'contrast', 'textSize', 'theme', 'cursor', 'announce', 'platformTree', 'tabOut', 'clipboardRefusal']);
   reasons = {
     cells: 'Uno exposes a drawn control as one element on macOS (docs/uno/verification.md): the grid is one element, checked by a11y.tree',
     speech: 'VoiceOver can only be turned on in the Mac\'s own settings, which a test run must not change',
+    clipboardPermission: 'a Mac app needs no permission for its clipboard',
     softKeyboard: 'the Mac has no on-screen keyboard',
     browserZoom: 'there is no browser',
     windowSize: 'the display scale of a window is that of the Mac\'s display, which a test run must not change',
@@ -56,6 +58,11 @@ class Desktop {
     await this.resetWindowSize();
     const info = await this.mac('info');
     if (info.frontmost || info.visible) throw new Error('the app came to the front: the hooks are not in effect');
+  }
+
+  /** Uno's macOS tree loses its root once a text box is added to a window that is already shown, so these checks start with a new app. */
+  async prepare(check) {
+    if (check.needs?.includes('platformTree')) await this.restart();
   }
 
   async restart() {
@@ -218,6 +225,9 @@ class Desktop {
   // ── Clipboard: the app's own pasteboard, through the same system service ──
 
   readClipboard() { return this.mac('readClipboard'); }
+  /** The app's pasteboard answers that it did not take the text, as it does when another app has taken it over. */
+  refuseClipboard(on) { return this.mac('refuseClipboard', { on }); }
+  refusedWrites() { return this.mac('refusedWrites'); }
   writeClipboard(text) { return this.mac('writeClipboard', { text }); }
 
   // ── System settings, for this process ──
