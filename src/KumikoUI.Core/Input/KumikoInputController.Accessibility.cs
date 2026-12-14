@@ -301,7 +301,7 @@ public sealed partial class KumikoInputController
 
     /// <summary>Whether rows can be dragged, and the row can move one place in <paramref name="direction"/>.</summary>
     internal static bool CanMoveRow(KumikoSource source, KumikoStyle style, int row, int direction) =>
-        (style.AllowRowDragDrop || style.ShowRowDragHandle) && IsDataRow(source, row) && IsDataRow(source, row + direction);
+        (style.AllowRowDragDrop || style.ShowRowDragHandle) && source.CanDragRows && IsDataRow(source, row) && IsDataRow(source, row + direction);
 
     /// <summary>Moves a row by one place, as dropping the dragged row there does.</summary>
     internal bool MoveRow(KumikoGridEngine grid, int row, int direction)

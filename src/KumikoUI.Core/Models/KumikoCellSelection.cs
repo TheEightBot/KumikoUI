@@ -97,7 +97,7 @@ public sealed class KumikoCellSelection
                 columns = rowColumns.ToArray();
             }
             foreach (int column in columns)
-                yield return new KumikoCellInfo(_state.View.RowKeys[row]!, _state.View.Columns[column]);
+                yield return new KumikoCellInfo(_state.View.ItemAt(row), _state.View.Columns[column]);
         }
     }
 

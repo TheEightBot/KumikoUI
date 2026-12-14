@@ -49,7 +49,10 @@ internal sealed class PastePlan
             var columns = state.CommonColumns!;
             int rowCount = (int)(state.CellCount / columns.Count);
             int top = state.Rows().First().Row;
-            if (rowCount % height == 0 && columns.Count % width == 0)
+            // A block goes to rows in a row: over rows that are still to be loaded (#360) it ends at the first of them
+            bool allThere = !source.IsVirtualActive || rowCount == state.Ranges[0].RowCount;
+            if (!allThere) top = state.Ranges[0].TopRow;
+            if (allThere && rowCount % height == 0 && columns.Count % width == 0)
             {
                 var tiled = new PastePlan(null, state.Ranges[0].FirstDisplayColumn);
                 if (state.CellCount > CellChangeBatch.MaxCells) tiled.RefusedBecause = source.Strings.TooManyCells;
@@ -79,6 +82,7 @@ internal sealed class PastePlan
             };
             for (int row = top; row < source.RowCount && plan.Rows.Count < height; row++)
             {
+                if (!source.IsRowLoaded(row)) break;
                 if (!source.IsNonDataRow(row) && (row == top || selection.IsSelectable(source.GetItem(row)))) plan.Rows.Add(row);
             }
             plan.ClippedRows = height - plan.Rows.Count;

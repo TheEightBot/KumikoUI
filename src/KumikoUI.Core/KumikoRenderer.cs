@@ -1715,6 +1715,8 @@ public sealed partial class KumikoRenderer : IDisposable
         float dataAreaTop = HeaderBottom + topSummaryHeight;
         ctx.FillRect(new KumikoRect(handleX, dataAreaTop, handleWidth, adjustedViewportHeight - dataAreaTop), handleBgPaint);
 
+        if (!dataSource.CanDragRows) return; // nothing to grip: the strip stays, so the columns keep their place (#345)
+
         // Draw grip icons for frozen rows
         var rows = dataSource.RowLayout;
         for (int row = 0; row < frozenRowCount && row < dataSource.RowCount; row++)

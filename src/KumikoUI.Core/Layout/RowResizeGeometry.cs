@@ -45,6 +45,7 @@ internal static class RowResizeGeometry
         KumikoSource source)
     {
         if (row < 0 || row >= source.RowCount || source.IsNonDataRow(row)) return false;
+        if (source.IsVirtualActive) return false; // every row of a virtual source has the same height (#360)
         var rows = source.RowLayout;
         float height = rows.GetCellHeight(row, style);
         float edge = rows.GetRowY(row, dataTop, scroll, style) + height;

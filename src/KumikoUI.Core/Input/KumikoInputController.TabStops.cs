@@ -29,6 +29,7 @@ public sealed partial class KumikoInputController
         int searched = 0;
         for (row += direction; row >= 0 && row < totalRows; row += direction)
         {
+            if (!dataSource.IsRowLoaded(row)) return new CellPosition(row, edgeColumn); // nothing to ask the rule about yet (#360)
             if (dataSource.IsNonDataRow(row)) continue;
             if (nextDataRow < 0) nextDataRow = row;
             if (searched++ == MaxLockedRowsPerTab) return new CellPosition(nextDataRow, edgeColumn);

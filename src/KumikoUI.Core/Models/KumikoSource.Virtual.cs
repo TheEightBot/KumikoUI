@@ -48,6 +48,13 @@ public partial class KumikoSource
     /// <see cref="KumikoStyle.RowHeight"/>. The selection holds loaded rows only: select all selects those, and a selected
     /// row that was dropped and loaded again is selected with its new item. Table summaries show the values of a
     /// <see cref="KumikoRemoteVirtualSource"/> whose server computes them and are empty otherwise.
+    /// <para>
+    /// What needs every row, or rows of different heights, is off meanwhile and works again afterwards: grouping with its
+    /// panel and hidden columns, pinned rows (<see cref="Pin"/>), the new-item row, row details, heights given to rows
+    /// (<see cref="SetRowHeight"/>) and dragging rows. Cell ranges stay at their positions; their cells, and with them
+    /// copying, pasting, cutting and clearing, are those of the loaded rows, and a pasted block ends at the first row that
+    /// is not loaded.
+    /// </para>
     /// </remarks>
     /// <exception cref="InvalidOperationException">
     /// Paging is on, or an <see cref="IncrementalSource"/> or a <see cref="RemoteSource"/> is set: they exclude each other. Or
@@ -80,6 +87,8 @@ public partial class KumikoSource
                 _sourceItemsAreCopy = true; // nothing is added to, removed from or moved in it
                 rows.RequestCount();
             }
+            MarkGroupedColumns(); // the grouping is off with a virtual source, so it hides no columns (#382)
+            ReportGroupedColumns();
             NotifyVirtualLoading();
         }
     }

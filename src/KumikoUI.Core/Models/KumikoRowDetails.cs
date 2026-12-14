@@ -17,7 +17,8 @@ namespace KumikoUI.Core.Models;
 /// Open rows are remembered by item, by reference as the selection does it, so they stay open through a sort, a filter,
 /// grouping and edits; an item hidden by a filter shows its details again when it comes back. An item that leaves the
 /// source is forgotten, without an event, also when the items are replaced by others. Items of a value type, boxed anew
-/// on every read, cannot stay open.
+/// on every read, cannot stay open. Over a <see cref="KumikoSource.VirtualSource"/> every row has the same height, so no
+/// details show.
 /// </para>
 /// </remarks>
 public sealed class KumikoRowDetails
@@ -271,15 +272,21 @@ public sealed class KumikoRowDetails
 
     // ── For the grid ─────────────────────────────────────────────
 
+    /// <summary>
+    /// Whether panels can be shown: there is a renderer, and the rows are not those of a virtual source, which all have
+    /// one height (#360).
+    /// </summary>
+    internal bool IsAvailable => Renderer != null && !_source.IsVirtualActive;
+
     /// <summary>Whether any row may show a panel now.</summary>
-    internal bool HasPanels => _expanded.Count > 0 && Renderer != null;
+    internal bool HasPanels => _expanded.Count > 0 && IsAvailable;
 
     /// <summary>Whether the row of <paramref name="item"/> shows a panel. A hash lookup; allocates nothing.</summary>
-    internal bool ShowsPanel(object item) => _expanded.Count > 0 && Renderer != null && _expanded.Contains(item);
+    internal bool ShowsPanel(object item) => HasPanels && _expanded.Contains(item);
 
     /// <summary>Whether the user can open or close <paramref name="item"/> with <paramref name="trigger"/>.</summary>
     internal bool CanToggle(object item, KumikoRowDetailsTriggers trigger) =>
-        Renderer != null && (Triggers & trigger) != 0 && CanExpand(item);
+        IsAvailable && (Triggers & trigger) != 0 && CanExpand(item);
 
     /// <summary><see cref="Height"/> as <paramref name="style"/> draws it: at its text scale (#367).</summary>
     internal float HeightAt(KumikoStyle style) => Height * style.TextScale;
@@ -319,7 +326,7 @@ public sealed class KumikoRowDetails
     /// <summary>The selection changed: with <see cref="KumikoRowDetailsTriggers.Selection"/> the open rows follow it.</summary>
     internal void OnSelectionChanged(IReadOnlyList<object> added, IReadOnlyList<object> removed)
     {
-        if ((Triggers & KumikoRowDetailsTriggers.Selection) == 0 || Renderer == null || _syncing) return;
+        if ((Triggers & KumikoRowDetailsTriggers.Selection) == 0 || !IsAvailable || _syncing) return;
         _syncing = true; // a handler that changes the selection does not come back here
         try
         {

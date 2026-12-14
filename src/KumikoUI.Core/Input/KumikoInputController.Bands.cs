@@ -104,7 +104,7 @@ public sealed partial class KumikoInputController
     /// <summary>
     /// Whether a drag from <paramref name="hit"/> moves the header under it: a column's, or a band's with its columns.
     /// </summary>
-    private bool CanDragHeader(KumikoHitTestResult hit, KumikoStyle style) =>
-        hit.Region == HitRegion.HeaderCell && (hit.Column?.AllowReorder == true || CanGroupByDrag(hit.Column, style)) ||
+    private bool CanDragHeader(KumikoHitTestResult hit, KumikoStyle style, KumikoSource dataSource) =>
+        hit.Region == HitRegion.HeaderCell && (hit.Column?.AllowReorder == true || CanGroupByDrag(hit.Column, style, dataSource)) ||
         hit.Region == HitRegion.BandHeader && hit.Band?.AllowReorder == true;
 }

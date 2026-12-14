@@ -25,7 +25,7 @@ public sealed partial class KumikoSource
     {
         double min = double.PositiveInfinity, max = double.NegativeInfinity;
         int rows = RowCount;
-        for (int row = 0; row < rows; row++)
+        for (int row = NextLoadedRow(0); row < rows; row = NextLoadedRow(row + 1)) // of a virtual source, the loaded rows (#360)
         {
             if (IsNonDataRow(row)) continue;
             var value = ReadColumnValue(GetItem(row), column);

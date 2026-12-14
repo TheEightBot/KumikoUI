@@ -145,7 +145,8 @@ public sealed partial class KumikoSource
     /// the filter (unless <see cref="FilterPinnedItems"/>) and the scroll position. Pinned rows are outside every group.
     /// An item that is pinned already moves. An item that is not in the bound collection is listed without a row until it
     /// is added. Items are matched like selection does: by reference. Rebuilds the view when the lists change, so the
-    /// selection, the current cell and an open editor follow the item.
+    /// selection, the current cell and an open editor follow the item. A hierarchy (<see cref="HierarchyBinding"/>) and a
+    /// <see cref="VirtualSource"/> keep the order of their rows, so there the lists show nothing.
     /// </summary>
     /// <param name="item">The item to pin.</param>
     /// <param name="position">The end to pin it to; <see cref="KumikoPinPosition.None"/> unpins it.</param>

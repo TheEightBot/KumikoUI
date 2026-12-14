@@ -853,7 +853,7 @@ public sealed partial class KumikoInputController
 
         // A press on a row's drag handle: the drag starts as soon as it moves, whatever the device or direction.
         if (hit.Region == HitRegion.RowDragHandle && style.ShowRowDragHandle && IsDataRow(dataSource, hit.RowIndex) &&
-            !dataSource.IsPagingActive) // rows of a page are not reordered (#345)
+            dataSource.CanDragRows)
             _armedDragRow = hit.RowIndex;
         BeginCellGesture(e, hit, selection, dataSource); // the cell units select on the press (#336)
 
@@ -972,8 +972,8 @@ public sealed partial class KumikoInputController
                 // Check if this started on a header (potential column reorder)
                 var startHit = _hitTester.HitTest(_lastPanX, _lastPanY, scroll, style, columns, totalRows, dataSource,
                     _pressDeviceType);
-                if (CanDragHeader(startHit, style) &&
-                    (Math.Abs(e.X - _lastPanX) > Math.Abs(e.Y - _lastPanY) || IsHeaderDragToGroupPanel(startHit, e, style)) &&
+                if (CanDragHeader(startHit, style, dataSource) &&
+                    (Math.Abs(e.X - _lastPanX) > Math.Abs(e.Y - _lastPanY) || IsHeaderDragToGroupPanel(startHit, e, style, dataSource)) &&
                     CommitEditBeforeViewChange(dataSource, selection))
                 {
                     BeginColumnDrag(startHit.ColumnIndex, _lastPanX, e.X, scroll, style, columns, startHit.Band);
@@ -984,7 +984,7 @@ public sealed partial class KumikoInputController
 
                 // A mouse or pen drag that started on a data cell reorders the row (with AllowRowDragDrop); a touch
                 // drag pans instead, and a touch long press starts the row drag (HandleLongPress).
-                if (startHit.Region == HitRegion.Cell && style.AllowRowDragDrop && !dataSource.IsPagingActive &&
+                if (startHit.Region == HitRegion.Cell && style.AllowRowDragDrop && dataSource.CanDragRows &&
                     _pressDeviceType != KumikoPointerDeviceType.Touch &&
                     Math.Abs(e.Y - _lastPanY) > Math.Abs(e.X - _lastPanX) &&
                     startHit.Column?.ColumnType != KumikoColumnType.Selection &&
@@ -1052,7 +1052,8 @@ public sealed partial class KumikoInputController
             frozenDivider: AllowColumnFreezing && deviceType != KumikoPointerDeviceType.Touch);
         var target = FeedbackTargetFor(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, hit.GroupDescriptionIndex,
             x, y, scroll, style, dataSource);
-        SetCursor(ResizeCursor ?? CursorFor(hit.Region, target));
+        SetCursor(ResizeCursor ?? (hit.Region == HitRegion.RowDragHandle && !dataSource.CanDragRows
+            ? KumikoCursor.Default : CursorFor(hit.Region, target)));
         UpdateScrollBarHover(hit.Region, deviceType);
         UpdateTooltipTarget(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, x, y, deviceType, dataSource); // KumikoInputController.Tooltip.cs (#344)
         UpdateCellHover(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, x, y, deviceType, dataSource); // KumikoInputController.CellHover.cs (#397)
@@ -1639,7 +1640,7 @@ public sealed partial class KumikoInputController
             }
 
             // A touch long press on a reorderable header waits: moving starts the column drag, lifting asks for the menu.
-            if (e.DeviceType == KumikoPointerDeviceType.Touch && CanDragHeader(hit, style))
+            if (e.DeviceType == KumikoPointerDeviceType.Touch && CanDragHeader(hit, style, dataSource))
             {
                 _headerLongPressColumn = hit.ColumnIndex;
                 _headerLongPressBand = hit.Band;
@@ -1772,7 +1773,7 @@ public sealed partial class KumikoInputController
         KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
         if (e.DeviceType != KumikoPointerDeviceType.Touch || !IsDataRow(dataSource, hit.RowIndex) ||
-            _isPanning || _isDraggingRow || _isDraggingColumn || _isResizingColumn || dataSource.IsPagingActive)
+            _isPanning || _isDraggingRow || _isDraggingColumn || _isResizingColumn || !dataSource.CanDragRows)
             return false;
 
         bool onHandle = hit.Region == HitRegion.RowDragHandle && style.ShowRowDragHandle;

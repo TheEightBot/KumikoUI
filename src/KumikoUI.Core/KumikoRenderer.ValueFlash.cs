@@ -12,7 +12,6 @@ public sealed partial class KumikoRenderer
 {
     private readonly KumikoPaint _flashPaint = new();
     private InteractionAnimations? _flashes;   // the clock, while flashes are showing this frame
-    private float _flashStrength;
     private KumikoColor _flashColor, _flashUp, _flashDown;
 
     /// <summary>

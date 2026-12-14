@@ -183,8 +183,9 @@ public sealed partial class KumikoInputController
 
         // A group row cannot end a range: take the last data row on the way to it
         int anchorRow = selection.Anchor.Row;
-        while (row >= 0 && row != anchorRow && source.IsNonDataRow(row)) row += anchorRow > row ? 1 : -1;
-        if (row < 0 || column < 0 || !IsDataRow(source, row)) return;
+        bool loaded = row < 0 || source.IsRowLoaded(row); // the range may end on a row that is still to come (#360)
+        while (loaded && row >= 0 && row != anchorRow && source.IsNonDataRow(row)) row += anchorRow > row ? 1 : -1;
+        if (row < 0 || column < 0 || loaded && !IsDataRow(source, row)) return;
 
         selection.ExtendActiveRange(row, column);
         Redraw();

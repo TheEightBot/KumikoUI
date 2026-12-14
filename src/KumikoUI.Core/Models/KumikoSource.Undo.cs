@@ -14,7 +14,7 @@ public sealed partial class KumikoSource
     {
         var missing = new HashSet<object>(wanted, ReferenceEqualityComparer.Instance);
         var found = new HashSet<object>(ReferenceEqualityComparer.Instance);
-        if (IsRemoteActive)
+        if (IsRemoteActive || IsVirtualActive)
         {
             // Reading the list would request every page: only the rows that are loaded can be told
             found.UnionWith(missing.Where(item => IndexOfItem(item) >= 0));

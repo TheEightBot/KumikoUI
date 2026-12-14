@@ -19,6 +19,12 @@ public partial class KumikoSource
     /// <summary>Whether paging is on, in memory or from a server.</summary>
     internal bool IsPagingActive => _paging?.IsActive == true;
 
+    /// <summary>
+    /// Whether the user can put rows in another order at all: not those of a page (#345), of a virtual source (#360) or of a
+    /// hierarchy (#461). Their strip shows no drag handles then; it still selects rows.
+    /// </summary>
+    internal bool CanDragRows => !IsPagingActive && !IsVirtualActive && !IsTree;
+
     /// <summary>Whether the rows are, or are about to be, a page of the items in memory.</summary>
     private bool IsClientPaged => _view.AllIndices != null || _paging is { IsActive: true } && !IsRemoteActive;
 

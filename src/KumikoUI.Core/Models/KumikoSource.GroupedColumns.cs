@@ -31,6 +31,9 @@ public sealed partial class KumikoSource
         }
     }
 
+    /// <summary>Whether the rows can be grouped at all: not those of a hierarchy (#469) or of a virtual source (#360).</summary>
+    internal bool CanGroup => !IsTree && !IsVirtualActive;
+
     /// <summary>
     /// The grouping, or a column, changed: decide again which columns it hides. Called before the view is rebuilt, so
     /// the rebuild and whoever follows it see the new columns; <see cref="ReportGroupedColumns"/> raises the events.
@@ -40,7 +43,7 @@ public sealed partial class KumikoSource
         if (_groupDescriptionsBatch > 0) return; // SetGroupDescriptions marks them once, at its end
         foreach (var column in _columns)
         {
-            bool hidden = !_showGroupedColumns && IsGroupingKey(column);
+            bool hidden = !_showGroupedColumns && CanGroup && IsGroupingKey(column);
             if (column.HiddenByGrouping == hidden) continue;
             column.HiddenByGrouping = hidden;
             if (column.IsVisible) (_groupedColumnsChanged ??= new()).Add(column);

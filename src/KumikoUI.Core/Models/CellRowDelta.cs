@@ -65,7 +65,10 @@ internal sealed class CellRowDelta
         foreach (var interval in rows)
         {
             for (int row = view.NextSelectable(interval.Top, interval.Bottom); row >= 0; row = view.NextSelectable(row + 1, interval.Bottom))
-                items[n++] = view.RowKeys[row]!;
+                {
+                if (n == items.Length) return items;
+                items[n++] = view.ItemAt(row);
+            }
         }
         return n == items.Length ? items : items[..n];
     }

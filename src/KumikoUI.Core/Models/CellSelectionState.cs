@@ -39,9 +39,27 @@ internal sealed class CellSelectionView
     public CellSelectionView(CellSelectionView rows, IReadOnlyList<KumikoColumn> columns)
         : this(rows.RowKeys, rows._selectableBefore, columns, rows.KnowsRows, rows.HasRule)
     {
+        (_virtual, _virtualCount) = (rows._virtual, rows._virtualCount);
     }
 
+    /// <summary>
+    /// The rows of a virtual source (#360). They have no keys, and which of them are loaded changes: the loaded ones are
+    /// the selectable ones at every moment, and no question here loads another or steps through the rest.
+    /// </summary>
+    public CellSelectionView(object?[] rowKeys, KumikoSelectionModel model, IReadOnlyList<KumikoColumn> columns)
+        : this(rowKeys, null, columns, knowsRows: true, hasRule: model.CanSelectItem != null)
+    {
+        (_virtual, _virtualCount) = (model, model.Source.RowCount);
+    }
+
+    private readonly KumikoSelectionModel? _virtual;
+    private readonly int _virtualCount;
+
+    /// <summary>The key of every row, and the identity of the view; empty with a virtual source.</summary>
     public object?[] RowKeys { get; }
+
+    /// <summary>The item of a row that <see cref="IsSelectable"/>.</summary>
+    public object ItemAt(int row) => _virtual != null ? _virtual.Source.GetItem(row) : RowKeys[row]!;
     public IReadOnlyList<KumikoColumn> Columns { get; }
 
     /// <summary>Whether the selectable rows were worked out: not needed, and left out, while nothing is selected.</summary>
@@ -52,7 +70,7 @@ internal sealed class CellSelectionView
     public CellColumnSet CellColumns { get; }
     public ulong[] CellColumnBits { get; }
 
-    public int RowCount => RowKeys.Length;
+    public int RowCount => _virtual != null ? _virtualCount : RowKeys.Length;
 
     /// <summary>Whether the same rows can be selected; only for two views of the same rows.</summary>
     public bool HasSameSelectableRows(CellSelectionView other) =>
@@ -61,18 +79,25 @@ internal sealed class CellSelectionView
          _selectableBefore.AsSpan().SequenceEqual(other._selectableBefore));
 
     public bool IsSelectable(int row) =>
+        _virtual != null ? row >= 0 && row < _virtualCount && _virtual.IsSelectableRow(row) :
         row >= 0 && row < RowKeys.Length &&
         (_selectableBefore == null ? RowKeys[row] != null : _selectableBefore[row + 1] > _selectableBefore[row]);
 
     /// <summary>The number of selectable rows from <paramref name="top"/> to <paramref name="bottom"/>.</summary>
-    public int CountSelectable(int top, int bottom) =>
-        _selectableBefore == null ? bottom - top + 1 : _selectableBefore[bottom + 1] - _selectableBefore[top];
+    public int CountSelectable(int top, int bottom)
+    {
+        if (_virtual == null) return _selectableBefore == null ? bottom - top + 1 : _selectableBefore[bottom + 1] - _selectableBefore[top];
+        int count = 0;
+        for (int row = NextSelectable(top, bottom); row >= 0; row = NextSelectable(row + 1, bottom)) count++;
+        return count;
+    }
 
     /// <summary>The first selectable row at or after <paramref name="row"/>, up to <paramref name="last"/>, or -1.</summary>
     public int NextSelectable(int row, int last)
     {
         for (; row <= last; row++)
         {
+            if (_virtual != null && (row = _virtual.Source.NextLoadedRow(row)) > last) return -1; // past whole pages at once
             if (IsSelectable(row)) return row;
         }
         return -1;

@@ -40,6 +40,7 @@ public sealed partial class KumikoSelectionModel
 
         // The columns changed but the rows did not: what is known about them still holds
         var known = _cellView is { KnowsRows: true } last && ReferenceEquals(last.RowKeys, keys) ? last : null;
+        if (known == null && Source.IsVirtualActive) return _cellView = new CellSelectionView(keys, this, columns); // #360
         return _cellView = known != null ? new CellSelectionView(known, columns)
             : new CellSelectionView(keys, needsRows ? CountSelectableRows(keys) : null, columns, needsRows, _canSelectItem != null);
     }
@@ -59,6 +60,7 @@ public sealed partial class KumikoSelectionModel
     private void FollowCells(KumikoViewChangedEventArgs e)
     {
         FollowColumns();
+        if (Source.IsVirtualActive) _cellState = null; // counted again: other rows may be loaded now (#360)
         if (!e.IsStructural) return;
         _cellState = null;
         if (_ranges.Length > 0) _ranges = FollowRows(_ranges, e);
@@ -68,6 +70,10 @@ public sealed partial class KumikoSelectionModel
     private KumikoCellRange[] FollowRows(KumikoCellRange[] ranges, KumikoViewChangedEventArgs e)
     {
         if (Array.TrueForAll(ranges, range => range.SpansAllRows)) return ranges;
+        if (Source.IsVirtualActive) // the rows have no keys: the ranges stay where they are, or go with the old rows
+        {
+            return e.KeepsPositions ? Clip(ranges) : Array.FindAll(ranges, range => range.SpansAllRows);
+        }
         return e.Kind == KumikoViewChangeKind.Rebuild ? FollowRebuild(ranges, e) : FollowInsertOrRemove(ranges, e);
     }
 
@@ -390,7 +396,7 @@ public sealed partial class KumikoSelectionModel
         public override IEnumerator<object> GetEnumerator()
         {
             var state = model.CellState;
-            return state.FullRowIndices().Select(row => state.View.RowKeys[row]!).GetEnumerator();
+            return state.FullRowIndices().Select(state.View.ItemAt).GetEnumerator();
         }
     }
 }

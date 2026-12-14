@@ -400,7 +400,8 @@ public sealed partial class KumikoStyle
     /// <summary>
     /// Show a drag handle icon on each row. When enabled, row dragging only starts
     /// when the user presses and drags the handle. This works independently of
-    /// AllowRowDragDrop (which enables full-row drag from any cell).
+    /// AllowRowDragDrop (which enables full-row drag from any cell). Rows that cannot be put in another order (a page, a
+    /// <see cref="KumikoSource.VirtualSource"/>, a hierarchy) keep the space beside them but show no handle.
     /// </summary>
     public bool ShowRowDragHandle { get; set => Set(ref field, value); }
 

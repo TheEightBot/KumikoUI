@@ -37,8 +37,8 @@ public sealed partial class KumikoInputController
     internal int GroupDropSlot { get; private set; } = -1;
 
     /// <summary>Whether dropping the header of <paramref name="column"/> on the grouping panel groups by it.</summary>
-    private bool CanGroupByDrag(KumikoColumn? column, KumikoStyle style) =>
-        style.ShowGroupPanel && AllowGroupingByDrag && column is { AllowGrouping: true } && CanGroupBy(column);
+    private bool CanGroupByDrag(KumikoColumn? column, KumikoStyle style, KumikoSource dataSource) =>
+        dataSource.CanGroup && style.ShowGroupPanel && AllowGroupingByDrag && column is { AllowGrouping: true } && CanGroupBy(column);
 
     /// <summary>Whether the column has values to group by.</summary>
     private static bool CanGroupBy(KumikoColumn column) =>
@@ -48,9 +48,9 @@ public sealed partial class KumikoInputController
     /// Whether a mouse or pen that moved off the press point is taking the pressed header up to the grouping panel. A
     /// finger moving up scrolls; it drags the header after a long press.
     /// </summary>
-    private bool IsHeaderDragToGroupPanel(KumikoHitTestResult pressed, KumikoPointerEventArgs e, KumikoStyle style) =>
+    private bool IsHeaderDragToGroupPanel(KumikoHitTestResult pressed, KumikoPointerEventArgs e, KumikoStyle style, KumikoSource dataSource) =>
         _pressDeviceType != KumikoPointerDeviceType.Touch && e.Y < _lastPanY &&
-        pressed.Region == HitRegion.HeaderCell && CanGroupByDrag(pressed.Column, style);
+        pressed.Region == HitRegion.HeaderCell && CanGroupByDrag(pressed.Column, style, dataSource);
 
     /// <summary>
     /// A dragged header moved: finds the gap between the chips under it. Returns whether it is over the panel, where
@@ -63,7 +63,7 @@ public sealed partial class KumikoInputController
         var columns = dataSource.Columns;
         if (DragBand != null || _dragColumnIndex < 0 || _dragColumnIndex >= columns.Count) return false;
         var column = columns[_dragColumnIndex];
-        if (!CanGroupByDrag(column, style) || !IsOverGroupPanel(e.Y, style, dataSource)) return false;
+        if (!CanGroupByDrag(column, style, dataSource) || !IsOverGroupPanel(e.Y, style, dataSource)) return false;
         GroupDropSlot = DropSlotAt(e.X, LevelOf(dataSource, column.PropertyName), style, dataSource);
         return true;
     }

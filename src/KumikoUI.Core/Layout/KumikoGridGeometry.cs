@@ -21,7 +21,7 @@ namespace KumikoUI.Core.Layout;
 /// </remarks>
 internal readonly struct KumikoGridGeometry
 {
-    /// <summary>Height of the grouping panel above the header; 0 while it is not shown (the grid is not grouped, and <see cref="KumikoStyle.ShowGroupPanel"/> is off).</summary>
+    /// <summary>Height of the grouping panel above the header; 0 while it is not shown (the grid is not grouped, and <see cref="KumikoStyle.ShowGroupPanel"/> is off or its rows cannot be grouped).</summary>
     public float GroupPanelHeight { get; private init; }
 
     /// <summary>Top of the column header row, below the header bands; a column without a band above it draws its header from higher up.</summary>
@@ -99,7 +99,7 @@ internal readonly struct KumikoGridGeometry
         float topSummaryBottom = headerBottom + (source?.TopSummaryCount ?? 0) * style.SummaryRowHeight;
         return new KumikoGridGeometry
         {
-            GroupPanelHeight = source is { IsGroupingActive: true } || (style.ShowGroupPanel && source != null) ? style.GroupPanelHeight : 0f,
+            GroupPanelHeight = source is { IsGroupingActive: true } || (style.ShowGroupPanel && source is { CanGroup: true }) ? style.GroupPanelHeight : 0f,
             ColumnHeaderTop = columnHeaderTop,
             ColumnHeaderBottom = columnHeaderBottom,
             FilterRowHeight = filterRow,

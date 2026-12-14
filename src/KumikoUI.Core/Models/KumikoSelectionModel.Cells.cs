@@ -292,7 +292,7 @@ public sealed partial class KumikoSelectionModel
             return;
         }
 
-        bool selectable = IsSelectableRow(row);
+        bool selectable = IsSelectableRow(row) || !Source.IsRowLoaded(row); // #360: selected once it is there
         bool applied = true;
         if (toggle && IsCellSelected(row, column))
             applied = ChangeRanges(reason, Subtract(CurrentRanges, RangeBetween(cell, cell)), ExtendTarget.NewRange);
@@ -489,6 +489,7 @@ public sealed partial class KumikoSelectionModel
 
     private int FirstDataRow()
     {
+        if (Source.IsVirtualActive) return Source.RowCount > 0 ? 0 : -1; // loaded when it is shown (#360)
         for (int row = 0; row < Source.RowCount; row++)
         {
             if (!Source.IsNonDataRow(row)) return row;
@@ -498,6 +499,7 @@ public sealed partial class KumikoSelectionModel
 
     private int LastDataRow()
     {
+        if (Source.IsVirtualActive) return Source.RowCount - 1;
         for (int row = Source.RowCount - 1; row >= 0; row--)
         {
             if (!Source.IsNonDataRow(row)) return row;
