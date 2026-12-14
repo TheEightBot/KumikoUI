@@ -7,7 +7,8 @@ namespace KumikoUI.Uno;
 
 /// <summary>
 /// The keys that the proxy <c>TextBox</c> keeps for itself (#328, #363, #387, #350). It marks Delete, Ctrl/Cmd+A, Y and Z handled
-/// before its <c>KeyDown</c> reaches the grid, and on the Uno heads it still pastes after the grid has handled Ctrl/Cmd+V.
+/// before its <c>KeyDown</c> reaches the grid, and on the Uno heads it still pastes after the grid has handled Ctrl/Cmd+V, and
+/// types keys that have no character on Android.
 /// </summary>
 public partial class KumikoDataGrid
 {
@@ -50,7 +51,10 @@ public partial class KumikoDataGrid
 
     private void OnProxyBeforeTextChanging(TextBox sender, TextBoxBeforeTextChangingEventArgs e)
     {
-        if (!_textBoxPasteExpected || _textInput.IsWritingProxy) return;
+        if (_textInput.IsWritingProxy) return;
+        // Uno types a key without a character (F2, Page Down) as '\0' on Android, over the text that is selected
+        bool typedNothing = e.NewText.Contains('\0');
+        if (!_textBoxPasteExpected && !typedNothing) return;
         _textBoxPasteExpected = false;
         e.Cancel = true;
         QueueTextInputSync(); // the text box moves its caret to where the text would have ended

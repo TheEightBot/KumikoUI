@@ -73,6 +73,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `GridStyle` reads the style the grid shows on both hosts. After `Theme`, or following the system theme, had replaced a style you assigned, it still returned that style, so changing one setting with `var style = grid.GridStyle; ...; grid.GridStyle = style;` brought the old style back. A style you want to return to has to be kept by the app.
 - Uno: Delete clears the selected cells or deletes the selected rows, Ctrl/Cmd+Z and Ctrl/Cmd+Y undo and redo, and Ctrl/Cmd+A selects all. The grid's hidden text box had taken these keys before the grid saw them (#328, #363, #387).
 - Uno: Ctrl/Cmd+V pastes once. The hidden text box pasted the same text after the grid: an open editor held it twice, and a paste into cells could go on to open an editor (#350).
+- Uno on Android: F2 on a hardware keyboard opens the editor with the cell's text. Uno typed a null character over the selected text, so F2 followed by Enter emptied the cell (#44).
 - Uno in the browser: Ctrl/Cmd+C, X and V copy, cut and paste the selected cells; the keys did not reach the grid (#44, #350, #387).
 - Uno in the browser: with `AllowZoomGestures`, Ctrl and the wheel zoom the grid only, no longer the page as well (#412).
 - MAUI on Android: after switching to another keyboard while a cell is edited, for example to type Japanese, the new keyboard's text reaches the cell. The grid ignored it until the edit was closed and opened again (#41).
