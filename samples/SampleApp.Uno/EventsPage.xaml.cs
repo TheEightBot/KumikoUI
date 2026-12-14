@@ -41,6 +41,8 @@ public sealed partial class EventsPage : Page
 
         kumiko.CellTapped += (_, e) => Log(ShowcaseData.Describe(e));
         kumiko.HeaderTapped += (_, e) => Log(ShowcaseData.Describe(e));
+        kumiko.CellPointerEntered += (_, e) => Log($"CellPointerEntered: {e.Region} row {e.RowIndex}, column {e.ColumnIndex}");
+        kumiko.CellPointerExited += (_, e) => Log($"CellPointerExited: {e.Region} row {e.RowIndex}, column {e.ColumnIndex}");
         kumiko.ContextMenuRequested += (_, e) => Log(ShowcaseData.Describe(e));
         kumiko.RowDoubleTapped += (_, e) => Log($"RowDoubleTapped: row {e.RowIndex}");
         kumiko.ValidationFailed += (_, e) => Log(ShowcaseData.Describe(e));

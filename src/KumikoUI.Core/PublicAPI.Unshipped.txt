@@ -687,6 +687,16 @@ KumikoUI.Core.Input.HitRegion.VerticalScrollBarThumb = 13 -> KumikoUI.Core.Input
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarTrack = 14 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.IKumikoUriLauncher
 KumikoUI.Core.Input.IKumikoUriLauncher.LaunchAsync(System.Uri! uri) -> System.Threading.Tasks.Task<bool>!
+KumikoUI.Core.Input.KumikoCellPointerEventArgs
+KumikoUI.Core.Input.KumikoCellPointerEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn?
+KumikoUI.Core.Input.KumikoCellPointerEventArgs.ColumnIndex.get -> int
+KumikoUI.Core.Input.KumikoCellPointerEventArgs.DataItem.get -> object?
+KumikoUI.Core.Input.KumikoCellPointerEventArgs.DeviceType.get -> KumikoUI.Core.Input.KumikoPointerDeviceType
+KumikoUI.Core.Input.KumikoCellPointerEventArgs.KumikoCellPointerEventArgs(KumikoUI.Core.Input.HitRegion region, int rowIndex, int columnIndex, KumikoUI.Core.Models.KumikoColumn? column, object? dataItem, float x, float y, KumikoUI.Core.Input.KumikoPointerDeviceType deviceType) -> void
+KumikoUI.Core.Input.KumikoCellPointerEventArgs.Region.get -> KumikoUI.Core.Input.HitRegion
+KumikoUI.Core.Input.KumikoCellPointerEventArgs.RowIndex.get -> int
+KumikoUI.Core.Input.KumikoCellPointerEventArgs.X.get -> float
+KumikoUI.Core.Input.KumikoCellPointerEventArgs.Y.get -> float
 KumikoUI.Core.Input.KumikoContextRequestedEventArgs.Handled.get -> bool
 KumikoUI.Core.Input.KumikoContextRequestedEventArgs.Handled.set -> void
 KumikoUI.Core.Input.KumikoFullSwipeMode
@@ -711,6 +721,8 @@ KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.set -> void
 KumikoUI.Core.Input.KumikoInputController.AllowSwiping.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowSwiping.set -> void
+KumikoUI.Core.Input.KumikoInputController.CellPointerEntered -> System.EventHandler<KumikoUI.Core.Input.KumikoCellPointerEventArgs!>?
+KumikoUI.Core.Input.KumikoInputController.CellPointerExited -> System.EventHandler<KumikoUI.Core.Input.KumikoCellPointerEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.CellTooltipMode.get -> KumikoUI.Core.Input.KumikoTooltipMode
 KumikoUI.Core.Input.KumikoInputController.CellTooltipMode.set -> void
 KumikoUI.Core.Input.KumikoInputController.CheckAllToggled -> System.EventHandler<bool>?
@@ -732,6 +744,7 @@ KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.get -> KumikoUI.Core.Inp
 KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.set -> void
 KumikoUI.Core.Input.KumikoInputController.HeaderTooltipMode.get -> KumikoUI.Core.Input.KumikoTooltipMode
 KumikoUI.Core.Input.KumikoInputController.HeaderTooltipMode.set -> void
+KumikoUI.Core.Input.KumikoInputController.HoveredHit.get -> KumikoUI.Core.Input.KumikoHitTestResult
 KumikoUI.Core.Input.KumikoInputController.HyperlinkTapped -> System.EventHandler<KumikoUI.Core.Input.KumikoHyperlinkTappedEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.IsColumnChooserOpen.get -> bool
 KumikoUI.Core.Input.KumikoInputController.IsColumnMenuEnabled.get -> bool

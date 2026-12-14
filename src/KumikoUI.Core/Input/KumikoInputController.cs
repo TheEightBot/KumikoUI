@@ -360,6 +360,7 @@ public sealed partial class KumikoInputController
             if (_feedback.ClearHover()) Redraw();
             UpdateScrollBarHover(HitRegion.None, e.DeviceType); // KumikoInputController.ScrollBars.cs
             EndTooltipTarget(); // KumikoInputController.Tooltip.cs (#344)
+            EndCellHover(e.X, e.Y, e.DeviceType); // KumikoInputController.CellHover.cs (#397)
             return;
         }
 
@@ -409,6 +410,7 @@ public sealed partial class KumikoInputController
         {
             if (action == InputAction.Hover) SetCursor(KumikoCursor.Default);
             HideTooltip(); // a popup over the grid takes the pointer (#344)
+            EndCellHover(e.X, e.Y, e.DeviceType); // #397
             // A popup over the grid takes the pointer: clear both the hover and the press, then redraw if either changed.
             bool hoverCleared = _feedback.ClearHover();
             bool pressEnded = _feedback.EndPress();
@@ -517,6 +519,7 @@ public sealed partial class KumikoInputController
         _editorConsumedPointerDown = false;
         _inertialScroller.Reset();
         _feedback.ClearHover();
+        EndCellHover(_hoverPointerX, _hoverPointerY, KumikoPointerDeviceType.Mouse); // #397
         _feedback.EndPress();
         _animations.StopAll();
         StopPullGesture(); // KumikoInputController.PullToRefresh.cs
@@ -962,6 +965,7 @@ public sealed partial class KumikoInputController
             Redraw();
             SetCursor(_isResizingColumn ? KumikoCursor.ResizeHorizontal : KumikoCursor.Default);
             _feedback.ClearHover(); // the editor's own feedback; the redraw above shows it
+            EndCellHover(e.X, e.Y, e.DeviceType); // #397
             return;
         }
 
@@ -981,6 +985,7 @@ public sealed partial class KumikoInputController
         SetCursor(_isResizingColumn ? KumikoCursor.ResizeHorizontal : CursorFor(hit.Region, target));
         UpdateScrollBarHover(hit.Region, deviceType);
         UpdateTooltipTarget(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, x, y, deviceType, dataSource); // KumikoInputController.Tooltip.cs (#344)
+        UpdateCellHover(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, x, y, deviceType, dataSource); // KumikoInputController.CellHover.cs (#397)
         if (_feedback.SetHover(deviceType == KumikoPointerDeviceType.Touch || _isResizingColumn ? FeedbackTarget.None : target,
                 x, y, scroll))
             Redraw();
