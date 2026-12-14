@@ -7,11 +7,17 @@ import subprocess
 from contextlib import contextmanager
 
 from app import wait_for
-from apple import BUNDLE, MODIFIERS, Apple
+from apple import BUNDLE, Apple
 from checks import Unavailable
 from device import Missing
 
 PHONE = ("KumikoUI-MAUI-iPhone-27", "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro")
+MODIFIERS = {"shift": 1 << 1, "ctrl": 1 << 2, "alt": 1 << 3, "meta": 1 << 4}  # bits of XCUIKeyModifierFlags
+# Usages of the HID keyboard page: XCTest's own way of typing drops these keys, or the app gets no key press for them
+USAGES = {
+    "enter": 0x28, "escape": 0x29, "backspace": 0x2A, "tab": 0x2B, "space": 0x2C, "f2": 0x3B, "f5": 0x3E, "home": 0x4A, "pageup": 0x4B, "delete": 0x4C,
+    "end": 0x4D, "pagedown": 0x4E, "right": 0x4F, "left": 0x50, "down": 0x51, "up": 0x52,
+}
 SIZES = {1.0: "large", 1.3: "extra-extra-extra-large"}  # 17 and 23 points
 
 
@@ -76,7 +82,6 @@ class Ios(Apple):
         # A run that was killed left its settings behind
         for setting, value in (("appearance", "light"), ("increase_contrast", "disabled"), ("content_size", "large")):
             self.simctl("ui", self.udid, setting, value)
-        # The hardware keyboard is the one that types; the software keyboard would cover half of the grid
         self.start_app()
         self.start_runner()
 
@@ -117,6 +122,13 @@ class Ios(Apple):
         self.driver("voiceover-off")  # as a run that was killed may have left it
         # The runner is an app too, and came to the front
         self.simctl("launch", self.udid, BUNDLE)
+        self.app.open()
+
+        def arrives():
+            self.driver("key", key="7", modifiers=self.flags(["meta"]))
+            return self.app.events("AppKey")
+
+        wait_for(arrives, bool, "a hardware key reaches the app: the simulator drops the first one with a modifier", 60, 1)
 
     def driver(self, command, **arguments):
         if self.socket is None:
@@ -183,17 +195,26 @@ class Ios(Apple):
     def key(self, name, *modifiers):
         if not self.app.state()["edit"]["isEditing"]:
             # A tap on the grid does not give it the keyboard on iOS, which a check of its own reports (a11y.focus); the others go on from here
-            self.app.call("dt-native", keyboard=True)
+            self.app.call("dt-native", {"keyboard": True})
         self.send_key(name, *modifiers)
 
     def send_key(self, name, *modifiers):
-        self.driver("key", key=name, modifiers=self.flags(modifiers))
+        if name in USAGES and not modifiers:
+            self.driver("key", usage=USAGES[name])
+        else:
+            self.driver("key", key=name, modifiers=self.flags(modifiers))
         if name == "v" and "meta" in modifiers:
             # iOS asks once before an app reads what another one copied
-            self.driver("press", label="Allow Paste", seconds=4)
+            self.driver("press", label="Allow Paste", seconds=10)
 
     def type_text(self, text):
         self.driver("type", text=text)
+
+    def hide_keyboard(self):
+        self.app.call("dt-native", {"keyboard": False})
+
+    def keyboard_is_open(self):
+        return self.app.call("dt-native", {"editing": True})["editing"]
 
     # ── Accessibility ──
 
@@ -217,7 +238,7 @@ class Ios(Apple):
         return self.driver(f"voiceover-{step}")["said"]
 
     def voice_until(self, text, step="next", limit=40):
-        said = [self.voice("speech")]
+        said = [self.voice(step)]
         while text not in said[-1]:
             if len(said) > limit:
                 raise AssertionError(f"VoiceOver did not come to {text!r}; it said {said}")

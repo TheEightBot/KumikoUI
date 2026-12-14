@@ -41,8 +41,8 @@ public sealed class DeviceTestPage : ContentPage
 			Tree = new KumikoTreeGrid { GridDescription = "Device test tree", ItemsSource = TreeGridData.Folders(), ChildrenPath = "Children" };
 			Tree.Columns.Add(new KumikoColumn { Header = "Name", PropertyName = "Name", Width = 220 });
 			Tree.Columns.Add(new KumikoColumn { Header = "Size", PropertyName = "Size", Width = 90, ColumnType = KumikoColumnType.Numeric });
-			Tree.NodeExpanded += (_, e) => Log("NodeExpanded", ((FolderItem)e.Item).Name);
-			Tree.NodeCollapsed += (_, e) => Log("NodeCollapsed", ((FolderItem)e.Item).Name);
+			Tree.NodeExpanded += (_, e) => Log("NodeExpanded", ((FolderItem)e.DataItem).Name);
+			Tree.NodeCollapsed += (_, e) => Log("NodeCollapsed", ((FolderItem)e.DataItem).Name);
 			Grid = (KumikoDataGrid)Tree.Content!;
 		}
 		else
@@ -79,6 +79,9 @@ public sealed class DeviceTestPage : ContentPage
 		layout.Add(_touchCounter, 0, 2);
 		Content = layout;
 	}
+
+	/// <summary>The page while it is open.</summary>
+	public static DeviceTestPage? Current => Application.Current?.Windows.FirstOrDefault()?.Page as DeviceTestPage;
 
 	/// <summary>The rows of the <c>grid</c> setup.</summary>
 	public ObservableCollection<DeviceTestRow> Items { get; }
@@ -151,14 +154,14 @@ public sealed class DeviceTestPage : ContentPage
 		Grid.NewItemCommitted += (_, _) => Log("NewItemCommitted", "");
 		Grid.AddingNewItem += (_, e) => e.NewItem ??= DeviceTestRow.Create1(Items.Count + 1);
 		Grid.PageChanged += (_, e) => Log("PageChanged", $"{e.PageIndex + 1} of {e.PageCount}");
-		Grid.RowDetailsExpandedChanged += (_, e) => Log("RowDetailsExpandedChanged", $"{((DeviceTestRow)e.Item).Id} {e.IsExpanded}");
+		Grid.RowDetailsExpandedChanged += (_, e) => Log("RowDetailsExpandedChanged", $"{((DeviceTestRow)e.DataItem).Id} {e.IsExpanded}");
 		Grid.HyperlinkTapped += (_, e) => Log("HyperlinkTapped", $"{e.Uri}");
 		Grid.CellPointerEntered += (_, e) => Log("CellPointerEntered", $"{e.Region} {e.RowIndex},{e.Column?.Header}");
 		Grid.CellPointerExited += (_, e) => Log("CellPointerExited", $"{e.Region} {e.RowIndex},{e.Column?.Header}");
 		Grid.TooltipOpening += (_, e) => Log("TooltipOpening", e.Text ?? "");
 		Grid.ZoomChanged += (_, _) => Log("ZoomChanged", Invariant(Grid.ZoomFactor));
 		Grid.ContextMenuRequested += (_, e) => Log("ContextMenuRequested", $"{e.Region} {e.RowIndex},{e.Column?.Header} {e.Trigger}");
-		Grid.GroupingDrop += (_, _) => Log("GroupingDrop", "");
+		Grid.GroupDropping += (_, _) => Log("GroupDropping", "");
 		Grid.GroupExpandedChanged += (_, _) => Log("GroupExpandedChanged", "");
 		Grid.RowReordered += (_, _) => Log("RowReordered", "");
 		Grid.EditSession.UndoStack.Applied += (_, e) => Log(e.IsRedo ? "Redone" : "Undone", $"{e.Changes.Count}");

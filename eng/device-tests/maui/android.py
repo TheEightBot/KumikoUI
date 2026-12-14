@@ -144,7 +144,7 @@ class Android(Device):
         log = self.out / "build.log"
         with open(log, "w") as file:
             result = subprocess.run(
-                ["dotnet", "build", "samples/SampleApp.Maui/SampleApp.Maui.csproj", "-f", "net10.0-android", "-c", "Debug", "-t:Install",
+                ["dotnet", "build", "samples/SampleApp.Maui/SampleApp.Maui.csproj", "-f", "net10.0-android", "-c", "Debug", "-m:4", "-t:Install",
                  f"-p:AdbTarget=-s {self.serial}", "-v:q", "-nologo"],
                 cwd=self.root, stdout=file, stderr=subprocess.STDOUT, timeout=3000, stdin=subprocess.DEVNULL)
         if result.returncode:
@@ -243,6 +243,9 @@ class Android(Device):
     def devflow_arguments(self):
         # The suite asks `uiautomator dump` where the grid is, and the system connects one such client at a time
         self.quit_driver()
+        # A drag that starts near the edge of the screen is the system's Back, which leaves the app
+        for side in ("left", "right"):
+            self.shell(f"settings put secure back_gesture_inset_scale_{side} 0")
         return ["--platform", "android", "--device", self.serial, "--keep-running"]
 
     def screenshot(self, path):

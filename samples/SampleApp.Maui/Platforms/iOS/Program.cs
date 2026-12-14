@@ -10,6 +10,10 @@ public class Program
 	{
 		// if you want to use a different Application Delegate class from "AppDelegate"
 		// you can specify it here.
+#if KUMIKO_DEVFLOW
+		UIApplication.Main(args, typeof(DeviceTestApplication), typeof(AppDelegate));
+#else
 		UIApplication.Main(args, null, typeof(AppDelegate));
+#endif
 	}
 }

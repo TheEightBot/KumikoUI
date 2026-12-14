@@ -80,6 +80,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Grouping by a column from the column menu, and removing, moving or adding a level with the grouping panel's chips, are announced to screen readers (`KumikoStrings.AnnounceGroupedBy` and `AnnounceGroupRemoved`), also the chip's remove button that 1.0.0 had (#347). `AnnounceChanges` set to false turns it off with the other announcements.
 
 ### Fixed
+
+- On iOS a tap of a finger no longer counts as a secondary click as well. The second press closed the filter popup and the column menu that the tap had opened, and asked for a context menu. Right clicks of a mouse or trackpad are unchanged.
+- On iOS and Mac Catalyst, Command+Z and Command+Shift+Z undo and redo the grid's edits (#363). UIKit gave the keys to the window's undo manager, which knows nothing of the grid.
 - Image export draws with the grid's custom cell, header, group header, summary and empty view renderers, its empty view text and its header settings (the new `KumikoImageExportOptions.Renderer`, which the grids fill in), and starts no load of a source that loads rows as they come into view.
 - Uno: a property that overrides the style (`RowHeight`, `HeaderHeight`, `RowHeightMode`, `MinRowHeight`, `MaxRowHeight`, `CellVerticalPadding`, `RowHeightResolver`, the scroll bar visibilities) wins over `GridStyle` and `Theme` also when it is set to its default value, as on MAUI.
 - Uno: the grid element of the accessibility tree has the empty view's text as its description, as on MAUI.

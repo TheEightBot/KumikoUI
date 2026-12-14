@@ -135,7 +135,8 @@ def action_edit(t):
     t.app.wait(lambda s: s["edit"]["isEditing"], "the cell is edited")
     editor = wait_for(lambda: [e for e in t.elements() if e.is_text_box], bool, "a text box for the open editor")[0]
     t.set_value(editor, "Ada")
-    t.app.wait(lambda s: s["current"]["text"] == "Ada" and not s["edit"]["isEditing"], "the text is committed")
+    t.app.wait(lambda s: not s["edit"]["isEditing"], "the editor closes")
+    equal(t.app.cell(2, "Name").value, "Ada", "the committed text")
 
 
 @check("a11y.actions", "toggle: a check box changes its value")
@@ -379,7 +380,7 @@ def speech_voice_over(t):
         equal(said.count("Person 003"), 1, f"how often the cell is said, in {said!r}")
         expect("Name" in said, f"the cell is read without its column: {said!r}")
         said = t.voice("next")
-        expect(said.count("Finance") == 1 and "Department" in said, f"after Person 003 comes {said!r}")
+        expect(said.count("Support") == 1 and "Department" in said, f"after Person 003 comes {said!r}")
         said = t.voice("next")
         expect("Active" in said and "checked" in said, f"the check box is read as {said!r}")
         said = t.voice("next")
@@ -391,7 +392,7 @@ def speech_voice_over_header(t):
     t.app.open(columns=["Name", "Department"], rows=20)
     t.app.do("sort", column="Name")
     with t.screen_reader():
-        said = t.voice_until("eading", step="previous")
+        said = t.voice_until("eading")
         expect("ascending" in said.lower() or "Department" in said, f"the header is read as {said!r}")
 
 

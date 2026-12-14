@@ -28,7 +28,7 @@ internal static partial class DeviceTestTools
 	/// Reads the grid's elements through UIKit's own accessibility protocol, as VoiceOver does, or sends one of them what
 	/// VoiceOver sends. Body: nothing, or <c>identity</c> and <c>action</c> (activate, escape, scroll-down, scroll-up, focus,
 	/// custom with <c>name</c>), or <c>editing</c>, <c>compose</c> or <c>commit</c> for the text input protocol, or
-	/// <c>keyboard</c> to make the grid's input view first responder.
+	/// <c>keyboard</c> to make the grid's input view first responder (true) or not (false).
 	/// </summary>
 	private static object Native(JsonElement body, HttpRequest request)
 	{
@@ -45,7 +45,8 @@ internal static partial class DeviceTestTools
 			TextInput(root).InsertText(committed.GetString()!);
 			return new { };
 		}
-		if (body.TryGetProperty("keyboard", out _)) return new { focused = FindTextInput(root.Window!, false) is UIView view && view.BecomeFirstResponder() };
+		if (body.TryGetProperty("keyboard", out var take))
+			return new { done = FindTextInput(root.Window!, false) is UIView view && (take.GetBoolean() ? view.BecomeFirstResponder() : view.ResignFirstResponder()) };
 		if (body.TryGetProperty("editing", out _)) return new { editing = FindTextInput(root.Window!) is not null };
 
 		var elements = new List<NSObject>();
@@ -64,7 +65,7 @@ internal static partial class DeviceTestTools
 	/// <summary>The view that edits: the grid's input view is in its window, and first responder while a cell is edited.</summary>
 	private static IUITextInput? FindTextInput(UIView view, bool editing = true)
 	{
-		if ((view.IsFirstResponder || !editing) && view is IUITextInput input) return input;
+		if (view is IUITextInput input && (editing ? view.IsFirstResponder : view.GetType().Assembly == typeof(KumikoDataGrid).Assembly)) return input;
 		foreach (var child in view.Subviews)
 			if (FindTextInput(child, editing) is { } found) return found;
 		return null;

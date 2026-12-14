@@ -328,6 +328,8 @@ internal sealed partial class KumikoControlHost
     private void HandleNativeSecondaryClick(UITapGestureRecognizer recognizer)
     {
         if (recognizer.State != UIGestureRecognizerState.Ended || !_engine.IsEnabled) return;
+        // UIKit asks for the button of a pointer only: every tap of a finger gets here too, and is no secondary click
+        if ((recognizer.ButtonMask & UIEventButtonMask.Secondary) == 0) return;
 
         var location = recognizer.LocationInView(recognizer.View);
         var modifiers = ToInputModifiers(recognizer.ModifierFlags);

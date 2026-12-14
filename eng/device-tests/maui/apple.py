@@ -15,8 +15,6 @@ XCODE = "/Applications/Xcode-27.0.0.app"
 # UIAccessibilityTraits
 SELECTED, HEADER = 1 << 3, 1 << 16
 
-# Bits of XCUIKeyModifierFlags and NSEventModifierFlags
-MODIFIERS = {"shift": 1 << 17, "ctrl": 1 << 18, "alt": 1 << 19, "meta": 1 << 20}
 
 
 class Element:
@@ -62,7 +60,7 @@ class Apple(Device):
         self.log("building the sample")
         log = self.out / "build.log"
         with open(log, "w") as file:
-            result = subprocess.run(["dotnet", "build", "samples/SampleApp.Maui/SampleApp.Maui.csproj", "-f", framework, "-c", "Debug",
+            result = subprocess.run(["dotnet", "build", "samples/SampleApp.Maui/SampleApp.Maui.csproj", "-f", framework, "-c", "Debug", "-m:4",
                                      "-v:q", "-nologo", *arguments],
                                     cwd=self.root, stdout=file, stderr=subprocess.STDOUT, timeout=3000, stdin=subprocess.DEVNULL, env=self.tools)
         if result.returncode:
