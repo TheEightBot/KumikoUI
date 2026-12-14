@@ -1054,6 +1054,18 @@ KumikoUI.Core.Models.KumikoColumn.IsUnbound.set -> void
 KumikoUI.Core.Models.KumikoColumn.SetUnboundValue(object! item, object? value) -> void
 KumikoUI.Core.Models.KumikoColumn.ShowInChooser.get -> bool
 KumikoUI.Core.Models.KumikoColumn.ShowInChooser.set -> void
+KumikoUI.Core.Models.KumikoColumn.SparklineColor.get -> KumikoUI.Core.Rendering.KumikoColor?
+KumikoUI.Core.Models.KumikoColumn.SparklineColor.set -> void
+KumikoUI.Core.Models.KumikoColumn.SparklineKind.get -> KumikoUI.Core.Models.KumikoSparklineKind
+KumikoUI.Core.Models.KumikoColumn.SparklineKind.set -> void
+KumikoUI.Core.Models.KumikoColumn.SparklineMaximum.get -> double?
+KumikoUI.Core.Models.KumikoColumn.SparklineMaximum.set -> void
+KumikoUI.Core.Models.KumikoColumn.SparklineMinimum.get -> double?
+KumikoUI.Core.Models.KumikoColumn.SparklineMinimum.set -> void
+KumikoUI.Core.Models.KumikoColumn.SparklineNegativeColor.get -> KumikoUI.Core.Rendering.KumikoColor?
+KumikoUI.Core.Models.KumikoColumn.SparklineNegativeColor.set -> void
+KumikoUI.Core.Models.KumikoColumn.SparklineShowMarkers.get -> bool
+KumikoUI.Core.Models.KumikoColumn.SparklineShowMarkers.set -> void
 KumikoUI.Core.Models.KumikoColumn.TimeMinuteStep.get -> int
 KumikoUI.Core.Models.KumikoColumn.TimeMinuteStep.set -> void
 KumikoUI.Core.Models.KumikoColumn.TooltipMode.get -> KumikoUI.Core.Input.KumikoTooltipMode?
@@ -1076,6 +1088,7 @@ KumikoUI.Core.Models.KumikoColumnFilterState.KumikoColumnFilterState(string! col
 KumikoUI.Core.Models.KumikoColumnType.DateTime = 11 -> KumikoUI.Core.Models.KumikoColumnType
 KumikoUI.Core.Models.KumikoColumnType.Hyperlink = 12 -> KumikoUI.Core.Models.KumikoColumnType
 KumikoUI.Core.Models.KumikoColumnType.Selection = 9 -> KumikoUI.Core.Models.KumikoColumnType
+KumikoUI.Core.Models.KumikoColumnType.Sparkline = 13 -> KumikoUI.Core.Models.KumikoColumnType
 KumikoUI.Core.Models.KumikoColumnType.Time = 10 -> KumikoUI.Core.Models.KumikoColumnType
 KumikoUI.Core.Models.KumikoColumnsChangeKind
 KumikoUI.Core.Models.KumikoColumnsChangeKind.Freeze = 3 -> KumikoUI.Core.Models.KumikoColumnsChangeKind
@@ -1346,6 +1359,10 @@ KumikoUI.Core.Models.KumikoSource.UseCultureStrings.get -> bool
 KumikoUI.Core.Models.KumikoSource.UseCultureStrings.set -> void
 KumikoUI.Core.Models.KumikoSource.ViewUpdatePendingChanged -> System.EventHandler?
 KumikoUI.Core.Models.KumikoSource.VisibleColumnCount.get -> int
+KumikoUI.Core.Models.KumikoSparklineKind
+KumikoUI.Core.Models.KumikoSparklineKind.Column = 1 -> KumikoUI.Core.Models.KumikoSparklineKind
+KumikoUI.Core.Models.KumikoSparklineKind.Line = 0 -> KumikoUI.Core.Models.KumikoSparklineKind
+KumikoUI.Core.Models.KumikoSparklineKind.WinLoss = 2 -> KumikoUI.Core.Models.KumikoSparklineKind
 KumikoUI.Core.Models.KumikoStrings.AllRowsSelected.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AllRowsSelected.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceAllColumnsShown.get -> string!
@@ -1574,6 +1591,8 @@ KumikoUI.Core.Models.KumikoStrings.SortTimeAscending.get -> string!
 KumikoUI.Core.Models.KumikoStrings.SortTimeAscending.init -> void
 KumikoUI.Core.Models.KumikoStrings.SortTimeDescending.get -> string!
 KumikoUI.Core.Models.KumikoStrings.SortTimeDescending.init -> void
+KumikoUI.Core.Models.KumikoStrings.SparklineDescription.get -> string!
+KumikoUI.Core.Models.KumikoStrings.SparklineDescription.init -> void
 KumikoUI.Core.Models.KumikoStrings.SummaryDistinctCount.get -> string!
 KumikoUI.Core.Models.KumikoStrings.SummaryDistinctCount.init -> void
 KumikoUI.Core.Models.KumikoStrings.SummaryStdDev.get -> string!
@@ -1646,6 +1665,10 @@ KumikoUI.Core.Models.KumikoStyle.SearchHighlightColor.get -> KumikoUI.Core.Rende
 KumikoUI.Core.Models.KumikoStyle.SearchHighlightColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.ShowEmptyView.get -> bool
 KumikoUI.Core.Models.KumikoStyle.ShowEmptyView.set -> void
+KumikoUI.Core.Models.KumikoStyle.SparklineColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoStyle.SparklineColor.set -> void
+KumikoUI.Core.Models.KumikoStyle.SparklineNegativeColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoStyle.SparklineNegativeColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.TooltipBackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Models.KumikoStyle.TooltipBackgroundColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.TooltipFont.get -> KumikoUI.Core.Rendering.KumikoFont
@@ -1806,6 +1829,21 @@ KumikoUI.Core.Rendering.PaintCache.GroupSummaryText.get -> KumikoUI.Core.Renderi
 KumikoUI.Core.Rendering.PaintCache.SearchCurrentHighlight.get -> KumikoUI.Core.Rendering.KumikoPaint!
 KumikoUI.Core.Rendering.PaintCache.SearchHighlight.get -> KumikoUI.Core.Rendering.KumikoPaint!
 KumikoUI.Core.Rendering.PaintCache.SummaryLabel.get -> KumikoUI.Core.Rendering.KumikoPaint!
+KumikoUI.Core.Rendering.SparklineCellRenderer
+KumikoUI.Core.Rendering.SparklineCellRenderer.Color.get -> KumikoUI.Core.Rendering.KumikoColor?
+KumikoUI.Core.Rendering.SparklineCellRenderer.Color.set -> void
+KumikoUI.Core.Rendering.SparklineCellRenderer.Kind.get -> KumikoUI.Core.Models.KumikoSparklineKind
+KumikoUI.Core.Rendering.SparklineCellRenderer.Kind.set -> void
+KumikoUI.Core.Rendering.SparklineCellRenderer.Maximum.get -> double?
+KumikoUI.Core.Rendering.SparklineCellRenderer.Maximum.set -> void
+KumikoUI.Core.Rendering.SparklineCellRenderer.Minimum.get -> double?
+KumikoUI.Core.Rendering.SparklineCellRenderer.Minimum.set -> void
+KumikoUI.Core.Rendering.SparklineCellRenderer.NegativeColor.get -> KumikoUI.Core.Rendering.KumikoColor?
+KumikoUI.Core.Rendering.SparklineCellRenderer.NegativeColor.set -> void
+KumikoUI.Core.Rendering.SparklineCellRenderer.Render(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) -> void
+KumikoUI.Core.Rendering.SparklineCellRenderer.ShowMarkers.get -> bool
+KumikoUI.Core.Rendering.SparklineCellRenderer.ShowMarkers.set -> void
+KumikoUI.Core.Rendering.SparklineCellRenderer.SparklineCellRenderer() -> void
 KumikoUI.Core.Rendering.SummaryCellRenderContext
 KumikoUI.Core.Rendering.SummaryCellRenderContext.Bounds.get -> KumikoUI.Core.Rendering.KumikoRect
 KumikoUI.Core.Rendering.SummaryCellRenderContext.CellBounds.get -> KumikoUI.Core.Rendering.KumikoRect

@@ -364,7 +364,7 @@ public partial class KumikoColumn : INotifyPropertyChanged
                 KumikoColumnType.Numeric or KumikoColumnType.ProgressBar => KumikoSummaryTypes.All,
                 KumikoColumnType.Date or KumikoColumnType.Time or KumikoColumnType.DateTime =>
                     KumikoSummaryTypes.Count | KumikoSummaryTypes.Min | KumikoSummaryTypes.Max | KumikoSummaryTypes.DistinctCount,
-                KumikoColumnType.Selection or KumikoColumnType.Image => KumikoSummaryTypes.None,
+                KumikoColumnType.Selection or KumikoColumnType.Image or KumikoColumnType.Sparkline => KumikoSummaryTypes.None,
                 _ => KumikoSummaryTypes.Count | KumikoSummaryTypes.DistinctCount,
             };
         }
@@ -380,6 +380,7 @@ public partial class KumikoColumn : INotifyPropertyChanged
     public bool AllowSorting
     {
         get => _allowSorting ?? (ColumnType is not (KumikoColumnType.Template or KumikoColumnType.Image)
+                                 && (ColumnType != KumikoColumnType.Sparkline || CustomComparer != null)
                                  && (!string.IsNullOrEmpty(PropertyName) || ValueAccessor != null || HasComputedValue));
         set
         {
@@ -409,7 +410,7 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// <summary>Can this column be filtered?</summary>
     public bool AllowFiltering
     {
-        get => _allowFiltering;
+        get => _allowFiltering && ColumnType != KumikoColumnType.Sparkline; // a series has nothing to list or compare (#401)
         set => SetField(ref _allowFiltering, value);
     }
     private bool _allowFiltering = true;
@@ -470,7 +471,7 @@ public partial class KumikoColumn : INotifyPropertyChanged
     internal bool IsSearchable =>
         _allowSearching && IsVisible &&
         ColumnType is not (KumikoColumnType.Boolean or KumikoColumnType.Image or KumikoColumnType.Template
-            or KumikoColumnType.ProgressBar or KumikoColumnType.Selection) &&
+            or KumikoColumnType.ProgressBar or KumikoColumnType.Selection or KumikoColumnType.Sparkline) &&
         CustomCellRenderer is not IInteractiveCellRenderer;
 
     /// <summary>

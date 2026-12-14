@@ -83,7 +83,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 |---|---|
 | Hosts | `KumikoDataGrid` for .NET MAUI and for the Uno Platform, with the same properties, commands and events |
 | Rendering | Only visible rows and columns are drawn; steady-state frames allocate nothing in the managed render loop; sorting, filtering and grouping of 10,000 rows or more run on a background thread ([Performance](#performance)) |
-| Column types | Text, Numeric, Boolean (optionally three-state), Date, Time, DateTime, ComboBox, Picker, Image, ProgressBar, Template (custom renderers such as the built-in action buttons) |
+| Column types | Text, Numeric, Boolean (optionally three-state), Date, Time, DateTime, ComboBox, Picker, Image, ProgressBar, Hyperlink, Sparkline, Template (custom renderers such as the built-in action buttons) |
 | Column layout | Fixed, Star and Auto (fitted to content) sizing; headers fit unless you set a width; resize by dragging or double-click auto-fit; wrapping text cells; drag a header to reorder; freeze columns left or right and rows at the top; save and restore the layout as JSON |
 | Sorting | Header tap cycles through a type-aware first direction, the opposite direction and none; Shift or Ctrl adds columns to a multi-column sort |
 | Filtering | Filter popup per column with search, a value checklist (customizable per column), sort rows and OK / Cancel / Clear; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
@@ -317,6 +317,7 @@ Each column is a `KumikoColumn`. Its `ColumnType` picks the cell renderer and th
 | `Picker` | Text | `DrawnScrollPicker` (scroll wheel) | Items from `EditorItems` or `EditorItemsString` |
 | `Image` | Image, centered in a square | none | A URL, file or asset name, bytes, a stream or a host image source, loaded off the UI thread; see [Images](#images) |
 | `ProgressBar` | Progress bar | none (read-only) | A number between `ProgressMinimum` (default 0) and `ProgressMaximum` (default 100); see [Progress bars](#progress-bars) |
+| `Sparkline` | Line, column or win/loss chart | none (read-only) | A `double[]`, a list of numbers or any enumerable of numbers; see [Sparklines](#sparklines) |
 | `Hyperlink` | Link-styled text | none | A URL, or text with `HyperlinkUriPath` or `HyperlinkUriSelector` naming the URL; see [Hyperlinks](#hyperlinks) |
 | `Template` | `CustomCellRenderer` (text if none) | `EditorFactory`, `EditorDescriptor`, an `ICellEditorProvider` renderer, or a text box | For action buttons and your own renderers |
 
@@ -540,6 +541,31 @@ kumiko.UriLauncher = null; // or turn launching off altogether: the event still 
 ```
 
 The grid only launches `http`, `https`, `mailto` and `tel` URIs; any other scheme raises the event with `Uri` set and is left to the app. The default launcher is the platform's (`Launcher.Default` on MAUI, `Windows.System.Launcher` on Uno); implement `IKumikoUriLauncher` to open links another way. A value that is not an absolute URI raises the event with a null `Uri`. The hyperlink color is part of the Dark and High Contrast themes.
+
+### Sparklines
+
+A `Sparkline` column draws a series of numbers as a small chart in the cell: `SparklineKind` is `Line` (the default), `Column` (a bar per value from the zero baseline) or `WinLoss` (bars of one height, up for a positive value, down for a negative one, none for zero). The cell's value is a `double[]` (or `float[]`, `int[]`, `long[]`, `decimal[]`), a list of numbers or any other enumerable of numbers; null draws nothing and `NaN` is a gap in a line and a missing bar. Arrays and lists are drawn without allocating; another enumerable allocates its enumerator for each cell drawn.
+
+Each cell uses its own scale; set `SparklineMinimum` and `SparklineMaximum` to draw every row on one scale so the rows can be compared (values beyond the scale are clamped to the cell). `SparklineColor` and `SparklineNegativeColor` (for bars below zero and a line's lowest marker) override `KumikoStyle.SparklineColor` and `SparklineNegativeColor`, which the Dark and High Contrast themes set. `SparklineShowMarkers` marks a line's first, last, highest and lowest points. A series longer than twice the cell's width in pixels is thinned (every n-th value is drawn), so a narrow cell can miss a peak.
+
+<!-- snippet: maui -->
+```xml
+<core:KumikoColumn Header="Trend" PropertyName="Trend" ColumnType="Sparkline" SparklineShowMarkers="True" />
+<core:KumikoColumn Header="Profit" PropertyName="Monthly" ColumnType="Sparkline" SparklineKind="Column"
+                   SparklineMinimum="-100" SparklineMaximum="100" SparklineColor="#2E8B57" SparklineNegativeColor="#CC1A1A" />
+```
+
+On Uno, colors come through `{kumiko:KumikoColor Value=...}`:
+
+<!-- snippet: uno -->
+```xml
+<core:KumikoColumn Header="Trend" PropertyName="Trend" ColumnType="Sparkline" SparklineShowMarkers="True" />
+<core:KumikoColumn Header="Results" PropertyName="Results" ColumnType="Sparkline" SparklineKind="WinLoss"
+                   SparklineMinimum="-1" SparklineMaximum="1"
+                   SparklineColor="{kumiko:KumikoColor Value='#2E8B57'}" SparklineNegativeColor="{kumiko:KumikoColor Value='#CC1A1A'}" />
+```
+
+The column is read-only, does not filter, search or total, and sorts only when you give it a `CustomComparer` (a header tap on it does nothing otherwise). It has no text, so an automatically sized column asks for 100 pixels. For copying, exporting and screen readers it has a text form: the number of values and the first, last, lowest and highest ("8 values, first 1, last 9, low 1, high 9"), formatted with the column's `Format` ("G5" when unset) in the grid's culture; the sentence is `KumikoStrings.SparklineDescription` and is translated in every shipped table. With `CellTooltipMode` set to `Always` (or a column `TooltipMode`) the tooltip shows the same text.
 
 ### Images
 

@@ -155,7 +155,7 @@ public partial class LocalizationTests
                 Assert.True(NamedTokens(english).SequenceEqual(NamedTokens(text)), $"{name}: {p.Name} has other named tokens than English");
                 continue;
             }
-            var args = new object[] { "A", "B", "C", "D" };
+            var args = new object[] { "A", "B", "C", "D", "E" };
             var formatted = string.Format(CultureInfo.InvariantCulture, text, args);
             Assert.False(string.IsNullOrEmpty(formatted), $"{name}: {p.Name}");
         }

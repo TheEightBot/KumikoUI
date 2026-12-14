@@ -185,5 +185,7 @@ internal static class KumikoStringsDe
         IconSetMedium = "Mittel",
         IconSetHigh = "Hoch",
         AnnounceCellWithLevel = "{0} ({1})",
+        // #401 sparkline columns
+        SparklineDescription = "{0} Werte, erster {1}, letzter {2}, niedrigster {3}, höchster {4}",
     };
 }

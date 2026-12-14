@@ -473,6 +473,11 @@ public class Employee : INotifyPropertyChanged, SampleApp.Shared.IHasHireDate
 		set { _performance = value; OnPropertyChanged(); }
 	}
 
+	/// <summary>The series a Sparkline column draws (#401).</summary>
+	public double[] Trend => _trend ??= Enumerable.Range(0, 8)
+	    .Select(i => Math.Round(Performance * (0.6 + 0.4 * Math.Sin(Id * 1.7 + i)), 1)).ToArray();
+	private double[]? _trend;
+
 	/// <summary>The address the Hyperlink column opens (#375).</summary>
 	public string ProfileUrl => $"https://example.com/people/{Id}";
 

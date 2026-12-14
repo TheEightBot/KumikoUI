@@ -184,5 +184,7 @@ internal static class KumikoStringsKo
         IconSetMedium = "보통",
         IconSetHigh = "높음",
         AnnounceCellWithLevel = "{0} ({1})",
+        // #401 sparkline columns
+        SparklineDescription = "값 {0}개, 처음 {1}, 마지막 {2}, 최소 {3}, 최대 {4}",
     };
 }

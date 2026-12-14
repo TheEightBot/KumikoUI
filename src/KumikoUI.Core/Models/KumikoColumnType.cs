@@ -62,5 +62,15 @@ public enum KumikoColumnType
     /// or <see cref="KumikoColumn.HyperlinkUriPath"/> or <see cref="KumikoColumn.HyperlinkUriSelector"/> when the text
     /// differs from the link. Sorts, filters, searches and copies as text; it has no editor.
     /// </summary>
-    Hyperlink
+    Hyperlink,
+
+    /// <summary>
+    /// A small chart of a series of numbers (#401): a line, columns or win/loss bars, chosen by
+    /// <see cref="KumikoColumn.SparklineKind"/>. The value is a <c>double[]</c>, a list of numbers or any other
+    /// enumerable of numbers; <see cref="double.NaN"/> is a gap. Read-only: it has no editor, and it does not sort
+    /// (unless the column has a <see cref="KumikoColumn.CustomComparer"/>), filter, search or total. Copying and
+    /// exporting give a description of the series, such as "5 values, first 1, last 9, low 1, high 9"
+    /// (<see cref="KumikoStrings.SparklineDescription"/>), which a screen reader announces too.
+    /// </summary>
+    Sparkline
 }

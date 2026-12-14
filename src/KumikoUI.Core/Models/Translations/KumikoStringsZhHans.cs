@@ -184,5 +184,7 @@ internal static class KumikoStringsZhHans
         IconSetMedium = "中",
         IconSetHigh = "高",
         AnnounceCellWithLevel = "{0}（{1}）",
+        // #401 sparkline columns
+        SparklineDescription = "{0} 个值，第一个 {1}，最后一个 {2}，最低 {3}，最高 {4}",
     };
 }

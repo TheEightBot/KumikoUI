@@ -184,5 +184,7 @@ internal static class KumikoStringsJa
         IconSetMedium = "中",
         IconSetHigh = "高",
         AnnounceCellWithLevel = "{0}（{1}）",
+        // #401 sparkline columns
+        SparklineDescription = "{0} 個の値、最初 {1}、最後 {2}、最小 {3}、最大 {4}",
     };
 }

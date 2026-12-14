@@ -380,7 +380,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     internal static bool IsFormColumn(KumikoColumn column)
     {
         if (column.ColumnType is KumikoColumnType.Image or KumikoColumnType.ProgressBar or KumikoColumnType.Selection
-            or KumikoColumnType.Hyperlink)
+            or KumikoColumnType.Hyperlink or KumikoColumnType.Sparkline)
             return false;
         if (column is { EditorFactory: null, EditorDescriptor: null, CustomCellRenderer: IInteractiveCellRenderer })
             return false; // action buttons are acted on, never edited
