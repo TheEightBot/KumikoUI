@@ -283,10 +283,13 @@ public sealed partial class KumikoInputController
     /// <summary>
     /// The text-input surface that has the keyboard, for a host's native text-input adapter: the open
     /// filter popup's focused text box (its search box, or a condition's value box), else the active editor's, else null.
-    /// While the filter popup has the keyboard on something else (an operator drop-down), this is null.
+    /// While the filter popup has the keyboard on something else (an operator drop-down), this is null. A column's own
+    /// filter popup (<see cref="KumikoColumn.FilterPopupFactory"/>) has one when the component is an
+    /// <see cref="ITextInputSession"/>, as a <see cref="DrawnTextBox"/> is.
     /// </summary>
-    public ITextInputSession? ActiveTextInput => _activeFilterPopup != null
-        ? _activeFilterPopup.ActiveTextInput
+    public ITextInputSession? ActiveTextInput =>
+        _customFilterPopup != null ? _customFilterPopup as ITextInputSession
+        : _activeFilterPopup != null ? _activeFilterPopup.ActiveTextInput
         : ColumnChooserTextInput ?? SearchPanelTextInput ?? _editSession?.ActiveTextInput;
 
     /// <summary>
@@ -540,7 +543,7 @@ public sealed partial class KumikoInputController
         }
 
         // ── Popup priority: popups always get first crack at keyboard ──
-        if (_popupManager.HandleKey(e))
+        if (_popupManager.HandleKey(e) || TryHandleCustomFilterPopupKey(e)) // the second: #353
             return;
         if (TryHandleSearchKey(e, scroll, selection, style, dataSource)) // Ctrl/Cmd+F (#317)
             return;
@@ -2071,6 +2074,7 @@ public sealed partial class KumikoInputController
     private void OnPopupClosed(DrawnComponent popup)
     {
         if (popup == _searchPanel) OnSearchPanelClosed(); // #317
+        if (popup == _customFilterPopup) OnCustomFilterPopupClosed(popup); // #353
         if (popup != _activeFilterPopup) return;
         _activeFilterPopup = null;
         popup.IsFocused = false;
@@ -2088,6 +2092,7 @@ public sealed partial class KumikoInputController
         EnsurePopupRedrawWired();
         CloseFilterPopup();
         CloseColumnChooser(); // one of the two at a time (#335)
+        if (TryShowCustomFilterPopup(column, scroll, style, dataSource)) return; // the column's own content (#353)
 
         var popup = new DrawnFilterPopup(column, dataSource);
         popup.MaxTextScale = PopupLayout.MaxScale(popup.Bounds, scroll.ViewportWidth, scroll.ViewportHeight);
@@ -2136,12 +2141,14 @@ public sealed partial class KumikoInputController
 
         // Notify platform layer to start cursor blink timer
         FilterPopupOpened?.Invoke(this, EventArgs.Empty);
+        RaiseFilterPopupShown(column, popup); // #353
 
         Redraw();
     }
 
     private void CloseFilterPopup()
     {
+        CloseCustomFilterPopup(); // #353
         if (_activeFilterPopup != null)
             _popupManager.Close(_activeFilterPopup); // OnPopupClosed clears it and raises FilterPopupClosed
     }
@@ -2339,7 +2346,7 @@ public sealed partial class KumikoInputController
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(dataSource);
         if (_editSession != null && _editSession.IsEditing) return true;
-        if (_activeFilterPopup != null || _columnChooser != null) return true; // Tab moves through the popup (#325, #335)
+        if (_activeFilterPopup != null || _customFilterPopup != null || _columnChooser != null) return true; // Tab moves through the popup (#325, #335, #353)
         return FindNextTabStop(selection.CurrentCell, dataSource, backwards ? -1 : 1).IsValid;
     }
 

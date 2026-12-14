@@ -784,6 +784,20 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// </summary>
     public Func<Editing.CellEditorContext, Components.DrawnComponent?>? EditorFactory { get; set; }
 
+    /// <summary>
+    /// Replaces the content of the column's filter popup. When set, opening the filter calls it with a
+    /// <see cref="Components.KumikoFilterPopupContext"/>, and the component it returns is shown instead of the built-in
+    /// <see cref="Components.DrawnFilterPopup"/>: below the header, themed if it is one of the drawn editors
+    /// (<see cref="Editing.CellEditorFactory.ApplyThemeToEditor"/>; a component of your own reads
+    /// <see cref="Components.KumikoFilterPopupContext.Style"/>) and with the keyboard. Give it a size
+    /// (<see cref="Components.DrawnComponent.Bounds"/>) before returning it. It sets the filter with
+    /// <see cref="Components.KumikoFilterPopupContext.Apply"/> and closes with
+    /// <see cref="Components.KumikoFilterPopupContext.Close"/>; Escape, when the component doesn't handle it, and a press
+    /// outside close it too. Returning null shows the built-in popup; calling <c>Apply</c> or <c>Close</c> inside the
+    /// factory opens no popup. Null by default. Not part of the saved layout (the filter it sets is).
+    /// </summary>
+    public Func<Components.KumikoFilterPopupContext, Components.DrawnComponent?>? FilterPopupFactory { get; set; }
+
     private List<KumikoPredefinedFilter>? _predefinedFilters;
 
     /// <summary>

@@ -145,7 +145,7 @@ public partial class KumikoDataGrid
     private void OnSearchPanelStateChanged(object? sender, EventArgs e)
     {
         _filterPopupActive = _inputController.SearchPanel is { IsFocused: true } ||
-                             _inputController.ActivePopup is DrawnFilterPopup;
+                             _inputController.IsFilterPopupOpen;
         if (_filterPopupActive)
             StartCursorBlinkTimer();
         else if (!_editSession.IsEditing)

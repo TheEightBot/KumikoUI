@@ -87,7 +87,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | Column types | Text, Numeric, Boolean (optionally three-state), Date, Time, DateTime, ComboBox, Picker, Image, ProgressBar, Template (custom renderers such as the built-in action buttons) |
 | Column layout | Fixed, Star and Auto (fitted to content) sizing; headers fit unless you set a width; resize by dragging or double-click auto-fit; wrapping text cells; drag a header to reorder; freeze columns left or right and rows at the top; save and restore the layout as JSON |
 | Sorting | Header tap cycles through a type-aware first direction, the opposite direction and none; Shift or Ctrl adds columns to a multi-column sort |
-| Filtering | Filter popup per column with search, a value checklist (customizable per column), sort rows and OK / Cancel / Clear; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
+| Filtering | Filter popup per column with search, a value checklist (customizable per column, or replaced by a popup of your own), sort rows and OK / Cancel / Clear; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
 | Grouping | Nested groups, expand and collapse, sticky group headers, a grouping panel with chips |
 | Summaries | Table (top or bottom, bottom pinned as a footer by default), group and caption summaries: Sum, Average, Count, Min, Max, StdDev, StdDevPop, Var, VarPop, DistinctCount, Custom |
 | Editing | Text, numeric, date, combo box, picker and custom editors; input masks, validators and formatters on text editors; edit triggers per grid and per column; typed conversion and validation with messages |
@@ -1203,7 +1203,7 @@ The checked names are `FilterDescription.PredefinedFilterNames`; a saved `Kumiko
 
 #### Customizing the filter popup
 
-An app can change the popup's value list with `FilterValuesLoading`, which both hosts expose.
+An app can change the popup's value list with `FilterValuesLoading` and replace the whole popup of one column with `FilterPopupFactory`.
 
 `FilterValuesLoading` runs once each time a popup builds its Values list, after the column's distinct values are loaded and before they are sorted. `KumikoFilterValuesLoadingEventArgs.Values` holds `KumikoFilterValue`s (`Value` is what the filter holds, `DisplayText` is what the popup shows, searches and announces). Relabel, remove, add and reorder them; without a handler the list is what it was before. The list is sorted by display text (the blank entry first) unless the handler sets `KeepOrder`. The popup selects and filters by `Value`, so a relabeled entry ("NY" shown as "New York") filters correctly. An entry no row has can be added, and checking only such entries filters every row out. A bucketed entry ("Q1 2026" for many dates) needs a matching condition or a `SetFilter` predicate, because the value list compares display text.
 
@@ -1218,7 +1218,30 @@ kumiko.FilterValuesLoading += (_, e) =>
 };
 ```
 
-The Filter Popup page of both sample apps shows a relabeled State list and a reordered Status list.
+`KumikoColumn.FilterPopupFactory` replaces the content of one column's popup with a `DrawnComponent` of your own, or one of the drawn editors. It gets a `KumikoFilterPopupContext`: the `Column`, the `Source`, the grid's `Style` and the column's `ActiveFilter`. `Apply(filter)` sets the filter through `SetColumnFilter`, so `FilterChanging` and `FilterChanged` run, and closes the popup; `Apply(null)` clears it; `Close()` changes nothing.
+
+```csharp
+var amountColumn = new KumikoColumn { Header = "Amount", PropertyName = "Amount", ColumnType = KumikoColumnType.Numeric };
+amountColumn.FilterPopupFactory = context =>
+{
+    // A box that keeps the rows of at least the typed amount
+    var box = new DrawnTextBox { Bounds = new KumikoRect(0, 0, 160, 32) };
+    box.Committed += (_, _) => context.Apply(double.TryParse(box.Text, out double least)
+        ? new FilterDescription(context.Column)
+        {
+            Condition1 = new FilterCondition { NumericOperator = NumericFilterOperator.GreaterThanOrEqual, Value = least },
+        }
+        : null);
+    return box;
+};
+kumiko.Columns.Add(amountColumn);
+```
+
+Give the component its size in `Bounds`. The grid places it below the header like the built-in popup, applies the theme to the drawn editors (a component of your own takes its colors and fonts from `Style`), and sends it every key first. Escape closes the popup when the component leaves it alone, as does a press outside, and no key reaches the grid behind it. A `DrawnTextBox`, or any component that implements `ITextInputSession`, gets input methods and the soft keyboard. Returning null shows the built-in popup, and calling `Apply` or `Close` inside the factory opens none. The column's predefined filters, sort rows and conditions belong to the built-in popup, so your component offers what it needs of them. A screen reader does not read into your component.
+
+`FilterPopupShown` reports each popup after it opened, with the `Column` and the `Popup` (the `DrawnFilterPopup` or your component).
+
+The Filter Popup page of both sample apps shows a relabeled State list, a reordered Status list and a popup of ranges for an Amount column.
 
 #### Filter expressions across columns
 
@@ -2501,7 +2524,7 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 
 ### Events
 
-`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `SelectionChanged`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
+`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterValuesLoading`, `FilterPopupShown`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `SelectionChanged`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
 
 `DataSource.ViewChanged` reports every change of the view once, with its kind (`Redraw`, `Rebuild`, `Insert`, `Remove`); `MapRow(oldRow)` follows a row from before the change to after it, and `GetViewRow(item)` finds an item's row.
 

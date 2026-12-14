@@ -425,6 +425,17 @@ public partial class KumikoDataGrid
         remove => _dataSource.FilterValuesLoading -= value;
     }
 
+    /// <summary>
+    /// Raised after a column's filter popup has opened, with the column and the popup: the built-in
+    /// <see cref="KumikoUI.Core.Components.DrawnFilterPopup"/>, or the component the column's
+    /// <see cref="KumikoColumn.FilterPopupFactory"/> returned.
+    /// </summary>
+    public event EventHandler<KumikoUI.Core.Components.KumikoFilterPopupEventArgs>? FilterPopupShown
+    {
+        add => _inputController.FilterPopupShown += value;
+        remove => _inputController.FilterPopupShown -= value;
+    }
+
     /// <summary>Raised once for every change to the data or the visible rows (see <see cref="KumikoSource.ViewChanged"/>).</summary>
     public event EventHandler<KumikoViewChangedEventArgs>? ViewChanged
     {

@@ -12,7 +12,7 @@
                FontAttributes="Bold"
                Padding="16,12,16,0"
                Grid.Row="0" />
-        <Label Text="Open the filter of State (codes shown as names) or Status (Active first, Internal hidden, with Active only, Pending and Not archived as toggles above the list)."
+        <Label Text="Open the filter of State (codes shown as names), Status (Active first, Internal hidden, with Active only, Pending and Not archived as toggles above the list) or Amount (a popup of ranges drawn by the app)."
                Padding="16,4,16,8"
                Grid.Row="1" />
 
