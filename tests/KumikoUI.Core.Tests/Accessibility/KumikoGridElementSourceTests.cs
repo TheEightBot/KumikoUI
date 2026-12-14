@@ -350,6 +350,25 @@ public class KumikoGridElementSourceTests
     }
 
     [Fact]
+    public void GetSelection_ListsTheSelectedRowsInOrder_OffScreenOnesToo()
+    {
+        var grid = new SemanticGrid(100, g => g.Engine.Selection.Mode = KumikoSelectionMode.Extended);
+        grid.Engine.Selection.SetSelectedItems([grid.People[90], grid.People[3], grid.People[40]]);
+
+        var found = new List<KumikoSemanticId>();
+        grid.Tree.GetSelection(grid.Tree.Root, 1000, found);
+        Assert.Equal(["P03", "P40", "P90"], found.Select(id => grid.Tree.TryGetNode(id, out var node) ? ((SemanticGrid.Person)node.Id.Key!).Name : ""));
+
+        found.Clear();
+        grid.Tree.GetSelection(grid.Tree.Root, 2, found);
+        Assert.Equal(2, found.Count);
+
+        found.Clear();
+        grid.Tree.GetSelection(grid.At(3, 0), 2, found);
+        Assert.Empty(found);
+    }
+
+    [Fact]
     public void BooleanCells_SayTheirStateNotText()
     {
         var grid = new SemanticGrid(rows: 3);

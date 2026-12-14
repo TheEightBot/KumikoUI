@@ -27,6 +27,8 @@
 
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- The tests exercise experimental API (docs/VERSIONING.md, #456). -->
+    <NoWarn>$(NoWarn);KUMIKOEXP001</NoWarn>
 
     <!-- SkiaSharpVersion comes from the repo-root Directory.Packages.props (same as src/KumikoUI.Uno). -->
 
@@ -45,6 +47,9 @@
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="coverlet.collector" />
+    <!-- The grid's hardware surface; an app head gets it from its own UnoFeatures. Lets a test create a KumikoDataGrid. -->
+    <PackageVersion Include="Uno.WinUI.Graphics2DSK" Version="$(UnoVersion)" />
+    <PackageReference Include="Uno.WinUI.Graphics2DSK" />
   </ItemGroup>
 
   <ItemGroup>

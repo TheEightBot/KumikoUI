@@ -157,6 +157,16 @@ public sealed class KumikoSemanticTree : IDisposable
     public KumikoSemanticId GetItem(in KumikoSemanticId container, int row, int column) =>
         container.IsEmpty || _disposed ? default : Source.GetItem(container, row, column);
 
+    /// <summary>Adds the selected items of a container to <paramref name="buffer"/>, in reading order, realized or not.</summary>
+    /// <param name="container">The container.</param>
+    /// <param name="maximum">How many ids to add at most; <see cref="KumikoCollectionInfo.SelectedCount"/> is the total.</param>
+    /// <param name="buffer">Receives the ids; it is not cleared.</param>
+    public void GetSelection(in KumikoSemanticId container, int maximum, List<KumikoSemanticId> buffer)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+        if (!container.IsEmpty && !_disposed) Source.GetSelection(container, maximum, buffer);
+    }
+
     /// <summary>Adds the headers that describe an element to <paramref name="buffer"/>.</summary>
     /// <param name="item">The element.</param>
     /// <param name="axis">Row or column headers.</param>

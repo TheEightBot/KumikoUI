@@ -69,6 +69,27 @@ public interface IKumikoElementSource
     /// <returns>The element, or an empty id when the position is out of range.</returns>
     KumikoSemanticId GetItem(in KumikoSemanticId container, int row, int column);
 
+    /// <summary>
+    /// Adds the selected items of a container to <paramref name="buffer"/>, in reading order, realized or not. By default it
+    /// looks at every item; a source that knows its selection answers without that.
+    /// </summary>
+    /// <param name="container">The container.</param>
+    /// <param name="maximum">How many ids to add at most.</param>
+    /// <param name="buffer">Receives the ids.</param>
+    void GetSelection(in KumikoSemanticId container, int maximum, List<KumikoSemanticId> buffer)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+        if (!TryGetCollection(container, out var info) || info.Selection == KumikoSelectionKind.None) return;
+        int left = Math.Min(maximum, info.SelectedCount);
+        for (int row = info.HeaderRowCount; row < info.RowCount && left > 0; row++)
+        {
+            var item = GetItem(container, row, -1);
+            if (!TryGetNode(item, out var node) || (node.States & KumikoSemanticStates.Selected) == 0) continue;
+            buffer.Add(item);
+            left--;
+        }
+    }
+
     /// <summary>Adds the headers that describe an element to <paramref name="buffer"/>.</summary>
     /// <param name="item">The element.</param>
     /// <param name="axis">Row or column headers.</param>

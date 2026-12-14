@@ -7,6 +7,7 @@ namespace KumikoUI.Core.Tests.Accessibility;
 internal sealed class FakeElementSource(KumikoSemanticRole rootRole = KumikoSemanticRole.List) : IKumikoElementSource
 {
     public List<string> Items { get; } = [];
+    public HashSet<string> Selected { get; } = [];
     public IKumikoSemanticSink? Sink { get; private set; }
     public int Polls { get; private set; }
     public List<(KumikoSemanticId Id, KumikoSemanticActions Action)> Performed { get; } = [];
@@ -39,7 +40,8 @@ internal sealed class FakeElementSource(KumikoSemanticRole rootRole = KumikoSema
         node = new KumikoSemanticNode
         {
             Id = id, Parent = Root, Role = id.Role, Name = Items[index], Actions = KumikoSemanticActions.Activate,
-            Level = 2, PositionInSet = index + 1, SetSize = Items.Count, States = KumikoSemanticStates.Collapsed,
+            Level = 2, PositionInSet = index + 1, SetSize = Items.Count,
+            States = KumikoSemanticStates.Collapsed | (Selected.Contains(Items[index]) ? KumikoSemanticStates.Selected : 0),
         };
         return true;
     }
@@ -52,7 +54,11 @@ internal sealed class FakeElementSource(KumikoSemanticRole rootRole = KumikoSema
 
     public bool TryGetCollection(in KumikoSemanticId container, out KumikoCollectionInfo info)
     {
-        info = new KumikoCollectionInfo { RowCount = Items.Count, ColumnCount = 1 };
+        info = new KumikoCollectionInfo
+        {
+            RowCount = Items.Count, ColumnCount = 1, SelectedCount = Selected.Count,
+            Selection = Selected.Count > 0 ? KumikoSelectionKind.Multiple : KumikoSelectionKind.None,
+        };
         return container.Role == rootRole;
     }
 

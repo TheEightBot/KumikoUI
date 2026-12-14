@@ -1,4 +1,6 @@
 #nullable enable
+KumikoUI.Uno.KumikoDataGrid.AccessibilityTreeMode.get -> KumikoUI.Core.Accessibility.KumikoAccessibilityTreeMode
+KumikoUI.Uno.KumikoDataGrid.AccessibilityTreeMode.set -> void
 KumikoUI.Uno.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.set -> void
@@ -187,6 +189,7 @@ KumikoUI.Uno.UnoRowMenuItem.Key.set -> void
 KumikoUI.Uno.UnoRowMenuItem.Text.get -> string!
 KumikoUI.Uno.UnoRowMenuItem.Text.set -> void
 KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
+[KUMIKOEXP001]KumikoUI.Uno.KumikoDataGrid.SemanticTree.get -> KumikoUI.Core.Accessibility.KumikoSemanticTree?
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowDeletingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSwipingProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -255,3 +258,4 @@ KumikoUI.Uno.KumikoFloatExtension.KumikoFloatExtension() -> void
 KumikoUI.Uno.KumikoFloatExtension.Value.get -> double
 KumikoUI.Uno.KumikoFloatExtension.Value.set -> void
 static KumikoUI.Uno.KumikoFonts.RegistrationFailed -> System.EventHandler<KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs!>?
+static readonly KumikoUI.Uno.KumikoDataGrid.AccessibilityTreeModeProperty -> Microsoft.UI.Xaml.DependencyProperty!

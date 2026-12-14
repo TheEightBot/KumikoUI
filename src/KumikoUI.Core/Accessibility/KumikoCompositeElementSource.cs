@@ -159,6 +159,16 @@ public sealed class KumikoCompositeElementSource : IKumikoElementSource
         SourceOf(container, out var inner) is { } source ? Outer(source, source.GetItem(inner, row, column)) : default;
 
     /// <inheritdoc/>
+    public void GetSelection(in KumikoSemanticId container, int maximum, List<KumikoSemanticId> buffer)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+        if (SourceOf(container, out var inner) is not { } source) return;
+        int start = buffer.Count;
+        source.GetSelection(inner, maximum, buffer);
+        ToOuter(source, buffer, start);
+    }
+
+    /// <inheritdoc/>
     public void GetHeaders(in KumikoSemanticId item, KumikoHeaderAxis axis, List<KumikoSemanticId> buffer)
     {
         ArgumentNullException.ThrowIfNull(buffer);

@@ -11,8 +11,8 @@ namespace KumikoUI.Uno;
 /// peer Narrator and VoiceOver would see nothing; this exposes the grid as one DataGrid element with a
 /// name (<see cref="GridDescription"/>) and a help text (<see cref="GridHint"/>), and announces meaningful state
 /// changes through the peer's notification events: the current cell, a sort change, the start and end of an
-/// edit and a validation failure. The hidden keyboard-proxy text box is marked Raw. A per-cell virtual
-/// accessibility tree is a separate piece of work.
+/// edit and a validation failure. The hidden keyboard-proxy text box is marked Raw. The rows and cells are in
+/// <c>KumikoDataGrid.AccessibilityTree.cs</c>.
 /// </summary>
 /// <remarks>
 /// Announcements are built by Core's <see cref="KumikoAnnouncements"/> from <see cref="KumikoStrings"/> (set
@@ -33,7 +33,12 @@ public partial class KumikoDataGrid
     public static readonly DependencyProperty GridHintProperty =
         DependencyProperty.Register(
             nameof(GridHint), typeof(string), typeof(KumikoDataGrid),
-            new PropertyMetadata(null, (d, _) => ((KumikoDataGrid)d).RaiseAccessibilityHintChanged()));
+            new PropertyMetadata(null, (d, _) =>
+            {
+                var grid = (KumikoDataGrid)d;
+                grid.UpdateSemanticTreeTexts();
+                grid.RaiseAccessibilityHintChanged();
+            }));
 
     /// <summary>
     /// Accessible hint for screen readers. Null (the default) lets the grid describe itself: the row and
@@ -72,7 +77,11 @@ public partial class KumikoDataGrid
         _editSession.ValidationFailed += OnAccessibilityValidationFailed;
         // The combo box editor's highlighted item (its column texts) and its search results (#377)
         _editSession.EditorAnnouncementRequested += text => Announce(text, important: false);
-        Unloaded += (_, _) => StopAnnounceTimer();
+        Unloaded += (_, _) =>
+        {
+            StopAnnounceTimer();
+            DropSemanticTree(); // KumikoDataGrid.AccessibilityTree.cs
+        };
     }
 
     /// <inheritdoc />
@@ -95,6 +104,7 @@ public partial class KumikoDataGrid
             AutomationProperties.SetName(this, name);
         else
             ClearValue(AutomationProperties.NameProperty);
+        UpdateSemanticTreeTexts();
     }
 
     private AutomationPeer? ExistingPeer => FrameworkElementAutomationPeer.FromElement(this);
@@ -154,7 +164,13 @@ public partial class KumikoDataGrid
     private void OnAnnounceTimerTick(object? sender, object e)
     {
         _announceTimer?.Stop();
-        if (_editSession.IsEditing) return;
+        AnnounceCurrentCell();
+    }
+
+    /// <summary>Says the current cell, unless it is being edited or a client reads the grid cell by cell.</summary>
+    internal void AnnounceCurrentCell()
+    {
+        if (_editSession.IsEditing || IsSemanticTreeActive) return; // the cell's own focus event says it
         var cell = _selection.CurrentCell;
         if (!cell.IsValid || cell.Column >= _dataSource.Columns.Count || cell.Row >= _dataSource.RowCount) return;
         if (_dataSource.IsGroupHeaderRow(cell.Row)) return;
@@ -216,7 +232,7 @@ public partial class KumikoDataGrid
 }
 
 /// <summary>The automation peer of <see cref="KumikoDataGrid"/>: a DataGrid element named by <c>GridDescription</c>.</summary>
-internal sealed class KumikoDataGridAutomationPeer : FrameworkElementAutomationPeer
+internal sealed partial class KumikoDataGridAutomationPeer : FrameworkElementAutomationPeer
 {
     private readonly KumikoDataGrid _grid;
 

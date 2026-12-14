@@ -34,6 +34,7 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
     private readonly KumikoGridEngine _grid;
     private readonly List<PinnedGroupHeader> _pinned = [];
     private readonly List<int> _items = [];
+    private readonly List<int> _selected = [];
     private IKumikoSemanticSink? _sink;
     private string? _name;
     private string? _description;
@@ -458,6 +459,18 @@ public sealed partial class KumikoGridElementSource : IKumikoElementSource
         }
         int band = body < 0 ? row - HeaderRows + 1 : Source.RowCount - body - 1;
         return column < 0 ? SummaryRowId(band) : SummaryCellId(band, shown[column]);
+    }
+
+    /// <inheritdoc/>
+    public void GetSelection(in KumikoSemanticId container, int maximum, List<KumikoSemanticId> buffer)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+        if (Resolve(container).Kind != ElementKind.Root || maximum <= 0) return;
+        _selected.Clear();
+        _selected.AddRange(Selection.SelectedRows);
+        _selected.Sort();
+        for (int i = 0; i < _selected.Count && i < maximum; i++)
+            if (_selected[i] < Source.RowCount) buffer.Add(RowId(_selected[i]));
     }
 
     /// <inheritdoc/>

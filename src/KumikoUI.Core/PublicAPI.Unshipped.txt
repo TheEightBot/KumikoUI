@@ -1,4 +1,7 @@
 #nullable enable
+KumikoUI.Core.Accessibility.KumikoAccessibilityTreeMode
+KumikoUI.Core.Accessibility.KumikoAccessibilityTreeMode.Auto = 0 -> KumikoUI.Core.Accessibility.KumikoAccessibilityTreeMode
+KumikoUI.Core.Accessibility.KumikoAccessibilityTreeMode.Off = 1 -> KumikoUI.Core.Accessibility.KumikoAccessibilityTreeMode
 KumikoUI.Core.Components.DrawnColumnChooser
 KumikoUI.Core.Components.DrawnColumnChooser.AccentColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Components.DrawnColumnChooser.AccentColor.set -> void
@@ -1631,6 +1634,7 @@ KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> voi
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.GetCustomActions(in KumikoUI.Core.Accessibility.KumikoSemanticId id, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoCustomAction>! buffer) -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.GetHeaders(in KumikoUI.Core.Accessibility.KumikoSemanticId item, KumikoUI.Core.Accessibility.KumikoHeaderAxis axis, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.GetItem(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int row, int column) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.GetSelection(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int maximum, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.HitTest(float x, float y) -> KumikoUI.Core.Accessibility.KumikoSemanticId
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.KeyComparer.get -> System.Collections.Generic.IEqualityComparer<object!>?
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.Perform(in KumikoUI.Core.Accessibility.KumikoSemanticId id, KumikoUI.Core.Accessibility.KumikoSemanticActions action, in KumikoUI.Core.Accessibility.KumikoSemanticActionArgs args) -> bool
@@ -1677,6 +1681,7 @@ KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> voi
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.GetCustomActions(in KumikoUI.Core.Accessibility.KumikoSemanticId id, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoCustomAction>! buffer) -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.GetHeaders(in KumikoUI.Core.Accessibility.KumikoSemanticId item, KumikoUI.Core.Accessibility.KumikoHeaderAxis axis, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.GetItem(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int row, int column) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.GetSelection(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int maximum, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.HitTest(float x, float y) -> KumikoUI.Core.Accessibility.KumikoSemanticId
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.KeyComparer.get -> System.Collections.Generic.IEqualityComparer<object!>?
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.KumikoCompositeElementSource(KumikoUI.Core.Accessibility.IKumikoElementSource! parent) -> void
@@ -1705,6 +1710,7 @@ KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> voi
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.GetCustomActions(in KumikoUI.Core.Accessibility.KumikoSemanticId id, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoCustomAction>! buffer) -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.GetHeaders(in KumikoUI.Core.Accessibility.KumikoSemanticId item, KumikoUI.Core.Accessibility.KumikoHeaderAxis axis, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.GetItem(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int row, int column) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.GetSelection(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int maximum, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.HitTest(float x, float y) -> KumikoUI.Core.Accessibility.KumikoSemanticId
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.KeyComparer.get -> System.Collections.Generic.IEqualityComparer<object!>?
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.KumikoGridElementSource(KumikoUI.Core.Kernel.KumikoGridEngine! grid) -> void
@@ -1911,6 +1917,7 @@ KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> voi
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.GetHandle(in KumikoUI.Core.Accessibility.KumikoSemanticId id) -> int
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.GetHeaders(in KumikoUI.Core.Accessibility.KumikoSemanticId item, KumikoUI.Core.Accessibility.KumikoHeaderAxis axis, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.GetItem(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int row, int column) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.GetSelection(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int maximum, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.HasListeners.get -> bool
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.HasListeners.set -> void
 [KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.HitTest(float x, float y) -> KumikoUI.Core.Accessibility.KumikoSemanticId

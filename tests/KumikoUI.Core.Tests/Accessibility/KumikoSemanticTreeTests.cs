@@ -204,6 +204,26 @@ public class KumikoSemanticTreeTests
     }
 
     [Fact]
+    public void GetSelection_FindsTheSelectedItems_AlsoInAComposite_AndStopsAtTheMaximum()
+    {
+        var list = new FakeElementSource();
+        list.Items.AddRange(["a", "b", "c", "d"]);
+        using var tree = new KumikoSemanticTree(new KumikoCompositeElementSource(list));
+        var found = new List<KumikoSemanticId>();
+
+        tree.GetSelection(tree.Root, 10, found);
+        Assert.Empty(found);
+
+        list.Selected.UnionWith(["b", "c", "d"]);
+        tree.GetSelection(tree.Root, 10, found);
+        Assert.Equal(["b", "c", "d"], found.Select(id => (string)id.Key!));
+
+        found.Clear();
+        tree.GetSelection(tree.Root, 2, found);
+        Assert.Equal(["b", "c"], found.Select(id => (string)id.Key!));
+    }
+
+    [Fact]
     public void Dispose_DetachesTheSource_AndAnswersNothing()
     {
         var (tree, source, published, _) = Listening("a");

@@ -38,3 +38,22 @@ A tree control needs nothing extra: its root has the role `TreeGrid`, its rows c
 - A group header is a row with a level, a position among its siblings and one cell across all columns. While the grid is grouped its role is `TreeGrid`; its id does not change.
 - A cell's value is its display text. A custom cell renderer can say something else with `ICellRenderer.GetAccessibleText`; header, group header and summary renderers have the same method. `KumikoColumn.AccessibleName` names a column whose header is a symbol or an abbreviation.
 - The open editor is a child of its cell. Popups are children of the grid; the filter popup, the menus, the search panel, the column chooser and an open drop-down describe their items. An app's own editor or popup is one element without items.
+
+## The hosts
+
+Every grid has `AccessibilityTreeMode` (`Auto` or `Off`) and the read-only, experimental `SemanticTree`, which is null until an assistive technology has asked for it.
+
+### UI Automation
+
+`src/Shared/Accessibility/WinUI` is one set of automation peers for every WinUI host, compiled into KumikoUI.Uno.
+
+| Type | Role |
+|---|---|
+| `KumikoSemanticPeers` | Keeps a peer per element id (the realized ones and the last 256 others), publishes after a frame and turns the tree's changes into automation events. |
+| `KumikoNodePeer` | The peer of any element. It holds the id and asks the tree; role, states and actions decide the control type and the patterns. |
+| `KumikoTablePatterns` | Grid, Table, Selection and Scroll of a table. Rows are counted without the header row, so a summary row above the body is row 0. |
+| `IKumikoPeerHost` | What the peers need from the control. The control's own peer implements it. |
+
+Three rules are particular to it. A selection of more than 1,000 rows is returned cut off, with the total in the grid's item status. A focus event is raised only while the grid has the keyboard, and not for a move the client made itself. Whether the tree is in use is asked of `AutomationPeer.ListenerExists` after each frame; while it is, the grid does not announce the current cell.
+
+Uno shows peers without an element on Windows, Android and iOS. Its macOS, Linux and WebAssembly bridges build their tree from XAML elements and never ask a peer for its children (checked in Uno 7.0.65), so `KumikoDataGrid.ShowsVirtualPeers` is false there and the grid stays as it was.
