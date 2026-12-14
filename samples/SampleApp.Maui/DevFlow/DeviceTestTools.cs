@@ -280,7 +280,7 @@ internal static partial class DeviceTestTools
 			["background"] = Hex(style.BackgroundColor),
 			["textColor"] = Hex(style.CellTextColor),
 			["nativeFocus"] = page.Before.IsFocused ? "before" : null,
-			["hasAccessibilityTree"] = grid.SemanticTree is not null,
+			["hasAccessibilityTree"] = grid.GetSemanticTree() is not null,
 			["appVisible"] = IsWindowVisible(grid),
 		};
 	}
