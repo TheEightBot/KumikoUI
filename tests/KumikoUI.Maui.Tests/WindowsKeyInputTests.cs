@@ -82,8 +82,29 @@ public class WindowsKeyInputTests
     [Theory]
     [InlineData('B')]
     [InlineData('Q')]
+    [InlineData('0')]
+    [InlineData('9')]
+    public void ToKumikoKey_BindableLettersAndDigits_AreKeysOnlyAsShortcuts(int virtualKey)
+    {
+        Assert.NotEqual(KumikoKey.None, WindowsKeyInput.ToKumikoKey(virtualKey, InputModifiers.Control));
+        Assert.Equal(KumikoKey.None, WindowsKeyInput.ToKumikoKey(virtualKey, InputModifiers.None));
+        Assert.Equal(KumikoKey.None, WindowsKeyInput.ToKumikoKey(virtualKey, InputModifiers.Shift));
+        Assert.Equal(KumikoKey.None, WindowsKeyInput.ToKumikoKey(virtualKey, InputModifiers.Control | InputModifiers.Alt)); // AltGr
+    }
+
+    [Theory]
+    [InlineData(0x70, KumikoKey.F1)]
+    [InlineData(0x73, KumikoKey.F4)]
+    [InlineData(0x7B, KumikoKey.F12)]
+    public void ToKumikoKey_FunctionKeys_AreKeysWithoutModifiers(int virtualKey, KumikoKey expected)
+    {
+        Assert.Equal(expected, WindowsKeyInput.ToKumikoKey(virtualKey, InputModifiers.None));
+        Assert.Equal(expected, WindowsKeyInput.ToKumikoKey(virtualKey, InputModifiers.Control));
+    }
+
+    [Theory]
     [InlineData(0xE5)] // VK_PROCESSKEY: a key an input method is composing with
-    [InlineData(0x70)] // F1
+    [InlineData(0x60)] // the number pad's 0 types a digit
     public void ToKumikoKey_OtherKeys_AreNone(int virtualKey)
     {
         Assert.Equal(KumikoKey.None, WindowsKeyInput.ToKumikoKey(virtualKey, InputModifiers.None));

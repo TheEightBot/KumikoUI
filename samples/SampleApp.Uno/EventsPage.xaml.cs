@@ -51,6 +51,13 @@ public sealed partial class EventsPage : Page
         kumiko.AllowDeleting = true;
         kumiko.RowsDeleting += (_, e) => Log($"RowsDeleting: {e.Items.Count} row(s), trigger {e.Trigger}");
         kumiko.RowsDeleted += (_, e) => Log($"RowsDeleted: {e.Items.Count} row(s), {e.Result}");
+        // Key bindings (#342): PreviewKeyDown sees every key first (set Handled to take it); Ctrl+D is not a grid key by
+        // default, so bind it to a command
+        kumiko.KeyBindings[new KumikoShortcut(KumikoKey.D, InputModifiers.Control)] = KumikoKeyCommand.SelectAll;
+        kumiko.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Command != KumikoKeyCommand.None) Log($"PreviewKeyDown: {e.Key} runs {e.Command}");
+        };
         kumiko.SelectionChanged += (_, e) =>
         {
             Log(ShowcaseData.Describe(e));

@@ -84,12 +84,7 @@ public class InputMappingTests
     /// and unrelated keys are ignored) must collapse to <see cref="KumikoKey.None"/>.
     /// </summary>
     [Theory]
-    [InlineData(VirtualKey.B)]          // a letter with no grid shortcut
-    [InlineData(VirtualKey.Q)]
-    [InlineData(VirtualKey.Number0)]    // digits are not commands
-    [InlineData(VirtualKey.Number9)]
-    [InlineData(VirtualKey.F1)]         // other function keys
-    [InlineData(VirtualKey.F5)]
+    [InlineData(VirtualKey.NumberPad0)] // the number pad types digits
     [InlineData(VirtualKey.Shift)]      // bare modifier keys are not commands
     [InlineData(VirtualKey.Control)]
     [InlineData(VirtualKey.Menu)]
@@ -134,6 +129,13 @@ public class InputMappingTests
             [VirtualKey.Y] = KumikoKey.Y,
             [VirtualKey.F] = KumikoKey.F,
         };
+        // Key bindings (#342): the other letters, the digits of the main row and F1 to F12
+        for (int i = 0; i < 26; i++)
+            handled[VirtualKey.A + i] = handled.TryGetValue(VirtualKey.A + i, out var known) ? known : (KumikoKey)Enum.Parse(typeof(KumikoKey), ((char)('A' + i)).ToString());
+        for (int i = 0; i < 10; i++)
+            handled[VirtualKey.Number0 + i] = (KumikoKey)Enum.Parse(typeof(KumikoKey), "Digit" + i);
+        for (int i = 1; i <= 12; i++)
+            handled[VirtualKey.F1 + i - 1] = (KumikoKey)Enum.Parse(typeof(KumikoKey), "F" + i);
 
         foreach (VirtualKey key in Enum.GetValues<VirtualKey>())
         {

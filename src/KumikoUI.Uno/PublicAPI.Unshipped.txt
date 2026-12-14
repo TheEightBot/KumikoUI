@@ -81,6 +81,8 @@ KumikoUI.Uno.KumikoDataGrid.IsRefreshing.get -> bool
 KumikoUI.Uno.KumikoDataGrid.IsRefreshing.set -> void
 KumikoUI.Uno.KumikoDataGrid.IsRowMenuEnabled.get -> bool
 KumikoUI.Uno.KumikoDataGrid.IsRowMenuEnabled.set -> void
+KumikoUI.Uno.KumikoDataGrid.KeyBindings.get -> KumikoUI.Core.Input.KumikoKeyBindings!
+KumikoUI.Uno.KumikoDataGrid.KeyBindings.set -> void
 KumikoUI.Uno.KumikoDataGrid.LayoutSaveDelay.get -> System.TimeSpan
 KumikoUI.Uno.KumikoDataGrid.LayoutSaveDelay.set -> void
 KumikoUI.Uno.KumikoDataGrid.LayoutStateError -> System.EventHandler<KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs!>?
@@ -111,6 +113,9 @@ KumikoUI.Uno.KumikoDataGrid.MaxRowHeight.get -> double
 KumikoUI.Uno.KumikoDataGrid.MaxRowHeight.set -> void
 KumikoUI.Uno.KumikoDataGrid.MinRowHeight.get -> double
 KumikoUI.Uno.KumikoDataGrid.MinRowHeight.set -> void
+KumikoUI.Uno.KumikoDataGrid.PreviewKeyDown -> System.EventHandler<KumikoUI.Core.Input.KumikoPreviewKeyEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.PreviewKeyDownCommand.get -> System.Windows.Input.ICommand?
+KumikoUI.Uno.KumikoDataGrid.PreviewKeyDownCommand.set -> void
 KumikoUI.Uno.KumikoDataGrid.PrintAsync(KumikoUI.Core.Export.KumikoExportOptions? options = null, KumikoUI.SkiaSharp.Export.KumikoPdfOptions? pdf = null, string? jobName = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<KumikoUI.Core.Export.KumikoPrintResult>!
 KumikoUI.Uno.KumikoDataGrid.PrintCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Uno.KumikoDataGrid.PrintService.get -> KumikoUI.Core.Export.IKumikoPrintService?
@@ -227,6 +232,7 @@ static readonly KumikoUI.Uno.KumikoDataGrid.LoadMoreStateProperty -> Microsoft.U
 static readonly KumikoUI.Uno.KumikoDataGrid.LoadMoreThresholdProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.MaxRowHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.MinRowHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.PreviewKeyDownCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RefreshCommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RefreshCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RemoteSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!

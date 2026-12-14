@@ -54,6 +54,11 @@ internal static class InputMapping
         // ── Grid-wide search (#317): Ctrl/Cmd+F ──
         VirtualKey.F => KumikoKey.F,
 
+        // ── The rest of the letters, the digits and the function keys, for key bindings (#342) ──
+        >= VirtualKey.A and <= VirtualKey.Z => KumikoKeyLookup.Letter(key - VirtualKey.A),
+        >= VirtualKey.Number0 and <= VirtualKey.Number9 => KumikoKeyLookup.Digit(key - VirtualKey.Number0),
+        >= VirtualKey.F1 and <= VirtualKey.F12 => KumikoKeyLookup.Function(key - VirtualKey.F1 + 1),
+
         _ => KumikoKey.None
     };
 

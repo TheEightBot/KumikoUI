@@ -2022,6 +2022,25 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 
 Tab stops at every visible column that isn't read-only, whatever its type, unless the column sets `AllowTabStop="False"`. Tab and Shift+Tab never trap focus: with no current cell, or no further tab stop, the grid leaves the key unhandled and the host moves focus to the next control. The current cell is always scrolled fully into view, clear of the grouping panel, header, top summaries, frozen rows and columns, sticky group headers and the pinned footer. The filter popup and the column menu handle their own keys while they are open: in the menu, Up and Down move over the enabled items, Home and End go to the first and the last, a letter goes to the next item starting with it, Enter or Space chooses, and Escape, Tab or the Menu key closes it. The search panel handles its own keys while it has the keyboard (Enter and Shift+Enter: next and previous match; Escape: close).
 
+### Remapping keys
+
+Outside an edit, the keys above are a table: `KeyBindings` (on the grid and on `KumikoInputController`) maps a `KumikoShortcut` (a `KumikoKey` and its `InputModifiers`) to a `KumikoKeyCommand`. `KumikoKeyBindings.CreateDefault()` is the table the grid starts with, and behaves exactly as the fixed keys always did. A lookup is exact, so Shift+Enter and Enter are two entries (the default table lists every Shift, Control, Alt and Meta combination the grid ever accepted for a key); a change names only the combination it changes.
+
+```csharp
+// Enter moves right instead of opening the editor
+grid.KeyBindings[new KumikoShortcut(KumikoKey.Enter, InputModifiers.None)] = KumikoKeyCommand.MoveRight;
+
+// Escape no longer clears the selection: the key is left to the page
+grid.KeyBindings.Remove(new KumikoShortcut(KumikoKey.Escape, InputModifiers.None));
+
+// Ctrl+D selects all rows (letters, digits and F1 to F12 are keys too)
+grid.KeyBindings[new KumikoShortcut(KumikoKey.D, InputModifiers.Control)] = KumikoKeyCommand.SelectAll;
+```
+
+A shortcut bound to `KumikoKeyCommand.None` does nothing and is never used for typing; a shortcut that is not in the table is not a grid command, and a character typed with it still opens the editor (`Typing` trigger). `Remove` and `None` both leave the key unhandled, so the page can use it. A letter or a digit reaches the grid as a key only with Ctrl (Cmd on Apple keyboards) held; F1 to F12 always do. The commands and the keys do the same thing as before: `Activate` is Enter, `BeginEdit` F2, `ToggleSelection` Space, `DeleteRows` Delete (it still needs `AllowDeleting`), `OpenContextMenu` the Menu key.
+
+`PreviewKeyDown` (and, on both hosts, `PreviewKeyDownCommand`) is raised for every key press, after an open popup had its chance and before the cell editor and the grid: `KumikoPreviewKeyEventArgs` has the `Key`, `Character`, `Modifiers`, `IsEditing`, `CurrentCell` and the `Command` the grid would run (`None` for an unbound key and while editing). Set `Handled` to take the key: the grid and the editor never see it, and the host reports it handled. The arguments are one reused instance, so read them during the event. The editor's own keys (caret movement and the Enter, Escape and Tab rules of an open edit) are not remappable; intercept them in `PreviewKeyDown`. Take care when removing navigation keys: without them the grid can be unusable without a pointer. Remapping changes no screen-reader announcement. The Events page of both sample apps logs `PreviewKeyDown` and binds Ctrl+D.
+
 ### Keys per platform
 
 Each host captures the keyboard through a native input view, and that decides which keys arrive: a hidden `TextBox` on Uno, a `UITextInput` responder on MAUI for iOS and Mac Catalyst, an input view on MAUI for Android, and the grid's own platform view on MAUI for Windows. This table is derived from the host code (`KumikoUI.Uno/Input/InputMapping.cs`, `KumikoUI.Maui/KeyInputResponder.cs`, `KumikoUI.Maui/AndroidTextInputMapper.cs` and `KumikoUI.Maui/Input/WindowsKeyInput.cs`); the device results are in [docs/maui-verification.md](docs/maui-verification.md) and [docs/uno/verification.md](docs/uno/verification.md).

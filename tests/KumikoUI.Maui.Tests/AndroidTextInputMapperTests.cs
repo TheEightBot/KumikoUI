@@ -569,7 +569,7 @@ public class AndroidTextInputMapperTests
         var m = new M();
 
         Assert.False(m.MapKeyDown(24 /* volume up */, 0, 0, out _, out _, out _));
-        Assert.False(m.MapKeyDown(33 /* E */, M.MetaCtrlOn, 'e', out _, out _, out _));
+        Assert.False(m.MapKeyDown(33 /* E, without a shortcut modifier: typed text */, 0, 0, out _, out _, out _));
     }
 
     [Fact]

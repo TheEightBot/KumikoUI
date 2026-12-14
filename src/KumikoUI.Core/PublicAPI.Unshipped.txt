@@ -730,7 +730,10 @@ KumikoUI.Core.Input.KumikoInputController.IsRefreshingChanged -> System.EventHan
 KumikoUI.Core.Input.KumikoInputController.IsRowMenuEnabled.get -> bool
 KumikoUI.Core.Input.KumikoInputController.IsRowMenuEnabled.set -> void
 KumikoUI.Core.Input.KumikoInputController.IsSearchPanelOpen.get -> bool
+KumikoUI.Core.Input.KumikoInputController.KeyBindings.get -> KumikoUI.Core.Input.KumikoKeyBindings!
+KumikoUI.Core.Input.KumikoInputController.KeyBindings.set -> void
 KumikoUI.Core.Input.KumikoInputController.LeadingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
+KumikoUI.Core.Input.KumikoInputController.PreviewKeyDown -> System.EventHandler<KumikoUI.Core.Input.KumikoPreviewKeyEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.PullToRefreshThreshold.get -> float
 KumikoUI.Core.Input.KumikoInputController.PullToRefreshThreshold.set -> void
 KumikoUI.Core.Input.KumikoInputController.RefreshRequested -> System.EventHandler?
@@ -748,8 +751,99 @@ KumikoUI.Core.Input.KumikoInputController.SwipeItemWidth.get -> float
 KumikoUI.Core.Input.KumikoInputController.SwipeItemWidth.set -> void
 KumikoUI.Core.Input.KumikoInputController.SwipeStarting -> System.EventHandler<KumikoUI.Core.Input.KumikoSwipeStartingEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.TrailingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
+KumikoUI.Core.Input.KumikoKey.B = 25 -> KumikoUI.Core.Input.KumikoKey
 KumikoUI.Core.Input.KumikoKey.ContextMenu = 23 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.D = 26 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.Digit0 = 44 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.Digit1 = 45 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.Digit2 = 46 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.Digit3 = 47 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.Digit4 = 48 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.Digit5 = 49 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.Digit6 = 50 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.Digit7 = 51 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.Digit8 = 52 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.Digit9 = 53 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.E = 27 -> KumikoUI.Core.Input.KumikoKey
 KumikoUI.Core.Input.KumikoKey.F = 24 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.F1 = 54 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.F10 = 62 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.F11 = 63 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.F12 = 64 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.F3 = 55 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.F4 = 56 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.F5 = 57 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.F6 = 58 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.F7 = 59 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.F8 = 60 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.F9 = 61 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.G = 28 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.H = 29 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.I = 30 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.J = 31 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.K = 32 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.L = 33 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.M = 34 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.N = 35 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.O = 36 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.P = 37 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.Q = 38 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.R = 39 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.S = 40 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.T = 41 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.U = 42 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKey.W = 43 -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoKeyBindings
+KumikoUI.Core.Input.KumikoKeyBindings.Bindings.get -> System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<KumikoUI.Core.Input.KumikoShortcut, KumikoUI.Core.Input.KumikoKeyCommand>>!
+KumikoUI.Core.Input.KumikoKeyBindings.Clear() -> void
+KumikoUI.Core.Input.KumikoKeyBindings.Count.get -> int
+KumikoUI.Core.Input.KumikoKeyBindings.KumikoKeyBindings() -> void
+KumikoUI.Core.Input.KumikoKeyBindings.Remove(KumikoUI.Core.Input.KumikoShortcut shortcut) -> bool
+KumikoUI.Core.Input.KumikoKeyBindings.TryGetCommand(KumikoUI.Core.Input.KumikoShortcut shortcut, out KumikoUI.Core.Input.KumikoKeyCommand command) -> bool
+KumikoUI.Core.Input.KumikoKeyBindings.this[KumikoUI.Core.Input.KumikoShortcut shortcut].get -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyBindings.this[KumikoUI.Core.Input.KumikoShortcut shortcut].set -> void
+KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.Activate = 21 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.BeginEdit = 22 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ClearSelection = 26 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.Copy = 25 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.DeleteRows = 27 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ExtendDown = 12 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ExtendFirstCell = 29 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ExtendLastCell = 30 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ExtendLeft = 13 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ExtendPageDown = 18 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ExtendPageUp = 17 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ExtendRight = 14 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ExtendRowEnd = 16 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ExtendRowStart = 15 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ExtendUp = 11 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.MoveDown = 2 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.MoveFirstCell = 7 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.MoveLastCell = 8 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.MoveLeft = 3 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.MovePageDown = 10 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.MovePageUp = 9 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.MoveRight = 4 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.MoveRowEnd = 6 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.MoveRowStart = 5 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.MoveUp = 1 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.NextTabStop = 19 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.None = 0 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.OpenContextMenu = 28 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.PreviousTabStop = 20 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.SelectAll = 24 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoKeyCommand.ToggleSelection = 23 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoPreviewKeyEventArgs
+KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Character.get -> char?
+KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Command.get -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.CurrentCell.get -> KumikoUI.Core.Models.CellPosition
+KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Handled.get -> bool
+KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Handled.set -> void
+KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.IsEditing.get -> bool
+KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Key.get -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.KumikoPreviewKeyEventArgs() -> void
+KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Modifiers.get -> KumikoUI.Core.Input.InputModifiers
 KumikoUI.Core.Input.KumikoRowsDeleteTrigger
 KumikoUI.Core.Input.KumikoRowsDeleteTrigger.Command = 1 -> KumikoUI.Core.Input.KumikoRowsDeleteTrigger
 KumikoUI.Core.Input.KumikoRowsDeleteTrigger.Key = 0 -> KumikoUI.Core.Input.KumikoRowsDeleteTrigger
@@ -2168,3 +2262,4 @@ const KumikoUI.Core.Components.KumikoSummaryMenu.NoneKey = "SummaryNone" -> stri
 const KumikoUI.Core.Models.KumikoSource.DefaultEditableSummaryRowName = "Summaries" -> string!
 static KumikoUI.Core.Components.KumikoSummaryMenu.CreateItems(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoColumn! column) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Components.DrawnMenuItem!>!
 static KumikoUI.Core.Components.KumikoSummaryMenu.KeyFor(KumikoUI.Core.Models.SummaryType type) -> string!
+static KumikoUI.Core.Input.KumikoKeyBindings.CreateDefault() -> KumikoUI.Core.Input.KumikoKeyBindings!

@@ -33,6 +33,8 @@ internal sealed class AndroidTextInputMapper
     internal const int KeycodeDpadDown = 20;
     internal const int KeycodeDpadLeft = 21;
     internal const int KeycodeDpadRight = 22;
+    internal const int Keycode0 = 7, Keycode9 = 16; // KEYCODE_0 to KEYCODE_9 (#342)
+    internal const int KeycodeF1 = 131, KeycodeF12 = 142; // KEYCODE_F1 to KEYCODE_F12 (#342)
     internal const int KeycodeA = 29;
     internal const int KeycodeC = 31;
     internal const int KeycodeF = 34; // Ctrl+F: the grid-wide search (#317)
@@ -468,6 +470,10 @@ internal sealed class AndroidTextInputMapper
         KeycodeY when command => KumikoKey.Y,
         KeycodeZ when command => KumikoKey.Z,
         KeycodeF when command => KumikoKey.F, // #317
+        // ── The rest of the letters and the digits as shortcuts, and the function keys, for key bindings (#342) ──
+        >= KeycodeA and <= KeycodeZ when command => KumikoKeyLookup.Letter(keyCode - KeycodeA),
+        >= Keycode0 and <= Keycode9 when command => KumikoKeyLookup.Digit(keyCode - Keycode0),
+        >= KeycodeF1 and <= KeycodeF12 => KumikoKeyLookup.Function(keyCode - KeycodeF1 + 1),
         _ => null,
     };
 

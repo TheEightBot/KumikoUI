@@ -50,6 +50,13 @@ public class KeyMappingTableTests
         HostKey.X => WindowsKeyInput.X,
         HostKey.Y => WindowsKeyInput.Y,
         HostKey.Z => WindowsKeyInput.Z,
+        HostKey.D => 68,
+        HostKey.W => 87,
+        HostKey.Digit0 => 48,
+        HostKey.Digit1 => 49,
+        HostKey.F1 => 112,
+        HostKey.F5 => 116,
+        HostKey.F12 => 123,
         _ => throw new ArgumentOutOfRangeException(nameof(key)),
     };
 
@@ -79,6 +86,13 @@ public class KeyMappingTableTests
         HostKey.X => AndroidTextInputMapper.KeycodeX,
         HostKey.Y => AndroidTextInputMapper.KeycodeY,
         HostKey.Z => AndroidTextInputMapper.KeycodeZ,
+        HostKey.D => 32, // KEYCODE_D
+        HostKey.W => 51, // KEYCODE_W
+        HostKey.Digit0 => AndroidTextInputMapper.Keycode0,
+        HostKey.Digit1 => AndroidTextInputMapper.Keycode0 + 1,
+        HostKey.F1 => AndroidTextInputMapper.KeycodeF1,
+        HostKey.F5 => AndroidTextInputMapper.KeycodeF1 + 4,
+        HostKey.F12 => AndroidTextInputMapper.KeycodeF12,
         _ => throw new ArgumentOutOfRangeException(nameof(key)),
     };
 }

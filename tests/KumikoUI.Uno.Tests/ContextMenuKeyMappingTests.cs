@@ -19,17 +19,17 @@ public class ContextMenuKeyMappingTests
     }
 
     [Fact]
-    public void ShiftF10_IsTheContextMenuKey_F10AloneIsNothing()
+    public void ShiftF10_IsTheContextMenuKey_F10AloneIsF10()
     {
         Assert.Equal(KumikoKey.ContextMenu, InputMapping.ToGridKey(VirtualKey.F10, InputModifiers.Shift));
-        Assert.Equal(KumikoKey.None, InputMapping.ToGridKey(VirtualKey.F10, InputModifiers.None));
+        Assert.Equal(KumikoKey.F10, InputMapping.ToGridKey(VirtualKey.F10, InputModifiers.None));
     }
 
     [Theory]
     [InlineData(VirtualKey.Enter, KumikoKey.Enter)]
     [InlineData(VirtualKey.F2, KumikoKey.F2)]
     [InlineData(VirtualKey.A, KumikoKey.A)]
-    [InlineData(VirtualKey.Q, KumikoKey.None)]
+    [InlineData(VirtualKey.Q, KumikoKey.Q)]
     public void OtherKeys_MapAsWithoutModifiers(VirtualKey key, KumikoKey expected)
     {
         Assert.Equal(expected, InputMapping.ToGridKey(key, InputModifiers.Shift));

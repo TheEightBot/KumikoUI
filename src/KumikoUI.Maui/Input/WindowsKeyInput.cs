@@ -51,6 +51,10 @@ internal static class WindowsKeyInput
         Apps => KumikoKey.ContextMenu,
         F10 when (modifiers & InputModifiers.Shift) != 0 => KumikoKey.ContextMenu,
         F when IsShortcut(modifiers) => KumikoKey.F, // #317
+        // ── The rest of the letters and the digits as shortcuts, and the function keys, for key bindings (#342) ──
+        >= 65 and <= 90 when IsShortcut(modifiers) => KumikoKeyLookup.Letter(virtualKey - 65),
+        >= 48 and <= 57 when IsShortcut(modifiers) => KumikoKeyLookup.Digit(virtualKey - 48),
+        >= 112 and <= 123 => KumikoKeyLookup.Function(virtualKey - 111),
         _ => KumikoKey.None,
     };
 
