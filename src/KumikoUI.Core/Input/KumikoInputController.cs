@@ -2137,7 +2137,7 @@ public sealed partial class KumikoInputController
             if (x + popupWidth > scroll.ViewportWidth)
                 x = scroll.ViewportWidth - popupWidth - 4;
             if (x < 0) x = 4;
-            return new KumikoRect(x, KumikoGridGeometry.HeaderHeight(style, dataSource), column.Width, 0);
+            return new KumikoRect(x, KumikoGridGeometry.Compute(style, dataSource).ViewportHeaderBottom, column.Width, 0);
         }
 
         // Wire events
