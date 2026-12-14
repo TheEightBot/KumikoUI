@@ -201,6 +201,7 @@ public partial class LocalizationTests
         PagerRetry = "Erneut versuchen",
         FilterPageValuesOnly = "Nur Werte dieser Seite",
         RowLoading = "Wird geladen",
+        AnnounceLoading = "Wird geladen",
         FilterLoadedValuesOnly = "Nur Werte der geladenen Zeilen",
         AnnouncePageChanged = "Seite {0} von {1}, Zeilen {2} bis {3}.",
         AnnouncePageChangedUnknownTotal = "Seite {0}, Zeilen {1} bis {2}.",

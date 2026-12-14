@@ -166,6 +166,7 @@ public sealed partial class KumikoRenderer
             // the header band is drawn after it with only the pane clip.
             DrawPaneRows(ctx, dataSource, cols, f.FirstRow, f.LastRow, scroll, selection, style, pane, f.FrozenWidth,
                 editSession, f.TopSummaryHeight, f.FrozenRowCount, f.DataClip, rightLeft, rightWidth);
+            DrawFirstLoadSkeleton(ctx, f, dataSource, cols, scroll, style); // in place of the rows (#390)
             PaintHeaderBand(ctx, f, pane, cols, scroll, style, rightLeft, rightWidth);
 
             if (f.FrozenRowCount > 0)

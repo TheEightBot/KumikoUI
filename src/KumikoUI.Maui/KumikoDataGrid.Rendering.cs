@@ -70,6 +70,7 @@ public partial class KumikoDataGrid
         OnFrameRendered();
         UpdateLoadMoreIndicator(); // KumikoDataGrid.LoadMore.cs
         UpdateBusyIndicator(); // KumikoDataGrid.Busy.cs
+        AnnounceSkeleton(); // KumikoDataGrid.Skeleton.cs (#390)
     }
 
     /// <summary>

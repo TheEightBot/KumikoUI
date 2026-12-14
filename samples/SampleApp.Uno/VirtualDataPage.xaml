@@ -26,18 +26,21 @@
                 <Button Content="Row 1,500,000" Click="OnMiddleClicked" />
                 <Button Content="End" Click="OnEndClicked" />
                 <Button Content="Reload shown rows" Click="OnReloadClicked" />
+                <CheckBox Content="Skeleton rows" IsChecked="{Binding ShowSkeletonRows, ElementName=kumiko, Mode=TwoWay}" />
                 <CheckBox x:Name="failCheck" Content="Fail next range" Checked="OnFailChanged" Unchecked="OnFailChanged" />
                 <TextBlock x:Name="statusLabel" VerticalAlignment="Center" />
             </StackPanel>
         </ScrollViewer>
 
         <!-- VirtualSource (set in the code-behind): the grid asks for the row count, then only for the rows on and next to
-             the screen. Rows still to come show a placeholder bar per cell. -->
+             the screen. Rows still to come show a placeholder bar per cell; with
+             ShowSkeletonRows the bars pulse, and fill the grid until the row count is there (#390). -->
         <kumiko:KumikoDataGrid x:Name="kumiko"
                                Grid.Row="2"
                                AllowSorting="True"
                                AllowFiltering="True"
                                VirtualPageSize="100"
+                               ShowSkeletonRows="True"
                                VirtualMaxCachedPages="50"
                                RangeLoadFailed="OnRangeLoadFailed"
                                GridDescription="Two million orders"

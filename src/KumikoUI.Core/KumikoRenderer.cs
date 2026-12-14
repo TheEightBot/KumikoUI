@@ -294,6 +294,7 @@ public sealed partial class KumikoRenderer : IDisposable
         scroll.ClampOffset();
 
         _paintCache.Update(style);
+        BeginPlaceholderFrame(dataSource, style); // KumikoRenderer.Skeleton.cs (#390)
         BeginSelectionColumnFrame(selection);
         _search.BeginFrame(dataSource, selection);
         CaptureFeedback(scroll, style, groupPanelOffset);

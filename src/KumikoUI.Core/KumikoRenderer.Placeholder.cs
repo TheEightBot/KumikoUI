@@ -7,7 +7,8 @@ namespace KumikoUI.Core;
 /// <summary>The rows a virtual source has not loaded yet (#360): a neutral bar per cell, and the report of each frame's rows.</summary>
 public sealed partial class KumikoRenderer
 {
-    private readonly KumikoPaint _placeholderPaint = new() { IsAntiAlias = true };
+    private readonly KumikoPaint _placeholderPaint = new() { IsAntiAlias = true }; // colored by BeginPlaceholderFrame
+    private float _placeholderRadius;
 
     /// <summary>
     /// Draws one bar per cell instead of the row's values. No style resolver, value reader or cell renderer runs: the row
@@ -16,14 +17,16 @@ public sealed partial class KumikoRenderer
     private void DrawPlaceholderCells(IDrawingContext ctx, List<(KumikoColumn Column, float X, int OriginalIndex)> visibleCols,
         int row, float rowY, float rowHeight, ScrollState scroll, KumikoStyle style)
     {
-        _placeholderPaint.Color = style.PlaceholderRowColor;
         float height = Math.Min(style.CellFont.Size * 0.8f, rowHeight * 0.5f);
         float y = rowY + (rowHeight - height) / 2;
         foreach (var (column, columnX, index) in visibleCols)
         {
             if (column.ColumnType == KumikoColumnType.Selection) continue;
             var bar = PlaceholderBar(column, index, row, ColumnScreenX(columnX, scroll, column.Pane), y, height, style);
-            if (bar.Width > 0) ctx.FillRect(bar, _placeholderPaint);
+            if (bar.Width <= 0) continue;
+            if (_placeholderRadius > 0) ctx.FillRoundRect(bar, _placeholderRadius, _placeholderPaint);
+            else ctx.FillRect(bar, _placeholderPaint);
+            if (_skeletonAnimates) IsSkeletonAnimating = true;
         }
     }
 

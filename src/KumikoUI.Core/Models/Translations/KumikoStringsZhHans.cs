@@ -194,6 +194,7 @@ internal static class KumikoStringsZhHans
         PagerRetry = "重试",
         FilterPageValuesOnly = "仅显示本页的值",
         RowLoading = "正在加载",
+        AnnounceLoading = "正在加载",
         FilterLoadedValuesOnly = "仅显示已加载行的值",
         AnnouncePageChanged = "第 {0} 页，共 {1} 页，第 {2} 到 {3} 行。",
         AnnouncePageChangedUnknownTotal = "第 {0} 页，第 {1} 到 {2} 行。",

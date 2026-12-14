@@ -56,9 +56,6 @@ public partial class KumikoSource
         }
     }
 
-    /// <summary>Whether there are no rows because they are still to come: the row count of a virtual source (#360).</summary>
-    internal bool IsFirstLoad => RowCount == 0 && IsVirtualActive && _virtual!.IsCountPending;
-
     /// <summary>Why the view has no rows: <see cref="KumikoEmptyViewKind.NoMatches"/> when items exist and a filter is active, else <see cref="KumikoEmptyViewKind.NoItems"/>.</summary>
     internal KumikoEmptyViewKind EmptyViewKind =>
         IsFiltered && (ItemCount > 0 || IsVirtualActive) ? KumikoEmptyViewKind.NoMatches : KumikoEmptyViewKind.NoItems;

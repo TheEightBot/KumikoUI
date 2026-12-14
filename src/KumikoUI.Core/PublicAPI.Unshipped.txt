@@ -913,6 +913,7 @@ KumikoUI.Core.KumikoRenderer.HeaderCellRenderer.set -> void
 KumikoUI.Core.KumikoRenderer.IsBusy.get -> bool
 KumikoUI.Core.KumikoRenderer.IsBusy.set -> void
 KumikoUI.Core.KumikoRenderer.IsBusyIndicatorAnimating.get -> bool
+KumikoUI.Core.KumikoRenderer.IsSkeletonAnimating.get -> bool
 KumikoUI.Core.KumikoRenderer.ShowColumnMenuButton.get -> bool
 KumikoUI.Core.KumikoRenderer.ShowColumnMenuButton.set -> void
 KumikoUI.Core.KumikoRenderer.SummaryCellRenderer.get -> KumikoUI.Core.Rendering.ISummaryCellRenderer?
@@ -1225,6 +1226,8 @@ KumikoUI.Core.Models.KumikoSource.InvalidateRange(int start, int count) -> void
 KumikoUI.Core.Models.KumikoSource.InvalidateRowHeight(object! item) -> void
 KumikoUI.Core.Models.KumikoSource.InvalidateRowHeights() -> void
 KumikoUI.Core.Models.KumikoSource.IsFiltered.get -> bool
+KumikoUI.Core.Models.KumikoSource.IsLoading.get -> bool
+KumikoUI.Core.Models.KumikoSource.IsLoading.set -> void
 KumikoUI.Core.Models.KumikoSource.IsRowLoaded(int visibleRow) -> bool
 KumikoUI.Core.Models.KumikoSource.IsSearchActive.get -> bool
 KumikoUI.Core.Models.KumikoSource.ItemCount.get -> int
@@ -1244,6 +1247,8 @@ KumikoUI.Core.Models.KumikoSource.SearchMatchCount.get -> int
 KumikoUI.Core.Models.KumikoSource.SearchText.get -> string!
 KumikoUI.Core.Models.KumikoSource.SearchText.set -> void
 KumikoUI.Core.Models.KumikoSource.SetColumnVisible(KumikoUI.Core.Models.KumikoColumn! column, bool visible) -> bool
+KumikoUI.Core.Models.KumikoSource.ShowSkeletonRows.get -> bool
+KumikoUI.Core.Models.KumikoSource.ShowSkeletonRows.set -> void
 KumikoUI.Core.Models.KumikoSource.UnboundValueRequested -> System.EventHandler<KumikoUI.Core.Models.KumikoUnboundValueEventArgs!>?
 KumikoUI.Core.Models.KumikoSource.SetFilterExpression(KumikoUI.Core.Models.KumikoFilterExpression? expression) -> void
 KumikoUI.Core.Models.KumikoSource.UseCultureStrings.get -> bool
@@ -1277,6 +1282,8 @@ KumikoUI.Core.Models.KumikoStrings.AnnounceLoadMoreFailed.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceLoadMoreFailed.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceLoadMoreStarted.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceLoadMoreStarted.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceLoading.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceLoading.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceMenuItemChecked.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceMenuItemChecked.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceMenuItemDisabled.get -> string!
@@ -1585,6 +1592,12 @@ KumikoUI.Core.Models.KumikoStyle.SearchHighlightColor.get -> KumikoUI.Core.Rende
 KumikoUI.Core.Models.KumikoStyle.SearchHighlightColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.ShowEmptyView.get -> bool
 KumikoUI.Core.Models.KumikoStyle.ShowEmptyView.set -> void
+KumikoUI.Core.Models.KumikoStyle.SkeletonColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoStyle.SkeletonColor.set -> void
+KumikoUI.Core.Models.KumikoStyle.SkeletonCornerRadius.get -> float
+KumikoUI.Core.Models.KumikoStyle.SkeletonCornerRadius.set -> void
+KumikoUI.Core.Models.KumikoStyle.SkeletonHighlightColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoStyle.SkeletonHighlightColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility?

@@ -2389,6 +2389,13 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `BusyIndicatorColor` | `KumikoColor` | 0, 120, 215 | The bar's sweep and the spinner (lighter blue on Dark, yellow on HighContrast) |
 | `BusyOverlayColor` | `KumikoColor` | 255, 255, 255, 160 | The `Overlay` scrim (dark on Dark and HighContrast); the bar ignores it |
 
+| Skeleton rows | Type | Light | Meaning |
+|---|---|---|---|
+| `SkeletonColor` | `KumikoColor` | 220, 220, 220 | The bars of [skeleton rows](#skeleton-rows) (the theme's border color) |
+| `SkeletonHighlightColor` | `KumikoColor` | 237, 237, 237 | What they pulse to (halfway to the background) |
+| `SkeletonCornerRadius` | `float` | 4 | Their corner radius |
+| `PlaceholderRowColor` | `KumikoColor` | 220, 220, 220 | The plain bars of unloaded [virtual rows](#data-virtualization) while skeleton rows are off |
+
 | Icons | Type | Light | Meaning |
 |---|---|---|---|
 | `IconProvider` | `IKumikoIconProvider` | `KumikoIconProvider.Default` | Draws every built-in glyph of the grid and of its editors and filter popup (see [Icons](#icons)); never null |
@@ -3292,7 +3299,7 @@ then come with one request.
 | `RangeLoadFailed` | | A range could not be loaded: `Start`, `Count`, `Error`; a handler can set `ErrorText` |
 | `InvalidateRange(start, count)` | | Loads rows again |
 
-`KumikoStyle.PlaceholderRowColor` colors the placeholder bars. Scroll positions are `float` pixels: beyond about 16 million
+`KumikoStyle.PlaceholderRowColor` colors the placeholder bars; with `ShowSkeletonRows` they are pulsing [skeleton rows](#skeleton-rows). Scroll positions are `float` pixels: beyond about 16 million
 pixels (some 450,000 rows of the default height) the content moves in steps of 2 to 8 pixels instead of 1.
 
 In Core it is `KumikoSource.VirtualSource`, `Virtualization` (the options), `IsRowLoaded`, `InvalidateRange` and
@@ -3408,7 +3415,7 @@ public sealed class MyGridSurface : IDisposable
 }
 ```
 
-The busy indicator is part of the renderer: set `KumikoRenderer.IsBusy` to draw it (the MAUI and Uno grids drive it from their `IsBusy` and from `KumikoSource.ViewUpdatePendingChanged`; a custom host does the same itself). While `KumikoRenderer.IsBusyIndicatorAnimating` is true after a frame, request another frame about every 33 ms; stop when it is false.
+The busy indicator is part of the renderer: set `KumikoRenderer.IsBusy` to draw it (the MAUI and Uno grids drive it from their `IsBusy` and from `KumikoSource.ViewUpdatePendingChanged`; a custom host does the same itself). While `KumikoRenderer.IsBusyIndicatorAnimating` is true after a frame, request another frame about every 33 ms; stop when it is false. [Skeleton rows](#skeleton-rows) work the same with `KumikoRenderer.IsSkeletonAnimating`, about every 100 ms.
 
 ```csharp
 using KumikoUI.Core;
@@ -3579,6 +3586,19 @@ style.BusyIndicatorKind = KumikoBusyIndicatorKind.Overlay;
 kumiko.GridStyle = style; // assigning the edited style repaints
 ```
 
+### Skeleton rows
+
+During the first load a grid with no rows can show the shape of the rows to come instead: one rounded bar per cell, aligned like the column and pulsing slowly. Turn on `ShowSkeletonRows`, and set `IsLoading` while the app fetches its data:
+
+```csharp
+kumiko.ShowSkeletonRows = true;
+kumiko.IsLoading = true;
+kumiko.ItemsSource = await Task.FromResult(employees); // your own request
+kumiko.IsLoading = false;
+```
+
+They fill the data area only while there are no rows. A [`VirtualSource`](#data-virtualization) or a [`RemoteSource`](#remote-data) that has not answered yet shows them without `IsLoading`, and the rows a virtual source has not loaded are drawn as skeletons too. The empty view waits while the first rows are loading, with or without skeletons. The bars stand still under the platform's reduced-motion setting or with `KumikoStyle.EnableAnimations` false. A screen reader hears "Loading" once (`KumikoStrings.AnnounceLoading`); skeleton rows cannot be tapped or selected.
+
 ---
 
 ## Native AOT and Trimming
@@ -3747,7 +3767,7 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **Load More** | Orders loaded in batches from a simulated server (`KumikoIncrementalCollection<T>`), Automatic and Manual modes, a failed request and its retry row, sorting and totals over the loaded rows |
 | **Remote Data** | A simulated server that sorts, filters, groups and totals 5,000 orders (`RemoteSource`, `KumikoRemoteSource`), paging through row windows, server groups that load their rows when expanded, a failed request that keeps the rows, and Reload |
 | **Paging** | 1,234 orders in pages, local or from the simulated server, with the drawn pager or the app's own buttons, page and total summaries, and a failed page with its Retry |
-| **Data Virtualization** | Two million orders behind a slow pretend API (`VirtualSource`): jump anywhere, sort and filter on the server, placeholder rows, and a failed range loaded again |
+| **Data Virtualization** | Two million orders behind a slow pretend API (`VirtualSource`): jump anywhere, sort and filter on the server, skeleton rows or plain placeholders, and a failed range loaded again |
 | **Data Table** | A `DataTable` bound through its `DataView` (`KumikoUI.Data`): columns from `ColumnsFor`, rows added and deleted in code, the view's own sort and filter, and edits the table refuses |
 
 - `samples/SampleApp.Maui`: .NET MAUI (iOS, Mac Catalyst, Android, Windows).

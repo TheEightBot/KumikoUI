@@ -11,7 +11,7 @@ internal static class EmptyViewState
     /// <summary>
     /// Whether the view shows an empty view: it has no rows, the style asks for one, and no load-more row is taking the
     /// data area (the first batch of incremental loading, #318, or a "Load more" button), and the grid is not busy (#327) or
-    /// waiting for the row count of a virtual source (#360): "no data" would be wrong while the data is still coming.
+    /// waiting for its first rows (<see cref="KumikoSource.IsFirstLoad"/>): "no data" would be wrong while the data is still coming.
     /// </summary>
     public static bool IsShown(KumikoSource source, KumikoStyle style, bool isBusy) =>
         !isBusy && style.ShowEmptyView && source.RowCount == 0 && !source.IsFirstLoad && LoadMoreRowLayout.GetHeight(source, style) <= 0f;

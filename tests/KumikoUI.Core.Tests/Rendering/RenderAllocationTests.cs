@@ -136,6 +136,31 @@ public class RenderAllocationTests
         }
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SteadyState_SkeletonRows_AllocateNothing(bool firstLoad)
+    {
+        // Pulsing skeletons (#390): instead of every row during the first load, and of a virtual source's unloaded rows.
+        SynchronizationContext.SetSynchronizationContext(null);
+        var grid = CreateGrid(featured: false);
+        grid.Source.ShowSkeletonRows = true;
+        grid.Source.IsLoading = true;
+        if (firstLoad) grid.Source.SetItems(Array.Empty<object>());
+        else grid.Source.VirtualSource = new SilentVirtualSource();
+        long clock = 0;
+        grid.Renderer.BusyClock = () => clock;
+        void Frame(IDrawingContext ctx)
+        {
+            clock += 100;
+            grid.Render(ctx);
+        }
+        MeasureSteadyState(Frame);
+        if (!firstLoad) grid.Scroll.OffsetY = 50_000 * grid.Style.RowHeight;
+        Assert.Equal(0, MeasureSteadyState(Frame));
+        Assert.True(grid.Renderer.IsSkeletonAnimating);
+    }
+
     private sealed class BadgeGroupHeaderRenderer : IGroupHeaderRenderer
     {
         private readonly KumikoPaint _badge = new() { Color = new KumikoColor(30, 120, 220) };
