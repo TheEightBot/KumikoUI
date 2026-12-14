@@ -121,6 +121,7 @@ public sealed class KumikoExportSnapshot
         var entries = BuildEntries(view, allItems, rowLayout, summaries && !all && selected == null, layout, selected);
 
         var columns = new List<KumikoExportColumn>(gridColumns.Count + 2);
+        if (layout == KumikoExportGroupLayout.Columns && !all) AddKeysOfPinnedRows(source, entries);
         if (layout == KumikoExportGroupLayout.Columns && !all)
         {
             for (int level = 0; level < source.GroupDescriptions.Count; level++)
@@ -141,6 +142,21 @@ public sealed class KumikoExportSnapshot
 
     private static ExportEntry[] BuildEntries(ViewSnapshot? view, System.Collections.IList? allItems, bool rowLayout,
         bool summaries, KumikoExportGroupLayout layout, HashSet<object>? selected)
+    /// <summary>Pinned rows are outside every group (#356): give them the keys of the groups their items belong to.</summary>
+    private static void AddKeysOfPinnedRows(KumikoSource source, ExportEntry[] entries)
+    {
+        var descriptions = source.GroupDescriptions;
+        if (descriptions.Count == 0) return;
+        for (int i = 0; i < entries.Length; i++)
+        {
+            if (entries[i] is not { Kind: KumikoExportRowKind.Data, Group: null, Item: { } item }) continue;
+            ExportGroup? group = null;
+            for (int level = 0; level < descriptions.Count; level++)
+                group = new ExportGroup(level, source.GetGroupKeyText(descriptions[level], item), group);
+            entries[i] = new ExportEntry(KumikoExportRowKind.Data, 0, item, group, null);
+        }
+    }
+
     {
         var entries = new List<ExportEntry>(view?.ViewIndices.Count ?? allItems?.Count ?? 0);
 
