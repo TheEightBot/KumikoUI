@@ -33,12 +33,7 @@ public partial class KumikoDataGrid
     public static readonly DependencyProperty GridHintProperty =
         DependencyProperty.Register(
             nameof(GridHint), typeof(string), typeof(KumikoDataGrid),
-            new PropertyMetadata(null, (d, _) =>
-            {
-                var grid = (KumikoDataGrid)d;
-                grid.UpdateSemanticTreeTexts();
-                grid.RaiseAccessibilityHintChanged();
-            }));
+            new PropertyMetadata(null, (d, _) => ((KumikoDataGrid)d).RaiseAccessibilityHintChanged()));
 
     /// <summary>
     /// Accessible hint for screen readers. Null (the default) lets the grid describe itself: the row and
@@ -111,6 +106,7 @@ public partial class KumikoDataGrid
 
     private void RaiseAccessibilityHintChanged()
     {
+        UpdateSemanticTreeTexts(); // its grid has the empty view's text too
         string hint = GetAccessibilityHint();
         if (hint == _lastAccessibilityHint) return;
         string previous = _lastAccessibilityHint;
