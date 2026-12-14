@@ -257,6 +257,7 @@ public sealed class KumikoViewState : INotifyPropertyChanged
         Combination = filter.Combination,
     };
 
+        PredefinedFilters = filter.PredefinedFilters is { } names ? new List<string>(names) : null,
     private static KumikoFilterConditionLayoutState? Copy(KumikoFilterConditionLayoutState? condition) =>
         condition is null ? null : new KumikoFilterConditionLayoutState
         {
