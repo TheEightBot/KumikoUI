@@ -186,7 +186,8 @@ public sealed partial class KumikoHitTester
         }
 
         // Check if in top summary area
-        if (adjustedY >= bands.HeaderBottom && adjustedY < bands.DataAreaTop)
+        if (adjustedY >= bands.TopSummaryBottom && adjustedY < bands.DataAreaTop) return NewRowHit(); // at the top (#348)
+        if (adjustedY >= bands.HeaderBottom && adjustedY < bands.TopSummaryBottom)
         {
             return new KumikoHitInfo { Region = HitRegion.TableSummaryRow, ContentX = effectiveContentX, ContentY = contentY };
         }
@@ -226,11 +227,18 @@ public sealed partial class KumikoHitTester
                 return new KumikoHitInfo { Region = HitRegion.LoadMoreRow, ContentX = effectiveContentX, ContentY = contentY };
         }
 
-        // Unpinned bottom summary rows scroll with the content, directly after the last row.
+        // The new-item row at the bottom (#348) comes after the load-more row
+        if (dataSource is { IsNewRowShown: true, NewRowPosition: KumikoNewRowPosition.Bottom } && adjustedY >= scrollingRowsTop)
+        {
+            float newRowTop = NewRowLayout.GetTop(dataSource, style, dataAreaTop, scroll.OffsetY);
+            if (adjustedY >= newRowTop && adjustedY < newRowTop + style.RowHeight) return NewRowHit();
+        }
+
+        // Unpinned bottom summary rows scroll with the content, after the other bands below the last row.
         if (pinnedFooterHeight == 0 && bottomSummaryCount > 0)
         {
-            float rowsHeight = rowLayout.IsUniform(style) ? totalRows * style.RowHeight : (float)rowLayout.GetTotalHeight(style);
-            float bottomSummaryTop = dataAreaTop + rowsHeight - scroll.OffsetY + loadMoreHeight;
+            float bottomSummaryTop = LoadMoreRowLayout.GetTop(dataSource!, style, dataAreaTop, scroll.OffsetY)
+                + KumikoGridGeometry.BottomSummaryOffset(style, dataSource!);
             if (adjustedY >= bottomSummaryTop && adjustedY < bottomSummaryTop + bottomSummaryCount * style.SummaryRowHeight)
             {
                 return new KumikoHitInfo { Region = HitRegion.TableSummaryRow, ContentX = effectiveContentX, ContentY = contentY };
@@ -245,6 +253,10 @@ public sealed partial class KumikoHitTester
                 ContentX = effectiveContentX, ContentY = contentY,
             };
         }
+
+        // The new-item row is one band with the columns of the grid (#348)
+        KumikoHitInfo NewRowHit() => HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, NewRowLayout.RowIndex,
+            columns, scroll, frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset) with { Region = HitRegion.NewItemRow };
 
         int row;
 

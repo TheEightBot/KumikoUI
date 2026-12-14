@@ -253,6 +253,7 @@ public sealed partial class KumikoRenderer : IDisposable
     {
         var stats = ShowFrameStats ? FrameStats : null;
         stats?.BeginFrame();
+        BeginReadOnlyFrame(style, editSession); // KumikoRenderer.ReadOnly.cs
 
         var columns = dataSource.Columns;
 
@@ -264,7 +265,7 @@ public sealed partial class KumikoRenderer : IDisposable
         float groupPanelOffset = _frame.Bands.GroupPanelHeight;
 
         // Compute top summary height
-        float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
+        float topSummaryHeight = _frame.Bands.TopBandsHeight; // with the new-item row at the top (#348)
         float bottomSummaryHeight = dataSource.BottomSummaryCount * style.SummaryRowHeight;
 
         // Compute drag handle offsets
@@ -291,10 +292,9 @@ public sealed partial class KumikoRenderer : IDisposable
         scroll.ContentWidth = _layout.GetContentWidth(columns) + handleOffset + rightHandleWidth;
         // Rows of varying height (#320) are measured now, with the frame's widths, before the extent is known.
         float filterPanelHeight = KumikoGridGeometry.FilterPanelHeight(style, dataSource); // #374
-        MeasureRowHeights(ctx, dataSource, scroll, style, groupPanelOffset, topSummaryHeight, bottomSummaryHeight + filterPanelHeight);
+        MeasureRowHeights(ctx, dataSource, scroll, style);
         float loadMoreHeight = LoadMoreRowLayout.GetHeight(dataSource, style); // the load-more row (#318)
-        scroll.ContentHeight = _layout.GetContentHeight(dataSource, style)
-            + groupPanelOffset + topSummaryHeight + bottomSummaryHeight + loadMoreHeight + filterPanelHeight;
+        scroll.ContentHeight = KumikoGridGeometry.GetContentHeight(style, dataSource);
         scroll.ClampOffset();
 
         _paintCache.Update(style);
@@ -356,6 +356,8 @@ public sealed partial class KumikoRenderer : IDisposable
         DrawSwipedRow(ctx, dataSource, scroll, selection, style, editSession, f.TopSummaryHeight, f.FrozenRowCount,
             f.FrozenWidth); // KumikoRenderer.Swipe.cs (#329)
 
+        DrawNewRow(ctx, f, dataSource, scroll, selection, style, editSession); // KumikoRenderer.NewRow.cs (#348)
+
         // ── Full-width bands, then the overlays ──
         PaintFullWidthBands(ctx, f, dataSource, scroll, style);
         PaintOverlays(ctx, f, dataSource, columns, scroll, style, dragColumnIndex, dragColumnScreenX, dragRowIndex,
@@ -386,6 +388,18 @@ public sealed partial class KumikoRenderer : IDisposable
                 groupPanelOffset, dataAreaTop, frozenRowCount, frozenRowHeight, pinnedBandBottom,
                 scrollClipLeft, scrollClipLeft + scrollClipWidth, adjustedViewportHeight - pinnedFooterHeight));
         }
+        if (editSession is { IsRowEditing: true })
+        {
+            // A row being edited as a whole (#351, KumikoRenderer.RowEdit.cs)
+            float rowsBottom = adjustedViewportHeight - KumikoGridGeometry.PinnedBottomHeight(style, dataSource);
+            DrawEditingRowIndicator(ctx, editSession, rows, scroll, style, groupPanelOffset, dataAreaTop, frozenRowCount,
+                pinnedBandBottom, rowsBottom);
+            if (editSession.RowErrorColumn is { } errorColumn && GetEditorCellBounds(
+                    new CellPosition(editSession.RowEditIndex, dataSource.ToColumnIndex(dataSource.GetDisplayIndex(errorColumn))), rows, scroll, style,
+                    groupPanelOffset, dataAreaTop, frozenRowCount, frozenRowHeight, pinnedBandBottom,
+                    scrollClipLeft, scrollClipLeft + scrollClipWidth, rowsBottom) is { } errorBounds)
+                editSession.DrawRowValidation(ctx, errorBounds);
+        }
         editSession?.DrawEditor(ctx);
         _inputController?.DrawFilterRowEditor(ctx, scroll, style, dataSource); // #343
 
@@ -413,7 +427,8 @@ public sealed partial class KumikoRenderer : IDisposable
         float groupPanelOffset, float dataAreaTop, int frozenRowCount, float frozenRowHeight, float scrollingRowsTop,
         float scrollPaneLeft, float scrollPaneRight, float dataAreaBottom)
     {
-        if (!cell.IsValid) return null;
+        bool isNewRow = cell.Row == NewRowLayout.RowIndex && _newRowBand.Height > 0; // #348
+        if (!cell.IsValid && !isNewRow) return null;
 
         // The column's layout this frame; absent when it is scrolled out horizontally or hidden.
         var match = Find(_frozenCols, cell.Column) ?? Find(_scrollableCols, cell.Column) ?? Find(_rightFrozenCols, cell.Column);
@@ -423,6 +438,8 @@ public sealed partial class KumikoRenderer : IDisposable
         float width = found.Column.Width;
         if (found.Column.Pane == ColumnFreezeMode.None && (x + width <= scrollPaneLeft || x >= scrollPaneRight))
             return null;
+        if (isNewRow)
+            return new KumikoRect(x, _newRowBand.Y + groupPanelOffset, width, _newRowBand.Height);
 
         float y = rows.GetRowY(cell.Row, dataAreaTop, scroll.OffsetY, style);
         float height = rows.GetRowHeight(cell.Row, style);
@@ -447,7 +464,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
     /// <summary>
     /// The style of one cell: the cell resolver's values over the column's <see cref="KumikoColumn.CellStyle"/>,
-    /// with the row resolver's text color and font under both. With no resolver override this is the column's
+    /// then the read-only style of a locked cell (#358), with the row resolver's text color and font under all. With no resolver override this is the column's
     /// own style; otherwise the values are composed into one instance reused for every cell, so the column's
     /// style and the resolvers' results (which may be shared or cached) are never modified. It is valid only
     /// while the cell is drawn.
@@ -456,16 +473,17 @@ public sealed partial class KumikoRenderer : IDisposable
     {
         var columnStyle = col.CellStyle;
         var cellStyle = style.CellStyleResolver != null && dataItem != null ? style.CellStyleResolver(dataItem, col) : null;
+        var lockedStyle = ResolveReadOnlyStyle(dataItem, col);
         bool rowOverrides = rowStyle != null && (rowStyle.TextColor != null || rowStyle.Font.HasValue);
-        if (cellStyle == null && !rowOverrides)
+        if (cellStyle == null && lockedStyle == null && !rowOverrides)
             return columnStyle;
 
         var effective = _effectiveCellStyle;
-        effective.BackgroundColor = cellStyle?.BackgroundColor ?? columnStyle?.BackgroundColor;
-        effective.TextColor = cellStyle?.TextColor ?? columnStyle?.TextColor ?? rowStyle?.TextColor;
-        effective.Font = cellStyle?.Font ?? columnStyle?.Font ?? rowStyle?.Font;
-        effective.Padding = cellStyle?.Padding ?? columnStyle?.Padding;
-        effective.TextAlignment = cellStyle?.TextAlignment ?? columnStyle?.TextAlignment;
+        effective.BackgroundColor = cellStyle?.BackgroundColor ?? columnStyle?.BackgroundColor ?? lockedStyle?.BackgroundColor;
+        effective.TextColor = cellStyle?.TextColor ?? columnStyle?.TextColor ?? lockedStyle?.TextColor ?? rowStyle?.TextColor;
+        effective.Font = cellStyle?.Font ?? columnStyle?.Font ?? lockedStyle?.Font ?? rowStyle?.Font;
+        effective.Padding = cellStyle?.Padding ?? columnStyle?.Padding ?? lockedStyle?.Padding;
+        effective.TextAlignment = cellStyle?.TextAlignment ?? columnStyle?.TextAlignment ?? lockedStyle?.TextAlignment;
         return effective;
     }
 
@@ -914,6 +932,7 @@ public sealed partial class KumikoRenderer : IDisposable
             // Skip rendering content for the cell being edited (editor draws on top)
             if (editSession != null && editSession.IsCellBeingEdited(row, origIdx))
                 continue;
+            if (row < 0 && !ShowsInNewRow(col)) continue; // KumikoRenderer.NewRow.cs
 
             var renderer = col.CustomCellRenderer ?? GetCellRenderer(col.ColumnType);
             TrackInteractive(renderer);

@@ -72,5 +72,10 @@ public enum HitRegion
     /// <summary>The filter panel at the bottom of the grid (#374, see <see cref="KumikoUI.Core.Models.KumikoStyle.FilterPanelVisibility"/>), outside its button.</summary>
     FilterPanel,
     /// <summary>The button of the filter panel that clears every filter.</summary>
-    FilterPanelClearAll
+    FilterPanelClearAll,
+    /// <summary>
+    /// The new-item row (#348, see <see cref="Models.KumikoSource.NewRowPosition"/>). It is not a row of the view, so the
+    /// hit's row index is -1.
+    /// </summary>
+    NewItemRow
 }

@@ -114,6 +114,55 @@ public class RenderAllocationTests
         Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
 
+    [Fact]
+    public void SteadyState_ReadOnlyCellStyle_AllocatesNothing()
+    {
+        // Every other row locked by a per-cell rule and drawn in the read-only style (#358).
+        var grid = CreateGrid(featured: true);
+        var edit = new KumikoUI.Core.Editing.EditSession { CellReadOnlyResolver = static (item, _) => ((Row)item).Code % 2 == 0 };
+        grid.Style.ReadOnlyCellStyle = new KumikoCellStyle { TextColor = KumikoColor.Gray };
+
+        Assert.Equal(0, MeasureSteadyState(ctx =>
+            grid.Renderer.Render(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, editSession: edit)));
+    }
+
+    [Fact]
+    public void SteadyState_RowBeingEdited_AllocatesNothing()
+    {
+        // The bar of the edited row, and the message of a refused row at its cell (#351).
+        var grid = CreateGrid(featured: true);
+        var edit = new KumikoUI.Core.Editing.EditSession { RowEditMode = KumikoUI.Core.Editing.KumikoRowEditMode.Row };
+        edit.RowValidating += (_, e) => e.Result = KumikoUI.Core.Editing.CellValidationResult.Error("no");
+        int column = grid.Source.Columns.ToList().FindIndex(c => c.ColumnType == KumikoColumnType.Boolean);
+        int row = Enumerable.Range(0, 50).First(r => !grid.Source.IsNonDataRow(r));
+        edit.ToggleBooleanCell(row, column, grid.Source.Columns[column], grid.Source);
+        Assert.True(edit.IsRowEditing);
+        Assert.False(edit.CommitRowEdit(grid.Source));
+
+        Assert.Equal(0, MeasureSteadyState(ctx =>
+            grid.Renderer.Render(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, editSession: edit)));
+    }
+
+    [Theory]
+    [InlineData(KumikoNewRowPosition.Top, false)]
+    [InlineData(KumikoNewRowPosition.Top, true)]
+    [InlineData(KumikoNewRowPosition.Bottom, false)]
+    [InlineData(KumikoNewRowPosition.Bottom, true)]
+    public void SteadyState_NewItemRow_AllocatesNothing(KumikoNewRowPosition position, bool pending)
+    {
+        // The placeholder, and the cells of the item being added (#348).
+        var grid = CreateGrid(featured: false);
+        grid.Source.NewRowPosition = position;
+        grid.Source.SetItems(new List<object> { grid.Source.GetItem(0), grid.Source.GetItem(1) });
+        var edit = new KumikoUI.Core.Editing.EditSession();
+        var item = grid.Source.GetItem(0);
+        edit.AddingNewItem += (_, e) => e.NewItem = item;
+        Assert.Equal(pending, pending && edit.BeginAddNew(grid.Source));
+
+        Assert.Equal(0, MeasureSteadyState(ctx =>
+            grid.Renderer.Render(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, editSession: edit)));
+    }
+
     private sealed class BarSummaryRenderer : ISummaryCellRenderer
     {
         private readonly KumikoPaint _bar = new() { Color = new KumikoColor(200, 0, 0) };

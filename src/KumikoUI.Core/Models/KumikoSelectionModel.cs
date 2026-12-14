@@ -88,8 +88,16 @@ public sealed partial class KumikoSelectionModel
     /// Move the current cell to a visible row and column. An out-of-range row clears it. Does not change the
     /// selection.
     /// </summary>
-    public void SetCurrentCell(int row, int column)
+    public void SetCurrentCell(int row, int column) => TrySetCurrentCell(row, column);
+
+    /// <summary>
+    /// <see cref="SetCurrentCell"/>; false when a row edit (#351) refused to let the current cell leave its row (see
+    /// <see cref="CommitRowEditBeforeLeaving"/>).
+    /// </summary>
+    private bool TrySetCurrentCell(int row, int column)
     {
+        if (!CommitRowEditBeforeLeaving(ref row)) return false;
+        _isNewRowCurrent = false; // KumikoSelectionModel.NewRow.cs
         var previous = _currentCell;
         _currentKey = row >= 0 ? Source.GetRowKey(row) : null;
         if (_currentKey == null)
@@ -104,6 +112,7 @@ public sealed partial class KumikoSelectionModel
         }
 
         if (!previous.Equals(_currentCell)) CurrentCellChanged?.Invoke(this, EventArgs.Empty);
+        return true;
     }
 
     // ── Selection ──
@@ -226,7 +235,9 @@ public sealed partial class KumikoSelectionModel
         if (row < 0 || row >= Source.RowCount) return;
 
         // The current cell moves first, so SelectionChanged reports where it now is.
-        SetCurrentCell(row, _currentCell.IsValid ? _currentCell.Column : 0);
+        if (!TrySetCurrentCell(row, _currentCell.IsValid ? _currentCell.Column : 0)) return;
+        row = _currentCell.Row; // committing a row edit may have moved it
+        if (row < 0) return;
 
         // SelectOnRowClick off: a tap only moves the current cell (the check boxes select)
         if (tap && !SelectOnRowClick) return;
@@ -364,9 +375,9 @@ public sealed partial class KumikoSelectionModel
             return;
         }
 
-        SetCurrentCell(row, col);
+        if (!TrySetCurrentCell(row, col)) return;
         if (totalRows > 0)
-            HandleRowSelectionByKey(row, shift, false);
+            HandleRowSelectionByKey(_currentCell.Row, shift, false);
     }
 
     // ── View changes ──

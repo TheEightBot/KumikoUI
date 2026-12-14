@@ -48,6 +48,7 @@ public partial class KumikoDataGrid
         // which would double-fire on Windows (where CharacterReceived bubbles up from the focused
         // proxy to the grid, which would deliver every character twice).
         KeyDown -= OnKeyDown; KeyDown += OnKeyDown;
+        LostFocus -= OnGridLostFocus; LostFocus += OnGridLostFocus; // KumikoDataGrid.RowEdit.cs
 
         // ── Text-input proxy and adapter (see KumikoDataGrid.Editing.cs) ──
         AttachInputProxy();
@@ -63,6 +64,7 @@ public partial class KumikoDataGrid
     private void DetachInputHandlers()
     {
         KeyDown -= OnKeyDown;
+        LostFocus -= OnGridLostFocus;
 
         // Detach the hidden TextBox proxy's events (see KumikoDataGrid.Editing.cs).
         TeardownInputProxy();

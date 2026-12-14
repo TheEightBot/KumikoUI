@@ -31,8 +31,7 @@ public sealed partial class KumikoRenderer
     /// anchoring) or finishing a pending programmatic scroll, within a per-frame budget (spec #102 §7.1). Does nothing
     /// with uniform rows. A steady frame (every visible row measured and current) allocates nothing.
     /// </summary>
-    private void MeasureRowHeights(IDrawingContext ctx, KumikoSource source, ScrollState scroll, KumikoStyle style,
-        float groupPanelOffset, float topSummaryHeight, float bottomSummaryHeight)
+    private void MeasureRowHeights(IDrawingContext ctx, KumikoSource source, ScrollState scroll, KumikoStyle style)
     {
         var rows = source.RowLayout;
         if (!rows.BeginFrame(style, source.Columns)) return;
@@ -67,8 +66,7 @@ public sealed partial class KumikoRenderer
             {
                 if (targeted)
                     offset = KumikoScroller.GetRowOffsetY(source, style, scroll, pending!.Value.Row, pending.Value.Position);
-                offset = ClampMeasureOffset(offset, source, scroll, style, groupPanelOffset, topSummaryHeight,
-                    bottomSummaryHeight);
+                offset = ClampMeasureOffset(offset, source, scroll, style);
 
                 float viewport = KumikoScroller.GetScrollableRowsViewportHeight(scroll, style, source);
                 int first = Math.Max(frozen, rows.GetScrollRowAt(offset, style));
@@ -104,11 +102,9 @@ public sealed partial class KumikoRenderer
     }
 
     /// <summary>The offset clamped as the frame will clamp it, with the heights known now.</summary>
-    private static float ClampMeasureOffset(float offset, KumikoSource source, ScrollState scroll, KumikoStyle style,
-        float groupPanelOffset, float topSummaryHeight, float bottomSummaryHeight)
+    private static float ClampMeasureOffset(float offset, KumikoSource source, ScrollState scroll, KumikoStyle style)
     {
-        float content = KumikoGridGeometry.HeaderHeight(style, source) + RowsHeight(source, style) + groupPanelOffset + topSummaryHeight
-            + bottomSummaryHeight + LoadMoreRowLayout.GetHeight(source, style);
+        float content = KumikoGridGeometry.GetContentHeight(style, source);
         float max = Math.Max(0, content + scroll.BottomInset - scroll.ViewportHeight);
         return Math.Clamp(offset, 0, max);
     }

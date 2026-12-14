@@ -20,6 +20,7 @@ public sealed partial class EditSession
             _editMode = value;
             if (value == KumikoEditMode.Form && _isEditing && (_editDataSource == null || !CommitEdit(_editDataSource)))
                 CancelEdit();
+            if (value == KumikoEditMode.Form) EndRowEditNow(); // EditSession.Row.cs
         }
     }
     private KumikoEditMode _editMode;

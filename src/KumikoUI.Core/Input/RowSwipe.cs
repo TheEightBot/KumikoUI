@@ -147,9 +147,9 @@ internal sealed class RowSwipe
         out KumikoRect rowRect, out KumikoRect visible)
     {
         var rows = source.RowLayout;
-        float topSummaries = source.TopSummaryCount * style.SummaryRowHeight;
-        float dataTop = Layout.KumikoGridGeometry.HeaderHeight(style, source) + topSummaries;
-        float groupPanel = Layout.KumikoGridGeometry.Compute(style, source).GroupPanelHeight;
+        var bands = KumikoGridGeometry.Compute(style, source);
+        float dataTop = bands.DataAreaTop;
+        float groupPanel = bands.GroupPanelHeight;
         float bottom = scroll.ViewportHeight - groupPanel -
                        Layout.KumikoGridGeometry.PinnedBottomHeight(style, source);
         float top = row < source.EffectiveFrozenRowCount ? dataTop : dataTop + rows.GetFrozenHeight(style);

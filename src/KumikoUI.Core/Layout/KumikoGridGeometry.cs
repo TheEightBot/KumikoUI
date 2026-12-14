@@ -6,12 +6,15 @@ namespace KumikoUI.Core.Layout;
 /// The grid's fixed bands above the rows, computed in one place from the style and the source, so the renderer, the hit
 /// tester, the input controller, the scroller and the popups agree on where the header ends and the data area starts.
 /// From the top of the viewport: the grouping panel (while grouping), the header bands (#346), the column headers, the
-/// filter row (#343, when shown), the top summary rows, then the data area. A value type that reads only counts and style heights: computing it is cheap and allocates nothing.
+/// filter row (#343, when shown), the top summary rows, the new-item row (#348, when it is at the top), then the data area.
+/// After the last row, scrolling with the rows: the load-more row (#318), the new-item row (when it is at the bottom),
+/// the bottom summary rows (unless pinned). Fixed at the bottom of the viewport: the pinned bottom summary rows, then the
+/// filter panel (#374). A value type that reads only counts and style heights: computing it is cheap and allocates nothing.
 /// </summary>
 /// <remarks>
 /// The header and summary edges are measured from the bottom of the grouping panel, the coordinate space the renderer
-/// draws in and the hit tester's adjusted y; the <c>Viewport</c> members add the panel. New header bands go here, never
-/// into the callers.
+/// draws in and the hit tester's adjusted y; the <c>Viewport</c> members add the panel. New bands, above or below
+/// the rows, go here, never into the callers.
 /// </remarks>
 internal readonly struct KumikoGridGeometry
 {
@@ -30,8 +33,14 @@ internal readonly struct KumikoGridGeometry
     /// <summary>Bottom of the whole header band (the filter row included), where the top summary rows start.</summary>
     public float HeaderBottom { get; private init; }
 
-    /// <summary>Bottom of the top summary rows, where the data area (frozen rows first) starts.</summary>
+    /// <summary>Bottom of the top summary rows, where the new-item row starts when it is at the top.</summary>
+    public float TopSummaryBottom { get; private init; }
+
+    /// <summary>Bottom of the bands above the rows, where the data area (frozen rows first) starts.</summary>
     public float DataAreaTop { get; private init; }
+
+    /// <summary>Height of the bands between the header and the data area: the top summary rows and the new-item row at the top.</summary>
+    public float TopBandsHeight => DataAreaTop - HeaderBottom;
 
     /// <summary>The header band's bottom in viewport coordinates, grouping panel included.</summary>
     public float ViewportHeaderBottom => GroupPanelHeight + HeaderBottom;
@@ -51,6 +60,26 @@ internal readonly struct KumikoGridGeometry
     public static float PinnedBottomHeight(KumikoStyle style, KumikoSource? source) =>
         style.GetPinnedBottomSummaryHeight(source?.BottomSummaryCount ?? 0) + FilterPanelHeight(style, source);
 
+    /// <summary>Height of the new-item row (#348) when it is shown at <paramref name="position"/>; 0 otherwise.</summary>
+    public static float NewRowHeight(KumikoStyle style, KumikoSource? source, KumikoNewRowPosition position) =>
+        source is { IsNewRowShown: true } && source.NewRowPosition == position ? style.RowHeight : 0f;
+
+    /// <summary>How far below the last row's bottom the new-item row starts when it is at the bottom: after the load-more row.</summary>
+    public static float NewRowOffset(KumikoStyle style, KumikoSource source) => LoadMoreRowLayout.GetHeight(source, style);
+
+    /// <summary>How far below the last row's bottom the unpinned bottom summary rows start: after the load-more row and the new-item row.</summary>
+    public static float BottomSummaryOffset(KumikoStyle style, KumikoSource source) =>
+        NewRowOffset(style, source) + NewRowHeight(style, source, KumikoNewRowPosition.Bottom);
+
+    /// <summary>
+    /// Height of everything there is to scroll over: every band above, between and below the rows, fixed or not, and the
+    /// rows as laid out now. The vertical extent of the renderer and of a scroll before the first frame.
+    /// </summary>
+    public static float GetContentHeight(KumikoStyle style, KumikoSource source) =>
+        Compute(style, source).ViewportDataAreaTop + LoadMoreRowLayout.GetRowsHeight(source, style)
+        + BottomSummaryOffset(style, source) + source.BottomSummaryCount * style.SummaryRowHeight
+        + FilterPanelHeight(style, source);
+
     /// <summary>The bands for <paramref name="source"/> drawn with <paramref name="style"/>.</summary>
     /// <param name="style">The band heights.</param>
     /// <param name="source">Grouping, header bands and summary rows; null for a grid with none.</param>
@@ -60,6 +89,7 @@ internal readonly struct KumikoGridGeometry
         float columnHeaderTop = source is { BandDepth: > 0 and var bandDepth } ? bandDepth * Math.Max(0f, style.BandHeaderHeight) : 0f;
         float columnHeaderBottom = columnHeaderTop + style.HeaderHeight;
         float headerBottom = columnHeaderBottom + filterRow;
+        float topSummaryBottom = headerBottom + (source?.TopSummaryCount ?? 0) * style.SummaryRowHeight;
         return new KumikoGridGeometry
         {
             GroupPanelHeight = source is { IsGroupingActive: true } ? style.GroupPanelHeight : 0f,
@@ -67,7 +97,8 @@ internal readonly struct KumikoGridGeometry
             ColumnHeaderBottom = columnHeaderBottom,
             FilterRowHeight = filterRow,
             HeaderBottom = headerBottom,
-            DataAreaTop = headerBottom + (source?.TopSummaryCount ?? 0) * style.SummaryRowHeight,
+            TopSummaryBottom = topSummaryBottom,
+            DataAreaTop = topSummaryBottom + NewRowHeight(style, source, KumikoNewRowPosition.Top),
         };
     }
 

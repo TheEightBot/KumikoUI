@@ -10,7 +10,7 @@ namespace KumikoUI.Core.Editing;
 public sealed class KumikoEditFormRequestedEventArgs : EventArgs
 {
     /// <summary>Initializes the event data.</summary>
-    /// <param name="rowIndex">The view row the trigger fired on.</param>
+    /// <param name="rowIndex">The view row the trigger fired on, or -1 for the new-item row.</param>
     /// <param name="columnIndex">The index of the cell's column in <see cref="KumikoSource.Columns"/>.</param>
     /// <param name="column">The cell's column.</param>
     /// <param name="item">The row's data item.</param>
@@ -24,7 +24,7 @@ public sealed class KumikoEditFormRequestedEventArgs : EventArgs
         DataSource = dataSource ?? throw new ArgumentNullException(nameof(dataSource));
     }
 
-    /// <summary>The view row the trigger fired on.</summary>
+    /// <summary>The view row the trigger fired on, or -1 for the new-item row (<see cref="IsNewItem"/>).</summary>
     public int RowIndex { get; }
 
     /// <summary>The index of the cell's column in <see cref="KumikoSource.Columns"/>.</summary>
@@ -35,6 +35,12 @@ public sealed class KumikoEditFormRequestedEventArgs : EventArgs
 
     /// <summary>The row's data item, the one the form edits.</summary>
     public object Item { get; }
+
+    /// <summary>
+    /// Whether <see cref="Item"/> is a new record from the new-item row (<see cref="KumikoSource.NewRowPosition"/>): create
+    /// the form with <c>isNewItem</c>, which adds it when it saves.
+    /// </summary>
+    public bool IsNewItem { get; init; }
 
     /// <summary>The source the row belongs to.</summary>
     public KumikoSource DataSource { get; }

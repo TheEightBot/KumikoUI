@@ -202,6 +202,8 @@ public partial class KumikoDataGrid
             _androidTextInput.FinishComposingText();
             InvalidateSurface();
         }
+        if (!gainFocus)
+            Dispatcher.Dispatch(() => { if (_androidInputView is not { IsFocused: true }) OnKeyboardFocusLeft(); }); // KumikoDataGrid.RowEdit.cs
     }
 
     // ── The input connection ──────────────────────────────────────

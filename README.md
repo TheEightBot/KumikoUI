@@ -1653,6 +1653,19 @@ A column's `EditTriggers` overrides the grid's (#6); `null`, the default, inheri
 
 Read-only columns (`IsReadOnly="True"`) never open an editor or toggle.
 
+### Read-only cells
+
+Whether a cell may be edited often depends on its row. `CellReadOnlyResolver` (a host property, also on `EditSession`) is called with the row's item and the column, and returns true for a cell that must not be edited:
+
+```csharp
+kumiko.CellReadOnlyResolver = (item, column) =>
+    item is Employee { IsActive: false } && column.PropertyName is "Salary" or "Department";
+
+kumiko.GridStyle.ReadOnlyCellStyle = new KumikoCellStyle { TextColor = KumikoColor.Gray }; // optional
+```
+
+A cell is editable only when neither the grid's `IsReadOnly`, nor the column's, nor the resolver locks it (`EditSession.IsCellReadOnly(item, column)` is the combined answer). No edit path gets around it: taps, F2, Enter, typing, Tab, check boxes, the row menu's Edit and the fields of an [edit form](#editing-in-a-form). Tab skips the locked cells; when the next 50 rows have nothing to edit, it moves to the next row instead of searching on. `ReadOnlyCellStyle` draws locked cells differently, under the cell resolver's and the column's own style and over the row resolver's, and a screen reader hears "read only" on them. The resolver is asked at each edit attempt, so it follows the item without further calls, and for every visible cell on every frame once a `ReadOnlyCellStyle` is set: keep it cheap. It does not disable action buttons, does not keep a row from being deleted, and does not close an editor that is already open.
+
 ### Input masks, validators and formatters
 
 The editor of a Text or Numeric column can take a fixed format (#376). `EditorMask` is a small pattern language: `#` is a digit, `A` a letter, `*` any character, `\` makes the next character a literal (`\#` is a '#'), and every other character is a literal. The editor inserts the literals itself while the user types, pastes or commits an input-method composition (`555` then `1` is `555-1` in `###-####`), drops characters that do not fit the next position, and Backspace over a literal deletes the input character before it. While editing, unfilled positions are drawn with `EditorMaskPromptChar` (default `_`) in the placeholder color; the prompt is drawing only and never part of the text.
@@ -1731,6 +1744,50 @@ An open edit belongs to its item and column, not a row number. If rows move unde
 
 `CellBeginEdit`, `CellEndEdit` and `CellValueChanged` report an edit; `CellValueChanged` is raised after `CellEndEdit`, and only for a value that was written.
 
+### Editing a row as a whole
+
+By default every cell commits on its own. With `RowEditMode="Row"` the edited cells of a row are kept or discarded together, so a rule can look at several of them:
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Employees}" RowEditMode="Row" />
+```
+
+```csharp
+kumiko.RowValidating += (_, e) =>
+{
+    if (e.Item is Employee { IsActive: true, Salary: <= 0 })
+    {
+        e.Result = CellValidationResult.Error("An active employee needs a salary");
+        e.ErrorColumn = kumiko.Columns.First(c => c.PropertyName == "Salary");
+    }
+};
+kumiko.RowEditEnded += (_, e) =>
+    Console.WriteLine(e.Committed ? $"Save {e.Item}: {e.Changes.Count} changes" : "Taken back");
+```
+
+The first value written to an item opens the row edit; a bar in `EditingRowIndicatorColor` marks the row. Cells are still converted, checked and written one by one, with their events, so the item holds the new values when `RowValidating` runs. The row commits when the current cell moves to another row (by key, tap or code), on Ctrl/Cmd+Enter, on `CommitRowEdit()`, before the grid sorts, filters, groups or deletes other rows, when `ItemsSource` is replaced, and, with `CommitRowEditOnFocusLoss` (the default), when the keyboard focus leaves the grid (not on iOS and Mac Catalyst, where the grid is not told). Tab stays in the row up to its last tab stop. A refused row stays in edit: the current cell moves to `ErrorColumn` (the last changed cell when null) with the message, and the key, tap or sort that asked for the commit does not happen. A warning is shown once and accepted by the next commit.
+
+Escape with no open editor, or `CancelRowEdit()`, takes every change back; Escape in an open editor still cancels that cell only. An item that implements `IEditableObject` (a `DataRowView` does) gets one `BeginEdit` and one `EndEdit` or `CancelEdit` per row, and an `EndEdit` that throws refuses the row with its message; other items get the old values written back. `CellValueChanged` is raised per cell while the row is still open and not for a cancel, so save in `RowEditEnded` (or `RowEditEndedCommand`) instead.
+
+A sort from code moves the row and the edit follows it. When the row leaves the view (a filter from code, a collapsed group), the edit commits, or is taken back if the row is refused; when the item is removed from the collection, or the row is deleted, it is taken back. Making the grid read-only takes it back too. `RowValidating` and `RowEditEnded` are also raised when an [edit form](#editing-in-a-form) saves, in either mode.
+
+### Adding rows in the grid
+
+`NewRowPosition` shows a row that adds an item in place, after the last row (`Bottom`) or fixed above the first one (`Top`):
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Employees}" NewRowPosition="Bottom" />
+```
+
+```csharp
+kumiko.AddingNewItem += (_, e) => e.NewItem = new Employee { Department = "Sales", IsActive = true };
+kumiko.NewItemCommitted += (_, e) => Console.WriteLine($"Store {e.Item}, at {e.SourceIndex}");
+```
+
+A tap on the row, or Enter, F2, Space or typing with the keyboard on it, raises `AddingNewItem` for the item and its initial values; without a handler the grid calls the parameterless constructor of the collection's item type (through reflection, so set `NewItem` under Native AOT and full trimming). The first editable cell opens, and Enter or Tab goes on to the next one; Space or a tap toggles a check box. The item is a [row edit](#editing-a-row-as-a-whole) of its own in either `RowEditMode`, and **is not in the collection** until the row commits: after Enter or Tab on the last cell, on Ctrl/Cmd+Enter or `CommitRowEdit()`, or on leaving the row. Then `RowValidating` runs (its `RowIndex` is -1), the item is added once to the end of `ItemsSource`, `RowEditEnded` and `NewItemCommitted` (and `NewItemCommittedCommand`) are raised, the new row takes its place in the sort order, and the keyboard is on the new-item row again. A refused item stays in the row with its message. Escape with no open editor, or `CancelRowEdit()`, drops the item, and so does leaving the row before anything was entered. `BeginAddNew()` starts an item from a button.
+
+With the keyboard, Down from the last row or Ctrl/Cmd+End reaches a bottom row, and Up from the first row or Ctrl/Cmd+Home a top one. The row is not a row of the view: it is not counted, selected, exported, searched or summarized. It is hidden while nothing can be added: in a read-only grid, and when `ItemsSource` is not a writable, resizable `IList` (an array, a read-only collection, a query, a [remote source](#remote-data), a `DataView`, which must create its rows itself). With `EditMode="Form"` it opens a form for the new record instead.
+
 ### Editing in a form
 
 On a phone, editing a wide record cell by cell is slow. With `EditMode="Form"` the edit triggers (a double tap, Enter, F2, typing, the row menu's Edit) open the current row's record in a form built from the columns instead of a cell editor: one labeled native editor per visible column, then Cancel and Save. On MAUI the form is a modal page pushed with the grid's `Navigation` (so the grid must be in a page of a window); on Uno it is a `ContentDialog` in the grid's `XamlRoot`. Boolean cells still toggle in place.
@@ -1749,7 +1806,7 @@ kumiko.EditFormClosed += (_, e) =>
     Console.WriteLine(e.Committed ? $"Saved {e.Form.Item}" : "Canceled");
 ```
 
-The fields come from the visible columns, in on-screen order: text and template columns get a text box, numeric columns a number box, Boolean columns a check box (three-state ones a three-way choice on MAUI), date, date-time and time columns native pickers, and combo box and picker columns a list of their `EditorItems`. Image, progress bar, selection and action-button columns are left out. A field is read-only when its column or the grid is, or when its property has no setter. Save converts every changed field in the grid's `Culture`, runs the grid's `CellValidator` (with the record's row, or -1 for a new one) and writes all of them as one change: one view rebuild, `IEditableObject.BeginEdit`/`EndEdit` around it when the record implements it, then the record's own validation (`IDataErrorInfo`, `INotifyDataErrorInfo`). A refused field shows its message under the editor and nothing is written; a warning is shown once and accepted on a second Save. After a save `CellValueChanged` is raised once per changed field, so code that saves on that event saves form edits too. Cancel writes nothing. In the form, Tab moves between fields, Return in a text field (MAUI) or Enter (Uno) saves, Escape (Uno) or the Android back button cancels; the first editable field takes the focus, every editor carries its field's label for screen readers, and "Saved" or the first error is announced. The titles and buttons come from `KumikoStrings` (`EditFormTitle`, `EditFormNewTitle`, `EditFormSave`, `EditFormCancel`).
+The fields come from the visible columns, in on-screen order: text and template columns get a text box, numeric columns a number box, Boolean columns a check box (three-state ones a three-way choice on MAUI), date, date-time and time columns native pickers, and combo box and picker columns a list of their `EditorItems`. Image, progress bar, selection and action-button columns are left out. A field is read-only when its column or the grid is, or when its property has no setter. Save converts every changed field in the grid's `Culture`, runs the grid's `CellValidator` (with the record's row, or -1 for a new one) and writes all of them as one change: one view rebuild, `IEditableObject.BeginEdit`/`EndEdit` around it when the record implements it, then the record's own validation (`IDataErrorInfo`, `INotifyDataErrorInfo`) and `RowValidating`. A refused field shows its message under the editor and nothing is written; a warning is shown once and accepted on a second Save. After a save `CellValueChanged` is raised once per changed field, so code that saves on that event saves form edits too. Cancel writes nothing. In the form, Tab moves between fields, Return in a text field (MAUI) or Enter (Uno) saves, Escape (Uno) or the Android back button cancels; the first editable field takes the focus, every editor carries its field's label for screen readers, and "Saved" or the first error is announced. The titles and buttons come from `KumikoStrings` (`EditFormTitle`, `EditFormNewTitle`, `EditFormSave`, `EditFormCancel`).
 
 The form is a host-neutral model, `KumikoEditForm` (`Item`, `IsNewItem`, `Fields`, `TryCommit`, `Cancel`, `SaveCommand`, `CancelCommand`); each `KumikoEditFormField` has `Label`, `Kind`, `IsReadOnly`, the pending `Value` (and `Text`, `SelectedChoiceIndex`, `Choices`) and `Error`. To lay the fields out yourself, set `EditFormTemplate`: its content replaces the generated fields, with the form as its `BindingContext` (MAUI) or `DataContext` (Uno), and the page or dialog keeps its title and buttons. To show your own UI instead (a side panel, a Shell route), handle `EditFormOpening`, set `Handled` and commit or cancel `e.Form` yourself; `Cancel` shows no form at all.
 
@@ -1762,6 +1819,26 @@ kumiko.EditFormOpening += (_, e) =>
         Console.WriteLine($"{invalid[0].Label}: {invalid[0].Error}");
 };
 ```
+
+### Undo and redo
+
+With `IsUndoEnabled` the grid remembers committed cell edits, and Ctrl/Cmd+Z takes them back:
+
+```csharp
+kumiko.IsUndoEnabled = true;
+
+using (kumiko.EditSession.UndoStack.BeginGroup("Discount")) // several edits, one step
+{
+    // edits committed here, and changes given to UndoStack.Record, undo together
+}
+
+kumiko.Undo();
+kumiko.Redo();
+```
+
+A step is one committed cell or check box, one saved [edit form](#editing-in-a-form) or, with `RowEditMode="Row"`, one [row](#editing-a-row-as-a-whole). Steps refer to the item and the column, so they still work after sorting, filtering or grouping; the restored cell becomes current and scrolls into view. Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z redoes, until a new edit is made; while a text editor is open, the keys undo its typing instead. `Undo()`, `Redo()`, `UndoCommand` and `RedoCommand` are for toolbar buttons, with `CanUndo` and `CanRedo`, and `MaxUndoDepth` (100) limits the history. `CellValueChanged` is raised for each restored cell, with its `Item`, so an app that saves on that event saves it; `RowValidating` and `RowEditEnded` are not raised.
+
+A cell is left alone when its item or column is gone, when it is read-only now or when something else changed it since the edit, and on redo also when validation refuses the value. `EditSession.UndoStack.Applied` reports the changed and the skipped cells with the reason. Adding and deleting rows is not undone. `UndoStack.Record` adds changes your code has already written to the items. The history holds on to the items in it, and is cleared when `ItemsSource` is replaced, when the collection raises a reset (a `DataView` does when its sort or filter changes), and when the grid is detached.
 
 ### Deleting rows
 
@@ -2071,13 +2148,16 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 | Home / End | First / last cell in the row; with Ctrl, first / last cell in the grid | Caret to the start / end |
 | Page Up / Page Down | Move one page of rows | Commit and move |
 | Tab / Shift+Tab | Next / previous tab stop, opening its editor when the column's triggers allow; past the last (first) one, the key is left to the page so focus moves on | Commit and move to the next / previous tab stop |
+| Ctrl/Cmd+Enter | Commit the [row edit](#editing-a-row-as-a-whole) that is open (`RowEditMode="Row"`) | Commit the cell and the row, staying on the cell (`RowEditMode="Row"`) |
 | Enter | Run the first action button of an action cell, toggle a Boolean cell, toggle a group header, or open the editor (`F2Key` trigger); otherwise left to the page | Commit and move down (and keep editing when `DismissKeyboardOnEnter` is false) |
 | F2 | Toggle a Boolean cell or open the editor (`F2Key` trigger) | |
-| Escape | Clear the selection and the current cell; with nothing to clear, left to the page | Cancel the edit |
+| Escape | Take back the open [row edit](#editing-a-row-as-a-whole); otherwise clear the selection and the current cell; with nothing to clear, left to the page | Cancel the edit |
 | Space | Toggle a Boolean cell, toggle a group header, or toggle the current row's selection | Types a space |
 | Ctrl+A | Select all rows | Select all text |
 | Delete, Cmd+Backspace on Apple keyboards | Delete the selected rows when `AllowDeleting` is true, after `RowsDeleting` (see [Deleting rows](#deleting-rows)); otherwise left to the page | Delete the character after the caret |
 | Ctrl/Cmd+C | Copy the selected rows (see [Copying rows](#copying-rows)) | Copy the selected text |
+| Ctrl/Cmd+Z | Undo the last committed edit (with `IsUndoEnabled`, see [Undo and redo](#undo-and-redo)); with nothing to undo, left to the page | Undo typing |
+| Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z | Redo the last undone edit (with `IsUndoEnabled`) | Redo typing |
 | Menu key, Shift+F10 | Open the column menu of the current cell's column (with `IsColumnMenuEnabled`, see [Column menu](#column-menu)); otherwise left to the page | |
 | Ctrl/Cmd+F | Open the search panel, or return to it, when `AllowSearchPanel` is true; otherwise left to the page ([Searching](#searching)) | Commit the edit and open the search panel (when `AllowSearchPanel` is true) |
 | Ctrl/Cmd+Shift+F | Go to the [filter row](#filter-row) when it is shown; otherwise left to the page | Commit the edit and go to the filter row |
@@ -2300,7 +2380,7 @@ style.RowStyleResolver = item =>
 kumiko.GridStyle = style;
 ```
 
-`KumikoCellStyle` has `BackgroundColor`, `TextColor`, `Font`, `Padding` and `TextAlignment`; `KumikoRowStyle` has `BackgroundColor`, `TextColor` and `Font` (a row's height comes from `RowHeightMode` and `RowHeightResolver`, see [Row height](#row-height)). Every member is nullable, and null means "no override". A cell's style is composed from the cell resolver, then the column's `CellStyle`, then the row resolver's text color and font, then the grid style; the row resolver's background is drawn behind unselected rows. Resolvers run for every visible cell on every frame, so return cached instances rather than allocating new ones where you can.
+`KumikoCellStyle` has `BackgroundColor`, `TextColor`, `Font`, `Padding` and `TextAlignment`; `KumikoRowStyle` has `BackgroundColor`, `TextColor` and `Font` (a row's height comes from `RowHeightMode` and `RowHeightResolver`, see [Row height](#row-height)). Every member is nullable, and null means "no override". A cell's style is composed from the cell resolver, then the column's `CellStyle`, then `ReadOnlyCellStyle` for a [read-only cell](#read-only-cells), then the row resolver's text color and font, then the grid style; the row resolver's background is drawn behind unselected rows. Resolvers run for every visible cell on every frame, so return cached instances rather than allocating new ones where you can.
 
 ### KumikoStyle reference
 
@@ -2444,6 +2524,8 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `ScrollBarTrackColor` | `KumikoColor` | 0, 0, 0, 20 | Track, drawn only while the bar is expanded |
 | `RefreshIndicatorColor` | `KumikoColor?` | null (`AccentColor`) | The pull-to-refresh arrow and spinner ([Pull to refresh](#pull-to-refresh)); yellow on HighContrast |
 | `RefreshIndicatorBackgroundColor` | `KumikoColor` | white | The pull-to-refresh indicator's disc (58, 58, 62 on Dark, black on HighContrast) |
+| `NewRowBackgroundColor`, `NewRowTextColor` | `KumikoColor?` | null (`BackgroundColor`, `EmptyViewTextColor`) | The new-item row and its text ([Adding rows in the grid](#adding-rows-in-the-grid)) |
+| `EditingRowIndicatorColor` | `KumikoColor?` | null (`AccentColor`) | The bar at the leading edge of the row in edit ([Editing a row as a whole](#editing-a-row-as-a-whole)); yellow on HighContrast |
 
 | Empty view | Type | Light | Meaning |
 |---|---|---|---|
@@ -2472,6 +2554,7 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 |---|---|---|---|
 | `CellStyleResolver` | `Func<object, KumikoColumn, KumikoCellStyle?>?` | null | Per-cell overrides from the row item and column |
 | `RowStyleResolver` | `Func<object, KumikoRowStyle?>?` | null | Per-row overrides from the row item |
+| `ReadOnlyCellStyle` | `KumikoCellStyle?` | null | Cells that `CellReadOnlyResolver` locks ([Read-only cells](#read-only-cells)) |
 
 ---
 
@@ -2530,6 +2613,10 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `ClipboardCopyIncludesHeaders` | `bool` | false | Ctrl/Cmd+C starts the copied text with the column headers. |
 | `RenderMode` | `KumikoRenderMode` | `Auto` | The drawing surface; `ActiveRenderMode` reports the one in use. MAUI: `Auto` rasterizes on the GPU (`SKGLView`) on Android and Mac Catalyst and on the CPU (`SKCanvasView`) on iOS and Windows; `Hardware` (the GPU view) and `Software` ask for one. Uno: `Auto` draws through Uno's GPU-backed `SKCanvasElement` on the Skia-rendered heads and through `SKXamlCanvas` elsewhere; `Hardware` and `Software` ask for one. |
 | `IsReadOnly` | `bool` | false | True refuses every edit, Boolean toggle and Tab stop; combines with `KumikoColumn.IsReadOnly`. |
+| `CellReadOnlyResolver` | `Func<object, KumikoColumn, bool>?` | null | True for a cell that must not be edited ([Read-only cells](#read-only-cells)); bindable. |
+| `RowEditMode`, `CommitRowEditOnFocusLoss`, `RowEditEndedCommand` | `KumikoRowEditMode`, `bool`, `ICommand?` | `Cell`, true, null | Keep or discard the edited cells of a row together ([Editing a row as a whole](#editing-a-row-as-a-whole)); bindable. |
+| `NewRowPosition`, `NewItemCommittedCommand` | `KumikoNewRowPosition`, `ICommand?` | `None`, null | The row that adds an item in place ([Adding rows in the grid](#adding-rows-in-the-grid)); bindable. |
+| `IsUndoEnabled`, `MaxUndoDepth` | `bool`, `int` | false, 100 | Undo and redo of committed edits ([Undo and redo](#undo-and-redo)); bindable. `CanUndo`, `CanRedo`, `UndoCommand` and `RedoCommand` are read-only. |
 | `AllowSorting`, `AllowFiltering` | `bool` | true | False stops header-tap sorting, or hides and disables the header filter icons; a grid-level false wins over the column's setting. |
 | `IsColumnMenuEnabled` | `bool` | false | The grid's own column menu on a header right click or long press, the header menu button and the Menu key ([Column menu](#column-menu)). |
 | `ShowColumnMenuButton` | `bool` | false | A menu button (three dots) in every header that opens the column menu with a tap; shown while `IsColumnMenuEnabled` is on. |

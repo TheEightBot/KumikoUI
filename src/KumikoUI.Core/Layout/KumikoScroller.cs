@@ -349,13 +349,7 @@ public static class KumikoScroller
     /// <param name="style">Row, header, summary and drag handle sizes.</param>
     public static void RefreshContentExtents(ScrollState scroll, KumikoSource source, KumikoStyle style)
     {
-        float summaries = source.BottomSummaryCount * style.SummaryRowHeight;
-        var rows = source.RowLayout;
-        float rowsHeight = rows.IsUniform(style)
-            ? source.RowCount * style.RowHeight
-            : (float)rows.GetTotalHeight(style);
-        scroll.ContentHeight = KumikoGridGeometry.Compute(style, source).ViewportDataAreaTop + rowsHeight + summaries
-            + LoadMoreRowLayout.GetHeight(source, style) + KumikoGridGeometry.FilterPanelHeight(style, source);
+        scroll.ContentHeight = KumikoGridGeometry.GetContentHeight(style, source);
 
         var (leftHandle, rightHandle) = GetHandleWidths(style);
         float width = 0;

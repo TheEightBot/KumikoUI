@@ -354,6 +354,9 @@ public class RowMenuTests
         var readOnlyGrid = Grid(configure: x => x.Edit.IsReadOnly = true);
         Assert.DoesNotContain(KumikoRowMenuItems.Edit, OpenMenu(readOnlyGrid).Items.Select(i => i.Key));
 
+        var lockedCell = Grid(configure: x => x.Edit.CellReadOnlyResolver = (_, column) => column.PropertyName == "City"); // #358
+        Assert.DoesNotContain(KumikoRowMenuItems.Edit, OpenMenu(lockedCell).Items.Select(i => i.Key));
+
         var noEditor = Grid(configure: x => x.City.EditTriggers = EditTrigger.None);
         Assert.DoesNotContain(KumikoRowMenuItems.Edit, OpenMenu(noEditor).Items.Select(i => i.Key));
 

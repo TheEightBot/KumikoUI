@@ -632,6 +632,8 @@ public sealed partial class KumikoSource : IDisposable
     /// <summary>Show <paramref name="items"/>: the bound items, or a remote result's rows (#359).</summary>
     private void SetItemsCore(IEnumerable items)
     {
+        ItemsReplacing?.Invoke(); // an open row edit commits first (#351)
+        ItemsForgotten?.Invoke(); // and the undo history ends (#363)
         _detached = false;
         CaptureOwner();
         _needsResync = false;
@@ -695,6 +697,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         if (_disposed || _detached) return;
         _detached = true;
+        ItemsForgotten?.Invoke();
         UnsubscribeFromColumns();
         UnsubscribeFromCollection();
         UnsubscribeFromItemPropertyChanged();
@@ -740,6 +743,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        ItemsForgotten?.Invoke();
         _incremental?.OnDisposed(); // cancels a batch in flight (#318)
         _remote?.OnDisposed();      // cancels the requests in flight (#359)
         _localItems = _itemsArgument = null;
@@ -827,6 +831,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         if (_disposed || _detached) return;
         if (IsForeignThreadChange()) return; // rejected (throws) or marshaled to the source's thread (#410)
+        if (e.Action == NotifyCollectionChangedAction.Reset && !ReferenceEquals(e, s_bindingListReset)) ItemsForgotten?.Invoke();
         ContentVersion++;
         _collectionVersion++;
         // A view over the bound collection must follow it now; a view over a copy of the items (one built while
@@ -2372,6 +2377,7 @@ public sealed partial class KumikoSource : IDisposable
     /// </summary>
     internal string GetCachedCellText(int visibleRow, object item, KumikoColumn column, out object? value)
     {
+        if (visibleRow < 0) return GetNewRowCellText(item, column, out value); // KumikoSource.NewRow.cs (#348)
         var cache = column.TextCache;
         if (cache == null || !cache.IsCurrentFor(this, column, _textLayoutVersion))
             column.TextCache = cache = new CellTextCache(this, column, _textLayoutVersion, _textFrozenRows + _textRingSize);

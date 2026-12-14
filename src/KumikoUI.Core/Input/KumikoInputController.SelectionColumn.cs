@@ -53,7 +53,7 @@ public sealed partial class KumikoInputController
         if (_pressRegion != HitRegion.Cell || _pressColumnIndex != hit.ColumnIndex || _pressRowIndex != hit.RowIndex ||
             dataSource.IsNonDataRow(hit.RowIndex) || selection.Mode == KumikoSelectionMode.None)
             return true;
-        if (!CommitEditBeforeViewChange(dataSource, selection)) return true;
+        if (!CommitEditBeforeViewChange(dataSource, selection, hit.RowIndex)) return true;
 
         selection.SetCurrentCell(hit.RowIndex, CurrentColumnForBoxClick(selection, dataSource, hit.ColumnIndex));
         selection.HandleCheckBoxToggle(hit.RowIndex, (e.Modifiers & InputModifiers.Shift) != 0);

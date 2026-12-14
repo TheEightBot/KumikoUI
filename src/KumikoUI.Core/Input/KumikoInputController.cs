@@ -568,6 +568,8 @@ public sealed partial class KumikoInputController
         // panel, top summaries, frozen rows, pinned footer), so PageUp/PageDown never skip unseen rows.
         int pageSize = KumikoScroller.GetPageRowCount(dataSource, style, scroll, selection.CurrentCell.Row, e.Key != KumikoKey.PageUp);
 
+        if (_editSession != null) selection.FollowRowEdits(_editSession); // KumikoInputController.RowEdit.cs
+
         // ── Editing-mode key handling ──
         if (_editSession != null && _editSession.IsEditing)
         {
@@ -581,6 +583,7 @@ public sealed partial class KumikoInputController
                 Redraw();
                 return;
             }
+            if (TryHandleRowEditKey(e, scroll, selection, style, dataSource)) return; // Ctrl/Cmd+Enter (#351)
 
             switch (e.Key)
             {
@@ -633,7 +636,7 @@ public sealed partial class KumikoInputController
                     KumikoKey.Home or KumikoKey.End or KumikoKey.PageUp or KumikoKey.PageDown:
                     // A navigation key the editor leaves alone moves the selection, which ends the edit: a
                     // refused commit keeps the editor open and the selection where it is.
-                    if (!CommitEditBeforeViewChange(dataSource, selection))
+                    if (!CommitEditBeforeViewChange(dataSource, selection, selection.CurrentCell.Row))
                     {
                         e.Handled = true;
                         return;
@@ -653,6 +656,8 @@ public sealed partial class KumikoInputController
 
         // ── Normal-mode key handling ──
 
+        if (TryHandleUndoKey(e, scroll, selection, style, dataSource)) return;    // Ctrl/Cmd+Z, Y (#363)
+        if (TryHandleRowEditKey(e, scroll, selection, style, dataSource)) return; // Ctrl/Cmd+Enter, Escape (#351)
         TryLoadMoreFromKey(e, selection, dataSource); // past the last row: the load-more row (#318)
 
         // Group header row keyboard navigation
@@ -1245,7 +1250,7 @@ public sealed partial class KumikoInputController
         HitRegion.HeaderFilterIcon or HitRegion.GroupChevron or HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove
             or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.FilterRowOperator or HitRegion.FilterRowClear => KumikoCursor.Hand,
         HitRegion.FilterPanelClearAll when !target.IsNone => KumikoCursor.Hand,
-        HitRegion.Cell or HitRegion.LoadMoreRow when !target.IsNone => KumikoCursor.Hand,
+        HitRegion.Cell or HitRegion.LoadMoreRow or HitRegion.NewItemRow when !target.IsNone => KumikoCursor.Hand,
         _ => KumikoCursor.Default,
     };
 
@@ -1277,6 +1282,8 @@ public sealed partial class KumikoInputController
                 return new FeedbackTarget(HitRegion.GroupHeaderRow, row, -1, -1, -1);
             case HitRegion.LoadMoreRow when IsLoadMoreRowActionable(dataSource):
                 return new FeedbackTarget(HitRegion.LoadMoreRow, -1, -1, -1, -1);
+            case HitRegion.NewItemRow when _editSession is { IsNewItemPending: false }: // #348
+                return new FeedbackTarget(HitRegion.NewItemRow, -1, -1, -1, -1);
             case HitRegion.Cell when column?.ColumnType == KumikoColumnType.Selection && row >= 0 &&
                                      row < dataSource.RowCount && !dataSource.IsNonDataRow(row):
                 // The whole cell is the box's target, unless the mode has no selection
@@ -1480,6 +1487,13 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (hit.Region == HitRegion.NewItemRow)
+        {
+            TapNewRow(e, hit, scroll, selection, style, dataSource); // KumikoInputController.NewRow.cs (#348)
+            e.Handled = true;
+            return;
+        }
+
         if (hit.Region == HitRegion.HeaderFilterIcon && hit.Column != null)
         {
             if (_pressRegion == HitRegion.HeaderFilterIcon && _pressColumnIndex == hit.ColumnIndex &&
@@ -1552,7 +1566,7 @@ public sealed partial class KumikoInputController
 
             // If editing, click outside editor → commit and continue to select. A refused commit keeps the
             // editor open with its message, and the selection where it is.
-            if (!CommitEditBeforeViewChange(dataSource, selection))
+            if (!CommitEditBeforeViewChange(dataSource, selection, hit.RowIndex))
             {
                 e.Handled = true;
                 return;
@@ -1781,7 +1795,7 @@ public sealed partial class KumikoInputController
         if (hit.Region != HitRegion.Cell || hit.RowIndex < 0) return;
 
         // An open edit is committed first; a refused commit keeps the editor and the selection
-        if (!CommitEditBeforeViewChange(dataSource, selection))
+        if (!CommitEditBeforeViewChange(dataSource, selection, hit.RowIndex))
         {
             e.Handled = true;
             return;
@@ -2206,16 +2220,19 @@ public sealed partial class KumikoInputController
     /// <summary>
     /// Commit an open edit before a gesture that changes the view (sort, filter, grouping, reorder), as
     /// desktop grids do. Returns false when the value is invalid: the editor stays open showing the error and
-    /// the caller skips the gesture, so the input is not lost.
+    /// the caller skips the gesture, so the input is not lost. An open row edit (#351) commits too, unless the gesture
+    /// is about a cell of that row (<paramref name="targetRow"/>, -1 for none).
     /// </summary>
-    private bool CommitEditBeforeViewChange(KumikoSource dataSource, KumikoSelectionModel selection)
+    private bool CommitEditBeforeViewChange(KumikoSource dataSource, KumikoSelectionModel selection, int targetRow = -1)
     {
-        if (_editSession == null || !_editSession.IsEditing) return true;
+        if (_editSession == null) return true;
+        selection.FollowRowEdits(_editSession);
+        if (!_editSession.IsEditing) return CommitRowEditBefore(dataSource, selection, targetRow);
 
         bool committed = _editSession.CommitEdit(dataSource);
         selection.IsEditing = _editSession.IsEditing;
         Redraw();
-        return committed;
+        return committed && CommitRowEditBefore(dataSource, selection, targetRow);
     }
 
     /// <summary>
@@ -2239,8 +2256,9 @@ public sealed partial class KumikoInputController
     private static KumikoRect GetInteractiveCellBounds(
         int row, int col, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
-        float groupPanelOffset = KumikoGridGeometry.Compute(style, dataSource).GroupPanelHeight;
-        float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
+        var bands = KumikoGridGeometry.Compute(style, dataSource);
+        float groupPanelOffset = bands.GroupPanelHeight;
+        float topSummaryHeight = bands.TopBandsHeight;
         var cell = GetCellScreenBounds(row, col, scroll, style, dataSource.Columns, groupPanelOffset, topSummaryHeight, dataSource);
         float padding = dataSource.Columns[col].CellStyle?.Padding ?? style.CellPadding;
         return new KumikoRect(cell.X + padding, cell.Y, cell.Width - padding * 2, cell.Height);
@@ -2276,6 +2294,7 @@ public sealed partial class KumikoInputController
 
         var column = dataSource.Columns[col];
         if (column.IsReadOnly || _editSession.IsReadOnly) return false;
+        if (_editSession.IsLockedByResolver(dataSource, row, column)) return false; // #358
 
         // An interactive cell (action buttons) is acted on, never edited
         if (GetInteractiveRenderer(column) != null) return false;
@@ -2302,8 +2321,9 @@ public sealed partial class KumikoInputController
         }
 
         // Calculate cell bounds on screen (accounting for group panel offset and top summaries)
-        float groupPanelOffset = KumikoGridGeometry.Compute(style, dataSource).GroupPanelHeight;
-        float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
+        var bands = KumikoGridGeometry.Compute(style, dataSource);
+        float groupPanelOffset = bands.GroupPanelHeight;
+        float topSummaryHeight = bands.TopBandsHeight;
         var cellBounds = GetCellScreenBounds(row, col, scroll, style, dataSource.Columns, groupPanelOffset, topSummaryHeight, dataSource);
         if (cellBounds.Width <= 0 || cellBounds.Height <= 0) return false;
 
@@ -2371,7 +2391,7 @@ public sealed partial class KumikoInputController
     {
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(dataSource);
-        if (_editSession != null && _editSession.IsEditing) return true;
+        if (_editSession != null && (_editSession.IsEditing || _editSession.IsRowEditing)) return true;
         if (_activeFilterPopup != null || _columnChooser != null) return true; // Tab moves through the popup (#325, #335)
         if (_filterRowColumn != null) return NextFilterCell(_filterRowColumn, backwards ? -1 : 1, dataSource) != null; // #343
         return FindNextTabStop(selection.CurrentCell, dataSource, backwards ? -1 : 1).IsValid;
@@ -2409,6 +2429,8 @@ public sealed partial class KumikoInputController
                 nextInRow = c;
         }
         if (firstStop < 0) return CellPosition.Invalid;
+        if (_editSession?.CellReadOnlyResolver != null) // tab stops differ per row (KumikoInputController.TabStops.cs)
+            return FindNextUnlockedTabStop(from, dataSource, direction, direction > 0 ? firstStop : lastStop);
 
         int totalRows = dataSource.RowCount;
         int row = from.Row;
@@ -2433,10 +2455,15 @@ public sealed partial class KumikoInputController
         ScrollState scroll, KumikoStyle style, int direction)
     {
         var target = FindNextTabStop(selection.CurrentCell, dataSource, direction);
+        // Leaving the row commits its row edit; a refused one keeps the current cell, on the cell in error (#351)
+        var targetKey = target.IsValid ? dataSource.GetRowKey(target.Row) : null;
+        bool leavesRowEdit = _editSession is { IsRowEditing: true } && !ReferenceEquals(_editSession.RowEditItem, targetKey);
+        if (!CommitEditBeforeViewChange(dataSource, selection, target.IsValid ? target.Row : -1)) return true;
+        if (leavesRowEdit && targetKey != null) target = new CellPosition(dataSource.IndexOfRowKey(targetKey), target.Column);
         if (!target.IsValid) return false;
 
         selection.CurrentCell = target;
-        selection.HandleRowSelectionByKey(target.Row, false, false);
+        selection.HandleRowSelectionByKey(selection.CurrentCell.Row, false, false);
         EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
         return true;
     }
@@ -2459,7 +2486,7 @@ public sealed partial class KumikoInputController
     /// <summary>
     /// Whether <paramref name="cell"/> is an editable Boolean data cell that a tap or Space may toggle: there is
     /// an edit session, the column is a Boolean column that is not read-only and whose edit triggers are not
-    /// <see cref="EditTrigger.None"/>.
+    /// <see cref="EditTrigger.None"/>, and no per-cell rule (<see cref="EditSession.CellReadOnlyResolver"/>) locks it.
     /// </summary>
     private bool CanToggleBooleanCell(CellPosition cell, KumikoSource dataSource)
     {
@@ -2467,7 +2494,8 @@ public sealed partial class KumikoInputController
         if (cell.Row >= dataSource.RowCount || dataSource.IsNonDataRow(cell.Row)) return false;
         var column = ColumnAt(dataSource, cell.Column);
         return column is { ColumnType: KumikoColumnType.Boolean, IsReadOnly: false } &&
-               GetEffectiveEditTriggers(column) != EditTrigger.None;
+               GetEffectiveEditTriggers(column) != EditTrigger.None &&
+               !_editSession.IsLockedByResolver(dataSource, cell.Row, column);
     }
 
     /// <summary>
@@ -2486,8 +2514,9 @@ public sealed partial class KumikoInputController
     /// <summary>Whether viewport point (<paramref name="x"/>, <paramref name="y"/>) is on the check box of a Boolean cell.</summary>
     private static bool IsOnCheckBox(float x, float y, CellPosition cell, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
-        float groupPanelOffset = KumikoGridGeometry.Compute(style, dataSource).GroupPanelHeight;
-        float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
+        var bands = KumikoGridGeometry.Compute(style, dataSource);
+        float groupPanelOffset = bands.GroupPanelHeight;
+        float topSummaryHeight = bands.TopBandsHeight;
         var cellBounds = GetCellScreenBounds(cell.Row, cell.Column, scroll, style, dataSource.Columns,
             groupPanelOffset, topSummaryHeight, dataSource);
         return BooleanCellRenderer.GetCheckBoxHitBounds(cellBounds).Contains(x, y);

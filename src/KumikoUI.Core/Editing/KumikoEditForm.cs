@@ -16,7 +16,8 @@ namespace KumikoUI.Core.Editing;
 /// <b>Fields.</b> One <see cref="KumikoEditFormField"/> per visible column, in on-screen order, except columns with nothing
 /// to show or edit: image, progress bar and selection columns, columns of action buttons (an interactive cell renderer),
 /// and columns with no property path, accessor or setter. Template columns are edited as text. A field is read-only when
-/// its column is, when the grid is read-only, or when its value cannot be written.
+/// its column is, when the grid is read-only, when <see cref="EditSession.CellReadOnlyResolver"/> locks the cell, or when
+/// its value cannot be written.
 /// </para>
 /// <para>
 /// <b>Commit.</b> <see cref="TryCommit(out IReadOnlyList{KumikoEditFormField})"/> takes every changed field, converts its
@@ -47,7 +48,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         DataSource = dataSource;
         Item = item;
         IsNewItem = isNewItem;
-        _fields = BuildFields(dataSource, item, session.IsReadOnly);
+        _fields = BuildFields(session, dataSource, item);
         SaveCommand = new FormCommand(() => TryCommit(), () => IsOpen);
         CancelCommand = new FormCommand(Cancel, () => IsOpen);
         foreach (var field in _fields) field.PropertyChanged += OnFieldPropertyChanged;
@@ -240,7 +241,9 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
                                 Refuse(field, modelResult.ErrorMessage ?? strings.EnterValidValue, invalid);
                         }
                     }
-                    if (invalid.Count == 0 && IsNewItem && !DataSource.TryAddItem(Item))
+                    if (invalid.Count == 0)
+                        ValidateRow(row, changes, invalid); // a rule over several fields (#351)
+                    if (invalid.Count == 0 && _error == null && IsNewItem && !DataSource.TryAddItem(Item))
                         SetError(strings.EditFormCannotAdd);
 
                     if (invalid.Count > 0 || _error != null)
@@ -265,12 +268,36 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         if (changes.Count > 0)
         {
             int viewRow = DataSource.IndexOfItem(Item);
+            if (!IsNewItem) _session.UndoStack.RecordRow(DataSource, ToCellChanges(changes)); // one step (#363)
             foreach (var (field, value) in changes)
-                _session.RaiseFormValueChanged(new CellValueChangedEventArgs(viewRow, field.ColumnIndex, field.Column, field.OriginalValue, value));
+                _session.RaiseFormValueChanged(new CellValueChangedEventArgs(viewRow, field.ColumnIndex, field.Column, field.OriginalValue, value) { Item = Item });
         }
         Close(committed: true);
+        if (changes.Count > 0 || IsNewItem) _session.RaiseFormRowSaved(Item, ToCellChanges(changes));
+        if (IsNewItem) _session.RaiseNewItemCommitted(DataSource, Item);
         return true;
     }
+
+    /// <summary>
+    /// Asks <see cref="EditSession.RowValidating"/> about the whole record, with the new values in place: a refusal is the
+    /// error of the field of its column, or of the form.
+    /// </summary>
+    private void ValidateRow(int row, List<(KumikoEditFormField Field, object? Value)> changes, List<KumikoEditFormField> invalid)
+    {
+        if (_session.ValidateFormRow(Item, row, ToCellChanges(changes)) is not { } args ||
+            !EditSession.Blocks(args.Result, ref _rowWarningShown)) return;
+
+        string message = args.Result!.ErrorMessage is { Length: > 0 } text ? text : DataSource.Strings.EnterValidValue;
+        if (_fields.FirstOrDefault(field => ReferenceEquals(field.Column, args.ErrorColumn)) is { } errorField)
+            Refuse(errorField, message, invalid);
+        else
+            SetError(message);
+    }
+
+    private bool _rowWarningShown;
+
+    private KumikoCellChange[] ToCellChanges(List<(KumikoEditFormField Field, object? Value)> changes) =>
+        changes.Select(change => new KumikoCellChange(Item, change.Field.Column, change.Field.OriginalValue, change.Value)).ToArray();
 
     /// <summary>
     /// What a host announces after a refused commit: the form's <see cref="Error"/>, else the first refused field's label
@@ -350,13 +377,14 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
 
     private void OnFieldPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(KumikoEditFormField.Value)) _rowWarningShown = false; // a new attempt
         if (e.PropertyName == nameof(KumikoEditFormField.HasError))
             PropertyChanged?.Invoke(this, HasErrorsChangedArgs);
     }
 
     // ── Fields ──────────────────────────────────────────────────
 
-    private static KumikoEditFormField[] BuildFields(KumikoSource dataSource, object item, bool gridReadOnly)
+    private static KumikoEditFormField[] BuildFields(EditSession session, KumikoSource dataSource, object item)
     {
         var culture = dataSource.Comparer.Culture;
         var columns = dataSource.Columns;
@@ -367,7 +395,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
             int columnIndex = IndexOf(columns, column);
             var kind = KindOf(column);
             var value = ReadValue(item, column);
-            bool readOnly = gridReadOnly || column.IsReadOnly || !CanWrite(item, column) ||
+            bool readOnly = session.IsCellReadOnly(item, column) || !CanWrite(item, column) ||
                             kind == KumikoEditFormFieldKind.Time && value is TimeSpan span && (span < TimeSpan.Zero || span >= TimeSpan.FromDays(1));
             var choices = kind == KumikoEditFormFieldKind.Choice ? ChoicesOf(column) : Array.Empty<KumikoEditFormChoice>();
             string label = string.IsNullOrEmpty(column.Header) ? column.PropertyName : column.Header;

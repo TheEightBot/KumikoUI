@@ -144,8 +144,9 @@ public sealed partial class KumikoInputController
             }
             else
             {
-                float groupPanelOffset = Layout.KumikoGridGeometry.Compute(style, dataSource).GroupPanelHeight;
-                float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
+                var bands = KumikoGridGeometry.Compute(style, dataSource);
+                float groupPanelOffset = bands.GroupPanelHeight;
+                float topSummaryHeight = bands.TopBandsHeight;
                 var cell = GetCellScreenBounds(row, Math.Max(columnIndex, 0), scroll, style, dataSource.Columns,
                     groupPanelOffset, topSummaryHeight, dataSource);
                 anchor = new KumikoRect(cell.X, cell.Y + cell.Height, cell.Width, 0);
@@ -207,7 +208,8 @@ public sealed partial class KumikoInputController
                 IsEnabled = canCopy,
             });
 
-            bool canEdit = column != null && columnIndex >= 0 && CanEditFromRowMenu(column);
+            bool canEdit = column != null && columnIndex >= 0 && CanEditFromRowMenu(column) &&
+                !_editSession!.IsLockedByResolver(dataSource, row, column); // #358
             bool canDelete = AllowDeleting && !GridReadOnly;
             if (canEdit || canDelete) AddSeparator(items);
 
@@ -217,7 +219,7 @@ public sealed partial class KumikoInputController
                 {
                     // The grid may have changed while the menu was open: edit only the cell the menu was asked on
                     if (!IsDataRow(dataSource, row) || !ReferenceEquals(dataSource.GetItem(row), dataItem)) return;
-                    if (!CommitEditBeforeViewChange(dataSource, selection)) return;
+                    if (!CommitEditBeforeViewChange(dataSource, selection, row)) return;
                     selection.CurrentCell = new CellPosition(row, columnIndex);
                     TryBeginEdit(selection, dataSource, scroll, style, null);
                     Redraw();
