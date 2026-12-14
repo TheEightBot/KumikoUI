@@ -33,6 +33,16 @@ public sealed partial class KumikoGridElementSource
                 ElementKind.SummaryCell or ElementKind.CellButton =>
                     action == KumikoSemanticActions.ScrollIntoView && ScrollTo(element.Kind == ElementKind.CellButton ? element.Row : -1, element.Column),
                 ElementKind.Editor => PerformOnEditor(element, action, args),
+                ElementKind.FilterCell => PerformOnFilterCell(element.Column, action, args),
+                ElementKind.NewRowButton => action == KumikoSemanticActions.Activate
+                    ? Input.ActivateNewRow(_grid) : PerformOnNewRow(-1, action, args),
+                ElementKind.NewRow => PerformOnNewRow(-1, action, args),
+                ElementKind.NewRowCell => PerformOnNewRow(element.Column, action, args),
+                ElementKind.ClearFilters => action == KumikoSemanticActions.Activate && Input.ClearFilters(_grid),
+                ElementKind.Link => action == KumikoSemanticActions.Activate
+                    ? Input.ActivateCell(_grid, element.Row, element.Column)
+                    : action == KumikoSemanticActions.ScrollIntoView && ScrollTo(element.Row, element.Column),
+                ElementKind.Popup when element.Component is DrawnPager => false,
                 ElementKind.Popup => action == KumikoSemanticActions.CancelEdit && ClosePopup(element.Component!),
                 ElementKind.PopupItem => ((IDrawnSemantics)element.Component!).PerformSemanticItem(element.Index, action, args),
                 _ => false,
@@ -55,7 +65,9 @@ public sealed partial class KumikoGridElementSource
 
     private bool PerformOnHeader(int column, KumikoSemanticActions action) => action switch
     {
-        KumikoSemanticActions.Activate or KumikoSemanticActions.Sort or KumikoSemanticActions.Toggle => Input.ActivateHeader(_grid, column),
+        KumikoSemanticActions.Activate or KumikoSemanticActions.Toggle => Input.ActivateHeader(_grid, column),
+        KumikoSemanticActions.Sort => Input.SortByHeader(_grid, column),
+        KumikoSemanticActions.Focus => Input.AllowHeaderKeyboardNavigation && Input.FocusColumnHeader(Source.Columns[column], Scroll, Style, Source),
         KumikoSemanticActions.OpenFilter => Input.OpenColumnFilter(_grid, column),
         KumikoSemanticActions.ShowMenu => Input.ShowMenuFor(_grid, -1, column),
         KumikoSemanticActions.MoveBackward => Input.MoveColumn(_grid, column, -1),
@@ -72,6 +84,8 @@ public sealed partial class KumikoGridElementSource
         {
             case KumikoSemanticActions.Activate when Source.GetGroupHeaderInfo(row) is { } group:
                 return Input.SetGroupExpanded(_grid, row, !group.IsExpanded);
+            case KumikoSemanticActions.Expand or KumikoSemanticActions.Collapse when Source.IsTree:
+                return Input.SetTreeRowExpanded(_grid, row, action == KumikoSemanticActions.Expand);
             case KumikoSemanticActions.Expand or KumikoSemanticActions.Collapse:
                 return Input.SetGroupExpanded(_grid, row, action == KumikoSemanticActions.Expand);
             case KumikoSemanticActions.Focus:
@@ -104,6 +118,7 @@ public sealed partial class KumikoGridElementSource
         {
             KumikoSemanticActions.Activate => Input.ActivateCell(_grid, row, column),
             KumikoSemanticActions.Focus => Input.FocusCell(_grid, row, column),
+            KumikoSemanticActions.Expand or KumikoSemanticActions.Collapse => PerformOnRow(row, action),
             KumikoSemanticActions.Toggle when selectionBox => Input.ToggleSelectionBox(_grid, row, column),
             KumikoSemanticActions.Toggle => Input.ToggleCell(_grid, row, column),
             KumikoSemanticActions.BeginEdit => Input.BeginEditCell(_grid, row, column),
@@ -121,6 +136,8 @@ public sealed partial class KumikoGridElementSource
         var editor = element.Component!;
         switch (action)
         {
+            case KumikoSemanticActions.SetValue or KumikoSemanticActions.CommitEdit when element.Row == NewRowLayout.RowIndex:
+                return PerformOnNewRow(element.Column, action, args);
             case KumikoSemanticActions.SetValue:
                 return Input.SetCellText(_grid, element.Row, element.Column, args.Text, args.Number);
             case KumikoSemanticActions.CommitEdit:

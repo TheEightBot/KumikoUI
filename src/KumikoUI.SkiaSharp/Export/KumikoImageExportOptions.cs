@@ -34,6 +34,13 @@ public sealed record KumikoImageExportOptions
     public KumikoSelectionModel? SelectionModel { get; init; }
 
     /// <summary>
+    /// The grid's rule for cells that cannot be edited (<c>CellReadOnlyResolver</c>), so that
+    /// <see cref="KumikoStyle.ReadOnlyCellStyle"/> is drawn on them; the hosts pass the grid's own. Default:
+    /// <see langword="null"/>, no cell has that style.
+    /// </summary>
+    public Func<object, KumikoColumn, bool>? CellReadOnlyResolver { get; init; }
+
+    /// <summary>
     /// The longest side of the image in pixels. A request for a larger image throws before anything is drawn.
     /// Default: 16384.
     /// </summary>

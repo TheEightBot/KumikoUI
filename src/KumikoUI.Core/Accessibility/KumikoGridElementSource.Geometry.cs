@@ -13,17 +13,19 @@ namespace KumikoUI.Core.Accessibility;
 public sealed partial class KumikoGridElementSource
 {
     /// <summary>The horizontal bands of the grid, in viewport coordinates.</summary>
-    private readonly record struct RowBands(float HeaderTop, float RowsTop, float FrozenBottom, float PinnedBottom, float ClipBottom, bool IsFooterPinned);
+    private readonly record struct RowBands(float HeaderTop, float RowsTop, float FrozenBottom, float PinnedBottom, float ScrollBottom, float ClipBottom, bool IsFooterPinned);
 
     private RowBands MeasureRows()
     {
         var (source, style) = (Source, Style);
-        float panel = source.IsGroupingActive ? style.GroupPanelHeight : 0;
-        float rowsTop = panel + style.HeaderHeight + source.TopSummaryCount * style.SummaryRowHeight;
+        var geometry = KumikoGridGeometry.Compute(style, source);
+        float rowsTop = geometry.ViewportDataAreaTop;
         float frozenBottom = rowsTop + source.RowLayout.GetFrozenHeight(style);
-        float footer = style.GetPinnedBottomSummaryHeight(source.BottomSummaryCount);
-        float pinnedBottom = PinnedGroupHeaders.Compute(source, style, frozenBottom, Scroll.OffsetY, source.EffectiveFrozenRowCount, _pinned);
-        return new RowBands(panel, rowsTop, frozenBottom, pinnedBottom, Scroll.ViewportHeight - footer, footer > 0);
+        float clipBottom = Scroll.ViewportHeight - KumikoGridGeometry.PinnedBottomHeight(style, source);
+        float scrollBottom = source.FixedBottomRowCount > 0 ? source.RowLayout.GetBottomBandTop(rowsTop, Scroll, style) : clipBottom;
+        float pinnedBottom = PinnedGroupHeaders.Compute(source, style, frozenBottom, Scroll.OffsetY, source.FixedTopRowCount, _pinned);
+        return new RowBands(geometry.GroupPanelHeight, rowsTop, frozenBottom, pinnedBottom, MathF.Min(scrollBottom, clipBottom), clipBottom,
+            style.GetPinnedBottomSummaryHeight(source.BottomSummaryCount) > 0);
     }
 
     private bool IsPinned(int row, out float y)
@@ -38,21 +40,30 @@ public sealed partial class KumikoGridElementSource
         return false;
     }
 
-    private KumikoRect RowBounds(int row, in RowBands bands)
+    /// <summary>A row with its details panel.</summary>
+    private KumikoRect RowBounds(int row, in RowBands bands) =>
+        RowPart(row, KumikoScroller.GetRowHeight(Source, Style, row), bands);
+
+    /// <summary>The cells of a row, without the details panel below them (#341).</summary>
+    private KumikoRect CellRowBounds(int row, in RowBands bands) => RowPart(row, Source.RowLayout.GetCellHeight(row, Style), bands);
+
+    private KumikoRect RowPart(int row, float height, in RowBands bands)
     {
-        if (IsPinned(row, out float pinnedY)) return Band(pinnedY, Style.RowHeight, bands.FrozenBottom, bands.ClipBottom);
-        float top = row < Source.EffectiveFrozenRowCount ? bands.RowsTop : bands.PinnedBottom;
-        return Band(KumikoScroller.GetRowY(Source, Style, Scroll, row), KumikoScroller.GetRowHeight(Source, Style, row), top, bands.ClipBottom);
+        if (IsPinned(row, out float pinnedY)) return Band(pinnedY, Style.RowHeight, bands.FrozenBottom, bands.ScrollBottom);
+        bool fixedTop = row < Source.FixedTopRowCount, fixedBottom = row >= Source.RowCount - Source.FixedBottomRowCount;
+        return Band(KumikoScroller.GetRowY(Source, Style, Scroll, row), height,
+            fixedTop || fixedBottom ? bands.RowsTop : bands.PinnedBottom, fixedTop || fixedBottom ? bands.ClipBottom : bands.ScrollBottom);
     }
 
     private KumikoRect SummaryBounds(int band, in RowBands bands)
     {
         float height = Style.SummaryRowHeight;
         if (band > 0)
-            return Band(bands.RowsTop - (Source.TopSummaryCount - band + 1) * height, height, 0, bands.ClipBottom);
+            return Band(bands.RowsTop - KumikoGridGeometry.NewRowHeight(Style, Source, KumikoNewRowPosition.Top) -
+                (Source.TopSummaryCount - band + 1) * height, height, 0, bands.ClipBottom);
         int index = -band - 1;
         if (bands.IsFooterPinned) return Band(bands.ClipBottom + index * height, height, 0, Scroll.ViewportHeight);
-        float top = LoadMoreRowLayout.GetTop(Source, Style, bands.RowsTop, Scroll.OffsetY) + LoadMoreRowLayout.GetHeight(Source, Style);
+        float top = LoadMoreRowLayout.GetTop(Source, Style, bands.RowsTop, Scroll.OffsetY) + KumikoGridGeometry.BottomSummaryOffset(Style, Source);
         return Band(top + index * height, height, bands.FrozenBottom, bands.ClipBottom);
     }
 
@@ -96,6 +107,16 @@ public sealed partial class KumikoGridElementSource
         return width > 0 && !IsEmpty(row) ? new KumikoRect(x, row.Y, width, row.Height) : KumikoRect.Empty;
     }
 
+    private KumikoRect HeaderRowBounds()
+    {
+        var bands = KumikoGridGeometry.Compute(Style, Source);
+        return Band(bands.GroupPanelHeight + bands.ColumnHeaderTop, bands.ColumnHeaderBottom - bands.ColumnHeaderTop, 0, Scroll.ViewportHeight);
+    }
+
+    /// <summary>The zoom of the grid's content: the bounds of nodes, and the points asked for, are in the control's units.</summary>
+    private static KumikoRect Zoomed(in KumikoRect rect, float zoom) =>
+        zoom == 1f ? rect : new KumikoRect(rect.X * zoom, rect.Y * zoom, rect.Width * zoom, rect.Height * zoom);
+
     private KumikoRect ChipBounds(int chip) =>
         Input.HitTester.RenderedRegions is { } rendered && rendered.Matches(Source.GroupDescriptions, Style.GroupPanelHeight)
             ? Clip(rendered.Chips[chip].Bounds, new KumikoRect(0, 0, Scroll.ViewportWidth, Style.GroupPanelHeight))
@@ -105,7 +126,7 @@ public sealed partial class KumikoGridElementSource
     {
         var bounds = KumikoInputController.InteractiveBounds(_grid, element.Row, element.Column);
         var button = ActionButtonLayout.ComputeButtonRect(bounds, cell.Buttons.Count, element.Index, cell.CellPadding, cell.ButtonSpacing);
-        return Clip(button, CellBounds(element.Column, RowBounds(element.Row, MeasureRows())));
+        return Clip(button, CellBounds(element.Column, CellRowBounds(element.Row, MeasureRows())));
     }
 
     private static KumikoRect Clip(in KumikoRect rect, in KumikoRect area)
@@ -122,7 +143,9 @@ public sealed partial class KumikoGridElementSource
     /// <inheritdoc/>
     public KumikoSemanticId HitTest(float x, float y)
     {
-        if (x < 0 || y < 0 || x >= Scroll.ViewportWidth || y >= Scroll.ViewportHeight) return default;
+        float zoom = _grid.ContentZoom;
+        (x, y) = (x / zoom, y / zoom);
+        if (x < 0 || y < 0 || x >= Scroll.ViewportWidth || y >= Scroll.ViewportHeight + Scroll.PagerHeight) return default;
 
         if (Input.PopupManager.HitTest(x, y) is { } popup) return ItemAt(popup, x, y) is { IsEmpty: false } item ? item : PopupId(popup);
         if (_grid.EditSession is { IsEditing: true, ActiveEditor: { } editor } && editor.HitTest(x, y))
@@ -137,11 +160,24 @@ public sealed partial class KumikoGridElementSource
                 return ChipId(Source.GroupDescriptions[hit.GroupDescriptionIndex]);
             case HitRegion.HeaderCell or HitRegion.HeaderResizeGrip or HitRegion.HeaderFilterIcon or HitRegion.HeaderMenuButton:
                 return ColumnAt(x) is { } header ? HeaderId(header) : HeaderRowId; // a grip also covers the edge of its neighbor
+            case HitRegion.BandHeader or HitRegion.BandResizeGrip or HitRegion.SelectAllCorner:
+                return HeaderRowId;
+            case HitRegion.FilterRowCell or HitRegion.FilterRowOperator or HitRegion.FilterRowClear:
+                return ColumnAt(x) is { } filter && HasFilterCell(filter) ? FilterCellId(filter) : FilterRowId;
+            case HitRegion.NewItemRow:
+                return !_grid.EditSession.IsNewItemPending ? NewRowButtonId
+                    : ColumnAt(x) is { IsChrome: false } added ? NewRowCellId(added) : NewRowId;
+            case HitRegion.FilterPanel:
+                return FilterTextId;
+            case HitRegion.FilterPanelClearAll:
+                return Input.CanClearFromPanel(Style, Source) ? ClearFiltersId : FilterTextId;
+            case HitRegion.Pager when Pager is { } pager:
+                return ItemAt(pager, x, y) is { IsEmpty: false } pagerItem ? pagerItem : PopupId(pager);
             case HitRegion.GroupHeaderRow or HitRegion.GroupChevron:
                 return CellId(hit.RowIndex, null);
-            case HitRegion.Cell:
+            case HitRegion.Cell or HitRegion.TreeExpander or HitRegion.RowDetailsToggle:
                 return CellAt(hit.RowIndex, x, y);
-            case HitRegion.RowDragHandle or HitRegion.SwipeItem:
+            case HitRegion.RowDragHandle or HitRegion.SwipeItem or HitRegion.RowDetails:
                 return RowId(hit.RowIndex);
             case HitRegion.GroupSummaryRow:
                 return ColumnAt(x) is { } summary ? CellId(hit.RowIndex, summary) : RowId(hit.RowIndex);
@@ -150,7 +186,7 @@ public sealed partial class KumikoGridElementSource
             case HitRegion.LoadMoreRow:
                 return LoadMoreId;
             default:
-                return Source.IsGroupingActive && y < Style.GroupPanelHeight ? GroupPanelId : Root;
+                return y < KumikoGridGeometry.Compute(Style, Source).GroupPanelHeight ? GroupPanelId : Root;
         }
     }
 
@@ -173,6 +209,7 @@ public sealed partial class KumikoGridElementSource
             int button = ActionButtonLayout.IndexAt(bounds, cell.Buttons.Count, cell.CellPadding, cell.ButtonSpacing, x, y);
             if (button >= 0) return CellButtonId(row, column, button);
         }
+        if (HasLink(row, column)) return LinkId(row, column);
         return CellId(row, column);
     }
 

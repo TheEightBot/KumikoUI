@@ -26,10 +26,10 @@ public sealed partial class KumikoGridElementSource
 
     /// <summary>What <see cref="Poll"/> compares of the scroll position and the realized rows and columns.</summary>
     private readonly record struct ViewportState(float X, float Y, float Width, float Height, int FirstRow, int LastRow, int Pinned,
-        int FirstColumn, int LastColumn);
+        int FirstColumn, int LastColumn, int Bands);
 
     /// <summary>What <see cref="Poll"/> compares of the open editor and popups.</summary>
-    private readonly record struct OverlayState(DrawnComponent? Editor, CellPosition EditCell, CellValidationResult? Validation,
+    private readonly record struct OverlayState(DrawnComponent? Editor, CellPosition EditCell, CellValidationResult? Validation, bool NewItem,
         DrawnComponent? Popup, int Popups, int Items, int Contents, Data.LoadMoreRowKind LoadMore);
 
     /// <inheritdoc/>
@@ -63,6 +63,8 @@ public sealed partial class KumikoGridElementSource
         source.SortColumnsChanged += OnSortChanged;
         source.FilterChanged += OnFilterChanged;
         source.GroupExpandedChanged += OnGroupExpandedChanged;
+        source.TreeNodeExpanded += OnTreeNodeChanged;
+        source.TreeNodeCollapsed += OnTreeNodeChanged;
         source.GroupDescriptionsChanged += OnLayoutChanged;
         source.ColumnsChanged += OnLayoutChanged;
         source.ColumnOrderChanged += OnLayoutChanged;
@@ -80,6 +82,8 @@ public sealed partial class KumikoGridElementSource
         source.SortColumnsChanged -= OnSortChanged;
         source.FilterChanged -= OnFilterChanged;
         source.GroupExpandedChanged -= OnGroupExpandedChanged;
+        source.TreeNodeExpanded -= OnTreeNodeChanged;
+        source.TreeNodeCollapsed -= OnTreeNodeChanged;
         source.GroupDescriptionsChanged -= OnLayoutChanged;
         source.ColumnsChanged -= OnLayoutChanged;
         source.ColumnOrderChanged -= OnLayoutChanged;
@@ -124,6 +128,9 @@ public sealed partial class KumikoGridElementSource
         Raise(KumikoSemanticsChangeKind.State, new KumikoSemanticId(KumikoSemanticRole.Row, key));
     }
 
+    private void OnTreeNodeChanged(object? sender, KumikoTreeNodeEventArgs e) =>
+        Raise(KumikoSemanticsChangeKind.State, new KumikoSemanticId(KumikoSemanticRole.Row, e.Item));
+
     private void OnLayoutChanged(object? sender, EventArgs e) =>
         Raise(KumikoSemanticsChangeKind.Structure | KumikoSemanticsChangeKind.Collection | KumikoSemanticsChangeKind.Bounds, Root);
 
@@ -133,7 +140,7 @@ public sealed partial class KumikoGridElementSource
 
     private void OnSelectionChanged(object? sender, KumikoSelectionChangedEventArgs e)
     {
-        if (e.AddedItems.Count + e.RemovedItems.Count > MaxSelectionRows)
+        if (Selection.SelectsCells || e.AddedItems.Count + e.RemovedItems.Count > MaxSelectionRows)
         {
             Raise(KumikoSemanticsChangeKind.Selection, Root);
             return;
@@ -191,7 +198,8 @@ public sealed partial class KumikoGridElementSource
         _lastOverlay = overlay;
         var origin = _grid.LastInputOrigin;
 
-        if (overlay.Popups != last.Popups || !ReferenceEquals(overlay.Popup, last.Popup) || overlay.LoadMore != last.LoadMore)
+        if (overlay.Popups != last.Popups || !ReferenceEquals(overlay.Popup, last.Popup) || overlay.LoadMore != last.LoadMore ||
+            overlay.NewItem != last.NewItem)
             Raise(KumikoSemanticsChangeKind.Structure, Root, origin);
         if (!ReferenceEquals(overlay.Editor, last.Editor))
         {
@@ -211,6 +219,11 @@ public sealed partial class KumikoGridElementSource
 
         void RaiseCell(CellPosition cell, DrawnComponent? editor, KumikoSemanticsChangeKind kind)
         {
+            if (editor is not null && cell.Row == NewRowLayout.RowIndex && cell.Column >= 0 && cell.Column < Source.Columns.Count)
+            {
+                Raise(kind, NewRowCellId(Source.Columns[cell.Column]), origin);
+                return;
+            }
             if (editor is null || !cell.IsValid || cell.Row >= Source.RowCount || cell.Column >= Source.Columns.Count) return;
             var id = CellId(cell.Row, Source.Columns[cell.Column]);
             if (!id.IsEmpty) Raise(kind, id, origin);
@@ -220,7 +233,7 @@ public sealed partial class KumikoGridElementSource
     private ViewportState ReadViewport()
     {
         var bands = MeasureRows();
-        var (first, last) = Source.RowLayout.GetVisibleScrollingRows(Scroll.OffsetY, bands.ClipBottom - bands.FrozenBottom, Style);
+        var (first, last) = Source.RowLayout.GetVisibleScrollingRows(Scroll.OffsetY, bands.ScrollBottom - bands.FrozenBottom, Style);
         int firstColumn = -1, lastColumn = -1;
         for (int i = 0; i < Source.Columns.Count; i++)
         {
@@ -231,7 +244,9 @@ public sealed partial class KumikoGridElementSource
         int pinned = 0;
         foreach (var header in _pinned) pinned = HashCode.Combine(pinned, header.Row);
         return new ViewportState(Scroll.OffsetX, Scroll.OffsetY, Scroll.ViewportWidth, Scroll.ViewportHeight, first, last, pinned,
-            firstColumn, lastColumn);
+            firstColumn, lastColumn,
+            HashCode.Combine(bands.HeaderTop, bands.RowsTop, bands.ClipBottom, Scroll.PagerHeight, IsFilterRowShown, Source.IsNewRowShown,
+                Source.FixedTopRowCount, Source.FixedBottomRowCount));
     }
 
     /// <summary>The open editor and popups, with a hash of the top one's items: they change on a key or a tap without an event.</summary>
@@ -259,7 +274,7 @@ public sealed partial class KumikoGridElementSource
                 }
             }
         }
-        return new OverlayState(editor, editor is null ? CellPosition.Invalid : edit.EditCell, editor is null ? null : edit.CurrentValidation,
+        return new OverlayState(editor, editor is null ? CellPosition.Invalid : edit.EditCell, editor is null ? null : edit.CurrentValidation, edit.IsNewItemPending,
             popup, popups.OpenCount, items, contents, Source.IncrementalLoaderOrNull?.RowKind ?? Data.LoadMoreRowKind.None);
     }
 }

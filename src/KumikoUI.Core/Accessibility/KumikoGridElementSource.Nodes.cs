@@ -46,10 +46,21 @@ public sealed partial class KumikoGridElementSource
             ElementKind.Cell => CellNode(id, element.Row, element.Column),
             ElementKind.CellButton => CellButtonNode(id, element),
             ElementKind.Editor => EditorNode(id, element),
+            ElementKind.FilterRow => FilterRowNode(id),
+            ElementKind.FilterCell => FilterCellNode(id, element.Column),
+            ElementKind.NewRow => NewRowNode(id),
+            ElementKind.NewRowButton => NewRowButtonNode(id),
+            ElementKind.NewRowCell => NewRowCellNode(id, element.Column),
+            ElementKind.FilterPanel => FilterPanelNode(id),
+            ElementKind.FilterText => FilterTextNode(id),
+            ElementKind.ClearFilters => ClearFiltersNode(id),
+            ElementKind.Link => LinkNode(id, element.Row, element.Column),
             ElementKind.Popup => PopupNode(id, element.Component!),
             _ => ItemNode(id, element),
         };
-        return !node.Id.IsEmpty;
+        if (node.Id.IsEmpty) return false;
+        if (_grid.ContentZoom is not 1f and var zoom) node = node with { Bounds = Zoomed(node.Bounds, zoom) };
+        return true;
     }
 
     // ── Grid, headers, group panel ───────────────────────────────
@@ -60,7 +71,7 @@ public sealed partial class KumikoGridElementSource
         if (Selection.Mode != KumikoSelectionMode.None) states |= KumikoSemanticStates.Selectable;
         if (IsMultiSelect) states |= KumikoSemanticStates.MultiSelectable;
         if (_grid.EditSession.IsReadOnly) states |= KumikoSemanticStates.ReadOnly;
-        if (Source.IncrementalLoaderOrNull?.RowKind == LoadMoreRowKind.Loading) states |= KumikoSemanticStates.Busy;
+        if (Source.IncrementalLoaderOrNull?.RowKind == LoadMoreRowKind.Loading || _grid.Renderer.IsBusy) states |= KumikoSemanticStates.Busy;
 
         var actions = KumikoSemanticActions.None;
         if (Scroll.OffsetY < Scroll.MaxOffsetY) actions |= KumikoSemanticActions.ScrollForward;
@@ -68,10 +79,10 @@ public sealed partial class KumikoGridElementSource
         return new KumikoSemanticNode
         {
             Id = id,
-            Role = Source.IsGroupingActive ? KumikoSemanticRole.TreeGrid : KumikoSemanticRole.Grid,
+            Role = Source.IsGroupingActive || Source.IsTree ? KumikoSemanticRole.TreeGrid : KumikoSemanticRole.Grid,
             Name = _name ?? Strings.AccessibleGridName,
             Description = _description ?? Hint(),
-            Bounds = new KumikoRect(0, 0, Scroll.ViewportWidth, Scroll.ViewportHeight),
+            Bounds = new KumikoRect(0, 0, Scroll.ViewportWidth, Scroll.ViewportHeight + Scroll.PagerHeight),
             States = Gate(states),
             Actions = Gate(actions),
         };
@@ -82,7 +93,7 @@ public sealed partial class KumikoGridElementSource
         Id = id,
         Parent = Root,
         Role = KumikoSemanticRole.HeaderRow,
-        Bounds = Band(Source.IsGroupingActive ? Style.GroupPanelHeight : 0, Style.HeaderHeight, 0, Scroll.ViewportHeight),
+        Bounds = HeaderRowBounds(),
         RowIndex = 0,
     };
 
@@ -123,8 +134,14 @@ public sealed partial class KumikoGridElementSource
             if (column.Width > column.MinWidth) actions |= KumikoSemanticActions.Shrink;
         }
         if (Input.IsColumnMenuEnabled) actions |= KumikoSemanticActions.ShowMenu;
+        if (Input.AllowHeaderKeyboardNavigation)
+        {
+            states |= KumikoSemanticStates.Focusable;
+            actions |= KumikoSemanticActions.Focus;
+        }
+        if (ReferenceEquals(Input.FocusedHeader, column)) states |= KumikoSemanticStates.Current;
 
-        var bounds = CellBounds(index, Band(Source.IsGroupingActive ? Style.GroupPanelHeight : 0, Style.HeaderHeight, 0, Scroll.ViewportHeight));
+        var bounds = CellBounds(index, HeaderRowBounds());
         return new KumikoSemanticNode
         {
             Id = id,
@@ -200,7 +217,7 @@ public sealed partial class KumikoGridElementSource
     private KumikoSemanticNode RowNode(in KumikoSemanticId id, int row)
     {
         var bounds = RowBounds(row, MeasureRows());
-        var states = row < Source.EffectiveFrozenRowCount ? KumikoSemanticStates.Frozen : KumikoSemanticStates.None;
+        var states = Source.IsFixedRow(row) ? KumikoSemanticStates.Frozen : KumikoSemanticStates.None;
         if (Selection.CurrentCell.IsValid && Selection.CurrentCell.Row == row) states |= KumikoSemanticStates.Current;
 
         if (Source.GetGroupHeaderInfo(row) is { } group)
@@ -220,6 +237,21 @@ public sealed partial class KumikoGridElementSource
                 PositionInSet = position,
                 SetSize = setSize,
                 ItemCount = group.ItemCount,
+            };
+        }
+
+        if (!Source.IsRowLoaded(row))
+        {
+            return new KumikoSemanticNode
+            {
+                Id = id,
+                Parent = Root,
+                Role = KumikoSemanticRole.Row,
+                Name = Strings.RowLoading,
+                Bounds = bounds,
+                States = Gate(states | KumikoSemanticStates.Busy, bounds),
+                Actions = Gate(KumikoSemanticActions.Focus | KumikoSemanticActions.ScrollIntoView),
+                RowIndex = BodyStart + row,
             };
         }
 
@@ -253,17 +285,28 @@ public sealed partial class KumikoGridElementSource
         if (KumikoInputController.CanMoveRow(Source, Style, row, -1)) actions |= KumikoSemanticActions.MoveBackward;
         if (KumikoInputController.CanMoveRow(Source, Style, row, 1)) actions |= KumikoSemanticActions.MoveForward;
         if (Input.IsRowMenuEnabled) actions |= KumikoSemanticActions.ShowMenu;
+        int place = 0, siblings = 0;
+        if (Source.GetTreeNode(row) is { } treeNode)
+        {
+            level = treeNode.Level + 1;
+            (place, siblings) = Source.GetTreePosition(treeNode);
+            states |= Expansion(treeNode);
+            actions |= ExpansionActions(treeNode);
+        }
         return new KumikoSemanticNode
         {
             Id = id,
             Parent = Root,
             Role = KumikoSemanticRole.Row,
             Name = RowName(row, !IsEmpty(bounds)),
+            Description = Source.RowDetailsOrNull is { } details && details.ShowsPanel(Source.GetItem(row)) ? details.GetAccessibleText(Source.GetItem(row), Style) : null,
             Bounds = bounds,
             States = Gate(states, bounds),
             Actions = Gate(actions),
             RowIndex = BodyStart + row,
             Level = level,
+            PositionInSet = place,
+            SetSize = siblings,
         };
     }
 
@@ -340,7 +383,23 @@ public sealed partial class KumikoGridElementSource
     private KumikoSemanticNode CellNode(in KumikoSemanticId id, int row, int index)
     {
         var column = Source.Columns[index];
-        var bounds = CellBounds(index, RowBounds(row, MeasureRows()));
+        var bounds = CellBounds(index, CellRowBounds(row, MeasureRows()));
+        if (!Source.IsRowLoaded(row))
+        {
+            return new KumikoSemanticNode
+            {
+                Id = id,
+                Parent = RowId(row),
+                Role = KumikoSemanticRole.Cell,
+                Value = Strings.RowLoading,
+                Bounds = bounds,
+                States = Gate(KumikoSemanticStates.Focusable | KumikoSemanticStates.ReadOnly | KumikoSemanticStates.Busy |
+                              (Selection.CurrentCell == new CellPosition(row, index) ? KumikoSemanticStates.Current : KumikoSemanticStates.None), bounds),
+                Actions = Gate(KumikoSemanticActions.Focus | KumikoSemanticActions.ScrollIntoView),
+                RowIndex = BodyStart + row,
+                ColumnIndex = Source.GetDisplayIndex(column),
+            };
+        }
         if (Source.IsGroupSummaryRow(row))
             return SummaryCell(id, RowId(row), column, Source.GetGroupSummaryRow(row), KumikoSummaryRowKind.Group,
                 Source.GetGroupOfSummaryRow(row), bounds, BodyStart + row);
@@ -350,8 +409,15 @@ public sealed partial class KumikoGridElementSource
         var states = KumikoSemanticStates.Focusable;
         var actions = KumikoSemanticActions.Focus | KumikoSemanticActions.ScrollIntoView;
         if (!selectionColumn || Selection.Mode != KumikoSelectionMode.None) actions |= KumikoSemanticActions.Activate;
-        if (column.Pane != ColumnFreezeMode.None || row < Source.EffectiveFrozenRowCount) states |= KumikoSemanticStates.Frozen;
-        if (Selection.IsRowSelected(row)) states |= KumikoSemanticStates.Selected;
+        if (column.Pane != ColumnFreezeMode.None || Source.IsFixedRow(row)) states |= KumikoSemanticStates.Frozen;
+        if (Selection.SelectsCells ? Selection.IsCellSelected(row, index) : Selection.IsRowSelected(row)) states |= KumikoSemanticStates.Selected;
+        int level = 0;
+        if (Source.GetTreeNode(row) is { } treeNode && ReferenceEquals(column, Source.TreeExpanderColumn))
+        {
+            level = treeNode.Level + 1;
+            states |= Expansion(treeNode);
+            actions |= ExpansionActions(treeNode);
+        }
         if (Selection.CurrentCell == position) states |= KumikoSemanticStates.Current;
         if (Input.IsRowMenuEnabled) actions |= KumikoSemanticActions.ShowMenu;
 
@@ -408,6 +474,7 @@ public sealed partial class KumikoGridElementSource
             Actions = Gate(actions),
             RowIndex = BodyStart + row,
             ColumnIndex = Source.GetDisplayIndex(column),
+            Level = level,
         };
     }
 
@@ -472,7 +539,7 @@ public sealed partial class KumikoGridElementSource
                 value = text.Text;
                 break;
             default: // an app's own editor: its value is not known here, only that it is open
-                value = Source.GetCellDisplayText(element.Row, column);
+                value = element.Row >= 0 ? Source.GetCellDisplayText(element.Row, column) : null;
                 actions &= ~KumikoSemanticActions.SetValue;
                 break;
         }
@@ -486,7 +553,7 @@ public sealed partial class KumikoGridElementSource
         return new KumikoSemanticNode
         {
             Id = id,
-            Parent = CellId(element.Row, column),
+            Parent = element.Row >= 0 ? CellId(element.Row, column) : NewRowCellId(column),
             Role = id.Role,
             Name = ColumnName(column),
             Value = value,
@@ -502,7 +569,7 @@ public sealed partial class KumikoGridElementSource
     private KumikoSemanticNode PopupNode(in KumikoSemanticId id, DrawnComponent popup)
     {
         var drawn = popup as IDrawnSemantics;
-        bool modal = popup is not (DrawnSearchPanel or DrawnColumnChooser);
+        bool modal = popup is not (DrawnSearchPanel or DrawnColumnChooser or DrawnPager);
         return new KumikoSemanticNode
         {
             Id = id,
@@ -511,7 +578,7 @@ public sealed partial class KumikoGridElementSource
             Name = drawn?.SemanticName,
             Bounds = popup.Bounds,
             States = KumikoSemanticStates.Focusable | (modal ? KumikoSemanticStates.Modal : KumikoSemanticStates.None),
-            Actions = KumikoSemanticActions.CancelEdit,
+            Actions = popup is DrawnPager ? KumikoSemanticActions.None : KumikoSemanticActions.CancelEdit,
             ItemCount = drawn?.SemanticItemCount ?? 0,
         };
     }
@@ -553,6 +620,12 @@ public sealed partial class KumikoGridElementSource
 
     private static KumikoSemanticStates Expansion(GroupHeaderInfo group) =>
         group.IsExpanded ? KumikoSemanticStates.Expanded : KumikoSemanticStates.Collapsed;
+
+    private static KumikoSemanticStates Expansion(Hierarchy.KumikoHierarchyNode node) =>
+        !node.HasChildren ? KumikoSemanticStates.None : node.IsExpanded ? KumikoSemanticStates.Expanded : KumikoSemanticStates.Collapsed;
+
+    private static KumikoSemanticActions ExpansionActions(Hierarchy.KumikoHierarchyNode node) =>
+        !node.HasChildren ? KumikoSemanticActions.None : node.IsExpanded ? KumikoSemanticActions.Collapse : KumikoSemanticActions.Expand;
 
     private static KumikoSemanticActions GroupActions(GroupHeaderInfo group) =>
         KumikoSemanticActions.Activate | KumikoSemanticActions.Focus | KumikoSemanticActions.ScrollIntoView |

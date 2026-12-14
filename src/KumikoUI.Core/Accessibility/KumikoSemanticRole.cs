@@ -107,4 +107,7 @@ public enum KumikoSemanticRole : byte
 
     /// <summary>A single mark in a picture, such as a data point.</summary>
     GraphicsSymbol,
+
+    /// <summary>Text that opens an address.</summary>
+    Link,
 }
