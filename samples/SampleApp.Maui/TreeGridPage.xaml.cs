@@ -21,8 +21,8 @@ public partial class TreeGridPage : ContentPage
         folders.ItemsSource = _folders;
         staff.ItemsSource = _staff;
         folders.Expand(_folders[0]);
-        folders.NodeExpanded += (_, e) => status.Text = $"Expanded {((FolderItem)e.Item).Name} at level {e.Level}";
-        folders.NodeCollapsed += (_, e) => status.Text = $"Collapsed {((FolderItem)e.Item).Name} at level {e.Level}";
+        folders.NodeExpanded += (_, e) => status.Text = $"Expanded {((FolderItem)e.DataItem).Name} at level {e.Level}";
+        folders.NodeCollapsed += (_, e) => status.Text = $"Collapsed {((FolderItem)e.DataItem).Name} at level {e.Level}";
 
         _timer = Dispatcher.CreateTimer();
         _timer.Interval = TimeSpan.FromSeconds(1);

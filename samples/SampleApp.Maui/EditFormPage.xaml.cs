@@ -32,7 +32,7 @@ public partial class EditFormPage : ContentPage
         kumiko.CellValidator = (_, _, value) =>
             value is int age && (age < 18 || age > 99) ? CellValidationResult.Error("Enter an age from 18 to 99.") : CellValidationResult.Valid;
         kumiko.EditFormClosed += (_, e) =>
-            statusLabel.Text = e.Committed ? $"Saved {((Person)e.Form.Item).Name}" : "Canceled";
+            statusLabel.Text = e.Committed ? $"Saved {((Person)e.Form.DataItem).Name}" : "Canceled";
     }
 
     private void OnEditClicked(object? sender, EventArgs e)
