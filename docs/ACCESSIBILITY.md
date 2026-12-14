@@ -41,6 +41,7 @@ A tree control needs nothing extra: its root has the role `TreeGrid`, its rows c
 - The bands around the rows are children of the grid in drawing order: the group panel, the header row, the filter row, the new-item row, the filter panel and the pager. They have no row number. A column band is not an element; it is part of the header row.
 - A row of a hierarchy has its level, its position among its siblings and their number, and expands and collapses; so does the cell with the expander. A hyperlink cell has a link as its child.
 - With cell selection the selected cells are selected, not their rows.
+- A row that `CanSelectItem` rejects is not selectable and has no action to select it; its box in a selection column is disabled. The function is asked about a row when the row or its box is read, never about the whole source, and an exception it throws reaches the reader as it reaches a caller of the selection.
 - The rows of a virtual source are all counted. One that is not loaded says `KumikoStrings.RowLoading`, and reading it does not load it.
 - Bounds and points are in the control's units, `ZoomFactor` included.
 

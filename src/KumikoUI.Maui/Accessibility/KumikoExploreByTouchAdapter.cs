@@ -277,13 +277,9 @@ internal sealed class KumikoExploreByTouchAdapter : KumikoSemanticsAdapter
                 info.Dismissable = true;
                 info.AddAction(AccessibilityAction.ActionDismiss);
             }
-            if (node.Role == KumikoSemanticRole.Cell && adapter.Tree!.TryGetNode(node.Parent, out var row) &&
-                (row.States & KumikoSemanticStates.Selectable) != 0)
-            {
-                info.AddAction((row.States & KumikoSemanticStates.Selected) != 0
-                    ? AccessibilityAction.ActionClearSelection
-                    : AccessibilityAction.ActionSelect);
-            }
+            var selection = elements.GetSelectionActions(node);
+            if ((selection & KumikoSemanticActions.RemoveFromSelection) != 0) info.AddAction(AccessibilityAction.ActionClearSelection);
+            else if (selection != KumikoSemanticActions.None) info.AddAction(AccessibilityAction.ActionSelect);
 
             _actions.Clear();
             elements.GetActions(node.Id, _actions);

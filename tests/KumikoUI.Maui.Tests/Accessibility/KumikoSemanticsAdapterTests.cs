@@ -123,6 +123,46 @@ public sealed class KumikoSemanticsAdapterTests : IDisposable
     }
 
     [Fact]
+    public void ARowTheSelectionRuleRejects_IsNotOfferedForSelection_AndItsBoxIsDisabled()
+    {
+        _grid.Columns.Add(new KumikoColumn { PropertyName = "check", ColumnType = KumikoColumnType.Selection, Width = 40 });
+        _grid.CanSelectItem = item => ((Person)item).City == "Oslo";
+        Draw();
+        const KumikoSemanticActions Select = KumikoSemanticActions.Select | KumikoSemanticActions.AddToSelection;
+
+        Assert.Equal(Select, _adapter.Spoken.GetSelectionActions(Say(Cell(0, 0)).Node) & Select);
+        Assert.Equal(KumikoSemanticActions.None, _adapter.Spoken.GetSelectionActions(Say(Cell(1, 0)).Node));
+        Assert.False(_adapter.Spoken.Perform(Cell(1, 0), KumikoSemanticActions.AddToSelection));
+        Assert.False(_adapter.Spoken.Perform(Cell(1, 0), KumikoSemanticActions.Select));
+
+        var box = Say(Cell(1, 4)).Node;
+        Assert.True(box.States.HasFlag(KumikoSemanticStates.Disabled));
+        Assert.Equal(KumikoSemanticActions.None, box.Actions & KumikoSemanticActions.Toggle);
+        _adapter.Spoken.Activate(Cell(1, 4));
+        Assert.Empty(_grid.Selection.SelectedItems);
+        Assert.True(_adapter.Spoken.Activate(Cell(0, 4)));
+        Assert.Single(_grid.Selection.SelectedItems);
+        Assert.Equal(KumikoSemanticActions.RemoveFromSelection,
+            _adapter.Spoken.GetSelectionActions(Say(Cell(0, 0)).Node) & KumikoSemanticActions.RemoveFromSelection);
+    }
+
+    [Fact]
+    public void AChangeOfTheSelectionRule_IsPublished()
+    {
+        _ = Cell(0, 0);
+        Draw();
+        Tree.Flush();
+        _adapter.Published.Clear();
+
+        _grid.CanSelectItem = item => ((Person)item).City == "Oslo";
+        Draw();
+        Tree.Flush();
+
+        Assert.Contains(_adapter.Published, kind => kind.HasFlag(KumikoSemanticsChangeKind.State));
+        Assert.Equal(KumikoSemanticActions.None, _adapter.Spoken.GetSelectionActions(Say(Cell(1, 0)).Node));
+    }
+
+    [Fact]
     public void TheOldAdapter_Disposed_BeforeTheNewOneIsMade()
     {
         _ = _adapter.Spoken;

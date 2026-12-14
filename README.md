@@ -2319,7 +2319,7 @@ employee.IsActive = false;
 kumiko.RefreshSelectability(); // the rule's answer changed: drop the rows it rejects now
 ```
 
-The rule holds for every way to select: taps, Ctrl and Shift, the keyboard, Ctrl+A, the selection column, `Selection` methods and bindings. A range or a select-all takes the rows it can and skips the rest. The current cell can still rest on such a row, so it can be read, copied from and edited: a tap or an arrow key moves there and leaves the selection as it was. In a selection column its box is drawn dimmed, and the header box is checked when every row that can be selected is. A row menu opened on it clears the selection, so Copy and Delete never act on rows elsewhere. An item your view model adds to a bound `SelectedItems` list is removed from the list again.
+The rule holds for every way to select: taps, Ctrl and Shift, the keyboard, Ctrl+A, the selection column, `Selection` methods and bindings. A range or a select-all takes the rows it can and skips the rest. The current cell can still rest on such a row, so it can be read, copied from and edited: a tap or an arrow key moves there and leaves the selection as it was. In a selection column its box is drawn dimmed, a screen reader hears it as disabled and is not offered to select the row, and the header box is checked when every row that can be selected is. A row menu opened on it clears the selection, so Copy and Delete never act on rows elsewhere. An item your view model adds to a bound `SelectedItems` list is removed from the list again.
 
 To refuse a particular change instead, handle `SelectionChanging` (or bind `SelectionChangingCommand`, which gets the same arguments) and set `Cancel`:
 
