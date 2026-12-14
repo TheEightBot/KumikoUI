@@ -78,6 +78,7 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
         source.ColumnWidthChanged += OnLayoutEvent;
         source.GroupDescriptionsChanged += OnLayoutEvent;
         source.GroupExpandedChanged += OnExpansionChanged;
+        source.TreeExpansionChanged += OnExpansionChanged;
         selection.SelectionChanged += OnSelectionChanged;
         selection.CurrentCellChanged += OnSelectionChanged;
         scroll.ScrollChanged += OnScrollChanged;
@@ -198,6 +199,7 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
         _source.ColumnWidthChanged -= OnLayoutEvent;
         _source.GroupDescriptionsChanged -= OnLayoutEvent;
         _source.GroupExpandedChanged -= OnExpansionChanged;
+        _source.TreeExpansionChanged -= OnExpansionChanged;
         _selection.SelectionChanged -= OnSelectionChanged;
         _selection.CurrentCellChanged -= OnSelectionChanged;
         _scroll.ScrollChanged -= OnScrollChanged;
@@ -209,7 +211,7 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
 
     private void OnLayoutEvent(object? sender, EventArgs e) => NotifyChanged();
 
-    private void OnExpansionChanged(object? sender, GroupExpandedChangedEventArgs e)
+    private void OnExpansionChanged(object? sender, EventArgs e)
     {
         if ((Parts & KumikoLayoutParts.GroupExpansion) != 0) NotifyChanged();
     }

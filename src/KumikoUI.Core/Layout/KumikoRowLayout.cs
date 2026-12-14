@@ -108,7 +108,7 @@ internal sealed class KumikoRowLayout
     private int _columnSignatureCount = -1;
 
     private record struct ColumnSignature(bool Visible, float Width, KumikoTextWrap Wrap, KumikoFont? Font,
-        float? Padding, ICellRenderer? Renderer);
+        float? Padding, ICellRenderer? Renderer, bool IsExpander);
 
     internal KumikoRowLayout(KumikoSource? source) => _source = source;
 
@@ -690,11 +690,12 @@ internal sealed class KumikoRowLayout
             Array.Resize(ref _columnSignature, Math.Max(count, _columnSignature.Length * 2));
             changed = true;
         }
+        var expander = _source?.TreeExpanderColumn; // its content is narrower
         for (int i = 0; i < count; i++)
         {
             var col = columns[i];
             var signature = new ColumnSignature(col.IsVisible, col.Width, col.TextWrap, col.CellStyle?.Font,
-                col.CellStyle?.Padding, col.CustomCellRenderer);
+                col.CellStyle?.Padding, col.CustomCellRenderer, ReferenceEquals(col, expander));
             if (changed || _columnSignature[i] != signature)
             {
                 _columnSignature[i] = signature;

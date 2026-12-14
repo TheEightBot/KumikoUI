@@ -2,7 +2,7 @@
 
 Which control runs on which framework. This file is updated in the same pull request that changes a status.
 
-**Last updated:** 2026-11-27, for release `1.0.0`.
+**Last updated:** 2026-12-14, for release `1.1.0-preview.1`.
 
 ## Status values
 
@@ -21,7 +21,7 @@ A cell that is not Shipped links to the milestone that delivers it.
 | Control | .NET MAUI | Uno Platform | WPF | WinUI | Avalonia | Blazor WebAssembly |
 |---|---|---|---|---|---|---|
 | Datagrid | Shipped | Shipped | [Planned][wpf] | [Planned][winui] | [Planned][avalonia] | [Planned][blazor] |
-| Tree grid | [Planned][treegrid] | [Planned][treegrid] | [Planned][wpf] | [Planned][winui] | [Planned][avalonia] | [Planned][blazor] |
+| Tree grid | [Experimental][treegrid] [8] | [Experimental][treegrid] [8] | [Planned][wpf] | [Planned][winui] | [Planned][avalonia] | [Planned][blazor] |
 | Charts | [Planned][charts] | [Planned][charts] [1] | Planned | Planned | Planned | Planned [2] |
 | Scheduler | [Planned][scheduler] [3] | [Planned][scheduler] [3] | Planned | Planned | Planned [3] | Planned [4] |
 | Pivot grid | [Planned][pivot] [5] | [Planned][pivot] [5] | Planned | Planned | Planned | Planned [6] |
@@ -38,6 +38,7 @@ Notes:
 5. The field list needs a separate phone layout.
 6. Large pivots compute on the UI thread unless WebAssembly threading is enabled.
 7. Phones show one pane at a time.
+8. Not in `1.1.0-preview.1`; in the next release after it. Uses the id [`KUMIKOEXP002`](VERSIONING.md#KUMIKOEXP002).
 
 ## Scope
 

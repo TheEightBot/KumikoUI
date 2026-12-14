@@ -105,6 +105,7 @@ public sealed partial class KumikoInputController
         KumikoSelectionModel selection, KumikoSource dataSource, ScrollState scroll, KumikoStyle style)
     {
         if (hit.Region == HitRegion.None) return false;
+        if (hit.Region == HitRegion.TreeExpander) hit = hit with { Region = HitRegion.Cell }; // a menu is about the cell
 
         // The empty area right of the last column reports its row; a menu there is not about that row.
         int row = hit.Region == HitRegion.EmptyArea ? -1 : hit.RowIndex;

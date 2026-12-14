@@ -792,6 +792,7 @@ KumikoUI.Core.Input.HitRegion.HorizontalScrollBarTrack = 16 -> KumikoUI.Core.Inp
 KumikoUI.Core.Input.HitRegion.LoadMoreRow = 18 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.NewItemRow = 27 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.SwipeItem = 19 -> KumikoUI.Core.Input.HitRegion
+KumikoUI.Core.Input.HitRegion.TreeExpander = 28 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarThumb = 13 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarTrack = 14 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.KumikoColumnReorderedEventArgs.Band.get -> KumikoUI.Core.Models.KumikoColumnBand?
@@ -2300,6 +2301,14 @@ KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> voi
 [KUMIKOEXP001]static KumikoUI.Core.Rendering.KumikoPaneClip.Begin(KumikoUI.Core.Rendering.IDrawingContext! context, KumikoUI.Core.Rendering.KumikoRect pane) -> KumikoUI.Core.Rendering.KumikoPaneClip
 [KUMIKOEXP001]static KumikoUI.Core.Rendering.KumikoStrokeStyle.Dashed(float dash, float gap) -> KumikoUI.Core.Rendering.KumikoStrokeStyle!
 [KUMIKOEXP001]static KumikoUI.Core.Rendering.KumikoStrokeStyle.Default.get -> KumikoUI.Core.Rendering.KumikoStrokeStyle!
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.Cancel.get -> bool
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.Cancel.set -> void
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.KumikoTreeNodeCancelEventArgs(object! item, int level) -> void
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs.Item.get -> object!
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs.KumikoTreeNodeEventArgs(object! item, int level) -> void
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs.Level.get -> int
 const KumikoUI.Core.Components.DrawnColumnChooser.DefaultMaxHeight = 340 -> float
 const KumikoUI.Core.Components.DrawnColumnChooser.DefaultWidth = 260 -> float
 const KumikoUI.Core.Components.DrawnColumnChooser.MinItemHeight = 28 -> float

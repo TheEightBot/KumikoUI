@@ -66,6 +66,7 @@ public partial class KumikoSource
             if (value == null && _remote == null) return;
             if (value != null)
             {
+                if (_tree != null) throw new InvalidOperationException(TreeRemoteMessage);
                 var caps = value.Capabilities;
                 if (caps.HasFlag(KumikoRemoteCapabilities.Filter) && _filterPredicate != null)
                     throw new InvalidOperationException(PredicateRemoteMessage);

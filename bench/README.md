@@ -25,6 +25,7 @@ All use `[MemoryDiagnoser]` and deterministic data (row `i` is a pure function o
 - `AutoRowHeightRenderBenchmarks` (#320): one `KumikoRenderer.Render` frame of a 30-row grid in `RowHeightMode.Auto` with two wrapping columns, into a no-op context that implements the wrapping members: `AutoSteady` after warm-up (every visible row measured), `AutoScrolling` revealing and measuring one row per frame.
 - `LiveUpdateBenchmarks` (#69): 100 items of a 100 000-row source raise `PropertyChanged` for a summarized property, as a live feed does. `HundredChanges_Sum` has a Sum summary, which follows each change in constant time; `HundredChanges_Max_Batched` has a Max summary and makes the changes inside one `BeginUpdate` scope, so the table summaries are recomputed once over the visible rows (nothing is re-sorted, re-filtered or regrouped). Before #69 each change rebuilt the whole view.
 - `PdfExportBenchmarks` (#340): a PDF export of 100 000 rows × 6 columns on A4 pages (1,924) to a discarding stream, plain and with one grouping level and a group summary (`Grouped`), so group headers repeat with "(continued)". `dotnet run -c Release --project bench/KumikoUI.Benchmarks -- pdf-memory [rows] [--grouped]` runs one export outside BenchmarkDotNet and prints the time, the managed bytes allocated and the working set before and at its peak (sampled), which includes Skia's native per-document state.
+- `TreeBenchmarks` and `TreeRenderBenchmarks` (#470): the tree grid on 100 100 items in three levels (100 roots, 10 children each, 99 leaves each). Building the tree from its collections, collapsing and expanding every node and one node of 1 000 rows, inserting and removing a subtree of 1 001 items, a filter that keeps ancestors (a tenth of the leaves match), a sort within siblings, all on the calling thread; and one frame of 30 rows × 10 columns, still and scrolling. That a still frame allocates nothing is also a unit test (`RenderAllocationTests.SteadyState_Tree_AllocatesNothing`).
 
 ## Measured numbers
 
@@ -52,6 +53,19 @@ Apple M4 Max (16 cores), macOS 27.2, .NET SDK 10.0.403 / runtime 10.0.14, Arm64 
 | 100 `PropertyChanged` of a property with a Max summary, one batch, 100K rows | 1.9 ms | 2.3 MB |
 | PDF export, 100K rows × 6 columns, A4 (#340, `--job short`, 2026-11-29) | 1.9 s | 167 MB |
 | PDF export, same, grouped with a group summary | 1.9 s | 188 MB |
+
+The tree grid (#470), same machine, `--job short`, 2026-12-14. Other builds kept the machine busy (load average 42), so the times are upper bounds with a wide spread; the allocations are exact.
+
+| Operation, 100 100 items in 3 levels | Mean | Allocated |
+|---|---:|---:|
+| Build the tree and its first view | 68 ms | 36.9 MB |
+| Collapse all, then expand all | 3.0 ms | 3.1 MB |
+| Collapse, then expand, one node of 1 000 rows | 0.75 ms | 1.6 MB |
+| Insert, then remove, a subtree of 1 001 items | 11 ms | 8.1 MB |
+| Set or clear a filter, keeping ancestors | 46 ms | 32.1 MB |
+| Sort within siblings | 63 ms | 63.5 MB |
+| Render 30×10, steady | 4.7 µs | 0 B |
+| Render 30×10 while scrolling | 5.3 µs | 554 B |
 
 At 60 fps a frame has 16.7 ms; the render loop itself uses well under 1% of that for a 30 × 10 viewport. What a user sees also includes the drawing backend (SkiaSharp), which these benchmarks leave out by drawing into a no-op context, so per-device frame rates must be measured on the device with the frame-time overlay (below).
 

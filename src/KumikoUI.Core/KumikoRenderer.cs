@@ -384,7 +384,7 @@ public sealed partial class KumikoRenderer : IDisposable
         if (editSession is { IsEditing: true })
         {
             float pinnedFooterHeight = KumikoGridGeometry.PinnedBottomHeight(style, dataSource);
-            editSession.PlaceEditor(GetEditorCellBounds(editSession.EditCell, rows, scroll, style,
+            editSession.PlaceEditor(GetEditorCellBounds(dataSource, editSession.EditCell, rows, scroll, style,
                 groupPanelOffset, dataAreaTop, frozenRowCount, frozenRowHeight, pinnedBandBottom,
                 scrollClipLeft, scrollClipLeft + scrollClipWidth, adjustedViewportHeight - pinnedFooterHeight));
         }
@@ -394,7 +394,7 @@ public sealed partial class KumikoRenderer : IDisposable
             float rowsBottom = adjustedViewportHeight - KumikoGridGeometry.PinnedBottomHeight(style, dataSource);
             DrawEditingRowIndicator(ctx, editSession, rows, scroll, style, groupPanelOffset, dataAreaTop, frozenRowCount,
                 pinnedBandBottom, rowsBottom);
-            if (editSession.RowErrorColumn is { } errorColumn && GetEditorCellBounds(
+            if (editSession.RowErrorColumn is { } errorColumn && GetEditorCellBounds(dataSource,
                     new CellPosition(editSession.RowEditIndex, dataSource.ToColumnIndex(dataSource.GetDisplayIndex(errorColumn))), rows, scroll, style,
                     groupPanelOffset, dataAreaTop, frozenRowCount, frozenRowHeight, pinnedBandBottom,
                     scrollClipLeft, scrollClipLeft + scrollClipWidth, rowsBottom) is { } errorBounds)
@@ -423,7 +423,7 @@ public sealed partial class KumikoRenderer : IDisposable
     /// The edited cell's screen rectangle this frame (absolute coordinates), or null when the cell is
     /// scrolled out of its pane or band, or its column is not laid out.
     /// </summary>
-    private KumikoRect? GetEditorCellBounds(CellPosition cell, KumikoRowLayout rows, ScrollState scroll, KumikoStyle style,
+    private KumikoRect? GetEditorCellBounds(KumikoSource source, CellPosition cell, KumikoRowLayout rows, ScrollState scroll, KumikoStyle style,
         float groupPanelOffset, float dataAreaTop, int frozenRowCount, float frozenRowHeight, float scrollingRowsTop,
         float scrollPaneLeft, float scrollPaneRight, float dataAreaBottom)
     {
@@ -448,7 +448,8 @@ public sealed partial class KumikoRenderer : IDisposable
         if (cell.Row >= frozenRowCount && (y + height <= scrollingRowsTop || y >= dataAreaBottom))
             return null;
 
-        return new KumikoRect(x, y + groupPanelOffset, width, height);
+        return TreeExpander.ContentBounds(new KumikoRect(x, y + groupPanelOffset, width, height), source, cell.Row,
+            found.Column, style); // right of a tree's chevron
     }
 
     private static (KumikoColumn Column, float X, int OriginalIndex)? Find(
@@ -907,6 +908,8 @@ public sealed partial class KumikoRenderer : IDisposable
         bool isSelected,
         EditSession? editSession)
     {
+        var expanderColumn = dataSource.TreeExpanderColumn; // null unless the source is a tree
+        bool isContext = expanderColumn != null && IsTreeContextRow(dataSource, row);
         foreach (var (col, colX, origIdx) in visibleCols)
         {
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
@@ -928,6 +931,9 @@ public sealed partial class KumikoRenderer : IDisposable
                 rowY,
                 col.Width - cellPadding * 2,
                 rowHeight);
+            if (ReferenceEquals(col, expanderColumn))
+                cellRect = DrawTreeExpander(ctx, dataSource, row, origIdx, col, cellRect,
+                    new KumikoRect(screenX, rowY, col.Width, rowHeight), colCellStyle, style, isSelected);
 
             // Skip rendering content for the cell being edited (editor draws on top)
             if (editSession != null && editSession.IsCellBeingEdited(row, origIdx))
@@ -943,7 +949,8 @@ public sealed partial class KumikoRenderer : IDisposable
                 : dataSource.GetCachedCellText(row, dataItem, col, out value);
 
             var cell = new CellRenderContext(cellRect, row, value, displayText, col, style, colCellStyle, isSelected,
-                _paintCache, _paintCache.CellTextPaint(colCellStyle, style, isSelected),
+                _paintCache,
+                isContext ? TreeContextPaint(colCellStyle, style, isSelected) : _paintCache.CellTextPaint(colCellStyle, style, isSelected),
                 colCellStyle?.TextAlignment ?? col.TextAlignment, ImageResolver);
             if (row == _pointerCellRow && origIdx == _pointerCellColumn)
                 cell = cell with { PointerPosition = _pointerInRows, IsPointerPressed = _pointerCellPressed };

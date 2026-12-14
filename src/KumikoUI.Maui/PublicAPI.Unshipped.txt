@@ -234,6 +234,159 @@ KumikoUI.Maui.MauiRowMenuItem.Key.set -> void
 KumikoUI.Maui.MauiRowMenuItem.MauiRowMenuItem() -> void
 KumikoUI.Maui.MauiRowMenuItem.Text.get -> string!
 KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AllowFiltering.get -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AllowFiltering.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AllowSearchPanel.get -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AllowSearchPanel.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AllowSorting.get -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AllowSorting.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AnnounceChanges.get -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AnnounceChanges.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ApplyLayoutState(KumikoUI.Core.Models.KumikoLayoutState! state) -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ApplyLayoutState(KumikoUI.Core.Models.KumikoLayoutState! state, KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AutoGenerateColumns.get -> KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AutoGenerateColumns.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.BackgroundRebuildThreshold.get -> int
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.BackgroundRebuildThreshold.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.CellBeginEdit -> System.EventHandler<KumikoUI.Core.Editing.CellBeginEditEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.CellEndEdit -> System.EventHandler<KumikoUI.Core.Editing.CellEndEditEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.CellTapped -> System.EventHandler<KumikoUI.Core.Input.KumikoCellTappedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.CellValueChanged -> System.EventHandler<KumikoUI.Core.Editing.CellValueChangedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ChildrenPath.get -> string?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ChildrenPath.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.Collapse(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.CollapseAll() -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.Columns.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Core.Models.KumikoColumn!>!
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.Columns.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ContextMenuRequested -> System.EventHandler<KumikoUI.Core.Input.KumikoContextRequestedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.DataSource.get -> KumikoUI.Core.Models.KumikoSource!
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.EditSession.get -> KumikoUI.Core.Editing.EditSession!
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.EditTriggers.get -> KumikoUI.Core.Editing.EditTrigger
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.EditTriggers.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.Expand(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpandAll() -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpandToItem(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpandToMatches.get -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpandToMatches.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpanderColumn.get -> KumikoUI.Core.Models.KumikoColumn?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpanderColumn.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.FollowSystemTheme.get -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.FollowSystemTheme.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.FrozenRowCount.get -> int
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.FrozenRowCount.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.GetLayoutState() -> KumikoUI.Core.Models.KumikoLayoutState!
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.GetLayoutState(KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> KumikoUI.Core.Models.KumikoLayoutState!
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.GridDescription.get -> string?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.GridDescription.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.GridSelectionMode.get -> KumikoUI.Core.Models.KumikoSelectionMode
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.GridSelectionMode.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.GridStyle.get -> KumikoUI.Core.Models.KumikoStyle!
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.GridStyle.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.HeaderHeight.get -> double
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.HeaderHeight.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.HierarchyBinding.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.HierarchyBinding.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.IdPath.get -> string?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.IdPath.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.IndentWidth.get -> double
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.IndentWidth.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.InputController.get -> KumikoUI.Core.Input.KumikoInputController!
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.Invalidate() -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.IsExpanded(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.IsExpandedByDefault.get -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.IsExpandedByDefault.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.IsReadOnly.get -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.IsReadOnly.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ItemsSource.get -> System.Collections.IEnumerable?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ItemsSource.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.KumikoTreeGrid() -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.LayoutSaveDelay.get -> System.TimeSpan
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.LayoutSaveDelay.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.LayoutStateError -> System.EventHandler<KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.LayoutStateKey.get -> string?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.LayoutStateKey.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.LayoutStateOptions.get -> KumikoUI.Core.Models.KumikoLayoutCaptureOptions?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.LayoutStateOptions.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.LayoutStateStore.get -> KumikoUI.Core.Models.IKumikoLayoutStore?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.LayoutStateStore.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.MaxIndentLevel.get -> int
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.MaxIndentLevel.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.NodeCollapsed -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.NodeCollapsing -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.NodeExpanded -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.NodeExpanding -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ParentIdPath.get -> string?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ParentIdPath.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.RootParentId.get -> object?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.RootParentId.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.RowDoubleTapped -> System.EventHandler<KumikoUI.Core.Input.RowTappedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.RowHeight.get -> double
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.RowHeight.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.RowTapped -> System.EventHandler<KumikoUI.Core.Input.RowTappedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.SaveLayoutStateAsync() -> System.Threading.Tasks.Task!
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ScrollToItem(object! item, KumikoUI.Core.Models.KumikoScrollPosition position = KumikoUI.Core.Models.KumikoScrollPosition.Nearest, bool expandAncestors = true) -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.SearchFiltersRows.get -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.SearchFiltersRows.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.SearchText.get -> string!
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.SearchText.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.SelectedItem.get -> object?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.SelectedItem.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.SelectedItems.get -> System.Collections.IList?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.SelectedItems.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.Selection.get -> KumikoUI.Core.Models.KumikoSelectionModel!
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.SelectionChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoSelectionChangedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ShowHorizontalGridLines.get -> bool?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ShowHorizontalGridLines.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ShowSelectionColumn.get -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ShowSelectionColumn.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ShowVerticalGridLines.get -> bool?
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ShowVerticalGridLines.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.TableSummaryRows.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Core.Models.TableSummaryRow!>!
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.TableSummaryRows.set -> void
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.Theme.get -> KumikoUI.Core.Models.KumikoThemeMode
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.Theme.set -> void
+[KUMIKOEXP002]override KumikoUI.Maui.KumikoTreeGrid.OnPropertyChanged(string? propertyName = null) -> void
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.AllowFilteringProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.AllowSearchPanelProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.AllowSortingProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.AnnounceChangesProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.AutoGenerateColumnsProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.BackgroundRebuildThresholdProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ChildrenPathProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ColumnsProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.EditTriggersProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ExpandToMatchesProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ExpanderColumnProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.FollowSystemThemeProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.FrozenRowCountProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.GridDescriptionProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.GridSelectionModeProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.GridStyleProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.HeaderHeightProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.HierarchyBindingProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.IdPathProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.IndentWidthProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.IsExpandedByDefaultProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.IsReadOnlyProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ItemsSourceProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.LayoutSaveDelayProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.LayoutStateKeyProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.LayoutStateOptionsProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.LayoutStateStoreProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.MaxIndentLevelProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ParentIdPathProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.RootParentIdProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.RowHeightProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.SearchFiltersRowsProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.SearchTextProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.SelectedItemProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.SelectedItemsProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ShowHorizontalGridLinesProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ShowSelectionColumnProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ShowVerticalGridLinesProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.TableSummaryRowsProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ThemeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static KumikoUI.Maui.KumikoFonts.RegistrationFailed -> System.EventHandler<KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs!>?
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowDeletingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.Maui.Controls.BindableProperty!

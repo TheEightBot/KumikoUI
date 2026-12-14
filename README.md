@@ -64,6 +64,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 - [Scrolling](#scrolling)
 - [Incremental Loading](#incremental-loading)
 - [Remote Data](#remote-data)
+- [Tree Grid](#tree-grid-experimental)
 - [Empty View](#empty-view)
 - [Performance](#performance)
 - [Live Data](#live-data)
@@ -2145,6 +2146,7 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 | Key | Outside an edit | While editing |
 |---|---|---|
 | Arrow keys | Move the current cell (Shift extends the row selection). On a group header, Right expands and Left collapses | Move the caret; a key the editor doesn't use commits and moves |
+| Right, Left in a `KumikoTreeGrid` | In the expander column, Right expands a collapsed row and Left collapses an expanded one; otherwise they move one cell. Left in the first cell of a row moves to the parent row | As above |
 | Home / End | First / last cell in the row; with Ctrl, first / last cell in the grid | Caret to the start / end |
 | Page Up / Page Down | Move one page of rows | Commit and move |
 | Tab / Shift+Tab | Next / previous tab stop, opening its editor when the column's triggers allow; past the last (first) one, the key is left to the page so focus moves on | Commit and move to the next / previous tab stop |
@@ -3341,6 +3343,85 @@ this contract and are not part of it yet.
 | `ReloadRemoteAsync()` | | Sends the current query again |
 
 The same is `kumiko.DataSource.Remote` (a `KumikoRemoteView`) for code that works with a `KumikoSource` directly.
+
+---
+
+## Tree Grid (experimental)
+
+`KumikoTreeGrid` shows items that have parents and children, one row per visible node. It is a control of its own on both hosts, built on the same engine as the data grid: columns, sorting, filtering, search, selection, editing, themes and frozen columns work the same way.
+
+```xml
+<kumiko:KumikoTreeGrid ItemsSource="{Binding Folders}" ChildrenPath="Children" IsExpandedByDefault="True">
+    <kumiko:KumikoTreeGrid.Columns>
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="240" />
+        <core:KumikoColumn Header="Size" PropertyName="Size" ColumnType="Numeric" TextAlignment="Right" />
+    </kumiko:KumikoTreeGrid.Columns>
+</kumiko:KumikoTreeGrid>
+```
+
+Say how items are related in one of three ways:
+
+| Data | Set |
+|---|---|
+| Each item has a collection of children; `ItemsSource` holds the roots | `ChildrenPath` |
+| A flat list in which each item names its parent | `IdPath` and `ParentIdPath`, and `RootParentId` when roots have a parent id other than null, such as `0` |
+| Anything else (delegates, an id comparer) | `HierarchyBinding`, a `KumikoHierarchyBinding` made in code; it wins over the paths |
+
+A flat list of people who each name a manager, with 0 for nobody:
+
+```xml
+<kumiko:KumikoTreeGrid ItemsSource="{Binding Employees}" IdPath="Id" ParentIdPath="ManagerId" RootParentId="0" IsExpandedByDefault="True">
+    <kumiko:KumikoTreeGrid.Columns>
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="240" />
+        <core:KumikoColumn Header="Title" PropertyName="Title" Width="160" />
+    </kumiko:KumikoTreeGrid.Columns>
+</kumiko:KumikoTreeGrid>
+```
+
+The Tree Grid page of both [sample apps](samples/README.md) shows the two shapes, with live changes and a tree of 100,100 items.
+
+Paths are read through the [accessors](#native-aot-and-trimming) generated for a type marked `[KumikoGridItem]`, so they work under Native AOT and full trimming. Changes of observable collections at any level, of a replaced child collection and of a parent id update the rows; they must happen on the UI thread. An item whose parent is missing becomes a root.
+
+### Expander column
+
+The first visible column shows the levels: indentation, a chevron on rows that have children, then the cell. A tap on the chevron expands or collapses the row; a tap elsewhere selects it.
+
+| Property | Default | |
+|---|---|---|
+| `ExpanderColumn` | `null`: the first visible column | Another column of `Columns` |
+| `IndentWidth` | `NaN`: `GridStyle.GroupIndentWidth` (24) | Indentation per level |
+| `MaxIndentLevel` | 10 | Deeper rows are not indented further |
+
+The chevrons are the `GroupExpanded` and `GroupCollapsed` icons of the [icon provider](#icons), `GroupChevronSize` large.
+
+### Expanding and collapsing
+
+`Expand(item)`, `Collapse(item)`, `ExpandAll()`, `CollapseAll()` and `IsExpanded(item)` work by item. `ExpandToItem(item)` expands the item's ancestors and scrolls to it. They return whether the node has the state asked for.
+
+`NodeExpanding` and `NodeCollapsing` come before a change and can cancel it; `NodeExpanded` and `NodeCollapsed` come after it. `NodeExpanding` is also the place to load children on demand into the node's collection, as long as the node already has a child, which is what shows its chevron. `ExpandAll` and `CollapseAll` raise none of them. Collapsing commits an open edit first; when the value is refused, the node stays expanded.
+
+### Sorting and filtering a tree
+
+A sort, by one column or several, orders the children of each parent; rows never leave their parent. A filter (a column's, an expression, `SearchFiltersRows`) keeps a row that matches and the parents that lead to it; a parent that does not match itself is drawn in muted italics. Summaries count the matches only. With `ExpandToMatches="True"` a filter also expands the way to its matches, and the expansion from before comes back when the filter is cleared. Large trees sort and filter on a worker, like the data grid (`BackgroundRebuildThreshold`).
+
+The keys are the data grid's, with Left and Right for the levels: see [Keyboard](#keyboard).
+
+### Saving the expansion of a tree
+
+`GetLayoutState`, `ApplyLayoutState` and `LayoutStateKey` work as on the data grid ([Saved layouts](#saving-and-restoring-automatically)). The part `GroupExpansion` holds which nodes are expanded, by the name `ItemKeySelector` gives each item, in the layout's `DefaultGroupExpanded` and `ExpandedGroups`; without a selector it is left out. Give the tree its own `LayoutStateKey`: a flat grid's layout sets the same two properties, so it would expand or collapse the whole tree. Bind the items before the layout is applied: a key that no bound item has is dropped. For a tree grid named `tree`:
+
+```csharp
+tree.LayoutStateOptions = new KumikoLayoutCaptureOptions
+{
+    Parts = KumikoLayoutParts.Default | KumikoLayoutParts.GroupExpansion,
+    ItemKeySelector = item => ((Employee)item).Id.ToString()
+};
+tree.LayoutStateKey = "Folders";
+```
+
+A tree is never grouped: it has no grouping properties, and adding a group to its `DataSource` throws an `InvalidOperationException`. To group the roots, make the group the root level of the data. Rows are not dragged, deleted or loaded from a remote source through the control; change the collections instead.
+
+The API is experimental and can change in a minor release. Using it reports `KUMIKOEXP002` until the project suppresses it; see [Experimental API](docs/VERSIONING.md#experimental-api).
 
 ---
 

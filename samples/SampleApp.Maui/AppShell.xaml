@@ -138,6 +138,12 @@
             Icon="icon_grid.png"
             ContentTemplate="{DataTemplate local:QuarterlySalesPage}"
             Route="QuarterlySalesPage" />
+
+        <ShellContent
+            Title="Tree Grid"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:TreeGridPage}"
+            Route="TreeGridPage" />
     </TabBar>
 
 </Shell>

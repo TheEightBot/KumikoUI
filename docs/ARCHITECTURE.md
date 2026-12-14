@@ -76,7 +76,7 @@ Four packages ship: `KumikoUI.Core` (with the generator), `KumikoUI.SkiaSharp`, 
 | `KumikoGridGeometry` | The fixed bands above the rows (grouping panel, header bands, column headers, filter row, top summaries), computed in one place for the renderer, the hit tester, the input controller, the scroller and the popups; also the height pinned below the rows (bottom summaries and the filter panel) |
 | `FrozenPanes`, `PinnedGroupHeaders`, `KumikoScroller` | Which frozen columns stay pinned, sticky group headers, scroll-to-row and column offsets |
 | `KumikoRowLayout` (internal) | Where every row is vertically, owned by the `KumikoSource` (`RowLayout`): row top, row height, the row at a y, the total and frozen heights. The renderer, hit tester, input controller, row drag geometry, sticky headers and `KumikoScroller` all ask it, so they agree with variable row heights (#320) |
-| `KumikoHitTester` | Resolves pointer coordinates to one of 13 `HitRegion` values, with the geometry the renderer drew |
+| `KumikoHitTester` | Resolves pointer coordinates to a `HitRegion`, with the geometry the renderer drew |
 | `InteractionGeometry`, `RenderedHitRegions` | Hit and draw sizes both sides share; the regions a frame measured (grouping chips) |
 | `PaintCache` | The `KumikoPaint` objects the grid draws with, rebuilt from `KumikoStyle` only when the style changes |
 | `ScrollState` | Scroll offsets, viewport and content size, `BottomInset` for the on-screen keyboard |
@@ -122,6 +122,7 @@ Four packages ship: `KumikoUI.Core` (with the generator), `KumikoUI.SkiaSharp`, 
 | `KumikoUIHostingExtensions` | `builder.UseKumikoUI()`: SkiaSharp, the canvas handler and font registration (MAUI only; Uno needs none), in `KumikoUIHostingExtensions.cs` |
 | `KumikoDataGrid` (Uno) | `UserControl` over a `KumikoControlHost` that draws its `KumikoGridEngine`; owns the grid's dependency properties, the keyboard, the hidden `TextBox` text-input proxy, keyboard avoidance and the automation peer |
 | `KumikoControlHost` (Uno) | The Uno host kit's base control (#452): the `SKCanvasElement` or `SKXamlCanvas` surface, the `CompositionTarget.Rendering` frame loop, caret blink, DPI tracking, the owner's routed pointer, wheel and holding events (every pointer forwarded with its id), the cursor, haptics, the clipboard and reduced motion; the engine's `IKumikoEngineHost`. `KumikoDrawnView` hosts any engine on it |
+| `KumikoTreeGrid` (MAUI, Uno) | A public control of its own over a private `KumikoDataGrid`, which it uses as its drawing and input surface; declares the hierarchy properties and a chosen set of forwarded ones (see "Tree Grid") |
 | `KumikoFonts` | Registers app fonts with `SkiaFontRegistrar` (MAUI and Uno each have one) |
 | `KumikoFrameScheduler` | Platform-free frame loop state machine, compiled once into every host from `src/KumikoUI.Hosting` (see "Host kit") |
 
@@ -155,6 +156,35 @@ The pieces of a host that need no platform type are written once, in `src/Kumiko
 **Base control, Uno** (#452). The Uno host kit has the same shape in `src/KumikoUI.Uno/Hosting`: `KumikoControlHost` subscribes the owner's routed pointer events and captures through it, and hands cursor changes back to the owner (`UIElement.ProtectedCursor` is protected). The grid keeps its keyboard handling, the hidden `TextBox` proxy, keyboard avoidance and the automation peer.
 
 **Tests.** `tests/Shared/Hosting` holds the tests of these pieces and `KeyMappingTable`, the key mapping every host must agree on (navigation and editing keys, F2, the context-menu keys and the Ctrl letter shortcuts). Each host's test project compiles that folder and runs it against its own copy, plus a `KeyMappingTableTests` that maps the table's keys to its platform codes (Windows virtual keys and Android key codes on MAUI, `VirtualKey` on Uno). Key identifiers are typed end to end: every mapper turns a platform key code into `KumikoKey`, never a key name. Apple keyboards arrive as `UIKeyCommand`s, which compile only for iOS and Mac Catalyst and are not in the table.
+
+## Tree Grid
+
+`KumikoTreeGrid` (#461) shows hierarchical rows on the engine of the datagrid. The question its design answers is how one engine serves both controls without a copy of it and without a tree mode in the datagrid's public API.
+
+**The seam is the published view.** The renderer, the hit tester, the selection, the edit session and the exporters read rows from the `KumikoSource` view: a list of `FlatViewRow`s that name items by index. Grouping already fills that list with something other than the plain items. A tree fills it too: one `Data` row per visible node. Everything that reads the view then works on a tree unchanged, because to it a node is a data row with an item.
+
+```
+ItemsSource ─► KumikoHierarchySource ─► ViewBuilder.BuildTree ─► ViewSnapshot (Data rows) ─► renderer, input, selection, editing
+               (nodes, expansion,       (the source's own sort     + TreeViewData (the node
+                incremental changes)     and filters, worker or     behind each item)
+                                         synchronous)
+```
+
+| Piece | Role |
+|---|---|
+| `KumikoHierarchySource` (hosted) | Owns the nodes, the expansion state and the observation of child collections. Hosted by a source (`IHierarchyHost`), it leaves sorting, filtering and scheduling to it and tells it what changed. Standalone use is unchanged. |
+| `KumikoSource.HierarchyBinding` (internal) | Turns a source into a tree. `SetItems` then hands the items to the hierarchy; the view's item list becomes every node's item in pre-order, so cell caches, search, summaries and row heights index nodes like items. |
+| `ViewBuilder.BuildTree` | A full build: nodes, per-sibling sort, filter with ancestors, flattening, summaries. Runs where every view is built, so a large tree sorts and filters on the worker, with the same cancellation and publishing rules. |
+| `KumikoSource.Tree.cs` | Between builds: expanding a node splices its rows into the view, and a change of a child collection updates the nodes it touches. Both raise the same `Insert`, `Remove` or `Rebuild` notifications as any other change, as small as possible, so selection, scroll anchoring and row heights follow as they do for the datagrid. |
+| `TreeGridHierarchy` | Resolves the controls' path properties to one `KumikoHierarchyBinding`, the same on every host. |
+
+**What stays out of the public API.** Every tree member of `KumikoSource` is internal; a `KumikoDataGrid` cannot become a tree. What the two features share by nature is decided in one place: a source shows groups or a hierarchy, never both ([decision](specs/469-tree-grid-grouping.md)). Reordering and removing rows through the source, marshaling changes from other threads and remote sources are refused for a tree, because their meaning at a nested level is not defined yet.
+
+**The expander column** is the one thing a tree draws that a flat grid does not. `TreeExpander` is its only geometry: how far a level is indented, where the chevron is, and what is left of the cell. `KumikoRenderer.Tree.cs` draws with it; the hit tester (`HitRegion.TreeExpander`), the editor's bounds, check boxes and interactive renderers, wrapped-text measurement and auto-fit take the same numbers. For every other column, and for a flat source, the inset is 0. `KumikoInputController.Tree.cs` toggles nodes for the pointer and for the hosts, and commits an open edit before rows disappear, as for a group.
+
+**The host control composes a private `KumikoDataGrid`.** It does not derive from it, so the grid's grouping, row-drag and loading members do not appear on it, and the control is not a mode of the grid. It does not hold a `KumikoControlHost` directly either: the surface, frame loop and pointer input are in that kit, but native text input, keyboard avoidance and accessibility still live in the grid's partial classes, and a second copy of those is exactly what the suite avoids. When they move into the kit, the tree grid can drop the private grid without a public change. `KumikoTreeGrid.Forwarded.cs` declares the properties both controls share, each with one line, and keeps the two in step in both directions.
+
+**Compared with a subclass or a second engine.** Deriving from `KumikoDataGrid` would publish every member a tree must refuse. A second source or renderer would have to repeat editing, selection, virtualization, freezing, export and search, and then follow every later change to them.
 
 ## Drawn Components
 
@@ -245,7 +275,7 @@ Row geometry goes through `KumikoRowLayout`. With `RowHeightMode.Fixed` and no `
 Hierarchical group data is flattened into the view's list of `FlatViewRow`, with `FlatRowKind` (Data, GroupHeader, GroupSummary). Group paths are `GroupKeyPath` composite keys. Expansion state is tracked per group; `PinnedGroupHeaders` computes the sticky headers for the scroll offset.
 
 ### HitTest Region System
-13 `HitRegion` values (None, Cell, HeaderCell, HeaderResizeGrip, HeaderFilterIcon, RowDragHandle, EmptyArea, GroupHeaderRow, GroupChevron, GroupPanelChip, GroupPanelChipRemove, GroupSummaryRow, TableSummaryRow) are resolved across the three column panes by `KumikoHitTester.HitTest`. The public overload returns a `KumikoHitTestResult`; `HitTestCore` returns the allocation-free `KumikoHitInfo` used on every hover move. Target sizes widen for a finger (`KumikoPointerDeviceType.Touch`), and frozen panes, frozen rows, sticky group headers and the pinned footer are resolved as the renderer draws them.
+The `HitRegion` values (None, Cell, HeaderCell, HeaderResizeGrip, HeaderFilterIcon, RowDragHandle, EmptyArea, GroupHeaderRow, GroupChevron, GroupPanelChip, GroupPanelChipRemove, GroupSummaryRow, TableSummaryRow) and the ones added later (scroll bars, menu button, load-more row, swipe item, and `TreeExpander`, the chevron of a tree grid row) are resolved across the three column panes by `KumikoHitTester.HitTest`. The public overload returns a `KumikoHitTestResult`; `HitTestCore` returns the allocation-free `KumikoHitInfo` used on every hover move. Target sizes widen for a finger (`KumikoPointerDeviceType.Touch`), and frozen panes, frozen rows, sticky group headers and the pinned footer are resolved as the renderer draws them.
 
 ### Host Surfaces and the Frame Loop
 Both hosts draw into a private `KumikoSurface` / `IKumikoSurface` chosen from `RenderMode`, coalesce every redraw request through `KumikoFrameScheduler` and run a platform frame callback (`CADisplayLink`, `Choreographer`, `CompositionTarget.Rendering`) only while a fling, an autoscroll, an editor animation or a deferred redraw needs it. See [RENDERING.md](RENDERING.md#surfaces-and-frame-loop).

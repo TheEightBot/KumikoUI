@@ -152,7 +152,15 @@ internal static class InteractionGeometry
     /// </summary>
     public static bool IsOnGroupChevron(float x, int level, KumikoStyle style, float handleOffset, KumikoPointerDeviceType device)
     {
-        float chevronX = GroupChevronX(level, style, handleOffset);
+        return IsOnChevron(x, GroupChevronX(level, style, handleOffset), style, device);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="x"/> is on the chevron whose glyph starts at <paramref name="chevronX"/>, with the margins
+    /// for the device: the same for a group header and for a node of a tree.
+    /// </summary>
+    public static bool IsOnChevron(float x, float chevronX, KumikoStyle style, KumikoPointerDeviceType device)
+    {
         float slop = device == KumikoPointerDeviceType.Touch ? 2 * style.CellPadding : style.CellPadding;
         return x >= chevronX - 4f - (device == KumikoPointerDeviceType.Touch ? style.CellPadding : 0f)
             && x <= chevronX + style.GroupChevronSize + slop;

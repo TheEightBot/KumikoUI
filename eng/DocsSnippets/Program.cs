@@ -539,7 +539,7 @@ internal static class Emitter
             && !name.StartsWith("render:", StringComparison.Ordinal))
             throw new SnippetException($"unrecognized XML root <{name}>: not a page and not a kumiko:/core:/render: fragment; annotate it '<!-- snippet: skip reason -->'");
 
-        var content = name == "kumiko:KumikoDataGrid" ? text : $"<kumiko:KumikoDataGrid>\n{text}\n</kumiko:KumikoDataGrid>";
+        var content = name is "kumiko:KumikoDataGrid" or "kumiko:KumikoTreeGrid" ? text : $"<kumiko:KumikoDataGrid>\n{text}\n</kumiko:KumikoDataGrid>";
         var (page, layout, xmlns) = host == Host.Maui
             ? ("ContentPage", "VerticalStackLayout",
                "xmlns=\"http://schemas.microsoft.com/dotnet/2021/maui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2009/xaml\" " +

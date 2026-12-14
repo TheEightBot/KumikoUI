@@ -27,6 +27,8 @@ public partial class KumikoSource
         var live = _view;
         if (rows == KumikoExportRows.Visible || live.FlatView == null) return live;
 
+        if (live.Tree != null) return CaptureTreeExportView(live);
+
         // Grouping is active. The flat view hides the rows of collapsed groups, so use it only when nothing is
         // collapsed and the layout keeps the groups.
         if (layout != KumikoExportGroupLayout.None && live.Groups.All(g => g.IsExpanded)) return live;

@@ -711,6 +711,8 @@ public sealed partial class KumikoInputController
             }
         }
 
+        if (TryHandleTreeKey(e, scroll, selection, style, dataSource)) return; // KumikoInputController.Tree.cs
+
         switch (e.Key)
         {
             case KumikoKey.Enter:
@@ -1025,7 +1027,7 @@ public sealed partial class KumikoInputController
         // Group chips and group headers act on the release (HandlePointerUp), on the same target: a press that
         // becomes a pan (scrolling a touch screen over a group header) changes nothing.
         if (hit.Region is HitRegion.GroupPanelChipRemove or HitRegion.GroupPanelChip or HitRegion.GroupChevron
-            or HitRegion.GroupHeaderRow)
+            or HitRegion.GroupHeaderRow or HitRegion.TreeExpander)
         {
             e.Handled = true;
             return;
@@ -1248,7 +1250,7 @@ public sealed partial class KumikoInputController
     {
         HitRegion.HeaderResizeGrip or HitRegion.BandResizeGrip => KumikoCursor.ResizeHorizontal,
         HitRegion.HeaderFilterIcon or HitRegion.GroupChevron or HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove
-            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.FilterRowOperator or HitRegion.FilterRowClear => KumikoCursor.Hand,
+            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.TreeExpander or HitRegion.FilterRowOperator or HitRegion.FilterRowClear => KumikoCursor.Hand,
         HitRegion.FilterPanelClearAll when !target.IsNone => KumikoCursor.Hand,
         HitRegion.Cell or HitRegion.LoadMoreRow or HitRegion.NewItemRow when !target.IsNone => KumikoCursor.Hand,
         _ => KumikoCursor.Default,
@@ -1280,6 +1282,8 @@ public sealed partial class KumikoInputController
                 return new FeedbackTarget(region, -1, -1, group, -1);
             case HitRegion.GroupChevron or HitRegion.GroupHeaderRow:
                 return new FeedbackTarget(HitRegion.GroupHeaderRow, row, -1, -1, -1);
+            case HitRegion.TreeExpander:
+                return new FeedbackTarget(region, row, columnIndex, -1, -1);
             case HitRegion.LoadMoreRow when IsLoadMoreRowActionable(dataSource):
                 return new FeedbackTarget(HitRegion.LoadMoreRow, -1, -1, -1, -1);
             case HitRegion.NewItemRow when _editSession is { IsNewItemPending: false }: // #348
@@ -1469,6 +1473,8 @@ public sealed partial class KumikoInputController
             e.Handled = true;
             return;
         }
+
+        if (TryHandleTreeExpanderRelease(e, hit, scroll, selection, style, dataSource)) return; // KumikoInputController.Tree.cs
 
         if (hit.Region == HitRegion.GroupSummaryRow || hit.Region == HitRegion.TableSummaryRow ||
             hit.Region == HitRegion.RowDragHandle)
@@ -2259,7 +2265,9 @@ public sealed partial class KumikoInputController
         var bands = KumikoGridGeometry.Compute(style, dataSource);
         float groupPanelOffset = bands.GroupPanelHeight;
         float topSummaryHeight = bands.TopBandsHeight;
-        var cell = GetCellScreenBounds(row, col, scroll, style, dataSource.Columns, groupPanelOffset, topSummaryHeight, dataSource);
+        var cell = TreeExpander.ContentBounds(
+            GetCellScreenBounds(row, col, scroll, style, dataSource.Columns, groupPanelOffset, topSummaryHeight, dataSource),
+            dataSource, row, dataSource.Columns[col], style);
         float padding = dataSource.Columns[col].CellStyle?.Padding ?? style.CellPadding;
         return new KumikoRect(cell.X + padding, cell.Y, cell.Width - padding * 2, cell.Height);
     }
@@ -2326,6 +2334,7 @@ public sealed partial class KumikoInputController
         float topSummaryHeight = bands.TopBandsHeight;
         var cellBounds = GetCellScreenBounds(row, col, scroll, style, dataSource.Columns, groupPanelOffset, topSummaryHeight, dataSource);
         if (cellBounds.Width <= 0 || cellBounds.Height <= 0) return false;
+        cellBounds = TreeExpander.ContentBounds(cellBounds, dataSource, row, column, style); // right of a tree's chevron
 
         // Popups of the editor (dropdown, calendar) stay inside the grid's visible area
         _editSession.Viewport = new KumikoRect(0, 0, scroll.ViewportWidth, scroll.ViewportHeight);
@@ -2519,6 +2528,7 @@ public sealed partial class KumikoInputController
         float topSummaryHeight = bands.TopBandsHeight;
         var cellBounds = GetCellScreenBounds(cell.Row, cell.Column, scroll, style, dataSource.Columns,
             groupPanelOffset, topSummaryHeight, dataSource);
+        cellBounds = TreeExpander.ContentBounds(cellBounds, dataSource, cell.Row, dataSource.Columns[cell.Column], style);
         return BooleanCellRenderer.GetCheckBoxHitBounds(cellBounds).Contains(x, y);
     }
 

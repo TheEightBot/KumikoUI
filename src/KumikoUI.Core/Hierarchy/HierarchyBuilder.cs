@@ -108,6 +108,7 @@ internal static class HierarchyBuilder
             cancellationToken.ThrowIfCancellationRequested();
             var children = binding.GetChildren(node.Item);
             node.ObservedChildren = children as INotifyCollectionChanged;
+            node.Relation = children;
             if (children is null)
                 continue;
 
@@ -158,6 +159,7 @@ internal static class HierarchyBuilder
         {
             cancellationToken.ThrowIfCancellationRequested();
             var parentId = binding.GetParentId(node.Item);
+            node.Relation = parentId;
             if (parentId is null)
             {
                 result.AllRoots.Add(node);
@@ -309,6 +311,26 @@ internal static class HierarchyBuilder
             node.RowIndex = rows.Count;
             rows.Add(new KumikoHierarchyRow(node));
             if (node.IsExpanded && node.VisibleChildren is { Count: > 0 } children)
+                stack.Push((children, 0));
+        }
+    }
+
+    /// <summary>
+    /// Visits <paramref name="top"/> and every descendant in display order, as if everything were expanded:
+    /// with <paramref name="visibleOnly"/> only the nodes the filter keeps.
+    /// </summary>
+    internal static void PreOrder(IReadOnlyList<KumikoHierarchyNode> top, bool visibleOnly, Action<KumikoHierarchyNode> action)
+    {
+        var stack = new Stack<(IReadOnlyList<KumikoHierarchyNode> List, int Index)>();
+        stack.Push((top, 0));
+        while (stack.TryPop(out var frame))
+        {
+            if (frame.Index >= frame.List.Count)
+                continue;
+            stack.Push((frame.List, frame.Index + 1));
+            var node = frame.List[frame.Index];
+            action(node);
+            if ((visibleOnly ? node.VisibleChildren : node.AllChildren) is { Count: > 0 } children)
                 stack.Push((children, 0));
         }
     }

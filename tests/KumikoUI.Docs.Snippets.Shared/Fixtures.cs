@@ -8,8 +8,10 @@
 
 #if DOCS_MAUI
 using HostGrid = KumikoUI.Maui.KumikoDataGrid;
+using HostTree = KumikoUI.Maui.KumikoTreeGrid;
 #else
 using HostGrid = KumikoUI.Uno.KumikoDataGrid;
+using HostTree = KumikoUI.Uno.KumikoTreeGrid;
 #endif
 using System.Collections.ObjectModel;
 using System.Windows.Input;
@@ -47,6 +49,7 @@ public class App : Microsoft.Maui.Controls.Application;
 public static class Fixtures
 {
     public static HostGrid kumiko = null!;
+    public static HostTree tree = null!;
     public static ObservableCollection<Employee> employees = null!;
     public static List<Employee> initialList = null!;
     public static Employee employee = null!;

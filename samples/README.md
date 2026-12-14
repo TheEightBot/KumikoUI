@@ -64,6 +64,7 @@ grid scrolls the edited cell into view (see [docs/TEXT-INPUT.md](../docs/TEXT-IN
 | **Quarterly Sales** (`QuarterlySalesPage`) | Two levels of `ColumnBands` over 100,000 rows with a frozen column: bands resized and dragged with their columns, a column in no band and one in the outer band only | Stacked column headers |
 | **Dictionary Rows** (`DictionaryRowsPage`) | `Dictionary<string, object?>` and `ExpandoObject` rows read, sorted, filtered and edited by key with no accessor code; columns built by `KumikoColumnFactory.FromDictionaries`, with `ValueType` set so edits convert in empty cells; a key added at run time | Row sources |
 | **Data Table** (`DataTablePage` / Data Table) | A `DataTable` bound through its `DataView` with `KumikoUI.Data`: columns from `KumikoDataTable.ColumnsFor`, rows added, deleted and edited in code, the view's own `Sort`, edits the table refuses (read-only, unique and non-null columns, text in a number column) and a column error for a negative quantity | Live Data (DataTable and DataView) |
+| **Tree Grid** (`TreeGridPage`) | `KumikoTreeGrid` (experimental) over child collections (`ChildrenPath`) and over a flat list of ids (`IdPath`, `ParentIdPath`, `RootParentId`), expand and collapse all, `ExpandToItem`, the node events, rows added and moved by changing the data, live updates, a tree of 100,100 items | Tree Grid |
 
 ## Checking the MAUI sample with DevFlow
 

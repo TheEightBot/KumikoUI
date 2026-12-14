@@ -238,6 +238,158 @@ KumikoUI.Uno.UnoRowMenuItem.Key.set -> void
 KumikoUI.Uno.UnoRowMenuItem.Text.get -> string!
 KumikoUI.Uno.UnoRowMenuItem.Text.set -> void
 KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AllowFiltering.get -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AllowFiltering.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AllowSearchPanel.get -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AllowSearchPanel.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AllowSorting.get -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AllowSorting.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AnnounceChanges.get -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AnnounceChanges.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ApplyLayoutState(KumikoUI.Core.Models.KumikoLayoutState! state) -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ApplyLayoutState(KumikoUI.Core.Models.KumikoLayoutState! state, KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AutoGenerateColumns.get -> KumikoUI.Core.Models.KumikoAutoGenerateColumnsMode
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AutoGenerateColumns.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.BackgroundRebuildThreshold.get -> int
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.BackgroundRebuildThreshold.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.CellBeginEdit -> System.EventHandler<KumikoUI.Core.Editing.CellBeginEditEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.CellEndEdit -> System.EventHandler<KumikoUI.Core.Editing.CellEndEditEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.CellTapped -> System.EventHandler<KumikoUI.Core.Input.KumikoCellTappedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.CellValueChanged -> System.EventHandler<KumikoUI.Core.Editing.CellValueChangedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ChildrenPath.get -> string?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ChildrenPath.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Collapse(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.CollapseAll() -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Columns.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Core.Models.KumikoColumn!>!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Columns.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ContextMenuRequested -> System.EventHandler<KumikoUI.Core.Input.KumikoContextRequestedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.DataSource.get -> KumikoUI.Core.Models.KumikoSource!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.EditSession.get -> KumikoUI.Core.Editing.EditSession!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.EditTriggers.get -> KumikoUI.Core.Editing.EditTrigger
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.EditTriggers.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Expand(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpandAll() -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpandToItem(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpandToMatches.get -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpandToMatches.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpanderColumn.get -> KumikoUI.Core.Models.KumikoColumn?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpanderColumn.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.FollowSystemTheme.get -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.FollowSystemTheme.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.FrozenRowCount.get -> int
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.FrozenRowCount.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GetLayoutState() -> KumikoUI.Core.Models.KumikoLayoutState!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GetLayoutState(KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> KumikoUI.Core.Models.KumikoLayoutState!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GridDescription.get -> string?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GridDescription.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GridSelectionMode.get -> KumikoUI.Core.Models.KumikoSelectionMode
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GridSelectionMode.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GridStyle.get -> KumikoUI.Core.Models.KumikoStyle!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.GridStyle.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.HeaderHeight.get -> double
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.HeaderHeight.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.HierarchyBinding.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.HierarchyBinding.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IdPath.get -> string?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IdPath.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IndentWidth.get -> double
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IndentWidth.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.InputController.get -> KumikoUI.Core.Input.KumikoInputController!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Invalidate() -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IsExpanded(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IsExpandedByDefault.get -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IsExpandedByDefault.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IsReadOnly.get -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IsReadOnly.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ItemsSource.get -> System.Collections.IEnumerable?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ItemsSource.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.KumikoTreeGrid() -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutSaveDelay.get -> System.TimeSpan
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutSaveDelay.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateError -> System.EventHandler<KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateKey.get -> string?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateKey.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateOptions.get -> KumikoUI.Core.Models.KumikoLayoutCaptureOptions?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateOptions.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateStore.get -> KumikoUI.Core.Models.IKumikoLayoutStore?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.LayoutStateStore.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.MaxIndentLevel.get -> int
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.MaxIndentLevel.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.NodeCollapsed -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.NodeCollapsing -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.NodeExpanded -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.NodeExpanding -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ParentIdPath.get -> string?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ParentIdPath.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.RootParentId.get -> object?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.RootParentId.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.RowDoubleTapped -> System.EventHandler<KumikoUI.Core.Input.RowTappedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.RowHeight.get -> double
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.RowHeight.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.RowTapped -> System.EventHandler<KumikoUI.Core.Input.RowTappedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SaveLayoutStateAsync() -> System.Threading.Tasks.Task!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ScrollToItem(object! item, KumikoUI.Core.Models.KumikoScrollPosition position = KumikoUI.Core.Models.KumikoScrollPosition.Nearest, bool expandAncestors = true) -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SearchFiltersRows.get -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SearchFiltersRows.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SearchText.get -> string!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SearchText.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SelectedItem.get -> object?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SelectedItem.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SelectedItems.get -> System.Collections.IList?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SelectedItems.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Selection.get -> KumikoUI.Core.Models.KumikoSelectionModel!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.SelectionChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoSelectionChangedEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ShowHorizontalGridLines.get -> bool?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ShowHorizontalGridLines.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ShowSelectionColumn.get -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ShowSelectionColumn.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ShowVerticalGridLines.get -> bool?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ShowVerticalGridLines.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.TableSummaryRows.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Core.Models.TableSummaryRow!>!
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.TableSummaryRows.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Theme.get -> KumikoUI.Core.Models.KumikoThemeMode
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Theme.set -> void
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.AllowFilteringProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.AllowSearchPanelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.AllowSortingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.AnnounceChangesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.AutoGenerateColumnsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.BackgroundRebuildThresholdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ChildrenPathProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ColumnsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.EditTriggersProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ExpandToMatchesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ExpanderColumnProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.FollowSystemThemeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.FrozenRowCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.GridDescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.GridSelectionModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.GridStyleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.HeaderHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.HierarchyBindingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.IdPathProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.IndentWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.IsExpandedByDefaultProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.IsReadOnlyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.LayoutSaveDelayProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.LayoutStateKeyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.LayoutStateOptionsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.LayoutStateStoreProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.MaxIndentLevelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ParentIdPathProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.RootParentIdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.RowHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.SearchFiltersRowsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.SearchTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.SelectedItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.SelectedItemsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ShowHorizontalGridLinesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ShowSelectionColumnProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ShowVerticalGridLinesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.TableSummaryRowsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ThemeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static KumikoUI.Uno.KumikoFonts.RegistrationFailed -> System.EventHandler<KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs!>?
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowDeletingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.UI.Xaml.DependencyProperty!

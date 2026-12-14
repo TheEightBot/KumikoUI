@@ -121,7 +121,7 @@ public partial class KumikoSource
     internal bool IsCrossThreadUpdatePending => Volatile.Read(ref _crossThreadPending) != 0;
 
     /// <summary>Whether changes from other threads are marshaled, so views read a copy and the collection lock applies.</summary>
-    private bool MarshalsCrossThreadChanges => _crossThreadChanges == KumikoCrossThreadChanges.Marshal;
+    private bool MarshalsCrossThreadChanges => _crossThreadChanges == KumikoCrossThreadChanges.Marshal && _tree == null;
 
     /// <summary>The lock to hold while reading or changing the bound collection on the source's thread, if any.</summary>
     private object? CrossThreadLock => MarshalsCrossThreadChanges ? _collectionSyncRoot : null;

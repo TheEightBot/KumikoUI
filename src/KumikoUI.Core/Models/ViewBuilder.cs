@@ -129,6 +129,12 @@ internal sealed class ViewBuildSettings
     /// </summary>
     public bool BuildLookups { get; init; }
 
+    /// <summary>The hierarchy to show instead of the flat <see cref="Items"/> (#461); null for a flat or grouped view.</summary>
+    public Hierarchy.KumikoHierarchySource.HostedBuild? Tree { get; init; }
+
+    /// <summary>Whether anything can hide a row.</summary>
+    public bool HasFilter => Predicate != null || Filters.Length > 0 || Search != null || Expression != null;
+
     /// <summary>Allocate a spare copy buffer of the items' size for the source's next copy (background builds).</summary>
     public bool AllocateSpareItems { get; init; }
 }
@@ -181,6 +187,10 @@ internal sealed partial class ViewBuilder
         if (settings.RemoteGroups is { } remoteGroups && settings.Groups.Length > 0)
         {
             builder.BuildRemoteGroups(remoteGroups); // the server grouped, sorted and filtered (#359)
+        }
+        else if (settings.Tree is { } tree)
+        {
+            builder.BuildTree(tree); // replaces the view's items too (#461)
         }
         else
         {
@@ -708,8 +718,8 @@ internal sealed partial class ViewBuilder
                 aggregates.Remove(unused.PropertyName);
         }
 
-        Accumulate(aggregates, view.ViewIndices, settings, ct);
-        view.TableValuesCount = settings.Items.Count;
+        Accumulate(aggregates, view.Items, view.ViewIndices, settings, ct);
+        view.TableValuesCount = view.Items.Count;
 
         foreach (var row in settings.TableSummaries)
         {
@@ -721,14 +731,13 @@ internal sealed partial class ViewBuilder
     }
 
     /// <summary>
-    /// One pass per aggregate over the items at <paramref name="sourceIndices"/>. The property need not have a
+    /// One pass per aggregate over the <paramref name="items"/> at <paramref name="sourceIndices"/>. The property need not have a
     /// column; without one it is read from the items directly. An aggregate that can follow a changed value keeps
     /// each row's value by source index (in a buffer reused across rebuilds).
     /// </summary>
-    private static void Accumulate(Dictionary<string, PropertyAggregate> aggregates, List<int> sourceIndices,
+    private static void Accumulate(Dictionary<string, PropertyAggregate> aggregates, IList items, List<int> sourceIndices,
         ViewBuildSettings settings, CancellationToken ct)
     {
-        var items = settings.Items;
         int itemCount = items.Count;
         foreach (var aggregate in aggregates.Values)
         {
@@ -784,7 +793,7 @@ internal sealed partial class ViewBuilder
         if (keepsValues)
         {
             _ct.ThrowIfCancellationRequested();
-            view.SourceIndexByItem = SourceIndexMap(_items);
+            view.SourceIndexByItem = SourceIndexMap(view.Items);
         }
     }
 

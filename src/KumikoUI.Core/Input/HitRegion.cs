@@ -77,5 +77,10 @@ public enum HitRegion
     /// The new-item row (#348, see <see cref="Models.KumikoSource.NewRowPosition"/>). It is not a row of the view, so the
     /// hit's row index is -1.
     /// </summary>
-    NewItemRow
+    NewItemRow,
+    /// <summary>
+    /// The chevron of a tree grid row that has children (#463): a tap expands or collapses it. The hit's row and column
+    /// are those of its cell.
+    /// </summary>
+    TreeExpander
 }

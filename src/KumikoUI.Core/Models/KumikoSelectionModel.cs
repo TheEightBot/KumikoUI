@@ -416,6 +416,11 @@ public sealed partial class KumikoSelectionModel
         if (_currentKey == null) return;
         var previousCell = _currentCell;
         int currentRow = e.IsStructural ? e.GetViewRow(_currentKey) : _currentCell.Row;
+        if (currentRow < 0 && Source.FindShownAncestor(_currentKey) is { } ancestor && e.GetViewRow(ancestor) is var parentRow and >= 0)
+        {
+            _currentKey = ancestor; // a collapsed ancestor takes the current cell, so the keyboard keeps its place (#464)
+            currentRow = parentRow;
+        }
         if (currentRow < 0)
         {
             _currentKey = null;

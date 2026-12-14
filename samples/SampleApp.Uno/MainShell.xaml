@@ -51,6 +51,7 @@
             <NavigationViewItem Content="Data Table" Tag="DataTable" />
             <NavigationViewItem Content="Swipe Actions" Tag="SwipeActions" />
             <NavigationViewItem Content="Quarterly Sales" Tag="QuarterlySales" />
+            <NavigationViewItem Content="Tree Grid" Tag="TreeGrid" />
         </NavigationView.MenuItems>
 
         <Frame x:Name="ContentFrame" />

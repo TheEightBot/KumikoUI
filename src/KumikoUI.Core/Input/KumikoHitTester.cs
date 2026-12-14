@@ -324,8 +324,11 @@ public sealed partial class KumikoHitTester
         }
 
         // Find column — use the correct coordinate depending on pane
-        return HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, row, columns, scroll,
+        var cell = HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, row, columns, scroll,
             frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset);
+        return cell.Column != null && TreeExpander.IsOnChevron(cell.CellX, dataSource, row, cell.Column, style, deviceType)
+            ? cell.As(HitRegion.TreeExpander)
+            : cell;
     }
 
     /// <summary>A hit on a group header row: its chevron, or the rest of the row.</summary>
@@ -613,7 +616,7 @@ public sealed partial class KumikoHitTester
                     {
                         Region = HitRegion.Cell, RowIndex = row,
                         ColumnIndex = i, Column = col,
-                        ContentX = effectiveContentX, ContentY = contentY
+                        ContentX = effectiveContentX, ContentY = contentY, CellX = viewportX - x
                     };
                 }
                 x += col.Width;
@@ -635,7 +638,7 @@ public sealed partial class KumikoHitTester
                     {
                         Region = HitRegion.Cell, RowIndex = row,
                         ColumnIndex = i, Column = col,
-                        ContentX = effectiveContentX, ContentY = contentY
+                        ContentX = effectiveContentX, ContentY = contentY, CellX = viewportX - x
                     };
                 }
                 x += col.Width;
@@ -658,7 +661,7 @@ public sealed partial class KumikoHitTester
                 {
                     Region = HitRegion.Cell, RowIndex = row,
                     ColumnIndex = i, Column = col,
-                    ContentX = scrollContentX, ContentY = contentY
+                    ContentX = scrollContentX, ContentY = contentY, CellX = scrollContentX - cx
                 };
             }
             cx += col.Width;
@@ -758,6 +761,10 @@ internal readonly struct KumikoHitInfo
     public int SwipeItemIndex { get; init; } = -1; // the item of a SwipeItem hit (#329)
     public KumikoColumnBand? Band { get; init; } // of a BandHeader or BandResizeGrip hit (#346)
     public int HeaderLevel { get; init; } = -1;
+    public float CellX { get; init; } // the distance from the left edge of the cell, for a Cell hit
+
+    /// <summary>The same hit on another region.</summary>
+    public KumikoHitInfo As(HitRegion region) => this with { Region = region };
 
     public KumikoHitTestResult ToResult() => new()
     {

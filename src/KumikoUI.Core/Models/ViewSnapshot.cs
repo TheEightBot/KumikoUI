@@ -40,9 +40,13 @@ internal sealed class ViewSnapshot
 
     /// <summary>
     /// While grouping, the filtered source indices in group order: the data rows as they would show with every
-    /// group expanded, collapsed groups included (the grid-wide search walks them, #317). Null when not grouping.
+    /// group expanded, collapsed groups included (the grid-wide search walks them, #317). For a hierarchy, the nodes the
+    /// filter keeps, collapsed ones included (see <see cref="Tree"/>). Null for a flat view.
     /// </summary>
     public int[]? GroupOrder;
+
+    /// <summary>The nodes of a view that shows a hierarchy (#461); null for a flat or grouped view.</summary>
+    public TreeViewData? Tree;
 
     // The group structure of the flat view (sticky group headers, #174). For every group header in view order: its
     // row, its level, the index (into these lists) of its enclosing group's header (-1 at level 0) and the row just
@@ -108,6 +112,7 @@ internal sealed class ViewSnapshot
         FlatView = null;
         GroupLevels = 0;
         GroupOrder = null;
+        Tree = null;
         GroupHeaderRows.Clear();
         GroupHeaderLevels.Clear();
         GroupHeaderParents.Clear();

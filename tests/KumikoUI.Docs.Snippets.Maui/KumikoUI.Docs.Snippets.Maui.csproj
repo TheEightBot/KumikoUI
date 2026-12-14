@@ -21,7 +21,7 @@
     <IncludeSymbols>false</IncludeSymbols>
     <DefineConstants>$(DefineConstants);DOCS_MAUI</DefineConstants>
     <!-- Snippets declare variables they never read and members they never call. -->
-    <NoWarn>$(NoWarn);XC0022;XC0025;CS0168;CS0219;CS8321;CS1998;CS0414;CS0649;CS0169;CS8618</NoWarn>
+    <NoWarn>$(NoWarn);KUMIKOEXP002;XC0022;XC0025;CS0168;CS0219;CS8321;CS1998;CS0414;CS0649;CS0169;CS8618</NoWarn>
   </PropertyGroup>
 
   <!-- No version stamping (Directory.Build.props adds MinVer to every project). -->

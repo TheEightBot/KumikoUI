@@ -18,6 +18,9 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 
+		<!-- The Tree Grid page uses KumikoTreeGrid, which is experimental (docs/VERSIONING.md). No other page needs this. -->
+		<NoWarn>$(NoWarn);KUMIKOEXP002</NoWarn>
+
 		<!-- Display name -->
 		<ApplicationTitle>SampleApp.Maui</ApplicationTitle>
 
@@ -138,6 +141,7 @@
 		<Compile Include="../Shared/DataTableData.cs" Link="Shared/DataTableData.cs" />
 		<Compile Include="../Shared/TenureYearsComputer.cs" Link="Shared/TenureYearsComputer.cs" />
 		<Compile Include="../Shared/QuarterlySalesData.cs" Link="Shared/QuarterlySalesData.cs" />
+		<Compile Include="../Shared/TreeGridData.cs" Link="Shared/TreeGridData.cs" />
 	</ItemGroup>
 
 </Project>
