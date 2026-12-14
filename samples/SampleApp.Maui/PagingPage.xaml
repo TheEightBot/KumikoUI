@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dg="clr-namespace:KumikoUI.Maui;assembly=KumikoUI.Maui"
+             xmlns:core="clr-namespace:KumikoUI.Core.Models;assembly=KumikoUI.Core"
+             x:Class="SampleApp.Maui.PagingPage"
+             Title="Paging">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Label Text="Paging — one page of rows at a time"
+               FontSize="20"
+               FontAttributes="Bold"
+               Padding="16,12"
+               Grid.Row="0" />
+
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Padding="16,4" Spacing="8">
+                <HorizontalStackLayout VerticalOptions="Center">
+                    <CheckBox x:Name="serverCheck" CheckedChanged="OnServerChanged" />
+                    <Label Text="From the server" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout VerticalOptions="Center">
+                    <CheckBox x:Name="failCheck" CheckedChanged="OnFailChanged" />
+                    <Label Text="Fail next page" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout VerticalOptions="Center">
+                    <CheckBox x:Name="ownCheck" CheckedChanged="OnOwnChanged" />
+                    <Label Text="Own pager" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Button x:Name="previousButton" Text="Previous" Clicked="OnPreviousClicked" />
+                <Button x:Name="nextButton" Text="Next" Clicked="OnNextClicked" />
+                <Label x:Name="statusLabel" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- PageSize: the grid shows one page of its items and draws a pager below the rows. With a RemoteSource each page
+             is one request instead. PagerPosition="None" (the "Own pager" box) hides the drawn pager; the buttons above
+             then do its work through PreviousPage() and NextPage(). -->
+        <dg:KumikoDataGrid x:Name="kumiko"
+                           Grid.Row="2"
+                           AllowSorting="True"
+                           AllowFiltering="True"
+                           PageSize="25"
+                           PageChanged="OnPageChanged"
+                           PageLoadFailed="OnPageLoadFailed"
+                           GridDescription="Orders, one page at a time">
+            <dg:KumikoDataGrid.Columns>
+                <core:KumikoColumn Header="Order" PropertyName="Id" Width="90" ColumnType="Numeric" IsReadOnly="True" />
+                <core:KumikoColumn Header="Customer" PropertyName="Customer" Width="140" />
+                <core:KumikoColumn Header="Region" PropertyName="Region" Width="110" />
+                <core:KumikoColumn Header="Total" PropertyName="Total" Width="110" ColumnType="Numeric" Format="C2" TextAlignment="Right" />
+                <core:KumikoColumn Header="Placed" PropertyName="Placed" Width="150" ColumnType="Date" Format="g" />
+            </dg:KumikoDataGrid.Columns>
+            <dg:KumikoDataGrid.TableSummaryRows>
+                <core:TableSummaryRow Name="All" Position="Bottom" Title="All orders">
+                    <core:TableSummaryRow.Columns>
+                        <core:SummaryColumnDescription PropertyName="Id" SummaryType="Count" Format="N0" />
+                        <core:SummaryColumnDescription PropertyName="Total" SummaryType="Sum" Format="C0" />
+                    </core:TableSummaryRow.Columns>
+                </core:TableSummaryRow>
+                <core:TableSummaryRow Name="Page" Position="Bottom" Title="This page" Scope="Page">
+                    <core:TableSummaryRow.Columns>
+                        <core:SummaryColumnDescription PropertyName="Total" SummaryType="Sum" Format="C0" />
+                    </core:TableSummaryRow.Columns>
+                </core:TableSummaryRow>
+            </dg:KumikoDataGrid.TableSummaryRows>
+        </dg:KumikoDataGrid>
+    </Grid>
+</ContentPage>

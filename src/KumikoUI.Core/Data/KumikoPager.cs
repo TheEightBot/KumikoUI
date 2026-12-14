@@ -28,6 +28,9 @@ public sealed class KumikoPager
 
     private static readonly int[] s_defaultOptions = { 10, 25, 50, 100 };
 
+    /// <summary>What <see cref="PageSizeOptions"/> starts with.</summary>
+    internal static IReadOnlyList<int> DefaultPageSizeOptions => s_defaultOptions;
+
     private readonly KumikoSource _owner;
     private int _pageSize;
     private int _pageIndex;

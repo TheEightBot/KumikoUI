@@ -79,6 +79,7 @@ public sealed partial class MainShell : Page
             "Events" => typeof(EventsPage),
             "LoadMore" => typeof(LoadMorePage),
             "RemoteData" => typeof(RemoteDataPage),
+            "Paging" => typeof(PagingPage),
             "SelectionColumn" => typeof(SelectionColumnPage),
             "AutoColumns" => typeof(AutoColumnsPage),
             "DictionaryRows" => typeof(DictionaryRowsPage),

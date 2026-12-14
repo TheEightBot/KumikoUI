@@ -301,6 +301,34 @@ public class PagerBarTests
         Assert.Equal(1, pager.PageIndex);
     }
 
+    [Theory]
+    [InlineData(KumikoKey.PageDown, InputModifiers.Control, 1)]
+    [InlineData(KumikoKey.End, InputModifiers.Alt, 24)]
+    public void TheShortcuts_CommitAnOpenEdit(KumikoKey key, InputModifiers modifiers, int page)
+    {
+        var (engine, host) = Create();
+        var item = (PageItem)engine.Source.GetItem(2);
+        engine.Selection.SetCurrentCell(2, 1);
+        Assert.True(engine.EditSession.BeginEdit(2, 1, engine.Source.Columns[1], engine.Source, new KumikoRect(100, 100, 100, 30)));
+        ((DrawnTextBox)engine.EditSession.ActiveEditor!).Text = "North";
+
+        Assert.True(host.Key(key, modifiers).Handled);
+
+        Assert.Equal(page, engine.Source.Paging.PageIndex);
+        Assert.Equal("North", item.Region);
+        Assert.False(engine.EditSession.IsEditing);
+    }
+
+    [Fact]
+    public void TheSelection_IsThePagesOwn()
+    {
+        var (engine, _) = Create();
+        engine.Selection.SelectRange(3, 4);
+        Assert.Equal(2, engine.Selection.SelectedRows.Count);
+        engine.Source.Paging.GoToNext();
+        Assert.Empty(engine.Selection.SelectedRows);
+    }
+
     [Fact]
     public void Tab_GoesFromTheLastCellToThePager_AndOut()
     {

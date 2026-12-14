@@ -34,6 +34,9 @@ public sealed class RemoteQueryOrderService : IKumikoRemoteSource
         }
     }
 
+    /// <summary>The whole table, for pages that show it as local items next to the server's answers (#345).</summary>
+    public IReadOnlyList<RemoteOrder> Orders => _orders;
+
     /// <summary>The simulated network latency.</summary>
     public TimeSpan Latency { get; set; } = TimeSpan.FromMilliseconds(700);
 

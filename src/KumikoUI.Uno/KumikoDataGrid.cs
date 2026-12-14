@@ -95,6 +95,7 @@ public partial class KumikoDataGrid : UserControl
         InitializeImages(); // KumikoDataGrid.Images.cs
         InitializeLoadMore(); // KumikoDataGrid.LoadMore.cs
         InitializeRemote(); // KumikoDataGrid.Remote.cs (#359)
+        InitializePaging(); // KumikoDataGrid.Paging.cs (#345)
         InitializeBusy(); // KumikoDataGrid.Busy.cs (#327)
         InitializeLayoutAutoSave(); // KumikoDataGrid.LayoutAutoSave.cs (#411)
         InitializeSearch(); // grid-wide search, its panel and announcements (KumikoDataGrid.Search.cs, #317)
