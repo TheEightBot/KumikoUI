@@ -21,7 +21,7 @@ public sealed partial class KumikoInputController
     public bool CopyIncludesHeaders { get; set; }
 
     /// <summary>
-    /// Raised when the selected rows are about to be copied, with their tab-separated text (see
+    /// Raised when the selected rows or cells are about to be copied, with their tab-separated text (see
     /// <see cref="KumikoTsvFormatter"/>). A handler that puts the text somewhere itself sets
     /// <see cref="ClipboardTextEventArgs.Handled"/> to keep <see cref="Clipboard"/> from also taking it.
     /// </summary>
@@ -32,6 +32,11 @@ public sealed partial class KumikoInputController
     /// display text, the header row first when <see cref="CopyIncludesHeaders"/> is set. The text goes to
     /// <see cref="ClipboardCopyRequested"/> and then, if no handler took it, to <see cref="Clipboard"/>.
     /// </summary>
+    /// <remarks>
+    /// When cells are selected (<see cref="KumikoSelectionModel.Unit"/>), the selected cells are copied as one block.
+    /// Several ranges are copied together when every selected row has the same columns selected; otherwise only the
+    /// active range is. Group rows, the selection column and rows that cannot be selected are left out.
+    /// </remarks>
     /// <param name="selection">The selection to copy.</param>
     /// <param name="dataSource">The data source the selection belongs to.</param>
     /// <returns><c>true</c> when the text was handed over; <c>false</c> with no selected rows, no taker or no data.</returns>
@@ -44,9 +49,11 @@ public sealed partial class KumikoInputController
     /// </summary>
     internal bool CopyRows(KumikoSelectionModel selection, KumikoSource dataSource, bool includeHeaders)
     {
-        if (selection.SelectedRows.Count == 0) return false;
+        if (!selection.HasSelection) return false;
 
-        string text = KumikoTsvFormatter.Format(dataSource, selection.SelectedRows, includeHeaders);
+        string text = selection.SelectsCells
+            ? FormatCells(CellBlock.ToCopy(selection), dataSource, includeHeaders)
+            : KumikoTsvFormatter.Format(dataSource, selection.SelectedRows, includeHeaders);
         if (text.Length == 0) return false;
 
         var args = new ClipboardTextEventArgs(text);
@@ -55,6 +62,9 @@ public sealed partial class KumikoInputController
             args.Handled = clipboard.TrySetText(text);
         return args.Handled;
     }
+
+    private static string FormatCells(CellBlock? block, KumikoSource dataSource, bool includeHeaders) =>
+        block is null ? string.Empty : KumikoTsvFormatter.FormatAscending(dataSource, block.Rows, block.Columns, includeHeaders);
 
     private void WireEditorClipboard(EditSession? session)
     {

@@ -179,5 +179,9 @@ internal static class KumikoStringsJa
         // #407 aggregate picker
         SummaryMenu = "集計",
         SummaryNone = "なし",
+        // #336 cell selection
+        AnnounceCellsSelected = "{0} 個のセルを選択しました",
+        AnnounceCellsCopied = "{0} 個のセルをコピーしました",
+        AnnounceCellCopied = "セルをコピーしました",
     };
 }

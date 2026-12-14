@@ -703,7 +703,6 @@ KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.set -> void
 KumikoUI.Core.Input.KumikoInputController.AllowSwiping.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowSwiping.set -> void
-KumikoUI.Core.Input.KumikoInputController.CellDragCompleted -> System.EventHandler?
 KumikoUI.Core.Input.KumikoInputController.CheckAllToggled -> System.EventHandler<bool>?
 KumikoUI.Core.Input.KumikoInputController.CloseColumnChooser() -> void
 KumikoUI.Core.Input.KumikoInputController.CloseSearchPanel() -> void
@@ -1221,6 +1220,12 @@ KumikoUI.Core.Models.KumikoStrings.AnnounceAllRowsLoaded.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceAllRowsLoaded.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceBusy.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceBusy.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceCellCopied.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceCellCopied.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceCellsCopied.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceCellsCopied.init -> void
+KumikoUI.Core.Models.KumikoStrings.AnnounceCellsSelected.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AnnounceCellsSelected.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHidden.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnHidden.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceColumnLayoutReset.get -> string!
@@ -1743,6 +1748,8 @@ static KumikoUI.Core.Export.KumikoPrintExtensions.PrintAsync(this KumikoUI.Core.
 static KumikoUI.Core.Input.KumikoShortcut.operator !=(KumikoUI.Core.Input.KumikoShortcut left, KumikoUI.Core.Input.KumikoShortcut right) -> bool
 static KumikoUI.Core.Input.KumikoShortcut.operator ==(KumikoUI.Core.Input.KumikoShortcut left, KumikoUI.Core.Input.KumikoShortcut right) -> bool
 static KumikoUI.Core.Layout.KumikoScroller.GetRowHeight(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoStyle! style, int row) -> float
+static KumikoUI.Core.Models.KumikoAnnouncements.CellsCopied(KumikoUI.Core.Models.KumikoStrings! strings, long cellCount, System.Globalization.CultureInfo? culture = null) -> string!
+static KumikoUI.Core.Models.KumikoAnnouncements.CellsSelected(KumikoUI.Core.Models.KumikoStrings! strings, long cellCount, System.Globalization.CultureInfo? culture = null) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.CheckAllBox(KumikoUI.Core.Models.KumikoStrings! strings, bool? state) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.CheckAllToggled(KumikoUI.Core.Models.KumikoStrings! strings, bool allSelected, int rowCount, System.Globalization.CultureInfo? culture = null) -> string!
 static KumikoUI.Core.Models.KumikoAnnouncements.ColumnChooserEntry(KumikoUI.Core.Models.KumikoStrings! strings, string! columnLabel, bool visible, bool canToggle, int position, int count) -> string!
@@ -1917,6 +1924,7 @@ KumikoUI.Core.Rendering.PaintMemo.Get(KumikoUI.Core.Rendering.KumikoColor? color
 KumikoUI.Core.Rendering.PaintMemo.PaintMemo() -> void
 const KumikoUI.Core.Rendering.PaintMemo.Capacity = 48 -> int
 static KumikoUI.Core.Input.KumikoTransition.EaseOut(float t) -> float
+static KumikoUI.Core.Input.KumikoTsvFormatter.Format(KumikoUI.Core.Models.KumikoSource! source, System.Collections.Generic.IEnumerable<int>! rows, System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>! columns, bool includeHeaders) -> string!
 KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, System.Func<KumikoUI.Core.Rendering.KumikoRect>! anchor) -> void
 KumikoUI.Core.KumikoRenderer.RowViewport.get -> KumikoUI.Core.Rendering.KumikoRowViewport!
 KumikoUI.Core.Rendering.KumikoPaneClip

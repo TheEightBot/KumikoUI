@@ -20,6 +20,7 @@ KumikoUI.Maui.KumikoDataGrid.BusyIndicatorDelay.set -> void
 KumikoUI.Maui.KumikoDataGrid.CanPrint.get -> bool
 KumikoUI.Maui.KumikoDataGrid.CanSelectItem.get -> System.Func<object!, bool>?
 KumikoUI.Maui.KumikoDataGrid.CanSelectItem.set -> void
+KumikoUI.Maui.KumikoDataGrid.CellSelection.get -> KumikoUI.Core.Models.KumikoCellSelection!
 KumikoUI.Maui.KumikoDataGrid.CellVerticalPadding.get -> double
 KumikoUI.Maui.KumikoDataGrid.CellVerticalPadding.set -> void
 KumikoUI.Maui.KumikoDataGrid.CloseColumnChooser() -> void
@@ -60,10 +61,14 @@ KumikoUI.Maui.KumikoDataGrid.FindPrevious() -> bool
 KumikoUI.Maui.KumikoDataGrid.FullSwipeMode.get -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Maui.KumikoDataGrid.FullSwipeMode.set -> void
 KumikoUI.Maui.KumikoDataGrid.GetLayoutState(KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> KumikoUI.Core.Models.KumikoLayoutState!
+KumikoUI.Maui.KumikoDataGrid.GridSelectionUnit.get -> KumikoUI.Core.Models.KumikoSelectionUnit
+KumikoUI.Maui.KumikoDataGrid.GridSelectionUnit.set -> void
 KumikoUI.Maui.KumikoDataGrid.GroupHeaderRenderer.get -> KumikoUI.Core.Rendering.IGroupHeaderRenderer?
 KumikoUI.Maui.KumikoDataGrid.GroupHeaderRenderer.set -> void
 KumikoUI.Maui.KumikoDataGrid.HeaderCellRenderer.get -> KumikoUI.Core.Rendering.IHeaderCellRenderer?
 KumikoUI.Maui.KumikoDataGrid.HeaderCellRenderer.set -> void
+KumikoUI.Maui.KumikoDataGrid.HeaderClickAction.get -> KumikoUI.Core.Models.KumikoHeaderClickAction
+KumikoUI.Maui.KumikoDataGrid.HeaderClickAction.set -> void
 KumikoUI.Maui.KumikoDataGrid.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Maui.KumikoDataGrid.HorizontalScrollBarVisibility.set -> void
 KumikoUI.Maui.KumikoDataGrid.IncrementalSource.get -> KumikoUI.Core.Data.IKumikoIncrementalSource?
@@ -200,6 +205,7 @@ static readonly KumikoUI.Maui.KumikoDataGrid.AnnotationValidationProperty -> Mic
 static readonly KumikoUI.Maui.KumikoDataGrid.AutoGenerateColumnsProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.BusyIndicatorDelayProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.CanSelectItemProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.CellSelectionProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.CellVerticalPaddingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.CollectionSyncRootProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.ColumnChooserOnHeaderContextProperty -> Microsoft.Maui.Controls.BindableProperty!
@@ -211,8 +217,10 @@ static readonly KumikoUI.Maui.KumikoDataGrid.EmptyViewRendererProperty -> Micros
 static readonly KumikoUI.Maui.KumikoDataGrid.EmptyViewTextProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.FilterExpressionProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.FullSwipeModeProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.GridSelectionUnitProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.GroupHeaderRendererProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.HeaderCellRendererProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.HeaderClickActionProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.HorizontalScrollBarVisibilityProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.IncrementalSourceProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.IsBusyProperty -> Microsoft.Maui.Controls.BindableProperty!

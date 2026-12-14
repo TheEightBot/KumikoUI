@@ -122,7 +122,7 @@ public class CellSelectionInputTests
     {
         var g = Grid(x => x.Style.AllowRowDragDrop = true);
         int completed = 0, taps = 0;
-        g.Input.CellDragCompleted += (_, _) => completed++;
+        g.Input.AnnouncementRequested += _ => completed++;
         g.Input.RowTapped += (_, _) => taps++;
 
         g.Pointer(InputAction.Pressed, 50, g.RowY(1), deviceType: device);

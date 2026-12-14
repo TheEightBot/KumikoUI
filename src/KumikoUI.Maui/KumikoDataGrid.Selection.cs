@@ -176,6 +176,7 @@ public partial class KumikoDataGrid
             SetValue(SelectedItemProperty, _selectionBinder.SelectedItem);
             SetValue(SelectedIndexProperty, _selectionBinder.SelectedIndex);
             SetValue(CurrentCellProperty, _selectionBinder.CurrentCell);
+            SetValue(CellSelectionPropertyKey, _selectionBinder.CellSelection);
             SetValue(SelectedItemsProperty, _selectionBinder.SelectedItems); // the owned list after a null
         }
         finally { _pushingSelectionState = false; }

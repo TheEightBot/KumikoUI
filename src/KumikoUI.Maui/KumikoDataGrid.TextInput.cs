@@ -39,7 +39,7 @@ public partial class KumikoDataGrid
             // Command+F opens the search panel only when the grid allows it (#317)
             CanHandleFind = () => _inputController.AllowSearchPanel || _inputController.IsSearchPanelOpen,
             // Command+Backspace deletes the selected rows only when the grid allows it and no editor is open (#328)
-            CanHandleDelete = () => _inputController.AllowDeleting && _selection.SelectedRows.Count > 0 && !_editSession.IsEditing,
+            CanHandleDelete = () => _inputController.CanDeleteByKey(_selection) && !_editSession.IsEditing,
         };
         return responder;
     }

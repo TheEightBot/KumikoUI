@@ -42,13 +42,8 @@ public sealed partial class KumikoInputController
     // What the drag works on, for UpdateAutoScroll
     private (KumikoSelectionModel Selection, KumikoStyle Style, KumikoSource Source)? _cellDrag;
 
-    private bool IsSelectingCells => _cellGesture == CellGesture.Dragging;
-
-    /// <summary>
-    /// Raised when a drag that selected cells (a mouse or pen drag, or a touch long press and drag) ends. The MAUI and
-    /// Uno grids use it to announce the selection to a screen reader.
-    /// </summary>
-    public event EventHandler? CellDragCompleted;
+    /// <summary>Whether a drag is selecting cells; the hosts announce the selection when it ends.</summary>
+    internal bool IsSelectingCells => _cellGesture == CellGesture.Dragging;
 
     private static bool DragSelects(KumikoSelectionModel selection) =>
         selection.SelectsCells && selection.Mode == KumikoSelectionMode.Extended;
@@ -114,7 +109,7 @@ public sealed partial class KumikoInputController
         var cell = _cellGestureCell;
         EndCellGesture();
         e.Handled = true;
-        if (gesture == CellGesture.Dragging) CellDragCompleted?.Invoke(this, EventArgs.Empty);
+        if (gesture == CellGesture.Dragging) AnnounceSelectedCells(selection, dataSource);
         if (gesture == CellGesture.Held)
         {
             var hit = _hitTester.HitTest(e.X, e.Y, scroll, style, dataSource.Columns, dataSource.RowCount, dataSource, e.DeviceType);
@@ -281,7 +276,11 @@ public sealed partial class KumikoInputController
         if (_pressRegion != hit.Region || _pressRowIndex != hit.RowIndex || !CommitEditBeforeViewChange(dataSource, selection))
             return true;
 
-        if (hit.Region == HitRegion.SelectAllCorner) selection.SelectAll();
+        if (hit.Region == HitRegion.SelectAllCorner)
+        {
+            selection.SelectAll();
+            AnnounceSelectedCells(selection, dataSource);
+        }
         else selection.HandleRowSelection(hit.RowIndex, (e.Modifiers & InputModifiers.Shift) != 0, e.HasCommand);
         Redraw();
         return true;
@@ -293,6 +292,12 @@ public sealed partial class KumikoInputController
         if (!selection.SelectsCells || selection.HeaderClickAction != KumikoHeaderClickAction.SelectColumn) return false;
         selection.HandleColumnSelection(hit.ColumnIndex, (e.Modifiers & InputModifiers.Shift) != 0, e.HasCommand);
         return true;
+    }
+
+    private void AnnounceSelectedCells(KumikoSelectionModel selection, KumikoSource dataSource)
+    {
+        long count = selection.CellSelection.CellCount;
+        if (count > 1) Announce(KumikoAnnouncements.CellsSelected(dataSource.Strings, count, dataSource.Culture));
     }
 
     // ── Keys ──
@@ -312,6 +317,7 @@ public sealed partial class KumikoInputController
         {
             case KumikoKey.A when e.HasCommand:
                 selection.SelectAll();
+                AnnounceSelectedCells(selection, dataSource);
                 break;
             case KumikoKey.Up or KumikoKey.Down when e.HasCommand && current.IsValid:
                 selection.NavigateToEdgeRow(last: e.Key == KumikoKey.Down, e.HasShift);
@@ -338,6 +344,7 @@ public sealed partial class KumikoInputController
                 if (!e.HasControl && ColumnAt(dataSource, current.Column)?.ColumnType == KumikoColumnType.Selection)
                     return false; // Shift+Space on a check box selects up to it
                 selection.WidenActiveRange(columns: e.HasControl);
+                AnnounceSelectedCells(selection, dataSource);
                 break;
         }
 

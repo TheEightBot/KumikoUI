@@ -179,5 +179,9 @@ internal static class KumikoStringsFr
         // #407 aggregate picker
         SummaryMenu = "Synthèses",
         SummaryNone = "Aucune",
+        // #336 cell selection
+        AnnounceCellsSelected = "{0} cellules sélectionnées",
+        AnnounceCellsCopied = "{0} cellules copiées",
+        AnnounceCellCopied = "Cellule copiée",
     };
 }

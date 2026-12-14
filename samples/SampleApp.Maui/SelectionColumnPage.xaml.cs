@@ -57,6 +57,13 @@ public partial class SelectionColumnPage : ContentPage
         UpdateStatus();
     }
 
+    private void OnUnitClicked(object? sender, EventArgs e)
+    {
+        if (sender is Button { CommandParameter: string unit })
+            kumiko.GridSelectionUnit = Enum.Parse<KumikoSelectionUnit>(unit); // cells and ranges of cells (#336)
+        UpdateStatus();
+    }
+
     private sealed class TaskItem
     {
         public string Title { get; set; } = "";

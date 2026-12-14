@@ -195,7 +195,7 @@ public sealed partial class KumikoInputController
         else
         {
             int selectedCount = selection.SelectedRows.Count(r => IsDataRow(dataSource, r));
-            bool canCopy = selectedCount > 0 && (Clipboard != null || ClipboardCopyRequested != null);
+            bool canCopy = (selection.SelectsCells ? !selection.CellSelection.IsEmpty : selectedCount > 0) && (Clipboard != null || ClipboardCopyRequested != null);
             items.Add(new DrawnMenuItem(KumikoRowMenuItems.Copy, strings.RowMenuCopy,
                 () => CopyFromRowMenu(withHeaders: false, selection, dataSource))
             {
@@ -295,6 +295,14 @@ public sealed partial class KumikoInputController
     /// <summary>Copies the selection, with or without the header row, and announces how many rows went.</summary>
     private void CopyFromRowMenu(bool withHeaders, KumikoSelectionModel selection, KumikoSource dataSource)
     {
+        if (selection.SelectsCells)
+        {
+            long cells = CellBlock.ToCopy(selection)?.CellCount ?? 0;
+            if (CopyRows(selection, dataSource, withHeaders))
+                Announce(KumikoAnnouncements.CellsCopied(dataSource.Strings, cells, dataSource.Culture));
+            return;
+        }
+
         int rows = selection.SelectedRows.Count(r => IsDataRow(dataSource, r));
         if (CopyRows(selection, dataSource, withHeaders))
             Announce(KumikoAnnouncements.RowsCopied(dataSource.Strings, rows, dataSource.Culture));

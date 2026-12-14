@@ -121,7 +121,8 @@ public sealed partial class KumikoInputController
 
     /// <summary>
     /// Delete, or Command+Backspace, with <see cref="AllowDeleting"/> on, a writable grid and selected rows, deletes
-    /// them. Anything else is left to the page. Returns whether the key was taken.
+    /// them; when cells are selected, only in the row-or-cell unit and when nothing but whole rows is selected. Anything
+    /// else is left to the page. Returns whether the key was taken.
     /// </summary>
     private bool TryHandleDeleteKey(
         KumikoKeyEventArgs e, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
@@ -130,12 +131,16 @@ public sealed partial class KumikoInputController
             ? e.Modifiers == InputModifiers.None
             : e.Key == KumikoKey.Backspace && (e.Modifiers & InputModifiers.Meta) != 0 &&
               (e.Modifiers & (InputModifiers.Shift | InputModifiers.Alt)) == 0;
-        if (!isDeleteKey || !AllowDeleting || GridReadOnly || selection.SelectedRows.Count == 0) return false;
+        if (!isDeleteKey || !CanDeleteByKey(selection)) return false;
 
         DeleteItems(GetSelectedItemsInViewOrder(selection, dataSource), KumikoRowsDeleteTrigger.Key,
             scroll, selection, style, dataSource);
         return true;
     }
+
+    /// <summary>Whether the Delete key does something: hosts that must claim the key beforehand ask.</summary>
+    internal bool CanDeleteByKey(KumikoSelectionModel selection) =>
+        AllowDeleting && !GridReadOnly && selection.SelectedRows.Count > 0 && selection.SelectsWholeRowsOnly;
 
     /// <summary>The selected data rows' items, top to bottom.</summary>
     private static List<object> GetSelectedItemsInViewOrder(KumikoSelectionModel selection, KumikoSource dataSource)

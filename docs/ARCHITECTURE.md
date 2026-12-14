@@ -85,7 +85,7 @@ Four packages ship: `KumikoUI.Core` (with the generator), `KumikoUI.SkiaSharp`, 
 | Class | Responsibility |
 |-------|---------------|
 | `KumikoInputController` | Routes pointer and keyboard events to selection, editing, sorting, resizing, reordering, drag and popups; raises `NeedsRedraw`, `CursorChanged`, `HapticFeedbackRequested` |
-| `KumikoSelectionModel` | Item-based selection, current cell, Single/Multiple/Extended modes, navigation |
+| `KumikoSelectionModel` | Item-based row selection or ranges of cells (`KumikoSelectionUnit`), current cell, Single/Multiple/Extended modes, navigation. Cells are stored as a short list of `KumikoCellRange` rectangles, resolved on demand into disjoint row bands (`CellSelectionState`) and moved with their items when the view changes; nothing is stored per cell |
 | `DrawnFocusManager` (internal) | Single-component focus model with Tab cycling |
 | `PopupManager` (internal) | Popup lifecycle, z-order, input priority routing |
 | `InertialScroller`, `ScrollSettings` | Physics-based scroll deceleration, normalized by frame time; momentum presets |

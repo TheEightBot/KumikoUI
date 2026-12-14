@@ -34,6 +34,8 @@
                 <Button Content="Single" Click="OnModeClicked" Tag="Single" />
                 <Button Content="Multiple" Click="OnModeClicked" Tag="Multiple" />
                 <Button Content="Extended" Click="OnModeClicked" Tag="Extended" />
+                <Button Content="Select rows" Click="OnUnitClicked" Tag="Row" />
+                <Button Content="Select cells" Click="OnUnitClicked" Tag="Cell" />
             </StackPanel>
         </ScrollViewer>
 

@@ -32,6 +32,8 @@
                 <Button Text="Single" Clicked="OnModeClicked" CommandParameter="Single" />
                 <Button Text="Multiple" Clicked="OnModeClicked" CommandParameter="Multiple" />
                 <Button Text="Extended" Clicked="OnModeClicked" CommandParameter="Extended" />
+                <Button Text="Select rows" Clicked="OnUnitClicked" CommandParameter="Row" />
+                <Button Text="Select cells" Clicked="OnUnitClicked" CommandParameter="Cell" />
             </HorizontalStackLayout>
         </ScrollView>
 

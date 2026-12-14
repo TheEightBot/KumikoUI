@@ -179,5 +179,9 @@ internal static class KumikoStringsEs
         // #407 aggregate picker
         SummaryMenu = "Resúmenes",
         SummaryNone = "Ninguno",
+        // #336 cell selection
+        AnnounceCellsSelected = "{0} celdas seleccionadas",
+        AnnounceCellsCopied = "{0} celdas copiadas",
+        AnnounceCellCopied = "Celda copiada",
     };
 }

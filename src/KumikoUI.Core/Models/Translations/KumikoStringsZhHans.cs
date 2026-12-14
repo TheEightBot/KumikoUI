@@ -179,5 +179,9 @@ internal static class KumikoStringsZhHans
         // #407 aggregate picker
         SummaryMenu = "汇总",
         SummaryNone = "无",
+        // #336 cell selection
+        AnnounceCellsSelected = "已选择 {0} 个单元格",
+        AnnounceCellsCopied = "已复制 {0} 个单元格",
+        AnnounceCellCopied = "已复制单元格",
     };
 }

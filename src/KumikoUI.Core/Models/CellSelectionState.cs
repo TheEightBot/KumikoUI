@@ -114,6 +114,22 @@ internal sealed class CellSelectionState
     /// <summary>The number of selectable rows with every cell selected.</summary>
     public int FullRowCount { get { Index(); return _fullRowCount; } }
 
+    /// <summary>The columns selected in every row that has a selected cell, or null when the rows differ (or there are none).</summary>
+    public CellColumnSet? CommonColumns
+    {
+        get
+        {
+            CellColumnSet? common = null;
+            foreach (var band in Index())
+            {
+                if (View.CountSelectable(band.Top, band.Bottom) == 0) continue;
+                if (common != null && !common.SameAs(band.Columns)) return null;
+                common = band.Columns;
+            }
+            return common;
+        }
+    }
+
     /// <summary>The selected columns of <paramref name="row"/>, or null when none of its cells is selected.</summary>
     public CellColumnSet? ColumnsOf(int row)
     {

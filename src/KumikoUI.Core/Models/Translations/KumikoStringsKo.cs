@@ -179,5 +179,9 @@ internal static class KumikoStringsKo
         // #407 aggregate picker
         SummaryMenu = "요약",
         SummaryNone = "없음",
+        // #336 cell selection
+        AnnounceCellsSelected = "셀 {0}개가 선택됨",
+        AnnounceCellsCopied = "셀 {0}개가 복사됨",
+        AnnounceCellCopied = "셀이 복사됨",
     };
 }
