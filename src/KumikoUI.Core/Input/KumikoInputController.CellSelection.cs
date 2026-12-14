@@ -45,6 +45,12 @@ public sealed partial class KumikoInputController
     /// <summary>Whether a drag is selecting cells; the hosts announce the selection when it ends.</summary>
     internal bool IsSelectingCells => _cellGesture == CellGesture.Dragging;
 
+    /// <summary>
+    /// Whether a long press holds a header or a cell, or extends a range from one: its release opens the menu or ends the
+    /// range, so a host must send that release instead of canceling the press.
+    /// </summary>
+    internal bool HoldsLongPress => _headerLongPressColumn >= 0 || _cellGesture is CellGesture.Held or CellGesture.Dragging;
+
     private static bool DragSelects(KumikoSelectionModel selection) =>
         selection.SelectsCells && selection.Mode == KumikoSelectionMode.Extended;
 

@@ -20,10 +20,11 @@ public partial class KumikoDataGrid : IKumikoControlHostOwner
     // An editor or a filter popup's search box has the caret
     bool IKumikoControlHostOwner.CaretShouldBlink => _editSession.IsEditing || _filterPopupActive;
 
-    // A long press starts a row drag on touch; the release that follows drops it rather than canceling the press
+    // A long press starts a row drag on touch, or holds a header or a cell; the release that follows drops the row or asks
+    // for the menu rather than canceling the press
     bool IKumikoControlHostOwner.IsDragging => _inputController.DragRowIndex >= 0 ||
         _inputController.DragColumnIndex >= 0 || _inputController.DragChip != null ||
-        _inputController.FrozenDividerDrag != ColumnFreezeMode.None;
+        _inputController.FrozenDividerDrag != ColumnFreezeMode.None || _inputController.HoldsLongPress;
 
     // Read while the press is handled: an edit it starts decides from it whether to show the soft keyboard
     void IKumikoControlHostOwner.OnPointerPressing(bool isTouch) => _lastPointerWasTouch = isTouch;

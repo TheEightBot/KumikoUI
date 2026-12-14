@@ -20,6 +20,12 @@ class Device:
     def after(self):
         """Runs after every check, also after a failed one: undoes what the check changed on the device."""
 
+    def use_test_keyboard(self):
+        """Chooses the input method that compose() and commit() speak for, where it is one of several."""
+
+    def ready_for_text(self):
+        """Waits until the platform would hand an input method's text to the editor that is open."""
+
     def devflow_arguments(self):
         """The options of eng/devflow/verify.sh for this device and the running app."""
         raise NotImplementedError
