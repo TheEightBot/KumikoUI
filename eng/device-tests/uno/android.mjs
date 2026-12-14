@@ -135,15 +135,19 @@ class Android {
     const port = this.appPort = await freePort();
     await this.adb(['forward', `tcp:${port}`, `tcp:${APP_PORT}`]);
     this.socket = new AppSocket(port);
-    await this.socket.open(120_000);
+    await this.socket.open(120_000).catch(async error => { await this.saveLog('start.log'); throw error; });
     this.density = Number((await this.shell('wm density')).match(/(\d+)\s*$/)[1]) / 160;
   }
 
   async restart() {
     this.socket?.close();
-    const log = await this.adb(['logcat', '-d', '-t', '400']).catch(() => '');
-    if (this.out) writeFileSync(join(this.out, 'crash.log'), log);
+    await this.saveLog('crash.log');
     await this.launch();
+  }
+
+  async saveLog(name) {
+    const log = await this.adb(['logcat', '-d', '-t', '1500']).catch(() => '');
+    if (this.out) writeFileSync(join(this.out, name), log);
   }
 
   async close() {
