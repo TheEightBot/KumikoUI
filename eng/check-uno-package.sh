@@ -16,12 +16,24 @@ else
 fi
 [ -f "${nupkg:-}" ] || { echo "error: no KumikoUI.Uno nupkg found in $target" >&2; exit 1; }
 
+# The windows-latest image 20261207 no longer has unzip. Windows' own tar.exe is bsdtar, which reads zip files;
+# the GNU tar that Git Bash puts first on the PATH does not, so it is called by its full path.
+if command -v unzip >/dev/null 2>&1; then
+  zip_list() { unzip -Z1 "$1"; }
+  zip_cat() { unzip -p "$1" "$2"; }
+else
+  bsdtar=$(command -v bsdtar || cygpath -u "${SYSTEMROOT:-C:\\Windows}\\System32\\tar.exe" 2>/dev/null || true)
+  [ -x "${bsdtar:-}" ] || { echo "error: reading the package needs unzip or bsdtar" >&2; exit 1; }
+  zip_list() { "$bsdtar" -tf "$1" | tr -d '\r'; }
+  zip_cat() { "$bsdtar" -xOf "$1" "$2"; }
+fi
+
 max_bytes=$((2 * 1024 * 1024))
 errors=0
 fail() { echo "FAIL: $*" >&2; errors=$((errors + 1)); }
 
 size=$(wc -c < "$nupkg" | tr -d ' ')
-entries=$(unzip -Z1 "$nupkg")
+entries=$(zip_list "$nupkg")
 echo "Package: $(basename "$nupkg") ($size bytes, $(printf '%s\n' "$entries" | wc -l | tr -d ' ') entries)"
 [ "$size" -lt "$max_bytes" ] || fail "package is $size bytes; the limit is $max_bytes"
 
@@ -39,7 +51,7 @@ for required in README.md logo.png; do
 done
 
 # --- Nuspec ---------------------------------------------------------------------------------------
-nuspec=$(unzip -p "$nupkg" KumikoUI.Uno.nuspec)
+nuspec=$(zip_cat "$nupkg" KumikoUI.Uno.nuspec)
 require() { printf '%s' "$nuspec" | grep -Eq "$1" || fail "nuspec: $2"; }
 require '<id>KumikoUI\.Uno</id>' 'id is not KumikoUI.Uno'
 require '<license type="expression">MIT</license>' 'license expression MIT missing'
