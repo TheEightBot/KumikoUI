@@ -73,6 +73,15 @@ def wheel(t):
     near(state["zoom"], 1, 0.011, "the zoom while the wheel scrolls")
 
 
+@check("zoom.wheel", "the wheel scrolls, and does not zoom, while no modifier is held")
+def wheel_scrolls(t):
+    t.app.open(grid={"AllowZoomGestures": True})
+    t.mouse("wheel", 180, 300, notches=-3)
+    state = t.app.wait(lambda s: s["scroll"]["y"] != 0, "the wheel scrolls")
+    expect(state["scroll"]["y"] > 0, "the rows moved the wrong way")
+    near(state["zoom"], 1, 0.001, "the zoom")
+
+
 @check("zoom.edit", "an open editor grows with its cell and keeps its text")
 def zoom_edit(t):
     t.app.open(grid={"AllowZoomGestures": True})

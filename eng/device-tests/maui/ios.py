@@ -186,6 +186,10 @@ class Ios(Apple):
     def mouse(self, kind, x, y, modifiers=(), notches=0):
         if not self.has_mouse:
             raise Unavailable("an iPhone has no pointer, and XCUITest sends none to it")
+        if kind == "move":
+            raise Unavailable("XCUITest's hover does not reach the app in the simulator; its click does, with the pointer's enter and exit")
+        if kind == "wheel" and modifiers:
+            raise Unavailable("XCUITest's scroll reaches the app without the modifier that is held; its click does with it")
         x, y = self.to_screen(x, y)
         self.driver("mouse", kind=kind, x=x, y=y, modifiers=self.flags(modifiers), delta=notches * 100)
 
