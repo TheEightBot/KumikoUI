@@ -80,6 +80,9 @@ public sealed class DeviceTestPage : ContentPage
 		Content = layout;
 	}
 
+	/// <summary>The page while it is open.</summary>
+	public static DeviceTestPage? Current => Application.Current?.Windows.FirstOrDefault()?.Page as DeviceTestPage;
+
 	/// <summary>The rows of the <c>grid</c> setup.</summary>
 	public ObservableCollection<DeviceTestRow> Items { get; }
 

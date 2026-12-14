@@ -139,6 +139,7 @@ def check_languages(place, open_place):
             strings = open_place(t, language)
             labels = {text["text"] for text in t.app.texts()}
             problems += [f"{language}: {label}" for label in cut_labels(t, strings)]
+            t.app.do("close-dialogs")
             if language == "en":
                 english = labels
             elif labels <= english:

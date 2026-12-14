@@ -49,7 +49,7 @@ internal static partial class DeviceTestTools
 	}
 
 	private static DeviceTestPage Page =>
-		Application.Current?.Windows.FirstOrDefault()?.Page as DeviceTestPage ?? throw new InvalidOperationException("the test page is not open");
+		DeviceTestPage.Current ?? throw new InvalidOperationException("the test page is not open");
 
 	private static async Task<HttpResponse> Run(HttpRequest request, Func<JsonElement, HttpRequest, object> tool)
 	{
@@ -103,6 +103,7 @@ internal static partial class DeviceTestTools
 			JsonValueKind.True or JsonValueKind.False => value.GetBoolean(),
 			JsonValueKind.Number => Convert.ChangeType(value.GetDouble(), type, CultureInfo.InvariantCulture),
 			JsonValueKind.String when type.IsEnum => Enum.Parse(type, value.GetString()!),
+			JsonValueKind.String when type == typeof(DateTime) => value.GetDateTime(),
 			_ => value.GetString(),
 		};
 		property.SetValue(target, converted);
@@ -194,9 +195,20 @@ internal static partial class DeviceTestTools
 					_ => Shown(grid.ShowColumnChooser),
 				};
 				return new { shown };
+			case "close-dialogs": // native pages that the grid put over the test page
+				while (page.Navigation.ModalStack.Count > 0) await page.Navigation.PopModalAsync(false);
+				return new { };
 			case "strings": // every text of the language the grid uses now
 				var strings = grid.DataSource.Strings;
 				return new { strings = strings.GetType().GetProperties().Where(p => p.PropertyType == typeof(string)).Select(p => (string?)p.GetValue(strings)).ToArray() };
+			case "bind": // a key of the app's own choice
+				var modifiers = Enum.Parse<InputModifiers>(body.GetProperty("modifiers").GetString()!);
+				grid.KeyBindings[new KumikoShortcut(Enum.Parse<KumikoKey>(body.GetProperty("key").GetString()!), modifiers)] =
+					Enum.Parse<KumikoKeyCommand>(body.GetProperty("command").GetString()!);
+				return new { };
+			case "value": // what the item holds, to its last digit, where a cell shows only its format
+				object? held = typeof(DeviceTestRow).GetProperty(body.GetProperty("property").GetString()!)!.GetValue(page.Items[body.GetProperty("row").GetInt32()]);
+				return new { value = held is DateTime date ? date.ToString("O") : Convert.ToString(held, CultureInfo.InvariantCulture) };
 			case "focus":
 				return new { focused = body.TryGetProperty("grid", out var inGrid) && inGrid.GetBoolean() ? grid.Focus() : page.Before.Focus() };
 			case "theme":

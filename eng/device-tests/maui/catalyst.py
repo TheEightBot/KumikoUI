@@ -10,16 +10,18 @@ from pathlib import Path
 
 import png
 from app import wait_for
-from apple import MODIFIERS, Apple
+from apple import Apple
 from checks import Unavailable
 
 # Virtual key codes and AppKit's function key characters
 KEYS = {
-    "up": (126, 0xF700), "down": (125, 0xF701), "left": (123, 0xF702), "right": (124, 0xF703), "f2": (120, 0xF705), "delete": (117, 0xF728),
+    "up": (126, 0xF700), "down": (125, 0xF701), "left": (123, 0xF702), "right": (124, 0xF703), "f2": (120, 0xF705), "f5": (96, 0xF708), "delete": (117, 0xF728),
     "home": (115, 0xF729), "end": (119, 0xF72B), "pageup": (116, 0xF72C), "pagedown": (121, 0xF72D),
 }
 PLAIN = {"enter": (36, "\r"), "tab": (48, "\t"), "escape": (53, "\x1b"), "space": (49, " "), "backspace": (51, "\x7f")}
-LETTERS = {"a": 0, "c": 8, "v": 9, "x": 7, "y": 16, "z": 6, "f": 3, "l": 37}
+LETTERS = {"a": 0, "c": 8, "v": 9, "x": 7, "y": 16, "z": 6, "f": 3, "l": 37, "k": 40, "7": 26, "8": 28}
+# Bits of NSEventModifierFlags, and the virtual key codes of the keys
+MODIFIERS = {"shift": 1 << 17, "ctrl": 1 << 18, "alt": 1 << 19, "meta": 1 << 20}
 MODIFIER_KEYS = {"shift": 56, "ctrl": 59, "alt": 58, "meta": 55}
 
 

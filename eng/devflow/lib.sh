@@ -23,9 +23,9 @@ dfm() {
 
 free_lease() {
 	local body='"leaseId":"eng-devflow-verify","holderKind":"cli","label":"eng/devflow verify.sh"'
-	curl -s -X POST "http://127.0.0.1:$AGENT_PORT/api/v1/agent/lease" -H 'content-type: application/json' \
+	curl -s --max-time 30 -X POST "http://127.0.0.1:$AGENT_PORT/api/v1/agent/lease" -H 'content-type: application/json' \
 		-d "{\"action\":\"claim\",\"force\":true,$body}" >/dev/null
-	curl -s -X POST "http://127.0.0.1:$AGENT_PORT/api/v1/agent/lease" -H 'content-type: application/json' \
+	curl -s --max-time 30 -X POST "http://127.0.0.1:$AGENT_PORT/api/v1/agent/lease" -H 'content-type: application/json' \
 		-d "{\"action\":\"release\",$body}" >/dev/null
 }
 

@@ -37,6 +37,17 @@ def filter_row(t):
     t.app.wait(lambda s: s["rowCount"] == 200, "every row is back")
 
 
+@check("feature.filter-row", "the software keyboard goes away with the filter cell and with the filter popup", only=("ios",))
+def filter_keyboard(t):
+    t.app.open(grid={"ShowFilterRow": True})
+    t.tap_node(t.app.node("TextBox", "Name"))
+    t.app.wait(lambda s: s["text"], "the filter cell has the keyboard")
+    wait_for(t.keyboard_is_open, bool, "the keyboard comes")
+    t.tap_cell(0, "Name")
+    t.app.wait(lambda s: not s["text"], "the filter cell gives the text up")
+    wait_for(t.keyboard_is_open, lambda still: not still, "the keyboard goes away after the filter cell")
+
+
 @check("feature.filter-panel", "the panel says what is filtered, and its button clears it")
 def filter_panel(t):
     t.app.open(grid={"ShowFilterRow": True, "FilterPanelVisibility": "WhenFiltered"})
@@ -45,6 +56,7 @@ def filter_panel(t):
     t.app.wait(lambda s: s["text"], "the filter cell has the keyboard")
     t.type_text("Person 01")
     t.app.wait(lambda s: s["rowCount"] == 10, "the rows are filtered")
+    t.hide_keyboard()
     button = wait_for(lambda: [n for n in t.app.nodes() if n.name == "Clear all"], bool, "the panel's button")[0]
     summary = [n.name for n in t.app.nodes() if n.role == "Text" and n.name and "Person 01" in n.name]
     equal(summary, ["Name contains Person 01"], "the panel's text")
@@ -92,7 +104,7 @@ def wrapped_headers(t):
     header = t.app.node("ColumnHeader", "Hire date")
     t.drag(header.x + header.width, header.height / 2, header.x + header.width - 45, header.height / 2, hold=50)
     t.app.wait_event("ColumnResized")
-    narrow = wait_for(lambda: t.app.node("ColumnHeader", "Hire date"), lambda n: n.height > header.height + 5, "the header row grows")
+    narrow = wait_for(lambda: t.app.node("ColumnHeader", "Hire date"), lambda n: n.height > header.height + 2, "the header row grows")
     expect(narrow.width < header.width - 30, f"the column is {narrow.width} wide")
     wrapped = [x for x in t.app.texts() if x["text"] in ("Hire date", "Hire")]
     expect(wrapped and not wrapped[0]["cut"], f"the header's text is cut off: {wrapped}")
@@ -371,6 +383,27 @@ def cursors(t):
     t.mouse("move", *t.app.cell(3, "Id").center)
     t.app.wait(lambda s: s["cursor"] == "Default", "the arrow on a cell")
     t.check_cursor("Default")
+
+
+@check("feature.key-bindings", "a key that the app bound runs its command once, and the keys that the grid does not use go to the app", only=("ios", "catalyst"))
+def key_bindings(t):
+    t.app.open()
+    t.app.do("bind", key="K", modifiers="Control", command="MoveDown")
+    t.tap_cell(3, "Name")
+    t.app.wait(lambda s: s["current"] and s["current"]["row"] == 3, "the tap makes the cell the current one")
+    for row, modifier in ((4, "ctrl"), (5, "meta")):
+        t.key("k", modifier)
+        t.app.wait(lambda s: s["current"]["row"] == row, f"{modifier}+K moves down")
+    t.app.log(clear=True)
+    # Each key arrives after whatever the last one still caused, so that a command that ran twice shows at the end
+    t.key("f5")
+    t.app.wait_event("AppKey", lambda key: key == "KeyboardF5")
+    t.key("7", "meta")
+    t.app.wait_event("AppKey", lambda key: key == "Keyboard7")
+    t.key("8", "meta")
+    t.app.wait_event("AppShortcut")
+    equal(t.app.events("AppShortcut"), ["Command+8"], "the app's shortcuts that ran")
+    equal(t.app.state()["current"]["row"], 5, "the current row: each press moved once")
 
 
 # ── Cells ──

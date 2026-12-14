@@ -153,7 +153,7 @@ def select_range(t, row1, header1, row2, header2):
         t.key("down", "shift")
     for _ in range(t.app.cell(0, header2).column - t.app.cell(0, header1).column):
         t.key("right", "shift")
-    t.app.wait(lambda s: s["cells"] and s["cells"][0]["bottom"] == row2, "the range is selected")
+    t.app.wait(lambda s: s["cells"] and (s["cells"][0]["top"], s["cells"][0]["bottom"]) == (row1, row2), "the range is selected")
 
 
 def open_cells(t):
@@ -208,3 +208,23 @@ def clear(t):
     t.app.wait_event("CellsCleared")
     equal([t.app.cell(row, "Name").value or "" for row in (1, 2, 3)], ["", "", "Person 004"], "the cells")
     equal(t.clipboard(), "untouched", "the clipboard")
+
+
+@check("clipboard.exact", "cut and paste bring a currency and a date back to the last digit, where the cells show less")
+def exact(t):
+    t.app.open(columns=["Salary", "HireDate"], columnProps={"Salary": {"Format": "C0"}, "HireDate": {"Format": "MMM yyyy"}}, grid={
+        "GridSelectionUnit": "Cell", "GridSelectionMode": "Extended", "AllowPasting": True, "AllowCellClearing": True})
+    t.clipboard("before")
+    held = lambda row: [t.app.do("value", row=row, property=name)["value"] for name in ("Salary", "HireDate")]
+    t.app.do("change", row=1, property="Salary", value=1234.567)
+    t.app.do("change", row=1, property="HireDate", value="2021-03-04T05:06:07")
+    before, other = held(1), held(4)
+    equal(before, ["1234.567", "2021-03-04T05:06:07.0000000"], "the values to cut")
+    select_range(t, 1, "Salary", 1, "Hire date")
+    t.key("x", t.command)
+    wait_for(lambda: held(1), lambda now: all(a != b for a, b in zip(now, before)), "the cut empties both values", 15)
+    expect("1,235" in t.clipboard(), f"other apps get {t.clipboard()!r}")
+    t.tap_cell(4, "Salary")
+    t.key("v", t.command)
+    wait_for(lambda: held(4), lambda now: now != other, "the paste writes", 15)
+    equal(held(4), before, "the pasted values")

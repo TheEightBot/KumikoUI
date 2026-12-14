@@ -26,6 +26,14 @@
 - (void)synthesizeEvent:(XCSynthesizedEventRecord *)event completion:(void (^)(BOOL, NSError *))completion;
 @end
 
+@interface XCDeviceEvent : NSObject
++ (instancetype)deviceEventWithPage:(unsigned int)page usage:(unsigned int)usage duration:(double)duration;
+@end
+
+@interface XCUIDevice (DeviceEvents)
+- (BOOL)performDeviceEvent:(XCDeviceEvent *)event error:(NSError **)error;
+@end
+
 @interface XCUIDevice (Kumiko)
 - (id<KumikoSynthesizer>)eventSynthesizer;
 @end
@@ -97,7 +105,16 @@
     } else if ([command isEqual:@"gesture"]) {
         [self gesture:request[@"fingers"]];
     } else if ([command isEqual:@"key"]) {
-        [_app typeKey:[self key:request[@"key"]] modifierFlags:[request[@"modifiers"] unsignedLongLongValue]];
+        if (request[@"usage"]) {
+            id event = [NSClassFromString(@"XCDeviceEvent") deviceEventWithPage:7 usage:[request[@"usage"] unsignedIntValue] duration:0.02];
+            NSError *error = nil;
+            if (![XCUIDevice.sharedDevice performDeviceEvent:event error:&error]) _issue = error.localizedDescription;
+            return;
+        }
+        // As a hardware keyboard; XCUIElement's typeKey would wait for the app to be idle, and send too slowly for a held arrow key
+        XCPointerEventPath *path = [[XCPointerEventPath alloc] initForTextInput];
+        [path typeKey:[self key:request[@"key"]] modifiers:[request[@"modifiers"] unsignedLongLongValue] atOffset:0];
+        [self send:@[path]];
     } else if ([command isEqual:@"type"]) {
         XCPointerEventPath *path = [[XCPointerEventPath alloc] initForTextInput];
         [path typeText:request[@"text"] atOffset:0 typingSpeed:30 shouldRedact:NO];
@@ -181,7 +198,7 @@
         keys = @{
             @"up": XCUIKeyboardKeyUpArrow, @"down": XCUIKeyboardKeyDownArrow, @"left": XCUIKeyboardKeyLeftArrow, @"right": XCUIKeyboardKeyRightArrow,
             @"enter": XCUIKeyboardKeyReturn, @"tab": XCUIKeyboardKeyTab, @"escape": XCUIKeyboardKeyEscape, @"space": XCUIKeyboardKeySpace,
-            @"f2": XCUIKeyboardKeyF2, @"delete": XCUIKeyboardKeyForwardDelete, @"backspace": XCUIKeyboardKeyDelete, @"home": XCUIKeyboardKeyHome,
+            @"f2": XCUIKeyboardKeyF2, @"f5": XCUIKeyboardKeyF5, @"delete": XCUIKeyboardKeyForwardDelete, @"backspace": XCUIKeyboardKeyDelete, @"home": XCUIKeyboardKeyHome,
             @"end": XCUIKeyboardKeyEnd, @"pageup": XCUIKeyboardKeyPageUp, @"pagedown": XCUIKeyboardKeyPageDown,
         };
     }
