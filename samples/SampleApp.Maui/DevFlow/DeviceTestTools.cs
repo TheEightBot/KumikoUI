@@ -184,6 +184,18 @@ internal static partial class DeviceTestTools
 					using var bitmap = SKBitmap.Decode(stream.ToArray());
 					return new { bytes = stream.Length, width = bitmap?.Width ?? 0, height = bitmap?.Height ?? 0, colors = CountColors(bitmap) };
 				}
+			case "show": // menus and dialogs that an app can open itself
+				bool shown = body.GetProperty("what").GetString() switch
+				{
+					"column-menu" => grid.ShowColumnMenu(page.Column("Name")),
+					"edit-form" => grid.ShowEditForm(page.Items[0]),
+					"search" => Shown(grid.ShowSearchPanel),
+					_ => Shown(grid.ShowColumnChooser),
+				};
+				return new { shown };
+			case "strings": // every text of the language the grid uses now
+				var strings = grid.DataSource.Strings;
+				return new { strings = strings.GetType().GetProperties().Where(p => p.PropertyType == typeof(string)).Select(p => (string?)p.GetValue(strings)).ToArray() };
 			case "focus":
 				return new { focused = body.TryGetProperty("grid", out var inGrid) && inGrid.GetBoolean() ? grid.Focus() : page.Before.Focus() };
 			case "theme":
@@ -200,6 +212,12 @@ internal static partial class DeviceTestTools
 			default:
 				throw new ArgumentException($"no action '{action}'");
 		}
+	}
+
+	private static bool Shown(Action show)
+	{
+		show();
+		return true;
 	}
 
 	private static int CountColors(SKBitmap? bitmap)
@@ -280,7 +298,7 @@ internal static partial class DeviceTestTools
 			["background"] = Hex(style.BackgroundColor),
 			["textColor"] = Hex(style.CellTextColor),
 			["nativeFocus"] = page.Before.IsFocused ? "before" : null,
-			["hasAccessibilityTree"] = grid.SemanticTree is not null,
+			["hasAccessibilityTree"] = grid.GetSemanticTree() is not null,
 			["appVisible"] = IsWindowVisible(grid),
 		};
 	}
@@ -386,7 +404,25 @@ internal static partial class DeviceTestTools
 		using var inner = new SkiaDrawingContext(canvas);
 		var recorder = new TextRecorder(inner);
 		Engine(grid).Render(recorder, (float)grid.Width, (float)grid.Height);
+		// The edit form is a page of native controls
+		foreach (var page in Page.Navigation.ModalStack)
+			foreach (var view in page.GetVisualTreeDescendants().OfType<View>())
+				if (view is Label or Button && view is { IsVisible: true, Width: > 0 })
+					recorder.Texts.Add(DescribeNative(view));
 		return new { texts = recorder.Texts };
+	}
+
+	private static object DescribeNative(View view)
+	{
+		string text = view is Label label ? label.Text ?? "" : ((Button)view).Text ?? "";
+		var mode = view is Label wrapped ? wrapped.LineBreakMode : ((Button)view).LineBreakMode;
+		bool wraps = mode is LineBreakMode.WordWrap or LineBreakMode.CharacterWrap;
+		var needed = view.Measure(wraps ? view.Width : double.PositiveInfinity, double.PositiveInfinity);
+		return new
+		{
+			text, native = true, width = view.Width, height = view.Height, neededWidth = needed.Width, neededHeight = needed.Height,
+			cut = needed.Width > view.Width + 1 || needed.Height > view.Height + 1,
+		};
 	}
 
 	private sealed class TextRecorder(IDrawingContext inner) : IDrawingContext

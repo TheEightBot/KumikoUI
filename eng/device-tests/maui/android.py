@@ -96,6 +96,8 @@ class Android(Device):
             raise Missing("the sample is not installed on the emulator: run without --no-build")
         self.shell("settings put global stay_on_while_plugged_in 7; svc power stayon true; input keyevent WAKEUP; wm dismiss-keyguard")
         self.shell("settings put global hide_error_dialogs 0", check=False)
+        # A run that was killed left its settings behind
+        self.shell("ime reset; cmd uimode night no; settings put system font_scale 1.0; settings delete secure enabled_accessibility_services", check=False)
         self.start_driver()
         self.start_app()
 
@@ -207,9 +209,7 @@ class Android(Device):
         self.start_app()
 
     def stop(self):
-        for command in reversed(self.restore):
-            self.shell(command, check=False)
-        self.restore = []
+        self.after()
         try:
             if self.socket:
                 self.driver("quit")
@@ -229,6 +229,10 @@ class Android(Device):
         (self.out / "crash.log").write_text(log)
         lines = [line for line in log.splitlines() if re.search(r"AndroidRuntime|FATAL|Unhandled|mono-rt|ANR in", line)]
         return "the app ended or hangs: " + ("\n".join(lines[-25:]) or "see crash.log")
+
+    def after(self):
+        while self.restore:
+            self.shell(self.restore.pop(), check=False)
 
     def devflow_arguments(self):
         return ["--platform", "android", "--device", self.serial, "--keep-running"]
@@ -381,7 +385,7 @@ class Android(Device):
             self.adb("emu", "event", "mouse", x, y, "0", "1")
         self.adb("emu", "event", "mouse", *places[-1], "0", "0")
 
-    # ── System settings: every change is undone by stop(), even when a check does not get that far ──
+    # ── System settings: every change is undone after the check that made it, also when it fails ──
 
     def setting(self, command, restore):
         self.restore.append(restore)
@@ -401,7 +405,7 @@ class Android(Device):
                           "SystemAccessibilitySettings.HighContrast is always false there")
 
     def use_test_keyboard(self):
-        """Makes the driver's input method the current one until the run ends."""
+        """Makes the driver's input method the current one until the check ends."""
         name = f"{DRIVER}/.TestIme"
         if self.shell("settings get secure default_input_method") == name:
             return
@@ -416,6 +420,10 @@ class Android(Device):
         return self.driver("clipboard", **({} if text is None else {"set": text}))["text"]
 
     # ── Composition ──
+
+    def ready_for_text(self):
+        self.use_test_keyboard()
+        wait_for(lambda: self.driver("ime"), lambda state: state["editing"], "the app's editor is connected to the test input method", 30)
 
     def compose(self, text):
         self.driver("ime", action="compose", text=text)
