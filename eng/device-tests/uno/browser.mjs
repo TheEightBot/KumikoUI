@@ -58,6 +58,7 @@ class Browser {
   wheelPixelsPerNotch = 100;
   command = 'Meta';
   textSizeOnLoad = true;
+  gridTextField = true; // the grid's focused input is an element of its own
   can = new Set(['mouse', 'touch', 'pinch', 'wheel', 'keyboard', 'hardwareKeys', 'ime', 'clipboard', 'contrast', 'textSize', 'theme', 'browserZoom', 'cursor', 'announce', 'platformTree', 'windowSize', 'tabOut', 'clipboardRefusal', 'clipboardPermission']);
   reasons = {
     cells: 'Uno exposes a drawn control as one element in the browser (docs/uno/verification.md): the grid is one role=grid element, checked by a11y.tree',

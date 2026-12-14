@@ -411,6 +411,16 @@ check('zoom.browser', 'the browser leaves Ctrl+wheel and pinches on the grid alo
   t.equal(await t.device.browserZoom(), before, 'the zoom of the page');
 });
 
+check('zoom.browser', 'with zooming off the browser keeps its Ctrl+wheel, as before the grid could zoom', ['browserZoom'], async t => {
+  await t.scene({ rows: 500 });
+  const { cx, cy } = center(await t.state());
+  await t.device.watchWheel();
+  await t.device.wheel(cx, cy, 0, -100, { modifiers: ['Control'] });
+  const wheels = await until('the page has seen the wheel', async () => { const w = await t.device.wheels(); return w.length > 0 && w; });
+  t.ok(wheels.every(w => w.ctrl && !w.prevented), `the grid took the wheel from the browser: ${JSON.stringify(wheels)}`);
+  t.equal((await t.state()).zoom, 1, 'the zoom of the grid');
+});
+
 // ── Selection and clipboard ──
 
 check('select.touch', 'a long press and a drag select a range of cells', ['touch'], async t => {
@@ -542,6 +552,44 @@ check('clipboard.paste', 'the paste key works while the browser keeps the page f
   t.equal([await t.values('Name', 4, 1), await t.values('Department', 4, 1)], [['Kim Lee'], ['Sales']], 'the cells');
 });
 
+check('base.keys-off', 'with clearing, undo and pasting off, Delete, Ctrl+Z and Ctrl+V do what they did in 1.0.0', ['clipboard', 'hardwareKeys'], async t => {
+  await t.scene({ AllowCellClearing: false, AllowPasting: false, IsUndoEnabled: false, GridSelectionUnit: 'Cell', GridSelectionMode: 'Extended' });
+  await t.device.writeClipboard('typed');
+  await t.press(await t.cell(1, 'Name'));
+  await t.wait('the cell is current', s => s.current?.[0] === 1, ['current']);
+  await t.device.key('Delete');
+  await t.device.key('z', [t.device.command]);
+  await t.still();
+  t.equal([(await t.state()).editing, await t.values('Name', 1, 1)], [false, [personName(1)]], 'after Delete and undo');
+  t.equal((await t.app('events')).filter(e => /^Cell(s|Value)/.test(e.event) && e.event !== 'CellsSelected'), [], 'events');
+  // The text box pastes, which is typing to the grid: it opens an editor unless the key is still held, when it does nothing
+  await t.device.key('v', [t.device.command]);
+  await t.still();
+  const s = await t.state();
+  t.ok(!s.editing || s.text === 'typed', `the paste left '${s.text}' in the editor`);
+  t.equal((await t.app('events')).filter(e => e.event === 'CellsPasted' || e.event === 'CellValueChanged'), [], 'events');
+});
+
+check('base.press-once', 'one press is one press: no second one, no right press and no menu', [], async t => {
+  await t.scene({ IsRowMenuEnabled: true });
+  await t.press(await t.cell(2, 'Name'));
+  await t.event('CellTapped');
+  const end = Date.now() + 1200; // longer than a long press
+  while (Date.now() < end) { await t.events(); await sleep(100); }
+  const seen = (await t.events()).map(e => e.event).filter(e => /Tapped|Context/.test(e));
+  t.equal(seen, ['CellTapped'], 'what the press raised');
+  t.equal((await t.state()).popup, null, 'a popup');
+});
+
+check('base.header-hold', 'a finger held on a header opens the column menu, which stays', ['touch'], async t => {
+  await t.scene({ IsColumnMenuEnabled: true });
+  const header = await t.header('Name');
+  await t.device.touchDrag([[header.cx - 20, header.cy], [header.cx - 20, header.cy]], { holdMs: 900 });
+  await t.wait('the menu opens', s => s.popup, ['popup']);
+  const end = Date.now() + 1000;
+  while (Date.now() < end) { t.ok((await t.state()).popup, 'the menu closed by itself'); await sleep(100); }
+});
+
 check('base.select-all', 'the select-all keys select every row', ['hardwareKeys'], async t => {
   await t.scene({ GridSelectionMode: 'Extended', GridSelectionUnit: 'Cell' });
   await t.press(await t.cell(1, 'Name'));
@@ -634,7 +682,7 @@ check('a11y.focus', 'the grid is the focused element while it has the keyboard',
   await t.press(await t.cell(1, 'Name'));
   await t.wait('the grid has the focus', s => s.current?.[0] === 1, ['focused']);
   if (t.device.focusGap) throw new Unavailable(t.device.focusGap);
-  await until('the platform tells the grid is focused', async () => (await gridElement(t)).focused);
+  await until('the platform tells the grid is focused', async () => (await t.device.tree()).some(n => n.focused && n.name.includes('Device test')));
 });
 
 check('a11y.focus', 'a cell is edited with the keyboard while assistive technology is on', ['platformTree', 'keyboard'], async t => {
@@ -680,7 +728,10 @@ check('a11y.single', 'nothing in the platform tree is listed twice', ['platformT
   await t.scene();
   await until('the grid is in the platform tree', () => gridElement(t));
   const tree = await t.device.tree();
-  t.equal(tree.filter(n => n.name.includes('Device test')).length, 1, 'elements named after the grid');
+  // In the browser the focused input has to be in the tree: it is a text field with the grid's name (docs/uno/README.md)
+  const named = tree.filter(n => n.name.includes('Device test')).map(n => n.role);
+  t.equal(named.filter(role => !(t.device.gridTextField && role === 'textbox')).length, 1, 'elements named after the grid');
+  t.ok(named.length <= (t.device.gridTextField ? 2 : 1), `named after the grid: ${named}`);
   const twice = tree.filter(n => n.name.includes(personName(2))).length;
   t.ok(twice <= 1, `the cell ${personName(2)} is listed ${twice} times`);
   // The box the grid takes text through is for the keyboard only

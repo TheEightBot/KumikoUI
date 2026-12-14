@@ -220,6 +220,8 @@ internal static partial class DeviceTestHost
         grid.ColumnFreezeChanged += (_, e) => Log("ColumnFreezeChanged", ("column", e.Column.Header), ("mode", e.NewMode.ToString()));
         grid.RowReordered += (_, e) => Log("RowReordered", ("from", e.OldIndex), ("to", e.NewIndex));
         grid.RowResized += (_, e) => Log("RowResized", ("row", e.RowIndex), ("old", e.OldHeight), ("new", e.NewHeight));
+        grid.RightTapped += (_, _) => Log("RightTapped");
+        grid.ContextMenuRequested += (_, _) => Log("ContextMenuRequested");
         grid.GroupDropping += (_, e) => Log("GroupDropping", ("column", e.Column.Header));
         grid.GroupExpandedChanged += (_, _) => Log("GroupExpandedChanged");
         grid.NewItemCommitted += (_, e) => Log("NewItemCommitted", ("item", Say(e.DataItem)));
