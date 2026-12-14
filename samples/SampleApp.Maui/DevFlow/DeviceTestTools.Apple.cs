@@ -28,7 +28,7 @@ internal static partial class DeviceTestTools
 	/// Reads the grid's elements through UIKit's own accessibility protocol, as VoiceOver does, or sends one of them what
 	/// VoiceOver sends. Body: nothing, or <c>identity</c> and <c>action</c> (activate, escape, scroll-down, scroll-up, focus,
 	/// custom with <c>name</c>), or <c>editing</c>, <c>compose</c> or <c>commit</c> for the text input protocol, or
-	/// <c>keyboard</c> to make the grid's input view first responder (true) or not (false).
+	/// <c>focus</c> to read what has the keyboard.
 	/// </summary>
 	private static object Native(JsonElement body, HttpRequest request)
 	{
@@ -45,8 +45,15 @@ internal static partial class DeviceTestTools
 			TextInput(root).InsertText(committed.GetString()!);
 			return new { };
 		}
-		if (body.TryGetProperty("keyboard", out var take))
-			return new { done = FindTextInput(root.Window!, false) is UIView view && (take.GetBoolean() ? view.BecomeFirstResponder() : view.ResignFirstResponder()) };
+		if (body.TryGetProperty("focus", out _))
+		{
+			var input = FindTextInput(root.Window!, false) as UIView;
+			return new
+			{
+				grid = input?.IsFirstResponder ?? false, field = Page.Before.IsFocused,
+				type = $"{input?.ValueForKey(new NSString("keyboardType"))}" is "0" or "" ? "text" : "numbers",
+			};
+		}
 		if (body.TryGetProperty("editing", out _)) return new { editing = FindTextInput(root.Window!) is not null };
 
 		var elements = new List<NSObject>();

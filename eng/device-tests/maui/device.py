@@ -39,13 +39,6 @@ class Device:
     def hold(self, x, y, ms=900):
         self.gesture([(0, x, y), (ms, x, y)])
 
-    def hide_keyboard(self):
-        """Puts the software keyboard away where it covers the grid and the grid leaves it open."""
-
-    def send_key(self, name, *modifiers):
-        """A key as it is, where key() first sees to it that the grid has the keyboard."""
-        self.key(name, *modifiers)
-
     def drag(self, x1, y1, x2, y2, ms=500, hold=0, rest=250):
         """One finger: down, hold, move, and a rest at the end so that the lift does not throw the grid."""
         self.gesture([(0, x1, y1), (hold, x1, y1), (hold + ms, x2, y2), (hold + ms + rest, x2, y2)])

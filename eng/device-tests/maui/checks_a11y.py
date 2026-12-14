@@ -213,13 +213,13 @@ def focus_keyboard(t):
     t.app.open()
     t.tap_cell(3, "Name")
     t.app.wait(lambda s: s["current"] and s["current"]["row"] == 3, "the tap makes the cell the current one")
-    t.send_key("down")
+    t.key("down")
     t.app.wait(lambda s: s["current"]["row"] == 4, "the arrow key moves the current cell after a tap")
     t.double_tap_cell(4, "Name")
     t.app.wait(lambda s: s["edit"]["isEditing"], "a double tap opens the editor")
-    t.send_key("escape")
+    t.key("escape")
     t.app.wait(lambda s: not s["edit"]["isEditing"], "Escape ends the edit")
-    t.send_key("down")
+    t.key("down")
     t.app.wait(lambda s: s["current"]["row"] == 5, "the arrow key moves the current cell after an edit")
 
 

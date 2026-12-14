@@ -11,6 +11,7 @@ from apple import BUNDLE, Apple
 from checks import Unavailable
 from device import Missing
 
+PAD = ("KumikoUI-MAUI-iPad-27", "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB")
 PHONE = ("KumikoUI-MAUI-iPhone-27", "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro")
 MODIFIERS = {"shift": 1 << 1, "ctrl": 1 << 2, "alt": 1 << 3, "meta": 1 << 4}  # bits of XCUIKeyModifierFlags
 # Usages of the HID keyboard page: XCTest's own way of typing drops these keys, or the app gets no key press for them
@@ -193,12 +194,6 @@ class Ios(Apple):
         return sum(MODIFIERS[modifier] for modifier in modifiers)
 
     def key(self, name, *modifiers):
-        if not self.app.state()["edit"]["isEditing"]:
-            # A tap on the grid does not give it the keyboard on iOS, which a check of its own reports (a11y.focus); the others go on from here
-            self.app.call("dt-native", {"keyboard": True})
-        self.send_key(name, *modifiers)
-
-    def send_key(self, name, *modifiers):
         if name in USAGES and not modifiers:
             self.driver("key", usage=USAGES[name])
         else:
@@ -210,11 +205,9 @@ class Ios(Apple):
     def type_text(self, text):
         self.driver("type", text=text)
 
-    def hide_keyboard(self):
-        self.app.call("dt-native", {"keyboard": False})
-
-    def keyboard_is_open(self):
-        return self.app.call("dt-native", {"editing": True})["editing"]
+    def focus(self):
+        """What has the keyboard: the grid, the native field above it, or neither; and the type that the grid asks for."""
+        return self.app.call("dt-native", {"focus": True})
 
     # ── Accessibility ──
 

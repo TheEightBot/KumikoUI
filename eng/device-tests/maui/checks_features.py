@@ -37,17 +37,6 @@ def filter_row(t):
     t.app.wait(lambda s: s["rowCount"] == 200, "every row is back")
 
 
-@check("feature.filter-row", "the software keyboard goes away with the filter cell and with the filter popup", only=("ios",))
-def filter_keyboard(t):
-    t.app.open(grid={"ShowFilterRow": True})
-    t.tap_node(t.app.node("TextBox", "Name"))
-    t.app.wait(lambda s: s["text"], "the filter cell has the keyboard")
-    wait_for(t.keyboard_is_open, bool, "the keyboard comes")
-    t.tap_cell(0, "Name")
-    t.app.wait(lambda s: not s["text"], "the filter cell gives the text up")
-    wait_for(t.keyboard_is_open, lambda still: not still, "the keyboard goes away after the filter cell")
-
-
 @check("feature.filter-panel", "the panel says what is filtered, and its button clears it")
 def filter_panel(t):
     t.app.open(grid={"ShowFilterRow": True, "FilterPanelVisibility": "WhenFiltered"})
@@ -56,7 +45,9 @@ def filter_panel(t):
     t.app.wait(lambda s: s["text"], "the filter cell has the keyboard")
     t.type_text("Person 01")
     t.app.wait(lambda s: s["rowCount"] == 10, "the rows are filtered")
-    t.hide_keyboard()
+    t.tap_cell(0, "Name")  # puts the software keyboard away, which may cover the panel
+    t.app.wait(lambda s: not s["text"], "the filter cell gives the text up")
+    t.app.settle()
     button = wait_for(lambda: [n for n in t.app.nodes() if n.name == "Clear all"], bool, "the panel's button")[0]
     summary = [n.name for n in t.app.nodes() if n.role == "Text" and n.name and "Person 01" in n.name]
     equal(summary, ["Name contains Person 01"], "the panel's text")

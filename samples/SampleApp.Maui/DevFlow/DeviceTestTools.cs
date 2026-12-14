@@ -151,6 +151,9 @@ internal static partial class DeviceTestTools
 			case "sort":
 				grid.DataSource.ToggleSort(page.Column(body.GetProperty("column").GetString()!));
 				return new { };
+			case "clear-selection":
+				grid.Selection.Clear();
+				return new { };
 			case "search":
 				grid.SearchText = body.GetProperty("text").GetString() ?? "";
 				return new { };

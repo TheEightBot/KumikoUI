@@ -14,6 +14,13 @@ public sealed class DeviceTestApplication : UIApplication
 {
 	private UIKeyCommand[]? _keyCommands;
 
+	/// <summary>Creates the object, as UIKit does at the start, and follows the software keyboard.</summary>
+	public DeviceTestApplication()
+	{
+		UIKeyboard.Notifications.ObserveWillShow((_, e) => DeviceTestPage.Current?.Log("KeyboardShows", $"{e.FrameEnd.Height:0}"));
+		UIKeyboard.Notifications.ObserveWillHide((_, _) => DeviceTestPage.Current?.Log("KeyboardHides", ""));
+	}
+
 	/// <inheritdoc/>
 	public override UIKeyCommand[] KeyCommands =>
 		_keyCommands ??= [UIKeyCommand.Create(new NSString("8"), UIKeyModifierFlags.Command, new Selector("kumikoAppShortcut:"))];
