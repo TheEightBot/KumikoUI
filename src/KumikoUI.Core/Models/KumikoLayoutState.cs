@@ -593,8 +593,14 @@ public sealed class KumikoLayoutState
 
     /// <summary>
     /// Read a layout written by <see cref="ToJson"/>. Unknown properties are ignored and missing ones take their
-    /// defaults, so layouts saved by other versions still load.
+    /// defaults, so layouts saved by other versions still load. A value of an enum that this version does not know, from
+    /// a layout a later version saved, leaves out only the part that holds it: the filter condition, the aggregate or
+    /// summary row, the group, or the column setting.
     /// </summary>
+    /// <remarks>
+    /// Version 1.0.0 cannot do that: it refuses a whole layout with a filter on a time value
+    /// (<see cref="KumikoFilterValueKind.Time"/>). Everything else this version saves loads there.
+    /// </remarks>
     /// <param name="json">The JSON text.</param>
     /// <returns>The layout.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="json"/> is null.</exception>
@@ -602,7 +608,16 @@ public sealed class KumikoLayoutState
     public static KumikoLayoutState FromJson(string json)
     {
         ArgumentNullException.ThrowIfNull(json);
-        return JsonSerializer.Deserialize(json, KumikoLayoutJsonContext.Default.KumikoLayoutState)
-               ?? throw new JsonException("The JSON does not contain a layout.");
+        KumikoLayoutState? state;
+        try
+        {
+            state = JsonSerializer.Deserialize(json, KumikoLayoutJsonContext.Default.KumikoLayoutState);
+        }
+        catch (JsonException)
+        {
+            if (KumikoLayoutJsonRepair.Repair(json) is not { } known) throw;
+            state = known.Deserialize(KumikoLayoutJsonContext.Default.KumikoLayoutState);
+        }
+        return state ?? throw new JsonException("The JSON does not contain a layout.");
     }
 }
