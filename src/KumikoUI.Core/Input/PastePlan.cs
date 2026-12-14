@@ -148,7 +148,7 @@ internal sealed class PastePlan
         var display = source.DisplayColumns;
         for (int i = _firstColumn; i < display.Count && _columns.Count < count; i++)
         {
-            if (display[i].ColumnType != KumikoColumnType.Selection) _columns.Add((display[i], i));
+            if (!display[i].IsChrome) _columns.Add((display[i], i));
         }
     }
 

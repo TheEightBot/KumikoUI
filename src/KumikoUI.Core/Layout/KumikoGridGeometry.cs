@@ -7,6 +7,8 @@ namespace KumikoUI.Core.Layout;
 /// tester, the input controller, the scroller and the popups agree on where the header ends and the data area starts.
 /// From the top of the viewport: the grouping panel (while grouping), the header bands (#346), the column headers, the
 /// filter row (#343, when shown), the top summary rows, the new-item row (#348, when it is at the top), then the data area.
+/// The rows themselves are in view order: pinned to the top, frozen, scrolling, frozen at the bottom, pinned to the bottom
+/// (#356); the last two kinds stay at the bottom of the data area while the scrolling rows reach below them.
 /// After the last row, scrolling with the rows: the load-more row (#318), the new-item row (when it is at the bottom),
 /// the bottom summary rows (unless pinned). Fixed at the bottom of the viewport: the pinned bottom summary rows, then the
 /// filter panel (#374). A value type that reads only counts and style heights: computing it is cheap and allocates nothing.

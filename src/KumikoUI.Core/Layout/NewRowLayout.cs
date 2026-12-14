@@ -41,7 +41,8 @@ internal static class NewRowLayout
         {
             float frozen = source.RowLayout.GetFrozenHeight(style);
             float top = LoadMoreRowLayout.GetRowsHeight(source, style) + KumikoGridGeometry.NewRowOffset(style, source) - frozen;
-            float room = KumikoScroller.GetScrollableRowsViewportHeight(scroll, style, source) - scroll.BottomInset;
+            float room = KumikoScroller.GetScrollableRowsViewportHeight(scroll, style, source)
+                + source.RowLayout.GetFixedBottomHeight(style) - scroll.BottomInset; // the row follows the rows fixed at the bottom (#356)
             if (top + style.RowHeight - offsetY > room) offsetY = top + style.RowHeight - room;
             if (top < offsetY) offsetY = top;
         }

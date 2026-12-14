@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dg="clr-namespace:KumikoUI.Maui;assembly=KumikoUI.Maui"
+             xmlns:core="clr-namespace:KumikoUI.Core.Models;assembly=KumikoUI.Core"
+             xmlns:shared="clr-namespace:SampleApp.Shared"
+             x:Class="SampleApp.Maui.FavoritesPage"
+             x:DataType="shared:FavoritesViewModel"
+             Title="Favorites">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+        <Label Text="Pinned rows stay at the top or bottom whatever you sort, filter or scroll. Select a row and pin it, or drag a pinned row by its handle to reorder the favorites."
+               FontSize="13"
+               Padding="16,12,16,4"
+               Grid.Row="0" />
+
+        <HorizontalStackLayout Grid.Row="1" Padding="16,0,16,4" Spacing="8">
+            <Button Text="Pin to top" Command="{Binding PinToTopCommand}" />
+            <Button Text="Pin to bottom" Command="{Binding PinToBottomCommand}" />
+            <Button Text="Unpin" Command="{Binding UnpinCommand}" />
+        </HorizontalStackLayout>
+
+        <HorizontalStackLayout Grid.Row="2" Padding="16,0,16,8" Spacing="4">
+            <CheckBox IsChecked="{Binding PinBigMoves}" SemanticProperties.Description="Pin big moves" />
+            <Label Text="Pin big moves" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+
+        <dg:KumikoDataGrid x:Name="kumiko"
+                           Grid.Row="3"
+                           ItemsSource="{Binding Quotes}"
+                           SelectedItem="{Binding SelectedQuote, Mode=TwoWay}"
+                           PinnedTopItems="{Binding Favorites}"
+                           PinnedBottomItems="{Binding Watched}"
+                           PinnedItemSelector="{Binding PinRule}"
+                           ShowRowDragHandle="True">
+            <dg:KumikoDataGrid.Columns>
+                <core:KumikoColumn Header="Symbol" PropertyName="Symbol" Width="130" IsReadOnly="True" />
+                <core:KumikoColumn Header="Sector" PropertyName="Sector" Width="130" IsReadOnly="True" />
+                <core:KumikoColumn Header="Price" PropertyName="Price" ColumnType="Numeric" Format="N2" Width="110" IsReadOnly="True" />
+                <core:KumikoColumn Header="Change %" PropertyName="Change" ColumnType="Numeric" Format="N3" Width="110" IsReadOnly="True" />
+            </dg:KumikoDataGrid.Columns>
+        </dg:KumikoDataGrid>
+    </Grid>
+
+</ContentPage>

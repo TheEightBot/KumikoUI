@@ -30,7 +30,7 @@ internal sealed class CellSelectionView
         CellColumnBits = new ulong[CellColumnSet.WordsFor(columns.Count)];
         for (int i = 0; i < columns.Count; i++)
         {
-            if (columns[i].ColumnType != KumikoColumnType.Selection) CellColumnSet.SetRange(CellColumnBits, i, i);
+            if (!columns[i].IsChrome) CellColumnSet.SetRange(CellColumnBits, i, i);
         }
         CellColumns = new CellColumnSet(CellColumnBits);
     }

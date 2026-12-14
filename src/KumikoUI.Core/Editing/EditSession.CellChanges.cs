@@ -14,7 +14,7 @@ public sealed partial class EditSession
     {
         value = null;
         if (_isReadOnly || column.IsReadOnly || !column.HasWriteTarget || column.IsComputedReadOnly(item)) return false;
-        if (column.ColumnType is KumikoColumnType.Image or KumikoColumnType.ProgressBar or KumikoColumnType.Selection) return false;
+        if (column.IsChrome || column.ColumnType is KumikoColumnType.Image or KumikoColumnType.ProgressBar) return false;
         if (column is { EditorFactory: null, EditorDescriptor: null } &&
             (column.ColumnType == KumikoColumnType.Template || column.CustomCellRenderer is Rendering.IInteractiveCellRenderer)) return false;
         if (column.WritesToPropertyPath && !column.ResolvePath(item.GetType()).CanWrite(item)) return false;

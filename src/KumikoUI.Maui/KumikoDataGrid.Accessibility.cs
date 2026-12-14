@@ -94,8 +94,8 @@ public partial class KumikoDataGrid
     {
         var strings = _dataSource.Strings;
         SemanticProperties.SetDescription(this, GridDescription ?? strings.AccessibleGridName);
-        SemanticProperties.SetHint(this, GridHint ?? GetEmptyViewHint() ?? KumikoAnnouncements.GridHint(
-            strings, _dataSource.RowCount, _dataSource.DisplayColumns.Count, ToDisplayCell(_selection.CurrentCell)));
+        SemanticProperties.SetHint(this, GridHint ?? GetEmptyViewHint() ?? KumikoAnnouncements.WithRowDetailsHint(KumikoAnnouncements.GridHint(
+            strings, _dataSource.RowCount, _dataSource.DisplayColumns.Count, ToDisplayCell(_selection.CurrentCell)), _dataSource));
     }
 
     private void Announce(string message)
@@ -138,6 +138,13 @@ public partial class KumikoDataGrid
         if (column.ColumnType == KumikoColumnType.Selection)
         {
             Announce(KumikoAnnouncements.SelectionBox(_dataSource.Strings, _selection.IsRowSelected(cell.Row)));
+            return;
+        }
+        if (column.ColumnType == KumikoColumnType.RowDetailsToggle)
+        {
+            object item = _dataSource.GetItem(cell.Row);
+            if (_dataSource.RowDetails.IsEnabled && _dataSource.RowDetails.CanExpand(item))
+                Announce(KumikoAnnouncements.RowDetailsToggle(_dataSource.Strings, _dataSource.RowDetails.IsExpanded(item)));
             return;
         }
         Announce(KumikoAnnouncements.WithSelectedCells(

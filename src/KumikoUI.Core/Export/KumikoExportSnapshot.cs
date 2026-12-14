@@ -169,9 +169,15 @@ public sealed class KumikoExportSnapshot
 
             ExportGroup? current = null;
             var pending = new List<ExportEntry>(); // group headers of a selection, written once a selected row follows
+            int pinnedBottom = flatRows.Count - v.PinnedBottomRows; // rows pinned to the bottom are outside every group (#356)
             for (int r = 0; r < flatRows.Count; r++)
             {
                 var row = flatRows[r];
+                if (r == pinnedBottom)
+                {
+                    current = null;
+                    pending.Clear();
+                }
                 switch (row.Kind)
                 {
                     case FlatRowKind.GroupHeader:

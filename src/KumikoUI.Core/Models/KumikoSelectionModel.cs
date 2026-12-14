@@ -627,6 +627,7 @@ public sealed partial class KumikoSelectionModel
             }
         }
 
+        Source.RowDetailsOrNull?.OnSelectionChanged(added, removed); // details that follow the selection (#341)
         SelectionChanged?.Invoke(this, new KumikoSelectionChangedEventArgs(
             added, removed, _rows.Order().ToArray(), _currentCell));
         return true;

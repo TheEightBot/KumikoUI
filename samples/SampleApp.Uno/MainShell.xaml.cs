@@ -90,6 +90,8 @@ public sealed partial class MainShell : Page
             "SwipeActions" => typeof(SwipeActionsPage),
             "QuarterlySales" => typeof(QuarterlySalesPage),
             "TreeGrid" => typeof(TreeGridPage),
+            "Favorites" => typeof(FavoritesPage),
+            "RowDetails" => typeof(RowDetailsPage),
             _ => null,
         };
 

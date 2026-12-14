@@ -1,4 +1,5 @@
 using KumikoUI.Core.Models;
+using KumikoUI.Core.Rendering;
 
 namespace KumikoUI.Core.Input;
 
@@ -41,6 +42,10 @@ public readonly record struct KumikoHitTestResult
     /// <see cref="KumikoSource.BandDepth"/> on a column's header, and -1 outside the headers.
     /// </summary>
     public int HeaderLevel { get; init; } = -1;
+    /// <summary>
+    /// The whole panel of a <see cref="HitRegion.RowDetails"/> hit, in the coordinates of the hit test; empty otherwise.
+    /// </summary>
+    public KumikoRect DetailsBounds { get; init; }
 
     /// <summary>A result that hit nothing (<see cref="HitRegion.None"/>).</summary>
     public static KumikoHitTestResult Empty => new() { Region = HitRegion.None };

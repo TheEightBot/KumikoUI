@@ -157,6 +157,7 @@ public sealed partial class KumikoRenderer : IDisposable
         _cellRenderers[KumikoColumnType.Image] = new ImageCellRenderer();
         _cellRenderers[KumikoColumnType.ProgressBar] = new ProgressBarCellRenderer { UsesColumnOptions = true };
         _cellRenderers[KumikoColumnType.Selection] = _selectionRenderer;
+        _cellRenderers[KumikoColumnType.RowDetailsToggle] = _detailsToggleRenderer;
     }
 
     /// <summary>Stops listening to the interactive cell renderers it has drawn.</summary>
@@ -222,6 +223,38 @@ public sealed partial class KumikoRenderer : IDisposable
         return width;
     }
 
+    /// <summary>
+    /// The height the content of a data row needs, as <see cref="KumikoRowHeightMode.Auto"/> measures it, whatever the
+    /// mode: for a double-click on the row's resize grip
+    /// (<see cref="Input.KumikoInputController.AutoFitRowRequested"/>).
+    /// </summary>
+    /// <param name="row">The row in the current view; not a group header or summary row.</param>
+    /// <param name="dataSource">The source.</param>
+    /// <param name="measuringContext">Measures the cell text; the caller owns and disposes it.</param>
+    /// <param name="style">The grid style.</param>
+    /// <returns>The height, within <see cref="KumikoStyle.MinRowHeight"/> and <see cref="KumikoStyle.MaxRowHeight"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="row"/> is not a data row.</exception>
+    public float MeasureRowContentHeight(int row, KumikoSource dataSource, IDrawingContext measuringContext, KumikoStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(dataSource);
+        ArgumentNullException.ThrowIfNull(measuringContext);
+        ArgumentNullException.ThrowIfNull(style);
+        if (row < 0 || row >= dataSource.RowCount || dataSource.IsNonDataRow(row))
+            throw new ArgumentOutOfRangeException(nameof(row), row, "The row must be a data row.");
+
+        _paintCache.Update(style);
+        var measurer = _rowMeasurer ??= new RowMeasurer(this);
+        measurer.Begin(measuringContext, dataSource, style, 0f, 0f);
+        try
+        {
+            return measurer.MeasureContentHeight(row, dataSource.GetItem(row));
+        }
+        finally
+        {
+            measurer.End();
+        }
+    }
+
     /// <summary>Render the full grid given the current state.</summary>
     public void Render(
         IDrawingContext ctx,
@@ -282,7 +315,7 @@ public sealed partial class KumikoRenderer : IDisposable
         // Auto columns sample the rows on screen (#24); the row range does not depend on column widths. A culture
         // change is applied first, so they measure text formatted as this frame draws it.
         dataSource.SyncCellTextCulture();
-        int frozenRowCount = dataSource.EffectiveFrozenRowCount;
+        int frozenRowCount = dataSource.FixedTopRowCount;
         var (firstRow, lastRow) = _layout.GetVisibleRowRangeWithOffset(
             scroll, style, dataSource, topSummaryHeight);
 
@@ -296,10 +329,12 @@ public sealed partial class KumikoRenderer : IDisposable
         float loadMoreHeight = LoadMoreRowLayout.GetHeight(dataSource, style); // the load-more row (#318)
         scroll.ContentHeight = KumikoGridGeometry.GetContentHeight(style, dataSource);
         scroll.ClampOffset();
+        dataSource.RowLayout.RememberAnchor(scroll.OffsetY, style); // for a panel that opens above the rows on screen (#341)
 
         _paintCache.Update(style);
         BeginSelectionColumnFrame(selection);
         BeginCellSelectionFrame(dataSource, selection);
+        _detailsToggleRenderer.Source = dataSource;
         _search.BeginFrame(dataSource, selection);
         CaptureFeedback(scroll, style, groupPanelOffset);
 
@@ -332,6 +367,7 @@ public sealed partial class KumikoRenderer : IDisposable
         f.RightHandleWidth = rightHandleWidth;
         f.EffectiveViewportWidth = effectiveViewportWidth;
         f.FrozenRowCount = frozenRowCount;
+        f.FixedBottomRowCount = dataSource.FixedBottomRowCount;
         LayoutPanes(f, dataSource, scroll, selection, style);
 
         // ── The three column panes: scrolling, left-frozen, right-frozen ──
@@ -347,9 +383,8 @@ public sealed partial class KumikoRenderer : IDisposable
             DrawRightFrozenColumnDivider(ctx, f.RightFrozenLeft, scroll, style);
         }
 
-        // ── Draw frozen row divider (horizontal line below frozen rows) ──
-        if (f.FrozenRowCount > 0)
-            DrawFrozenRowDivider(ctx, f.DataAreaTop + f.FrozenRowHeight, scroll, style);
+        DrawRowDetails(ctx, f, dataSource, scroll, selection, style); // KumikoRenderer.RowDetails.cs (#341)
+        DrawFixedRowDividers(ctx, f, dataSource, scroll, style); // KumikoRenderer.FixedRows.cs (#356)
 
         _scrollPane = (f.ScrollClipLeft, f.ScrollClipWidth);
         _leftPane = (f.HandleOffset, f.FrozenWidth);
@@ -387,18 +422,20 @@ public sealed partial class KumikoRenderer : IDisposable
             float pinnedFooterHeight = KumikoGridGeometry.PinnedBottomHeight(style, dataSource);
             editSession.PlaceEditor(GetEditorCellBounds(dataSource, editSession.EditCell, rows, scroll, style,
                 groupPanelOffset, dataAreaTop, frozenRowCount, frozenRowHeight, pinnedBandBottom,
-                scrollClipLeft, scrollClipLeft + scrollClipWidth, adjustedViewportHeight - pinnedFooterHeight));
+                scrollClipLeft, scrollClipLeft + scrollClipWidth,
+                f.FixedBottomRowCount > 0 ? f.RowsClipBottom : adjustedViewportHeight - pinnedFooterHeight,
+                dataSource.RowCount - f.FixedBottomRowCount));
         }
         if (editSession is { IsRowEditing: true })
         {
             // A row being edited as a whole (#351, KumikoRenderer.RowEdit.cs)
-            float rowsBottom = adjustedViewportHeight - KumikoGridGeometry.PinnedBottomHeight(style, dataSource);
+            float rowsBottom = f.FixedBottomRowCount > 0 ? f.RowsClipBottom : f.DataClipBottom;
             DrawEditingRowIndicator(ctx, editSession, rows, scroll, style, groupPanelOffset, dataAreaTop, frozenRowCount,
-                pinnedBandBottom, rowsBottom);
+                pinnedBandBottom, dataSource.IsFixedRow(editSession.RowEditIndex) ? f.DataClipBottom : rowsBottom);
             if (editSession.RowErrorColumn is { } errorColumn && GetEditorCellBounds(dataSource,
                     new CellPosition(editSession.RowEditIndex, dataSource.ToColumnIndex(dataSource.GetDisplayIndex(errorColumn))), rows, scroll, style,
                     groupPanelOffset, dataAreaTop, frozenRowCount, frozenRowHeight, pinnedBandBottom,
-                    scrollClipLeft, scrollClipLeft + scrollClipWidth, rowsBottom) is { } errorBounds)
+                    scrollClipLeft, scrollClipLeft + scrollClipWidth, rowsBottom, dataSource.RowCount - f.FixedBottomRowCount) is { } errorBounds)
                 editSession.DrawRowValidation(ctx, errorBounds);
         }
         editSession?.DrawEditor(ctx);
@@ -429,7 +466,7 @@ public sealed partial class KumikoRenderer : IDisposable
     /// </summary>
     private KumikoRect? GetEditorCellBounds(KumikoSource source, CellPosition cell, KumikoRowLayout rows, ScrollState scroll, KumikoStyle style,
         float groupPanelOffset, float dataAreaTop, int frozenRowCount, float frozenRowHeight, float scrollingRowsTop,
-        float scrollPaneLeft, float scrollPaneRight, float dataAreaBottom)
+        float scrollPaneLeft, float scrollPaneRight, float dataAreaBottom, int firstBottomRow)
     {
         bool isNewRow = cell.Row == NewRowLayout.RowIndex && _newRowBand.Height > 0; // #348
         if (!cell.IsValid && !isNewRow) return null;
@@ -445,11 +482,11 @@ public sealed partial class KumikoRenderer : IDisposable
         if (isNewRow)
             return new KumikoRect(x, _newRowBand.Y + groupPanelOffset, width, _newRowBand.Height);
 
-        float y = rows.GetRowY(cell.Row, dataAreaTop, scroll.OffsetY, style);
-        float height = rows.GetRowHeight(cell.Row, style);
+        float y = rows.GetRowY(cell.Row, dataAreaTop, scroll, style);
+        float height = rows.GetCellHeight(cell.Row, style);
         // Hidden once the row is entirely above the scrolling rows' top: the frozen rows, or the sticky group
         // headers pinned over it (#174).
-        if (cell.Row >= frozenRowCount && (y + height <= scrollingRowsTop || y >= dataAreaBottom))
+        if (cell.Row >= frozenRowCount && cell.Row < firstBottomRow && (y + height <= scrollingRowsTop || y >= dataAreaBottom))
             return null;
 
         return TreeExpander.ContentBounds(new KumikoRect(x, y + groupPanelOffset, width, height), source, cell.Row,
@@ -530,15 +567,6 @@ public sealed partial class KumikoRenderer : IDisposable
             rightFrozenLeft, 0,
             rightFrozenLeft, scroll.ViewportHeight,
             _paintCache.RightFrozenColumnDivider);
-    }
-
-    private void DrawFrozenRowDivider(
-        IDrawingContext ctx, float dividerY, ScrollState scroll, KumikoStyle style)
-    {
-        ctx.DrawLine(
-            0, dividerY,
-            scroll.ViewportWidth, dividerY,
-            _paintCache.FrozenRowDivider);
     }
 
     /// <summary>
@@ -853,7 +881,7 @@ public sealed partial class KumikoRenderer : IDisposable
         for (int row = firstRow; row <= lastRow; row++)
         {
             // Account for frozen rows: scrollable rows start after frozen rows in screen space
-            float rowY = rows.GetRowY(row, HeaderBottom + topSummaryHeight, scroll.OffsetY, style) + RowShift(row);
+            float rowY = rows.GetRowY(row, HeaderBottom + topSummaryHeight, scroll, style) + RowShift(row);
 
             // Skip group headers and group summaries — they are drawn in a separate full-width pass
             if (dataSource.IsGroupHeaderRow(row))
@@ -902,7 +930,7 @@ public sealed partial class KumikoRenderer : IDisposable
             if (row == _fadeRow && (isSelected || isFocused))
                 FadeInHighlight(ctx, rowRect, unselectedPaint);
 
-            DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
+            DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rows.GetCellHeight(row, style), dataItem, dynamicRowStyle, scroll, style,
                 isSelected, editSession);
             QueueRowBorder(dynamicRowStyle, visibleCols, scroll, freezeMode, rowY, rowHeight); // #400
         }
@@ -937,15 +965,15 @@ public sealed partial class KumikoRenderer : IDisposable
                              (col.ColumnType == KumikoColumnType.Selection && _cellSelection.IsRowSelected(row));
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
 
-            // A selection column has no value: its box shows whether the row is selected
+            // A selection or row details column has no value: its glyph shows the state of the row
             object? value = null;
-            string displayText = col.ColumnType == KumikoColumnType.Selection
+            string displayText = col.IsChrome
                 ? string.Empty
                 : dataSource.GetCachedCellText(row, dataItem, col, out value);
 
             // The column's format rules (#369), then the column's style with the resolvers' overrides, never written into either
             var outcome = default(RuleOutcome);
-            var ruleStyle = col.FormatRuleCount > 0 && col.ColumnType != KumikoColumnType.Selection
+            var ruleStyle = col.FormatRuleCount > 0 && !col.IsChrome
                 ? EvaluateCellRules(col, value, displayText, dataSource, style, ref outcome)
                 : null;
             var colCellStyle = ResolveCellStyle(style, col, dataItem, dynamicRowStyle, ruleStyle);
@@ -1001,88 +1029,6 @@ public sealed partial class KumikoRenderer : IDisposable
             if (_search.IsActive) cell = _search.Apply(in cell, origIdx);
             renderer.Render(ctx, in cell);
         }
-    }
-
-    /// <summary>
-    /// Draw frozen rows (top N sticky rows) at fixed Y positions below header + top summaries.
-    /// These rows don't scroll vertically.
-    /// </summary>
-    private void DrawFrozenRows(
-        IDrawingContext ctx,
-        KumikoSource dataSource,
-        List<(KumikoColumn Column, float X, int OriginalIndex)> visibleCols,
-        int frozenRowCount,
-        ScrollState scroll,
-        KumikoSelectionModel selection,
-        KumikoStyle style,
-        ColumnFreezeMode freezeMode,
-        float frozenWidth,
-        EditSession? editSession,
-        float topSummaryHeight)
-    {
-        if (frozenRowCount <= 0) return;
-
-        bool hasCurrentRow = selection.CurrentCell.IsValid;
-        int currentRow = selection.CurrentCell.Row;
-
-        var rows = dataSource.RowLayout;
-        for (int row = 0; row < frozenRowCount && row < dataSource.RowCount; row++)
-        {
-            // Frozen rows are at fixed Y positions, unaffected by scroll.OffsetY
-            float rowY = rows.GetRowY(row, HeaderBottom + topSummaryHeight, scroll.OffsetY, style);
-            float rowHeight = rows.GetRowHeight(row, style);
-
-            // Skip group headers/summaries in frozen rows (shouldn't normally happen)
-            if (dataSource.IsGroupHeaderRow(row) || dataSource.IsGroupSummaryRow(row))
-                continue;
-
-            // Resolve conditional row style
-            object dataItem = dataSource.GetItem(row);
-            KumikoRowStyle? dynamicRowStyle = style.RowStyleResolver?.Invoke(dataItem);
-            dynamicRowStyle = ApplyRowRules(dynamicRowStyle, row, dataItem, dataSource); // #369
-
-            bool isSelected = selection.DrawsRowSelected(row);
-            bool isFocused = hasCurrentRow && row == currentRow;
-
-            // Resolve frozen row background — prefer cached PaintCache instances
-            KumikoPaint unselectedPaint;
-            if (dynamicRowStyle?.BackgroundColor != null)
-            {
-                unselectedPaint = _rowBackground;
-                unselectedPaint.Color = dynamicRowStyle.BackgroundColor.Value;
-            }
-            else if (style.AlternateRowBackground && row % 2 == 1)
-            {
-                unselectedPaint = _paintCache.AlternateRowBackground;
-            }
-            else
-            {
-                // Frozen rows use FrozenRowBackgroundColor by default
-                unselectedPaint = _paintCache.FrozenRowBackground;
-            }
-            KumikoPaint rowBgPaint = isSelected ? _paintCache.SelectionBackground
-                : isFocused ? _paintCache.FocusedRowBackground
-                : unselectedPaint;
-
-            var rowRect = new KumikoRect(0, rowY, scroll.ViewportWidth, rowHeight);
-            ctx.FillRect(rowRect, rowBgPaint);
-            if (row == _fadeRow && (isSelected || isFocused))
-                FadeInHighlight(ctx, rowRect, unselectedPaint);
-
-            DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
-                isSelected, editSession);
-            QueueRowBorder(dynamicRowStyle, visibleCols, scroll, freezeMode, rowY, rowHeight); // #400
-
-            // The row fill covers the grid lines drawn before it, so a frozen row gets its own
-            if (style.ShowHorizontalGridLines)
-            {
-                float lineY = rowY + rowHeight;
-                ctx.DrawLine(0, lineY, scroll.ViewportWidth, lineY, _paintCache.GridLine);
-            }
-
-            FlushBorders(ctx); // #400: over the row's own grid line
-        }
-        DrawActiveRangeOutline(ctx, dataSource, visibleCols, 0, frozenRowCount - 1, scroll, style, topSummaryHeight, frozenRowCount);
     }
 
     /// <summary>
@@ -1182,7 +1128,7 @@ public sealed partial class KumikoRenderer : IDisposable
         {
             for (int row = firstRow; row <= lastRow + 1; row++)
             {
-                float y = rows.GetRowY(row, HeaderBottom + topSummaryHeight, scroll.OffsetY, style) + RowShift(row);
+                float y = rows.GetRowY(row, HeaderBottom + topSummaryHeight, scroll, style) + RowShift(row);
                 // Let the clip region handle the horizontal extent
                 ctx.DrawLine(0, y, scroll.ViewportWidth, y, linePaint);
             }
@@ -1249,9 +1195,9 @@ public sealed partial class KumikoRenderer : IDisposable
             {
                 float screenX = ColumnScreenX(colX, scroll, col.Pane);
                 // A frozen row has a fixed position; a scrollable row moves with the offset (and a sliding group)
-                float rowY = rows.GetRowY(row, HeaderBottom + topSummaryHeight, scroll.OffsetY, style);
+                float rowY = rows.GetRowY(row, HeaderBottom + topSummaryHeight, scroll, style);
                 if (row >= frozenRowCount) rowY += RowShift(row);
-                var cellRect = new KumikoRect(screenX, rowY, col.Width, rows.GetRowHeight(row, style));
+                var cellRect = new KumikoRect(screenX, rowY, col.Width, rows.GetCellHeight(row, style));
 
                 ctx.DrawRect(cellRect, _paintCache.CurrentCellBorder);
                 return;
@@ -1302,7 +1248,7 @@ public sealed partial class KumikoRenderer : IDisposable
     {
         foreach (var (col, colX, columnIndex) in visibleCols)
         {
-            if (!AllowFiltering || !col.AllowFiltering || col.ColumnType == KumikoColumnType.Selection) continue;
+            if (!AllowFiltering || !col.AllowFiltering || col.IsChrome) continue;
 
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
             bool hasActiveFilter = col.ActiveFilter != null && col.ActiveFilter.IsActive;
@@ -1712,6 +1658,9 @@ public sealed partial class KumikoRenderer : IDisposable
         int frozenRowCount,
         float frozenRowHeight,
         float adjustedViewportHeight,
+        int fixedBottomRowCount,
+        float bottomBandTop,
+        float dataClipBottom,
         float pinnedBandBottom)
     {
         // pinnedBandBottom: bottom of the sticky group headers, or negative infinity when none is pinned
@@ -1735,21 +1684,22 @@ public sealed partial class KumikoRenderer : IDisposable
         for (int row = 0; row < frozenRowCount && row < dataSource.RowCount; row++)
         {
             if (dataSource.IsNonDataRow(row)) continue;
-            float rowY = rows.GetRowY(row, dataAreaTop, scroll.OffsetY, style);
-            DrawGripIcon(ctx, style.IconProvider, handleX, rowY, handleWidth, rows.GetRowHeight(row, style), gripPaint);
+            float rowY = rows.GetRowY(row, dataAreaTop, scroll, style);
+            DrawGripIcon(ctx, style.IconProvider, handleX, rowY, handleWidth, rows.GetCellHeight(row, style), gripPaint);
         }
 
         // Draw grip icons for scrollable visible rows (clipped below frozen rows)
         float scrollableAreaTop = dataAreaTop + frozenRowHeight;
         // Clipped like the cells: a row scrolling under a frozen row must not draw its grip over the frozen row's
         ctx.Save();
-        ctx.ClipRect(new KumikoRect(handleX, scrollableAreaTop, handleWidth, Math.Max(0, adjustedViewportHeight - scrollableAreaTop)));
+        float scrollableAreaBottom = fixedBottomRowCount > 0 ? Math.Min(bottomBandTop, dataClipBottom) : adjustedViewportHeight;
+        ctx.ClipRect(new KumikoRect(handleX, scrollableAreaTop, handleWidth, Math.Max(0, scrollableAreaBottom - scrollableAreaTop)));
         for (int row = firstRow; row <= lastRow; row++)
         {
             if (dataSource.IsNonDataRow(row)) continue;
-            float rowY = rows.GetRowY(row, dataAreaTop, scroll.OffsetY, style) + RowShift(row);
-            float rowHeight = rows.GetRowHeight(row, style);
-            if (rowY + rowHeight <= scrollableAreaTop || rowY > adjustedViewportHeight) continue;
+            float rowY = rows.GetRowY(row, dataAreaTop, scroll, style) + RowShift(row);
+            float rowHeight = rows.GetCellHeight(row, style); // a grip beside the cells, not the details panel
+            if (rowY + rowHeight <= scrollableAreaTop || rowY > scrollableAreaBottom) continue;
             // A row sliding out from under a group header shows its grip only below the header (#101)
             if (row > _slideAnchor && _slideAnchor >= 0 && rowY + rowHeight / 2 < _slideTop) continue;
             // No grip for a row whose middle is under the sticky group headers (#174)
@@ -1757,6 +1707,17 @@ public sealed partial class KumikoRenderer : IDisposable
             DrawGripIcon(ctx, style.IconProvider, handleX, rowY, handleWidth, rowHeight, gripPaint);
         }
         ctx.Restore();
+
+        if (fixedBottomRowCount > 0)
+        {
+            ctx.Save();
+            ctx.ClipRect(new KumikoRect(handleX, scrollableAreaTop, handleWidth, Math.Max(0, dataClipBottom - scrollableAreaTop)));
+            for (int row = dataSource.RowCount - fixedBottomRowCount; row < dataSource.RowCount; row++)
+                DrawGripIcon(ctx, style.IconProvider, handleX,
+                    rows.GetRowY(row, dataAreaTop, scroll.OffsetY, bottomBandTop, style), handleWidth,
+                    rows.GetCellHeight(row, style), gripPaint);
+            ctx.Restore();
+        }
 
         // Draw a subtle vertical divider between handle and columns
         float dividerX = isLeft ? handleWidth : handleX;

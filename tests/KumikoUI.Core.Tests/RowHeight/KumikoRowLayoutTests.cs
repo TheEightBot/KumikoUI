@@ -55,8 +55,8 @@ public class KumikoRowLayoutTests
         Assert.Equal(-1, rows.GetRowAt(-1, style));
         Assert.Equal(10 * 30f, rows.GetScrollTop(12, style));
         Assert.Equal(12, rows.GetScrollRowAt(10 * 30f, style));
-        Assert.Equal(40 + 60 + 10 * 30 - 15f, rows.GetRowY(12, 40, 15, style));
-        Assert.Equal(40 + 30f, rows.GetRowY(1, 40, 15, style));     // frozen rows do not scroll
+        Assert.Equal(40 + 60 + 10 * 30 - 15f, rows.GetRowY(12, 40, new ScrollState { OffsetY = 15 }, style));
+        Assert.Equal(40 + 30f, rows.GetRowY(1, 40, new ScrollState { OffsetY = 15 }, style));     // frozen rows do not scroll
         Assert.False(rows.IsActive);
         Assert.False(rows.BeginFrame(style, source.Columns));
     }
@@ -156,7 +156,7 @@ public class KumikoRowLayoutTests
 
         Assert.Equal(63f, rows.GetFrozenHeight(style));
         Assert.Equal(63.0, rows.GetTotalHeight(style));
-        Assert.Equal(2, rows.GetRowAtY(10 + 21 + 20 + 1, 10, 0, style));   // the third frozen row
+        Assert.Equal(2, rows.GetRowAtY(10 + 21 + 20 + 1, 10, new ScrollState(), style));   // the third frozen row
     }
 
     [Fact]

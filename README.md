@@ -92,7 +92,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | Summaries | Table (top or bottom, bottom pinned as a footer by default), group and caption summaries: Sum, Average, Count, Min, Max, StdDev, StdDevPop, Var, VarPop, DistinctCount, Custom |
 | Editing | Text, numeric, date, combo box, picker and custom editors; input masks, validators and formatters on text editors; edit triggers per grid and per column; typed conversion and validation with messages |
 | Selection | Rows, or ranges of cells; None, Single, Multiple, Extended; item-based, so it survives sort, filter and regrouping; MVVM-bindable |
-| Rows | Drag and drop reorder by handle or by row; fixed or auto row height sized to wrapped text, with a per-row height resolver ([Row height](#row-height)) |
+| Rows | Drag and drop reorder by handle or by row; fixed or auto row height sized to wrapped text, with a per-row height resolver ([Row height](#row-height)); pinned rows; details panels under rows ([Row details](#row-details)) |
 | Interaction | Hover and pressed feedback, short transitions (group expand and collapse, column drag), momentum presets for iOS, Android and desktop, optional haptics, and a context-menu event; every timing is listed in [docs/INTERACTION.md](docs/INTERACTION.md) |
 | Scrolling | Touch, wheel, trackpad and keyboard; overlay scroll bars that fade, drag and page; `ScrollToRow`, `ScrollToItem` and `ScrollToColumn`; bindable `VerticalOffset` and `HorizontalOffset`; a `Scrolled` event; optional content zoom with pinch and Ctrl/Cmd + wheel |
 | Clipboard | Ctrl/Cmd+C copies the selected rows as tab-separated text; copy, cut and paste work in editors |
@@ -470,6 +470,16 @@ kumiko.RowHeightResolver = (in KumikoRowHeightContext context) =>
 
 Rows are measured when they are first drawn, and the measured heights are kept per item, so sorting, filtering and grouping do not measure again. A row that has not been drawn yet is laid out at an estimate (the mean of the measured rows), so in `Auto` mode the scroll range settles as you scroll, while the rows on screen stay still. `ScrollToRow` and `ScrollToItem` to a row that was never drawn scroll at once and refine the offset on the next frame. A change an item reports through `PropertyChanged` re-measures its row; call `InvalidateRowHeight(item)` or `InvalidateRowHeights()` when the height depends on something the grid cannot see. The settings live on `KumikoStyle` (`RowHeightMode`, `MinRowHeight`, `MaxRowHeight`, `CellVerticalPadding`, `RowHeightResolver`), and the grid's properties survive a `Theme` or `GridStyle` change. A custom cell renderer takes part in `Auto` mode by implementing `IMeasurableCellRenderer`. The editor stays one line tall, drawn over the full height of the row.
 
+`DataSource.SetRowHeight(item, height)` gives one row a height of its own, in either mode, and it wins over the resolver. `null` gives the row its usual height again, and `ClearRowHeightOverrides()` does so for every row. The height stays within `MinRowHeight` and `MaxRowHeight` and is never less than a line of text. It is kept by item, so it survives sorting, filtering and grouping, until the item leaves the source.
+
+Set `AllowRowResize` to let the user do the same: drag the bottom edge of a row, or double-click it to fit the row to its content. A finger finds the edge only in the drag handle column (`ShowRowDragHandle`), because a drag on the cells scrolls. Dragging below the grid scrolls it while the row grows. Group headers and summary rows cannot be resized. `RowResized` reports each change once, when the user lets go:
+
+```csharp
+var heights = new Dictionary<int, float>();
+kumiko.AllowRowResize = true;
+kumiko.RowResized += (_, e) => heights[((Employee)e.DataItem).Id] = e.NewHeight; // save them under a key of the item
+```
+
 ### Time and date-time columns
 
 A `Time` column shows and edits a time of day: a `TimeOnly`, a `TimeSpan` of less than a day, or the time part of a `DateTime` (editing it changes the time and keeps the date). A `DateTime` column shows and edits a `DateTime` or `DateTimeOffset` with its time. Both are shown with `Format` (`t` and `g`, in the grid's culture, when it is not set), so a US grid reads 2:05 PM and a German one 14:05. A `TimeSpan` takes the time formats too (`t`, `HH:mm`, `h:mm tt`) as well as its own (`c`, `hh\:mm`).
@@ -694,13 +704,14 @@ await kumiko.AutoFitColumnsAsync(KumikoAutoFitScope.AllRows, cancellationToken: 
 
 ### Resizing and hover cursors
 
-Drag the right edge of a column header to resize the column, or double-click it to auto-fit the column to its header and its widest sampled cell (`AutoFitColumnRequested`, answered by `KumikoRenderer.AutoFitColumn`; see [Column sizing](#column-sizing) to fit every column in one call). The edge is a resize grip only when the column has `AllowResize` set (the default) and room to change (`MaxWidth` above `MinWidth`). `ColumnResized` reports a resize.
+Drag the right edge of a column header to resize the column, or double-click it to auto-fit the column to its header and its widest sampled cell (`AutoFitColumnRequested`, answered by `KumikoRenderer.AutoFitColumn`; see [Column sizing](#column-sizing) to fit every column in one call). The edge is a resize grip only when the column has `AllowResize` set (the default) and room to change (`MaxWidth` above `MinWidth`). `ColumnResized` reports a resize. The bottom edge of a row resizes the row when `AllowRowResize` is set ([Row height](#row-height)).
 
 With a mouse, the cursor shows what a click does:
 
 | Over | Cursor |
 |---|---|
 | A column resize grip, and for the whole of a resize drag | Left-right resize |
+| The bottom edge of a row with `AllowRowResize`, and for the whole of that drag | Up-down resize |
 | A filter icon, a group chevron, a grouping chip or its remove button, the row drag handle, an editable check box, an enabled action button | Hand |
 | Anything else | Arrow |
 
@@ -886,8 +897,74 @@ On a narrow screen the frozen columns can take too much of the width. When the c
 Pin the first rows so they stay visible while the rest scroll:
 
 ```xml
-<kumiko:KumikoDataGrid FrozenRowCount="2" />
+<kumiko:KumikoDataGrid FrozenRowCount="2" FrozenBottomRowCount="1" />
 ```
+
+`FrozenBottomRowCount` keeps the last rows at the bottom the same way. Both go by position, so other rows freeze when the sort or the filter changes, and both do nothing while the grid is grouped.
+
+### Pinned rows
+
+Pinning keeps the rows of chosen *items* at the top or bottom, whatever the sort, the filter and the scroll position: favorites, drafts, the rows being compared. Bind the lists from the view model:
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Quotes}"
+                       PinnedTopItems="{Binding Favorites}"
+                       PinnedBottomItems="{Binding Watched}" />
+```
+
+or pin from code, for example in a button column's or a row menu item's command:
+
+```csharp
+kumiko.Pin(employee, KumikoPinPosition.Top);
+kumiko.Unpin(employee);
+```
+
+- **Lists.** The list order is the row order. An `ObservableCollection` is followed, and the grid writes `Pin`, `Unpin` and a dragged pinned row back to a list that can be changed. An item that is not in `ItemsSource` has no row until it is. Without bound lists, an item that leaves `ItemsSource` is unpinned; a bound list is yours and keeps it.
+- **By rule.** `PinnedItemSelector` returns `Top`, `Bottom` or `None` for items in neither list. It runs when the view is rebuilt and for an item that raises `PropertyChanged`, so it must be fast and free of side effects (it runs on a worker thread for large lists). Its rows come after the listed ones, in the order of the sort.
+- **Sort, filter, grouping.** The sort does not order listed rows. Filters do not hide pinned rows unless `FilterPinnedItems` is set. While grouping, pinned rows stand outside every group and do not count in group summaries. Table summaries cover the rows that pass the filters, pinned or not.
+- **Layout.** From top to bottom: header, top summaries, rows pinned to the top, frozen rows, the scrolling rows, frozen bottom rows, rows pinned to the bottom, a pinned footer. When the rows do not fill the grid, the bottom ones sit right after the others. Nothing limits how many rows you pin; pin fewer than fit.
+- **Drag.** With row drag on, a pinned row can be dragged among the rows pinned with it. A drop never pins or unpins.
+- **Events.** `PinnedItemsChanged` reports both lists and what was added and removed. `DataSource.GetPinPosition(item)` and `GetRowPinPosition(row)` say what is pinned.
+
+### Row details
+
+A row can open a panel under its cells with whatever does not fit in columns: a note, an address, the columns you hid. Set `RowDetailsRenderer` to what draws the panel and add a `KumikoRowDetailsColumn` for the chevrons:
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Employees}" RowDetailsHeightMode="Auto">
+    <kumiko:KumikoDataGrid.RowDetailsRenderer>
+        <render:KumikoFieldListRowDetails FieldColumns="2" />
+    </kumiko:KumikoDataGrid.RowDetailsRenderer>
+    <kumiko:KumikoDataGrid.Columns>
+        <core:KumikoRowDetailsColumn />
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="240" />
+        <core:KumikoColumn Header="Department" PropertyName="Department" IsVisible="False" />
+    </kumiko:KumikoDataGrid.Columns>
+</kumiko:KumikoDataGrid>
+```
+
+`KumikoFieldListRowDetails` lists its `Columns`, or by default the grid's hidden ones, as labels and wrapped values. For anything else, implement `IKumikoRowDetailsRenderer` (`KumikoUI.Core.Rendering`), which draws on the grid's canvas like a cell renderer:
+
+```csharp
+public sealed class NotePanel : IKumikoRowDetailsRenderer
+{
+    private readonly KumikoPaint _paint = new() { Color = new KumikoColor(60, 60, 60) };
+
+    public float Measure(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
+        24 + ctx.MeasureText(((Employee)context.Item).Level, _paint, context.Bounds.Width - 24, KumikoTextWrap.Word).Height;
+
+    public void Draw(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
+        ctx.DrawTextInRect(((Employee)context.Item).Level, context.Bounds.Inflate(-12, -12), _paint,
+            KumikoTextAlignment.Left, KumikoVerticalAlignment.Top, clip: true, KumikoTextWrap.Word);
+}
+```
+
+- **Opening.** `RowDetailsTriggers` combines `Toggle` (the chevron, and the keyboard: Alt+Down and Alt+Up, or Enter and Space on the chevron), `RowTap` (a tap on a row that is selected already) and `Selection` (the selected rows are the open ones). From code: `ExpandRowDetails(item)`, `CollapseRowDetails(item)`, `ToggleRowDetails(item)`, `ExpandAllRowDetails()`, `CollapseAllRowDetails()` and `IsRowDetailsExpanded(item)`. `AllowMultipleRowDetails="False"` keeps one open at a time, and `HasRowDetailsPredicate` says which items have details at all.
+- **Height.** Every panel is `RowDetailsHeight` (120) tall, or with `RowDetailsHeightMode="Auto"` as tall as its renderer measures it, within `RowDetailsMinHeight` and `RowDetailsMaxHeight`. A panel is measured when it first shows and again when its item raises `PropertyChanged` or the grid's width changes; call `DataSource.RowDetails.InvalidateHeight(item)` for anything else.
+- **Scrolling.** The panel is part of its row and as wide as the grid, whatever the horizontal scroll. Opening a row scrolls until its panel shows (`DataSource.RowDetails.ScrollIntoViewOnExpand`); a row that opens or closes above the visible ones does not move them.
+- **State.** Open rows are remembered by item, so they stay open through sorting, filtering, grouping and edits, and are forgotten when the item leaves `ItemsSource`.
+- **Events.** `RowDetailsExpanding` can cancel; `RowDetailsExpandedChanged` and `RowDetailsExpandedCommand` follow a change, for example to load what the panel shows.
+- **Taps.** A tap on the panel does not select the row. Implement `IInteractiveRowDetailsRenderer` for buttons and links in it. Return the panel's text from `GetAccessibleText`, and the screen reader reads it when the panel opens.
 
 ---
 
@@ -2231,6 +2308,7 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 | Ctrl/Cmd+Shift+F | Go to the [filter row](#filter-row) when it is shown; otherwise left to the page | Commit the edit and go to the filter row |
 | Ctrl/Cmd+Shift+L | Clear every filter while the [filter panel](#filter-panel) is shown and something is filtered; otherwise left to the page | Commit the edit and clear every filter |
 | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | | Undo, redo (a word at a time) |
+| Alt+Down / Alt+Up | Open / close the [details](#row-details) of the current row; with Ctrl/Cmd, of every row (when row details are on) | |
 | A character | Open the editor with that character (`Typing` trigger) | Type it |
 
 Tab stops at every visible column that isn't read-only, whatever its type, unless the column sets `AllowTabStop="False"`. Tab and Shift+Tab never trap focus: with no current cell, or no further tab stop, the grid leaves the key unhandled and the host moves focus to the next control. The current cell is always scrolled fully into view, clear of the grouping panel, header, top summaries, frozen rows and columns, sticky group headers and the pinned footer. The filter popup and the column menu handle their own keys while they are open: in the menu, Up and Down move over the enabled items, Home and End go to the first and the last, a letter goes to the next item starting with it, Enter or Space chooses, and Escape, Tab or the Menu key closes it. The search panel handles its own keys while it has the keyboard (Enter and Shift+Enter: next and previous match; Escape: close).
@@ -2603,6 +2681,8 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `MinRowHeight`, `MaxRowHeight` | `float?` | null | `Auto` mode: the shortest (null: `RowHeight`) and tallest (null: no limit) a data row is |
 | `CellVerticalPadding` | `float` | 6 | `Auto` mode: space above and below a row's tallest cell |
 | `RowHeightResolver` | `KumikoRowHeightResolver?` | null | Sets or adjusts a data row's height in either mode |
+| `AllowRowResize` | `bool` | false | Drag the bottom edge of a row to resize it (also the grid's `AllowRowResize`) |
+| `RowResizeGripHeight`, `TouchRowResizeGripHeight` | `float` | 8, 20 | Height of that edge's grip for a mouse or pen, and for a finger |
 
 | Colors | Type | Light | Meaning |
 |---|---|---|---|
@@ -2665,6 +2745,12 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `FrozenRowDividerColor` | `KumikoColor` | 180, 180, 180 | Divider below frozen rows |
 | `FrozenRowDividerWidth` | `float` | 2 | Width of that divider |
 | `FrozenRowBackgroundColor` | `KumikoColor` | 250, 250, 250 | Background of frozen rows |
+| `PinnedRowBackgroundColor` | `KumikoColor` | 250, 250, 250 | Background of [pinned rows](#pinned-rows) |
+| `PinnedRowDividerColor` | `KumikoColor` | 180, 180, 180 | Divider between pinned and frozen rows, and above rows pinned to the bottom |
+| `PinnedRowDividerWidth` | `float` | 2 | Width of that divider |
+| `RowDetailsBackgroundColor` | `KumikoColor` | 247, 248, 250 | Background of a [details panel](#row-details) |
+| `RowDetailsBorderColor` | `KumikoColor` | 200, 200, 200 | Line below a details panel |
+| `RowDetailsIndicatorColor` | `KumikoColor` | 0, 120, 215 | Bar at the left edge of a details panel |
 
 | Filter | Type | Light | Meaning |
 |---|---|---|---|
@@ -2800,7 +2886,15 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `ShowSelectionColumn` | `bool` | false | Adds a column of row check boxes with a check-all header as the first column ([Selection column](#selection-column)). |
 | `CanSelectItem` | `Func<object, bool>` | null | Decides which items can be selected ([Choosing what can be selected](#choosing-what-can-be-selected)); null allows every row. |
 | `SelectOnRowClick` | `bool` | true | False: a tap on a row only moves the current cell; check boxes and the keyboard select. |
-| `FrozenRowCount` | `int` | 0 | Top rows frozen while scrolling. |
+| `FrozenRowCount`, `FrozenBottomRowCount` | `int` | 0 | Top and bottom rows frozen while scrolling. |
+| `PinnedTopItems`, `PinnedBottomItems` | `IList?` | null | Items whose rows stay at the top or bottom ([Pinned rows](#pinned-rows)); also `Pin(item, position)`, `Unpin(item)` and the `PinnedItemsChanged` event. |
+| `PinnedItemSelector` | `Func<object, KumikoPinPosition>?` | null | Pins items by rule. |
+| `FilterPinnedItems` | `bool` | false | Whether filters also hide pinned rows. |
+| `RowDetailsRenderer` | `IKumikoRowDetailsRenderer?` | null | Draws the panel of open rows ([Row details](#row-details)); null turns them off. |
+| `RowDetailsTriggers` | `KumikoRowDetailsTriggers` | `Toggle` | What opens and closes details: `Toggle`, `RowTap`, `Selection`. |
+| `RowDetailsHeightMode`, `RowDetailsHeight`, `RowDetailsMinHeight`, `RowDetailsMaxHeight` | see [Row details](#row-details) | `Fixed`, 120, NaN, NaN | Panels of one height, or measured. |
+| `AllowMultipleRowDetails` | `bool` | true | Whether several rows can be open. |
+| `HasRowDetailsPredicate` | `Func<object, bool>?` | null | Which items have details. |
 | `RowHeight`, `HeaderHeight` | `double` | 36, 40 | Row and header heights. |
 | `RowHeightMode`, `MinRowHeight`, `MaxRowHeight`, `CellVerticalPadding`, `RowHeightResolver` | see [Row height](#row-height) | `Fixed`, NaN, NaN, 6, null | Variable and auto row height; `InvalidateRowHeights()` and `InvalidateRowHeight(item)` re-measure. |
 | `EditTriggers` | `EditTrigger` | `Default` (DoubleTap, F2Key, Typing) | Gestures and keys that start editing. |
@@ -2812,6 +2906,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `ShowVerticalGridLines` | `bool?` | null (style: on) | Lines between columns. |
 | `AlternateRowBackground` | `Color?` | null (style) | Color of alternate rows; setting it also turns shading on. |
 | `AllowRowDragDrop` | `bool?` | null (style: off) | Drag a row from any cell. |
+| `AllowRowResize` | `bool?` | null (style: off) | Drag the bottom edge of a row to resize it ([Row height](#row-height)). |
 | `ShowRowDragHandle` | `bool?` | null (style: off) | Drag handle on each row. |
 | `ShowEmptyView` | `bool?` | null (style: on) | Draw the empty-state message while the view has no rows ([Empty View](#empty-view)). |
 | `EmptyViewText` | `string?` | null (strings) | Replaces `KumikoStrings.EmptyViewNoItems` and `EmptyViewNoMatches`. |
@@ -2869,12 +2964,13 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 | `SortChangedCommand` | `SortColumnsChangedEventArgs` | The sort changed. |
 | `SelectionChangingCommand` | `KumikoSelectionChangingEventArgs` | The selection is about to change; set `Cancel` to keep it. |
 | `SelectionChangedCommand` | `KumikoSelectionChangedEventArgs` | The selection changed. |
+| `RowDetailsExpandedCommand` | `KumikoRowDetailsChangedEventArgs` | The details of a row opened or closed. |
 
 `ShowColumnChooserCommand` is a read-only command of the grid itself, for a button to bind to: it opens the column chooser.
 
 ### Events
 
-`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `CellsClearing`, `CellsCleared`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
+`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `RowResized`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `CellsClearing`, `CellsCleared`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
 
 `DataSource.ViewChanged` reports every change of the view once, with its kind (`Redraw`, `Rebuild`, `Insert`, `Remove`); `MapRow(oldRow)` follows a row from before the change to after it, and `GetViewRow(item)` finds an item's row.
 
@@ -2997,7 +3093,7 @@ The texts come from `KumikoStrings` (`RowMenuCopy`, `RowMenuCopyWithHeaders`, `R
 
 From highest to lowest: the explicit properties below, together with `RowHeight` and `HeaderHeight`; then whichever of `Theme` or `GridStyle` was assigned last; then the system theme, while `FollowSystemTheme` is on. The order of attributes in XAML does not matter. Assigning `GridStyle` or `ScrollSettings` null resets it to the preset or the default settings.
 
-`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `ShowRowDragHandle`, `ShowEmptyView`, `ShowFilterRow` and `FilterPanelVisibility` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
+`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `AllowRowResize`, `ShowRowDragHandle`, `ShowEmptyView`, `ShowFilterRow` and `FilterPanelVisibility` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
 
 ### Repainting
 
@@ -4095,7 +4191,7 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **All Components** | Every column type, frozen columns and rows, edit triggers, selection modes, summaries, adding and removing rows, theme switching, built-in or Material Icons glyphs |
 | **Grouping** | Nested groups, the grouping panel, filter popups, group summaries |
 | **Large Data** | 100,000 rows, load timings and the frame-time overlay switch |
-| **Wrapped Text** | 100,000 rows with two wrapping columns in `RowHeightMode="Auto"`, `MaxRowHeight`, a `RowHeightResolver` and a jump to a row far down, with the frame-time overlay |
+| **Wrapped Text** | 100,000 rows with two wrapping columns in `RowHeightMode="Auto"`, `MaxRowHeight`, a `RowHeightResolver`, rows that can be resized and a jump to a row far down, with the frame-time overlay |
 | **Theming** | Light, Dark and HighContrast, and custom colors |
 | **MVVM Actions** | Action button columns bound to view model commands, per-column `EditTriggers`, MVVM selection |
 | **Custom Fonts** | Japanese headers with Noto Sans JP, and icon columns with Material Icons |
@@ -4105,6 +4201,8 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **Load More** | Orders loaded in batches from a simulated server (`KumikoIncrementalCollection<T>`), Automatic and Manual modes, a failed request and its retry row, sorting and totals over the loaded rows |
 | **Remote Data** | A simulated server that sorts, filters, groups and totals 5,000 orders (`RemoteSource`, `KumikoRemoteSource`), paging through row windows, server groups that load their rows when expanded, a failed request that keeps the rows, and Reload |
 | **Data Table** | A `DataTable` bound through its `DataView` (`KumikoUI.Data`): columns from `ColumnsFor`, rows added and deleted in code, the view's own sort and filter, and edits the table refuses |
+| **Favorites** | Rows pinned to the top and bottom from view model lists and by a rule, over 100,000 rows |
+| **Row Details** | Panels under rows: the hidden columns, or a note drawn by a custom renderer, opened by chevron, tap or keyboard |
 
 - `samples/SampleApp.Maui`: .NET MAUI (iOS, Mac Catalyst, Android, Windows).
 - `samples/SampleApp.Uno`: Uno Platform (desktop, WebAssembly, iOS, Android, Windows App SDK).

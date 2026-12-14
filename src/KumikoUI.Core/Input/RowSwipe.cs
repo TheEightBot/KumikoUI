@@ -140,7 +140,7 @@ internal sealed class RowSwipe
 
     /// <summary>
     /// The swiped row's rectangle (<paramref name="row"/>, from the band's left to its right edge) and the part of it on
-    /// screen: below the header, the top summaries and (for a scrolling row) the frozen rows, above a pinned footer.
+    /// screen: below the header, the top summaries and (for a scrolling row) between the fixed rows, above a pinned footer.
     /// False when none of it is on screen.
     /// </summary>
     public static bool TryGetBand(int row, ScrollState scroll, KumikoStyle style, KumikoSource source,
@@ -151,12 +151,14 @@ internal sealed class RowSwipe
         float dataTop = bands.DataAreaTop;
         float groupPanel = bands.GroupPanelHeight;
         float bottom = scroll.ViewportHeight - groupPanel -
-                       Layout.KumikoGridGeometry.PinnedBottomHeight(style, source);
-        float top = row < source.EffectiveFrozenRowCount ? dataTop : dataTop + rows.GetFrozenHeight(style);
+                       KumikoGridGeometry.PinnedBottomHeight(style, source);
+        float top = row < source.FixedTopRowCount ? dataTop : dataTop + rows.GetFrozenHeight(style);
+        if (source.FixedBottomRowCount > 0 && !source.IsFixedRow(row))
+            bottom = Math.Min(bottom, rows.GetBottomBandTop(dataTop, scroll, style));
 
         float left = BandLeft(style), right = BandRight(scroll, style);
-        float y = rows.GetRowY(row, dataTop, scroll.OffsetY, style);
-        rowRect = new KumikoRect(left, y, Math.Max(0, right - left), rows.GetRowHeight(row, style));
+        float y = rows.GetRowY(row, dataTop, scroll, style);
+        rowRect = new KumikoRect(left, y, Math.Max(0, right - left), rows.GetCellHeight(row, style));
         float visibleTop = Math.Max(y, top), visibleBottom = Math.Min(rowRect.Bottom, bottom);
         visible = new KumikoRect(left, visibleTop, rowRect.Width, Math.Max(0, visibleBottom - visibleTop));
         return visible.Height > 0 && visible.Width > 0;

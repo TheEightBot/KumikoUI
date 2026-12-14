@@ -87,5 +87,17 @@ public enum HitRegion
     /// The header above the row drag handles at the left, when cells are selected
     /// (<see cref="Models.KumikoSelectionModel.Unit"/>): a click selects everything.
     /// </summary>
-    SelectAllCorner
+    SelectAllCorner,
+    /// <summary>
+    /// The chevron cell of a <see cref="Models.KumikoRowDetailsColumn"/> (#341), on a row that has details. On other rows, and
+    /// while details are off, the cell is a <see cref="Cell"/>.
+    /// </summary>
+    RowDetailsToggle,
+    /// <summary>
+    /// The details panel below the cells of a row (#341); the hit's row index is that row, and
+    /// <see cref="KumikoHitTestResult.DetailsBounds"/> is the panel.
+    /// </summary>
+    RowDetails,
+    /// <summary>The bottom edge of a data row, where a drag resizes it (<see cref="Models.KumikoStyle.AllowRowResize"/>, #403).</summary>
+    RowResizeGrip
 }

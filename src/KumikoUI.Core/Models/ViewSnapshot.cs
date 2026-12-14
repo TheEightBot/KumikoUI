@@ -29,6 +29,22 @@ internal sealed class ViewSnapshot
     /// <summary>The filtered and sorted source indices.</summary>
     public List<int> ViewIndices = new();
 
+    // ── Pinned rows (#356) ───────────────────────────────────────
+    /// <summary>The pinned rows at the start of the view (before the groups while grouping).</summary>
+    public int PinnedTopRows;
+
+    /// <summary>The pinned rows at the end of the view (after the groups while grouping).</summary>
+    public int PinnedBottomRows;
+
+    /// <summary>The items <see cref="KumikoSource.PinnedItemSelector"/> pinned, with or without a row; null when none.</summary>
+    public Dictionary<object, KumikoPinPosition>? SelectorPins;
+
+    /// <summary>
+    /// The source indices table summaries cover, when that is not <see cref="ViewIndices"/>: pinned rows are outside the
+    /// groups' indices, and one that fails the filters does not count. Null otherwise.
+    /// </summary>
+    public List<int>? SummaryIndices;
+
     /// <summary>Group headers, data rows and group summary rows in view order; null when not grouping.</summary>
     public List<FlatViewRow>? FlatView;
 
@@ -108,6 +124,9 @@ internal sealed class ViewSnapshot
     public void ResetForReuse()
     {
         ViewIndices.Clear();
+        PinnedTopRows = PinnedBottomRows = 0;
+        SelectorPins = null;
+        SummaryIndices = null;
         FlatViewBuffer.Clear();
         FlatView = null;
         GroupLevels = 0;

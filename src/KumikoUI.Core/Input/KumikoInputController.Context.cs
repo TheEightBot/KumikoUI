@@ -83,7 +83,8 @@ public sealed partial class KumikoInputController
             case InputAction.Released:
                 if (secondary && !_nonPrimaryPressIgnored)
                 {
-                    var hit = _hitTester.HitTest(e.X, e.Y, scroll, style, dataSource.Columns, dataSource.RowCount, dataSource);
+                    var hit = _hitTester.HitTestCore(e.X, e.Y, scroll, style, dataSource.Columns, dataSource.RowCount, dataSource,
+                        rowGrips: false).ToResult(); // the menu of the row, also on its bottom edge
                     RequestContext(KumikoContextTrigger.SecondaryButton, e, hit, selection, dataSource, scroll, style);
                 }
                 _nonPrimaryPressIgnored = false;

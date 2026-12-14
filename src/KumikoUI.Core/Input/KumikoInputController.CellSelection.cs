@@ -89,7 +89,7 @@ public sealed partial class KumikoInputController
                 selection.HandleCellSelection(_cellGestureCell.Row, _cellGestureCell.Column, false, false);
             _cellGesture = CellGesture.Dragging;
             _cellDrag = (selection, style, dataSource);
-            _cellDragInScrollingRows = _cellGestureCell.Row >= dataSource.EffectiveFrozenRowCount;
+            _cellDragInScrollingRows = !dataSource.IsFixedRow(_cellGestureCell.Row);
             _cellDragInScrollingColumns = ColumnAt(dataSource, _cellGestureCell.Column)?.Pane == ColumnFreezeMode.None;
         }
 

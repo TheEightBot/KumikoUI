@@ -86,7 +86,7 @@ public sealed partial class KumikoHitTester
         ScrollState scroll, KumikoStyle style,
         IReadOnlyList<KumikoColumn> columns, int totalRows,
         KumikoSource? dataSource = null,
-        KumikoPointerDeviceType deviceType = KumikoPointerDeviceType.Mouse)
+        KumikoPointerDeviceType deviceType = KumikoPointerDeviceType.Mouse, bool rowGrips = true)
     {
         // Pinned bottom summary footer first: it is drawn last, at the bottom of the viewport, over the
         // scrolling rows — and over the header and grouping panel when the viewport is short — so a
@@ -201,7 +201,7 @@ public sealed partial class KumikoHitTester
         }
 
         // Compute frozen rows
-        int frozenRowCount = dataSource?.EffectiveFrozenRowCount ?? 0;
+        int frozenRowCount = dataSource?.FixedTopRowCount ?? 0;
         var rowLayout = dataSource?.RowLayout ?? KumikoRowLayout.Detached;
         float frozenRowHeight = rowLayout.GetFrozenHeight(style);
 
@@ -211,7 +211,14 @@ public sealed partial class KumikoHitTester
         // Sticky group headers (#174) are drawn over the scrolling rows, so a point on one hits that group's header,
         // never the row beneath. Outermost first: it is drawn on top of a pushed-up inner header.
         float scrollingRowsTop = dataAreaTop + frozenRowHeight;
-        if (dataSource != null && adjustedY >= scrollingRowsTop)
+        // The rows fixed at the bottom (#356) lie over all of it.
+        bool onBottomRows = false;
+        if (dataSource != null && adjustedY >= scrollingRowsTop && dataSource.FixedBottomRowCount > 0)
+        {
+            float bottomTop = rowLayout.GetBottomBandTop(dataAreaTop, scroll, style);
+            onBottomRows = adjustedY >= bottomTop && adjustedY < bottomTop + rowLayout.GetFixedBottomHeight(style);
+        }
+        if (dataSource != null && adjustedY >= scrollingRowsTop && !onBottomRows)
         {
             PinnedGroupHeaders.Compute(dataSource, style, scrollingRowsTop, scroll.OffsetY, frozenRowCount, _pinnedGroupHeaders);
             foreach (var pinned in _pinnedGroupHeaders)
@@ -228,7 +235,7 @@ public sealed partial class KumikoHitTester
         // The load-more row (#318) scrolls with the content right after the last row, and the unpinned bottom summary
         // rows come after it.
         float loadMoreHeight = dataSource != null ? LoadMoreRowLayout.GetHeight(dataSource, style) : 0;
-        if (loadMoreHeight > 0 && adjustedY >= scrollingRowsTop)
+        if (loadMoreHeight > 0 && adjustedY >= scrollingRowsTop && !onBottomRows)
         {
             float loadMoreTop = LoadMoreRowLayout.GetTop(dataSource!, style, dataAreaTop, scroll.OffsetY);
             if (adjustedY >= loadMoreTop && adjustedY < loadMoreTop + loadMoreHeight)
@@ -236,14 +243,14 @@ public sealed partial class KumikoHitTester
         }
 
         // The new-item row at the bottom (#348) comes after the load-more row
-        if (dataSource is { IsNewRowShown: true, NewRowPosition: KumikoNewRowPosition.Bottom } && adjustedY >= scrollingRowsTop)
+        if (dataSource is { IsNewRowShown: true, NewRowPosition: KumikoNewRowPosition.Bottom } && adjustedY >= scrollingRowsTop && !onBottomRows)
         {
             float newRowTop = NewRowLayout.GetTop(dataSource, style, dataAreaTop, scroll.OffsetY);
             if (adjustedY >= newRowTop && adjustedY < newRowTop + style.RowHeight) return NewRowHit();
         }
 
         // Unpinned bottom summary rows scroll with the content, after the other bands below the last row.
-        if (pinnedFooterHeight == 0 && bottomSummaryCount > 0)
+        if (pinnedFooterHeight == 0 && bottomSummaryCount > 0 && !onBottomRows)
         {
             float bottomSummaryTop = LoadMoreRowLayout.GetTop(dataSource!, style, dataAreaTop, scroll.OffsetY)
                 + KumikoGridGeometry.BottomSummaryOffset(style, dataSource!);
@@ -266,18 +273,28 @@ public sealed partial class KumikoHitTester
         KumikoHitInfo NewRowHit() => HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, NewRowLayout.RowIndex,
             columns, scroll, frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset) with { Region = HitRegion.NewItemRow };
 
+        // The bottom edge of a data row (#403), which reaches a little into the row below
+        if (rowGrips && style.AllowRowResize && dataSource != null &&
+            RowResizeGeometry.GripRowAt(viewportX, adjustedY, dataAreaTop, scroll, style, dataSource, deviceType) is var gripRow and >= 0)
+        {
+            return new KumikoHitInfo
+            {
+                Region = HitRegion.RowResizeGrip, RowIndex = gripRow, ContentX = effectiveContentX, ContentY = contentY,
+            };
+        }
+
         int row;
 
         if (frozenRowCount > 0 && adjustedY >= dataAreaTop && adjustedY < dataAreaTop + frozenRowHeight)
         {
             // Click is in the frozen row area (fixed, doesn't scroll)
-            row = rowLayout.GetRowAtY(adjustedY, dataAreaTop, scroll.OffsetY, style);
+            row = rowLayout.GetRowAtY(adjustedY, dataAreaTop, scroll, style);
             row = Math.Clamp(row, 0, frozenRowCount - 1);
         }
         else
         {
-            // Click is in the scrollable row area
-            row = rowLayout.GetRowAtY(adjustedY, dataAreaTop, scroll.OffsetY, style);
+            // Click is in the scrollable row area, or on the rows fixed at the bottom
+            row = rowLayout.GetRowAtY(adjustedY, dataAreaTop, scroll, style);
         }
 
         if (row < 0 || row >= totalRows)
@@ -331,10 +348,25 @@ public sealed partial class KumikoHitTester
             }
         }
 
+        // The details panel (#341) below the row's cells, over every pane
+        if (dataSource?.RowDetailsOrNull is { HasPanels: true } &&
+            RowDetailsGeometry.TryGetBounds(row, scroll, style, dataSource, out var panel) && panel.Contains(viewportX, viewportY))
+        {
+            return new KumikoHitInfo
+            {
+                Region = HitRegion.RowDetails, RowIndex = row, DetailsBounds = panel,
+                ContentX = effectiveContentX, ContentY = contentY,
+            };
+        }
+
         // Find column — use the correct coordinate depending on pane
         var cell = HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, row, columns, scroll,
             frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset);
-        return cell.Column != null && TreeExpander.IsOnChevron(cell.CellX, dataSource, row, cell.Column, style, deviceType)
+        if (cell.Region != HitRegion.Cell || cell.Column == null) return cell;
+        if (cell.Column.ColumnType == KumikoColumnType.RowDetailsToggle && dataSource?.RowDetailsOrNull is { } details &&
+            details.CanToggle(dataSource.GetItem(row), KumikoRowDetailsTriggers.Toggle))
+            return cell.As(HitRegion.RowDetailsToggle);
+        return TreeExpander.IsOnChevron(cell.CellX, dataSource, row, cell.Column, style, deviceType)
             ? cell.As(HitRegion.TreeExpander)
             : cell;
     }
@@ -773,6 +805,7 @@ internal readonly struct KumikoHitInfo
 
     /// <summary>The same hit on another region.</summary>
     public KumikoHitInfo As(HitRegion region) => this with { Region = region };
+    public Rendering.KumikoRect DetailsBounds { get; init; } // the panel of a RowDetails hit (#341)
 
     public KumikoHitTestResult ToResult() => new()
     {
@@ -785,5 +818,6 @@ internal readonly struct KumikoHitInfo
         GroupDescriptionIndex = GroupDescriptionIndex,
         Band = Band,
         HeaderLevel = HeaderLevel,
+        DetailsBounds = DetailsBounds,
     };
 }

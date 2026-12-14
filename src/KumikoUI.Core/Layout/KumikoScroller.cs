@@ -34,7 +34,7 @@ public static class KumikoScroller
 {
     /// <summary>
     /// The top edge of <paramref name="row"/> in viewport coordinates at the current scroll offset, counting the
-    /// group panel, the header, the top summary rows and the frozen rows above it. A frozen row has a fixed Y; a
+    /// group panel, the header, the top summary rows and the fixed rows above it. A pinned or frozen row has a fixed Y; a
     /// scrolling row's Y moves with <see cref="ScrollState.OffsetY"/> and can be off screen (negative or beyond the
     /// viewport).
     /// </summary>
@@ -52,13 +52,14 @@ public static class KumikoScroller
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(scroll);
         float top = GetRowsTop(source, style);
-        return source.RowLayout.GetRowY(row, top, scroll.OffsetY, style);
+        return source.RowLayout.GetRowY(row, top, scroll, style);
     }
 
     /// <summary>
     /// The height of <paramref name="row"/> as laid out now: <see cref="KumikoStyle.RowHeight"/> in
     /// <see cref="KumikoRowHeightMode.Fixed"/> mode and for group header and group summary rows; otherwise the row's
-    /// measured or resolved height, or an estimate for a row that has not been drawn yet.
+    /// measured or resolved height, or an estimate for a row that has not been drawn yet. An open details panel
+    /// (<see cref="KumikoSource.RowDetails"/>) is part of its row and counts.
     /// </summary>
     /// <param name="source">The rows.</param>
     /// <param name="style">Row heights and the row height mode.</param>
@@ -109,7 +110,7 @@ public static class KumikoScroller
 
     /// <summary>
     /// The vertical scroll offset that puts <paramref name="row"/> at <paramref name="position"/> in the scrolling
-    /// rows, before clamping to the scrollable range. A frozen row never scrolls, so the current offset comes back.
+    /// rows, before clamping to the scrollable range. A pinned or frozen row never scrolls, so the current offset comes back.
     /// </summary>
     /// <param name="source">The rows.</param>
     /// <param name="style">Row, header and summary heights.</param>
@@ -126,11 +127,10 @@ public static class KumikoScroller
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(scroll);
-        int frozen = source.EffectiveFrozenRowCount;
-        if (row < frozen) return scroll.OffsetY;
+        if (source.IsFixedRow(row)) return scroll.OffsetY;
 
         var rows = source.RowLayout;
-        float rowHeight = rows.GetRowHeight(row, style);
+        float rowHeight = rows.GetCellHeight(row, style); // a row with a details panel is in view when its cells are (#341)
         float rowTop = rows.GetScrollTop(row, style);
         float viewportHeight = GetScrollableRowsViewportHeight(scroll, style, source);
         float visibleHeight = Math.Max(rowHeight, viewportHeight);
@@ -166,7 +166,7 @@ public static class KumikoScroller
         KumikoScrollPosition position = KumikoScrollPosition.Nearest)
     {
         var rows = source.RowLayout;
-        rows.PendingScrollTarget = rows.IsUniform(style) || row < source.EffectiveFrozenRowCount
+        rows.PendingScrollTarget = rows.IsUniform(style) || source.IsFixedRow(row)
             ? null
             : new PendingRowScroll(row, position, scroll.OffsetY);
     }
@@ -361,14 +361,14 @@ public static class KumikoScroller
 
     /// <summary>
     /// Height available to scrolling rows: the viewport minus the fixed bands drawn over or above them - grouping
-    /// panel, header, top summaries, frozen rows and the pinned bottom summary footer.
+    /// panel, header, top summaries, the fixed rows at the top and bottom and the pinned bottom summary footer.
     /// </summary>
     internal static float GetScrollableRowsViewportHeight(ScrollState scroll, KumikoStyle style, KumikoSource? source)
     {
         float frozenRowHeight = source?.RowLayout.GetFrozenHeight(style) ?? 0;
         float pinnedFooterHeight = KumikoGridGeometry.PinnedBottomHeight(style, source);
         return scroll.ViewportHeight - KumikoGridGeometry.Compute(style, source).ViewportDataAreaTop
-            - frozenRowHeight - pinnedFooterHeight;
+            - frozenRowHeight - pinnedFooterHeight - (source?.RowLayout.GetFixedBottomHeight(style) ?? 0);
     }
 
     /// <summary>The top of the scrolling rows at offset 0: below the group panel, header and top summaries, plus the frozen rows.</summary>

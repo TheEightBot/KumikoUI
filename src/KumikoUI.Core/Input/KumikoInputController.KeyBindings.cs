@@ -66,6 +66,7 @@ public sealed partial class KumikoInputController
     {
         if (TryHandleUndoKey(e, scroll, selection, style, dataSource)) return;    // Ctrl/Cmd+Z, Y (#363)
         if (TryHandleRowEditKey(e, scroll, selection, style, dataSource)) return; // Ctrl/Cmd+Enter, Escape (#351)
+        if (TryHandleRowDetailsKey(e, selection, dataSource)) return; // Alt+Down, Alt+Up, the chevron (#341)
         TryLoadMoreFromKey(e, selection, dataSource); // past the last row: the load-more row (#318)
 
         if (TryHandleCellSelectionKey(e, scroll, selection, style, dataSource)) return; // #336

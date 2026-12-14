@@ -54,7 +54,7 @@ public partial class KumikoInputController
         for (int d = display + direction; d >= 0 && d < columns.Count; d += direction)
         {
             var column = columns[d];
-            if (IsTabStop(column, gridReadOnly: false) && column.HasWriteTarget && column.ColumnType != KumikoColumnType.Selection &&
+            if (IsTabStop(column, gridReadOnly: false) && column.HasWriteTarget && !column.IsChrome &&
                 GetInteractiveRenderer(column) == null && !session.IsCellReadOnly(item, column))
                 return dataSource.ToColumnIndex(d);
         }
@@ -283,7 +283,7 @@ public partial class KumikoInputController
         if (hit.Column is not { } column) return;
         if (session.IsEditing && !CommitNewRowCell(session, selection, dataSource)) return;
         if (session.PendingNewItem is not { } item || session.IsCellReadOnly(item, column) || !column.HasWriteTarget ||
-            column.ColumnType == KumikoColumnType.Selection || GetInteractiveRenderer(column) != null) return;
+            column.IsChrome || GetInteractiveRenderer(column) != null) return;
 
         MoveToNewRowCell(hit.ColumnIndex, openEditor: true, null, scroll, selection, style, dataSource);
         if (column.ColumnType == KumikoColumnType.Boolean && BooleanCellRenderer.GetCheckBoxHitBounds(

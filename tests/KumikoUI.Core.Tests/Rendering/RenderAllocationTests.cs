@@ -169,6 +169,56 @@ public class RenderAllocationTests
         Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SteadyState_PinnedTopAndBottomWithFrozenRows_AllocatesNothing(bool autoHeight)
+    {
+        // Pinned and frozen rows at both ends (#356), a selector, and the current cell in a pinned row.
+        var grid = CreateGrid(featured: false);
+        if (autoHeight) grid.Style.RowHeightMode = KumikoRowHeightMode.Auto;
+        var items = Enumerable.Range(0, 10).Select(grid.Source.GetItem).ToArray();
+        grid.Source.PinnedItemSelector = o => ReferenceEquals(o, items[7]) ? KumikoPinPosition.Bottom : KumikoPinPosition.None;
+        grid.Source.SetPinnedItems(new[] { items[4], items[9] }, new[] { items[2] });
+        grid.Source.FrozenRowCount = 1;
+        grid.Source.FrozenBottomRowCount = 1;
+        grid.Selection.CurrentCell = new CellPosition(0, 0);
+        grid.Scroll.OffsetY = 40;
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+        Assert.Equal((3, 3), (grid.Source.FixedTopRowCount, grid.Source.FixedBottomRowCount));
+    }
+
+    [Theory]
+    [InlineData(KumikoRowDetailsHeightMode.Fixed, false)]
+    [InlineData(KumikoRowDetailsHeightMode.Auto, false)]
+    [InlineData(KumikoRowDetailsHeightMode.Auto, true)]
+    public void SteadyState_OpenRowDetails_AllocateNothing(KumikoRowDetailsHeightMode mode, bool featured)
+    {
+        // The built-in field list and the chevron column (#341), with a frozen and a scrolling row open.
+        var grid = CreateGrid(featured);
+        var columns = grid.Source.Columns.ToList();
+        grid.Source.SetColumns(columns.Prepend(new KumikoRowDetailsColumn()));
+        grid.Source.RowDetails.Renderer = new KumikoFieldListRowDetails { Columns = columns, FieldColumns = 2 };
+        grid.Source.RowDetails.HeightMode = mode;
+        grid.Source.FrozenRowCount = 1;
+        foreach (int row in new[] { 0, 1, 2, 4 }) grid.Source.RowDetails.Toggle(row);
+        Assert.True(grid.Source.RowDetails.ExpandedCount > 0);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_ResizedRows_AllocateNothing()
+    {
+        var grid = CreateGrid(featured: false); // #403
+        grid.Style.AllowRowResize = true;
+        grid.Source.SetRowHeight(grid.Source.GetItem(1), 60);
+        grid.Source.SetRowHeight(grid.Source.GetItem(3), 25);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
     private sealed class BadgeGroupHeaderRenderer : IGroupHeaderRenderer
     {
         private readonly KumikoPaint _badge = new() { Color = new KumikoColor(30, 120, 220) };

@@ -89,5 +89,5 @@ public sealed partial class KumikoRenderer
 
     /// <summary>Whether a column's cell is drawn for the item being added: not a selection box or an action, which need a row.</summary>
     private static bool ShowsInNewRow(KumikoColumn column) =>
-        column.ColumnType != KumikoColumnType.Selection && column.CustomCellRenderer is not IInteractiveCellRenderer;
+        !column.IsChrome && column.CustomCellRenderer is not IInteractiveCellRenderer;
 }

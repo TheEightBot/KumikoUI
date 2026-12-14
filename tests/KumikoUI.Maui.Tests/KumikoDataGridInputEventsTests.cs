@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Models;
+using KumikoUI.Core.Rendering;
 
 namespace KumikoUI.Maui.Tests;
 
@@ -37,6 +38,30 @@ public class KumikoDataGridInputEventsTests
 
     private static float RowY(KumikoDataGrid grid, int row) =>
         grid.GridStyle.HeaderHeight + row * grid.GridStyle.RowHeight + grid.GridStyle.RowHeight / 2;
+
+    /// <summary>The grid raises the event for a drag on a row's bottom edge, and measures the row for a double-click (#403).</summary>
+    [Fact]
+    public void RowResized_IsRaised_ForADragAndADoubleClick()
+    {
+        var grid = Grid();
+        grid.AllowRowResize = true;
+        grid.Columns[0].TextWrap = KumikoTextWrap.Word;
+        var heights = new List<float>();
+        grid.RowResized += (_, e) => heights.Add(e.NewHeight);
+        var scroll = new ScrollState { ViewportWidth = 400, ViewportHeight = 400 };
+        float edge = RowY(grid, 1) + grid.GridStyle.RowHeight / 2;
+        void Send(InputAction action, float y, int clicks = 1) => grid.InputController.HandlePointer(
+            new KumikoPointerEventArgs { X = 50, Y = y, Action = action, Button = PointerButton.Primary, ClickCount = clicks },
+            scroll, grid.Selection, grid.GridStyle, grid.DataSource);
+
+        Send(InputAction.Pressed, edge);
+        Send(InputAction.Moved, edge + 30);
+        Send(InputAction.Released, edge + 30);
+        Send(InputAction.Pressed, edge + 30, clicks: 2);
+        Send(InputAction.Released, edge + 30, clicks: 2);
+
+        Assert.Equal(new[] { grid.GridStyle.RowHeight + 30, grid.GridStyle.RowHeight }, heights); // one line of text
+    }
 
     private static void Click(KumikoDataGrid grid, float x, float y, PointerButton button)
     {

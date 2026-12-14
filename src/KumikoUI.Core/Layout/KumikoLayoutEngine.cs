@@ -542,10 +542,10 @@ public sealed partial class KumikoLayoutEngine
         return header + (float)rows.GetTotalHeight(style);
     }
 
-    /// <summary>The height of the frozen rows of <paramref name="source"/> as laid out now.</summary>
+    /// <summary>The height of the rows of <paramref name="source"/> fixed at the top, pinned and frozen, as laid out now.</summary>
     /// <param name="source">The rows.</param>
     /// <param name="style">Row heights.</param>
-    /// <returns>The height in pixels of the first <see cref="KumikoSource.EffectiveFrozenRowCount"/> rows.</returns>
+    /// <returns>The height in pixels of the first <see cref="KumikoSource.FixedTopRowCount"/> rows.</returns>
     public float GetFrozenRowHeight(KumikoSource source, KumikoStyle style)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -570,12 +570,12 @@ public sealed partial class KumikoLayoutEngine
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(source);
         var rows = source.RowLayout;
-        int frozen = source.EffectiveFrozenRowCount;
+        int frozen = source.FixedTopRowCount;
+        int totalRows = source.RowCount - source.FixedBottomRowCount; // the rows fixed at the bottom do not scroll (#356)
         float header = KumikoGridGeometry.HeaderHeight(style, source);
         if (rows.IsUniform(style))
-            return GetUniformRowRange(scroll, style, source.RowCount, header + topOffset, frozen);
+            return GetUniformRowRange(scroll, style, totalRows, header + topOffset, frozen);
 
-        int totalRows = source.RowCount;
         if (totalRows - frozen <= 0) return (0, -1);
         float frozenHeight = rows.GetFrozenHeight(style);
         float scrollingHeight = scroll.ViewportHeight - header - topOffset - frozenHeight;
@@ -718,7 +718,7 @@ public sealed partial class KumikoLayoutEngine
     /// <summary>Whether auto-fit measures the cell text of <paramref name="column"/> (see the scope overload of CalculateAutoFitWidth).</summary>
     internal static bool HasMeasurableText(KumikoColumn column) =>
         column.ColumnType is not (KumikoColumnType.Boolean or KumikoColumnType.Image or KumikoColumnType.ProgressBar
-            or KumikoColumnType.Selection) && column.CustomCellRenderer is null;
+            or KumikoColumnType.Selection or KumikoColumnType.RowDetailsToggle) && column.CustomCellRenderer is null;
 
     /// <summary>
     /// The widest display text of <paramref name="column"/> among the data rows <paramref name="startRow"/> to

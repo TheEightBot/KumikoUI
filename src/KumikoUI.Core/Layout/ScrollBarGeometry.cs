@@ -112,6 +112,7 @@ internal static class ScrollBarGeometry
         // The scrolling rows band
         float rowsBand = KumikoScroller.GetScrollableRowsViewportHeight(scroll, style, source);
         float rowsBottom = viewportHeight - KumikoGridGeometry.PinnedBottomHeight(style, source);
+        rowsBottom -= source?.RowLayout.GetFixedBottomHeight(style) ?? 0; // the bars end above the fixed bottom rows (#356)
         float rowsTop = rowsBottom - rowsBand;
 
         // The scrolling columns band

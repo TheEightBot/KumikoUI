@@ -30,8 +30,8 @@ public sealed partial class KumikoRenderer
         }
         if (row < 0) return;
 
-        float y = rows.GetRowY(row, dataAreaTop, scroll.OffsetY, style);
-        float bottom = Math.Min(y + rows.GetRowHeight(row, style), dataAreaBottom);
+        float y = rows.GetRowY(row, dataAreaTop, scroll, style);
+        float bottom = Math.Min(y + rows.GetCellHeight(row, style), dataAreaBottom);
         if (row >= frozenRowCount) y = Math.Max(y, scrollingRowsTop);
         if (bottom <= y) return;
 

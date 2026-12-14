@@ -73,13 +73,13 @@ public partial class KumikoSource
     internal bool CanHideColumn(KumikoColumn column) =>
         column.IsVisible && column.AllowHide && HasOtherVisibleDataColumn(column);
 
-    /// <summary>Whether a visible column other than <paramref name="column"/>, and not a selection column, remains.</summary>
+    /// <summary>Whether a visible column other than <paramref name="column"/>, and not a selection or row details column, remains.</summary>
     internal bool HasOtherVisibleDataColumn(KumikoColumn column)
     {
         for (int i = 0; i < _columns.Count; i++)
         {
             var other = _columns[i];
-            if (!ReferenceEquals(other, column) && other.IsVisible && other.ColumnType != KumikoColumnType.Selection)
+            if (!ReferenceEquals(other, column) && other.IsVisible && !other.IsChrome)
                 return true;
         }
         return false;

@@ -249,7 +249,8 @@ public sealed partial class KumikoSource : IDisposable
 
     /// <summary>
     /// Number of top data rows that remain visible (frozen) when scrolling vertically.
-    /// These rows are always displayed at the top of the data area, below the header and top summaries.
+    /// These rows are always displayed at the top of the data area, below the header and top summaries and below any
+    /// rows pinned to the top (<see cref="Pin"/>), which do not count.
     /// When grouping is active, frozen rows are not applied (groups have their own expand/collapse behavior).
     /// </summary>
     public int FrozenRowCount
@@ -266,9 +267,11 @@ public sealed partial class KumikoSource : IDisposable
     }
 
     /// <summary>
-    /// The effective frozen row count, clamped to the actual number of rows.
+    /// The effective frozen row count, clamped to the actual number of rows that are not pinned. The rows that do not
+    /// scroll at the top are <see cref="FixedTopRowCount"/>, which counts the pinned rows too.
     /// </summary>
-    public int EffectiveFrozenRowCount => Math.Min(FrozenRowCount, RowCount);
+    public int EffectiveFrozenRowCount =>
+        Math.Min(FrozenRowCount, RowCount - _view.PinnedTopRows - _view.PinnedBottomRows);
 
     // ── Summary public API ───────────────────────────────────────
 
@@ -668,6 +671,7 @@ public sealed partial class KumikoSource : IDisposable
 
         // Drop the display text of the previous items (and the references to them)
         InvalidateCellText();
+        ForgetRowStateOfMissingItems();
         _rowLayout?.Clear();
         // Cold path (items replaced), so LINQ is fine here.
         foreach (var col in _columns.Where(c => ReferenceEquals(c.TextCache?.Owner, this)))
@@ -734,7 +738,7 @@ public sealed partial class KumikoSource : IDisposable
         }
         SubscribeToItemPropertyChanged();
         InvalidateCellText();
-        RequestRebuild();
+        RequestRebuildDroppingPins(); // #356
         _remote?.OnAttached(); // reloads what the detach canceled (#359)
     }
 
@@ -770,6 +774,8 @@ public sealed partial class KumikoSource : IDisposable
         _ownerContext = null;
         CancelBackgroundRebuild();
         _spareItems = null;
+        ReleasePins();
+        ForgetAllRowState();
         RebuildCore();
         _view.TableAggregates.Clear(); // drop the row values they hold
         CompleteViewUpdate();
@@ -829,10 +835,10 @@ public sealed partial class KumikoSource : IDisposable
         _collectionVersion++;
         if (!_view.ItemsAreCopy) _view.SourceIndexByItem = null;
         InvalidateCellText();
-        RequestRebuild();
+        RequestRebuildDroppingPins(); // #356
     }
 
-    private void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    private void OnSourceCollectionChangedCore(NotifyCollectionChangedEventArgs e)
     {
         if (_disposed || _detached) return;
         if (IsForeignThreadChange()) return; // rejected (throws) or marshaled to the source's thread (#410)
@@ -1028,7 +1034,7 @@ public sealed partial class KumikoSource : IDisposable
             InvalidateCellText(sender, propertyName);
         }
         var impact = TreeRelationChanged(sender, propertyName) ? PropertyImpact.Rows : ItemPropertyImpact(propertyName);
-        if (impact == PropertyImpact.Rows ||
+        if (impact == PropertyImpact.Rows || SelectorMovesRow(sender) ||
             impact == PropertyImpact.GroupSummaries && !UpdateGroupSummaries(sender, propertyName!))
         {
             RequestRebuild();
@@ -1268,6 +1274,10 @@ public sealed partial class KumikoSource : IDisposable
     /// means changing its grouped value, which is the app's decision.
     /// </para>
     /// <para>
+    /// A pinned row (<see cref="Pin"/>) moves only among the rows pinned with it: its item moves in its pinned list
+    /// (<see cref="MovePinnedItem"/>), not in the collection, whatever the sort, the grouping or the items source.
+    /// </para>
+    /// <para>
     /// Nothing changes, and the result says why, when an index is out of range or not a data row, the row is already
     /// there, a column sort is active (the sort would put the row back), or the items source is not a writable,
     /// resizable <see cref="IList"/> or is a view over other storage (an <see cref="IBindingListView"/> such as a
@@ -1285,11 +1295,13 @@ public sealed partial class KumikoSource : IDisposable
             IsNonDataRow(fromVisibleRow) || IsNonDataRow(toVisibleRow))
             return KumikoReorderResult.OutOfRange;
         if (fromVisibleRow == toVisibleRow) return KumikoReorderResult.NoOp;
+        if (ReorderPinnedRow(fromVisibleRow, toVisibleRow) is { } pinned) return pinned; // #356: within the pinned rows
         // A view over other storage (DataView) removes the row on RemoveAt and then refuses the Insert.
         if (_sourceItemsAreCopy || _sourceItems.IsReadOnly || _sourceItems.IsFixedSize || _sourceItems is IBindingListView)
             return KumikoReorderResult.NotSupportedSource;
         if (IsColumnSortActive()) return KumikoReorderResult.NotSupportedSorted;
-        if (!AreInSameGroup(fromVisibleRow, toVisibleRow)) return KumikoReorderResult.NotSupportedAcrossGroups;
+        if (GetRowPinPosition(fromVisibleRow) == KumikoPinPosition.None && !AreInSameGroup(fromVisibleRow, toVisibleRow))
+            return KumikoReorderResult.NotSupportedAcrossGroups;
 
         using (LockCollection()) // CollectionSyncRoot, while another thread may change the collection (#410)
         {
@@ -2359,25 +2371,30 @@ public sealed partial class KumikoSource : IDisposable
 
     private int _textStamp = 1;           // 0 marks an entry stale
     private int _textFrame;               // counts frames: an entry's Seen is the last frame that drew it
-    private int _textFrozenRows;          // slots 0..n-1: the frozen rows
+    private int _textFrozenRows;          // slots 0..n-1: the fixed rows at the top
+    private int _textBottomRows;          // then the fixed rows at the bottom (#356)
+    private int _textBottomStart;         // the first of them in the view
     private int _textRingSize = 64;       // then a ring for the scrolling rows
     private int _textLayoutVersion;       // bumped when the slot layout changes; caches built for another are replaced
     private CultureInfo? _textCulture;    // the culture the entries were formatted in
 
     /// <summary>
-    /// Prepare the display text cache for a frame that draws <paramref name="frozenRows"/> frozen rows and up to
-    /// <paramref name="scrollingRows"/> scrolling rows. Call once per frame before <see cref="GetCachedCellText"/>.
+    /// Prepare the display text cache for a frame that draws <paramref name="frozenRows"/> fixed rows at the top,
+    /// <paramref name="bottomRows"/> at the bottom and up to <paramref name="scrollingRows"/> scrolling rows. Call once
+    /// per frame before <see cref="GetCachedCellText"/>.
     /// </summary>
-    internal void PrepareCellTextCache(int frozenRows, int scrollingRows)
+    internal void PrepareCellTextCache(int frozenRows, int scrollingRows, int bottomRows = 0)
     {
         SyncCellTextCulture();
         _textFrame++; // the cells read from here on are the frame's visible cells (#399)
+        _textBottomStart = RowCount - bottomRows;
 
         int ring = _textRingSize;
         while (ring < scrollingRows * 2) ring *= 2;
-        if (frozenRows != _textFrozenRows || ring != _textRingSize)
+        if (frozenRows != _textFrozenRows || bottomRows != _textBottomRows || ring != _textRingSize)
         {
             _textFrozenRows = frozenRows;
+            _textBottomRows = bottomRows;
             _textRingSize = ring;
             _textLayoutVersion++;
         }
@@ -2409,11 +2426,14 @@ public sealed partial class KumikoSource : IDisposable
         if (visibleRow < 0) return GetNewRowCellText(item, column, out value); // KumikoSource.NewRow.cs (#348)
         var cache = column.TextCache;
         if (cache == null || !cache.IsCurrentFor(this, column, _textLayoutVersion))
-            column.TextCache = cache = new CellTextCache(this, column, _textLayoutVersion, _textFrozenRows + _textRingSize);
+            column.TextCache = cache = new CellTextCache(this, column, _textLayoutVersion,
+                _textFrozenRows + _textBottomRows + _textRingSize);
 
         int slot = visibleRow < _textFrozenRows
             ? visibleRow
-            : _textFrozenRows + (visibleRow - _textFrozenRows) % _textRingSize;
+            : _textBottomRows > 0 && visibleRow >= _textBottomStart
+                ? _textFrozenRows + (visibleRow - _textBottomStart) % _textBottomRows
+                : _textFrozenRows + _textBottomRows + (visibleRow - _textFrozenRows) % _textRingSize;
         ref var entry = ref cache.Entries[slot];
         entry.Seen = _textFrame;
         if (entry.Stamp == _textStamp && ReferenceEquals(entry.Item, item))
@@ -2500,12 +2520,18 @@ public sealed partial class KumikoSource : IDisposable
         if (hasSort || hasGroup || hasSummaries)
             return false;
 
+        if (!CanUpdateAroundPins(e.Action == NotifyCollectionChangedAction.Add ? e.NewItems : e.OldItems)) // #356
+            return false;
+
         // A copy of the items must have matched the collection before this change.
         var copy = _view.Items as ItemBuffer;
         if (_view.ItemsAreCopy && (copy == null || _view.CollectionVersion != _collectionVersion - 1))
             return false;
 
+        // The rows that are not pinned; their source indices ascend without a sort, the pinned rows' do not.
         var indices = _view.ViewIndices;
+        int bodyStart = _view.PinnedTopRows, bodyEnd = indices.Count - _view.PinnedBottomRows;
+        bool pinned = bodyEnd - bodyStart != indices.Count;
         if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems is { Count: > 0 } newItems)
         {
             int sourceIndex = e.NewStartingIndex;
@@ -2522,16 +2548,18 @@ public sealed partial class KumikoSource : IDisposable
 
             // Shift existing view indices that are >= the inserted position. Without a sort the indices ascend, so an
             // append at the end (every index below the insertion) shifts nothing.
-            int insertAt = indices.Count;
-            if (indices.Count > 0 && indices[indices.Count - 1] >= sourceIndex)
+            int insertAt = bodyEnd;
+            if (pinned || indices.Count > 0 && indices[indices.Count - 1] >= sourceIndex)
             {
                 insertAt = -1;
                 for (int i = 0; i < indices.Count; i++)
                 {
                     if (indices[i] < sourceIndex) continue;
-                    if (insertAt < 0) insertAt = i; // the new rows go before the first row after the insertion
+                    // the new rows go before the first row after the insertion
+                    if (insertAt < 0 && i >= bodyStart && i < bodyEnd) insertAt = i;
                     indices[i] += added;
                 }
+                if (insertAt < 0) insertAt = bodyEnd;
             }
 
             // The new items get rows, in source order, only if they pass the filter predicate and the column filters.
@@ -2705,6 +2733,7 @@ public sealed partial class KumikoSource : IDisposable
             Filters = remote?.ServerFilters == true ? Array.Empty<FilterSpec>() : PrepareFilters(comparer: comparer, forWorker: forWorker),
             Search = CaptureSearchFilter(comparer), // #317
             Expression = CaptureFilterExpression(comparer, forWorker), // #408
+            Pins = Pins, // #356
             // A first background build allocates the buffer the next copy reuses (see CopyItems).
             AllocateSpareItems = forWorker && _tree == null && _spareItems == null && _view.Items is not ItemBuffer,
             Sorts = remote?.ServerSorts == true ? Array.Empty<SortSpec>() : sorts,

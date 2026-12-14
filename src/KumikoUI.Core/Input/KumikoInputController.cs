@@ -304,7 +304,7 @@ public sealed partial class KumikoInputController
 
     /// <summary>
     /// Whether a row drag or a column header drag holds the pointer in an edge autoscroll band (see
-    /// <see cref="ScrollSettings.AutoScrollEdgeSize"/>) and the grid can still scroll that way, or a mouse or pen
+    /// <see cref="ScrollSettings.AutoScrollEdgeSize"/>), or a row resize below the rows, and the grid can still scroll that way, or a mouse or pen
     /// press held on a scroll bar's track pages toward the pointer. Hosts check it after each pointer event and, while it is true, call
     /// <see cref="UpdateAutoScroll"/> once per frame (from the same frame loop or timer as
     /// <see cref="UpdateInertialScroll"/>).
@@ -313,6 +313,7 @@ public sealed partial class KumikoInputController
         (_isDraggingRow && !InertialScroller.IsZero(_autoScrollVelocityY))
         || (_isDraggingColumn && !InertialScroller.IsZero(_autoScrollVelocityX))
         || (IsSelectingCells && !(InertialScroller.IsZero(_autoScrollVelocityX) && InertialScroller.IsZero(_autoScrollVelocityY)))
+        || (IsResizingRow && !InertialScroller.IsZero(_autoScrollVelocityY))
         || IsPagingScrollBar;
 
     /// <summary>
@@ -361,7 +362,7 @@ public sealed partial class KumikoInputController
         // Leaving the grid only affects the cursor; it is not a position popups or the grid act on.
         if (e.Action == InputAction.Exited)
         {
-            SetCursor(_isResizingColumn ? KumikoCursor.ResizeHorizontal : KumikoCursor.Default);
+            SetCursor(ResizeCursor ?? KumikoCursor.Default);
             if (_feedback.ClearHover()) Redraw();
             UpdateScrollBarHover(HitRegion.None, e.DeviceType); // KumikoInputController.ScrollBars.cs
             EndTooltipTarget(); // KumikoInputController.Tooltip.cs (#344)
@@ -520,6 +521,7 @@ public sealed partial class KumikoInputController
         _isPointerDown = false;
         _isPanning = false;
         _isResizingColumn = false;
+        EndRowResize(raise: false);
         _isDraggingColumn = false;
         _isDraggingRow = false;
         _dragColumnIndex = -1;
@@ -714,6 +716,7 @@ public sealed partial class KumikoInputController
 
         float seconds = Math.Max(0, frameIntervalMs) / 1000f;
         if (IsSelectingCells) return StepCellAutoScroll(scroll, seconds); // KumikoInputController.CellSelection.cs
+        if (IsResizingRow) return StepRowResizeAutoScroll(scroll, seconds); // #403
         float oldX = scroll.OffsetX, oldY = scroll.OffsetY;
         if (_isDraggingColumn)
         {
@@ -750,6 +753,7 @@ public sealed partial class KumikoInputController
         EndCellGesture();
         _isPanning = false;
         _isResizingColumn = false;
+        EndRowResize(raise: false);
         _isDraggingColumn = false;
         _isDraggingRow = false;
         _rowDragHoldActive = false;
@@ -824,6 +828,8 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (TryBeginRowResize(e, hit, selection, style, dataSource)) return; // #403
+
         // A press on a row's drag handle: the drag starts as soon as it moves, whatever the device or direction.
         if (hit.Region == HitRegion.RowDragHandle && style.ShowRowDragHandle && IsDataRow(dataSource, hit.RowIndex))
             _armedDragRow = hit.RowIndex;
@@ -860,6 +866,13 @@ public sealed partial class KumikoInputController
         if (_isResizingColumn)
         {
             HandleColumnResize(e, columns);
+            e.Handled = true;
+            return;
+        }
+
+        if (IsResizingRow)
+        {
+            UpdateRowResize(e.Y, scroll, style, dataSource);
             e.Handled = true;
             return;
         }
@@ -990,7 +1003,7 @@ public sealed partial class KumikoInputController
         if (_editSession != null && _editSession.IsEditing && _editSession.HandlePointerEvent(e))
         {
             Redraw();
-            SetCursor(_isResizingColumn ? KumikoCursor.ResizeHorizontal : KumikoCursor.Default);
+            SetCursor(ResizeCursor ?? KumikoCursor.Default);
             _feedback.ClearHover(); // the editor's own feedback; the redraw above shows it
             return;
         }
@@ -1008,10 +1021,10 @@ public sealed partial class KumikoInputController
         var hit = _hitTester.HitTestCore(x, y, scroll, style, dataSource.Columns, dataSource.RowCount, dataSource, deviceType);
         var target = FeedbackTargetFor(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, hit.GroupDescriptionIndex,
             x, y, scroll, style, dataSource);
-        SetCursor(_isResizingColumn ? KumikoCursor.ResizeHorizontal : CursorFor(hit.Region, target));
+        SetCursor(ResizeCursor ?? CursorFor(hit.Region, target));
         UpdateScrollBarHover(hit.Region, deviceType);
         UpdateTooltipTarget(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, x, y, deviceType, dataSource); // KumikoInputController.Tooltip.cs (#344)
-        if (_feedback.SetHover(deviceType == KumikoPointerDeviceType.Touch || _isResizingColumn ? FeedbackTarget.None : target,
+        if (_feedback.SetHover(deviceType == KumikoPointerDeviceType.Touch || ResizeCursor != null ? FeedbackTarget.None : target,
                 x, y, scroll))
             Redraw();
     }
@@ -1023,10 +1036,12 @@ public sealed partial class KumikoInputController
     private static KumikoCursor CursorFor(HitRegion region, FeedbackTarget target) => region switch
     {
         HitRegion.HeaderResizeGrip or HitRegion.BandResizeGrip => KumikoCursor.ResizeHorizontal,
+        HitRegion.RowResizeGrip => KumikoCursor.ResizeVertical,
         HitRegion.HeaderFilterIcon or HitRegion.GroupChevron or HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove
-            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.TreeExpander or HitRegion.FilterRowOperator or HitRegion.FilterRowClear => KumikoCursor.Hand,
+            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.TreeExpander or HitRegion.FilterRowOperator
+            or HitRegion.FilterRowClear or HitRegion.RowDetailsToggle => KumikoCursor.Hand,
         HitRegion.FilterPanelClearAll when !target.IsNone => KumikoCursor.Hand,
-        HitRegion.Cell or HitRegion.LoadMoreRow or HitRegion.NewItemRow when !target.IsNone => KumikoCursor.Hand,
+        HitRegion.Cell or HitRegion.LoadMoreRow or HitRegion.NewItemRow or HitRegion.RowDetails when !target.IsNone => KumikoCursor.Hand,
         _ => KumikoCursor.Default,
     };
 
@@ -1062,6 +1077,10 @@ public sealed partial class KumikoInputController
                 return new FeedbackTarget(HitRegion.LoadMoreRow, -1, -1, -1, -1);
             case HitRegion.NewItemRow when _editSession is { IsNewItemPending: false }: // #348
                 return new FeedbackTarget(HitRegion.NewItemRow, -1, -1, -1, -1);
+            case HitRegion.RowDetailsToggle:
+                return new FeedbackTarget(HitRegion.Cell, row, columnIndex, -1, 0); // the whole cell, drawn by its renderer
+            case HitRegion.RowDetails when IsOnDetailsControl(row, x, y, scroll, style, dataSource):
+                return new FeedbackTarget(HitRegion.RowDetails, row, -1, -1, 0);
             case HitRegion.Cell when column?.ColumnType == KumikoColumnType.Selection && row >= 0 &&
                                      row < dataSource.RowCount && !dataSource.IsNonDataRow(row):
                 // The whole cell is the box's target, unless the mode has no selection
@@ -1092,7 +1111,7 @@ public sealed partial class KumikoInputController
     private void TrackPressFeedback(KumikoPointerEventArgs e, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
         if (_feedback.Pressed.IsNone) return;
-        if (_isPanning || _isDraggingColumn || _isDraggingRow || _isResizingColumn)
+        if (_isPanning || _isDraggingColumn || _isDraggingRow || _isResizingColumn || IsResizingRow)
         {
             if (_feedback.EndPress()) Redraw();
             return;
@@ -1138,6 +1157,12 @@ public sealed partial class KumikoInputController
                 ColumnResized?.Invoke(this, new ColumnResizedEventArgs(
                     _resizeColumnIndex, columns[_resizeColumnIndex]));
             }
+            e.Handled = true;
+            return;
+        }
+
+        if (EndRowResize(raise: true))
+        {
             e.Handled = true;
             return;
         }
@@ -1225,7 +1250,9 @@ public sealed partial class KumikoInputController
         }
 
         // This was a tap
-        var hit = _hitTester.HitTest(e.X, e.Y, scroll, style, columns, totalRows, dataSource, _pressDeviceType);
+        // A press on a row's resize grip ended above: one that began beside a grip and ends on it is a tap
+        var hit = _hitTester.HitTestCore(e.X, e.Y, scroll, style, columns, totalRows, dataSource, _pressDeviceType,
+            rowGrips: false).ToResult();
 
         // Group chips and group headers act here, on the release, when the press landed on the same target.
         if (hit.Region is HitRegion.GroupPanelChipRemove or HitRegion.GroupPanelChip)
@@ -1341,6 +1368,7 @@ public sealed partial class KumikoInputController
         }
 
         if (TryHandleSelectionCellRelease(e, hit, selection, dataSource)) return;
+        if (TryHandleRowDetailsRelease(e, hit, scroll, selection, style, dataSource)) return;
 
         if (hit.Region == HitRegion.Cell && hit.RowIndex >= 0)
         {
@@ -1352,6 +1380,7 @@ public sealed partial class KumikoInputController
                 return;
             }
 
+            bool togglesDetails = IsRowDetailsTap(e, hit, selection, dataSource); // before the tap selects the row
             bool acts = SelectClickedCell(e, hit, selection); // false: Shift, Ctrl or Cmd on a cell only selects (#336)
 
             var tappedItem = dataSource.GetItem(hit.RowIndex);
@@ -1423,6 +1452,7 @@ public sealed partial class KumikoInputController
                 }
             }
 
+            if (togglesDetails) ToggleDetailsOfTappedRow(tappedItem, hit.RowIndex, tappedCell, dataSource);
             Redraw();
             e.Handled = true;
         }
@@ -1443,6 +1473,13 @@ public sealed partial class KumikoInputController
         {
             _isResizingColumn = false;
             _resizeBand = null;
+            SetCursor(KumikoCursor.Default);
+            e.Handled = true;
+            return;
+        }
+
+        if (EndRowResize(raise: true)) // the row keeps the height it has, so the app hears of it
+        {
             SetCursor(KumikoCursor.Default);
             e.Handled = true;
             return;
@@ -1521,7 +1558,7 @@ public sealed partial class KumikoInputController
     {
         // A long press that arrives after the press became a pan or a drag (the host's timer allows a little
         // movement) belongs to that gesture: it neither selects nor edits.
-        if (_isPanning || _isDraggingRow || _isDraggingColumn || _isResizingColumn || IsSelectingCells || _scrollBarPress != ScrollBarAxis.None)
+        if (_isPanning || _isDraggingRow || _isDraggingColumn || _isResizingColumn || IsResizingRow || IsSelectingCells || _scrollBarPress != ScrollBarAxis.None)
         {
             e.Handled = true;
             return;
@@ -1752,9 +1789,11 @@ public sealed partial class KumikoInputController
     private void UpdateRowDrag(float pointerY, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
         DragRowScreenY = RowDragGeometry.ClampGhostTop(pointerY - _dragRowOffset, scroll, style, dataSource, _dragRowIndex);
-        _autoScrollVelocityY = ComputeAutoScrollVelocity(
-            pointerY, RowDragGeometry.ScrollableTop(style, dataSource),
-            RowDragGeometry.RowsBottom(scroll, style, dataSource), scroll.OffsetY, scroll.MaxOffsetY);
+        // A pinned row moves only among the rows pinned with it, which do not scroll (#356)
+        _autoScrollVelocityY = dataSource.GetRowPinPosition(_dragRowIndex) != KumikoPinPosition.None
+            ? 0
+            : ComputeAutoScrollVelocity(pointerY, RowDragGeometry.ScrollableTop(style, dataSource),
+                RowDragGeometry.ScrollableBottom(scroll, style, dataSource), scroll.OffsetY, scroll.MaxOffsetY);
         Redraw();
     }
 
@@ -1865,8 +1904,7 @@ public sealed partial class KumikoInputController
         if (!wasExpanded || !style.StickyGroupHeaders || dataSource.GetGroupHeaderInfo(headerRow) is not { IsExpanded: false } collapsed)
             return;
 
-        int frozenRowCount = dataSource.EffectiveFrozenRowCount;
-        if (headerRow < frozenRowCount) return;
+        if (headerRow < dataSource.FixedTopRowCount) return;
 
         float slotOffset = PinnedGroupHeaders.SlotOffset(dataSource, style, headerRow, collapsed.Level);
         if (scroll.OffsetY > slotOffset)
@@ -2064,7 +2102,7 @@ public sealed partial class KumikoInputController
     /// used, falling back to <see cref="EditTrigger.Default"/> if the session is null.
     /// </summary>
     private EditTrigger GetEffectiveEditTriggers(KumikoColumn? column)
-        => column?.ColumnType == KumikoColumnType.Selection ? EditTrigger.None
+        => column?.IsChrome == true ? EditTrigger.None
             : column?.EditTriggers ?? _editSession?.EditTriggers ?? EditTrigger.Default;
 
     /// <summary>
@@ -2155,8 +2193,8 @@ public sealed partial class KumikoInputController
     {
         // Calculate Y position accounting for frozen rows (fixed) and the scroll offset (the rest)
         var rowLayout = dataSource?.RowLayout ?? KumikoRowLayout.Detached;
-        float rowY = rowLayout.GetRowY(row, KumikoGridGeometry.HeaderHeight(style, dataSource) + topSummaryHeight, scroll.OffsetY, style) + groupPanelOffset;
-        float rowHeight = rowLayout.GetRowHeight(row, style);
+        float rowY = rowLayout.GetRowY(row, KumikoGridGeometry.HeaderHeight(style, dataSource) + topSummaryHeight, scroll, style) + groupPanelOffset;
+        float rowHeight = rowLayout.GetCellHeight(row, style);
 
         // X position by the column's pane, as drawn (#268: frozen panes that do not fit are unpinned)
         if (col >= 0 && col < columns.Count)

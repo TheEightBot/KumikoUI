@@ -38,6 +38,18 @@ public sealed class PaintCache
     /// <summary>Paint for frozen row backgrounds.</summary>
     public KumikoPaint FrozenRowBackground { get; private set; } = new();
 
+    /// <summary>Paint for the background of details panels.</summary>
+    public KumikoPaint RowDetailsBackground { get; private set; } = new();
+
+    /// <summary>Paint for the line at the bottom of details panels.</summary>
+    public KumikoPaint RowDetailsBorder { get; private set; } = new();
+
+    /// <summary>Paint for the bar at the left edge of details panels.</summary>
+    public KumikoPaint RowDetailsIndicator { get; private set; } = new();
+
+    /// <summary>Paint for pinned row backgrounds.</summary>
+    public KumikoPaint PinnedRowBackground { get; private set; } = new();
+
     // ── Text ─────────────────────────────────────────────────────
     /// <summary>Paint for header text.</summary>
     public KumikoPaint HeaderText { get; private set; } = new();
@@ -61,6 +73,9 @@ public sealed class PaintCache
 
     /// <summary>Paint for the frozen row divider line.</summary>
     public KumikoPaint FrozenRowDivider { get; private set; } = new();
+
+    /// <summary>Paint for the pinned row divider lines.</summary>
+    public KumikoPaint PinnedRowDivider { get; private set; } = new();
 
     // ── Selection / Focus ────────────────────────────────────────
     /// <summary>Paint for the current-cell border highlight.</summary>
@@ -230,6 +245,10 @@ public sealed class PaintCache
         FocusedRowBackground = new KumikoPaint { Color = style.FocusedRowColor };
         AlternateRowBackground = new KumikoPaint { Color = style.AlternateRowColor };
         FrozenRowBackground = new KumikoPaint { Color = style.FrozenRowBackgroundColor };
+        RowDetailsBackground = new KumikoPaint { Color = style.RowDetailsBackgroundColor };
+        RowDetailsBorder = new KumikoPaint { Color = style.RowDetailsBorderColor, IsAntiAlias = false };
+        RowDetailsIndicator = new KumikoPaint { Color = style.RowDetailsIndicatorColor, IsAntiAlias = false };
+        PinnedRowBackground = new KumikoPaint { Color = style.PinnedRowBackgroundColor };
 
         // Text
         HeaderText = new KumikoPaint
@@ -282,6 +301,12 @@ public sealed class PaintCache
         {
             Color = style.FrozenRowDividerColor,
             StrokeWidth = style.FrozenRowDividerWidth,
+            IsAntiAlias = false
+        };
+        PinnedRowDivider = new KumikoPaint
+        {
+            Color = style.PinnedRowDividerColor,
+            StrokeWidth = style.PinnedRowDividerWidth,
             IsAntiAlias = false
         };
 

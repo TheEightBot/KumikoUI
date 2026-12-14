@@ -364,7 +364,7 @@ public partial class KumikoColumn : INotifyPropertyChanged
                 KumikoColumnType.Numeric or KumikoColumnType.ProgressBar => KumikoSummaryTypes.All,
                 KumikoColumnType.Date or KumikoColumnType.Time or KumikoColumnType.DateTime =>
                     KumikoSummaryTypes.Count | KumikoSummaryTypes.Min | KumikoSummaryTypes.Max | KumikoSummaryTypes.DistinctCount,
-                KumikoColumnType.Selection or KumikoColumnType.Image => KumikoSummaryTypes.None,
+                KumikoColumnType.Selection or KumikoColumnType.RowDetailsToggle or KumikoColumnType.Image => KumikoSummaryTypes.None,
                 _ => KumikoSummaryTypes.Count | KumikoSummaryTypes.DistinctCount,
             };
         }
@@ -464,13 +464,19 @@ public partial class KumikoColumn : INotifyPropertyChanged
     private bool _allowSearching = true;
 
     /// <summary>
+    /// Whether the column shows a control of the grid instead of data: a <see cref="KumikoSelectionColumn"/> or a
+    /// <see cref="KumikoRowDetailsColumn"/>. It has no text, menu or editor, and copy, export and the chooser leave it out.
+    /// </summary>
+    internal bool IsChrome => ColumnType is KumikoColumnType.Selection or KumikoColumnType.RowDetailsToggle;
+
+    /// <summary>
     /// Whether the grid-wide search reads this column: <see cref="AllowSearching"/>, visible, and a column type
     /// that shows text.
     /// </summary>
     internal bool IsSearchable =>
         _allowSearching && IsVisible &&
         ColumnType is not (KumikoColumnType.Boolean or KumikoColumnType.Image or KumikoColumnType.Template
-            or KumikoColumnType.ProgressBar or KumikoColumnType.Selection) &&
+            or KumikoColumnType.ProgressBar or KumikoColumnType.Selection or KumikoColumnType.RowDetailsToggle) &&
         CustomCellRenderer is not IInteractiveCellRenderer;
 
     /// <summary>

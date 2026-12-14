@@ -55,14 +55,16 @@ public sealed partial class KumikoRenderer
         if (left >= right) return;
 
         var rows = dataSource.RowLayout;
-        float dataTop = style.HeaderHeight + topSummaryHeight;
-        float y1 = rows.GetRowY(top, dataTop, scroll.OffsetY, style) + (top >= frozenRowCount ? RowShift(top) : 0);
-        float y2 = rows.GetRowY(bottom, dataTop, scroll.OffsetY, style) + rows.GetRowHeight(bottom, style) +
-                   (bottom >= frozenRowCount ? RowShift(bottom) : 0);
+        float dataTop = HeaderBottom + topSummaryHeight;
+        float y1 = RowTop(top), y2 = RowTop(bottom) + rows.GetCellHeight(bottom, style); // above the last row's details panel
         var paint = _paintCache.SelectionBorder;
         if (hasLeftEdge) ctx.DrawLine(left, y1, left, y2, paint);
         if (hasRightEdge) ctx.DrawLine(right, y1, right, y2, paint);
         if (top == range.TopRow) ctx.DrawLine(left, y1, right, y1, paint);
         if (bottom == range.BottomRow) ctx.DrawLine(left, y2, right, y2, paint);
+
+        // The rows fixed at the bottom (#356) are where the frame placed them, its transition included
+        float RowTop(int row) => rows.GetRowY(row, dataTop, scroll.OffsetY, _frame.BottomBandTop, style) +
+            (row >= frozenRowCount && !dataSource.IsFixedRow(row) ? RowShift(row) : 0);
     }
 }

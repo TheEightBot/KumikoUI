@@ -34,15 +34,18 @@ public sealed partial class KumikoRenderer
     private void MeasureRowHeights(IDrawingContext ctx, KumikoSource source, ScrollState scroll, KumikoStyle style)
     {
         var rows = source.RowLayout;
-        if (!rows.BeginFrame(style, source.Columns)) return;
+        // Panels that opened or closed since the last frame (#341): the rows on screen stay where they are
+        if (rows.TakeDetailsAnchor(scroll.OffsetY, style, out float anchored)) scroll.OffsetY = anchored;
+        var (detailsLeft, detailsWidth) = RowDetailsGeometry.GetSpan(scroll, style);
+        if (!rows.BeginFrame(style, source.Columns, detailsWidth)) return;
 
         _paintCache.Update(style);
         var measurer = _rowMeasurer ??= new RowMeasurer(this);
-        measurer.Begin(ctx, source, style);
+        measurer.Begin(ctx, source, style, detailsLeft, detailsWidth);
         try
         {
-            int count = rows.Count;
-            int frozen = source.EffectiveFrozenRowCount;
+            int count = rows.Count - source.FixedBottomRowCount; // the rows fixed at the bottom are measured below (#356)
+            int frozen = source.FixedTopRowCount;
             bool exhausted = false;
 
             float offset = scroll.OffsetY;
@@ -55,11 +58,19 @@ public sealed partial class KumikoRenderer
             int anchor = Math.Clamp(rows.GetScrollRowAt(offset, style), frozen, Math.Max(frozen, count - 1));
             float anchorDelta = offset - rows.GetScrollTop(anchor, style);
 
-            // Frozen rows are always exact: they are measured whenever they are stale.
+            // Fixed rows are always on screen, so always exact: they are measured whenever they are stale.
             bool frozenChanged = false;
             for (int row = 0; row < frozen && !exhausted; row++)
                 frozenChanged |= measurer.Measure(row, ref exhausted);
+            for (int row = count; row < rows.Count && !exhausted; row++)
+                frozenChanged |= measurer.Measure(row, ref exhausted);
             if (frozenChanged && !targeted) offset = rows.GetScrollTop(anchor, style) + anchorDelta;
+
+            if (!targeted && RevealDetails(source, scroll, style, measurer, ref offset, ref exhausted))
+            {
+                anchor = Math.Clamp(rows.GetScrollRowAt(offset, style), frozen, Math.Max(frozen, count - 1));
+                anchorDelta = offset - rows.GetScrollTop(anchor, style);
+            }
 
             bool settled = false;
             for (int pass = 0; pass < MaxMeasurePasses && !exhausted; pass++)
@@ -139,11 +150,14 @@ public sealed partial class KumikoRenderer
         private long _start;
         private int _cells;
         private int _rowsMeasured;
+        private float _detailsLeft, _detailsWidth;
 
         public RowMeasurer(KumikoRenderer renderer) => _renderer = renderer;
 
-        public void Begin(IDrawingContext ctx, KumikoSource source, KumikoStyle style)
+        public void Begin(IDrawingContext ctx, KumikoSource source, KumikoStyle style, float detailsLeft, float detailsWidth)
         {
+            _detailsLeft = detailsLeft;
+            _detailsWidth = detailsWidth;
             _ctx = ctx;
             _source = source;
             _style = style;
@@ -177,12 +191,24 @@ public sealed partial class KumikoRenderer
 
             _rowsMeasured++;
             object item = source.GetItem(row);
-            return rows.SetMeasuredHeight(row, item, ComputeRowHeight(row, item));
+            return rows.SetMeasuredHeight(row, item, ComputeRowHeight(row, item), MeasureDetails(row, item));
+        }
+
+        /// <summary>The height of the row's open details panel (#341), 0 without one.</summary>
+        private float MeasureDetails(int row, object item)
+        {
+            var source = _source!;
+            if (source.RowDetailsOrNull is not { Renderer: { } renderer } details || !details.ShowsPanel(item)) return 0f;
+            if (details.HeightMode == KumikoRowDetailsHeightMode.Fixed) return details.Height;
+            var context = new KumikoRowDetailsContext(item, row,
+                new KumikoRect(_detailsLeft, 0, _detailsWidth, details.Height), isSelected: false, _style!, source);
+            return details.ClampHeight(renderer.Measure(_ctx!, in context));
         }
 
         private float ComputeRowHeight(int row, object item)
         {
             var style = _style!;
+            if (_source!.TryGetRowHeightOverride(item, out float given)) return RowResizeGeometry.Clamp(given, style); // #403
             if (style.RowHeightResolver is { } resolver)
             {
                 var context = new KumikoRowHeightContext(item, row, style.RowHeightMode, style.RowHeight, this);

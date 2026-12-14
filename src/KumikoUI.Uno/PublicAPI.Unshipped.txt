@@ -5,8 +5,12 @@ KumikoUI.Uno.KumikoDataGrid.AllowCellClearing.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowCellClearing.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.set -> void
+KumikoUI.Uno.KumikoDataGrid.AllowMultipleRowDetails.get -> bool
+KumikoUI.Uno.KumikoDataGrid.AllowMultipleRowDetails.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowPasting.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowPasting.set -> void
+KumikoUI.Uno.KumikoDataGrid.AllowRowResize.get -> bool?
+KumikoUI.Uno.KumikoDataGrid.AllowRowResize.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowSearchPanel.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowSearchPanel.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowSwiping.get -> bool
@@ -46,6 +50,8 @@ KumikoUI.Uno.KumikoDataGrid.ClearSelectedCells() -> bool
 KumikoUI.Uno.KumikoDataGrid.CloseColumnChooser() -> void
 KumikoUI.Uno.KumikoDataGrid.CloseSearchPanel() -> void
 KumikoUI.Uno.KumikoDataGrid.CloseSwipe() -> void
+KumikoUI.Uno.KumikoDataGrid.CollapseAllRowDetails() -> void
+KumikoUI.Uno.KumikoDataGrid.CollapseRowDetails(object! item) -> bool
 KumikoUI.Uno.KumikoDataGrid.CollectionSyncRoot.get -> object?
 KumikoUI.Uno.KumikoDataGrid.CollectionSyncRoot.set -> void
 KumikoUI.Uno.KumikoDataGrid.ColumnBands.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Core.Models.KumikoColumnBand!>!
@@ -78,6 +84,8 @@ KumikoUI.Uno.KumikoDataGrid.EmptyViewRenderer.get -> KumikoUI.Core.Rendering.IKu
 KumikoUI.Uno.KumikoDataGrid.EmptyViewRenderer.set -> void
 KumikoUI.Uno.KumikoDataGrid.EmptyViewText.get -> string?
 KumikoUI.Uno.KumikoDataGrid.EmptyViewText.set -> void
+KumikoUI.Uno.KumikoDataGrid.ExpandAllRowDetails() -> void
+KumikoUI.Uno.KumikoDataGrid.ExpandRowDetails(object! item) -> bool
 KumikoUI.Uno.KumikoDataGrid.ExportToImageAsync(System.IO.Stream! destination, KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 KumikoUI.Uno.KumikoDataGrid.FilterExpression.get -> KumikoUI.Core.Models.KumikoFilterExpression?
 KumikoUI.Uno.KumikoDataGrid.FilterExpression.set -> void
@@ -85,11 +93,15 @@ KumikoUI.Uno.KumikoDataGrid.FilterExpressionChanged -> System.EventHandler<Kumik
 KumikoUI.Uno.KumikoDataGrid.FilterPanelClearRequested -> System.EventHandler<System.ComponentModel.CancelEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.FilterPanelVisibility.get -> KumikoUI.Core.Models.KumikoFilterPanelVisibility?
 KumikoUI.Uno.KumikoDataGrid.FilterPanelVisibility.set -> void
+KumikoUI.Uno.KumikoDataGrid.FilterPinnedItems.get -> bool
+KumikoUI.Uno.KumikoDataGrid.FilterPinnedItems.set -> void
 KumikoUI.Uno.KumikoDataGrid.FilterRowDelay.get -> int
 KumikoUI.Uno.KumikoDataGrid.FilterRowDelay.set -> void
 KumikoUI.Uno.KumikoDataGrid.FilterValuesLoading -> System.EventHandler<KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.FindNext() -> bool
 KumikoUI.Uno.KumikoDataGrid.FindPrevious() -> bool
+KumikoUI.Uno.KumikoDataGrid.FrozenBottomRowCount.get -> int
+KumikoUI.Uno.KumikoDataGrid.FrozenBottomRowCount.set -> void
 KumikoUI.Uno.KumikoDataGrid.FullSwipeMode.get -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Uno.KumikoDataGrid.FullSwipeMode.set -> void
 KumikoUI.Uno.KumikoDataGrid.GetLayoutState(KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> KumikoUI.Core.Models.KumikoLayoutState!
@@ -97,6 +109,8 @@ KumikoUI.Uno.KumikoDataGrid.GridSelectionUnit.get -> KumikoUI.Core.Models.Kumiko
 KumikoUI.Uno.KumikoDataGrid.GridSelectionUnit.set -> void
 KumikoUI.Uno.KumikoDataGrid.GroupHeaderRenderer.get -> KumikoUI.Core.Rendering.IGroupHeaderRenderer?
 KumikoUI.Uno.KumikoDataGrid.GroupHeaderRenderer.set -> void
+KumikoUI.Uno.KumikoDataGrid.HasRowDetailsPredicate.get -> System.Func<object!, bool>?
+KumikoUI.Uno.KumikoDataGrid.HasRowDetailsPredicate.set -> void
 KumikoUI.Uno.KumikoDataGrid.HeaderCellRenderer.get -> KumikoUI.Core.Rendering.IHeaderCellRenderer?
 KumikoUI.Uno.KumikoDataGrid.HeaderCellRenderer.set -> void
 KumikoUI.Uno.KumikoDataGrid.HeaderClickAction.get -> KumikoUI.Core.Models.KumikoHeaderClickAction
@@ -120,6 +134,7 @@ KumikoUI.Uno.KumikoDataGrid.IsPullToRefreshEnabled.get -> bool
 KumikoUI.Uno.KumikoDataGrid.IsPullToRefreshEnabled.set -> void
 KumikoUI.Uno.KumikoDataGrid.IsRefreshing.get -> bool
 KumikoUI.Uno.KumikoDataGrid.IsRefreshing.set -> void
+KumikoUI.Uno.KumikoDataGrid.IsRowDetailsExpanded(object! item) -> bool
 KumikoUI.Uno.KumikoDataGrid.IsRowMenuEnabled.get -> bool
 KumikoUI.Uno.KumikoDataGrid.IsRowMenuEnabled.set -> void
 KumikoUI.Uno.KumikoDataGrid.IsUndoEnabled.get -> bool
@@ -170,6 +185,14 @@ KumikoUI.Uno.KumikoDataGrid.NewRowPosition.set -> void
 KumikoUI.Uno.KumikoDataGrid.PasteAsync() -> System.Threading.Tasks.Task<bool>!
 KumikoUI.Uno.KumikoDataGrid.PasteErrorBehavior.get -> KumikoUI.Core.Input.PasteErrorBehavior
 KumikoUI.Uno.KumikoDataGrid.PasteErrorBehavior.set -> void
+KumikoUI.Uno.KumikoDataGrid.Pin(object! item, KumikoUI.Core.Models.KumikoPinPosition position, int index = -1) -> void
+KumikoUI.Uno.KumikoDataGrid.PinnedBottomItems.get -> System.Collections.IList?
+KumikoUI.Uno.KumikoDataGrid.PinnedBottomItems.set -> void
+KumikoUI.Uno.KumikoDataGrid.PinnedItemSelector.get -> System.Func<object!, KumikoUI.Core.Models.KumikoPinPosition>?
+KumikoUI.Uno.KumikoDataGrid.PinnedItemSelector.set -> void
+KumikoUI.Uno.KumikoDataGrid.PinnedItemsChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoPinnedItemsChangedEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.PinnedTopItems.get -> System.Collections.IList?
+KumikoUI.Uno.KumikoDataGrid.PinnedTopItems.set -> void
 KumikoUI.Uno.KumikoDataGrid.PreviewKeyDown -> System.EventHandler<KumikoUI.Core.Input.KumikoPreviewKeyEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.PreviewKeyDownCommand.get -> System.Windows.Input.ICommand?
 KumikoUI.Uno.KumikoDataGrid.PreviewKeyDownCommand.set -> void
@@ -193,6 +216,22 @@ KumikoUI.Uno.KumikoDataGrid.RemoteState.get -> KumikoUI.Core.Data.KumikoRemoteSt
 KumikoUI.Uno.KumikoDataGrid.RemoteWindowSize.get -> int
 KumikoUI.Uno.KumikoDataGrid.RemoteWindowSize.set -> void
 KumikoUI.Uno.KumikoDataGrid.ResetLoadMore() -> void
+KumikoUI.Uno.KumikoDataGrid.RowDetailsExpandedChanged -> System.EventHandler<KumikoUI.Core.Models.KumikoRowDetailsChangedEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.RowDetailsExpandedCommand.get -> System.Windows.Input.ICommand?
+KumikoUI.Uno.KumikoDataGrid.RowDetailsExpandedCommand.set -> void
+KumikoUI.Uno.KumikoDataGrid.RowDetailsExpanding -> System.EventHandler<KumikoUI.Core.Models.KumikoRowDetailsExpandingEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.RowDetailsHeight.get -> double
+KumikoUI.Uno.KumikoDataGrid.RowDetailsHeight.set -> void
+KumikoUI.Uno.KumikoDataGrid.RowDetailsHeightMode.get -> KumikoUI.Core.Models.KumikoRowDetailsHeightMode
+KumikoUI.Uno.KumikoDataGrid.RowDetailsHeightMode.set -> void
+KumikoUI.Uno.KumikoDataGrid.RowDetailsMaxHeight.get -> double
+KumikoUI.Uno.KumikoDataGrid.RowDetailsMaxHeight.set -> void
+KumikoUI.Uno.KumikoDataGrid.RowDetailsMinHeight.get -> double
+KumikoUI.Uno.KumikoDataGrid.RowDetailsMinHeight.set -> void
+KumikoUI.Uno.KumikoDataGrid.RowDetailsRenderer.get -> KumikoUI.Core.Rendering.IKumikoRowDetailsRenderer?
+KumikoUI.Uno.KumikoDataGrid.RowDetailsRenderer.set -> void
+KumikoUI.Uno.KumikoDataGrid.RowDetailsTriggers.get -> KumikoUI.Core.Models.KumikoRowDetailsTriggers
+KumikoUI.Uno.KumikoDataGrid.RowDetailsTriggers.set -> void
 KumikoUI.Uno.KumikoDataGrid.RowEditEnded -> System.EventHandler<KumikoUI.Core.Editing.KumikoRowEditEndedEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.RowEditEndedCommand.get -> System.Windows.Input.ICommand?
 KumikoUI.Uno.KumikoDataGrid.RowEditEndedCommand.set -> void
@@ -204,6 +243,7 @@ KumikoUI.Uno.KumikoDataGrid.RowHeightResolver.get -> KumikoUI.Core.Models.Kumiko
 KumikoUI.Uno.KumikoDataGrid.RowHeightResolver.set -> void
 KumikoUI.Uno.KumikoDataGrid.RowMenuItems.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Uno.UnoRowMenuItem!>!
 KumikoUI.Uno.KumikoDataGrid.RowMenuOpening -> System.EventHandler<KumikoUI.Core.Components.KumikoRowMenuOpeningEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.RowResized -> System.EventHandler<KumikoUI.Core.Input.KumikoRowResizedEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.RowValidating -> System.EventHandler<KumikoUI.Core.Editing.KumikoRowValidatingEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.RowsDeleted -> System.EventHandler<KumikoUI.Core.Input.KumikoRowsDeletedEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.RowsDeleting -> System.EventHandler<KumikoUI.Core.Input.KumikoRowsDeletingEventArgs!>?
@@ -246,12 +286,14 @@ KumikoUI.Uno.KumikoDataGrid.SwipeEnded -> System.EventHandler<KumikoUI.Core.Inpu
 KumikoUI.Uno.KumikoDataGrid.SwipeItemWidth.get -> double
 KumikoUI.Uno.KumikoDataGrid.SwipeItemWidth.set -> void
 KumikoUI.Uno.KumikoDataGrid.SwipeStarting -> System.EventHandler<KumikoUI.Core.Input.KumikoSwipeStartingEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.ToggleRowDetails(object! item) -> bool
 KumikoUI.Uno.KumikoDataGrid.TooltipDelay.get -> int
 KumikoUI.Uno.KumikoDataGrid.TooltipDelay.set -> void
 KumikoUI.Uno.KumikoDataGrid.TooltipOpening -> System.EventHandler<KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.TrailingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
 KumikoUI.Uno.KumikoDataGrid.Undo() -> bool
 KumikoUI.Uno.KumikoDataGrid.UndoCommand.get -> System.Windows.Input.ICommand!
+KumikoUI.Uno.KumikoDataGrid.Unpin(object! item) -> void
 KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibility.set -> void
 KumikoUI.Uno.KumikoDataGrid.ViewState.get -> KumikoUI.Core.Models.KumikoViewState?
@@ -432,7 +474,9 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 static KumikoUI.Uno.KumikoFonts.RegistrationFailed -> System.EventHandler<KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs!>?
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowCellClearingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowDeletingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.AllowMultipleRowDetailsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowPastingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.AllowRowResizeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSwipingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowZoomGesturesProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -458,10 +502,13 @@ static readonly KumikoUI.Uno.KumikoDataGrid.EmptyViewRendererProperty -> Microso
 static readonly KumikoUI.Uno.KumikoDataGrid.EmptyViewTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.FilterExpressionProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.FilterPanelVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.FilterPinnedItemsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.FilterRowDelayProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.FrozenBottomRowCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.FullSwipeModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.GridSelectionUnitProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.GroupHeaderRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.HasRowDetailsPredicateProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.HeaderCellRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.HeaderClickActionProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.HeaderTooltipModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -493,12 +540,22 @@ static readonly KumikoUI.Uno.KumikoDataGrid.MinZoomProperty -> Microsoft.UI.Xaml
 static readonly KumikoUI.Uno.KumikoDataGrid.NewItemCommittedCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.NewRowPositionProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.PasteErrorBehaviorProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.PinnedBottomItemsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.PinnedItemSelectorProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.PinnedTopItemsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.PreviewKeyDownCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RefreshCommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RefreshCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RemoteSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RemoteStateProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RemoteWindowSizeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.RowDetailsExpandedCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.RowDetailsHeightModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.RowDetailsHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.RowDetailsMaxHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.RowDetailsMinHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.RowDetailsRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.RowDetailsTriggersProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RowEditEndedCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RowEditModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RowHeightModeProperty -> Microsoft.UI.Xaml.DependencyProperty!

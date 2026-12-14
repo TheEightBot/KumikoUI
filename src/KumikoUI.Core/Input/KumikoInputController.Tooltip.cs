@@ -106,7 +106,7 @@ public sealed partial class KumikoInputController
         float x, float y, KumikoPointerDeviceType deviceType, KumikoSource dataSource)
     {
         var t = Tooltip;
-        var mode = deviceType == KumikoPointerDeviceType.Touch || _isResizingColumn
+        var mode = deviceType == KumikoPointerDeviceType.Touch || _isResizingColumn || IsResizingRow
             ? KumikoTooltipMode.Never
             : TooltipModeFor(region, rowIndex, column, dataSource);
         if (mode == KumikoTooltipMode.Never)

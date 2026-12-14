@@ -120,6 +120,7 @@ public partial class KumikoDataGrid : ContentView
         _inputController.NeedsRedraw += OnInputControllerNeedsRedraw;
         _inputController.ColumnReordered += OnColumnReordered;
         _inputController.AutoFitColumnRequested += OnAutoFitColumnRequested;
+        _inputController.AutoFitRowRequested += OnAutoFitRowRequested;
         _inputController.FilterPopupOpened += OnFilterPopupOpened;
         _inputController.FilterPopupClosed += OnFilterPopupClosed;
         InitializeColumnMenu(); // KumikoDataGrid.ColumnMenu.cs
@@ -827,6 +828,7 @@ public partial class KumikoDataGrid : ContentView
         _renderer.Dispose();
         _inputController.ColumnReordered -= OnColumnReordered;
         _inputController.AutoFitColumnRequested -= OnAutoFitColumnRequested;
+        _inputController.AutoFitRowRequested -= OnAutoFitRowRequested;
         _inputController.FilterPopupOpened -= OnFilterPopupOpened;
         _inputController.FilterPopupClosed -= OnFilterPopupClosed;
         _editSession.NeedsRedraw -= OnEditSessionNeedsRedraw;
@@ -885,6 +887,7 @@ public partial class KumikoDataGrid : ContentView
         _inputController.NeedsRedraw += OnInputControllerNeedsRedraw;
         _inputController.ColumnReordered += OnColumnReordered;
         _inputController.AutoFitColumnRequested += OnAutoFitColumnRequested;
+        _inputController.AutoFitRowRequested += OnAutoFitRowRequested;
         _inputController.FilterPopupOpened += OnFilterPopupOpened;
         _inputController.FilterPopupClosed += OnFilterPopupClosed;
         _editSession.NeedsRedraw += OnEditSessionNeedsRedraw;

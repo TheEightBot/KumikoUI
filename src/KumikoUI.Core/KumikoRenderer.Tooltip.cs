@@ -90,7 +90,7 @@ public sealed partial class KumikoRenderer
             mode = column.TooltipMode ?? controller.CellTooltipMode;
             if (mode == KumikoTooltipMode.Never) return false;
             item = dataSource.GetItem(row);
-            string display = column.ColumnType == KumikoColumnType.Selection
+            string display = column.IsChrome
                 ? string.Empty
                 : dataSource.FormatCellValue(dataSource.GetCellValue(row, column), column);
             text = column.TooltipSelector != null ? column.TooltipSelector(item) : display;
@@ -146,7 +146,7 @@ public sealed partial class KumikoRenderer
         if (column.TextWrap == KumikoTextWrap.None)
             return ctx.MeasureText(display, paint, float.PositiveInfinity, KumikoTextWrap.None).Width > width + 0.5f;
 
-        float rowHeight = dataSource.RowLayout.GetRowHeight(row, style);
+        float rowHeight = dataSource.RowLayout.GetCellHeight(row, style);
         return ctx.MeasureText(display, paint, Math.Max(1f, width), column.TextWrap).Height > rowHeight + 0.5f;
     }
 

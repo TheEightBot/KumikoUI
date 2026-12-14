@@ -77,6 +77,9 @@ public class AppCompatibilityTests
         HitRegion.NewItemRow => "NewItemRow",
         HitRegion.TreeExpander => "TreeExpander",
         HitRegion.SelectAllCorner => "SelectAllCorner",
+        HitRegion.RowDetailsToggle => "RowDetailsToggle",
+        HitRegion.RowDetails => "RowDetails",
+        HitRegion.RowResizeGrip => "RowResizeGrip",
         _ => throw new ArgumentOutOfRangeException(nameof(region), region, "a new HitRegion: name it here"),
     };
 }

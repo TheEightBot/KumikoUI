@@ -63,6 +63,7 @@ Distances in the other tables (drag thresholds, touch targets, edges) are in the
 | What | Mouse or pen | Finger | Notes |
 |---|---|---|---|
 | Column resize grip | 12 px (`KumikoStyle.ColumnResizeGripWidth`) | 24 px (`KumikoStyle.TouchColumnResizeGripWidth`) | Centered on the column's right header edge; each half reaches at most a quarter of the column on that side for a mouse or pen (at least 3 px), a fifth for a finger (at least 8 px). A double click on it auto-fits the column. |
+| Row resize grip (`AllowRowResize`) | 8 px (`KumikoStyle.RowResizeGripHeight`) | 20 px (`KumikoStyle.TouchRowResizeGripHeight`), in the drag handle column only | Centered on the bottom edge of the row's cells; each half reaches at most a third of the row. A double click on it fits the row to its content. |
 | Filter icon | 10 px icon + 5 px each side | + 11 px each side (32 px) | The margin stops at the resize grip, but the icon itself wins over a finger's wide grip that reaches over it. Drawn left of the sort arrow on a sorted column. |
 | Group header chevron | its pill + `CellPadding` after it | + `CellPadding` before and twice after | The whole group header row toggles the group too; the chevron gets the hand cursor and the hover highlight. |
 | Tree grid chevron | its glyph + 4 px before and `CellPadding` after it | + `CellPadding` before and twice after | Full row height, clipped to the cell, only on rows with children. The same margins as a group header's chevron. The rest of the cell selects. |

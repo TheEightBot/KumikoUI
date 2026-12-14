@@ -253,6 +253,28 @@ public sealed partial class KumikoStyle
     /// <summary>Background color for frozen row cells.</summary>
     public KumikoColor FrozenRowBackgroundColor { get; set => Set(ref field, value); } = new(250, 250, 250);
 
+    // ── Pinned rows (#356) ───────────────────────────────────────
+    /// <summary>
+    /// Background color of rows pinned to the top or bottom (<see cref="KumikoSource.Pin"/>), unless the row is selected,
+    /// current, an alternate row or colored by <see cref="RowStyleResolver"/>.
+    /// </summary>
+    public KumikoColor PinnedRowBackgroundColor { get; set => Set(ref field, value); } = new(250, 250, 250);
+    /// <summary>
+    /// Color of the line between pinned rows and frozen rows, and above rows pinned to the bottom. The line below all the
+    /// rows fixed at the top keeps <see cref="FrozenRowDividerColor"/>.
+    /// </summary>
+    public KumikoColor PinnedRowDividerColor { get; set => Set(ref field, value); } = new(180, 180, 180);
+    /// <summary>Width of the pinned row divider lines.</summary>
+    public float PinnedRowDividerWidth { get; set => Set(ref field, value); } = 2f;
+
+    // ── Row details (#341) ───────────────────────────────────────
+    /// <summary>Background color of the details panel below a row (<see cref="KumikoSource.RowDetails"/>).</summary>
+    public KumikoColor RowDetailsBackgroundColor { get; set => Set(ref field, value); } = new(247, 248, 250);
+    /// <summary>Color of the line at the bottom of a details panel.</summary>
+    public KumikoColor RowDetailsBorderColor { get; set => Set(ref field, value); } = new(200, 200, 200);
+    /// <summary>Color of the bar at the left edge of a details panel that ties it to its row.</summary>
+    public KumikoColor RowDetailsIndicatorColor { get; set => Set(ref field, value); } = new(0, 120, 215);
+
     // ── Filter ───────────────────────────────────────────────
     /// <summary>Color of the filter icon in column headers.</summary>
     public KumikoColor FilterIconColor { get; set => Set(ref field, value); } = new(140, 140, 140);
@@ -408,6 +430,24 @@ public sealed partial class KumikoStyle
     /// 8 px), so a narrow header keeps a middle to press and drag for a reorder. Default: 24.
     /// </summary>
     public float TouchColumnResizeGripWidth { get; set => Set(ref field, value); } = 24f;
+
+    /// <summary>
+    /// Whether the user can resize a data row by dragging its bottom edge, and fit it to its content with a double-click
+    /// there. The heights are kept by item (<see cref="KumikoSource.SetRowHeight"/>). Default: false.
+    /// </summary>
+    public bool AllowRowResize { get; set => Set(ref field, value); }
+
+    /// <summary>
+    /// Height in pixels of a row's resize grip for a mouse or a pen: the band centered on the row's bottom edge, along the
+    /// whole row. Each half takes at most a third of the row. Default: 8.
+    /// </summary>
+    public float RowResizeGripHeight { get; set => Set(ref field, value); } = 8f;
+
+    /// <summary>
+    /// Height in pixels of a row's resize grip for a finger. It is only in the drag handle column
+    /// (<see cref="ShowRowDragHandle"/>), because a finger that moves on a cell scrolls. Default: 20.
+    /// </summary>
+    public float TouchRowResizeGripHeight { get; set => Set(ref field, value); } = 20f;
 
     /// <summary>
     /// Color laid over what the mouse or pen hovers when a click acts on it: a sortable column header, a filter

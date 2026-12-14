@@ -144,6 +144,18 @@
             Icon="icon_grid.png"
             ContentTemplate="{DataTemplate local:TreeGridPage}"
             Route="TreeGridPage" />
+
+        <ShellContent
+            Title="Favorites"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:FavoritesPage}"
+            Route="FavoritesPage" />
+
+        <ShellContent
+            Title="Row Details"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:RowDetailsPage}"
+            Route="RowDetailsPage" />
     </TabBar>
 
 </Shell>

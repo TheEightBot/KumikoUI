@@ -37,7 +37,7 @@ public partial class KumikoSource
                 var column = _columns[i];
                 if (!column.IsVisible) continue;
                 if (ReferenceEquals(column, _treeExpanderColumn)) { requestedShown = true; break; }
-                if (column.ColumnType == KumikoColumnType.Selection) continue;
+                if (column.IsChrome) continue;
                 if (column.FreezeMode == ColumnFreezeMode.Left)
                 {
                     if (middle is not { FreezeMode: ColumnFreezeMode.Left }) middle = column;

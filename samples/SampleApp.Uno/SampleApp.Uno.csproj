@@ -164,6 +164,8 @@
     <Compile Include="../Shared/TenureYearsComputer.cs" Link="Shared/TenureYearsComputer.cs" />
     <Compile Include="../Shared/QuarterlySalesData.cs" Link="Shared/QuarterlySalesData.cs" />
     <Compile Include="../Shared/TreeGridData.cs" Link="Shared/TreeGridData.cs" />
+    <Compile Include="../Shared/FavoritesData.cs" Link="Shared/FavoritesData.cs" />
+    <Compile Include="../Shared/RowDetailsData.cs" Link="Shared/RowDetailsData.cs" />
   </ItemGroup>
 
   <!--
