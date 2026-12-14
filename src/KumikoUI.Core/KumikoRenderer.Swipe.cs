@@ -63,6 +63,7 @@ public sealed partial class KumikoRenderer
         bool right = mode == ColumnFreezeMode.Right;
         DrawGridLines(ctx, cols, row, row, scroll, style, dataSource.RowCount, mode, frozenWidth, dataSource,
             topSummaryHeight, frozenRowCount, right ? pane.Left : 0, right ? pane.Width : 0);
+        FlushBorders(ctx); // #400
         ctx.Restore();
     }
 

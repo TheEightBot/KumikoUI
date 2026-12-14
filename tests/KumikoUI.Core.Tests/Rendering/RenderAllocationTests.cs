@@ -79,6 +79,20 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_CellAndRowBorders_AllocateNothing()
+    {
+        // Borders (#400) are queued in a reused buffer and flushed after the grid lines
+        var grid = CreateGrid(featured: false);
+        var cellBorder = new KumikoCellStyle { BorderColor = new KumikoColor(200, 10, 10), BorderWidth = 2 };
+        var rowBorder = new KumikoRowStyle { BorderColor = new KumikoColor(10, 10, 200), BorderSides = KumikoBorderSides.Bottom };
+        grid.Style.CellStyleResolver = (item, col) => col.PropertyName == "Name" ? cellBorder : null;
+        grid.Style.RowStyleResolver = item => ((Row)item).Quantity % 2 == 0 ? rowBorder : null;
+        grid.Source.Columns[1].HeaderCellStyle = new KumikoCellStyle { BorderColor = new KumikoColor(0, 120, 0) };
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
     public void SteadyState_EmptyView_AllocatesNothing()
     {
         // The empty view (#326): no items, then every row filtered out, then drawn through a custom renderer.

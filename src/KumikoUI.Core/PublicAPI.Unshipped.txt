@@ -949,9 +949,22 @@ KumikoUI.Core.Models.KumikoAutoGeneratingColumnEventArgs.Column.get -> KumikoUI.
 KumikoUI.Core.Models.KumikoAutoGeneratingColumnEventArgs.Column.set -> void
 KumikoUI.Core.Models.KumikoAutoGeneratingColumnEventArgs.KumikoAutoGeneratingColumnEventArgs(KumikoUI.Core.Data.KumikoColumnMetadata! metadata, KumikoUI.Core.Models.KumikoColumn! column) -> void
 KumikoUI.Core.Models.KumikoAutoGeneratingColumnEventArgs.Metadata.get -> KumikoUI.Core.Data.KumikoColumnMetadata!
+KumikoUI.Core.Models.KumikoBorderSides
+KumikoUI.Core.Models.KumikoBorderSides.All = KumikoUI.Core.Models.KumikoBorderSides.Left | KumikoUI.Core.Models.KumikoBorderSides.Top | KumikoUI.Core.Models.KumikoBorderSides.Right | KumikoUI.Core.Models.KumikoBorderSides.Bottom -> KumikoUI.Core.Models.KumikoBorderSides
+KumikoUI.Core.Models.KumikoBorderSides.Bottom = 8 -> KumikoUI.Core.Models.KumikoBorderSides
+KumikoUI.Core.Models.KumikoBorderSides.Left = 1 -> KumikoUI.Core.Models.KumikoBorderSides
+KumikoUI.Core.Models.KumikoBorderSides.None = 0 -> KumikoUI.Core.Models.KumikoBorderSides
+KumikoUI.Core.Models.KumikoBorderSides.Right = 4 -> KumikoUI.Core.Models.KumikoBorderSides
+KumikoUI.Core.Models.KumikoBorderSides.Top = 2 -> KumikoUI.Core.Models.KumikoBorderSides
 KumikoUI.Core.Models.KumikoBusyIndicatorKind
 KumikoUI.Core.Models.KumikoBusyIndicatorKind.Bar = 0 -> KumikoUI.Core.Models.KumikoBusyIndicatorKind
 KumikoUI.Core.Models.KumikoBusyIndicatorKind.Overlay = 1 -> KumikoUI.Core.Models.KumikoBusyIndicatorKind
+KumikoUI.Core.Models.KumikoCellStyle.BorderColor.get -> KumikoUI.Core.Rendering.KumikoColor?
+KumikoUI.Core.Models.KumikoCellStyle.BorderColor.set -> void
+KumikoUI.Core.Models.KumikoCellStyle.BorderSides.get -> KumikoUI.Core.Models.KumikoBorderSides?
+KumikoUI.Core.Models.KumikoCellStyle.BorderSides.set -> void
+KumikoUI.Core.Models.KumikoCellStyle.BorderWidth.get -> float?
+KumikoUI.Core.Models.KumikoCellStyle.BorderWidth.set -> void
 KumikoUI.Core.Models.KumikoColumn.AllowConditionFilter.get -> bool
 KumikoUI.Core.Models.KumikoColumn.AllowConditionFilter.set -> void
 KumikoUI.Core.Models.KumikoColumn.AllowHide.get -> bool
@@ -1177,6 +1190,12 @@ KumikoUI.Core.Models.KumikoRowHeightMode
 KumikoUI.Core.Models.KumikoRowHeightMode.Auto = 1 -> KumikoUI.Core.Models.KumikoRowHeightMode
 KumikoUI.Core.Models.KumikoRowHeightMode.Fixed = 0 -> KumikoUI.Core.Models.KumikoRowHeightMode
 KumikoUI.Core.Models.KumikoRowHeightResolver
+KumikoUI.Core.Models.KumikoRowStyle.BorderColor.get -> KumikoUI.Core.Rendering.KumikoColor?
+KumikoUI.Core.Models.KumikoRowStyle.BorderColor.set -> void
+KumikoUI.Core.Models.KumikoRowStyle.BorderSides.get -> KumikoUI.Core.Models.KumikoBorderSides?
+KumikoUI.Core.Models.KumikoRowStyle.BorderSides.set -> void
+KumikoUI.Core.Models.KumikoRowStyle.BorderWidth.get -> float?
+KumikoUI.Core.Models.KumikoRowStyle.BorderWidth.set -> void
 KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Core.Models.KumikoScrollBarVisibility.Always = 1 -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Core.Models.KumikoScrollBarVisibility.Auto = 0 -> KumikoUI.Core.Models.KumikoScrollBarVisibility

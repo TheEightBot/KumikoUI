@@ -460,6 +460,9 @@ public sealed partial class KumikoRenderer : IDisposable
         effective.Font = cellStyle?.Font ?? columnStyle?.Font ?? rowStyle?.Font;
         effective.Padding = cellStyle?.Padding ?? columnStyle?.Padding;
         effective.TextAlignment = cellStyle?.TextAlignment ?? columnStyle?.TextAlignment;
+        effective.BorderColor = cellStyle?.BorderColor ?? columnStyle?.BorderColor;
+        effective.BorderWidth = cellStyle?.BorderWidth ?? columnStyle?.BorderWidth;
+        effective.BorderSides = cellStyle?.BorderSides ?? columnStyle?.BorderSides;
         return effective;
     }
 
@@ -631,6 +634,9 @@ public sealed partial class KumikoRenderer : IDisposable
             DrawCurrentCellBorder(ctx, cols, scroll, selection, style, mode, frozenWidth, dataSource, topSummaryHeight, frozenRowCount);
         DrawGridLines(ctx, cols, firstRow, lastRow, scroll, style, dataSource.RowCount, mode, frozenWidth, dataSource,
             topSummaryHeight, frozenRowCount, rightFrozenLeft, rightFrozenWidth);
+        // Cell and row borders (#400) go over the grid lines; the current cell's border is drawn again over them
+        if (FlushBorders(ctx) && currentInBand)
+            DrawCurrentCellBorder(ctx, cols, scroll, selection, style, mode, frozenWidth, dataSource, topSummaryHeight, frozenRowCount);
     }
 
     /// <summary>
@@ -737,6 +743,9 @@ public sealed partial class KumikoRenderer : IDisposable
             // Hover and pressed feedback on a sortable header
             if (OverlayFor(HitRegion.HeaderCell, -1, columnIndex, -1) is { } headerOverlay)
                 ctx.FillRect(new KumikoRect(screenX, 0, col.Width, style.HeaderHeight), headerOverlay);
+
+            if (hStyle?.BorderColor != null) // #400
+                DrawHeaderBorder(ctx, hStyle, new KumikoRect(screenX, 0, col.Width, style.HeaderHeight));
 
             if (col.ColumnType == KumikoColumnType.Selection)
             {
@@ -859,6 +868,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
             DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
                 isSelected, editSession);
+            QueueRowBorder(dynamicRowStyle, visibleCols, scroll, freezeMode, rowY, rowHeight); // #400
         }
     }
 
@@ -901,6 +911,9 @@ public sealed partial class KumikoRenderer : IDisposable
                 rowY,
                 col.Width - cellPadding * 2,
                 rowHeight);
+
+            if (colCellStyle?.BorderColor != null) // #400: flushed over the grid lines
+                QueueBorder(colCellStyle, new KumikoRect(screenX, rowY, col.Width, rowHeight));
 
             // Skip rendering content for the cell being edited (editor draws on top)
             if (editSession != null && editSession.IsCellBeingEdited(row, origIdx))
@@ -991,6 +1004,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
             DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
                 isSelected, editSession);
+            QueueRowBorder(dynamicRowStyle, visibleCols, scroll, freezeMode, rowY, rowHeight); // #400
 
             // The row fill covers the grid lines drawn before it, so a frozen row gets its own
             if (style.ShowHorizontalGridLines)
@@ -998,6 +1012,8 @@ public sealed partial class KumikoRenderer : IDisposable
                 float lineY = rowY + rowHeight;
                 ctx.DrawLine(0, lineY, scroll.ViewportWidth, lineY, _paintCache.GridLine);
             }
+
+            FlushBorders(ctx); // #400: over the row's own grid line
         }
     }
 

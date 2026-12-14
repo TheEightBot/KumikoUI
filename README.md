@@ -2274,6 +2274,17 @@ kumiko.GridStyle = style;
 
 `KumikoCellStyle` has `BackgroundColor`, `TextColor`, `Font`, `Padding` and `TextAlignment`; `KumikoRowStyle` has `BackgroundColor`, `TextColor` and `Font` (a row's height comes from `RowHeightMode` and `RowHeightResolver`, see [Row height](#row-height)). Every member is nullable, and null means "no override". A cell's style is composed from the cell resolver, then the column's `CellStyle`, then the row resolver's text color and font, then the grid style; the row resolver's background is drawn behind unselected rows. Resolvers run for every visible cell on every frame, so return cached instances rather than allocating new ones where you can.
 
+**Borders (#400).** Both style types also take a border: `BorderColor` (null draws none), `BorderWidth` (pixels, default 1) and `BorderSides` (`KumikoBorderSides`, flags `Left`, `Top`, `Right`, `Bottom`, `All`; default `All`). It is drawn inside the cell (or the row's cells), above the grid lines and under the current cell's border, so it is useful for a box around a cell that needs review, a thick line under a total row, a separator after every fifth row or a left accent bar on flagged rows. A row's `Left` and `Right` are the ends of the whole row, also with frozen columns. A column's `HeaderCellStyle` border outlines its header cell. The members merge like the others: the cell resolver's, then the column's.
+
+```csharp
+style.RowStyleResolver = item => item is Employee { IsTotal: true }
+    ? new KumikoRowStyle { BorderColor = KumikoColor.Black, BorderWidth = 2, BorderSides = KumikoBorderSides.Top }
+    : null;
+style.CellStyleResolver = (item, column) => column.PropertyName == "Salary" && item is Employee { NeedsReview: true }
+    ? new KumikoCellStyle { BorderColor = new KumikoColor(204, 26, 26) }
+    : null;
+```
+
 ### KumikoStyle reference
 
 Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value in the Light theme (the default). `KumikoTheme.CreateDark()` and `CreateHighContrast()` change the colors. Sizes are in device-independent pixels. `Version` (read-only) counts changes; the renderer rebuilds its paints only when the style instance or its `Version` changes.
@@ -2303,6 +2314,9 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `SortIndicatorColor` | `KumikoColor` | 100, 100, 100 | Sort arrow in the header |
 | `CurrentCellBorderColor` | `KumikoColor` | 0, 120, 215 | Border of the current cell |
 | `CurrentCellBorderWidth` | `float` | 2 | Width of the current cell border |
+| `TooltipBackgroundColor`, `TooltipTextColor` | `KumikoColor` | `(50, 50, 50)`, white | Background and text of the drawn tooltip ([Tooltips](#tooltips)) |
+| `TooltipFont` | `KumikoFont` | `Default 12` | Font of the tooltip text |
+| `TooltipMaxWidth` | `float` | 320 | Widest a tooltip gets before its text wraps (never wider than the viewport) |
 | `AccentColor` | `KumikoColor` | 0, 120, 215 | Accent for interactive elements such as check marks |
 | `SearchHighlightColor` | `KumikoColor` | 255, 214, 0, 110 | Behind the text that matches the grid-wide search ([Searching](#searching)) |
 | `SearchCurrentHighlightColor` | `KumikoColor` | 255, 140, 0, 170 | Behind the search match in the current cell |
