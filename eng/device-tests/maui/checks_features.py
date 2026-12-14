@@ -117,13 +117,28 @@ def header_keyboard(t):
     equal(t.app.wait(lambda s: s["focusArea"] == "Cells", "the cells have the keyboard")["current"]["column"], "Name", "the current cell")
 
 
+@check("feature.context-menu", "a secondary click opens the row menu, and a tap opens none", only=("ios", "catalyst"))
+def context_menu(t):
+    t.app.open(grid={"IsRowMenuEnabled": True, "AllowDeleting": True})
+    t.mouse("right-click", *t.app.cell(2, "Name").center)
+    t.app.wait(lambda s: s["popup"], "the row menu")
+    t.key("escape")
+    t.app.wait(lambda s: not s["popup"], "the menu closes")
+    t.tap_cell(3, "Name")
+    state = t.app.wait(lambda s: s["selectedRows"] == [3], "the tap selects")
+    expect(not state["popup"], "the tap opened a menu")
+
+
 @check("feature.column-freezing", "the column menu freezes a column, which then stays while the others scroll")
 def column_freezing(t):
-    t.app.open(grid={"AllowColumnFreezing": True, "IsColumnMenuEnabled": True}, columnProps={"Notes": {"Width": 900}}, columns=["Id", "Name", "Department", "Notes"])
+    t.app.open(grid={"AllowColumnFreezing": True, "IsColumnMenuEnabled": True}, columnProps={"Notes": {"Width": 1600}}, columns=["Id", "Name", "Department", "Notes"])
     t.hold(*t.app.node("ColumnHeader", "Id").center)
     t.tap_node(menu_item(t, "Freeze left"))
     t.app.wait_event("ColumnFreezeChanged", lambda detail: detail == "Id Left")
-    t.drag(300, 300, 100, 300)
+    if t.platform == "catalyst":
+        t.app.do("scroll", x=150)  # dragging selects there
+    else:
+        t.drag(300, 300, 100, 300)
     state = t.app.settle()
     expect(state["scroll"]["x"] > 80, "the columns did not scroll")
     near(t.app.node("ColumnHeader", "Id").x, 0, 1, "the place of the frozen column")

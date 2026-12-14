@@ -10,12 +10,12 @@ from pathlib import Path
 
 import png
 from app import wait_for
-from apple import Apple
+from apple import Apple, Element
 from checks import Unavailable
 
 # Virtual key codes and AppKit's function key characters
 KEYS = {
-    "up": (126, 0xF700), "down": (125, 0xF701), "left": (123, 0xF702), "right": (124, 0xF703), "f2": (120, 0xF705), "f5": (96, 0xF708), "delete": (117, 0xF728),
+    "up": (126, 0xF700), "down": (125, 0xF701), "left": (123, 0xF702), "right": (124, 0xF703), "f2": (120, 0xF705), "f5": (96, 0xF708), "f10": (109, 0xF70D), "delete": (117, 0xF728),
     "home": (115, 0xF729), "end": (119, 0xF72B), "pageup": (116, 0xF72C), "pagedown": (121, 0xF72D),
 }
 PLAIN = {"enter": (36, "\r"), "tab": (48, "\t"), "escape": (53, "\x1b"), "space": (49, " "), "backspace": (51, "\x7f")}
@@ -167,10 +167,10 @@ class Catalyst(Apple):
                 self.driver("mouse", kind=kind, x=x, y=y, clicks=clicks)
 
     def hold(self, x, y, ms=900):
-        """What opens a menu on a Mac: the secondary click."""
-        x, y = self.to_screen(x, y)
-        for kind in ("move", "right-down", "right-up"):
-            self.driver("mouse", kind=kind, x=x, y=y)
+        """What opens the menu of a cell without a secondary click, which the hooks cannot make: Shift+F10. On a header, of its column."""
+        rows = min(node.y + node.height / 2 for node in self.app.nodes() if node.role == "Cell")
+        self.tap(x, max(y, rows))
+        self.key("f10", "shift")
 
     def pinch(self, x, y, before, after, ms=700):
         """Two fingers on the trackpad, with the pointer at x, y."""
@@ -194,11 +194,14 @@ class Catalyst(Apple):
                 self.driver("mouse", kind="move", x=x, y=y)
                 for _ in range(abs(notches)):
                     self.driver("wheel", x=x, y=y, notches=1 if notches > 0 else -1)
+                time.sleep(0.5)  # UIKit ends the scroll a moment after its last step, and till then a new page gets none
+            elif kind == "right-click":
+                raise Unavailable("UIKit passes a secondary button that is made inside the app to no gesture recognizer; the iPad target checks the same code")
             elif kind == "click":
                 for step in ("move", "down", "up"):
                     self.driver("mouse", kind=step, x=x, y=y)
             else:
-                self.driver("mouse", kind="move", x=x, y=y)
+                self.driver("mouse", kind=kind, x=x, y=y)
         finally:
             if with_flags:
                 self.driver("modifiers", flags=0, code=MODIFIER_KEYS[modifiers[0]])
@@ -235,7 +238,9 @@ class Catalyst(Apple):
     # ── Accessibility ──
 
     def page_elements(self):
-        return self.elements()
+        """The page's elements as UIKit gives them to VoiceOver, the grid itself included."""
+        screen = self.app.state()["screen"]
+        return [Element(raw, index, (screen["x"], screen["y"])) for index, raw in enumerate(self.app.call("dt-native")["elements"])]
 
     # ── Settings and clipboard of this one process ──
 

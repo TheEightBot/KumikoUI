@@ -12,8 +12,14 @@ there, for its own commands only, and leaves the Mac's choice of Xcode alone.
   XCUITest sees from outside.
 - Appearance, contrast and text size are set with `simctl ui`, and set back after each check. So is VoiceOver.
 
-On iOS a tap does not give the grid the hardware keyboard. The check of `a11y.focus` says so; every other check that uses
-keys makes the grid's input view first responder before a key.
+`maui-ipad` is the same runner on an iPad, with what an iPhone does not have: a click and a secondary click, the wheel, and
+the bar of shortcuts that an iPad shows for a hardware keyboard.
 
-Not available here: the wheel and pointer checks, as an iPhone has no pointer, and `feature.cursors`, as iPadOS draws its
-own pointer.
+Not available here:
+
+- The wheel, the pointer and the secondary click on an iPhone, which has no pointer.
+- A resting pointer (`feature.tooltips`, `feature.pointer-enter-exit`) and the wheel with a key held, on the iPad too:
+  XCUITest's hover does not reach the app in the simulator, and its scroll comes without the key.
+- `feature.cursors`: iPadOS draws its own pointer.
+- `a11y.speech` on the iPad, where the simulator's VoiceOver turns on and then refuses every step. The run tries it for a
+  minute, and checks it where it works.

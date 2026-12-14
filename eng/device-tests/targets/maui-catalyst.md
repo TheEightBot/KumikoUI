@@ -15,8 +15,13 @@ app's process it
 
 Pictures are drawn by the grid on request, as an invisible window has no pixels to read.
 
+The hooks are in the bundle, as the app's sandbox reads nothing else, and the app starts with `open -g`, which leaves the
+app in use in front. The run stops if it comes to the front all the same.
+
 Not available here:
 
+- `feature.context-menu`: UIKit passes a secondary button that is made in the app to no gesture recognizer. `maui-ipad`
+  checks the same code with XCUITest's. Menus are opened with Shift+F10 here.
 - `a11y.speech`: VoiceOver is a setting of the Mac, which a run must not change.
 - `os.text-size`: macOS has no text size that a Catalyst app follows.
 - Checks with two free fingers: a Mac has no touch screen. `zoom.pinch` uses the trackpad's magnify event.

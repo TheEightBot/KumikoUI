@@ -63,11 +63,13 @@ def wheel(t):
     t.app.open(grid={"AllowZoomGestures": True})
     before = row_under(t.app, 300)
     t.mouse("wheel", 180, 300, notches=1, modifiers=[t.command])
-    state = t.app.wait(lambda s: s["zoom"] != 1, "the wheel zooms")
-    near(state["zoom"], 1.1, 0.011, "the zoom after one notch")
+    # A Mac reports how far the wheel would scroll, not its notches
+    notch = 1.026 if t.platform == "catalyst" else 1.1
+    state = t.app.wait(lambda s: s["zoom"] > 1.005, "the wheel zooms")
+    near(state["zoom"], notch, 0.011, "the zoom after one notch")
     near(row_under(t.app, 300), before, 0.1, "the row under the pointer")
     t.mouse("wheel", 180, 300, notches=-1, modifiers=[t.command])
-    near(t.app.wait(lambda s: s["zoom"] < 1.05, "the wheel zooms back")["zoom"], 1, 0.011, "the zoom after a notch back")
+    near(t.app.wait(lambda s: s["zoom"] < 1.005, "the wheel zooms back")["zoom"], 1, 0.011, "the zoom after a notch back")
     t.mouse("wheel", 180, 300, notches=-3)
     state = t.app.wait(lambda s: s["scroll"]["y"] > 0, "the wheel scrolls")
     near(state["zoom"], 1, 0.011, "the zoom while the wheel scrolls")
@@ -120,7 +122,7 @@ def select_touch(t):
     state = t.app.wait(lambda s: s["selectedRows"], "a row is selected")
     equal(state["selectedRows"], [2], "the selected rows")
     if t.platform == "catalyst":
-        t.mouse("wheel", 180, 300, notches=-3)  # dragging selects there
+        t.mouse("wheel", 180, 300, notches=-12)  # dragging selects there
         t.app.wait(lambda s: s["scroll"]["y"] > 0, "the wheel scrolls")
     else:
         t.drag(180, 450, 180, 250)

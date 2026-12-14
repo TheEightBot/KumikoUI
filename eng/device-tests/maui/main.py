@@ -45,7 +45,8 @@ def main():
                     checks.results.add(scenario, name, "unavailable", str(reason))
             return 0
         failed = checks.run(target, text, OUT)
-        failed += devflow.run(target, text, OUT)
+        if sys.argv[1] != "ipad":  # the same build and simulator as the iPhone's, which runs it
+            failed += devflow.run(target, text, OUT)
         return 1 if failed else 0
     finally:
         target.stop()

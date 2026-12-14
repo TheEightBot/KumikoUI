@@ -55,6 +55,7 @@ class Ios(Apple):
         self.booted = False
         self.runner = None
         self.socket = None
+        self.is_pad = device is PAD
 
     def simctl(self, *arguments, **options):
         return self.run("xcrun", "simctl", *arguments, **options)
@@ -191,7 +192,7 @@ class Ios(Apple):
         if kind == "wheel" and modifiers:
             raise Unavailable("XCUITest's scroll reaches the app without the modifier that is held; its click does with it")
         x, y = self.to_screen(x, y)
-        self.driver("mouse", kind=kind, x=x, y=y, modifiers=self.flags(modifiers), delta=notches * 100)
+        self.driver("mouse", kind=kind, x=x, y=y, modifiers=self.flags(modifiers), delta=-notches * 100)
 
     @staticmethod
     def flags(modifiers):
@@ -240,7 +241,12 @@ class Ios(Apple):
                 if "Failed to send" not in str(problem):
                     raise
 
-        return wait_for(say, bool, "VoiceOver takes a step", 60, 1)[0]
+        try:
+            return wait_for(say, bool, "VoiceOver takes a step", 60, 1)[0]
+        except AssertionError:
+            if not self.is_pad:
+                raise
+            raise Unavailable("the simulator's VoiceOver was on for 60 s and took no step on this iPad; maui-ios checks what it says on an iPhone")
 
     def voice_until(self, text, step="next", limit=40):
         said = [self.voice(step)]

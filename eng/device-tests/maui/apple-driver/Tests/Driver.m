@@ -215,6 +215,7 @@
     NSString *kind = request[@"kind"];
     [XCUIElement performWithKeyModifiers:[request[@"modifiers"] unsignedLongLongValue] block:^{
         if ([kind isEqual:@"click"]) [place click];
+        else if ([kind isEqual:@"right-click"]) [place rightClick];
         else if ([kind isEqual:@"wheel"]) [place scrollByDeltaX:0 deltaY:[request[@"delta"] doubleValue]];
         else [place hover];
     }];

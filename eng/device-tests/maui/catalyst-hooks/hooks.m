@@ -12,7 +12,7 @@
 #import <sys/socket.h>
 
 static BOOL s_contrast;
-static NSUInteger s_flags;
+static NSUInteger s_flags, s_buttons;
 static NSCursor *s_cursor;
 
 static IMP replace(Class class, SEL selector, id block) {
@@ -95,6 +95,12 @@ static const char s_place; // marks an event that was made here, with its place 
 
 // An event made from a CGEvent belongs to no window, so these are answered for it
 static void hookEvents(void) {
+    replace(object_getClass(NSEvent.class), @selector(pressedMouseButtons), ^NSUInteger(id self) { return s_buttons; });
+    IMP number = class_getMethodImplementation(NSEvent.class, @selector(buttonNumber));
+    replace(NSEvent.class, @selector(buttonNumber), ^NSInteger(NSEvent *self) {
+        if (self.type == NSEventTypeRightMouseDown || self.type == NSEventTypeRightMouseUp) return 1;
+        return ((NSInteger(*)(id, SEL))number)(self, @selector(buttonNumber));
+    });
     for (NSString *name in @[@"window", @"windowNumber", @"locationInWindow"]) {
         SEL selector = NSSelectorFromString(name);
         IMP original = class_getMethodImplementation(NSEvent.class, selector);
@@ -139,19 +145,32 @@ static void mouse(NSDictionary *request) {
     static NSInteger number;
     static BOOL inside;
     NSDictionary *types = @{
-        @"move": @(NSEventTypeMouseMoved), @"down": @(NSEventTypeLeftMouseDown), @"up": @(NSEventTypeLeftMouseUp),
+        @"move": @(NSEventTypeMouseMoved), @"exit": @(NSEventTypeMouseMoved), @"down": @(NSEventTypeLeftMouseDown), @"up": @(NSEventTypeLeftMouseUp),
         @"drag": @(NSEventTypeLeftMouseDragged), @"right-down": @(NSEventTypeRightMouseDown), @"right-up": @(NSEventTypeRightMouseUp),
     };
     NSWindow *window = mainWindow();
     NSEvent *event = [NSEvent mouseEventWithType:[types[request[@"kind"]] unsignedIntegerValue] location:inWindow(window, request) modifierFlags:s_flags
                                        timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:window.windowNumber context:nil
                                      eventNumber:++number clickCount:MAX(1, [request[@"clicks"] integerValue]) pressure:1];
-    if (event.type != NSEventTypeMouseMoved) {
-        [NSApp sendEvent:event];
+    NSView *view = viewAt(event.locationInWindow);
+    if ([request[@"kind"] isEqual:@"exit"]) {
+        inside = NO;
+        [view mouseExited:[NSEvent enterExitEventWithType:NSEventTypeMouseExited location:event.locationInWindow modifierFlags:s_flags timestamp:event.timestamp
+                                             windowNumber:window.windowNumber context:nil eventNumber:number trackingNumber:1 userData:NULL]];
         return;
     }
+    switch (event.type) {
+        case NSEventTypeLeftMouseDown: s_buttons = 1; break;
+        case NSEventTypeRightMouseDown: s_buttons = 2; break;
+        case NSEventTypeLeftMouseUp: case NSEventTypeRightMouseUp: s_buttons = 0; break;
+        default: break;
+    }
+    // AppKit passes the secondary button on to an active window only
+    if (event.type == NSEventTypeRightMouseDown) [view rightMouseDown:event];
+    else if (event.type == NSEventTypeRightMouseUp) [view rightMouseUp:event];
+    else if (event.type != NSEventTypeMouseMoved) [NSApp sendEvent:event];
+    if (event.type != NSEventTypeMouseMoved) return;
     // The window server says when the pointer enters a view and moves over it, and it knows nothing of this one
-    NSView *view = viewAt(event.locationInWindow);
     if (!inside) {
         inside = YES;
         [view mouseEntered:[NSEvent enterExitEventWithType:NSEventTypeMouseEntered location:event.locationInWindow modifierFlags:s_flags timestamp:event.timestamp
