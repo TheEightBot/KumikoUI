@@ -21,6 +21,7 @@ internal sealed class CellTextCache
         public object? Value;
         public string? Text;
         public int Stamp;
+        public int Seen; // the frame that last drew the cell (KumikoSource.ValueFlash.cs)
     }
 
     public CellTextCache(KumikoSource owner, KumikoColumn column, int layoutVersion, int size)

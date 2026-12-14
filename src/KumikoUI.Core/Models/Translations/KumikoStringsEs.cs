@@ -216,5 +216,11 @@ internal static class KumikoStringsEs
         FilterPanelOr = "{0} o {1}",
         FilterPanelNot = "no ({0})",
         AnnounceFiltersCleared = "Se borraron todos los filtros",
+
+        // #369 conditional formatting
+        IconSetLow = "Bajo",
+        IconSetMedium = "Medio",
+        IconSetHigh = "Alto",
+        AnnounceCellWithLevel = "{0} ({1})",
     };
 }

@@ -468,6 +468,47 @@ public sealed partial class KumikoStyle
     /// </summary>
     public KumikoColor ScrollBarTrackColor { get; set => Set(ref field, value); } = new(0, 0, 0, 20);
 
+    // ── Tooltips (#344) ──────────────────────────────────────────
+    /// <summary>Background color of a tooltip. Default: dark gray (the themes pick colors that contrast with their text).</summary>
+    public KumikoColor TooltipBackgroundColor { get; set => Set(ref field, value); } = new(50, 50, 50);
+
+    /// <summary>Text color of a tooltip. Default: white.</summary>
+    public KumikoColor TooltipTextColor { get; set => Set(ref field, value); } = KumikoColor.White;
+
+    /// <summary>Font of a tooltip. Default: the default family at 12 px.</summary>
+    public KumikoFont TooltipFont { get; set => Set(ref field, value); } = new("Default", 12);
+
+    /// <summary>
+    /// The widest a tooltip gets, in pixels; longer text wraps onto more lines. A tooltip is also never wider than the
+    /// grid. Default: 320.
+    /// </summary>
+    public float TooltipMaxWidth { get; set => Set(ref field, value); } = 320f;
+
+    // ── Value flash (#399) ───────────────────────────────────────
+    /// <summary>
+    /// Color a cell flashes with when its value changes (<see cref="KumikoValueFlashMode.Changed"/>, and
+    /// <see cref="KumikoValueFlashMode.UpDown"/> for values that are not numbers). Its alpha is the flash's strength at
+    /// the start; it fades to nothing. Default: a translucent blue.
+    /// </summary>
+    public KumikoColor ValueFlashColor { get; set => Set(ref field, value); } = new(0, 120, 215, 90);
+
+    /// <summary>Color a number's cell flashes with when it rose (<see cref="KumikoValueFlashMode.UpDown"/>). Default: a translucent green.</summary>
+    public KumikoColor ValueFlashUpColor { get; set => Set(ref field, value); } = new(46, 160, 67, 100);
+
+    /// <summary>Color a number's cell flashes with when it fell (<see cref="KumikoValueFlashMode.UpDown"/>). Default: a translucent red.</summary>
+    public KumikoColor ValueFlashDownColor { get; set => Set(ref field, value); } = new(214, 50, 50, 100);
+
+    /// <summary>How long a value flash takes to fade out, in milliseconds. Zero or less shows no flash. Default: 600.</summary>
+    public float ValueFlashDurationMs { get; set => Set(ref field, value); } = 600f;
+
+    // ── Conditional formatting (#369) ────────────────────────────
+    /// <summary>
+    /// Turns the colors of conditional formatting scales and data bars off (<see cref="KumikoColorScaleRule"/>,
+    /// <see cref="KumikoDataBarRule"/>), so a high-contrast theme keeps the text readable on its own background. Value
+    /// rules and icon sets still apply. Default: false.
+    /// </summary>
+    public bool DisableConditionalColors { get; set => Set(ref field, value); }
+
     // ── Icons ────────────────────────────────────────────────────
     /// <summary>
     /// Draws every built-in glyph of the grid (group chevrons, sort arrows, filter buttons, grouping chip buttons,

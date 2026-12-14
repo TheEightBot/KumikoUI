@@ -363,6 +363,7 @@ public sealed partial class KumikoInputController
             SetCursor(_isResizingColumn ? KumikoCursor.ResizeHorizontal : KumikoCursor.Default);
             if (_feedback.ClearHover()) Redraw();
             UpdateScrollBarHover(HitRegion.None, e.DeviceType); // KumikoInputController.ScrollBars.cs
+            EndTooltipTarget(); // KumikoInputController.Tooltip.cs (#344)
             return;
         }
 
@@ -371,6 +372,10 @@ public sealed partial class KumikoInputController
 
         // A position the host could not compute (a touch before the first layout) is nowhere.
         if (!float.IsFinite(e.X) || !float.IsFinite(e.Y)) return;
+
+        // A press, a release, a cancel or the wheel hides a tooltip (#344)
+        if (e.Action is InputAction.Pressed or InputAction.Released or InputAction.Cancelled or InputAction.Scroll)
+            HideTooltip();
 
         if (!AcceptPointer(e)) return;
 
@@ -407,6 +412,7 @@ public sealed partial class KumikoInputController
         if (_popupManager.HandlePointer(e))
         {
             if (action == InputAction.Hover) SetCursor(KumikoCursor.Default);
+            HideTooltip(); // a popup over the grid takes the pointer (#344)
             // A popup over the grid takes the pointer: clear both the hover and the press, then redraw if either changed.
             bool hoverCleared = _feedback.ClearHover();
             bool pressEnded = _feedback.EndPress();
@@ -554,6 +560,10 @@ public sealed partial class KumikoInputController
         // ── Popup priority: popups always get first crack at keyboard ──
         if (_popupManager.HandleKey(e))
             return;
+        if (RaisePreviewKeyDown(e, selection)) // an app takes the key before the grid acts on it (#342)
+            return;
+        if (HideTooltipForKey(e)) // Escape closes a visible tooltip first (#344)
+            return;
         if (TryHandleFilterPanelKey(e, selection, style, dataSource)) // Ctrl/Cmd+Shift+L (#374)
             return;
         if (TryHandleFilterRowKey(e, scroll, selection, style, dataSource)) // before Ctrl/Cmd+F: Ctrl/Cmd+Shift+F (#343)
@@ -654,255 +664,8 @@ public sealed partial class KumikoInputController
             }
         }
 
-        // ── Normal-mode key handling ──
-
-        if (TryHandleUndoKey(e, scroll, selection, style, dataSource)) return;    // Ctrl/Cmd+Z, Y (#363)
-        if (TryHandleRowEditKey(e, scroll, selection, style, dataSource)) return; // Ctrl/Cmd+Enter, Escape (#351)
-        TryLoadMoreFromKey(e, selection, dataSource); // past the last row: the load-more row (#318)
-
-        // Group header row keyboard navigation
-        if (selection.CurrentCell.IsValid && dataSource.IsGroupHeaderRow(selection.CurrentCell.Row))
-        {
-            int groupRow = selection.CurrentCell.Row;
-            var groupInfo = dataSource.GetGroupHeaderInfo(groupRow);
-            if (groupInfo != null)
-            {
-                switch (e.Key)
-                {
-                    case KumikoKey.Right:
-                        // Expand group
-                        if (!groupInfo.IsExpanded && CommitEditBeforeViewChange(dataSource, selection))
-                        {
-                            dataSource.ToggleGroupExpansion(groupRow);
-                            Redraw();
-                        }
-                        e.Handled = true;
-                        return;
-                    case KumikoKey.Left:
-                        // Collapse group
-                        if (groupInfo.IsExpanded && CommitEditBeforeViewChange(dataSource, selection))
-                        {
-                            dataSource.ToggleGroupExpansion(groupRow);
-                            Redraw();
-                        }
-                        e.Handled = true;
-                        return;
-                    case KumikoKey.Space:
-                    case KumikoKey.Enter:
-                        // Toggle expand/collapse
-                        if (CommitEditBeforeViewChange(dataSource, selection))
-                            dataSource.ToggleGroupExpansion(groupRow);
-                        Redraw();
-                        e.Handled = true;
-                        return;
-                    case KumikoKey.Up:
-                        selection.NavigateUp(totalRows, e.HasShift);
-                        EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
-                        Redraw();
-                        e.Handled = true;
-                        return;
-                    case KumikoKey.Down:
-                        selection.NavigateDown(totalRows, e.HasShift);
-                        EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
-                        Redraw();
-                        e.Handled = true;
-                        return;
-                }
-            }
-        }
-
-        if (TryHandleTreeKey(e, scroll, selection, style, dataSource)) return; // KumikoInputController.Tree.cs
-
-        switch (e.Key)
-        {
-            case KumikoKey.Enter:
-                // Enter on an interactive cell (action buttons) runs its default control, without an editor.
-                if (selection.CurrentCell.IsValid &&
-                    InteractiveRendererAt(dataSource, selection.CurrentCell) is { } interactive)
-                {
-                    var activated = dataSource.GetCellValue(selection.CurrentCell.Row, dataSource.Columns[selection.CurrentCell.Column]);
-                    e.Handled = interactive.OnCellActivate(activated);
-                    Redraw();
-                    break;
-                }
-
-                // Enter on an editable Boolean cell toggles it: a check box has no editor to open (#179).
-                if (TryToggleCurrentBooleanCell(selection, dataSource))
-                {
-                    e.Handled = true;
-                    break;
-                }
-
-                // Enter opens the editor of the current cell, like F2 (column- or grid-level F2Key trigger).
-                // Otherwise it is left unhandled, so the page's default button still works.
-                if (_editSession != null && selection.CurrentCell.IsValid &&
-                    (GetEffectiveEditTriggers(ColumnAt(dataSource, selection.CurrentCell.Column)) & EditTrigger.F2Key) != 0)
-                {
-                    e.Handled = TryBeginEdit(selection, dataSource, scroll, style, null);
-                }
-                break;
-            case KumikoKey.F2:
-                // F2 on an editable Boolean cell toggles it, like Enter: there is no editor to open (#179).
-                if (TryToggleCurrentBooleanCell(selection, dataSource))
-                {
-                    e.Handled = true;
-                    break;
-                }
-
-                // F2 → begin editing the current cell (honors column- and grid-level F2Key flag)
-                if (_editSession != null && selection.CurrentCell.IsValid)
-                {
-                    int f2Col = selection.CurrentCell.Column;
-                    var f2Column = f2Col >= 0 && f2Col < dataSource.Columns.Count
-                        ? dataSource.Columns[f2Col] : null;
-                    if ((GetEffectiveEditTriggers(f2Column) & EditTrigger.F2Key) != 0)
-                    {
-                        TryBeginEdit(selection, dataSource, scroll, style, null);
-                        e.Handled = true;
-                    }
-                }
-                break;
-            case KumikoKey.Up:
-                selection.NavigateUp(totalRows, e.HasShift);
-                EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
-                Redraw();
-                e.Handled = true;
-                break;
-            case KumikoKey.Down:
-                selection.NavigateDown(totalRows, e.HasShift);
-                EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
-                Redraw();
-                e.Handled = true;
-                break;
-            case KumikoKey.Left:
-                selection.NavigateLeft(e.HasShift);
-                EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
-                Redraw();
-                e.Handled = true;
-                break;
-            case KumikoKey.Right:
-                selection.NavigateRight(e.HasShift);
-                EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
-                Redraw();
-                e.Handled = true;
-                break;
-            case KumikoKey.Home:
-                selection.NavigateHome(totalRows, e.HasShift, e.HasControl);
-                EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
-                Redraw();
-                e.Handled = true;
-                break;
-            case KumikoKey.End:
-                selection.NavigateEnd(totalRows, e.HasShift, e.HasControl);
-                EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
-                Redraw();
-                e.Handled = true;
-                break;
-            case KumikoKey.PageUp:
-                selection.NavigatePageUp(pageSize, totalRows, e.HasShift);
-                EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
-                Redraw();
-                e.Handled = true;
-                break;
-            case KumikoKey.PageDown:
-                selection.NavigatePageDown(pageSize, totalRows, e.HasShift);
-                EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
-                Redraw();
-                e.Handled = true;
-                break;
-            case KumikoKey.A:
-                if (e.HasControl)
-                {
-                    selection.SelectAll();
-                    Redraw();
-                    e.Handled = true;
-                }
-                break;
-            case KumikoKey.ContextMenu:
-                e.Handled = TryOpenRowMenuFromKeyboard(scroll, selection, style, dataSource) // #331
-                    || TryOpenColumnMenuFromKeyboard(scroll, selection, style, dataSource);
-                break;
-            case KumikoKey.Delete:
-            case KumikoKey.Backspace:
-                e.Handled = TryHandleDeleteKey(e, scroll, selection, style, dataSource); // #328
-                break;
-            case KumikoKey.C when e.HasCommand:
-                // Ctrl/Cmd+C copies the selected rows; with nothing selected the key is left to the host.
-                if (CopySelection(selection, dataSource))
-                    e.Handled = true;
-                break;
-            case KumikoKey.Escape:
-                // Clears the selection and the current cell; with nothing to clear the key is left to the host.
-                if (selection.CurrentCell.IsValid || selection.SelectedItems.Count > 0)
-                {
-                    selection.Clear();
-                    Redraw();
-                    e.Handled = true;
-                }
-                break;
-            case KumikoKey.Tab:
-                // Tab moves to the next tab stop (Shift+Tab the previous one) and edits it when the column's
-                // edit triggers allow. With no current cell, or past the last (first) tab stop, the key is
-                // left unhandled so the host moves focus out of the grid: Tab is never a keyboard trap.
-                if (selection.CurrentCell.IsValid &&
-                    MoveToNextTabStop(selection, dataSource, scroll, style, e.HasShift ? -1 : 1))
-                {
-                    BeginEditAfterTab(selection, dataSource, scroll, style);
-                    Redraw();
-                    e.Handled = true;
-                }
-                break;
-            case KumikoKey.Space:
-                // Space toggles the box of a selection column's cell (Shift+Space a range); the current Boolean cell;
-                // on any other cell it toggles the row's selection.
-                if (!e.HasControl && TryToggleCurrentSelectionCell(selection, dataSource, e.HasShift))
-                {
-                    e.Handled = true;
-                }
-                else if (!e.HasControl && !e.HasShift && CanToggleBooleanCell(selection.CurrentCell, dataSource))
-                {
-                    var current = selection.CurrentCell;
-                    _editSession!.ToggleBooleanCell(current.Row, current.Column, dataSource.Columns[current.Column], dataSource);
-                    Redraw();
-                    e.Handled = true;
-                }
-                else if (selection.CurrentCell.IsValid)
-                {
-                    selection.HandleRowSelectionByKey(selection.CurrentCell.Row, false, true);
-                    Redraw();
-                    e.Handled = true;
-                }
-                break;
-
-            default:
-                // A typed space on an editable Boolean cell is Space: hosts that capture the keyboard through a
-                // hidden text box (Uno's proxy TextBox, MAUI's Entry) can deliver it as text, not as Space (#179).
-                if (e.Character == ' ' && !e.HasControl && !e.HasAlt && !e.HasShift &&
-                    TryToggleCurrentBooleanCell(selection, dataSource))
-                {
-                    e.Handled = true;
-                    break;
-                }
-
-                // Typing trigger: printable character starts editing
-                if (_editSession != null && e.Character.HasValue && selection.CurrentCell.IsValid &&
-                    !e.HasControl && !e.HasAlt)
-                {
-                    int typingCol = selection.CurrentCell.Column;
-                    var typingColumn = typingCol >= 0 && typingCol < dataSource.Columns.Count
-                        ? dataSource.Columns[typingCol] : null;
-                    if ((GetEffectiveEditTriggers(typingColumn) & EditTrigger.Typing) != 0)
-                    {
-                        char c = e.Character.Value;
-                        if (!char.IsControl(c))
-                        {
-                            TryBeginEdit(selection, dataSource, scroll, style, c);
-                            e.Handled = true;
-                        }
-                    }
-                }
-                break;
-        }
+        // ── Normal-mode key handling: the command bound to the key (KeyBindings, #342) ──
+        HandleNormalModeKey(e, scroll, selection, style, dataSource, totalRows, pageSize);
     }
 
     /// <summary>
@@ -1237,6 +1000,7 @@ public sealed partial class KumikoInputController
             x, y, scroll, style, dataSource);
         SetCursor(_isResizingColumn ? KumikoCursor.ResizeHorizontal : CursorFor(hit.Region, target));
         UpdateScrollBarHover(hit.Region, deviceType);
+        UpdateTooltipTarget(hit.Region, hit.RowIndex, hit.ColumnIndex, hit.Column, x, y, deviceType, dataSource); // KumikoInputController.Tooltip.cs (#344)
         if (_feedback.SetHover(deviceType == KumikoPointerDeviceType.Touch || _isResizingColumn ? FeedbackTarget.None : target,
                 x, y, scroll))
             Redraw();
@@ -1772,6 +1536,15 @@ public sealed partial class KumikoInputController
             // Inside the open editor the press stays the editor's: no menu over it, and nothing is committed
             if (_editSession is { IsEditing: true, ActiveEditor: { } editor } && editor.HitTest(e.X, e.Y))
             {
+                e.Handled = true;
+                return;
+            }
+
+            // With ShowTooltipOnLongPress the long press shows the tooltip of the cell or header, not the menu (#344)
+            if (TryShowTooltipOnLongPress(e, hit, dataSource))
+            {
+                RequestHaptic(KumikoHapticKind.LongPress, e.DeviceType);
+                _pressConsumedByContext = true;
                 e.Handled = true;
                 return;
             }

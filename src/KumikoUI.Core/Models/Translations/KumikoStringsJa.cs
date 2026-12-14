@@ -216,5 +216,11 @@ internal static class KumikoStringsJa
         FilterPanelOr = "{0} または {1}",
         FilterPanelNot = "({0}) ではない",
         AnnounceFiltersCleared = "すべてのフィルターをクリアしました",
+
+        // #369 conditional formatting
+        IconSetLow = "低",
+        IconSetMedium = "中",
+        IconSetHigh = "高",
+        AnnounceCellWithLevel = "{0}（{1}）",
     };
 }

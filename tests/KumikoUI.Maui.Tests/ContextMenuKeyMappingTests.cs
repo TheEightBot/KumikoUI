@@ -17,10 +17,10 @@ public class ContextMenuKeyMappingTests
     }
 
     [Fact]
-    public void Windows_ShiftF10_IsTheContextMenuKey_F10AloneIsNothing()
+    public void Windows_ShiftF10_IsTheContextMenuKey_F10AloneIsF10()
     {
         Assert.Equal(KumikoKey.ContextMenu, WindowsKeyInput.ToKumikoKey(WindowsKeyInput.F10, InputModifiers.Shift));
-        Assert.Equal(KumikoKey.None, WindowsKeyInput.ToKumikoKey(WindowsKeyInput.F10, InputModifiers.None));
+        Assert.Equal(KumikoKey.F10, WindowsKeyInput.ToKumikoKey(WindowsKeyInput.F10, InputModifiers.None));
     }
 
     [Fact]
@@ -44,6 +44,6 @@ public class ContextMenuKeyMappingTests
         Assert.Null(text);
         Assert.Equal(InputModifiers.Shift, modifiers);
 
-        Assert.Null(AndroidTextInputMapper.MapKeyCode(AndroidTextInputMapper.KeycodeF10, command: false));
+        Assert.Equal(KumikoKey.F10, AndroidTextInputMapper.MapKeyCode(AndroidTextInputMapper.KeycodeF10, command: false));
     }
 }

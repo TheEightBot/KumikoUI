@@ -53,6 +53,20 @@ public enum HostKey
     Y,
     /// <summary>The letter Z.</summary>
     Z,
+    /// <summary>The letter D (a letter that has no grid shortcut: bindable, #342).</summary>
+    D,
+    /// <summary>The letter W.</summary>
+    W,
+    /// <summary>The digit 1 on the main row.</summary>
+    Digit1,
+    /// <summary>The digit 0 on the main row.</summary>
+    Digit0,
+    /// <summary>F1.</summary>
+    F1,
+    /// <summary>F5.</summary>
+    F5,
+    /// <summary>F12.</summary>
+    F12,
 }
 
 /// <summary>
@@ -88,7 +102,7 @@ public static class KeyMappingTable
         { HostKey.F2, InputModifiers.None, KumikoKey.F2 },
         { HostKey.Menu, InputModifiers.None, KumikoKey.ContextMenu },
         { HostKey.F10, InputModifiers.Shift, KumikoKey.ContextMenu },
-        { HostKey.F10, InputModifiers.None, KumikoKey.None },
+        { HostKey.F10, InputModifiers.None, KumikoKey.F10 },
         { HostKey.A, InputModifiers.Control, KumikoKey.A },
         { HostKey.C, InputModifiers.Control, KumikoKey.C },
         { HostKey.F, InputModifiers.Control, KumikoKey.F },
@@ -96,5 +110,13 @@ public static class KeyMappingTable
         { HostKey.X, InputModifiers.Control, KumikoKey.X },
         { HostKey.Y, InputModifiers.Control, KumikoKey.Y },
         { HostKey.Z, InputModifiers.Control, KumikoKey.Z },
+        // ── Keys for key bindings (#342): letters and digits as shortcuts, function keys always ──
+        { HostKey.D, InputModifiers.Control, KumikoKey.D },
+        { HostKey.W, InputModifiers.Control, KumikoKey.W },
+        { HostKey.Digit0, InputModifiers.Control, KumikoKey.Digit0 },
+        { HostKey.Digit1, InputModifiers.Control, KumikoKey.Digit1 },
+        { HostKey.F1, InputModifiers.None, KumikoKey.F1 },
+        { HostKey.F5, InputModifiers.Shift, KumikoKey.F5 },
+        { HostKey.F12, InputModifiers.None, KumikoKey.F12 },
     };
 }

@@ -76,6 +76,83 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_VisibleTooltip_AllocatesNothing()
+    {
+        // A tooltip (#344) is laid out once when it opens; every frame after only draws it.
+        var grid = CreateGrid(featured: false);
+        var input = new KumikoUI.Core.Input.KumikoInputController { CellTooltipMode = KumikoUI.Core.Input.KumikoTooltipMode.Always };
+        grid.Renderer.InputController = input;
+        grid.Render(new NoOpDrawingContext());
+        input.HandlePointer(new KumikoUI.Core.Input.KumikoPointerEventArgs
+        {
+            X = 40, Y = 60, Action = KumikoUI.Core.Input.InputAction.Hover, Button = KumikoUI.Core.Input.PointerButton.None,
+        }, grid.Scroll, grid.Selection, grid.Style, grid.Source);
+        input.TooltipTimerElapsed();
+        grid.Render(new NoOpDrawingContext());
+        Assert.True(input.Tooltip.IsVisible);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+        Assert.True(input.Tooltip.IsVisible);
+    }
+
+    [Fact]
+    public void SteadyState_CellAndRowBorders_AllocateNothing()
+    {
+        // Borders (#400) are queued in a reused buffer and flushed after the grid lines
+        var grid = CreateGrid(featured: false);
+        var cellBorder = new KumikoCellStyle { BorderColor = new KumikoColor(200, 10, 10), BorderWidth = 2 };
+        var rowBorder = new KumikoRowStyle { BorderColor = new KumikoColor(10, 10, 200), BorderSides = KumikoBorderSides.Bottom };
+        grid.Style.CellStyleResolver = (item, col) => col.PropertyName == "Name" ? cellBorder : null;
+        grid.Style.RowStyleResolver = item => ((Row)item).Quantity % 2 == 0 ? rowBorder : null;
+        grid.Source.Columns[1].HeaderCellStyle = new KumikoCellStyle { BorderColor = new KumikoColor(0, 120, 0) };
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_EveryConditionalFormattingRule_AllocatesNothing()
+    {
+        // Rules (#369) read the value and text from the display text cache and the range from the column: nothing is
+        // allocated per cell, whatever the kind of rule
+        var grid = CreateGrid(featured: false);
+        var columns = grid.Source.Columns;
+        var quantity = columns.First(c => c.PropertyName == "Quantity");
+        var price = columns.First(c => c.PropertyName == "Price");
+        var ratio = columns.First(c => c.PropertyName == "Ratio");
+        var name = columns.First(c => c.PropertyName == "Name");
+
+        quantity.FormatRules.Add(new KumikoValueRule { Operator = KumikoRuleOperator.Greater, Value = "10", Style = new KumikoCellStyle { TextColor = new KumikoColor(200, 10, 10), BorderColor = new KumikoColor(0, 0, 0) } });
+        quantity.FormatRules.Add(new KumikoValueRule { Operator = KumikoRuleOperator.Between, Value = 2, Value2 = 5, ApplyToRow = true, Style = new KumikoCellStyle { BackgroundColor = new KumikoColor(250, 240, 200) } });
+        name.FormatRules.Add(new KumikoValueRule { Operator = KumikoRuleOperator.StartsWith, Value = "R", Style = new KumikoCellStyle { Font = new KumikoFont("Default", 14, bold: true) } });
+        price.FormatRules.Add(new KumikoColorScaleRule { MidColor = new KumikoColor(255, 235, 132) });
+        ratio.FormatRules.Add(new KumikoDataBarRule());
+        ratio.FormatRules.Add(new KumikoIconSetRule());
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_ValueFlashes_AllocateNothing()
+    {
+        // Flashing cells (#399): a frame with flashes running looks each cell up in a fixed array, and a frame without
+        // any pays one check per cell
+        var grid = CreateGrid(featured: false, notifying: true);
+        foreach (var column in grid.Source.Columns.Where(c => c.PropertyName == nameof(NotifyingRow.Quantity)))
+            column.ValueFlash = KumikoUI.Core.Models.KumikoValueFlashMode.UpDown;
+        var input = new KumikoUI.Core.Input.KumikoInputController { AnimationsEnabled = true };
+        grid.Renderer.InputController = input;
+        Assert.Equal(0, MeasureSteadyState(grid.Render)); // flashing columns, nothing flashing
+
+        for (int row = 0; row < 20; row++)
+            ((NotifyingRow)grid.Source.GetItem(row)).Quantity += row % 2 == 0 ? 1000 : -1000;
+        grid.Render(new NoOpDrawingContext());
+        Assert.True(input.Animations.FlashCount > 0);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+        Assert.True(input.Animations.FlashCount > 0);
+    }
+
+    [Fact]
     public void SteadyState_EmptyView_AllocatesNothing()
     {
         // The empty view (#326): no items, then every row filtered out, then drawn through a custom renderer.

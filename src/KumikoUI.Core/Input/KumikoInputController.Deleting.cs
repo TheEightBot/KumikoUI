@@ -124,17 +124,14 @@ public sealed partial class KumikoInputController
     }
 
     /// <summary>
-    /// Delete, or Command+Backspace, with <see cref="AllowDeleting"/> on, a writable grid and selected rows, deletes
-    /// them. Anything else is left to the page. Returns whether the key was taken.
+    /// The <see cref="KumikoKeyCommand.DeleteRows"/> command (Delete, or Command+Backspace, by default) with
+    /// <see cref="AllowDeleting"/> on, a writable grid and selected rows deletes them. Otherwise the key is left to the
+    /// page. Returns whether the key was taken.
     /// </summary>
     private bool TryHandleDeleteKey(
-        KumikoKeyEventArgs e, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
+        ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
-        bool isDeleteKey = e.Key == KumikoKey.Delete
-            ? e.Modifiers == InputModifiers.None
-            : e.Key == KumikoKey.Backspace && (e.Modifiers & InputModifiers.Meta) != 0 &&
-              (e.Modifiers & (InputModifiers.Shift | InputModifiers.Alt)) == 0;
-        if (!isDeleteKey || !AllowDeleting || GridReadOnly || selection.SelectedRows.Count == 0) return false;
+        if (!AllowDeleting || GridReadOnly || selection.SelectedRows.Count == 0) return false;
 
         DeleteItems(GetSelectedItemsInViewOrder(selection, dataSource), KumikoRowsDeleteTrigger.Key,
             scroll, selection, style, dataSource);

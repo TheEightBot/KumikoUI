@@ -132,6 +132,8 @@ public sealed partial class KumikoRenderer
                 : Math.Min(dataSource.RowCount - 1, Math.Max(lastRow,
                     rows.GetScrollRowAt(rows.GetScrollTop(lastRow + 1, style) - _slideShift, style)) + 1);
         dataSource.PrepareCellTextCache(f.FrozenRowCount, Math.Max(0, lastRow - firstRow + 1));
+        PrepareRules(dataSource); // conditional formatting (#369): column ranges and the columns with row rules
+        PrepareValueFlashes(dataSource, style); // #399: start the flashes queued since the last frame
         f.FirstRow = firstRow;
         f.LastRow = lastRow;
 

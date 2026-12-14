@@ -44,6 +44,8 @@
     <!-- Lets the test project check internal editing state, such as the editor the focus manager holds. -->
     <InternalsVisibleTo Include="KumikoUI.Core.Tests" />
     <InternalsVisibleTo Include="KumikoUI.SkiaSharp.Tests" />
+    <!-- The image exporter reads the row layout to size a row range (#402); it is not public API. -->
+    <InternalsVisibleTo Include="KumikoUI.SkiaSharp" />
     <!-- The hosts hand the input controller's popup manager to the renderer; neither is public API (#37). -->
     <InternalsVisibleTo Include="KumikoUI.Maui" />
     <InternalsVisibleTo Include="KumikoUI.Uno" />

@@ -110,7 +110,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 |---|---|---|
 | [`KumikoUI.Maui`](https://www.nuget.org/packages/KumikoUI.Maui) | `KumikoDataGrid` for .NET MAUI, `UseKumikoUI()`, `MauiActionButtonDefinition` | you build a .NET MAUI app |
 | [`KumikoUI.Uno`](https://www.nuget.org/packages/KumikoUI.Uno) | `KumikoDataGrid` for the Uno Platform (WinUI API), `UnoActionButtonDefinition`, `KumikoFonts` | you build an Uno Platform app |
-| [`KumikoUI.SkiaSharp`](https://www.nuget.org/packages/KumikoUI.SkiaSharp) | `SkiaDrawingContext`, `SkiaResourceCache`, `SkiaFontRegistrar`; `KumikoPdfExporter`, `ExportToPdfAsync` (new in 1.1) | you host the engine on your own SkiaSharp surface, or export to PDF (the host packages reference it) |
+| [`KumikoUI.SkiaSharp`](https://www.nuget.org/packages/KumikoUI.SkiaSharp) | `SkiaDrawingContext`, `SkiaResourceCache`, `SkiaFontRegistrar`; `KumikoPdfExporter`, `ExportToPdfAsync`, `KumikoImageExporter` (new in 1.1) | you host the engine on your own SkiaSharp surface, or export to PDF (the host packages reference it) |
 | [`KumikoUI.Core`](https://www.nuget.org/packages/KumikoUI.Core) | Data, layout, rendering, input and editing engine; models and themes; the `[KumikoGridItem]` source generator | always (the other packages reference it); it has no UI framework or SkiaSharp dependency |
 | [`KumikoUI.Export.Excel`](https://www.nuget.org/packages/KumikoUI.Export.Excel) | `KumikoXlsxExporter`, `ExportToExcelAsync` (new in 1.1) | you export the grid to Excel (`.xlsx`), see [Exporting](#exporting) |
 | [`KumikoUI.Data`](https://www.nuget.org/packages/KumikoUI.Data) | `KumikoDataTable`, `KumikoDataRowViewAccessorProvider` (new in 1.1) | you show `DataTable` data (a `DataView`), see [DataTable and DataView](#datatable-and-dataview) |
@@ -2170,6 +2170,25 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 
 Tab stops at every visible column that isn't read-only, whatever its type, unless the column sets `AllowTabStop="False"`. Tab and Shift+Tab never trap focus: with no current cell, or no further tab stop, the grid leaves the key unhandled and the host moves focus to the next control. The current cell is always scrolled fully into view, clear of the grouping panel, header, top summaries, frozen rows and columns, sticky group headers and the pinned footer. The filter popup and the column menu handle their own keys while they are open: in the menu, Up and Down move over the enabled items, Home and End go to the first and the last, a letter goes to the next item starting with it, Enter or Space chooses, and Escape, Tab or the Menu key closes it. The search panel handles its own keys while it has the keyboard (Enter and Shift+Enter: next and previous match; Escape: close).
 
+### Remapping keys
+
+Outside an edit, the keys above are a table: `KeyBindings` (on the grid and on `KumikoInputController`) maps a `KumikoShortcut` (a `KumikoKey` and its `InputModifiers`) to a `KumikoKeyCommand`. `KumikoKeyBindings.CreateDefault()` is the table the grid starts with, and behaves exactly as the fixed keys always did. A lookup is exact, so Shift+Enter and Enter are two entries (the default table lists every Shift, Control, Alt and Meta combination the grid ever accepted for a key); a change names only the combination it changes.
+
+```csharp
+// Enter moves right instead of opening the editor
+grid.KeyBindings[new KumikoShortcut(KumikoKey.Enter, InputModifiers.None)] = KumikoKeyCommand.MoveRight;
+
+// Escape no longer clears the selection: the key is left to the page
+grid.KeyBindings.Remove(new KumikoShortcut(KumikoKey.Escape, InputModifiers.None));
+
+// Ctrl+D selects all rows (letters, digits and F1 to F12 are keys too)
+grid.KeyBindings[new KumikoShortcut(KumikoKey.D, InputModifiers.Control)] = KumikoKeyCommand.SelectAll;
+```
+
+A shortcut bound to `KumikoKeyCommand.None` does nothing and is never used for typing; a shortcut that is not in the table is not a grid command, and a character typed with it still opens the editor (`Typing` trigger). `Remove` and `None` both leave the key unhandled, so the page can use it. A letter or a digit reaches the grid as a key only with Ctrl (Cmd on Apple keyboards) held; F1 to F12 always do. The commands and the keys do the same thing as before: `Activate` is Enter, `BeginEdit` F2, `ToggleSelection` Space, `DeleteRows` Delete (it still needs `AllowDeleting`), `OpenContextMenu` the Menu key.
+
+`PreviewKeyDown` (and, on both hosts, `PreviewKeyDownCommand`) is raised for every key press, after an open popup had its chance and before the cell editor and the grid: `KumikoPreviewKeyEventArgs` has the `Key`, `Character`, `Modifiers`, `IsEditing`, `CurrentCell` and the `Command` the grid would run (`None` for an unbound key and while editing). Set `Handled` to take the key: the grid and the editor never see it, and the host reports it handled. The arguments are one reused instance, so read them during the event. The editor's own keys (caret movement and the Enter, Escape and Tab rules of an open edit) are not remappable; intercept them in `PreviewKeyDown`. Take care when removing navigation keys: without them the grid can be unusable without a pointer. Remapping changes no screen-reader announcement. The Events page of both sample apps logs `PreviewKeyDown` and binds Ctrl+D.
+
 ### Keys per platform
 
 Each host captures the keyboard through a native input view, and that decides which keys arrive: a hidden `TextBox` on Uno, a `UITextInput` responder on MAUI for iOS and Mac Catalyst, an input view on MAUI for Android, and the grid's own platform view on MAUI for Windows. This table is derived from the host code (`KumikoUI.Uno/Input/InputMapping.cs`, `KumikoUI.Maui/KeyInputResponder.cs`, `KumikoUI.Maui/AndroidTextInputMapper.cs` and `KumikoUI.Maui/Input/WindowsKeyInput.cs`); the device results are in [docs/maui-verification.md](docs/maui-verification.md) and [docs/uno/verification.md](docs/uno/verification.md).
@@ -2195,6 +2214,27 @@ The MAUI control drives the editors through `ITextInputSession` on every platfor
 
 To keep the edited cell visible above the soft keyboard on Android, set the activity's `WindowSoftInputMode` ([docs/TEXT-INPUT.md](docs/TEXT-INPUT.md#android)).
 
+### Tooltips
+
+Text that does not fit its cell or header can show in full in a tooltip, drawn by the grid itself (so it looks the same on every head) over the cells and under any popup. It is off by default.
+
+```xml
+<dg:KumikoDataGrid CellTooltipMode="WhenTruncated" HeaderTooltipMode="WhenTruncated" TooltipDelay="600" ShowTooltipOnLongPress="True" />
+```
+
+`CellTooltipMode` and `HeaderTooltipMode` are `Never` (the default), `WhenTruncated` (only when the text is cut off: wider than the cell, or more lines than the row shows in a wrapping column, or wider than the header's room) or `Always`. The tooltip shows after a mouse or pen has rested on the cell for `TooltipDelay` milliseconds, wraps at `KumikoStyle.TooltipMaxWidth`, and stays inside the viewport. A press, a key, the wheel or a scroll, an open popup or an edit on the cell hides it, and Escape closes it before it clears the selection. A finger does not hover; with `ShowTooltipOnLongPress` a long press shows it in place of the context menu and lifting the finger hides it.
+
+A column can override the grid and give other text:
+
+```csharp
+column.TooltipMode = KumikoTooltipMode.Always;                       // overrides CellTooltipMode for this column
+column.TooltipSelector = item => ((Order)item).Notes;                // the tooltip text; null or empty shows none
+column.HeaderTooltip = "Net of returns";                             // the header's tooltip, instead of its text
+grid.TooltipOpening += (s, e) => { if (e.RowIndex == 0) e.Cancel = true; };   // or replace e.Text
+```
+
+`KumikoStyle.TooltipBackgroundColor`, `TooltipTextColor`, `TooltipFont` and `TooltipMaxWidth` style it; the built-in themes set the colors.
+
 ### Copying rows
 
 Ctrl/Cmd+C copies the selected rows to the clipboard as tab-separated text that Excel and other spreadsheets paste into cells: one line per row, the visible columns in their on-screen order, values formatted as the cells show them. Set `ClipboardCopyIncludesHeaders` to start the text with a row of column headers. Copy, cut, paste and select-all also work inside cell editors and the filter popup's search box. A cut deletes the text only after the clipboard accepted it. The on-screen keyboard has no Ctrl key, so for touch turn on the [row menu](#row-menu): a long press on a row offers Copy and Copy with headers. Copy with headers always writes the header row, whatever `ClipboardCopyIncludesHeaders` says, and both produce the text Ctrl/Cmd+C would.
@@ -2208,6 +2248,8 @@ kumiko.ClipboardCopyIncludesHeaders = true;
 ---
 
 ## Exporting
+
+To capture what the grid looks like rather than its data, see [Exporting an image](#exporting-an-image).
 
 `KumikoSource` exports what the grid shows to CSV with one call. The exporter writes to any `Stream` (it never closes it, and the stream need not be seekable), so the app decides where the bytes go: a file the user picks, a share sheet, an HTTP response. Call it on the UI thread: the rows are copied there, and the values are then read and written on a thread-pool thread, with cancellation and progress:
 
@@ -2289,6 +2331,25 @@ if (kumiko.CanPrint)
 ```
 
 iOS and Mac Catalyst print through `UIPrintInteractionController`, Android through `PrintManager`, Windows (MAUI and the Uno WinAppSDK head) through WinUI printing with each page rasterized, and the Uno WebAssembly head through the browser's print dialog. The Uno desktop head has no print API common to its systems: `CanPrint` is false there and `PrintAsync` returns `NotSupported` rather than throwing, unless you assign your own `IKumikoPrintService` to `PrintService`. Both hosts also have a `PrintCommand` for a toolbar button. See [docs/EXPORT.md](docs/EXPORT.md#printing).
+
+### Exporting an image
+
+To paste what the grid shows into a chat, an email or a bug report, render it to a PNG with `ExportToImageAsync` on the grid (#402). Unlike the CSV, Excel and PDF exports, which write the data, this draws the grid itself, through the renderer the screen uses, so colors, fonts, conditional formatting, borders and images are what the user sees.
+
+```csharp
+using KumikoUI.SkiaSharp.Export;
+
+await using var file = File.Create(path);
+await kumiko.ExportToImageAsync(file, new KumikoImageExportOptions
+{
+    Scope = KumikoImageExportScope.RowRange, FirstRow = 20, RowCount = 15, // header and rows 20 to 34
+    Scale = 2,                                                              // twice the logical size, for a sharp image
+});
+```
+
+`Scope` is `Viewport` (the default: the control's size at its scroll offsets), `AllRows` (the group panel, header, top summaries, every row, bottom summaries and all visible columns, no scrolling) or `RowRange` (header, top summaries, the rows, bottom summaries; frozen rows stay at the top as they do on screen). With no options, the image is the viewport at the display's density. `IncludeSelection` draws the selection and the current cell; by default nothing is selected in the image. `MaxPixelSize` (16384 on a side) and `MaxPixels` (40 million) make a request that is too big, such as 100,000 rows with `AllRows`, throw an `ArgumentException` before anything is drawn or written. Call it on the UI thread: the image is drawn there and the PNG is encoded on a pool thread. The stream is not closed and need not be seekable. The export leaves the grid unchanged (no selection, focus or scroll change, no announcement), and cells whose images have not finished loading draw their placeholder.
+
+Without a control, `KumikoImageExporter.ExportToImageAsync(source, style, stream, options, imageResolver)` does the same from a `KumikoSource` and a `KumikoStyle`; the options then carry the viewport (`ViewportWidth`, `ViewportHeight`, `OffsetX`, `OffsetY`) and the `SelectionModel` that the control fills in. Saving or sharing the file is up to the app (the sample app's Export page shares it).
 
 ---
 
@@ -2384,6 +2445,43 @@ kumiko.GridStyle = style;
 
 `KumikoCellStyle` has `BackgroundColor`, `TextColor`, `Font`, `Padding` and `TextAlignment`; `KumikoRowStyle` has `BackgroundColor`, `TextColor` and `Font` (a row's height comes from `RowHeightMode` and `RowHeightResolver`, see [Row height](#row-height)). Every member is nullable, and null means "no override". A cell's style is composed from the cell resolver, then the column's `CellStyle`, then `ReadOnlyCellStyle` for a [read-only cell](#read-only-cells), then the row resolver's text color and font, then the grid style; the row resolver's background is drawn behind unselected rows. Resolvers run for every visible cell on every frame, so return cached instances rather than allocating new ones where you can.
 
+**Borders (#400).** Both style types also take a border: `BorderColor` (null draws none), `BorderWidth` (pixels, default 1) and `BorderSides` (`KumikoBorderSides`, flags `Left`, `Top`, `Right`, `Bottom`, `All`; default `All`). It is drawn inside the cell (or the row's cells), above the grid lines and under the current cell's border, so it is useful for a box around a cell that needs review, a thick line under a total row, a separator after every fifth row or a left accent bar on flagged rows. A row's `Left` and `Right` are the ends of the whole row, also with frozen columns. A column's `HeaderCellStyle` border outlines its header cell. The members merge like the others: the cell resolver's, then the column's.
+
+```csharp
+style.RowStyleResolver = item => item is Employee { IsTotal: true }
+    ? new KumikoRowStyle { BorderColor = KumikoColor.Black, BorderWidth = 2, BorderSides = KumikoBorderSides.Top }
+    : null;
+style.CellStyleResolver = (item, column) => column.PropertyName == "Salary" && item is Employee { NeedsReview: true }
+    ? new KumikoCellStyle { BorderColor = new KumikoColor(204, 26, 26) }
+    : null;
+```
+
+### Conditional formatting
+
+Rules, color scales, data bars and icon sets are declared once per column in `KumikoColumn.FormatRules`, in XAML or in code, and need no `CellStyleResolver` lambda (#369):
+
+```xml
+<core:KumikoColumn Header="Salary" PropertyName="Salary" ColumnType="Numeric">
+    <core:KumikoColumn.FormatRules>
+        <core:KumikoValueRule Operator="Greater" Value="100000">
+            <core:KumikoValueRule.Style><core:KumikoCellStyle TextColor="#CC1A1A" /></core:KumikoValueRule.Style>
+        </core:KumikoValueRule>
+        <core:KumikoColorScaleRule MinColor="#F8696B" MidColor="#FFEB84" MaxColor="#63BE7B" />
+    </core:KumikoColumn.FormatRules>
+</core:KumikoColumn>
+```
+
+| Rule | What it does |
+|---|---|
+| `KumikoValueRule` | Applies its `Style` (any `KumikoCellStyle` member: colors, font, padding, alignment, border) to the cells whose value matches `Operator` (`Equal`, `NotEqual`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Between`, `Contains`, `StartsWith`, `EndsWith`, `IsBlank`, `IsNotBlank`) against `Value` (and `Value2` for `Between`, both ends included), or whose value `Predicate` accepts (code only; it wins over the operator). A `Value` written as text in XAML is converted to the cell's type once (numbers, dates, times, booleans, enums), with the invariant culture; text operators compare the cell's display text with the grid's culture, ignoring case. `ApplyToRow` styles the whole row (background, text color, font, border) instead of the cell |
+| `KumikoColorScaleRule` | Colors the background of numeric cells from `MinColor` through the optional `MidColor` to `MaxColor`, between the column's lowest and highest value in the view (or `Minimum` and `Maximum`) |
+| `KumikoDataBarRule` | Draws a `FillColor` bar behind the text, as long as the value's place between the lowest and the highest value |
+| `KumikoIconSetRule` | Draws a three-level icon (`Arrows3`, `Circles3`, `Flags3`) in front of the text; `Thresholds` (default 33 and 67) are percentages of the range, `ShowValue` false leaves out the text. The level is also announced to screen readers after the cell's text ("Low", "Medium" or "High", in the grid's language) |
+
+Rules run in order for each cell; the first rule that sets a style member wins it, and `StopIfTrue` ends the evaluation for the cell once that rule applied. Cells that are not numbers get no scale, bar or icon. The style of a cell, strongest first: `CellStyleResolver`, the column's rules, the column's `CellStyle`, the row's style (`RowStyleResolver`, then the `ApplyToRow` rules), the grid's style. A rule's background is drawn like a resolver's: over the row's own background, selection included, so a selected cell with a rule background shows the rule's color; text color rules apply to selected cells too. A high-contrast theme can set `KumikoStyle.DisableConditionalColors` to turn scales and bars off while value rules and icons stay.
+
+The lowest and highest value of a column that has a scale, bar or icon set without explicit bounds is computed over the rows of the view once whenever the content changed (a new view, a collection or item change), never per frame, and the frames in between read the stored numbers. A column without such a rule is never scanned. Evaluation allocates nothing per cell. Conditional formatting is not exported (the Excel export keeps the column's static styles) and does not apply to group header, summary and table summary rows.
+
 ### KumikoStyle reference
 
 Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value in the Light theme (the default). `KumikoTheme.CreateDark()` and `CreateHighContrast()` change the colors. Sizes are in device-independent pixels. `Version` (read-only) counts changes; the renderer rebuilds its paints only when the style instance or its `Version` changes.
@@ -2413,6 +2511,13 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `SortIndicatorColor` | `KumikoColor` | 100, 100, 100 | Sort arrow in the header |
 | `CurrentCellBorderColor` | `KumikoColor` | 0, 120, 215 | Border of the current cell |
 | `CurrentCellBorderWidth` | `float` | 2 | Width of the current cell border |
+| `TooltipBackgroundColor`, `TooltipTextColor` | `KumikoColor` | `(50, 50, 50)`, white | Background and text of the drawn tooltip ([Tooltips](#tooltips)) |
+| `TooltipFont` | `KumikoFont` | `Default 12` | Font of the tooltip text |
+| `TooltipMaxWidth` | `float` | 320 | Widest a tooltip gets before its text wraps (never wider than the viewport) |
+| `ValueFlashColor` | `KumikoColor` | 0, 120, 215, 90 | Flash of a cell whose value changed (`KumikoColumn.ValueFlash` `Changed`, and `UpDown` for values that are not numbers); the alpha is the strength at the start ([Flashing changed values](#flashing-changed-values)) |
+| `ValueFlashUpColor`, `ValueFlashDownColor` | `KumikoColor` | translucent green, translucent red | Flash of a number that rose or fell (`UpDown`) |
+| `ValueFlashDurationMs` | `float` | 600 | How long a flash takes to fade out; 0 or less shows none |
+| `DisableConditionalColors` | `bool` | false | Turns color scales and data bars off (value rules and icon sets stay), for contrast themes ([Conditional formatting](#conditional-formatting)) |
 | `AccentColor` | `KumikoColor` | 0, 120, 215 | Accent for interactive elements such as check marks |
 | `SearchHighlightColor` | `KumikoColor` | 255, 214, 0, 110 | Behind the text that matches the grid-wide search ([Searching](#searching)) |
 | `SearchCurrentHighlightColor` | `KumikoColor` | 255, 140, 0, 170 | Behind the search match in the current cell |
@@ -3703,6 +3808,16 @@ var style = kumiko.GridStyle;
 style.BusyIndicatorKind = KumikoBusyIndicatorKind.Overlay;
 kumiko.GridStyle = style; // assigning the edited style repaints
 ```
+
+### Flashing changed values
+
+Set `KumikoColumn.ValueFlash` to `Changed` or `UpDown` to flash a cell briefly when an item changes the value it shows (#399). The items must implement `INotifyPropertyChanged`; only cells on screen flash, so scrolling never shows stale flashes, and a value the grid's own editor wrote does not flash.
+
+```xml
+<core:KumikoColumn Header="Price" PropertyName="Price" ColumnType="Numeric" ValueFlash="UpDown" />
+```
+
+`Changed` flashes with `KumikoStyle.ValueFlashColor`; `UpDown` flashes a number green (`ValueFlashUpColor`) when it rose and red (`ValueFlashDownColor`) when it fell, and anything else like `Changed`. The flash fades out over `ValueFlashDurationMs` (600), is drawn over the cell's background and under its content, follows the item when the change moves its row (sort, group) and restarts on a repeat change. At most 256 cells flash at once; beyond that the oldest end early. Nothing flashes when animations are off (`KumikoStyle.EnableAnimations` or the host's reduced-motion setting), and a flash is visual only: it adds no screen reader announcement, and color is not the only cue since the new text is read as before. Rendering allocates nothing, with or without flashes running.
 
 ---
 

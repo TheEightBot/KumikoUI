@@ -403,6 +403,9 @@ public sealed partial class KumikoRenderer : IDisposable
         editSession?.DrawEditor(ctx);
         _inputController?.DrawFilterRowEditor(ctx, scroll, style, dataSource); // #343
 
+        // A tooltip (#344) is over the cells and under the popups
+        PaintTooltip(ctx, dataSource, scroll, style);
+
         // Draw any popups (filter, etc.) on top of everything
         popupManager?.DrawPopups(ctx);
 
@@ -464,27 +467,32 @@ public sealed partial class KumikoRenderer : IDisposable
 
 
     /// <summary>
-    /// The style of one cell: the cell resolver's values over the column's <see cref="KumikoColumn.CellStyle"/>,
-    /// then the read-only style of a locked cell (#358), with the row resolver's text color and font under all. With no resolver override this is the column's
-    /// own style; otherwise the values are composed into one instance reused for every cell, so the column's
+    /// The style of one cell, strongest first: the cell resolver's values, the column's format rules (#369), the
+    /// column's <see cref="KumikoColumn.CellStyle"/>, the read-only style of a locked cell (#358), then the row's text
+    /// color and font. With none of the others this is the column's own style; otherwise the values are composed into one instance reused for every cell, so the column's
     /// style and the resolvers' results (which may be shared or cached) are never modified. It is valid only
     /// while the cell is drawn.
     /// </summary>
-    private KumikoCellStyle? ResolveCellStyle(KumikoStyle style, KumikoColumn col, object? dataItem, KumikoRowStyle? rowStyle)
+    private KumikoCellStyle? ResolveCellStyle(KumikoStyle style, KumikoColumn col, object? dataItem, KumikoRowStyle? rowStyle,
+        KumikoCellStyle? ruleStyle = null)
     {
         var columnStyle = col.CellStyle;
         var cellStyle = style.CellStyleResolver != null && dataItem != null ? style.CellStyleResolver(dataItem, col) : null;
         var lockedStyle = ResolveReadOnlyStyle(dataItem, col);
         bool rowOverrides = rowStyle != null && (rowStyle.TextColor != null || rowStyle.Font.HasValue);
-        if (cellStyle == null && lockedStyle == null && !rowOverrides)
+        if (cellStyle == null && ruleStyle == null && lockedStyle == null && !rowOverrides)
             return columnStyle;
 
+        // In the documented order; README, "Conditional formatting", lists it too
         var effective = _effectiveCellStyle;
-        effective.BackgroundColor = cellStyle?.BackgroundColor ?? columnStyle?.BackgroundColor ?? lockedStyle?.BackgroundColor;
-        effective.TextColor = cellStyle?.TextColor ?? columnStyle?.TextColor ?? lockedStyle?.TextColor ?? rowStyle?.TextColor;
-        effective.Font = cellStyle?.Font ?? columnStyle?.Font ?? lockedStyle?.Font ?? rowStyle?.Font;
-        effective.Padding = cellStyle?.Padding ?? columnStyle?.Padding ?? lockedStyle?.Padding;
-        effective.TextAlignment = cellStyle?.TextAlignment ?? columnStyle?.TextAlignment ?? lockedStyle?.TextAlignment;
+        effective.BackgroundColor = cellStyle?.BackgroundColor ?? ruleStyle?.BackgroundColor ?? columnStyle?.BackgroundColor ?? lockedStyle?.BackgroundColor;
+        effective.TextColor = cellStyle?.TextColor ?? ruleStyle?.TextColor ?? columnStyle?.TextColor ?? lockedStyle?.TextColor ?? rowStyle?.TextColor;
+        effective.Font = cellStyle?.Font ?? ruleStyle?.Font ?? columnStyle?.Font ?? lockedStyle?.Font ?? rowStyle?.Font;
+        effective.Padding = cellStyle?.Padding ?? ruleStyle?.Padding ?? columnStyle?.Padding ?? lockedStyle?.Padding;
+        effective.TextAlignment = cellStyle?.TextAlignment ?? ruleStyle?.TextAlignment ?? columnStyle?.TextAlignment ?? lockedStyle?.TextAlignment;
+        effective.BorderColor = cellStyle?.BorderColor ?? ruleStyle?.BorderColor ?? columnStyle?.BorderColor ?? lockedStyle?.BorderColor;
+        effective.BorderWidth = cellStyle?.BorderWidth ?? ruleStyle?.BorderWidth ?? columnStyle?.BorderWidth ?? lockedStyle?.BorderWidth;
+        effective.BorderSides = cellStyle?.BorderSides ?? ruleStyle?.BorderSides ?? columnStyle?.BorderSides ?? lockedStyle?.BorderSides;
         return effective;
     }
 
@@ -656,6 +664,9 @@ public sealed partial class KumikoRenderer : IDisposable
             DrawCurrentCellBorder(ctx, cols, scroll, selection, style, mode, frozenWidth, dataSource, topSummaryHeight, frozenRowCount);
         DrawGridLines(ctx, cols, firstRow, lastRow, scroll, style, dataSource.RowCount, mode, frozenWidth, dataSource,
             topSummaryHeight, frozenRowCount, rightFrozenLeft, rightFrozenWidth);
+        // Cell and row borders (#400) go over the grid lines; the current cell's border is drawn again over them
+        if (FlushBorders(ctx) && currentInBand)
+            DrawCurrentCellBorder(ctx, cols, scroll, selection, style, mode, frozenWidth, dataSource, topSummaryHeight, frozenRowCount);
     }
 
     /// <summary>
@@ -766,6 +777,9 @@ public sealed partial class KumikoRenderer : IDisposable
             if (OverlayFor(HitRegion.HeaderCell, -1, columnIndex, -1) is { } headerOverlay)
                 ctx.FillRect(headerRect, headerOverlay);
 
+            if (hStyle?.BorderColor != null) // #400
+                DrawHeaderBorder(ctx, hStyle, headerRect);
+
             if (col.ColumnType == KumikoColumnType.Selection)
             {
                 DrawSelectionHeader(ctx, headerRect, style); // the check-all box, no text
@@ -848,6 +862,7 @@ public sealed partial class KumikoRenderer : IDisposable
             // Resolve conditional row style
             object dataItem = dataSource.GetItem(row);
             KumikoRowStyle? dynamicRowStyle = style.RowStyleResolver?.Invoke(dataItem);
+            dynamicRowStyle = ApplyRowRules(dynamicRowStyle, row, dataItem, dataSource); // #369
 
             bool isFrozenLeft = freezeMode == ColumnFreezeMode.Left;
             bool isSelected = selection.IsRowSelected(row);
@@ -887,6 +902,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
             DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
                 isSelected, editSession);
+            QueueRowBorder(dynamicRowStyle, visibleCols, scroll, freezeMode, rowY, rowHeight); // #400
         }
     }
 
@@ -914,8 +930,18 @@ public sealed partial class KumikoRenderer : IDisposable
         {
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
 
-            // The column's style with the resolvers' overrides, never written into either
-            var colCellStyle = ResolveCellStyle(style, col, dataItem, dynamicRowStyle);
+            // A selection column has no value: its box shows whether the row is selected
+            object? value = null;
+            string displayText = col.ColumnType == KumikoColumnType.Selection
+                ? string.Empty
+                : dataSource.GetCachedCellText(row, dataItem, col, out value);
+
+            // The column's format rules (#369), then the column's style with the resolvers' overrides, never written into either
+            var outcome = default(RuleOutcome);
+            var ruleStyle = col.FormatRuleCount > 0 && col.ColumnType != KumikoColumnType.Selection
+                ? EvaluateCellRules(col, value, displayText, dataSource, style, ref outcome)
+                : null;
+            var colCellStyle = ResolveCellStyle(style, col, dataItem, dynamicRowStyle, ruleStyle);
 
             float cellPadding = colCellStyle?.Padding ?? style.CellPadding;
 
@@ -926,6 +952,9 @@ public sealed partial class KumikoRenderer : IDisposable
                 ctx.FillRect(new KumikoRect(screenX, rowY, col.Width, rowHeight), _cellBackground);
             }
 
+            if (outcome.HasBar) DrawDataBar(ctx, screenX, rowY, col.Width, rowHeight, in outcome);
+            if (_flashes != null) DrawValueFlash(ctx, dataItem, col, screenX, rowY, col.Width, rowHeight); // #399
+
             var cellRect = new KumikoRect(
                 screenX + cellPadding,
                 rowY,
@@ -935,6 +964,18 @@ public sealed partial class KumikoRenderer : IDisposable
                 cellRect = DrawTreeExpander(ctx, dataSource, row, origIdx, col, cellRect,
                     new KumikoRect(screenX, rowY, col.Width, rowHeight), colCellStyle, style, isSelected);
 
+            if (outcome.HasIcon && !(editSession != null && editSession.IsCellBeingEdited(row, origIdx)))
+            {
+                // The icon sits in front of the text, which gives up the room (or is left out)
+                DrawRuleIcon(ctx, outcome.IconSet, outcome.IconLevel, cellRect.X, rowY, rowHeight);
+                float shift = Math.Min(IconSpace(rowHeight), Math.Max(0f, cellRect.Width));
+                cellRect = new KumikoRect(cellRect.X + shift, cellRect.Y, cellRect.Width - shift, cellRect.Height);
+                if (!outcome.ShowValue) displayText = string.Empty;
+            }
+
+            if (colCellStyle?.BorderColor != null) // #400: flushed over the grid lines
+                QueueBorder(colCellStyle, new KumikoRect(screenX, rowY, col.Width, rowHeight));
+
             // Skip rendering content for the cell being edited (editor draws on top)
             if (editSession != null && editSession.IsCellBeingEdited(row, origIdx))
                 continue;
@@ -942,12 +983,6 @@ public sealed partial class KumikoRenderer : IDisposable
 
             var renderer = col.CustomCellRenderer ?? GetCellRenderer(col.ColumnType);
             TrackInteractive(renderer);
-            // A selection column has no value: its box shows whether the row is selected
-            object? value = null;
-            string displayText = col.ColumnType == KumikoColumnType.Selection
-                ? string.Empty
-                : dataSource.GetCachedCellText(row, dataItem, col, out value);
-
             var cell = new CellRenderContext(cellRect, row, value, displayText, col, style, colCellStyle, isSelected,
                 _paintCache,
                 isContext ? TreeContextPaint(colCellStyle, style, isSelected) : _paintCache.CellTextPaint(colCellStyle, style, isSelected),
@@ -995,6 +1030,7 @@ public sealed partial class KumikoRenderer : IDisposable
             // Resolve conditional row style
             object dataItem = dataSource.GetItem(row);
             KumikoRowStyle? dynamicRowStyle = style.RowStyleResolver?.Invoke(dataItem);
+            dynamicRowStyle = ApplyRowRules(dynamicRowStyle, row, dataItem, dataSource); // #369
 
             bool isSelected = selection.IsRowSelected(row);
             bool isFocused = hasCurrentRow && row == currentRow;
@@ -1026,6 +1062,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
             DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
                 isSelected, editSession);
+            QueueRowBorder(dynamicRowStyle, visibleCols, scroll, freezeMode, rowY, rowHeight); // #400
 
             // The row fill covers the grid lines drawn before it, so a frozen row gets its own
             if (style.ShowHorizontalGridLines)
@@ -1033,6 +1070,8 @@ public sealed partial class KumikoRenderer : IDisposable
                 float lineY = rowY + rowHeight;
                 ctx.DrawLine(0, lineY, scroll.ViewportWidth, lineY, _paintCache.GridLine);
             }
+
+            FlushBorders(ctx); // #400: over the row's own grid line
         }
     }
 

@@ -216,5 +216,11 @@ internal static class KumikoStringsKo
         FilterPanelOr = "{0} 또는 {1}",
         FilterPanelNot = "({0}) 아님",
         AnnounceFiltersCleared = "모든 필터를 지웠습니다",
+
+        // #369 conditional formatting
+        IconSetLow = "낮음",
+        IconSetMedium = "보통",
+        IconSetHigh = "높음",
+        AnnounceCellWithLevel = "{0} ({1})",
     };
 }

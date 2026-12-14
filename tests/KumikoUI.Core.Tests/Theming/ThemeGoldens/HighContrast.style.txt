@@ -24,6 +24,7 @@ CheckBoxBorderColor = null
 ColumnResizeGripWidth = 12
 CurrentCellBorderColor = KumikoColor(255, 255, 0, 255)
 CurrentCellBorderWidth = 3
+DisableConditionalColors = False
 EditingRowIndicatorColor = KumikoColor(255, 255, 0, 255)
 EmptyViewFont = null
 EmptyViewTextColor = KumikoColor(255, 255, 255, 255)
@@ -135,5 +136,13 @@ SummaryRowHeight = 36
 SummaryRowLabelColor = KumikoColor(0, 255, 255, 255)
 SummaryRowLabelFont = Default 12 bold=False italic=False
 SummaryRowTextColor = KumikoColor(255, 255, 255, 255)
+TooltipBackgroundColor = KumikoColor(255, 255, 255, 255)
+TooltipFont = Default 12 bold=False italic=False
+TooltipMaxWidth = 320
+TooltipTextColor = KumikoColor(0, 0, 0, 255)
 TouchColumnResizeGripWidth = 24
+ValueFlashColor = KumikoColor(255, 255, 0, 150)
+ValueFlashDownColor = KumikoColor(255, 90, 90, 150)
+ValueFlashDurationMs = 600
+ValueFlashUpColor = KumikoColor(0, 255, 0, 150)
 VerticalScrollBarVisibility = Auto

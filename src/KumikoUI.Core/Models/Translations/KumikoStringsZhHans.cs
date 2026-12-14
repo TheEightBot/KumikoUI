@@ -216,5 +216,11 @@ internal static class KumikoStringsZhHans
         FilterPanelOr = "{0} 或 {1}",
         FilterPanelNot = "非 ({0})",
         AnnounceFiltersCleared = "已清除所有筛选器",
+
+        // #369 conditional formatting
+        IconSetLow = "低",
+        IconSetMedium = "中",
+        IconSetHigh = "高",
+        AnnounceCellWithLevel = "{0}（{1}）",
     };
 }

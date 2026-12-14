@@ -82,6 +82,9 @@
                          ShowFrameStats="{Binding IsChecked, Source={x:Reference frameStatsCheck}}"
                          AllowSearchPanel="True"
                          AllowZoomGestures="True"
+                         CellTooltipMode="WhenTruncated"
+                         HeaderTooltipMode="WhenTruncated"
+                         ShowTooltipOnLongPress="True"
                          SearchChanged="OnSearchChanged"
                          AllowSorting="True"
                          AllowFiltering="True"
@@ -111,6 +114,7 @@
                 <core:KumikoColumn Header="Value"
                                      PropertyName="Value"
                                      Width="100"
+                                     ValueFlash="UpDown"
                                      Format="N2"
                                      ColumnType="Numeric"
                                      TextAlignment="Right" />
