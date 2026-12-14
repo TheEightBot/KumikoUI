@@ -5,6 +5,7 @@ import { existsSync, openSync, readdirSync, statSync, writeFileSync } from 'node
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { EmulatorTouch } from './emulator-touch.mjs';
 import { sleep, until, Unavailable } from './harness.mjs';
 import { AppSocket, DriverSocket, freePort } from './socket.mjs';
 
@@ -27,9 +28,10 @@ class Android {
   command = 'Control';
   narrow = true;
   wheelPixelsPerNotch = 100;
-  can = new Set(['touch', 'pinch', 'mouse', 'wheel', 'keyboard', 'hardwareKeys', 'clipboard', 'ime', 'softKeyboard', 'theme', 'textSize',
+  can = new Set(['touch', 'pinch', 'mouse', 'keyboard', 'hardwareKeys', 'clipboard', 'ime', 'softKeyboard', 'theme', 'textSize',
     'platformTree', 'cells', 'identity', 'platformActions', 'announce', 'speech']);
   reasons = {
+    wheel: 'Uno 7.0.65 raises no PointerWheelChanged on Android: its pointer source drops ACTION_SCROLL as an unsupported event',
     contrast: 'Android has no high-contrast setting that an app can read',
     cursor: 'the grid sets no pointer shape that the system would tell about on Android',
     windowSize: 'a change of the display density restarts the app\'s activity on Android, so there is no running page to look at',
@@ -78,6 +80,7 @@ class Android {
     await this.shell('settings put global stay_on_while_plugged_in 7; svc power stayon true; input keyevent WAKEUP; wm dismiss-keyguard');
     await this.quietly('ime reset; cmd uimode night no; settings put system font_scale 1.0; settings delete secure enabled_accessibility_services');
     await this.startDriver();
+    this.touchscreen = new EmulatorTouch(Number(this.serial.split('-')[1]) + 3000);
     await this.launch();
   }
 
@@ -100,7 +103,7 @@ class Android {
     const port = [...Array(40).keys()].map(i => 5680 - 2 * i).find(p => !stdout.includes(`emulator-${p}`));
     const log = openSync(join(this.out ?? '.', 'emulator.log'), 'w');
     console.log(`starting the emulator ${AVD} on port ${port}`);
-    this.emulator = spawn(emulator, ['-avd', AVD, '-port', String(port), '-no-window', '-no-audio', '-no-snapshot', '-no-boot-anim', '-gpu', 'host'],
+    this.emulator = spawn(emulator, ['-avd', AVD, '-port', String(port), '-no-window', '-no-audio', '-no-snapshot', '-no-boot-anim', '-gpu', 'host', '-grpc', String(port + 3000)],
       { stdio: ['ignore', log, log] });
     this.serial = `emulator-${port}`;
     await until('the emulator has booted', async () => {
@@ -155,6 +158,7 @@ class Android {
     this.socket?.close();
     await this.automation?.request({ command: 'quit' }).catch(() => {});
     this.automation?.close();
+    this.touchscreen?.close();
     if (!this.serial) return;
     for (const port of [this.driverPort, this.appPort]) if (port) await this.adb(['forward', '--remove', `tcp:${port}`]).catch(() => {});
     await this.quietly(`am force-stop ${PACKAGE}; am force-stop ${DRIVER}`);
@@ -191,7 +195,7 @@ class Android {
     const paths = fingers.map(f => [...f, ...(before ? [[end + restMs, f.at(-1)[1], f.at(-1)[2]]] : [])].map(([ms, x, y]) => [ms, x * this.density, y * this.density]));
     const done = this.driver('gesture', { fingers: paths });
     if (before) {
-      await sleep(end);
+      await sleep(end + 700);
       try { await before(); } finally { await done; }
     }
     await done;
@@ -207,8 +211,11 @@ class Android {
     return this.gesture([path], { before, restMs: 3000 });
   }
 
+  /** Two fingers, on the emulator's own touchscreen. */
   pinch(x, y, from, to, { dx = 0, dy = 0, before } = {}) {
-    return this.gesture([-1, 1].map(side => [[0, x + side * from / 2, y], [400, x + dx + side * to / 2, y + dy], [600, x + dx + side * to / 2, y + dy]]), { before, restMs: 2000 });
+    const px = value => value * this.density;
+    return this.touchscreen.gesture([-1, 1].map(side =>
+      [[0, px(x + side * from / 2), px(y)], [100, px(x + side * from / 2), px(y)], [700, px(x + dx + side * to / 2), px(y + dy)], [900, px(x + dx + side * to / 2), px(y + dy)]]), before);
   }
 
   // ── Mouse ──

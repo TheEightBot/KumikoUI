@@ -20,8 +20,9 @@ class Ios {
   primary = 'Touch';
   command = 'Meta';
   narrow = true;
-  can = new Set(['touch', 'pinch', 'keyboard', 'hardwareKeys', 'clipboard', 'ime', 'softKeyboard', 'theme', 'contrast', 'textSize', 'platformTree', 'cells', 'speech']);
+  can = new Set(['touch', 'pinch', 'keyboard', 'clipboard', 'ime', 'softKeyboard', 'theme', 'contrast', 'textSize', 'platformTree', 'cells', 'speech']);
   reasons = {
+    hardwareKeys: 'Uno 7.0.65 raises no KeyDown for a hardware keyboard on iOS: its view controller hands on the keys of a TV remote only',
     mouse: 'an iPhone has no pointer, and XCUITest sends none to it',
     wheel: 'an iPhone has no pointer, and XCUITest sends none to it',
     cursor: 'an iPhone has no pointer',
@@ -171,7 +172,7 @@ class Ios {
   }
 
   type(text) { return this.driver('type', { text }); }
-  selectAll() { return this.key('a', ['Meta']); }
+  async selectAll() {} // an edit that a finger opened selects the whole text, and no key could
 
   async compose(texts, commit, check) {
     for (const text of texts) {

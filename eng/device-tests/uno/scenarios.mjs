@@ -133,7 +133,7 @@ check('base.edit-date', 'a day picked in the calendar is committed', [], async t
   // The days have no accessibility elements: they are found by what is drawn below the cell.
   const below = (await t.cell(4, 'Hired')).y + 30;
   const day = await until('the calendar shows the 17th', async () => {
-    const found = (await t.app('drawn')).texts.find(x => x.text === '17' && x.y > below && x.x >= s0.x - 250 && x.x < s0.x + 260);
+    const found = (await t.app('drawn')).texts.findLast(x => x.text === '17' && /* the calendar is drawn over the rows */ x.y > below && x.x >= s0.x - 250 && x.x < s0.x + 260);
     return found && { ...found, cx: found.x + found.width / 2, cy: found.y + found.height / 2 };
   });
   await t.press(day);
@@ -245,7 +245,8 @@ check('base.theme-button', 'the theme button of the sample goes through its them
   const button = await until('the theme button is at rest', async () => {
     const at = await place(), same = at && last && at.x === last.x && at.y === last.y;
     last = at;
-    return same && at;
+    if (!same || !t.device.narrow || at.x + at.width < first.x + first.width) return same && at;
+    await t.device.touchDrag([[first.x + first.width - 30, at.cy], [first.x + 30, at.cy]], { holdMs: 0, steps: 20 }); // the bar of buttons scrolls
   });
   const seen = new Set([first.background + first.foreground]);
   for (let i = 0; i < 2; i++) {
@@ -302,7 +303,7 @@ check('base.large-data', '100,000 rows load and the last one is a key or a scrol
   } else await t.app('scroll', { row: 99_999 });
   const s = await t.still();
   t.near(s.offsetY, s.maxOffsetY, 1, 'the offset');
-  t.ok(await t.app('cell', { row: 99_999, column: 'Name' }), 'the last row is not on screen');
+  t.ok(await t.app('cell', { row: 99_999, column: t.device.can.has('hardwareKeys') ? 'Quantity' : 'Name' }), 'the last row is not on screen');
   t.equal((await t.values('Name', 99_999, 1))[0], `${personName(7).split(' ')[0]} 100000`, 'the last name');
 });
 
