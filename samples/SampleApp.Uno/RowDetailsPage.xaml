@@ -1,0 +1,39 @@
+<Page x:Class="SampleApp.Uno.RowDetailsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:kumiko="using:KumikoUI.Uno"
+      xmlns:core="using:KumikoUI.Core.Models"
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Padding="16,12,16,4" FontSize="13" TextWrapping="Wrap"
+                   Text="Tap a chevron, or press Alt+Down and Alt+Up, to open and close the details of a row. The panel lists the hidden columns, or shows the ticket's note." />
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Padding="16,0,16,8" Spacing="8">
+            <Button Content="Close all" Click="OnCollapseAll" />
+            <CheckBox Content="Show notes" IsChecked="{Binding ShowNotes, Mode=TwoWay}" />
+        </StackPanel>
+
+        <kumiko:KumikoDataGrid x:Name="kumiko"
+                               Grid.Row="2"
+                               ItemsSource="{Binding Tickets}"
+                               RowDetailsRenderer="{Binding Renderer}"
+                               RowDetailsHeightMode="Auto"
+                               HasRowDetailsPredicate="{Binding HasDetails}"
+                               HorizontalAlignment="Stretch"
+                               VerticalAlignment="Stretch">
+            <core:KumikoRowDetailsColumn />
+            <core:KumikoColumn Header="Ticket" PropertyName="Id" ColumnType="Numeric" Width="{kumiko:KumikoFloat Value=90}" IsReadOnly="True" />
+            <core:KumikoColumn Header="Title" PropertyName="Title" Width="{kumiko:KumikoFloat Value=240}" IsReadOnly="True" />
+            <core:KumikoColumn Header="Owner" PropertyName="Owner" Width="{kumiko:KumikoFloat Value=120}" IsReadOnly="True" />
+            <core:KumikoColumn Header="Address" PropertyName="Address" IsVisible="False" IsReadOnly="True" />
+            <core:KumikoColumn Header="Opened" PropertyName="Opened" ColumnType="DateTime" IsVisible="False" IsReadOnly="True" />
+        </kumiko:KumikoDataGrid>
+    </Grid>
+</Page>

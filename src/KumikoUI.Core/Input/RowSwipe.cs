@@ -158,7 +158,7 @@ internal sealed class RowSwipe
 
         float left = BandLeft(style), right = BandRight(scroll, style);
         float y = rows.GetRowY(row, dataTop, scroll, style);
-        rowRect = new KumikoRect(left, y, Math.Max(0, right - left), rows.GetRowHeight(row, style));
+        rowRect = new KumikoRect(left, y, Math.Max(0, right - left), rows.GetCellHeight(row, style));
         float visibleTop = Math.Max(y, top), visibleBottom = Math.Min(rowRect.Bottom, bottom);
         visible = new KumikoRect(left, visibleTop, rowRect.Width, Math.Max(0, visibleBottom - visibleTop));
         return visible.Height > 0 && visible.Width > 0;

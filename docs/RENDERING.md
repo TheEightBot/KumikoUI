@@ -40,6 +40,7 @@ KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, ed
 │      same bands in the pane's clip, then DrawFrozenColumnDivider            │
 │ F. PaintPane, right-frozen columns: DrawRightFrozenBackground, the same     │
 │      bands, then DrawRightFrozenColumnDivider                               │
+│ F2. DrawRowDetails (#341): the panels below the cells of open rows          │
 │ G. DrawFixedRowDividers                                                     │
 │ G2. DrawSwipedRow (#329): the row a finger swipes, drawn again moved by     │
 │      its offset in every pane, and the items it uncovers                    │
@@ -150,6 +151,8 @@ Each "column pane" (scrolling, left-frozen, right-frozen) is rendered with the s
 
 **Fixed rows.** The rows that do not scroll are the first `KumikoSource.FixedTopRowCount` rows of the view (pinned to the top, then frozen) and the last `FixedBottomRowCount` (frozen at the bottom, then pinned). `KumikoRowLayout.GetBottomBandTop` places the bottom ones: at the bottom of the data area, or right after the scrolling rows (and the load-more row) when those end above it. The scrolling rows, the full-width group rows, sticky group headers and drag grips are clipped above them.
 
+**Row details.** An open panel (#341) is extra height of its row, below the cells: `KumikoRowLayout.GetRowHeight` includes it and `GetCellHeight` does not, so anything drawn in cells uses the latter. `DrawRowDetails` runs once after the three panes, in viewport coordinates and as wide as the viewport, clipped to the band its row is in. `RowDetailsGeometry` gives the same rectangle to the hit tester. Panels of Auto height are measured with the rows in `KumikoRenderer.RowHeights.cs`, once per item and width.
+
 The passes run in the order scrolling, left-frozen, right-frozen. Table summaries, group header and summary rows, sticky group headers, the drag handle column and the drag overlays are drawn once across the full width afterwards (see the lifecycle above), outside the pane clips.
 
 **Clip regions** prevent scrollable content from bleeding into frozen areas. The left-frozen pane starts after the row drag handle (when on the left), the right-frozen pane is anchored to the right edge, and the scrolling pane is clipped to the region between them. Rows are further clipped to the data area (below the header and top summaries, above a pinned footer); the header is drawn after the rows with only the pane clip.
@@ -233,6 +236,7 @@ PaintCache.Update()  — rebuilds only on a new style instance or version
 the pre-computed KumikoPaint objects, each a property of the cache:
   ├─ Background, HeaderBackground, FrozenColumnBackground, RightFrozenColumnBackground
   ├─ SelectionBackground, FocusedRowBackground, AlternateRowBackground, FrozenRowBackground, PinnedRowBackground
+  ├─ RowDetailsBackground, RowDetailsBorder, RowDetailsIndicator
   ├─ HeaderText, CellText
   ├─ GridLine, HeaderBorder, CurrentCellBorder, AccentStroke
   ├─ FrozenColumnDivider, RightFrozenColumnDivider, FrozenRowDivider, PinnedRowDivider

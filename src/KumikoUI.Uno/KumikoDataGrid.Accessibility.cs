@@ -85,8 +85,8 @@ public partial class KumikoDataGrid
     /// The text a screen reader announces after the name: <see cref="GridHint"/>, or the size of the grid and
     /// its current cell.
     /// </summary>
-    internal string GetAccessibilityHint() => GridHint ?? GetEmptyViewHint() ?? KumikoAnnouncements.GridHint(
-        _dataSource.Strings, _dataSource.RowCount, _dataSource.DisplayColumns.Count, ToDisplayCell(_selection.CurrentCell));
+    internal string GetAccessibilityHint() => GridHint ?? GetEmptyViewHint() ?? KumikoAnnouncements.WithRowDetailsHint(KumikoAnnouncements.GridHint(
+        _dataSource.Strings, _dataSource.RowCount, _dataSource.DisplayColumns.Count, ToDisplayCell(_selection.CurrentCell)), _dataSource);
 
     /// <summary>Mirrors an explicit <see cref="GridDescription"/> into AutomationProperties.Name; null clears it.</summary>
     private void UpdateAccessibleName()
@@ -163,6 +163,13 @@ public partial class KumikoDataGrid
         if (column.ColumnType == KumikoColumnType.Selection)
         {
             Announce(KumikoAnnouncements.SelectionBox(_dataSource.Strings, _selection.IsRowSelected(cell.Row)), important: false);
+            return;
+        }
+        if (column.ColumnType == KumikoColumnType.RowDetailsToggle)
+        {
+            object item = _dataSource.GetItem(cell.Row);
+            if (_dataSource.RowDetails.IsEnabled && _dataSource.RowDetails.CanExpand(item))
+                Announce(KumikoAnnouncements.RowDetailsToggle(_dataSource.Strings, _dataSource.RowDetails.IsExpanded(item)), important: false);
             return;
         }
         Announce(KumikoAnnouncements.CurrentCell(_dataSource.Strings, column, DisplayColumnIndex(cell.Column), cell.Row,

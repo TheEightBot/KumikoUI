@@ -300,9 +300,25 @@ public sealed class KumikoHitTester
             }
         }
 
+        // The details panel (#341) below the row's cells, over every pane
+        if (dataSource?.RowDetailsOrNull is { HasPanels: true } &&
+            RowDetailsGeometry.TryGetBounds(row, scroll, style, dataSource, out var panel) && panel.Contains(viewportX, viewportY))
+        {
+            return new KumikoHitInfo
+            {
+                Region = HitRegion.RowDetails, RowIndex = row, DetailsBounds = panel,
+                ContentX = effectiveContentX, ContentY = contentY,
+            };
+        }
+
         // Find column — use the correct coordinate depending on pane
-        return HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, row, columns, scroll,
+        var hit = HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, row, columns, scroll,
             frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset);
+        return hit.Region == HitRegion.Cell && hit.Column?.ColumnType == KumikoColumnType.RowDetailsToggle &&
+               dataSource?.RowDetailsOrNull is { } details &&
+               details.CanToggle(dataSource.GetItem(row), KumikoRowDetailsTriggers.Toggle)
+            ? hit with { Region = HitRegion.RowDetailsToggle }
+            : hit;
     }
 
     /// <summary>A hit on a group header row: its chevron, or the rest of the row.</summary>
@@ -733,6 +749,7 @@ internal readonly struct KumikoHitInfo
     public float ContentY { get; init; }
     public int GroupDescriptionIndex { get; init; } = -1;
     public int SwipeItemIndex { get; init; } = -1; // the item of a SwipeItem hit (#329)
+    public Rendering.KumikoRect DetailsBounds { get; init; } // the panel of a RowDetails hit (#341)
 
     public KumikoHitTestResult ToResult() => new()
     {
@@ -743,5 +760,6 @@ internal readonly struct KumikoHitInfo
         ContentX = ContentX,
         ContentY = ContentY,
         GroupDescriptionIndex = GroupDescriptionIndex,
+        DetailsBounds = DetailsBounds,
     };
 }

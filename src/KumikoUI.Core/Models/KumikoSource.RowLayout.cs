@@ -51,6 +51,14 @@ public partial class KumikoSource
     private void OnRowLayoutCollectionChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs e,
         bool incremental, int viewIndex, int count, bool rowsChanged)
     {
+        if (_rowDetails is { } details)
+        {
+            if (e.Action is System.Collections.Specialized.NotifyCollectionChangedAction.Remove
+                or System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
+                details.Forget(e.OldItems);
+            else if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
+                details.ForgetMissing(_sourceItems);
+        }
         var layout = _rowLayout;
         if (layout == null) return;
         if (e.Action is System.Collections.Specialized.NotifyCollectionChangedAction.Remove
@@ -74,7 +82,9 @@ public partial class KumikoSource
     {
         var layout = _rowLayout;
         if (layout == null || !layout.IsActive) return;
-        if (!layout.HasResolver && !string.IsNullOrEmpty(propertyName))
+        // A measured details panel may show anything of the item (#341)
+        bool detailsAffected = _rowDetails is { HeightMode: KumikoRowDetailsHeightMode.Auto } details && details.ShowsPanel(item);
+        if (!layout.HasResolver && !detailsAffected && !string.IsNullOrEmpty(propertyName))
         {
             bool affected = false;
             foreach (var col in _columns.Where(c => c.TextWrap != KumikoTextWrap.None || c.CustomCellRenderer is IMeasurableCellRenderer))

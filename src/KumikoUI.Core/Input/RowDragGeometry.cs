@@ -40,9 +40,9 @@ internal static class RowDragGeometry
     public static float RowTop(int row, ScrollState scroll, KumikoStyle style, KumikoSource dataSource) =>
         dataSource.RowLayout.GetRowY(row, DataAreaTop(style, dataSource), scroll, style);
 
-    /// <summary>The height of the ghost of <paramref name="dragRow"/>: the row's height (<see cref="KumikoStyle.RowHeight"/> when unknown).</summary>
+    /// <summary>The height of the ghost of <paramref name="dragRow"/>: the height of the row's cells (<see cref="KumikoStyle.RowHeight"/> when unknown).</summary>
     public static float GhostHeight(int dragRow, KumikoStyle style, KumikoSource dataSource) =>
-        dragRow >= 0 && dragRow < dataSource.RowCount ? dataSource.RowLayout.GetRowHeight(dragRow, style) : style.RowHeight;
+        dragRow >= 0 && dragRow < dataSource.RowCount ? dataSource.RowLayout.GetCellHeight(dragRow, style) : style.RowHeight;
 
     /// <summary>
     /// Keeps a ghost top so that the ghost's middle stays within the rows area (see the remarks). The ghost is as tall

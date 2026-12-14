@@ -49,12 +49,18 @@ internal readonly record struct PendingRowScroll(int Row, KumikoScrollPosition P
 /// Group header and group summary rows are always <see cref="KumikoStyle.RowHeight"/> tall. Used on one thread, like
 /// the source.
 /// </para>
+/// <para>
+/// <b>Details panels (#341).</b> While a row shows its details the style counts as non-uniform, and the height of the row
+/// is its cells plus the panel (KumikoRowLayout.Details.cs). With otherwise uniform rows only the open ones are
+/// measured and stored per item.
+/// </para>
 /// </remarks>
-internal sealed class KumikoRowLayout
+internal sealed partial class KumikoRowLayout
 {
     private struct ItemHeight
     {
-        public float Height;
+        public float Height; // of the cells, without a details panel
+        public float Panel;  // the measured details panel (#341); 0 when there is none
         public int Stamp; // the measurement stamp the height was measured at; 0 when invalidated
     }
 
@@ -122,10 +128,11 @@ internal sealed class KumikoRowLayout
 
     /// <summary>
     /// Whether every row is <see cref="KumikoStyle.RowHeight"/> tall for <paramref name="style"/>:
-    /// <see cref="KumikoRowHeightMode.Fixed"/> with no <see cref="KumikoStyle.RowHeightResolver"/> (or no source).
+    /// <see cref="KumikoRowHeightMode.Fixed"/> with no <see cref="KumikoStyle.RowHeightResolver"/> and no open details
+    /// panel (or no source).
     /// </summary>
     public bool IsUniform(KumikoStyle style) =>
-        _source == null || (style.RowHeightMode == KumikoRowHeightMode.Fixed && style.RowHeightResolver == null);
+        _source == null || (style.RowHeightMode == KumikoRowHeightMode.Fixed && style.RowHeightResolver == null && !HasPanels);
 
     /// <summary>The rows at the top that do not scroll, pinned and frozen (<see cref="KumikoSource.FixedTopRowCount"/>).</summary>
     public int FrozenRowCount => _source?.FixedTopRowCount ?? 0;
@@ -385,12 +392,14 @@ internal sealed class KumikoRowLayout
     {
         _mapDirty = true;
         _version++;
+        ForgetAnchor();
     }
 
     /// <summary><paramref name="count"/> rows were inserted at <paramref name="index"/> without a rebuild.</summary>
     internal void OnRowsInserted(int index, int count)
     {
         _version++;
+        ForgetAnchor();
         if (!_active || _mapDirty) return;
         if (index < 0 || index > _count || count <= 0)
         {
@@ -416,6 +425,7 @@ internal sealed class KumikoRowLayout
     internal void OnRowsRemoved(int index, int count)
     {
         _version++;
+        ForgetAnchor();
         if (!_active || _mapDirty) return;
         if (index < 0 || count <= 0 || index + count > _count)
         {
@@ -471,8 +481,9 @@ internal sealed class KumikoRowLayout
     /// Returns false for a uniform style, after releasing any per-row state; otherwise brings the index up to date and
     /// makes every height stale when something a measurement depends on changed (column widths, wrap modes, fonts).
     /// </summary>
-    internal bool BeginFrame(KumikoStyle style, IReadOnlyList<KumikoColumn> columns)
+    internal bool BeginFrame(KumikoStyle style, IReadOnlyList<KumikoColumn> columns, float detailsWidth = 0f)
     {
+        SyncDetailsWidth(detailsWidth);
         if (IsUniform(style))
         {
             if (_active) Release();
@@ -496,6 +507,9 @@ internal sealed class KumikoRowLayout
         if ((uint)row >= (uint)_count) return true;
         int stamp = _stamps[row];
         if (stamp == NonDataRow) return true;
+        // Only the rows that show a panel differ from the others: the rest is never measured
+        if (IsBaseUniform && _heights[row] <= 0 && !(HasPanels && _source!.RowDetails.ShowsPanel(_source.GetItem(row))))
+            return true;
         if (stamp != _stamp) return false;
         if (_checked[row] != _dirtyGeneration)
         {
@@ -524,10 +538,11 @@ internal sealed class KumikoRowLayout
     }
 
     /// <summary>
-    /// Records the height measured for data row <paramref name="row"/> showing <paramref name="item"/>, as current.
+    /// Records the height measured for data row <paramref name="row"/> showing <paramref name="item"/>, as current: of its
+    /// cells, and of its details panel (0 for none) below them.
     /// Returns whether the row's laid-out height (or the estimate other rows use) changed.
     /// </summary>
-    internal bool SetMeasuredHeight(int row, object item, float height)
+    internal bool SetMeasuredHeight(int row, object item, float height, float panel = 0f)
     {
         Refresh();
         if ((uint)row >= (uint)_count || _stamps[row] == NonDataRow) return false;
@@ -541,6 +556,7 @@ internal sealed class KumikoRowLayout
             _measuredCount--;
         }
         entry.Height = height;
+        entry.Panel = panel;
         entry.Stamp = _stamp;
         _measuredSum += height;
         _measuredCount++;
@@ -548,27 +564,30 @@ internal sealed class KumikoRowLayout
         _stamps[row] = _stamp;
         _checked[row] = _dirtyGeneration;
 
-        bool changed = false;
-        float old = _heights[row];
-        if (InertialScroller.Differs(old, height))
-        {
-            _heights[row] = height;
-            if (!_treeDirty)
-            {
-                double deltaSum = old > 0 ? height - (double)old : height;
-                int deltaUnknown = old > 0 ? 0 : -1;
-                for (int i = row + 1; i <= _count; i += i & -i)
-                {
-                    ref var node = ref _tree[i];
-                    node.Sum += deltaSum;
-                    node.Unknown += deltaUnknown;
-                }
-            }
-            changed = true;
-        }
+        bool changed = SetRowHeight(row, height + panel);
         if (UpdateEstimate()) changed = true;
         if (changed) _version++;
         return changed;
+    }
+
+    /// <summary>Lays out <paramref name="row"/> at <paramref name="height"/> (0: not known, the estimate applies); returns whether that changed it.</summary>
+    private bool SetRowHeight(int row, float height)
+    {
+        float old = _heights[row];
+        if (!InertialScroller.Differs(old, height)) return false;
+        _heights[row] = height;
+        if (!_treeDirty)
+        {
+            double deltaSum = (double)height - old;
+            int deltaUnknown = (height > 0 ? 0 : 1) - (old > 0 ? 0 : 1);
+            for (int i = row + 1; i <= _count; i += i & -i)
+            {
+                ref var node = ref _tree[i];
+                node.Sum += deltaSum;
+                node.Unknown += deltaUnknown;
+            }
+        }
+        return true;
     }
 
     // ── Internals ────────────────────────────────────────────────
@@ -662,6 +681,8 @@ internal sealed class KumikoRowLayout
             ReferenceEquals(style.RowHeightResolver, _snapResolver))
             return;
 
+        // Heights kept from another mode do not apply (a switch to uniform rows with a panel open keeps the index)
+        bool modeChanged = style.RowHeightMode != _snapMode || style.RowHeightResolver == null != (_snapResolver == null);
         _snapRowHeight = style.RowHeight;
         _snapMode = style.RowHeightMode;
         _snapMin = style.MinRowHeight;
@@ -672,7 +693,7 @@ internal sealed class KumikoRowLayout
         _snapResolver = style.RowHeightResolver;
 
         _stamp = NextStamp(_stamp);
-        if (rowHeightChanged) _mapDirty = true; // group rows take the new height
+        if (rowHeightChanged || modeChanged) _mapDirty = true; // group rows take the new height
         UpdateEstimate();
         _version++;
     }
@@ -701,6 +722,7 @@ internal sealed class KumikoRowLayout
         EnsureCapacity(rowCount);
         var source = _source!;
         float groupRowHeight = Math.Max(1f, style.RowHeight);
+        var openDetails = source.RowDetailsOrNull is { HasPanels: true } details ? details : null;
         for (int row = 0; row < rowCount; row++)
         {
             _checked[row] = _dirtyGeneration;
@@ -710,16 +732,7 @@ internal sealed class KumikoRowLayout
                 _stamps[row] = NonDataRow;
                 continue;
             }
-            if (_items.TryGetValue(source.GetItem(row), out var entry))
-            {
-                _heights[row] = entry.Height;
-                _stamps[row] = entry.Stamp;
-            }
-            else
-            {
-                _heights[row] = 0;
-                _stamps[row] = 0;
-            }
+            _heights[row] = KnownHeight(source.GetItem(row), openDetails, out _stamps[row]);
         }
         _count = rowCount;
         _active = true;

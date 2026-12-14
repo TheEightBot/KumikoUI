@@ -91,7 +91,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | Summaries | Table (top or bottom, bottom pinned as a footer by default), group and caption summaries: Sum, Average, Count, Min, Max, StdDev, StdDevPop, Var, VarPop, DistinctCount, Custom |
 | Editing | Text, numeric, date, combo box, picker and custom editors; input masks, validators and formatters on text editors; edit triggers per grid and per column; typed conversion and validation with messages |
 | Selection | None, Single, Multiple, Extended; item-based, so it survives sort, filter and regrouping; MVVM-bindable |
-| Rows | Drag and drop reorder by handle or by row; fixed or auto row height sized to wrapped text, with a per-row height resolver ([Row height](#row-height)) |
+| Rows | Drag and drop reorder by handle or by row; fixed or auto row height sized to wrapped text, with a per-row height resolver ([Row height](#row-height)); pinned rows; details panels under rows ([Row details](#row-details)) |
 | Interaction | Hover and pressed feedback, short transitions (group expand and collapse, column drag), momentum presets for iOS, Android and desktop, optional haptics, and a context-menu event; every timing is listed in [docs/INTERACTION.md](docs/INTERACTION.md) |
 | Scrolling | Touch, wheel, trackpad and keyboard; overlay scroll bars that fade, drag and page; `ScrollToRow`, `ScrollToItem` and `ScrollToColumn`; bindable `VerticalOffset` and `HorizontalOffset`; a `Scrolled` event |
 | Clipboard | Ctrl/Cmd+C copies the selected rows as tab-separated text; copy, cut and paste work in editors |
@@ -885,6 +885,46 @@ kumiko.Unpin(employee);
 - **Layout.** From top to bottom: header, top summaries, rows pinned to the top, frozen rows, the scrolling rows, frozen bottom rows, rows pinned to the bottom, a pinned footer. When the rows do not fill the grid, the bottom ones sit right after the others. Nothing limits how many rows you pin; pin fewer than fit.
 - **Drag.** With row drag on, a pinned row can be dragged among the rows pinned with it. A drop never pins or unpins.
 - **Events.** `PinnedItemsChanged` reports both lists and what was added and removed. `DataSource.GetPinPosition(item)` and `GetRowPinPosition(row)` say what is pinned.
+
+### Row details
+
+A row can open a panel under its cells with whatever does not fit in columns: a note, an address, the columns you hid. Set `RowDetailsRenderer` to what draws the panel and add a `KumikoRowDetailsColumn` for the chevrons:
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Employees}" RowDetailsHeightMode="Auto">
+    <kumiko:KumikoDataGrid.RowDetailsRenderer>
+        <render:KumikoFieldListRowDetails FieldColumns="2" />
+    </kumiko:KumikoDataGrid.RowDetailsRenderer>
+    <kumiko:KumikoDataGrid.Columns>
+        <core:KumikoRowDetailsColumn />
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="240" />
+        <core:KumikoColumn Header="Department" PropertyName="Department" IsVisible="False" />
+    </kumiko:KumikoDataGrid.Columns>
+</kumiko:KumikoDataGrid>
+```
+
+`KumikoFieldListRowDetails` lists its `Columns`, or by default the grid's hidden ones, as labels and wrapped values. For anything else, implement `IKumikoRowDetailsRenderer` (`KumikoUI.Core.Rendering`), which draws on the grid's canvas like a cell renderer:
+
+```csharp
+public sealed class NotePanel : IKumikoRowDetailsRenderer
+{
+    private readonly KumikoPaint _paint = new() { Color = new KumikoColor(60, 60, 60) };
+
+    public float Measure(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
+        24 + ctx.MeasureText(((Employee)context.Item).Level, _paint, context.Bounds.Width - 24, KumikoTextWrap.Word).Height;
+
+    public void Draw(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
+        ctx.DrawTextInRect(((Employee)context.Item).Level, context.Bounds.Inflate(-12, -12), _paint,
+            KumikoTextAlignment.Left, KumikoVerticalAlignment.Top, clip: true, KumikoTextWrap.Word);
+}
+```
+
+- **Opening.** `RowDetailsTriggers` combines `Toggle` (the chevron, and the keyboard: Alt+Down and Alt+Up, or Enter and Space on the chevron), `RowTap` (a tap on a row that is selected already) and `Selection` (the selected rows are the open ones). From code: `ExpandRowDetails(item)`, `CollapseRowDetails(item)`, `ToggleRowDetails(item)`, `ExpandAllRowDetails()`, `CollapseAllRowDetails()` and `IsRowDetailsExpanded(item)`. `AllowMultipleRowDetails="False"` keeps one open at a time, and `HasRowDetailsPredicate` says which items have details at all.
+- **Height.** Every panel is `RowDetailsHeight` (120) tall, or with `RowDetailsHeightMode="Auto"` as tall as its renderer measures it, within `RowDetailsMinHeight` and `RowDetailsMaxHeight`. A panel is measured when it first shows and again when its item raises `PropertyChanged` or the grid's width changes; call `DataSource.RowDetails.InvalidateHeight(item)` for anything else.
+- **Scrolling.** The panel is part of its row and as wide as the grid, whatever the horizontal scroll. Opening a row scrolls until its panel shows (`DataSource.RowDetails.ScrollIntoViewOnExpand`); a row that opens or closes above the visible ones does not move them.
+- **State.** Open rows are remembered by item, so they stay open through sorting, filtering, grouping and edits, and are forgotten when the item leaves `ItemsSource`.
+- **Events.** `RowDetailsExpanding` can cancel; `RowDetailsExpandedChanged` and `RowDetailsExpandedCommand` follow a change, for example to load what the panel shows.
+- **Taps.** A tap on the panel does not select the row. Implement `IInteractiveRowDetailsRenderer` for buttons and links in it. Return the panel's text from `GetAccessibleText`, and the screen reader reads it when the panel opens.
 
 ---
 
@@ -2044,6 +2084,7 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 | Ctrl/Cmd+F | Open the search panel, or return to it, when `AllowSearchPanel` is true; otherwise left to the page ([Searching](#searching)) | Commit the edit and open the search panel (when `AllowSearchPanel` is true) |
 | Ctrl/Cmd+X, Ctrl/Cmd+V | | Cut, paste |
 | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | | Undo, redo (a word at a time) |
+| Alt+Down / Alt+Up | Open / close the [details](#row-details) of the current row; with Ctrl/Cmd, of every row (when row details are on) | |
 | A character | Open the editor with that character (`Typing` trigger) | Type it |
 
 Tab stops at every visible column that isn't read-only, whatever its type, unless the column sets `AllowTabStop="False"`. Tab and Shift+Tab never trap focus: with no current cell, or no further tab stop, the grid leaves the key unhandled and the host moves focus to the next control. The current cell is always scrolled fully into view, clear of the grouping panel, header, top summaries, frozen rows and columns, sticky group headers and the pinned footer. The filter popup and the column menu handle their own keys while they are open: in the menu, Up and Down move over the enabled items, Home and End go to the first and the last, a letter goes to the next item starting with it, Enter or Space chooses, and Escape, Tab or the Menu key closes it. The search panel handles its own keys while it has the keyboard (Enter and Shift+Enter: next and previous match; Escape: close).
@@ -2325,6 +2366,9 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `PinnedRowBackgroundColor` | `KumikoColor` | 250, 250, 250 | Background of [pinned rows](#pinned-rows) |
 | `PinnedRowDividerColor` | `KumikoColor` | 180, 180, 180 | Divider between pinned and frozen rows, and above rows pinned to the bottom |
 | `PinnedRowDividerWidth` | `float` | 2 | Width of that divider |
+| `RowDetailsBackgroundColor` | `KumikoColor` | 247, 248, 250 | Background of a [details panel](#row-details) |
+| `RowDetailsBorderColor` | `KumikoColor` | 200, 200, 200 | Line below a details panel |
+| `RowDetailsIndicatorColor` | `KumikoColor` | 0, 120, 215 | Bar at the left edge of a details panel |
 
 | Filter | Type | Light | Meaning |
 |---|---|---|---|
@@ -2449,6 +2493,11 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `PinnedTopItems`, `PinnedBottomItems` | `IList?` | null | Items whose rows stay at the top or bottom ([Pinned rows](#pinned-rows)); also `Pin(item, position)`, `Unpin(item)` and the `PinnedItemsChanged` event. |
 | `PinnedItemSelector` | `Func<object, KumikoPinPosition>?` | null | Pins items by rule. |
 | `FilterPinnedItems` | `bool` | false | Whether filters also hide pinned rows. |
+| `RowDetailsRenderer` | `IKumikoRowDetailsRenderer?` | null | Draws the panel of open rows ([Row details](#row-details)); null turns them off. |
+| `RowDetailsTriggers` | `KumikoRowDetailsTriggers` | `Toggle` | What opens and closes details: `Toggle`, `RowTap`, `Selection`. |
+| `RowDetailsHeightMode`, `RowDetailsHeight`, `RowDetailsMinHeight`, `RowDetailsMaxHeight` | see [Row details](#row-details) | `Fixed`, 120, NaN, NaN | Panels of one height, or measured. |
+| `AllowMultipleRowDetails` | `bool` | true | Whether several rows can be open. |
+| `HasRowDetailsPredicate` | `Func<object, bool>?` | null | Which items have details. |
 | `RowHeight`, `HeaderHeight` | `double` | 36, 40 | Row and header heights. |
 | `RowHeightMode`, `MinRowHeight`, `MaxRowHeight`, `CellVerticalPadding`, `RowHeightResolver` | see [Row height](#row-height) | `Fixed`, NaN, NaN, 6, null | Variable and auto row height; `InvalidateRowHeights()` and `InvalidateRowHeight(item)` re-measure. |
 | `EditTriggers` | `EditTrigger` | `Default` (DoubleTap, F2Key, Typing) | Gestures and keys that start editing. |
@@ -2503,6 +2552,7 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 | `CellValueChangedCommand` | `CellValueChangedEventArgs` | An edit changed a cell value. |
 | `SortChangedCommand` | `SortColumnsChangedEventArgs` | The sort changed. |
 | `SelectionChangedCommand` | `KumikoSelectionChangedEventArgs` | The selection changed. |
+| `RowDetailsExpandedCommand` | `KumikoRowDetailsChangedEventArgs` | The details of a row opened or closed. |
 
 `ShowColumnChooserCommand` is a read-only command of the grid itself, for a button to bind to: it opens the column chooser.
 
@@ -3635,6 +3685,7 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **Remote Data** | A simulated server that sorts, filters, groups and totals 5,000 orders (`RemoteSource`, `KumikoRemoteSource`), paging through row windows, server groups that load their rows when expanded, a failed request that keeps the rows, and Reload |
 | **Data Table** | A `DataTable` bound through its `DataView` (`KumikoUI.Data`): columns from `ColumnsFor`, rows added and deleted in code, the view's own sort and filter, and edits the table refuses |
 | **Favorites** | Rows pinned to the top and bottom from view model lists and by a rule, over 100,000 rows |
+| **Row Details** | Panels under rows: the hidden columns, or a note drawn by a custom renderer, opened by chevron, tap or keyboard |
 
 - `samples/SampleApp.Maui`: .NET MAUI (iOS, Mac Catalyst, Android, Windows).
 - `samples/SampleApp.Uno`: Uno Platform (desktop, WebAssembly, iOS, Android, Windows App SDK).

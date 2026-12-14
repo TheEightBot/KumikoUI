@@ -52,5 +52,15 @@ public enum HitRegion
     /// An item revealed beside a row swiped open (#329, see <see cref="KumikoInputController.AllowSwiping"/>); the hit's
     /// row index is the swiped row.
     /// </summary>
-    SwipeItem
+    SwipeItem,
+    /// <summary>
+    /// The chevron cell of a <see cref="Models.KumikoRowDetailsColumn"/> (#341), on a row that has details. On other rows, and
+    /// while details are off, the cell is a <see cref="Cell"/>.
+    /// </summary>
+    RowDetailsToggle,
+    /// <summary>
+    /// The details panel below the cells of a row (#341); the hit's row index is that row, and
+    /// <see cref="KumikoHitTestResult.DetailsBounds"/> is the panel.
+    /// </summary>
+    RowDetails
 }

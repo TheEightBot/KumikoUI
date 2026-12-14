@@ -370,6 +370,7 @@ public sealed partial class KumikoSource
     private void RequestRebuildDroppingPins()
     {
         object[]? unpinned = DropMissingPins(_sourceItems);
+        _rowDetails?.ForgetMissing(_sourceItems);
         RequestRebuild();
         if (unpinned != null) RaisePinnedItemsChanged(Array.Empty<object>(), unpinned);
     }

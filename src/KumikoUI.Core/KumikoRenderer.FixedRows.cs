@@ -74,7 +74,7 @@ public sealed partial class KumikoRenderer
             if (row == _fadeRow && (isSelected || isFocused))
                 FadeInHighlight(ctx, rowRect, unselectedPaint);
 
-            DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
+            DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rows.GetCellHeight(row, style), dataItem, dynamicRowStyle, scroll, style,
                 isSelected, editSession);
 
             // The row fill covers the grid lines drawn before it, so a fixed row gets its own
@@ -98,7 +98,7 @@ public sealed partial class KumikoRenderer
         if (Find(visibleCols, cell.Column) is not { } found) return;
         ctx.DrawRect(new KumikoRect(ColumnScreenX(found.X, scroll, found.Column.Pane),
             f.Rows.GetRowY(cell.Row, f.DataAreaTop, scroll.OffsetY, f.BottomBandTop, style), found.Column.Width,
-            f.Rows.GetRowHeight(cell.Row, style)), _paintCache.CurrentCellBorder);
+            f.Rows.GetCellHeight(cell.Row, style)), _paintCache.CurrentCellBorder);
     }
 
     /// <summary>

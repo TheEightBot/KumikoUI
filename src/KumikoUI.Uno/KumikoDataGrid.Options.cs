@@ -42,6 +42,8 @@ public partial class KumikoDataGrid
         _inputController.CellTapped += OnCellTappedForCommand;
         _inputController.HeaderTapped += OnHeaderTappedForCommand;
         _inputController.CheckAllToggled += OnCheckAllToggled;
+        _inputController.RowDetailsToggled += OnRowDetailsToggled;
+        _dataSource.RowDetails.ExpandedChanged += OnRowDetailsExpandedForCommand;
         _inputController.ContextRequested += OnContextMenuRequestedForCommand;
         _editSession.CellValueChanged += OnCellValueChangedForCommand;
         _dataSource.SortColumnsChanged += OnSortChangedForCommand;

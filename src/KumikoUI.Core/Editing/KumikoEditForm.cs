@@ -379,7 +379,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     /// <summary>Whether a column gets a field: it has something to show or edit.</summary>
     internal static bool IsFormColumn(KumikoColumn column)
     {
-        if (column.ColumnType is KumikoColumnType.Image or KumikoColumnType.ProgressBar or KumikoColumnType.Selection)
+        if (column.ColumnType is KumikoColumnType.Image or KumikoColumnType.ProgressBar || column.IsChrome)
             return false;
         if (column is { EditorFactory: null, EditorDescriptor: null, CustomCellRenderer: IInteractiveCellRenderer })
             return false; // action buttons are acted on, never edited

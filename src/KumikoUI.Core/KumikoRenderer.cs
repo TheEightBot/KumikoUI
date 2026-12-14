@@ -157,6 +157,7 @@ public sealed partial class KumikoRenderer : IDisposable
         _cellRenderers[KumikoColumnType.Image] = new ImageCellRenderer();
         _cellRenderers[KumikoColumnType.ProgressBar] = new ProgressBarCellRenderer { UsesColumnOptions = true };
         _cellRenderers[KumikoColumnType.Selection] = _selectionRenderer;
+        _cellRenderers[KumikoColumnType.RowDetailsToggle] = _detailsToggleRenderer;
     }
 
     /// <summary>Stops listening to the interactive cell renderers it has drawn.</summary>
@@ -291,9 +292,11 @@ public sealed partial class KumikoRenderer : IDisposable
         scroll.ContentHeight = _layout.GetContentHeight(dataSource, style)
             + groupPanelOffset + topSummaryHeight + bottomSummaryHeight + loadMoreHeight;
         scroll.ClampOffset();
+        dataSource.RowLayout.RememberAnchor(scroll.OffsetY, style); // for a panel that opens above the rows on screen (#341)
 
         _paintCache.Update(style);
         BeginSelectionColumnFrame(selection);
+        _detailsToggleRenderer.Source = dataSource;
         _search.BeginFrame(dataSource, selection);
         CaptureFeedback(scroll, style, groupPanelOffset);
 
@@ -341,6 +344,7 @@ public sealed partial class KumikoRenderer : IDisposable
             DrawRightFrozenColumnDivider(ctx, f.RightFrozenLeft, scroll, style);
         }
 
+        DrawRowDetails(ctx, f, dataSource, scroll, selection, style); // KumikoRenderer.RowDetails.cs (#341)
         DrawFixedRowDividers(ctx, f, dataSource, scroll, style); // KumikoRenderer.FixedRows.cs (#356)
 
         _scrollPane = (f.ScrollClipLeft, f.ScrollClipWidth);
@@ -417,7 +421,7 @@ public sealed partial class KumikoRenderer : IDisposable
             return null;
 
         float y = rows.GetRowY(cell.Row, dataAreaTop, scroll, style);
-        float height = rows.GetRowHeight(cell.Row, style);
+        float height = rows.GetCellHeight(cell.Row, style);
         // Hidden once the row is entirely above the scrolling rows' top: the frozen rows, or the sticky group
         // headers pinned over it (#174).
         if (cell.Row >= frozenRowCount && cell.Row < firstBottomRow && (y + height <= scrollingRowsTop || y >= dataAreaBottom))
@@ -846,7 +850,7 @@ public sealed partial class KumikoRenderer : IDisposable
             if (row == _fadeRow && (isSelected || isFocused))
                 FadeInHighlight(ctx, rowRect, unselectedPaint);
 
-            DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rowHeight, dataItem, dynamicRowStyle, scroll, style,
+            DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rows.GetCellHeight(row, style), dataItem, dynamicRowStyle, scroll, style,
                 isSelected, editSession);
         }
     }
@@ -897,9 +901,9 @@ public sealed partial class KumikoRenderer : IDisposable
 
             var renderer = col.CustomCellRenderer ?? GetCellRenderer(col.ColumnType);
             TrackInteractive(renderer);
-            // A selection column has no value: its box shows whether the row is selected
+            // A selection or row details column has no value: its glyph shows the state of the row
             object? value = null;
-            string displayText = col.ColumnType == KumikoColumnType.Selection
+            string displayText = col.IsChrome
                 ? string.Empty
                 : dataSource.GetCachedCellText(row, dataItem, col, out value);
 
@@ -1079,7 +1083,7 @@ public sealed partial class KumikoRenderer : IDisposable
                 // A frozen row has a fixed position; a scrollable row moves with the offset (and a sliding group)
                 float rowY = rows.GetRowY(row, style.HeaderHeight + topSummaryHeight, scroll, style);
                 if (row >= frozenRowCount) rowY += RowShift(row);
-                var cellRect = new KumikoRect(screenX, rowY, col.Width, rows.GetRowHeight(row, style));
+                var cellRect = new KumikoRect(screenX, rowY, col.Width, rows.GetCellHeight(row, style));
 
                 ctx.DrawRect(cellRect, _paintCache.CurrentCellBorder);
                 return;
@@ -1130,7 +1134,7 @@ public sealed partial class KumikoRenderer : IDisposable
     {
         foreach (var (col, colX, columnIndex) in visibleCols)
         {
-            if (!AllowFiltering || !col.AllowFiltering || col.ColumnType == KumikoColumnType.Selection) continue;
+            if (!AllowFiltering || !col.AllowFiltering || col.IsChrome) continue;
 
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
             bool hasActiveFilter = col.ActiveFilter != null && col.ActiveFilter.IsActive;
@@ -1558,7 +1562,7 @@ public sealed partial class KumikoRenderer : IDisposable
         {
             if (dataSource.IsNonDataRow(row)) continue;
             float rowY = rows.GetRowY(row, dataAreaTop, scroll, style);
-            DrawGripIcon(ctx, style.IconProvider, handleX, rowY, handleWidth, rows.GetRowHeight(row, style), gripPaint);
+            DrawGripIcon(ctx, style.IconProvider, handleX, rowY, handleWidth, rows.GetCellHeight(row, style), gripPaint);
         }
 
         // Draw grip icons for scrollable visible rows (clipped below frozen rows)
@@ -1571,7 +1575,7 @@ public sealed partial class KumikoRenderer : IDisposable
         {
             if (dataSource.IsNonDataRow(row)) continue;
             float rowY = rows.GetRowY(row, dataAreaTop, scroll, style) + RowShift(row);
-            float rowHeight = rows.GetRowHeight(row, style);
+            float rowHeight = rows.GetCellHeight(row, style); // a grip beside the cells, not the details panel
             if (rowY + rowHeight <= scrollableAreaTop || rowY > scrollableAreaBottom) continue;
             // A row sliding out from under a group header shows its grip only below the header (#101)
             if (row > _slideAnchor && _slideAnchor >= 0 && rowY + rowHeight / 2 < _slideTop) continue;
@@ -1588,7 +1592,7 @@ public sealed partial class KumikoRenderer : IDisposable
             for (int row = dataSource.RowCount - fixedBottomRowCount; row < dataSource.RowCount; row++)
                 DrawGripIcon(ctx, style.IconProvider, handleX,
                     rows.GetRowY(row, dataAreaTop, scroll.OffsetY, bottomBandTop, style), handleWidth,
-                    rows.GetRowHeight(row, style), gripPaint);
+                    rows.GetCellHeight(row, style), gripPaint);
             ctx.Restore();
         }
 

@@ -250,6 +250,14 @@ public sealed partial class KumikoStyle
     /// <summary>Width of the pinned row divider lines.</summary>
     public float PinnedRowDividerWidth { get; set => Set(ref field, value); } = 2f;
 
+    // ── Row details (#341) ───────────────────────────────────────
+    /// <summary>Background color of the details panel below a row (<see cref="KumikoSource.RowDetails"/>).</summary>
+    public KumikoColor RowDetailsBackgroundColor { get; set => Set(ref field, value); } = new(247, 248, 250);
+    /// <summary>Color of the line at the bottom of a details panel.</summary>
+    public KumikoColor RowDetailsBorderColor { get; set => Set(ref field, value); } = new(200, 200, 200);
+    /// <summary>Color of the bar at the left edge of a details panel that ties it to its row.</summary>
+    public KumikoColor RowDetailsIndicatorColor { get; set => Set(ref field, value); } = new(0, 120, 215);
+
     // ── Filter ───────────────────────────────────────────────
     /// <summary>Color of the filter icon in column headers.</summary>
     public KumikoColor FilterIconColor { get; set => Set(ref field, value); } = new(140, 140, 140);

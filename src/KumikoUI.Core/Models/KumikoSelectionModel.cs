@@ -497,6 +497,7 @@ public sealed partial class KumikoSelectionModel
         var added = _items.Where(item => !beforeSet.Contains(item)).ToArray();
         if (added.Length == 0 && removed.Length == 0) return;
 
+        Source.RowDetailsOrNull?.OnSelectionChanged(added, removed); // details that follow the selection (#341)
         SelectionChanged?.Invoke(this, new KumikoSelectionChangedEventArgs(
             added, removed, _rows.Order().ToArray(), _currentCell));
     }

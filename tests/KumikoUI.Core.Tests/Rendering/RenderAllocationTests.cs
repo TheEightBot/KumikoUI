@@ -95,6 +95,25 @@ public class RenderAllocationTests
         Assert.Equal((3, 3), (grid.Source.FixedTopRowCount, grid.Source.FixedBottomRowCount));
     }
 
+    [Theory]
+    [InlineData(KumikoRowDetailsHeightMode.Fixed, false)]
+    [InlineData(KumikoRowDetailsHeightMode.Auto, false)]
+    [InlineData(KumikoRowDetailsHeightMode.Auto, true)]
+    public void SteadyState_OpenRowDetails_AllocateNothing(KumikoRowDetailsHeightMode mode, bool featured)
+    {
+        // The built-in field list and the chevron column (#341), with a frozen and a scrolling row open.
+        var grid = CreateGrid(featured);
+        var columns = grid.Source.Columns.ToList();
+        grid.Source.SetColumns(columns.Prepend(new KumikoRowDetailsColumn()));
+        grid.Source.RowDetails.Renderer = new KumikoFieldListRowDetails { Columns = columns, FieldColumns = 2 };
+        grid.Source.RowDetails.HeightMode = mode;
+        grid.Source.FrozenRowCount = 1;
+        foreach (int row in new[] { 0, 1, 2, 4 }) grid.Source.RowDetails.Toggle(row);
+        Assert.True(grid.Source.RowDetails.ExpandedCount > 0);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
     private sealed class BadgeGroupHeaderRenderer : IGroupHeaderRenderer
     {
         private readonly KumikoPaint _badge = new() { Color = new KumikoColor(30, 120, 220) };

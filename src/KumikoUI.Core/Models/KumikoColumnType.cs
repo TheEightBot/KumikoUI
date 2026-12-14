@@ -53,5 +53,11 @@ public enum KumikoColumnType
     /// <see cref="DrawnDatePicker"/> with its time row. Sorts newest first on the first tap and filters by the
     /// date and time, to the minute.
     /// </summary>
-    DateTime
+    DateTime,
+    /// <summary>
+    /// A column of chevrons that open and close the details of rows (<see cref="KumikoRowDetails"/>). Use
+    /// <see cref="KumikoRowDetailsColumn"/>, which applies the column's defaults. It has no cell text, is never edited,
+    /// sorted or filtered, and is left out of copy.
+    /// </summary>
+    RowDetailsToggle
 }

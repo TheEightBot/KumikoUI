@@ -382,7 +382,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
     }
 
     private static bool IsListed(KumikoColumn column) =>
-        column.ShowInChooser && column.ColumnType != KumikoColumnType.Selection;
+        column.ShowInChooser && !column.IsChrome;
 
     /// <summary>The pane a column belongs to by its freeze mode: 0 left-frozen, 1 scrolling, 2 right-frozen.</summary>
     private static int PaneOf(KumikoColumn column) => column.FreezeMode switch
@@ -694,7 +694,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
         var columns = _source.Columns;
         for (int i = 0; i < columns.Count; i++)
         {
-            if (columns[i].IsVisible && columns[i].ColumnType != KumikoColumnType.Selection) count++;
+            if (columns[i].IsVisible && !columns[i].IsChrome) count++;
         }
         return count;
     }

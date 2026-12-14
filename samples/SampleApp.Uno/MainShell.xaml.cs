@@ -89,6 +89,7 @@ public sealed partial class MainShell : Page
             "DataTable" => typeof(DataTablePage),
             "SwipeActions" => typeof(SwipeActionsPage),
             "Favorites" => typeof(FavoritesPage),
+            "RowDetails" => typeof(RowDetailsPage),
             _ => null,
         };
 

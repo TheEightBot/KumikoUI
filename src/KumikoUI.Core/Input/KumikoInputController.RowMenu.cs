@@ -303,7 +303,7 @@ public sealed partial class KumikoInputController
     /// <summary>Whether the row menu offers Edit for a cell of <paramref name="column"/>: an editor can open on it.</summary>
     private bool CanEditFromRowMenu(KumikoColumn column) =>
         _editSession is { IsReadOnly: false } && !column.IsReadOnly && column.IsVisible &&
-        column.ColumnType is not (KumikoColumnType.Selection or KumikoColumnType.ProgressBar) &&
+        !column.IsChrome && column.ColumnType != KumikoColumnType.ProgressBar &&
         GetInteractiveRenderer(column) == null &&
         GetEffectiveEditTriggers(column) != EditTrigger.None;
 

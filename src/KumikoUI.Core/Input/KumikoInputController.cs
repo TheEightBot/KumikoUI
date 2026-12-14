@@ -637,6 +637,7 @@ public sealed partial class KumikoInputController
 
         // ── Normal-mode key handling ──
 
+        if (TryHandleRowDetailsKey(e, selection, dataSource)) return; // Alt+Down, Alt+Up, the chevron (#341)
         TryLoadMoreFromKey(e, selection, dataSource); // past the last row: the load-more row (#318)
 
         // Group header row keyboard navigation
@@ -1226,8 +1227,8 @@ public sealed partial class KumikoInputController
     {
         HitRegion.HeaderResizeGrip => KumikoCursor.ResizeHorizontal,
         HitRegion.HeaderFilterIcon or HitRegion.GroupChevron or HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove
-            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton => KumikoCursor.Hand,
-        HitRegion.Cell or HitRegion.LoadMoreRow when !target.IsNone => KumikoCursor.Hand,
+            or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.RowDetailsToggle => KumikoCursor.Hand,
+        HitRegion.Cell or HitRegion.LoadMoreRow or HitRegion.RowDetails when !target.IsNone => KumikoCursor.Hand,
         _ => KumikoCursor.Default,
     };
 
@@ -1255,6 +1256,10 @@ public sealed partial class KumikoInputController
                 return new FeedbackTarget(HitRegion.GroupHeaderRow, row, -1, -1, -1);
             case HitRegion.LoadMoreRow when IsLoadMoreRowActionable(dataSource):
                 return new FeedbackTarget(HitRegion.LoadMoreRow, -1, -1, -1, -1);
+            case HitRegion.RowDetailsToggle:
+                return new FeedbackTarget(HitRegion.Cell, row, columnIndex, -1, 0); // the whole cell, drawn by its renderer
+            case HitRegion.RowDetails when IsOnDetailsControl(row, x, y, scroll, style, dataSource):
+                return new FeedbackTarget(HitRegion.RowDetails, row, -1, -1, 0);
             case HitRegion.Cell when column?.ColumnType == KumikoColumnType.Selection && row >= 0 &&
                                      row < dataSource.RowCount && !dataSource.IsNonDataRow(row):
                 // The whole cell is the box's target, unless the mode has no selection
@@ -1515,6 +1520,7 @@ public sealed partial class KumikoInputController
         }
 
         if (TryHandleSelectionCellRelease(e, hit, selection, dataSource)) return;
+        if (TryHandleRowDetailsRelease(e, hit, scroll, selection, style, dataSource)) return;
 
         if (hit.Region == HitRegion.Cell && hit.RowIndex >= 0)
         {
@@ -1529,6 +1535,7 @@ public sealed partial class KumikoInputController
                 return;
             }
 
+            bool togglesDetails = IsRowDetailsTap(e, hit, selection, dataSource); // before the tap selects the row
             selection.HandleRowSelection(hit.RowIndex, shift, ctrl);
             selection.CurrentCell = new CellPosition(hit.RowIndex, hit.ColumnIndex);
 
@@ -1601,6 +1608,7 @@ public sealed partial class KumikoInputController
                 }
             }
 
+            if (togglesDetails) ToggleDetailsOfTappedRow(tappedItem, hit.RowIndex, tappedCell, dataSource);
             Redraw();
             e.Handled = true;
         }
@@ -2211,7 +2219,7 @@ public sealed partial class KumikoInputController
     /// used, falling back to <see cref="EditTrigger.Default"/> if the session is null.
     /// </summary>
     private EditTrigger GetEffectiveEditTriggers(KumikoColumn? column)
-        => column?.ColumnType == KumikoColumnType.Selection ? EditTrigger.None
+        => column?.IsChrome == true ? EditTrigger.None
             : column?.EditTriggers ?? _editSession?.EditTriggers ?? EditTrigger.Default;
 
     /// <summary>
@@ -2300,7 +2308,7 @@ public sealed partial class KumikoInputController
         // Calculate Y position accounting for frozen rows (fixed) and the scroll offset (the rest)
         var rowLayout = dataSource?.RowLayout ?? KumikoRowLayout.Detached;
         float rowY = rowLayout.GetRowY(row, style.HeaderHeight + topSummaryHeight, scroll, style) + groupPanelOffset;
-        float rowHeight = rowLayout.GetRowHeight(row, style);
+        float rowHeight = rowLayout.GetCellHeight(row, style);
 
         // X position by the column's pane, as drawn (#268: frozen panes that do not fit are unpinned)
         if (col >= 0 && col < columns.Count)

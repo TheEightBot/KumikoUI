@@ -58,7 +58,8 @@ public static class KumikoScroller
     /// <summary>
     /// The height of <paramref name="row"/> as laid out now: <see cref="KumikoStyle.RowHeight"/> in
     /// <see cref="KumikoRowHeightMode.Fixed"/> mode and for group header and group summary rows; otherwise the row's
-    /// measured or resolved height, or an estimate for a row that has not been drawn yet.
+    /// measured or resolved height, or an estimate for a row that has not been drawn yet. An open details panel
+    /// (<see cref="KumikoSource.RowDetails"/>) is part of its row and counts.
     /// </summary>
     /// <param name="source">The rows.</param>
     /// <param name="style">Row heights and the row height mode.</param>
@@ -129,7 +130,7 @@ public static class KumikoScroller
         if (source.IsFixedRow(row)) return scroll.OffsetY;
 
         var rows = source.RowLayout;
-        float rowHeight = rows.GetRowHeight(row, style);
+        float rowHeight = rows.GetCellHeight(row, style); // a row with a details panel is in view when its cells are (#341)
         float rowTop = rows.GetScrollTop(row, style);
         float viewportHeight = GetScrollableRowsViewportHeight(scroll, style, source);
         float visibleHeight = Math.Max(rowHeight, viewportHeight);

@@ -709,7 +709,7 @@ public sealed class KumikoLayoutEngine
     /// <summary>Whether auto-fit measures the cell text of <paramref name="column"/> (see the scope overload of CalculateAutoFitWidth).</summary>
     internal static bool HasMeasurableText(KumikoColumn column) =>
         column.ColumnType is not (KumikoColumnType.Boolean or KumikoColumnType.Image or KumikoColumnType.ProgressBar
-            or KumikoColumnType.Selection) && column.CustomCellRenderer is null;
+            or KumikoColumnType.Selection or KumikoColumnType.RowDetailsToggle) && column.CustomCellRenderer is null;
 
     /// <summary>
     /// The widest display text of <paramref name="column"/> among the data rows <paramref name="startRow"/> to

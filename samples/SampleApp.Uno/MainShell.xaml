@@ -51,6 +51,7 @@
             <NavigationViewItem Content="Data Table" Tag="DataTable" />
             <NavigationViewItem Content="Swipe Actions" Tag="SwipeActions" />
             <NavigationViewItem Content="Favorites" Tag="Favorites" />
+            <NavigationViewItem Content="Row Details" Tag="RowDetails" />
         </NavigationView.MenuItems>
 
         <Frame x:Name="ContentFrame" />
