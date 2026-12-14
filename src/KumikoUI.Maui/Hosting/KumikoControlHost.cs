@@ -125,6 +125,7 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
             platformView?.RemoveGestureRecognizer(_nativeSecondaryClickGesture);
             _nativeSecondaryClickGesture = null;
         }
+        TeardownNativePinch(platformView);
         TeardownNativeHover(platformView);
 #endif
         ResetPointer();
@@ -140,6 +141,7 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
     /// <param name="enabled">The owner's <c>IsEnabled</c>.</param>
     public void SyncIsEnabled(bool enabled)
     {
+        if (!enabled) _multiPointer?.CancelAll(); // while the engine still listens
         _engine.IsEnabled = enabled;
         if (!enabled)
         {
@@ -154,6 +156,7 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
     {
         _pressedPointerId = null;
         _longPress?.Reset();
+        _multiPointer?.CancelAll();
     }
 
     // ── IKumikoEngineHost ─────────────────────────────────────────

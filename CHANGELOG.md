@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Hosts give an engine that takes part in multi-pointer gestures every pointer the same way (#448). The engine opts in through the new `IKumikoControlEngine.AcceptsMultiplePointers` (default false, experimental, `KUMIKOEXP001`). Both hosts then capture and claim every pointer, keep its buttons and modifier keys, raise a double tap or a long press only for a pointer pressed alone, and drop the cancel that follows a release, which used to stop a fling on Uno. MAUI reports a trackpad pinch on Mac Catalyst and iPad as a wheel scroll with Control held. An engine that does not opt in, such as the grid, gets the same events as before. See [docs/INTERACTION.md](docs/INTERACTION.md#multi-pointer-gestures-for-other-controls).
+
+### Fixed
+- `KumikoGestureRecognizer` ignores a cancel for a pointer that is not down instead of stopping the fling its release started (#448).
+
 ## [1.1.0-preview.1] - 2026-12-14
 
 The first preview of 1.1: new features for the data grid and its engine, two new packages (KumikoUI.Export.Excel and KumikoUI.Data) and the fixes planned for 1.0.1. Nothing in the frozen 1.0.0 API was removed or changed. A preview carries no compatibility promise: API that is new here can still change before 1.1.0 ([docs/VERSIONING.md](docs/VERSIONING.md)). In particular, the control kernel API (#444 to #449, #453, #454) is experimental by that policy but does not carry the `[Experimental]` attribute yet; it will before 1.1.0, and apps that use it directly will then need the `KUMIKOEXP001` suppression.

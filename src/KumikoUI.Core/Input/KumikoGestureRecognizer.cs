@@ -76,7 +76,9 @@ public sealed class KumikoGestureRecognizer
             case InputAction.Pressed: return Press(e);
             case InputAction.Moved: return Move(e);
             case InputAction.Released: return Release(e);
-            case InputAction.Cancelled: return Cancel(e.TimestampMs);
+            // A cancel ends the gesture for every pointer; one for a pointer that is not down (a host reports the
+            // capture a release gave up) must not stop the fling that release started
+            case InputAction.Cancelled: return IndexOf(e.PointerId) >= 0 && Cancel(e.TimestampMs);
             case InputAction.Scroll: return Wheel(e);
             default: return false;
         }

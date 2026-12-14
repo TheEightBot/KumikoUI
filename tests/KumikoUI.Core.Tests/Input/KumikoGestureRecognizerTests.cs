@@ -201,6 +201,20 @@ public class KumikoGestureRecognizerTests
     }
 
     [Fact]
+    public void ACancelOfAPointerThatIsUp_DoesNotStopTheFling()
+    {
+        var (r, log) = Create();
+        Feed(r, InputAction.Pressed, 1, 100, 300, 1000);
+        for (int i = 1; i <= 6; i++) Feed(r, InputAction.Moved, 1, 100, 300 - 30 * i, 1000 + 16 * i);
+        Feed(r, InputAction.Released, 1, 100, 120, 1100);
+
+        Assert.False(Feed(r, InputAction.Cancelled, 1, 100, 120, 1100)); // the capture the release gave up
+
+        Assert.True(r.IsFlinging);
+        Assert.DoesNotContain(KumikoGestureKind.Cancelled, log.Kinds);
+    }
+
+    [Fact]
     public void HoverMovesAndUnknownPointers_AreIgnored()
     {
         var (r, log) = Create();

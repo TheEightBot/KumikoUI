@@ -1701,6 +1701,7 @@ virtual KumikoUI.Core.Rendering.TextSummaryCellRenderer.Render(KumikoUI.Core.Ren
 ~override KumikoUI.Core.Input.KumikoShortcut.Equals(object obj) -> bool
 ~override KumikoUI.Core.Input.KumikoShortcut.ToString() -> string
 KumikoUI.Core.Kernel.IKumikoControlEngine
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.AcceptsMultiplePointers.get -> bool
 KumikoUI.Core.Kernel.IKumikoControlEngine.ActiveTextInput.get -> KumikoUI.Core.Input.ITextInputSession?
 KumikoUI.Core.Kernel.IKumikoControlEngine.Attach(KumikoUI.Core.Kernel.IKumikoEngineHost! host) -> void
 KumikoUI.Core.Kernel.IKumikoControlEngine.BackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
