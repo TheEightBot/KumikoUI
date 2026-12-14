@@ -1068,6 +1068,19 @@ KumikoUI.Core.Models.KumikoScrollLayoutState.OffsetX.get -> double
 KumikoUI.Core.Models.KumikoScrollLayoutState.OffsetX.set -> void
 KumikoUI.Core.Models.KumikoScrollLayoutState.OffsetY.get -> double
 KumikoUI.Core.Models.KumikoScrollLayoutState.OffsetY.set -> void
+KumikoUI.Core.Models.KumikoSelectionChangeReason
+KumikoUI.Core.Models.KumikoSelectionChangeReason.Binding = 4 -> KumikoUI.Core.Models.KumikoSelectionChangeReason
+KumikoUI.Core.Models.KumikoSelectionChangeReason.Keyboard = 2 -> KumikoUI.Core.Models.KumikoSelectionChangeReason
+KumikoUI.Core.Models.KumikoSelectionChangeReason.Pointer = 1 -> KumikoUI.Core.Models.KumikoSelectionChangeReason
+KumikoUI.Core.Models.KumikoSelectionChangeReason.Programmatic = 0 -> KumikoUI.Core.Models.KumikoSelectionChangeReason
+KumikoUI.Core.Models.KumikoSelectionChangeReason.SelectAll = 3 -> KumikoUI.Core.Models.KumikoSelectionChangeReason
+KumikoUI.Core.Models.KumikoSelectionChangingEventArgs
+KumikoUI.Core.Models.KumikoSelectionChangingEventArgs.AddedItems.get -> System.Collections.Generic.IReadOnlyList<object!>!
+KumikoUI.Core.Models.KumikoSelectionChangingEventArgs.Cancel.get -> bool
+KumikoUI.Core.Models.KumikoSelectionChangingEventArgs.Cancel.set -> void
+KumikoUI.Core.Models.KumikoSelectionChangingEventArgs.KumikoSelectionChangingEventArgs(System.Collections.Generic.IReadOnlyList<object!>! addedItems, System.Collections.Generic.IReadOnlyList<object!>! removedItems, KumikoUI.Core.Models.KumikoSelectionChangeReason reason) -> void
+KumikoUI.Core.Models.KumikoSelectionChangingEventArgs.Reason.get -> KumikoUI.Core.Models.KumikoSelectionChangeReason
+KumikoUI.Core.Models.KumikoSelectionChangingEventArgs.RemovedItems.get -> System.Collections.Generic.IReadOnlyList<object!>!
 KumikoUI.Core.Models.KumikoSelectionColumn
 KumikoUI.Core.Models.KumikoSelectionColumn.KumikoSelectionColumn() -> void
 KumikoUI.Core.Models.KumikoSelectionLayoutState
@@ -1078,10 +1091,14 @@ KumikoUI.Core.Models.KumikoSelectionLayoutState.CurrentKey.set -> void
 KumikoUI.Core.Models.KumikoSelectionLayoutState.KumikoSelectionLayoutState() -> void
 KumikoUI.Core.Models.KumikoSelectionLayoutState.SelectedKeys.get -> System.Collections.Generic.List<string!>!
 KumikoUI.Core.Models.KumikoSelectionLayoutState.SelectedKeys.set -> void
+KumikoUI.Core.Models.KumikoSelectionModel.CanSelectItem.get -> System.Func<object!, bool>?
+KumikoUI.Core.Models.KumikoSelectionModel.CanSelectItem.set -> void
 KumikoUI.Core.Models.KumikoSelectionModel.CheckAllState.get -> bool?
 KumikoUI.Core.Models.KumikoSelectionModel.HandleCheckBoxToggle(int row, bool shift) -> void
+KumikoUI.Core.Models.KumikoSelectionModel.RefreshSelectability() -> void
 KumikoUI.Core.Models.KumikoSelectionModel.SelectOnRowClick.get -> bool
 KumikoUI.Core.Models.KumikoSelectionModel.SelectOnRowClick.set -> void
+KumikoUI.Core.Models.KumikoSelectionModel.SelectionChanging -> System.EventHandler<KumikoUI.Core.Models.KumikoSelectionChangingEventArgs!>?
 KumikoUI.Core.Models.KumikoSelectionModel.SetRangeSelected(int fromRow, int toRow, bool selected) -> void
 KumikoUI.Core.Models.KumikoSortState
 KumikoUI.Core.Models.KumikoSortState.<Clone>$() -> KumikoUI.Core.Models.KumikoSortState!

@@ -85,7 +85,7 @@ public sealed partial class KumikoInputController
         var column = columnIndex >= 0 && columnIndex < columns.Count ? columns[columnIndex] : null;
 
         // As a click would: the menu acts on the selection, so the current row is selected when it is not
-        if (!group && !selection.IsRowSelected(row)) selection.HandleRowSelection(row, shift: false, control: false);
+        if (!group) selection.SelectForContextMenu(row, KumikoSelectionChangeReason.Keyboard);
         EnsureCurrentCellVisible(scroll, selection, style, columns, dataSource);
         OpenRowMenu(row, column, column == null ? -1 : columnIndex,
             group ? HitRegion.GroupHeaderRow : HitRegion.Cell, point: null, KumikoPointerDeviceType.Mouse,

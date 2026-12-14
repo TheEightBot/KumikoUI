@@ -415,6 +415,7 @@ public sealed partial class KumikoInputController
         var columns = dataSource.Columns;
         int totalRows = dataSource.RowCount;
         _selectionMode = selection.Mode;
+        _pointerSelection = selection;
 
         switch (action)
         {
@@ -812,7 +813,7 @@ public sealed partial class KumikoInputController
                 // Clears the selection and the current cell; with nothing to clear the key is left to the host.
                 if (selection.CurrentCell.IsValid || selection.SelectedItems.Count > 0)
                 {
-                    selection.Clear();
+                    selection.Clear(KumikoSelectionChangeReason.Keyboard);
                     Redraw();
                     e.Handled = true;
                 }
@@ -1258,7 +1259,7 @@ public sealed partial class KumikoInputController
             case HitRegion.Cell when column?.ColumnType == KumikoColumnType.Selection && row >= 0 &&
                                      row < dataSource.RowCount && !dataSource.IsNonDataRow(row):
                 // The whole cell is the box's target, unless the mode has no selection
-                return _selectionMode == KumikoSelectionMode.None ? FeedbackTarget.None
+                return _selectionMode == KumikoSelectionMode.None || !CanToggleRowBox(row) ? FeedbackTarget.None
                     : new FeedbackTarget(HitRegion.Cell, row, columnIndex, -1, 0);
             case HitRegion.Cell when column != null && row >= 0 && row < dataSource.RowCount && !dataSource.IsNonDataRow(row):
                 if (GetInteractiveRenderer(column) is { } interactive)
@@ -1500,7 +1501,7 @@ public sealed partial class KumikoInputController
             if (CommitEditBeforeViewChange(dataSource, selection) &&
                 (selection.CurrentCell.IsValid || selection.SelectedItems.Count > 0))
             {
-                selection.Clear();
+                selection.Clear(KumikoSelectionChangeReason.Pointer);
                 Redraw();
             }
             e.Handled = true;

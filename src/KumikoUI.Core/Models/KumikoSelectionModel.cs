@@ -124,9 +124,9 @@ public sealed partial class KumikoSelectionModel
         ArgumentNullException.ThrowIfNull(item);
         if (Mode == KumikoSelectionMode.None) return;
         int row = Source.IndexOfRowKey(item);
-        if (!IsDataRow(row)) return;
+        if (!IsSelectableRow(row)) return;
 
-        Change(() =>
+        Change(KumikoSelectionChangeReason.Programmatic, () =>
         {
             if (Mode == KumikoSelectionMode.Single) ClearItems();
             AddRow(row);
@@ -139,7 +139,12 @@ public sealed partial class KumikoSelectionModel
     /// <see cref="KumikoSelectionMode.Single"/> mode only the last visible item is kept, and in
     /// <see cref="KumikoSelectionMode.None"/> mode the selection is emptied. The current cell does not move.
     /// </summary>
-    public void SetSelectedItems(IEnumerable<object> items)
+    public void SetSelectedItems(IEnumerable<object> items) =>
+        SetSelectedItems(items, KumikoSelectionChangeReason.Programmatic);
+
+    /// <summary><see cref="SetSelectedItems(IEnumerable{object})"/> for a caller that knows why.</summary>
+    /// <returns><c>false</c> when a <see cref="SelectionChanging"/> handler canceled the change.</returns>
+    internal bool SetSelectedItems(IEnumerable<object> items, KumikoSelectionChangeReason reason)
     {
         ArgumentNullException.ThrowIfNull(items);
         var rows = new List<int>();
@@ -147,11 +152,11 @@ public sealed partial class KumikoSelectionModel
         {
             rows.AddRange(items
                 .Select(item => item == null ? -1 : Source.IndexOfRowKey(item))
-                .Where(IsDataRow));
+                .Where(IsSelectableRow));
             if (Mode == KumikoSelectionMode.Single && rows.Count > 1) rows.RemoveRange(0, rows.Count - 1);
         }
 
-        Change(() =>
+        return Change(reason, () =>
         {
             ClearItems();
             foreach (int row in rows) AddRow(row);
@@ -162,7 +167,7 @@ public sealed partial class KumikoSelectionModel
     public void Deselect(object item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        Change(() => RemoveItem(item));
+        Change(KumikoSelectionChangeReason.Programmatic, () => RemoveItem(item));
     }
 
     /// <summary>
@@ -175,11 +180,11 @@ public sealed partial class KumikoSelectionModel
         if (Mode == KumikoSelectionMode.None) return;
         if (Mode == KumikoSelectionMode.Single)
         {
-            if (IsDataRow(toRow)) Change(() => { ClearItems(); AddRow(toRow); });
+            if (IsSelectableRow(toRow)) Change(KumikoSelectionChangeReason.Programmatic, () => { ClearItems(); AddRow(toRow); });
             return;
         }
 
-        Change(() => AddRange(fromRow, toRow));
+        Change(KumikoSelectionChangeReason.Programmatic, () => AddRange(fromRow, toRow));
     }
 
     /// <summary>
@@ -189,13 +194,19 @@ public sealed partial class KumikoSelectionModel
     public void SelectAll()
     {
         if (Mode is KumikoSelectionMode.None or KumikoSelectionMode.Single) return;
-        Change(() => AddRange(0, Source.RowCount - 1));
+        Change(KumikoSelectionChangeReason.SelectAll, () => AddRange(0, Source.RowCount - 1));
     }
 
-    /// <summary>Clear the selection, the current cell and the range anchor, and stop editing.</summary>
-    public void Clear()
+    /// <summary>
+    /// Clear the selection, the current cell and the range anchor, and stop editing. A canceled
+    /// <see cref="SelectionChanging"/> keeps all of them.
+    /// </summary>
+    public void Clear() => Clear(KumikoSelectionChangeReason.Programmatic);
+
+    /// <summary><see cref="Clear()"/> for a caller that knows why.</summary>
+    internal void Clear(KumikoSelectionChangeReason reason)
     {
-        Change(ClearItems);
+        if (!Change(reason, ClearItems)) return;
         SetCurrentCell(-1, -1);
         _anchorKey = null;
         _anchorRow = -1;
@@ -212,16 +223,16 @@ public sealed partial class KumikoSelectionModel
     /// <param name="shift">Whether the Shift modifier is held (range select in Extended mode).</param>
     /// <param name="control">Whether the Ctrl (or Command) modifier is held (toggle in Extended mode).</param>
     public void HandleRowSelection(int row, bool shift, bool control) =>
-        ApplyRowSelection(row, shift, control, tap: true);
+        ApplyRowSelection(row, shift, control, tap: true, KumikoSelectionChangeReason.Pointer);
 
     /// <summary>
     /// <see cref="HandleRowSelection"/> for the keyboard: it selects whatever <see cref="SelectOnRowClick"/> says,
     /// because that setting is about taps on rows, not about arrow keys and Space.
     /// </summary>
     internal void HandleRowSelectionByKey(int row, bool shift, bool control) =>
-        ApplyRowSelection(row, shift, control, tap: false);
+        ApplyRowSelection(row, shift, control, tap: false, KumikoSelectionChangeReason.Keyboard);
 
-    private void ApplyRowSelection(int row, bool shift, bool control, bool tap)
+    private void ApplyRowSelection(int row, bool shift, bool control, bool tap, KumikoSelectionChangeReason reason)
     {
         if (row < 0 || row >= Source.RowCount) return;
 
@@ -233,9 +244,10 @@ public sealed partial class KumikoSelectionModel
 
         if (Mode != KumikoSelectionMode.None)
         {
-            bool isData = IsDataRow(row);
+            // A group row or a row that cannot be selected takes the current cell and leaves the selection alone
+            bool canSelect = IsSelectableRow(row);
             bool extendRange = Mode == KumikoSelectionMode.Extended && shift && _anchorRow >= 0;
-            Change(() =>
+            bool applied = Change(reason, () =>
             {
                 if (extendRange)
                 {
@@ -244,16 +256,16 @@ public sealed partial class KumikoSelectionModel
                 }
                 else if (Mode == KumikoSelectionMode.Multiple || (Mode == KumikoSelectionMode.Extended && control))
                 {
-                    if (isData) ToggleRow(row);
+                    if (canSelect || IsRowSelected(row)) ToggleRow(row);
                 }
-                else if (isData)
+                else if (canSelect)
                 {
                     ClearItems();
                     AddRow(row);
                 }
             });
 
-            if (!extendRange)
+            if (applied && !extendRange)
             {
                 _anchorKey = Source.GetRowKey(row);
                 _anchorRow = row;
@@ -379,7 +391,8 @@ public sealed partial class KumikoSelectionModel
     {
         if (e.IsStructural)
         {
-            Change(() =>
+            _selectableCount = -1;
+            Change(reason: null, () =>
             {
                 _rows.Clear();
                 foreach (var item in _items.ToArray())
@@ -448,7 +461,7 @@ public sealed partial class KumikoSelectionModel
 
     private void AddRow(int row)
     {
-        if (!IsDataRow(row)) return;
+        if (!IsSelectableRow(row)) return;
         var item = Source.GetItem(row);
         if (_items.Add(item))
         {
@@ -486,18 +499,59 @@ public sealed partial class KumikoSelectionModel
         _rows.Clear();
     }
 
-    /// <summary>Apply a change to the selected items and raise <see cref="SelectionChanged"/> with its delta.</summary>
-    private void Change(Action change)
+    /// <summary>
+    /// Apply a change to the selected items and raise <see cref="SelectionChanged"/> with its delta, after asking
+    /// <see cref="SelectionChanging"/>.
+    /// </summary>
+    /// <param name="reason">What asked for the change; null when it follows the view and cannot be canceled.</param>
+    /// <param name="change">Changes the selected items and rows.</param>
+    /// <returns><c>false</c> when a handler canceled the change and the selection is as it was.</returns>
+    private bool Change(KumikoSelectionChangeReason? reason, Action change)
     {
+        if (_raisingChanging && reason != null)
+            throw new InvalidOperationException("The selection cannot be changed from a SelectionChanging handler.");
+
         var before = _items.ToArray();
-        change();
+        // Only a change that can be taken back needs the rows it started from
+        bool ask = reason != null && SelectionChanging != null;
+        var rowsBefore = ask || _canSelectItem != null ? Array.ConvertAll(before, item => _rowOfItem[item]) : null;
+        try
+        {
+            change();
+        }
+        catch when (rowsBefore != null && reason != null)
+        {
+            RestoreItems(before, rowsBefore); // CanSelectItem threw halfway
+            throw;
+        }
 
         var removed = before.Where(item => !_items.Contains(item)).ToArray();
         var beforeSet = new HashSet<object>(before, ReferenceEqualityComparer.Instance);
         var added = _items.Where(item => !beforeSet.Contains(item)).ToArray();
-        if (added.Length == 0 && removed.Length == 0) return;
+        if (added.Length == 0 && removed.Length == 0) return true;
+
+        if (ask)
+        {
+            var rowsAdded = Array.ConvertAll(added, item => _rowOfItem[item]);
+            int version = Source.ViewVersion;
+            RestoreItems(before, rowsBefore!);
+            if (!AllowChange(added, removed, reason!.Value)) return false;
+
+            foreach (var item in removed) RemoveItem(item);
+            for (int i = 0; i < added.Length; i++)
+            {
+                // A handler that edited an item may have moved the rows
+                int row = version == Source.ViewVersion ? rowsAdded[i] : Source.IndexOfRowKey(added[i]);
+                if (IsDataRow(row) && _items.Add(added[i]))
+                {
+                    _rowOfItem[added[i]] = row;
+                    _rows.Add(row);
+                }
+            }
+        }
 
         SelectionChanged?.Invoke(this, new KumikoSelectionChangedEventArgs(
             added, removed, _rows.Order().ToArray(), _currentCell));
+        return true;
     }
 }

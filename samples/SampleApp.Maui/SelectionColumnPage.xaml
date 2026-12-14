@@ -24,6 +24,10 @@
                     <CheckBox x:Name="rowClickCheck" IsChecked="True" CheckedChanged="OnRowClickChanged" />
                     <Label Text="Select on row tap" VerticalOptions="Center" />
                 </HorizontalStackLayout>
+                <HorizontalStackLayout VerticalOptions="Center">
+                    <CheckBox x:Name="lockCheck" CheckedChanged="OnLockChanged" />
+                    <Label Text="Lock done tasks" VerticalOptions="Center" />
+                </HorizontalStackLayout>
                 <Button Text="None" Clicked="OnModeClicked" CommandParameter="None" />
                 <Button Text="Single" Clicked="OnModeClicked" CommandParameter="Single" />
                 <Button Text="Multiple" Clicked="OnModeClicked" CommandParameter="Multiple" />

@@ -28,6 +28,8 @@
                               Toggled="OnColumnToggled" />
                 <ToggleSwitch x:Name="rowClickSwitch" IsOn="True" OnContent="Select on row tap" OffContent="Select on row tap"
                               Toggled="OnRowClickToggled" />
+                <ToggleSwitch x:Name="lockSwitch" OnContent="Lock done tasks" OffContent="Lock done tasks"
+                              Toggled="OnLockToggled" />
                 <Button Content="None" Click="OnModeClicked" Tag="None" />
                 <Button Content="Single" Click="OnModeClicked" Tag="Single" />
                 <Button Content="Multiple" Click="OnModeClicked" Tag="Multiple" />

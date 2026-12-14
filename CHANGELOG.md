@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Selection rules (#357): `KumikoSelectionModel.CanSelectItem` decides which items can be selected, whatever selects them (taps, the keyboard, Ctrl+A, a selection column, code, bindings), `RefreshSelectability()` re-checks the selected ones, and `SelectionChanging` (`KumikoSelectionChangingEventArgs`: `AddedItems`, `RemovedItems`, `Reason`, `Cancel`) can cancel a change before it happens. Both hosts add `CanSelectItem`, `RefreshSelectability()`, `SelectionChanging` and `SelectionChangingCommand`. Without a rule or a handler nothing changes.
+
 ## [1.1.0-preview.1] - 2026-12-14
 
 The first preview of 1.1: new features for the data grid and its engine, two new packages (KumikoUI.Export.Excel and KumikoUI.Data) and the fixes planned for 1.0.1. Nothing in the frozen 1.0.0 API was removed or changed. A preview carries no compatibility promise: API that is new here can still change before 1.1.0 ([docs/VERSIONING.md](docs/VERSIONING.md)). In particular, the control kernel API (#444 to #449, #453, #454) is experimental by that policy but does not carry the `[Experimental]` attribute yet; it will before 1.1.0, and apps that use it directly will then need the `KUMIKOEXP001` suppression.
