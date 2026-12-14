@@ -138,6 +138,7 @@ public sealed partial class KumikoInputController
 
         EnsurePopupRedrawWired();
         var panel = new DrawnSearchPanel(dataSource, () => selection.CurrentCell);
+        panel.MaxTextScale = PopupLayout.MaxScale(panel.Bounds, scroll.ViewportWidth - 16, scroll.ViewportHeight);
         panel.ApplyTheme(style);
         panel.Text = dataSource.SearchText;
 
@@ -170,8 +171,8 @@ public sealed partial class KumikoInputController
         {
             _popupManager.Viewport = new KumikoRect(0, 0, scroll.ViewportWidth, scroll.ViewportHeight);
             float top = (dataSource.IsGroupingActive ? style.GroupPanelHeight : 0) + style.HeaderHeight + 6;
-            float x = Math.Max(4, scroll.ViewportWidth - DrawnSearchPanel.PanelWidth - 12);
-            return new KumikoRect(x, top, DrawnSearchPanel.PanelWidth, 0);
+            float x = Math.Max(4, scroll.ViewportWidth - panel.PanelWidth - 12);
+            return new KumikoRect(x, top, panel.PanelWidth, 0);
         }
 
         _popupManager.Show(panel, Anchor, PopupPlacement.Below, modeless: true);

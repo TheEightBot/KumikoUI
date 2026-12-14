@@ -722,7 +722,7 @@ public sealed partial class KumikoRenderer : IDisposable
             {
                 colPaint = _headerText;
                 colPaint.Color = hStyle.TextColor ?? style.HeaderTextColor;
-                colPaint.Font = hStyle.Font ?? style.HeaderFont;
+                colPaint.Font = hStyle.Font is { } headerFont ? style.ScaleFont(headerFont) : style.HeaderFont;
             }
 
             // Per-column header background

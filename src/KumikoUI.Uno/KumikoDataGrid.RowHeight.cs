@@ -26,7 +26,7 @@ public partial class KumikoDataGrid
             new PropertyMetadata(KumikoRowHeightMode.Fixed, (d, e) =>
             {
                 var view = (KumikoDataGrid)d;
-                view._rowHeightOptions.SetMode((KumikoRowHeightMode)e.NewValue, view._style);
+                view._rowHeightOptions.SetMode((KumikoRowHeightMode)e.NewValue, view._engine.AppStyle);
                 view.Invalidate();
             }));
 
@@ -50,7 +50,7 @@ public partial class KumikoDataGrid
             new PropertyMetadata(double.NaN, (d, e) =>
             {
                 var view = (KumikoDataGrid)d;
-                view._rowHeightOptions.SetMinRowHeight((double)e.NewValue, view._style);
+                view._rowHeightOptions.SetMinRowHeight((double)e.NewValue, view._engine.AppStyle);
                 view.Invalidate();
             }));
 
@@ -71,7 +71,7 @@ public partial class KumikoDataGrid
             new PropertyMetadata(double.NaN, (d, e) =>
             {
                 var view = (KumikoDataGrid)d;
-                view._rowHeightOptions.SetMaxRowHeight((double)e.NewValue, view._style);
+                view._rowHeightOptions.SetMaxRowHeight((double)e.NewValue, view._engine.AppStyle);
                 view.Invalidate();
             }));
 
@@ -95,7 +95,7 @@ public partial class KumikoDataGrid
             new PropertyMetadata(6d, (d, e) =>
             {
                 var view = (KumikoDataGrid)d;
-                view._rowHeightOptions.SetCellVerticalPadding((double)e.NewValue, view._style);
+                view._rowHeightOptions.SetCellVerticalPadding((double)e.NewValue, view._engine.AppStyle);
                 view.Invalidate();
             }));
 
@@ -118,7 +118,7 @@ public partial class KumikoDataGrid
             new PropertyMetadata(null, (d, e) =>
             {
                 var view = (KumikoDataGrid)d;
-                view._rowHeightOptions.SetResolver(e.NewValue as KumikoRowHeightResolver, view._style);
+                view._rowHeightOptions.SetResolver(e.NewValue as KumikoRowHeightResolver, view._engine.AppStyle);
                 view.Invalidate();
             }));
 

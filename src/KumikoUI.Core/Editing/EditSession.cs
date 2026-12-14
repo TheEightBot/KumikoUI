@@ -136,7 +136,7 @@ public sealed partial class EditSession
                 CellEditorFactory.ApplyThemeToEditor(_activeEditor, value);
                 if (_editItem != null && _editColumn != null &&
                     (value.CellStyleResolver?.Invoke(_editItem, _editColumn)?.Font ?? _editColumn.CellStyle?.Font) is { } font)
-                    CellEditorFactory.ApplyFontToEditor(_activeEditor, font);
+                    CellEditorFactory.ApplyFontToEditor(_activeEditor, value.ScaleFont(font));
                 _activeEditor.InvalidateVisual();
                 NeedsRedraw?.Invoke(this, EventArgs.Empty);
             }
@@ -274,7 +274,7 @@ public sealed partial class EditSession
             // The font the cell is drawn with: a dynamic style, the column's style, the grid's cell font
             var cellFont = Style.CellStyleResolver?.Invoke(item, column)?.Font ?? column.CellStyle?.Font;
             if (cellFont is { } font)
-                CellEditorFactory.ApplyFontToEditor(_activeEditor, font);
+                CellEditorFactory.ApplyFontToEditor(_activeEditor, Style.ScaleFont(font));
         }
 
         CellEditorFactory.ApplyViewportToEditor(_activeEditor, Viewport);

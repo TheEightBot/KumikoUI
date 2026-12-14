@@ -2090,6 +2090,7 @@ public sealed partial class KumikoInputController
         CloseColumnChooser(); // one of the two at a time (#335)
 
         var popup = new DrawnFilterPopup(column, dataSource);
+        popup.MaxTextScale = PopupLayout.MaxScale(popup.Bounds, scroll.ViewportWidth, scroll.ViewportHeight);
         popup.ApplyTheme(style);
 
         // Below the column header, following it as the grid scrolls, and kept inside the viewport

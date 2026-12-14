@@ -1,0 +1,97 @@
+using KumikoUI.Hosting;
+using KumikoUI.Uno.Input;
+using Windows.UI.ViewManagement;
+
+namespace KumikoUI.Uno;
+
+/// <summary>
+/// The contrast and text size settings of the head the app runs on (#367): <c>AccessibilitySettings</c> and
+/// <c>UISettings</c>, which Uno implements per system, and the root font size of the page in a browser. A head that
+/// fails to answer counts as one without the setting.
+/// </summary>
+internal sealed class SystemAccessibilitySettings : ISystemAccessibilitySettings
+{
+    // Kept while subscribed: Uno holds both objects weakly
+    private UISettings? _uiSettings;
+    private AccessibilitySettings? _accessibility;
+    private Action? _changed;
+
+    /// <inheritdoc/>
+    public bool HighContrast
+    {
+        get
+        {
+            try
+            {
+                return (_accessibility ?? new AccessibilitySettings()).HighContrast;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+    }
+
+    /// <inheritdoc/>
+    public double TextScale
+    {
+        get
+        {
+            try
+            {
+                return BrowserMedia.RootFontScale ?? (_uiSettings ?? new UISettings()).TextScaleFactor;
+            }
+            catch (Exception)
+            {
+                return 1;
+            }
+        }
+    }
+
+    /// <inheritdoc/>
+    public void Subscribe(Action changed)
+    {
+        _changed = changed;
+        try
+        {
+            _uiSettings = new UISettings();
+            _uiSettings.TextScaleFactorChanged += OnSettingsChanged;
+            _accessibility = new AccessibilitySettings();
+#if WINDOWS
+            // A contrast theme changes the system colors. HighContrastChanged is raised only for apps with a CoreWindow,
+            // which a desktop app does not have.
+            _uiSettings.ColorValuesChanged += OnSettingsChanged;
+#else
+            _accessibility.HighContrastChanged += OnContrastChanged;
+#endif
+        }
+        catch (Exception)
+        {
+            // The head cannot tell about changes; the values are still read on each load
+        }
+    }
+
+    /// <inheritdoc/>
+    public void Unsubscribe()
+    {
+        _changed = null;
+        if (_uiSettings != null)
+        {
+            _uiSettings.TextScaleFactorChanged -= OnSettingsChanged;
+#if WINDOWS
+            _uiSettings.ColorValuesChanged -= OnSettingsChanged;
+#endif
+        }
+#if !WINDOWS
+        if (_accessibility != null) _accessibility.HighContrastChanged -= OnContrastChanged;
+#endif
+        _uiSettings = null;
+        _accessibility = null;
+    }
+
+    private void OnSettingsChanged(UISettings sender, object args) => _changed?.Invoke();
+
+#if !WINDOWS
+    private void OnContrastChanged(AccessibilitySettings sender, object args) => _changed?.Invoke();
+#endif
+}

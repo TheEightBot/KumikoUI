@@ -135,7 +135,7 @@ public sealed partial class KumikoInputController
             chooser.PopupViewport = viewport;
             var rect = anchor?.Invoke() ?? DefaultColumnChooserAnchor(scroll, style, dataSource);
             float room = PopupLayout.RoomFor(rect, viewport) - ColumnChooserMargin;
-            chooser.MaxHeight = Math.Min(DrawnColumnChooser.DefaultMaxHeight, room);
+            chooser.MaxHeight = Math.Min(DrawnColumnChooser.DefaultMaxHeight * style.TextScale, room);
             return rect;
         }
 
@@ -151,8 +151,9 @@ public sealed partial class KumikoInputController
     private static KumikoRect DefaultColumnChooserAnchor(ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
         float top = (dataSource.IsGroupingActive ? style.GroupPanelHeight : 0) + style.HeaderHeight + ColumnChooserMargin;
-        float x = Math.Max(ColumnChooserMargin, scroll.ViewportWidth - DrawnColumnChooser.DefaultWidth - 12);
-        return new KumikoRect(x, top, DrawnColumnChooser.DefaultWidth, 0);
+        float width = DrawnColumnChooser.DefaultWidth * style.TextScale;
+        float x = Math.Max(ColumnChooserMargin, scroll.ViewportWidth - width - 12);
+        return new KumikoRect(x, top, width, 0);
     }
 
     private void FocusColumnChooser(DrawnColumnChooser chooser)

@@ -1372,6 +1372,7 @@ KumikoUI.Core.Models.KumikoStyle.BusyOverlayColor.get -> KumikoUI.Core.Rendering
 KumikoUI.Core.Models.KumikoStyle.BusyOverlayColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.CellVerticalPadding.get -> float
 KumikoUI.Core.Models.KumikoStyle.CellVerticalPadding.set -> void
+KumikoUI.Core.Models.KumikoStyle.CreateScaled(float scale) -> KumikoUI.Core.Models.KumikoStyle!
 KumikoUI.Core.Models.KumikoStyle.EmptyViewFont.get -> KumikoUI.Core.Rendering.KumikoFont?
 KumikoUI.Core.Models.KumikoStyle.EmptyViewFont.set -> void
 KumikoUI.Core.Models.KumikoStyle.EmptyViewTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
@@ -1448,6 +1449,9 @@ KumikoUI.Core.Models.KumikoSummaryRowLayoutState.Position.get -> KumikoUI.Core.M
 KumikoUI.Core.Models.KumikoSummaryRowLayoutState.Position.set -> void
 KumikoUI.Core.Models.KumikoSummaryRowLayoutState.Title.get -> string?
 KumikoUI.Core.Models.KumikoSummaryRowLayoutState.Title.set -> void
+KumikoUI.Core.Models.KumikoTextScaling
+KumikoUI.Core.Models.KumikoTextScaling.FollowSystem = 1 -> KumikoUI.Core.Models.KumikoTextScaling
+KumikoUI.Core.Models.KumikoTextScaling.None = 0 -> KumikoUI.Core.Models.KumikoTextScaling
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Error.get -> string?

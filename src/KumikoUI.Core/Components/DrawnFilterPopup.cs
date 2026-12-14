@@ -46,12 +46,13 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
     private float _scrollbarGrab;
 
     // Layout constants
-    private const float PopupWidth = 220f;
-    private const float SearchBoxHeight = 30f;
-    private const float ButtonRowHeight = 32f;
-    private const float SortRowHeight = 28f;
-    private const float CheckboxItemHeight = 24f;
-    private const float CheckboxSize = 14f;
+    private float _textScale = 1f; // of the grid's style (#367)
+    private float PopupWidth => 220f * _textScale;
+    private float SearchBoxHeight => 30f * _textScale;
+    private float ButtonRowHeight => 32f * _textScale;
+    private float SortRowHeight => 28f * _textScale;
+    private float CheckboxItemHeight => 24f * _textScale;
+    private float CheckboxSize => 14f * _textScale;
     private const float MaxListHeight = 250f;
     private const float PopupPadding = 6f;
     private const float SeparatorMargin = 4f;
@@ -224,6 +225,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
     public void ApplyTheme(KumikoStyle style)
     {
         IconProvider = style.IconProvider;
+        ApplyTextScale(Math.Min(style.TextScale, MaxTextScale));
         // Derive popup colors from the grid theme
         BackgroundColor = style.BackgroundColor;
         TextColor = style.CellTextColor;
@@ -325,6 +327,20 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         _scrollOffset = 0;
         _focusIndex = -1;
         _hoveredItemIndex = -1;
+        Bounds = new KumikoRect(Bounds.X, Bounds.Y, PopupWidth, ComputePopupHeight());
+    }
+
+    /// <summary>The largest text scale the popup takes, so it still fits the grid; set before <see cref="ApplyTheme"/>.</summary>
+    internal float MaxTextScale { get; set; } = float.PositiveInfinity;
+
+    /// <summary>Sizes the popup and its two fonts for the grid's text scale.</summary>
+    private void ApplyTextScale(float scale)
+    {
+        if (scale == _textScale) return;
+        float change = scale / _textScale;
+        _textScale = scale;
+        Font = Font with { Size = Font.Size * change };
+        SmallFont = SmallFont with { Size = SmallFont.Size * change };
         Bounds = new KumikoRect(Bounds.X, Bounds.Y, PopupWidth, ComputePopupHeight());
     }
 

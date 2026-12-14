@@ -50,7 +50,8 @@ public partial class KumikoDataGrid : ContentView
     private readonly KumikoSelectionModel _selection;
     private readonly KumikoInputController _inputController = new();
     private readonly EditSession _editSession = new();
-    private KumikoStyle _style = new();
+    /// <summary>The style the grid draws with: the app's, at the text scale (<see cref="EffectiveTextScale"/>).</summary>
+    private KumikoStyle _style => _engine.Style;
 
     // A filter popup is open (its search box's caret blinks; KumikoDataGrid.Rendering.cs)
     private bool _filterPopupActive;
@@ -72,7 +73,8 @@ public partial class KumikoDataGrid : ContentView
 
         // Layout: the drawing surface fills the grid; the host kit's base control owns it and draws the grid's engine
         // (KumikoDataGrid.Rendering.cs, KumikoDataGrid.Hosting.cs). The grid manages its own clipboard (Clipboard).
-        _engine = new KumikoGridEngine(_renderer, _inputController, _dataSource, _scroll, _selection, _editSession, _style);
+        _engine = new KumikoGridEngine(_renderer, _inputController, _dataSource, _scroll, _selection, _editSession, new KumikoStyle());
+        _systemAccessibility = new SystemAccessibilityFollower(new SystemAccessibilitySettings(), OnSystemAccessibilityChanged);
         _host = new KumikoControlHost(this, _root, _engine, RenderMode) { Clipboard = null };
         InitializeAccessibility();
         Content = _root;
@@ -208,6 +210,7 @@ public partial class KumikoDataGrid : ContentView
         {
             AttachLayoutAutoSave(); // restore before the first frame (KumikoDataGrid.LayoutAutoSave.cs)
             SyncReducedMotion(); // KumikoDataGrid.Motion.cs
+            ConnectSystemAccessibility(); // KumikoDataGrid.SystemAccessibility.cs
             _host.Attach(); // the engine, surface, frame loop and native pointer hooks
         }
 #if WINDOWS

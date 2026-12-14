@@ -18,7 +18,7 @@ namespace KumikoUI.Core.Kernel;
 /// <see cref="KumikoInputController.EditSession"/>, when not already set), and subscribes to their events only while
 /// attached, so a detached engine roots no host.
 /// </remarks>
-public sealed class KumikoGridEngine : IKumikoControlEngine
+public sealed partial class KumikoGridEngine : IKumikoControlEngine
 {
     private readonly EventHandler _onRedraw;
     private readonly EventHandler _onKeyboardFocus;
@@ -31,7 +31,7 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     private IKumikoClipboard? _clipboardBeforeAttach;
     private bool _assignedClipboard;
     private ITextInputSession? _lastTextInput;
-    private KumikoStyle _style;
+    private KumikoStyle _style; // what is drawn: the app's style, or its scaled copy (KumikoGridEngine.TextScale.cs)
 
     /// <summary>Creates a grid engine over <paramref name="source"/>, with a new renderer, controller and state.</summary>
     /// <param name="source">The rows and columns to show.</param>
@@ -70,7 +70,7 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
         Scroll = scroll;
         Selection = selection;
         EditSession = editSession;
-        _style = style;
+        _style = _appStyle = style;
 
         renderer.InputController ??= inputController;
         inputController.EditSession ??= editSession;
@@ -109,13 +109,17 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     /// <exception cref="ArgumentNullException">The value is null.</exception>
     public KumikoStyle Style
     {
-        get => _style;
+        get
+        {
+            SyncStyle();
+            return _style;
+        }
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            if (ReferenceEquals(_style, value)) return;
-            _style = value;
-            EditSession.Style = value;
+            if (ReferenceEquals(_appStyle, value) || ReferenceEquals(_style, value)) return;
+            _appStyle = value;
+            SyncStyle();
             _host?.InvalidateFrame();
         }
     }
@@ -124,7 +128,7 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public IKumikoEngineHost? Host => _host;
 
     /// <inheritdoc/>
-    public KumikoColor BackgroundColor => _style.BackgroundColor;
+    public KumikoColor BackgroundColor => Style.BackgroundColor;
 
     /// <inheritdoc/>
     public bool IsEnabled
@@ -210,6 +214,7 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public void Render(IDrawingContext context, float width, float height)
     {
         ArgumentNullException.ThrowIfNull(context);
+        SyncStyle();
         Scroll.ViewportWidth = width;
         Scroll.ViewportHeight = height;
 
@@ -226,7 +231,7 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public void HandlePointer(KumikoPointerEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        InputController.HandlePointer(e, Scroll, Selection, _style, Source);
+        InputController.HandlePointer(e, Scroll, Selection, Style, Source);
         AfterWork();
     }
 
@@ -234,7 +239,7 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public void HandleKey(KumikoKeyEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        InputController.HandleKey(e, Scroll, Selection, _style, Source);
+        InputController.HandleKey(e, Scroll, Selection, Style, Source);
         AfterWork();
     }
 

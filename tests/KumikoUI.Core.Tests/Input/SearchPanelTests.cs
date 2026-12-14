@@ -56,7 +56,7 @@ public class SearchPanelTests
         Assert.True(focusRequests > 0);
         Assert.Same(Panel(grid), grid.Input.ActivePopup);
         // At the top right of the data area, below the header
-        Assert.Equal(Width - DrawnSearchPanel.PanelWidth - 12, Panel(grid).Bounds.X, 1);
+        Assert.Equal(Width - Panel(grid).PanelWidth - 12, Panel(grid).Bounds.X, 1);
         Assert.True(Panel(grid).Bounds.Y >= grid.Style.HeaderHeight);
     }
 

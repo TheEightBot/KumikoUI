@@ -484,7 +484,7 @@ public sealed class PaintCache
 
         var paint = _cellTextOverride;
         paint.Color = cellStyle.TextColor ?? (isSelected ? style.SelectionTextColor : style.CellTextColor);
-        paint.Font = cellStyle.Font ?? style.CellFont;
+        paint.Font = cellStyle.Font is { } font ? style.ScaleFont(font) : style.CellFont;
         return paint;
     }
 }

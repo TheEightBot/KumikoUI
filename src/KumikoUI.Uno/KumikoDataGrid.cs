@@ -47,7 +47,8 @@ public partial class KumikoDataGrid : UserControl
     private readonly KumikoSelectionModel _selection;
     private readonly KumikoInputController _inputController = new();
     private readonly EditSession _editSession = new();
-    private KumikoStyle _style = new();
+    /// <summary>The style the grid draws with: the app's, at the text scale (<see cref="EffectiveTextScale"/>).</summary>
+    private KumikoStyle _style => _engine.Style;
 
     // The host kit's base control (#452): surface, frame loop, pointer, cursor, haptics; it draws the grid's engine
     private readonly KumikoControlHost _host;
@@ -67,7 +68,8 @@ public partial class KumikoDataGrid : UserControl
 
         // Layout: the drawing surface fills the grid; the host kit's base control owns it and draws the grid's engine
         // (KumikoDataGrid.Rendering.cs, KumikoDataGrid.Hosting.cs). The grid manages its own clipboard (Clipboard).
-        _engine = new KumikoGridEngine(_renderer, _inputController, _dataSource, _scroll, _selection, _editSession, _style);
+        _engine = new KumikoGridEngine(_renderer, _inputController, _dataSource, _scroll, _selection, _editSession, new KumikoStyle());
+        _systemAccessibility = new SystemAccessibilityFollower(new SystemAccessibilitySettings(), OnSystemAccessibilityChanged);
         _host = new KumikoControlHost(this, _root, _engine, RenderMode) { Clipboard = null };
         Content = _root;
         UseSystemFocusVisuals = false; // the grid draws its own focus (the current cell)
@@ -347,6 +349,7 @@ public partial class KumikoDataGrid : UserControl
         // Re-attach the surface's renderer, DPI tracking and any pending frame work (redraws at the
         // current DPI) in case Unloaded detached them on a prior navigation. Idempotent.
         SyncReducedMotion(); // KumikoDataGrid.Motion.cs
+        ConnectSystemAccessibility(); // KumikoDataGrid.SystemAccessibility.cs
         _host.Attach(); // the engine, surface, frame loop, DPI tracking and pointer handlers
         ConnectImages();
 
@@ -378,6 +381,7 @@ public partial class KumikoDataGrid : UserControl
         // subscriptions target owned objects (this control owns _dataSource/_inputController/
         // _editSession), so they don't leak the page.
         _host.Detach();
+        _systemAccessibility.Detach();
 
         // Stop observing the app's collection and its items so they do not keep this grid's source alive;
         // OnLoaded re-attaches (the control can be reloaded, so the source is detached, not disposed).

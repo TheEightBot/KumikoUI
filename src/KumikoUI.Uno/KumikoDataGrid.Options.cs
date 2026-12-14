@@ -51,8 +51,8 @@ public partial class KumikoDataGrid
     private void ApplyStyleOptions()
     {
         if (_styleOptions.HasOverrides)
-            _styleOptions.Apply(_style);
-        _rowHeightOptions.Apply(_style);
+            _styleOptions.Apply(_engine.AppStyle);
+        _rowHeightOptions.Apply(_engine.AppStyle);
     }
 
     // ── Invalidate ──
