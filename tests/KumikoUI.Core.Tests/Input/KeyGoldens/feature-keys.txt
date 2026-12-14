@@ -2623,9 +2623,9 @@ newRow|Character|6|s => .
 newRow|Character|7|- => .
 newRow|Character|7|s => .
 newRow|Character|8|- => .
-newRow|Character|8|s => H edit=True rowEdit=True newItem=True newRow=True,0
+newRow|Character|8|s => .
 newRow|Character|9|- => .
-newRow|Character|9|s => H edit=True rowEdit=True newItem=True newRow=True,0
+newRow|Character|9|s => .
 newRow|Character|10|- => .
 newRow|Character|10|s => .
 newRow|Character|11|- => .
@@ -3967,9 +3967,9 @@ topNewRow|Character|6|s => .
 topNewRow|Character|7|- => .
 topNewRow|Character|7|s => .
 topNewRow|Character|8|- => .
-topNewRow|Character|8|s => H edit=True rowEdit=True newItem=True newRow=True,0
+topNewRow|Character|8|s => .
 topNewRow|Character|9|- => .
-topNewRow|Character|9|s => H edit=True rowEdit=True newItem=True newRow=True,0
+topNewRow|Character|9|s => .
 topNewRow|Character|10|- => .
 topNewRow|Character|10|s => .
 topNewRow|Character|11|- => .

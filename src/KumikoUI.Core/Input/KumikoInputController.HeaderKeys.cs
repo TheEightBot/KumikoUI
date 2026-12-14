@@ -59,8 +59,7 @@ public sealed partial class KumikoInputController
 
         // Up leaves the filter row, or the first row when no filter row is above it
         bool IsAboveRows() => _filterRowColumn != null ||
-            (dataSource.RowCount == 0 || selection.CurrentCell.Row == 0) &&
-            !(style.ShowFilterRow && NextFilterCell(null, 1, dataSource) != null);
+            !(style.ShowFilterRow && NextFilterCell(null, 1, dataSource) != null) && IsAtTopOfRows(selection, dataSource);
     }
 
     private bool HandleHeaderKey(KumikoColumn column, KumikoKeyEventArgs e, ScrollState scroll,
@@ -127,7 +126,8 @@ public sealed partial class KumikoInputController
         // The current cell takes the keys again; with none yet, the first row's cell of this column
         void ReturnToRows()
         {
-            if (selection.CurrentCell.IsValid || dataSource.RowCount == 0) return;
+            if (selection.CurrentCell.IsValid || selection.IsNewRowCurrent ||
+                TryEnterNewRowFromAbove(scroll, selection, style, dataSource) || dataSource.RowCount == 0) return;
             selection.CurrentCell = new CellPosition(0, index);
             EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
         }

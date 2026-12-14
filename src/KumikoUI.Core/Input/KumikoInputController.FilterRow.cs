@@ -464,7 +464,7 @@ public sealed partial class KumikoInputController
     // ── Keyboard ─────────────────────────────────────────────────
 
     /// <summary>
-    /// The filter row's keys. Up on the first row (or with no rows) and Ctrl/Cmd+Shift+F enter it; then Left, Right,
+    /// The filter row's keys. Up on the first row, or on the new-item row above it (or with no rows), and Ctrl/Cmd+Shift+F enter it; then Left, Right,
     /// Home, End and Tab move between its cells, Enter, F2 or typing edits one (Space or Enter switches a Boolean cell),
     /// Alt+Down opens the operators, Delete clears, and Down or Escape go back to the rows. While editing, Enter filters
     /// now, Escape puts the old filter back, Tab filters and moves on, and Down filters and goes to the first row.
@@ -494,7 +494,7 @@ public sealed partial class KumikoInputController
         if (_filterRowColumn == null)
         {
             if (_keyBindings.KeyFor(e) != KumikoKey.Up || e.Key == KumikoKey.Up && e.Modifiers != InputModifiers.None) return false;
-            if (dataSource.RowCount > 0 && selection.CurrentCell.Row != 0) return false;
+            if (NextFilterCell(null, 1, dataSource) == null || !IsAtTopOfRows(selection, dataSource)) return false;
             if (!FocusFilterRow(CurrentColumn(selection, dataSource), scroll, style, dataSource)) return false;
             e.Handled = true;
             return true;
@@ -637,13 +637,17 @@ public sealed partial class KumikoInputController
     private bool MoveInFilterRow(int direction, ScrollState scroll, KumikoStyle style, KumikoSource dataSource) =>
         NextFilterCell(_filterRowColumn, direction, dataSource) is { } next && FocusFilterRow(next, scroll, style, dataSource);
 
-    /// <summary>Back to the rows: the current cell becomes the filtered column's cell in the first row.</summary>
+    /// <summary>
+    /// Back to the rows: the current cell becomes the filtered column's cell in the first row, unless a new-item row comes
+    /// before it.
+    /// </summary>
     private void MoveFromFilterRowToRows(ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
         int column = _filterRowColumn == null ? -1 : IndexOfColumn(dataSource, _filterRowColumn);
         EndFilterRowEdit(apply: false, dataSource);
         _filterRowColumn = null;
         ReportFocusArea();
+        if (TryEnterNewRowFromAbove(scroll, selection, style, dataSource)) return; // #348
         if (dataSource.RowCount > 0 && column >= 0)
         {
             selection.CurrentCell = new CellPosition(0, column);

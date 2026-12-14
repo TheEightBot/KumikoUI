@@ -56,7 +56,7 @@ public sealed partial class KumikoInputController
             return;
 
         _cellGestureCell = new CellPosition(hit.RowIndex, hit.ColumnIndex);
-        if (!CommitEditBeforeViewChange(dataSource, selection))
+        if (!CommitEditBeforeViewChange(dataSource, selection, hit.RowIndex)) // a row edit goes on in its own cells (#351)
         {
             _cellGesture = CellGesture.Refused;
             return;
@@ -162,7 +162,7 @@ public sealed partial class KumikoInputController
 
         e.Handled = true;
         _cellGestureCell = new CellPosition(hit.RowIndex, hit.ColumnIndex);
-        _cellGesture = CommitEditBeforeViewChange(dataSource, selection) ? CellGesture.Held : CellGesture.Refused;
+        _cellGesture = CommitEditBeforeViewChange(dataSource, selection, hit.RowIndex) ? CellGesture.Held : CellGesture.Refused;
         if (_cellGesture == CellGesture.Refused) return true;
 
         if (!selection.IsCellSelected(hit.RowIndex, hit.ColumnIndex))
@@ -273,7 +273,8 @@ public sealed partial class KumikoInputController
     {
         if (!selection.SelectsCells || hit.Region is not (HitRegion.SelectAllCorner or HitRegion.RowDragHandle)) return false;
         e.Handled = true;
-        if (_pressRegion != hit.Region || _pressRowIndex != hit.RowIndex || !CommitEditBeforeViewChange(dataSource, selection))
+        if (_pressRegion != hit.Region || _pressRowIndex != hit.RowIndex ||
+            !CommitEditBeforeViewChange(dataSource, selection, hit.Region == HitRegion.RowDragHandle ? hit.RowIndex : -1))
             return true;
 
         if (hit.Region == HitRegion.SelectAllCorner)

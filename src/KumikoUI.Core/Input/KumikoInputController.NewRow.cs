@@ -167,7 +167,7 @@ public partial class KumikoInputController
         }
 
         if (wasEditing) return false; // the editing keys every cell has
-        if (e.Character is { } c && !char.IsControl(c) && !e.HasControl && !e.HasAlt && !isBoolean && column >= 0)
+        if (e.Character is { } c && !char.IsControl(c) && !e.HasCommand && !e.HasAlt && !isBoolean && column >= 0)
             MoveToNewRowCell(column, openEditor: true, c, scroll, selection, style, dataSource);
         e.Handled = !e.HasCommand && !e.HasAlt; // nothing else acts on an item that is not a row yet
         return true;
@@ -223,7 +223,7 @@ public partial class KumikoInputController
             case KumikoKey.Tab:
                 return true; // unhandled: the host moves the focus out of the grid
             default:
-                if (e.Character is not { } c || char.IsControl(c) || e.HasControl || e.HasAlt) return false;
+                if (e.Character is not { } c || char.IsControl(c) || e.HasCommand || e.HasAlt) return false;
                 BeginNewItem(c == ' ' ? null : c, scroll, selection, style, dataSource);
                 break;
         }
@@ -257,6 +257,31 @@ public partial class KumikoInputController
         e.Handled = true;
         return true;
     }
+
+    /// <summary>
+    /// Whether Up (with no modifier) leaves the rows for what is above them: the filter row (#343), else the headers (#370).
+    /// A new-item row at the top comes first on the way up. An item being added there is committed, and the key stays with
+    /// it when that is refused.
+    /// </summary>
+    private bool IsAtTopOfRows(KumikoSelectionModel selection, KumikoSource dataSource)
+    {
+        if (dataSource.RowCount > 0 && !selection.IsNewRowCurrent) return selection.CurrentCell.Row == 0 && !IsNewRowOnTop(dataSource);
+        if (!dataSource.IsNewRowShown || _editSession == null) return true;
+        return selection.IsNewRowCurrent && (dataSource.RowCount == 0 || IsNewRowOnTop(dataSource)) &&
+            _editSession.LeaveRow() && (dataSource.RowCount == 0 || IsNewRowOnTop(dataSource));
+    }
+
+    private bool IsNewRowOnTop(KumikoSource dataSource) =>
+        _editSession != null && dataSource.IsNewRowShown && dataSource.NewRowPosition == KumikoNewRowPosition.Top;
+
+    /// <summary>
+    /// Goes down from the filter row or the headers to the new-item row when it is the next one: at the top, or below no
+    /// rows. Returns whether it did.
+    /// </summary>
+    private bool TryEnterNewRowFromAbove(ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource) =>
+        _editSession != null && dataSource.IsNewRowShown &&
+        (dataSource.RowCount == 0 || dataSource.NewRowPosition == KumikoNewRowPosition.Top) &&
+        FocusNewRow(scroll, selection, style, dataSource);
 
     private bool FocusNewRow(ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
