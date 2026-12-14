@@ -1013,7 +1013,10 @@ public sealed partial class KumikoSource : IDisposable
     private void OnItemValueChanged(object? sender, string? propertyName)
     {
         if (sender != null)
+        {
+            RecordValueFlash(sender, propertyName); // KumikoSource.ValueFlash.cs (#399): before the cache forgets the old value
             InvalidateCellText(sender, propertyName);
+        }
         var impact = ItemPropertyImpact(propertyName);
         if (impact == PropertyImpact.Rows ||
             impact == PropertyImpact.GroupSummaries && !UpdateGroupSummaries(sender, propertyName!))
@@ -2215,6 +2218,7 @@ public sealed partial class KumikoSource : IDisposable
         error = null;
         // One notification for the edit, even when the item's PropertyChanged triggers its own.
         BeginUpdate();
+        _flashSuppress++; // a value the user just typed does not flash (#399)
         try
         {
             bool written;
@@ -2254,6 +2258,7 @@ public sealed partial class KumikoSource : IDisposable
         }
         finally
         {
+            _flashSuppress--;
             EndUpdate();
         }
     }
@@ -2317,6 +2322,7 @@ public sealed partial class KumikoSource : IDisposable
     // rebuilds, the invalidation runs on the thread that raises the change, which should be the UI thread.
 
     private int _textStamp = 1;           // 0 marks an entry stale
+    private int _textFrame;               // counts frames: an entry's Seen is the last frame that drew it
     private int _textFrozenRows;          // slots 0..n-1: the frozen rows
     private int _textRingSize = 64;       // then a ring for the scrolling rows
     private int _textLayoutVersion;       // bumped when the slot layout changes; caches built for another are replaced
@@ -2329,6 +2335,7 @@ public sealed partial class KumikoSource : IDisposable
     internal void PrepareCellTextCache(int frozenRows, int scrollingRows)
     {
         SyncCellTextCulture();
+        _textFrame++; // the cells read from here on are the frame's visible cells (#399)
 
         int ring = _textRingSize;
         while (ring < scrollingRows * 2) ring *= 2;
@@ -2371,6 +2378,7 @@ public sealed partial class KumikoSource : IDisposable
             ? visibleRow
             : _textFrozenRows + (visibleRow - _textFrozenRows) % _textRingSize;
         ref var entry = ref cache.Entries[slot];
+        entry.Seen = _textFrame;
         if (entry.Stamp == _textStamp && ReferenceEquals(entry.Item, item))
         {
             value = entry.Value;

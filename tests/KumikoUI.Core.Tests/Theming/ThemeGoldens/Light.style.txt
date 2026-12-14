@@ -122,4 +122,8 @@ TooltipFont = Default 12 bold=False italic=False
 TooltipMaxWidth = 320
 TooltipTextColor = KumikoColor(255, 255, 255, 255)
 TouchColumnResizeGripWidth = 24
+ValueFlashColor = KumikoColor(0, 120, 215, 90)
+ValueFlashDownColor = KumikoColor(214, 50, 50, 100)
+ValueFlashDurationMs = 600
+ValueFlashUpColor = KumikoColor(46, 160, 67, 100)
 VerticalScrollBarVisibility = Auto

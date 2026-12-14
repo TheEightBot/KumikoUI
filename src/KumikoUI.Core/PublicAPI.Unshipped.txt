@@ -1050,6 +1050,8 @@ KumikoUI.Core.Models.KumikoColumn.ValueType.get -> System.Type?
 KumikoUI.Core.Models.KumikoColumn.ValueType.set -> void
 KumikoUI.Core.Models.KumikoColumn.ValueComputer.get -> KumikoUI.Core.Data.IKumikoValueComputer?
 KumikoUI.Core.Models.KumikoColumn.ValueComputer.set -> void
+KumikoUI.Core.Models.KumikoColumn.ValueFlash.get -> KumikoUI.Core.Models.KumikoValueFlashMode
+KumikoUI.Core.Models.KumikoColumn.ValueFlash.set -> void
 KumikoUI.Core.Models.KumikoColumnFactory
 KumikoUI.Core.Models.KumikoColumnFilterState
 KumikoUI.Core.Models.KumikoColumnFilterState.ColumnKey.get -> string!
@@ -1629,6 +1631,14 @@ KumikoUI.Core.Models.KumikoStyle.TooltipMaxWidth.get -> float
 KumikoUI.Core.Models.KumikoStyle.TooltipMaxWidth.set -> void
 KumikoUI.Core.Models.KumikoStyle.TooltipTextColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Models.KumikoStyle.TooltipTextColor.set -> void
+KumikoUI.Core.Models.KumikoStyle.ValueFlashColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoStyle.ValueFlashColor.set -> void
+KumikoUI.Core.Models.KumikoStyle.ValueFlashDownColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoStyle.ValueFlashDownColor.set -> void
+KumikoUI.Core.Models.KumikoStyle.ValueFlashDurationMs.get -> float
+KumikoUI.Core.Models.KumikoStyle.ValueFlashDurationMs.set -> void
+KumikoUI.Core.Models.KumikoStyle.ValueFlashUpColor.get -> KumikoUI.Core.Rendering.KumikoColor
+KumikoUI.Core.Models.KumikoStyle.ValueFlashUpColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
 KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.set -> void
 KumikoUI.Core.Models.KumikoStyleOptions.HorizontalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility?
@@ -1667,6 +1677,10 @@ KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Item.get -> object!
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.KumikoUnboundValueEventArgs(KumikoUI.Core.Models.KumikoColumn! column, object! item, string? error) -> void
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Value.get -> object?
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Value.set -> void
+KumikoUI.Core.Models.KumikoValueFlashMode
+KumikoUI.Core.Models.KumikoValueFlashMode.Changed = 1 -> KumikoUI.Core.Models.KumikoValueFlashMode
+KumikoUI.Core.Models.KumikoValueFlashMode.None = 0 -> KumikoUI.Core.Models.KumikoValueFlashMode
+KumikoUI.Core.Models.KumikoValueFlashMode.UpDown = 2 -> KumikoUI.Core.Models.KumikoValueFlashMode
 KumikoUI.Core.Models.KumikoValueRule
 KumikoUI.Core.Models.KumikoValueRule.ApplyToRow.get -> bool
 KumikoUI.Core.Models.KumikoValueRule.ApplyToRow.set -> void

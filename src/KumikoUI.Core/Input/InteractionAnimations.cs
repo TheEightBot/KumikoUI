@@ -10,7 +10,7 @@ namespace KumikoUI.Core.Input;
 /// starts them; the renderer reads their progress; the host's frame loop advances them through
 /// <see cref="KumikoInputController.UpdateAnimations"/>. Nothing here allocates once constructed.
 /// </summary>
-internal sealed class InteractionAnimations
+internal sealed partial class InteractionAnimations
 {
     /// <summary>Duration of a group expanding or collapsing, in milliseconds.</summary>
     public const float GroupToggleMs = 200f;
@@ -58,7 +58,7 @@ internal sealed class InteractionAnimations
     public object? SelectionItem { get; private set; }
 
     /// <summary>Whether any transition is still running.</summary>
-    public bool IsActive => IsTransitioning || !float.IsNaN(_verticalBarStart) || !float.IsNaN(_horizontalBarStart);
+    public bool IsActive => IsTransitioning || !float.IsNaN(_verticalBarStart) || !float.IsNaN(_horizontalBarStart) || _flashCount > 0;
 
     /// <summary>Whether a transition other than a scroll bar's hold and fade is running.</summary>
     private bool IsTransitioning => !float.IsNaN(_groupStart) || !float.IsNaN(_liftStart) || !float.IsNaN(_dropStart) ||
@@ -181,8 +181,10 @@ internal sealed class InteractionAnimations
         if (Done(_swipeStart, SwipeSnapMs)) _swipeStart = float.NaN;
         if (Done(_verticalBarStart, ScrollBarHoldMs + ScrollBarFadeMs)) _verticalBarStart = float.NaN;
         if (Done(_horizontalBarStart, ScrollBarHoldMs + ScrollBarFadeMs)) _horizontalBarStart = float.NaN;
+        bool flashing = _flashCount > 0;
+        EndFinishedFlashes(); // value flashes (#399)
 
-        ChangedVisibly = transitioning
+        ChangedVisibly = transitioning || flashing
             || InertialScroller.Differs(verticalBar, ScrollBarOpacity(vertical: true, fade: true))
             || InertialScroller.Differs(horizontalBar, ScrollBarOpacity(vertical: false, fade: true));
         return IsActive;
@@ -197,6 +199,7 @@ internal sealed class InteractionAnimations
         GroupRowDelta = 0;
         SelectionItem = null;
         StopDrop();
+        ClearFlashes();
     }
 
     private void StopDrop()

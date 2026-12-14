@@ -107,6 +107,7 @@
                 <core:KumikoColumn Header="Value"
                                      PropertyName="Value"
                                      Width="100"
+                                     ValueFlash="UpDown"
                                      Format="N2"
                                      ColumnType="Numeric"
                                      TextAlignment="Right" />

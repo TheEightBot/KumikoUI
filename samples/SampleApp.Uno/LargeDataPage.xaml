@@ -89,7 +89,7 @@
                                      IsReadOnly="True" AllowTabStop="False" IsFrozen="True" />
                 <core:KumikoColumn Header="Full Name" PropertyName="FullName" Width="{kumiko:KumikoFloat Value=170}" IsFrozen="True" />
                 <core:KumikoColumn Header="Category" PropertyName="Category" Width="{kumiko:KumikoFloat Value=110}" />
-                <core:KumikoColumn Header="Value" PropertyName="Value" Width="{kumiko:KumikoFloat Value=110}"
+                <core:KumikoColumn Header="Value" PropertyName="Value" Width="{kumiko:KumikoFloat Value=110}" ValueFlash="UpDown"
                                      Format="N2" ColumnType="Numeric" TextAlignment="Right" />
                 <core:KumikoColumn Header="Amount" PropertyName="Amount" Width="{kumiko:KumikoFloat Value=120}"
                                      Format="C0" ColumnType="Numeric" TextAlignment="Right" />

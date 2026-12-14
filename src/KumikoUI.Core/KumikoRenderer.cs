@@ -920,6 +920,7 @@ public sealed partial class KumikoRenderer : IDisposable
             }
 
             if (outcome.HasBar) DrawDataBar(ctx, screenX, rowY, col.Width, rowHeight, in outcome);
+            if (_flashes != null) DrawValueFlash(ctx, dataItem, col, screenX, rowY, col.Width, rowHeight); // #399
 
             var cellRect = new KumikoRect(
                 screenX + cellPadding,

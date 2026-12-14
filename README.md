@@ -2343,6 +2343,10 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `TooltipBackgroundColor`, `TooltipTextColor` | `KumikoColor` | `(50, 50, 50)`, white | Background and text of the drawn tooltip ([Tooltips](#tooltips)) |
 | `TooltipFont` | `KumikoFont` | `Default 12` | Font of the tooltip text |
 | `TooltipMaxWidth` | `float` | 320 | Widest a tooltip gets before its text wraps (never wider than the viewport) |
+| `ValueFlashColor` | `KumikoColor` | 0, 120, 215, 90 | Flash of a cell whose value changed (`KumikoColumn.ValueFlash` `Changed`, and `UpDown` for values that are not numbers); the alpha is the strength at the start ([Flashing changed values](#flashing-changed-values)) |
+| `ValueFlashUpColor`, `ValueFlashDownColor` | `KumikoColor` | translucent green, translucent red | Flash of a number that rose or fell (`UpDown`) |
+| `ValueFlashDurationMs` | `float` | 600 | How long a flash takes to fade out; 0 or less shows none |
+| `DisableConditionalColors` | `bool` | false | Turns color scales and data bars off (value rules and icon sets stay), for contrast themes ([Conditional formatting](#conditional-formatting)) |
 | `AccentColor` | `KumikoColor` | 0, 120, 215 | Accent for interactive elements such as check marks |
 | `SearchHighlightColor` | `KumikoColor` | 255, 214, 0, 110 | Behind the text that matches the grid-wide search ([Searching](#searching)) |
 | `SearchCurrentHighlightColor` | `KumikoColor` | 255, 140, 0, 170 | Behind the search match in the current cell |
@@ -3513,6 +3517,16 @@ var style = kumiko.GridStyle;
 style.BusyIndicatorKind = KumikoBusyIndicatorKind.Overlay;
 kumiko.GridStyle = style; // assigning the edited style repaints
 ```
+
+### Flashing changed values
+
+Set `KumikoColumn.ValueFlash` to `Changed` or `UpDown` to flash a cell briefly when an item changes the value it shows (#399). The items must implement `INotifyPropertyChanged`; only cells on screen flash, so scrolling never shows stale flashes, and a value the grid's own editor wrote does not flash.
+
+```xml
+<core:KumikoColumn Header="Price" PropertyName="Price" ColumnType="Numeric" ValueFlash="UpDown" />
+```
+
+`Changed` flashes with `KumikoStyle.ValueFlashColor`; `UpDown` flashes a number green (`ValueFlashUpColor`) when it rose and red (`ValueFlashDownColor`) when it fell, and anything else like `Changed`. The flash fades out over `ValueFlashDurationMs` (600), is drawn over the cell's background and under its content, follows the item when the change moves its row (sort, group) and restarts on a repeat change. At most 256 cells flash at once; beyond that the oldest end early. Nothing flashes when animations are off (`KumikoStyle.EnableAnimations` or the host's reduced-motion setting), and a flash is visual only: it adds no screen reader announcement, and color is not the only cue since the new text is read as before. Rendering allocates nothing, with or without flashes running.
 
 ---
 

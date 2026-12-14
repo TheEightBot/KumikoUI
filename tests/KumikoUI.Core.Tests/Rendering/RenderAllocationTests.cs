@@ -115,6 +115,27 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_ValueFlashes_AllocateNothing()
+    {
+        // Flashing cells (#399): a frame with flashes running looks each cell up in a fixed array, and a frame without
+        // any pays one check per cell
+        var grid = CreateGrid(featured: false, notifying: true);
+        foreach (var column in grid.Source.Columns.Where(c => c.PropertyName == nameof(NotifyingRow.Quantity)))
+            column.ValueFlash = KumikoUI.Core.Models.KumikoValueFlashMode.UpDown;
+        var input = new KumikoUI.Core.Input.KumikoInputController { AnimationsEnabled = true };
+        grid.Renderer.InputController = input;
+        Assert.Equal(0, MeasureSteadyState(grid.Render)); // flashing columns, nothing flashing
+
+        for (int row = 0; row < 20; row++)
+            ((NotifyingRow)grid.Source.GetItem(row)).Quantity += row % 2 == 0 ? 1000 : -1000;
+        grid.Render(new NoOpDrawingContext());
+        Assert.True(input.Animations.FlashCount > 0);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+        Assert.True(input.Animations.FlashCount > 0);
+    }
+
+    [Fact]
     public void SteadyState_EmptyView_AllocatesNothing()
     {
         // The empty view (#326): no items, then every row filtered out, then drawn through a custom renderer.
