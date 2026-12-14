@@ -273,6 +273,7 @@ public partial class KumikoSource : IHierarchyHost
             data.Result = null;
         }
         _treeAdopted = true;
+        _rowLayout?.InvalidateAll(); // a node can be at another level, which leaves its wrapped text another width
         _sourceItems = view.Items;
         TrackTreeItems(view.Items);
     }

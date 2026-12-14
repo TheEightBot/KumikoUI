@@ -3179,6 +3179,24 @@ Say how items are related in one of three ways:
 
 Paths are read through the [accessors](#native-aot-and-trimming) generated for a type marked `[KumikoGridItem]`, so they work under Native AOT and full trimming. Changes of observable collections at any level, of a replaced child collection and of a parent id update the rows; they must happen on the UI thread. An item whose parent is missing becomes a root.
 
+### Expander column
+
+The first visible column shows the levels: indentation, a chevron on rows that have children, then the cell. A tap on the chevron expands or collapses the row; a tap elsewhere selects it.
+
+| Property | Default | |
+|---|---|---|
+| `ExpanderColumn` | `null`: the first visible column | Another column of `Columns` |
+| `IndentWidth` | `NaN`: `GridStyle.GroupIndentWidth` (24) | Indentation per level |
+| `MaxIndentLevel` | 10 | Deeper rows are not indented further |
+
+The chevrons are the `GroupExpanded` and `GroupCollapsed` icons of the [icon provider](#icons), `GroupChevronSize` large.
+
+### Expanding and collapsing
+
+`Expand(item)`, `Collapse(item)`, `ExpandAll()`, `CollapseAll()` and `IsExpanded(item)` work by item. `ExpandToItem(item)` expands the item's ancestors and scrolls to it. They return whether the node has the state asked for.
+
+`NodeExpanding` and `NodeCollapsing` come before a change and can cancel it; `NodeExpanded` and `NodeCollapsed` come after it. `NodeExpanding` is also the place to load children on demand into the node's collection, as long as the node already has a child, which is what shows its chevron. `ExpandAll` and `CollapseAll` raise none of them. Collapsing commits an open edit first; when the value is refused, the node stays expanded.
+
 A tree is never grouped: it has no grouping properties, and adding a group to its `DataSource` throws an `InvalidOperationException`. To group the roots, make the group the root level of the data. Rows are not dragged, deleted or loaded from a remote source through the control; change the collections instead.
 
 The API is experimental and can change in a minor release. Using it reports `KUMIKOEXP002` until the project suppresses it; see [Experimental API](docs/VERSIONING.md#experimental-api).

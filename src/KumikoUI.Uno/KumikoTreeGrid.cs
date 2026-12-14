@@ -41,6 +41,7 @@ public partial class KumikoTreeGrid : UserControl
         IsTabStop = false; // the grid inside takes the focus
         FollowGrid();
         InitializeEvents();
+        InitializeNodeEvents();
         Content = _grid;
         RegisterPropertyChangedCallback(ContentProperty, OnContentReplaced);
     }

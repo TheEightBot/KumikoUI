@@ -206,6 +206,8 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.CellValueChanged -> System.EventHandler<KumikoUI.Core.Editing.CellValueChangedEventArgs!>?
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ChildrenPath.get -> string?
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ChildrenPath.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Collapse(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.CollapseAll() -> bool
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Columns.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Core.Models.KumikoColumn!>!
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Columns.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ContextMenuRequested -> System.EventHandler<KumikoUI.Core.Input.KumikoContextRequestedEventArgs!>?
@@ -213,6 +215,11 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.EditSession.get -> KumikoUI.Core.Editing.EditSession!
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.EditTriggers.get -> KumikoUI.Core.Editing.EditTrigger
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.EditTriggers.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Expand(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpandAll() -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpandToItem(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpanderColumn.get -> KumikoUI.Core.Models.KumikoColumn?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpanderColumn.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.FollowSystemTheme.get -> bool
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.FollowSystemTheme.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.FrozenRowCount.get -> int
@@ -229,8 +236,11 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.HierarchyBinding.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IdPath.get -> string?
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IdPath.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IndentWidth.get -> double
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IndentWidth.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.InputController.get -> KumikoUI.Core.Input.KumikoInputController!
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Invalidate() -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IsExpanded(object! item) -> bool
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IsExpandedByDefault.get -> bool
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IsExpandedByDefault.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.IsReadOnly.get -> bool
@@ -238,6 +248,12 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ItemsSource.get -> System.Collections.IEnumerable?
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ItemsSource.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.KumikoTreeGrid() -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.MaxIndentLevel.get -> int
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.MaxIndentLevel.set -> void
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.NodeCollapsed -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.NodeCollapsing -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.NodeExpanded -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeEventArgs!>?
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.NodeExpanding -> System.EventHandler<KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs!>?
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ParentIdPath.get -> string?
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ParentIdPath.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.RootParentId.get -> object?
@@ -276,6 +292,7 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ChildrenPathProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ColumnsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.EditTriggersProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ExpanderColumnProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.FollowSystemThemeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.FrozenRowCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.GridDescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -284,9 +301,11 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.HeaderHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.HierarchyBindingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.IdPathProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.IndentWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.IsExpandedByDefaultProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.IsReadOnlyProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.MaxIndentLevelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ParentIdPathProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.RootParentIdProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.RowHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!

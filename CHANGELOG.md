@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 - **Experimental (`KUMIKOEXP002`):** `KumikoTreeGrid` (#461, #462), a grid of hierarchical rows on .NET MAUI and the Uno Platform. `ChildrenPath` names the collection of children of each item, or `IdPath`, `ParentIdPath` and `RootParentId` describe a flat list in which each item names its parent; `HierarchyBinding` takes a `KumikoHierarchyBinding` made in code. Paths use the source-generated accessors, so they need no reflection. `IsExpandedByDefault` sets how nodes start. Sorting, filtering, searching, selection, editing, themes and the rest run on the data grid's engine, whose public API is unchanged. A tree refuses grouping (#469, [decision](docs/specs/469-tree-grid-grouping.md)).
+- **Experimental (`KUMIKOEXP002`):** The expander column of `KumikoTreeGrid` (#463): indentation per level and a chevron on rows with children, in the first visible column or in `ExpanderColumn`. `IndentWidth` sets the indentation and `MaxIndentLevel` the level where it stops growing. The chevron has the touch target, hover highlight and slide of a group header, and is the new `HitRegion.TreeExpander`. Editors, check boxes, wrapped text and auto-fit stay right of it.
+- **Experimental (`KUMIKOEXP002`):** `Expand`, `Collapse`, `ExpandAll`, `CollapseAll`, `ExpandToItem` and `IsExpanded` on `KumikoTreeGrid`, with the cancelable `NodeExpanding` and `NodeCollapsing` and the `NodeExpanded` and `NodeCollapsed` events (#464).
 
 ## [1.1.0-preview.1] - 2026-12-14
 

@@ -260,9 +260,10 @@ public sealed class KumikoLayoutEngine
 
             var font = CellFont(col, style);
             var measured = col.ContentMeasure;
-            if (!measured.IsCurrentFor(dataSource, font))
+            var indent = TreeExpander.IndentOf(dataSource, col, style);
+            if (!measured.IsCurrentFor(dataSource, font, indent))
                 measured.Store(dataSource, font,
-                    MeasureSampledCellText(col, dataSource, measuringContext, font, firstVisibleRow, lastVisibleRow));
+                    MeasureSampledCellText(col, dataSource, measuringContext, style, font, firstVisibleRow, lastVisibleRow), indent);
 
             col.ContentFitWidth = ContentFit(col, col.HeaderFitWidth, measured.TextWidth, style);
         }
@@ -280,7 +281,7 @@ public sealed class KumikoLayoutEngine
     /// <paramref name="lastRow"/>, each measured once. Group header rows and empty cells are skipped.
     /// </summary>
     private float MeasureSampledCellText(KumikoColumn column, KumikoSource dataSource, IDrawingContext ctx,
-        KumikoFont font, int firstRow, int lastRow)
+        KumikoStyle style, KumikoFont font, int firstRow, int lastRow)
     {
         int count = dataSource.RowCount;
         if (count == 0) return 0f;
@@ -295,21 +296,21 @@ public sealed class KumikoLayoutEngine
         // Ranges in order of their start, so rows already measured are skipped and none is measured twice.
         float widest = 0f;
         int next = 0;
-        widest = MeasureRows(column, dataSource, ctx, 0, headEnd, ref next, widest);
+        widest = MeasureRows(column, dataSource, ctx, style, 0, headEnd, ref next, widest);
         if (visibleStart <= tailStart)
         {
-            widest = MeasureRows(column, dataSource, ctx, visibleStart, visibleEnd, ref next, widest);
-            widest = MeasureRows(column, dataSource, ctx, tailStart, count - 1, ref next, widest);
+            widest = MeasureRows(column, dataSource, ctx, style, visibleStart, visibleEnd, ref next, widest);
+            widest = MeasureRows(column, dataSource, ctx, style, tailStart, count - 1, ref next, widest);
         }
         else
         {
-            widest = MeasureRows(column, dataSource, ctx, tailStart, count - 1, ref next, widest);
-            widest = MeasureRows(column, dataSource, ctx, visibleStart, visibleEnd, ref next, widest);
+            widest = MeasureRows(column, dataSource, ctx, style, tailStart, count - 1, ref next, widest);
+            widest = MeasureRows(column, dataSource, ctx, style, visibleStart, visibleEnd, ref next, widest);
         }
         return widest;
     }
 
-    private float MeasureRows(KumikoColumn column, KumikoSource dataSource, IDrawingContext ctx,
+    private float MeasureRows(KumikoColumn column, KumikoSource dataSource, IDrawingContext ctx, KumikoStyle style,
         int start, int end, ref int next, float widest)
     {
         for (int row = Math.Max(start, next); row <= end; row++)
@@ -317,7 +318,7 @@ public sealed class KumikoLayoutEngine
             var displayText = dataSource.GetCellDisplayText(row, column);
             if (string.IsNullOrEmpty(displayText)) continue;
 
-            float width = ctx.MeasureText(displayText, _cellMeasurePaint).Width;
+            float width = ctx.MeasureText(displayText, _cellMeasurePaint).Width + TreeExpander.FullInset(dataSource, row, column, style);
             if (width > widest) widest = width;
         }
         if (end + 1 > next) next = end + 1;
@@ -665,7 +666,7 @@ public sealed class KumikoLayoutEngine
         int lastVisibleRow)
     {
         float headerWidth = MeasureHeaderFitWidth(column, ctx, style);
-        float textWidth = MeasureSampledCellText(column, dataSource, ctx, CellFont(column, style),
+        float textWidth = MeasureSampledCellText(column, dataSource, ctx, style, CellFont(column, style),
             firstVisibleRow, lastVisibleRow);
         return Clamp(ContentFit(column, headerWidth, textWidth, style), column.MinWidth, column.MaxWidth);
     }
@@ -701,7 +702,7 @@ public sealed class KumikoLayoutEngine
         {
             textWidth = scope == KumikoAutoFitScope.AllRows
                 ? MeasureAllRowsText(column, dataSource, ctx, style, 0, dataSource.RowCount - 1, 0f)
-                : MeasureSampledCellText(column, dataSource, ctx, CellFont(column, style), firstVisibleRow, lastVisibleRow);
+                : MeasureSampledCellText(column, dataSource, ctx, style, CellFont(column, style), firstVisibleRow, lastVisibleRow);
         }
         return FinishAutoFitWidth(column, textWidth, ctx, style);
     }
@@ -727,7 +728,7 @@ public sealed class KumikoLayoutEngine
             var displayText = dataSource.GetCellDisplayText(row, column);
             if (string.IsNullOrEmpty(displayText)) continue;
 
-            float width = ctx.MeasureText(displayText, _cellMeasurePaint).Width;
+            float width = ctx.MeasureText(displayText, _cellMeasurePaint).Width + TreeExpander.FullInset(dataSource, row, column, style);
             if (width > widest) widest = width;
         }
         return widest;

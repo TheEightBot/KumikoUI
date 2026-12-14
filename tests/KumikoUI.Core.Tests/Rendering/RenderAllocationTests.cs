@@ -59,6 +59,23 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_Tree_AllocatesNothing()
+    {
+        // A tree (#470): indentation, chevrons and a filter that keeps ancestors.
+        var grid = CreateGrid(featured: false);
+        var children = new Dictionary<object, Row[]>(ReferenceEqualityComparer.Instance);
+        var roots = Enumerable.Range(0, 50).Select(i => new Row { Name = $"R{i}", Quantity = i }).ToList();
+        foreach (var root in roots)
+            children[root] = Enumerable.Range(0, 5).Select(i => new Row { Name = $"{root.Name}.{i}", Quantity = i }).ToArray();
+        grid.Source.TreeExpandedByDefault = true;
+        grid.Source.HierarchyBinding = KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromChildren(i => children.GetValueOrDefault(i));
+        grid.Source.SetItems(roots);
+        grid.Source.SetFilter(i => ((Row)i).Quantity < 3);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
     public void SteadyState_EmptyView_AllocatesNothing()
     {
         // The empty view (#326): no items, then every row filtered out, then drawn through a custom renderer.

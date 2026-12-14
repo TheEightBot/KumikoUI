@@ -1562,6 +1562,7 @@ KumikoUI.Core.Rendering.TextHeaderCellRenderer
 KumikoUI.Core.Rendering.TextHeaderCellRenderer.TextHeaderCellRenderer() -> void
 KumikoUI.Core.Rendering.TextSummaryCellRenderer
 KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> void
+[KUMIKOEXP002]KumikoUI.Core.Input.HitRegion.TreeExpander = 20 -> KumikoUI.Core.Input.HitRegion
 [KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs
 [KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.Cancel.get -> bool
 [KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.Cancel.set -> void

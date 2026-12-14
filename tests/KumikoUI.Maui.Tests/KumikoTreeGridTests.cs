@@ -188,6 +188,91 @@ public class KumikoTreeGridTests
         Assert.Equal("a b c", Rows(tree));
     }
 
+    // ── Nodes (#463, #464) ──
+
+    private static KumikoTreeGrid NewFolders(bool expanded = true)
+    {
+        var tree = NewTree(expanded);
+        tree.ChildrenPath = "Children";
+        tree.ItemsSource = new[] { s_a, s_c };
+        return tree;
+    }
+
+    [Fact]
+    public void ExpanderProperties_ReachTheSource()
+    {
+        var tree = NewFolders();
+        Assert.Null(tree.ExpanderColumn);
+        Assert.True(double.IsNaN(tree.IndentWidth));
+        Assert.Equal(10, tree.MaxIndentLevel);
+        Assert.Equal(tree.MaxIndentLevel, tree.DataSource.TreeMaxIndentLevel);
+
+        var id = new KumikoColumn { Header = "Id", PropertyName = "Id" };
+        tree.Columns.Add(id);
+        Assert.Same(tree.Columns[0], tree.DataSource.TreeExpanderColumn);
+        tree.ExpanderColumn = id;
+        tree.IndentWidth = 12;
+        tree.MaxIndentLevel = 3;
+        Assert.Same(id, tree.DataSource.TreeExpanderColumn);
+        Assert.Equal(12f, tree.DataSource.TreeIndentWidth);
+        Assert.Equal(3, tree.DataSource.TreeMaxIndentLevel);
+        tree.IndentWidth = double.NaN;
+        Assert.Null(tree.DataSource.TreeIndentWidth);
+    }
+
+    [Fact]
+    public void ExpandAndCollapse_RaiseTheEventsFromTheTree()
+    {
+        var tree = NewFolders(expanded: false);
+        var log = new List<string>();
+        bool cancel = false;
+        tree.NodeExpanding += (s, e) => { log.Add("expanding " + Name(s, e.Item)); e.Cancel = cancel; };
+        tree.NodeExpanded += (s, e) => log.Add("expanded " + Name(s, e.Item));
+        tree.NodeCollapsing += (s, e) => { log.Add("collapsing " + Name(s, e.Item)); e.Cancel = cancel; };
+        tree.NodeCollapsed += (s, e) => log.Add("collapsed " + Name(s, e.Item));
+
+        Assert.False(tree.IsExpanded(s_a));
+        Assert.True(tree.Expand(s_a));
+        Assert.True(tree.IsExpanded(s_a));
+        Assert.Equal("a b c", Rows(tree));
+        cancel = true;
+        Assert.False(tree.Collapse(s_a));
+        cancel = false;
+        Assert.True(tree.Collapse(s_a));
+        cancel = true;
+        Assert.False(tree.Expand(s_a));
+        Assert.False(tree.ExpandToItem(s_b)); // needs a expanded
+        Assert.Equal("a c", Rows(tree));
+        Assert.Equal(["expanding a", "expanded a", "collapsing a", "collapsing a", "collapsed a", "expanding a", "expanding a"], log);
+
+        Assert.False(tree.Expand(new Folder("other", 9, 0)));
+        Assert.False(tree.IsExpanded(s_c)); // no children
+        Assert.Throws<ArgumentNullException>(() => tree.Expand(null!));
+
+        string Name(object? sender, object item)
+        {
+            Assert.Same(tree, sender);
+            return ((Folder)item).Name;
+        }
+    }
+
+    [Fact]
+    public void ExpandAll_CollapseAll_AndExpandToItem()
+    {
+        var tree = NewFolders(expanded: false);
+        int events = 0;
+        tree.NodeExpanding += (_, _) => events++;
+        tree.ExpandAll();
+        Assert.Equal("a b c", Rows(tree));
+        Assert.True(tree.CollapseAll());
+        Assert.Equal("a c", Rows(tree));
+        Assert.Equal(0, events);
+        Assert.True(tree.ExpandToItem(s_b));
+        Assert.Equal("a b c", Rows(tree));
+        Assert.Equal(1, events);
+        Assert.False(tree.ExpandToItem(new Folder("other", 9, 0)));
+    }
+
     private static IEnumerable<string> Forwarded() =>
         ((IEnumerable<(BindableProperty Own, BindableProperty Inner)>)typeof(KumikoTreeGrid)
             .GetField("s_forwarded", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!)

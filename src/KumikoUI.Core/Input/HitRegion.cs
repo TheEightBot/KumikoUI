@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using KumikoUI.Core.Rendering;
 
 namespace KumikoUI.Core.Input;
@@ -52,5 +53,11 @@ public enum HitRegion
     /// An item revealed beside a row swiped open (#329, see <see cref="KumikoInputController.AllowSwiping"/>); the hit's
     /// row index is the swiped row.
     /// </summary>
-    SwipeItem
+    SwipeItem,
+    /// <summary>
+    /// The chevron of a tree grid row that has children (#463): a tap expands or collapses it. The hit's row and column
+    /// are those of its cell.
+    /// </summary>
+    [Experimental("KUMIKOEXP002", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
+    TreeExpander
 }

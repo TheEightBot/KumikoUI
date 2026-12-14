@@ -225,8 +225,9 @@ public sealed partial class KumikoRenderer
                 var cellStyle = renderer.ResolveCellStyle(style, col, item, rowStyle);
                 float padding = cellStyle?.Padding ?? style.CellPadding;
                 string text = source.GetCachedCellText(row, item, col, out object? value);
+                float inset = TreeExpander.Inset(source, row, col, style);
                 var cell = new CellRenderContext(
-                    new KumikoRect(0, 0, Math.Max(0, col.Width - padding * 2), rowHeight), row, value, text, col, style,
+                    new KumikoRect(0, 0, Math.Max(0, col.Width - padding * 2 - inset), rowHeight), row, value, text, col, style,
                     cellStyle, false, renderer._paintCache, renderer._paintCache.CellTextPaint(cellStyle, style),
                     cellStyle?.TextAlignment ?? col.TextAlignment, renderer.ImageResolver);
                 _cells++;
