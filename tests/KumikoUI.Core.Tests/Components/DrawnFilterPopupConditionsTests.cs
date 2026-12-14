@@ -66,7 +66,7 @@ public class DrawnFilterPopupConditionsTests
         var focus = new DrawnFocusManager();
         focus.Register(popup);
         focus.SetFocus(popup);
-        popup.OnDraw(new RecordingDrawingContext()); // places the editors, as the first frame does
+        popup.OnDraw(new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth)); // places the editors, as the first frame does
         return (popup, manager);
     }
 
@@ -476,7 +476,7 @@ public class DrawnFilterPopupConditionsTests
 
     private static int Markers(DrawnFilterPopup popup)
     {
-        var ctx = new RecordingDrawingContext();
+        var ctx = new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth);
         popup.OnDraw(ctx);
         return ctx.Ops.Count(o => Near(o.Rect.Width, 5) && Near(o.Rect.Height, 5) && Near(o.Rect.Y, 47));
     }
@@ -548,7 +548,7 @@ public class DrawnFilterPopupConditionsTests
         popup.ApplyTheme(dark);
         popup.Mode = KumikoFilterPopupMode.Conditions;
 
-        var ctx = new RecordingDrawingContext();
+        var ctx = new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth);
         popup.OnDraw(ctx);
 
         Assert.DoesNotContain(ctx.Fills, f => f.Color == KumikoColor.White);
@@ -557,7 +557,7 @@ public class DrawnFilterPopupConditionsTests
 
     private static List<string> Draw(DrawnFilterPopup popup)
     {
-        var ctx = new RecordingDrawingContext();
+        var ctx = new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth);
         popup.OnDraw(ctx);
         return ctx.Texts.Select(t => t.Text!).ToList();
     }

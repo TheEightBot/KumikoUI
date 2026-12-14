@@ -2024,6 +2024,7 @@ public sealed partial class KumikoInputController
         {
             _popupManager.Viewport = new KumikoRect(0, 0, scroll.ViewportWidth, scroll.ViewportHeight);
             popup.PopupViewport = _popupManager.Viewport; // its operator drop-downs and calendar stay on screen
+            popup.FitToViewport();
             float x = HeaderScreenX(column, scroll, dataSource, style);
             float popupWidth = popup.Bounds.Width;
             if (x + popupWidth > scroll.ViewportWidth)

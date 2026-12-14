@@ -53,7 +53,7 @@ public class DrawnFilterPopupTests
 
     private static List<string> DrawnValues(DrawnFilterPopup popup)
     {
-        var ctx = new RecordingDrawingContext();
+        var ctx = new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth);
         popup.OnDraw(ctx);
         return ctx.Texts.Select(t => t.Text!).Where(t => t.Length == 6 && t[0] == 'V' && char.IsDigit(t[1])).ToList(); // not the Values tab
     }
@@ -379,7 +379,7 @@ public class DrawnFilterPopupTests
         var icons = new RecordingIconProvider();
         popup.IconProvider = icons;
 
-        popup.OnDraw(new RecordingDrawingContext());
+        popup.OnDraw(new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth));
 
         Assert.Contains(KumikoIcon.Indeterminate, icons.Icons);
     }
@@ -391,7 +391,7 @@ public class DrawnFilterPopupTests
         var dark = KumikoTheme.Create(KumikoThemeMode.Dark);
         popup.ApplyTheme(dark);
 
-        var ctx = new RecordingDrawingContext();
+        var ctx = new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth);
         manager.DrawPopups(ctx);
 
         var searchFill = ctx.Fills.First(f => f.Rect.Y > 40 + SwitchRow && f.Rect.Y < 50 + SwitchRow && f.Rect.Height < 30);
@@ -445,7 +445,7 @@ public class DrawnFilterPopupTests
         Assert.True(third.ZOrder > second.ZOrder);
 
         anchorX = 70; // the anchor scrolled
-        manager.DrawPopups(new RecordingDrawingContext());
+        manager.DrawPopups(new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth));
         Assert.Equal(new KumikoRect(70, 30, 50, 50), second.Bounds);
     }
 
@@ -468,7 +468,7 @@ public class DrawnFilterPopupTests
             Source.SetItems(Enumerable.Range(0, 30).Select(i => new Row { Name = $"V{i:D5}" }).ToList());
             Selection = new KumikoSelectionModel(Source);
             Input.FilterPopupClosed += (_, _) => Closed++;
-            new KumikoRenderer().Render(new RecordingDrawingContext(), Source, Scroll, Selection, Style);
+            new KumikoRenderer().Render(new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth), Source, Scroll, Selection, Style);
         }
 
         public void Tap(float x, float y)
@@ -508,7 +508,7 @@ public class DrawnFilterPopupTests
         float before = popup.Bounds.X;
 
         g.Scroll.OffsetX = 40;
-        g.Input.PopupManager.DrawPopups(new RecordingDrawingContext());
+        g.Input.PopupManager.DrawPopups(new RecordingDrawingContext(RecordingDrawingContext.NarrowCharWidth));
 
         Assert.Equal(before - 40, popup.Bounds.X);
     }
