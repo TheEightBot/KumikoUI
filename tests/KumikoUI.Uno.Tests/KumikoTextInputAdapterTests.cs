@@ -489,6 +489,29 @@ public class KumikoTextInputAdapterTests
         Assert.Equal(ProxyKeyOutcome.PassToPage, adapter.OnKeyDown(KumikoKey.Escape)?.Outcome); // nothing left
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Escape_WhileComposing_CancelsTheEditOnlyWhereTheKeyboardComposesEveryWord(bool cancels)
+    {
+        var grid = new CoreGridTarget();
+        var proxy = new FakeTextInputProxy();
+        var adapter = new KumikoTextInputAdapter(proxy, grid) { EscapeCancelsWhileComposing = cancels };
+        proxy.Adapter = adapter;
+        grid.Select(0, 0);
+        proxy.StartComposition();
+        proxy.UpdateComposition("Q", 1);
+        Assert.True(grid.Edit.IsEditing);
+
+        var result = adapter.OnKeyDown(KumikoKey.Escape);
+
+        Assert.Equal(cancels ? ProxyKeyOutcome.Handled : null, result?.Outcome);
+        Assert.Equal(!cancels, grid.Edit.IsEditing);
+        Assert.Equal(!cancels, adapter.IsComposing);
+        Assert.Equal("Ann", grid.Items[0].Name);
+        if (cancels) Assert.Equal(string.Empty, proxy.Text);
+    }
+
     [Fact]
     public void AnUnhandledKey_IsNotMarkedHandled()
     {

@@ -98,6 +98,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Uno on Android: F2 on a hardware keyboard opens the editor with the cell's text. Uno typed a null character over the selected text, so F2 followed by Enter emptied the cell (#44).
 - Uno in the browser: Ctrl/Cmd+C, X and V copy, cut and paste the selected cells; the keys did not reach the grid (#44, #350, #387).
 - Uno in the browser: with `AllowZoomGestures`, Ctrl and the wheel zoom the grid only, no longer the page as well (#412).
+- Uno in the browser: with Uno's accessibility switched on, the keyboard works in the grid and cells can be edited. The grid's hidden text box was not in the accessibility tree, so Uno took the focus from it and no key arrived. It is now a text field with the grid's name there (#44).
+- Uno on Android: Escape on a hardware keyboard cancels an edit also after typing. The keyboard marks the typed word as composed, and the grid left the key to it (#44).
 - MAUI on Android: after switching to another keyboard while a cell is edited, for example to type Japanese, the new keyboard's text reaches the cell. The grid ignored it until the edit was closed and opened again (#41).
 - A long press with a finger on a column header opens the column menu and raises `ContextMenuRequested` again, on both hosts. Since the long press holds the header for a drag (#288), the hosts canceled the press when the finger was lifted, so nothing opened. The same release now asks for the menu of a held cell with the cell selection units, and announces a range selected by a held finger (#336).
 - The filter popup opens under the column header while the grid is grouped. It ignored the height of the grouping panel and covered the header.

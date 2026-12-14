@@ -211,7 +211,9 @@ rasterization scale) redraws the grid. `ShowFrameStats="True"` draws a frame-tim
 The grid keeps a hidden `TextBox` as its keyboard target: on iOS, Android and in the browser, focusing a non-text element
 does not summon the on-screen keyboard, and a real text box is the one element every head routes the keyboard and the
 input method to. The `TextBox` mirrors the open editor's text and selection and is empty when no editor is open. It is
-invisible, takes no pointer input and is kept out of assistive technology.
+invisible, takes no pointer input and is kept out of assistive technology, except in the browser: with Uno's accessibility
+on, an input that is not in the tree cannot keep the focus there, so it is a text field with the grid's name inside the
+grid's element.
 
 - **Editors without text.** A scroll picker, date picker or combo box takes no typed text, so the soft keyboard the text box's focus raises on Android and iOS is hidden again; a hardware keyboard still reaches the editor through the focused text box.
 - **Text and input methods.** The adapter (`KumikoTextInputAdapter`) replays what the keyboard changes on the editor's

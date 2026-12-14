@@ -100,6 +100,16 @@ public partial class KumikoDataGrid
         else
             ClearValue(AutomationProperties.NameProperty);
         UpdateSemanticTreeTexts();
+        UpdateProxyAccessibility();
+    }
+
+    /// <summary>
+    /// In the browser the text box that takes the keys is in the accessibility tree, as an input has to be to keep the
+    /// focus: it has the name of the grid it belongs to. Everywhere else it is hidden, and the grid is the element.
+    /// </summary>
+    private void UpdateProxyAccessibility()
+    {
+        if (OperatingSystem.IsBrowser()) AutomationProperties.SetName(_inputProxy, GetAccessibleName());
     }
 
     private AutomationPeer? ExistingPeer => FrameworkElementAutomationPeer.FromElement(this);
@@ -111,6 +121,7 @@ public partial class KumikoDataGrid
         if (hint == _lastAccessibilityHint) return;
         string previous = _lastAccessibilityHint;
         _lastAccessibilityHint = hint;
+        UpdateProxyAccessibility(); // the default name follows the grid's strings
         // Only when assistive technology has asked for the peer; creating it here would cost every grid.
         ExistingPeer?.RaisePropertyChangedEvent(AutomationElementIdentifiers.HelpTextProperty, previous, hint);
     }

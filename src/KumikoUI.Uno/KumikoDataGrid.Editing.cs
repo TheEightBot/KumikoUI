@@ -88,9 +88,16 @@ public partial class KumikoDataGrid
     {
         // Raw keeps Narrator/VoiceOver/TalkBack from announcing an empty editable text box; the grid itself is
         // exposed through KumikoDataGridAutomationPeer.
-        AutomationProperties.SetAccessibilityView(_inputProxy, AccessibilityView.Raw);
+        // In the browser a text box outside the tree cannot keep the focus while Uno's accessibility is on: Uno moves the
+        // page's focus to the nearest element in the tree, which takes it from the text box, and no key arrives any more.
+        // It is a text field with the grid's name there (UpdateProxyAccessibility).
+        if (OperatingSystem.IsBrowser()) UpdateProxyAccessibility();
+        else AutomationProperties.SetAccessibilityView(_inputProxy, AccessibilityView.Raw);
         _root.Children.Add(_inputProxy);
-        return new KumikoTextInputAdapter(new TextBoxTextInputProxy(this), new GridTextInputTarget(this));
+        return new KumikoTextInputAdapter(new TextBoxTextInputProxy(this), new GridTextInputTarget(this))
+        {
+            EscapeCancelsWhileComposing = OperatingSystem.IsAndroid(),
+        };
     }
 
     /// <summary>Subscribes the proxy's events. Idempotent: Uno raises <c>Loaded</c> again on navigation back.</summary>
