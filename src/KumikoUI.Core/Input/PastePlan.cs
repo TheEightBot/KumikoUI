@@ -28,9 +28,9 @@ internal sealed class PastePlan
     /// <summary>Whether the pasted cells become the selection: the block did not take the selection's own shape.</summary>
     public bool SelectsResult { get; private set; }
 
-    public static PastePlan Create(string[][] block, KumikoSelectionModel selection, KumikoSource source)
+    public static PastePlan Create(PasteBlock block, KumikoSelectionModel selection, KumikoSource source)
     {
-        int height = block.Length, width = block.Max(row => row.Length);
+        int height = block.Height, width = block.Width;
         bool single = height == 1 && width == 1;
         var cell = selection.CurrentCell;
 
@@ -94,34 +94,33 @@ internal sealed class PastePlan
     }
 
     /// <summary>Adds the target cells to the batch, repeating the block where the target is larger.</summary>
-    public void Fill(CellChangeBatch batch, string[][] block, KumikoSource source)
+    public void Fill(CellChangeBatch batch, PasteBlock block, KumikoSource source)
     {
         var indexes = new Dictionary<KumikoColumn, int>();
         for (int i = 0; i < source.Columns.Count; i++) indexes[source.Columns[i]] = i;
 
         if (_fill != null)
         {
-            string value = block[0][0];
+            var value = block.Row(0)[0];
             foreach (var (row, columns) in _fill.Rows())
             {
                 foreach (int display in columns.ToArray())
                 {
                     var column = _fill.View.Columns[display];
-                    batch.Add(row, indexes[column], column, value, value);
+                    batch.Add(row, indexes[column], column, value);
                 }
             }
             return;
         }
 
-        int width = block.Max(row => row.Length);
+        int width = block.Width;
         for (int r = 0; r < Rows.Count; r++)
         {
-            string[] values = block[r % block.Length];
+            var values = block.Row(r % block.Height);
             for (int c = 0; c < _columns.Count; c++)
             {
                 if (c % width >= values.Length) continue; // a shorter line leaves the cells it has no value for
-                string value = values[c % width];
-                batch.Add(Rows[r], indexes[_columns[c].Column], _columns[c].Column, value, value);
+                batch.Add(Rows[r], indexes[_columns[c].Column], _columns[c].Column, values[c % width]);
             }
         }
     }

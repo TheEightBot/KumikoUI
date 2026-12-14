@@ -45,6 +45,12 @@ public sealed partial class KumikoInputController
     /// <see cref="EditSession.CellBeginEdit"/> handler) keep their values.
     /// </para>
     /// <para>
+    /// Text this grid copied itself stands for the values it was copied from: they are written without loss to the same
+    /// column and to columns of a similar type, text columns get the text that was shown, and a line of headers
+    /// (<see cref="CopyIncludesHeaders"/>) is left out. In other text the first line is always data; a number can have the
+    /// currency or percent sign, or the unit, that the column's <see cref="KumikoColumn.Format"/> writes.
+    /// </para>
+    /// <para>
     /// Every value is converted and validated like an edit, in the source's culture, before any is written; then
     /// <see cref="CellsPasting"/> is raised and all values are written in one update of the source. A refused value stops
     /// the paste, or only its cell, as <see cref="PasteErrorBehavior"/> says. <see cref="EditSession.CellEndEdit"/> is not
@@ -77,6 +83,16 @@ public sealed partial class KumikoInputController
     private async Task<bool> PasteWhenReadAsync(
         Task<string?> read, int request, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
+        return await StaysAsync(read, selection, dataSource) && request == _pasteRequest && CanPaste(selection, dataSource) &&
+            Paste(await read, scroll, selection, style, dataSource);
+    }
+
+    /// <summary>
+    /// Waits for the clipboard. False when it failed, or when the selection, the view or an edit changed in the meantime, so
+    /// the answer no longer belongs to what the user sees.
+    /// </summary>
+    private async Task<bool> StaysAsync(Task clipboard, KumikoSelectionModel selection, KumikoSource dataSource)
+    {
         bool stale = false;
         void OnSelectionChanged(object? sender, EventArgs e) => stale = true;
         void OnViewChanged(object? sender, KumikoViewChangedEventArgs e) => stale |= e.IsStructural;
@@ -84,8 +100,7 @@ public sealed partial class KumikoInputController
         selection.SelectionChanged += OnSelectionChanged;
         selection.CurrentCellChanged += OnSelectionChanged;
         dataSource.ViewChanged += OnViewChanged;
-        string? text;
-        try { text = await read; }
+        try { await clipboard; }
         catch (Exception ex) when (IsClipboardFailure(ex)) { return false; }
         finally
         {
@@ -93,10 +108,11 @@ public sealed partial class KumikoInputController
             selection.CurrentCellChanged -= OnSelectionChanged;
             dataSource.ViewChanged -= OnViewChanged;
         }
-
-        if (stale || request != _pasteRequest || _editSession is not { IsEditing: false, IsRowEditing: false } || !CanPaste(selection, dataSource)) return false;
-        return Paste(text, scroll, selection, style, dataSource);
+        return !stale && _editSession is { IsEditing: false, IsRowEditing: false };
     }
+
+    // Nobody awaits what a key or a menu started: what a handler throws goes to the UI thread, as from any other event
+    private static async void ReportFailure(Task started) => await started;
 
     private bool TryHandlePasteKey(
         ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
@@ -104,6 +120,7 @@ public sealed partial class KumikoInputController
         if (!AllowPasting || !CanPaste(selection, dataSource)) return false;
         var paste = PasteAsync(scroll, selection, style, dataSource);
         if (paste.IsFaulted) paste.GetAwaiter().GetResult();
+        else if (!paste.IsCompleted) ReportFailure(paste);
         return true;
     }
 
@@ -116,8 +133,8 @@ public sealed partial class KumikoInputController
 
     private bool Paste(string? text, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
-        var block = KumikoTsvParser.Parse(text);
-        if (block.Length == 0) return false;
+        var block = PasteBlock.Create(text, _ownCopy, dataSource);
+        if (block.Height == 0) return false;
 
         var batch = new CellChangeBatch(_editSession!, dataSource);
         var plan = PastePlan.Create(block, selection, dataSource);

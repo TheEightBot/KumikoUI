@@ -2532,6 +2532,7 @@ Each host captures the keyboard through a native input view, and that decides wh
 | Ctrl/Cmd+Shift+F (filter row) | Yes | Yes, with Cmd; claimed only while the row is shown | Yes (Ctrl or Meta) | Yes |
 | Arrows with Ctrl/Cmd or Alt (column headers, edges of the cells, row details) | Yes | Yes, with Cmd and Option; claimed ahead of the text system only while the grid uses one of the three and nothing edits text | Yes (Ctrl or Meta) | Yes |
 | Ctrl/Cmd+Shift+L (clear filters) | Yes | Yes, with Cmd; claimed only while the filter panel has something to clear | Yes (Ctrl or Meta) | Yes |
+| F1 to F12, and other letters and digits with Ctrl/Cmd (for `KeyBindings` and `PreviewKeyDown`) | Yes | Yes, with Cmd or Control (Control with A, C, V, X, Y or Z is left to the text system; with the keys above, use Cmd); what nothing handles goes on to the app | Yes (Ctrl or Meta) | Yes |
 
 On Android, pressing the grid gives it keyboard focus, so a hardware keyboard navigates it without opening an editor. The soft keyboard appears only while a cell editor or the filter popup's search box is open.
 
@@ -2573,6 +2574,8 @@ When [cells are selected](#selecting-cells), the selected cells are copied as on
 kumiko.ClipboardCopyIncludesHeaders = true;
 ```
 
+Copied text is what the cells show, so a spreadsheet can run a cell whose text starts with `=`, `+`, `-` or `@` as a formula. Where the rows hold text from people you do not trust, set `ClipboardCopyFormulaInjection` to `Prefix`: such text gets a leading apostrophe, numbers and dates stay as they are, and pasting back into the grid still brings the original.
+
 ### Pasting cells
 
 Set `AllowPasting` and Ctrl/Cmd+V, while no editor is open, writes a block copied from a spreadsheet, another grid or this one into the cells. `PasteAsync()` does the same from a button, whatever `AllowPasting` says.
@@ -2586,7 +2589,11 @@ bool pasted = await kumiko.PasteAsync();
 - A block is repeated over a selected range whose size is a multiple of its own. Otherwise it is written from the top left of the range, or from the current cell, down the rows and right along the columns as displayed, and what does not fit is cut off. Several ranges take only a single value.
 - Group rows, and rows that `CanSelectItem` rejects, are passed over. Read-only cells, and cells whose `CellBeginEdit` you cancel, keep their values.
 
-Each value is converted and validated like an edit, in the grid's culture, before anything is written; a combo box or picker column takes an entry's label or its value. With `PasteErrorBehavior="AbortAll"` (the default) one refused value stops the whole paste and opens that cell's editor with the message. With `SkipInvalid` the other cells are written. All of them are written as one change of the view, with a `CellValueChanged` for each, on the UI thread: half a million cells take about half a second on a desktop, and a paste into more than a million is refused.
+Each value is converted and validated like an edit, in the grid's culture, before anything is written; a combo box or picker column takes an entry's label or its value, and a number may carry the currency or percent sign, or the unit, that its column's `Format` writes (`$1,234.50`, `12.3%`).
+
+What the grid copied itself comes back without loss: it keeps the values of its last copy and writes those, with every digit and time of day the text does not show, as long as the clipboard holds that text. A text column gets the text that was shown. The header line of such a copy is left out; in text from elsewhere the first line is data.
+
+With `PasteErrorBehavior="AbortAll"` (the default) one refused value stops the whole paste and opens that cell's editor with the message. With `SkipInvalid` the other cells are written. All of them are written as one change of the view, with a `CellValueChanged` for each, on the UI thread: half a million cells take about half a second on a desktop, and a paste into more than a million is refused.
 
 `CellsPasting` shows every target cell with its converted value or error before the write, and can change or cancel the paste. `CellsPasted` lists what changed, which is what you need to undo it:
 
@@ -2612,7 +2619,7 @@ While [cells are selected](#selecting-cells) in an editable grid, the Delete key
 kumiko.Columns[2].ClearValue = "n/a";
 ```
 
-Like a paste, the change is validated first (`PasteErrorBehavior` decides about refused values), leaves read-only cells alone, is one change of the view with a `CellValueChanged` per cell, and is refused above a million cells. `CellsClearing` can change or cancel it, and `CellsCleared` lists the old values for an undo. A cut empties exactly the cells that were copied, and nothing when the clipboard did not take the text.
+Like a paste, the change is validated first (`PasteErrorBehavior` decides about refused values), leaves read-only cells alone, is one change of the view with a `CellValueChanged` per cell, and is refused above a million cells. `CellsClearing` can change or cancel it, and `CellsCleared` lists the old values for an undo. A cut empties exactly the cells that were copied, and nothing when the clipboard did not take the text; a clipboard of your own that learns this later (a browser's) implements `IKumikoClipboard.SetTextAsync`. A cell that a paste could not bring back, because the validation refuses the value it has now or the value changed since the copy, keeps its value (`SkippedCells` lists it).
 
 ---
 
@@ -3184,6 +3191,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `PasteErrorBehavior` | `PasteErrorBehavior` | `AbortAll` | Whether one refused value stops a paste or a clearing (AbortAll) or only its cell (SkipInvalid). |
 | `AllowCellClearing` | `bool` | true | While cells are selected, the Delete key empties them and Ctrl/Cmd+X cuts them ([Cutting and clearing cells](#cutting-and-clearing-cells)). |
 | `ClipboardCopyIncludesHeaders` | `bool` | false | Ctrl/Cmd+C starts the copied text with the column headers. |
+| `ClipboardCopyFormulaInjection` | `KumikoFormulaInjection` | `None` | Whether copied text that a spreadsheet would run as a formula gets a leading apostrophe (`Prefix`). |
 | `RenderMode` | `KumikoRenderMode` | `Auto` | The drawing surface; `ActiveRenderMode` reports the one in use. MAUI: `Auto` rasterizes on the GPU (`SKGLView`) on Android and Mac Catalyst and on the CPU (`SKCanvasView`) on iOS and Windows; `Hardware` (the GPU view) and `Software` ask for one. Uno: `Auto` draws through Uno's GPU-backed `SKCanvasElement` on the Skia-rendered heads and through `SKXamlCanvas` elsewhere; `Hardware` and `Software` ask for one. |
 | `IsReadOnly` | `bool` | false | True refuses every edit, Boolean toggle and Tab stop; combines with `KumikoColumn.IsReadOnly`. |
 | `CellReadOnlyResolver` | `Func<object, KumikoColumn, bool>?` | null | True for a cell that must not be edited ([Read-only cells](#read-only-cells)); bindable. |
@@ -4140,6 +4148,10 @@ then come with one request.
 - **One way to load at a time.** While a virtual source is set, setting `PageSize`, `IncrementalSource` or `RemoteSource`
   throws `InvalidOperationException`, and the other way around. `ItemsSource` is kept aside and comes back when
   `VirtualSource` is cleared.
+- **Edits.** A row with an open editor or row edit keeps its item until the edit ends: it is not dropped when it is
+  scrolled far away, and a reload of its rows waits until `CellValueChanged` and `RowEditEnded` were handled. Save in
+  those handlers; one that saves in the background calls `InvalidateRange` when it is done. A sort, a filter or anything
+  else that takes the row away commits the edit first, or cancels it when its value is refused.
 
 | Member | Default | Meaning |
 |---|---|---|

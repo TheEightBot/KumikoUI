@@ -927,6 +927,7 @@ KumikoUI.Core.Input.HitRegion.SwipeItem = 19 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.TreeExpander = 28 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarThumb = 13 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarTrack = 14 -> KumikoUI.Core.Input.HitRegion
+KumikoUI.Core.Input.IKumikoClipboard.SetTextAsync(string! text) -> System.Threading.Tasks.Task<bool>!
 KumikoUI.Core.Input.IKumikoUriLauncher
 KumikoUI.Core.Input.IKumikoUriLauncher.LaunchAsync(System.Uri! uri) -> System.Threading.Tasks.Task<bool>!
 KumikoUI.Core.Input.KumikoAutoFitRowEventArgs
@@ -1055,6 +1056,8 @@ KumikoUI.Core.Input.KumikoInputController.ColumnChooserShortcut.get -> KumikoUI.
 KumikoUI.Core.Input.KumikoInputController.ColumnChooserShortcut.set -> void
 KumikoUI.Core.Input.KumikoInputController.ColumnFreezeChanged -> System.EventHandler<KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.ColumnMenuOpening -> System.EventHandler<KumikoUI.Core.Components.KumikoColumnMenuOpeningEventArgs!>?
+KumikoUI.Core.Input.KumikoInputController.CopyFormulaInjection.get -> KumikoUI.Core.Export.KumikoFormulaInjection
+KumikoUI.Core.Input.KumikoInputController.CopyFormulaInjection.set -> void
 KumikoUI.Core.Input.KumikoInputController.CutSelection(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.DeleteRows(System.Collections.Generic.IEnumerable<object!>! items, KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.DeleteSelectedRows(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool

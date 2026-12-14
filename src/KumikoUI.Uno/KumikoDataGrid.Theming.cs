@@ -197,7 +197,8 @@ public partial class KumikoDataGrid
     }
 
     // Subscribes while the grid is loaded and following; called again whenever either changes.
-    private void UpdateThemeSubscription() => _elementTheme.Follow = _appearance.ShouldFollowSystem;
+    private void UpdateThemeSubscription() =>
+        _elementTheme.Follow = _systemAccessibility.FollowTheme = _appearance.ShouldFollowSystem;
 
     // Values set in XAML that equal a default raise no change callback; notice them once, at first load.
     private void SyncLocalValues()

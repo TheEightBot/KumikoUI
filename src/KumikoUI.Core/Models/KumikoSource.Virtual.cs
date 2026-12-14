@@ -49,6 +49,15 @@ public partial class KumikoSource
     /// row that was dropped and loaded again is selected with its new item. Table summaries show the values of a
     /// <see cref="KumikoRemoteVirtualSource"/> whose server computes them and are empty otherwise.
     /// <para>
+    /// A row with an open editor or row edit keeps its item until the edit ends: it is not dropped, and a
+    /// <see cref="Refresh"/> or <see cref="InvalidateRange"/> loads its page again only after
+    /// <see cref="Editing.EditSession.CellValueChanged"/> and <see cref="Editing.EditSession.RowEditEnded"/> were handled. A
+    /// handler that saves in the background calls <see cref="InvalidateRange"/> when it is done. A sort, a filter, another
+    /// source or page size, or a row count without the row commits the edit first, or cancels it when its value is refused.
+    /// An edit form (<see cref="Editing.KumikoEditForm"/>) does not hold its row: it writes to the item it was opened for, and
+    /// <see cref="Editing.EditSession.CellValueChanged"/> reports that item, which a reload may have replaced in the grid.
+    /// </para>
+    /// <para>
     /// What needs every row, or rows of different heights, is off meanwhile and works again afterwards: grouping with its
     /// panel and hidden columns, pinned rows (<see cref="Pin"/>), the new-item row, row details, heights given to rows
     /// (<see cref="SetRowHeight"/>) and dragging rows. Cell ranges stay at their positions; their cells, and with them
@@ -187,6 +196,19 @@ public partial class KumikoSource
         CompleteViewUpdate();
         NotifyPendingChanged();
     }
+
+    /// <summary>Raised before rows with an open edit go: another query or source, fewer rows. They are still there.</summary>
+    internal event Action? VirtualRowsDropping;
+
+    internal void OnVirtualRowsDropping() => VirtualRowsDropping?.Invoke();
+
+    /// <summary>Keeps the row of an item that is being edited (<see cref="VirtualRowCache.Hold"/>); pair it with <see cref="LetItem"/>.</summary>
+    internal void HoldItem(object item)
+    {
+        if (IsVirtualActive) _virtual!.Hold(item);
+    }
+
+    internal void LetItem(object item) => _virtual?.Let(item);
 
     /// <summary>Rows were loaded, dropped or invalidated: the same rows show other values.</summary>
     internal void OnVirtualRowsChanged()

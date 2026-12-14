@@ -108,4 +108,44 @@ public class SystemAccessibilityFollowerTests
         Assert.True(other.IsSubscribed);
         Assert.Equal(KumikoThemeMode.HighContrast, follower.SystemTheme(dark: false));
     }
+
+    [Fact]
+    public void AControlWithAThemeOfItsOwn_DoesNotListen()
+    {
+        var follower = Create();
+        follower.Attach();
+        follower.FollowTheme = false;
+        Assert.False(_settings.IsSubscribed);
+
+        follower.TextScaling = KumikoTextScaling.FollowSystem;
+        Assert.True(_settings.IsSubscribed);
+        follower.TextScaling = KumikoTextScaling.None;
+        follower.FollowTheme = true;
+        Assert.True(_settings.IsSubscribed);
+    }
+
+    [Fact]
+    public void TheSystem_DoesNotKeepAControlAlive()
+    {
+        var control = Drop(_settings);
+        for (int i = 0; i < 10 && control.IsAlive; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+        Assert.False(control.IsAlive);
+        Assert.True(_settings.IsSubscribed);
+        _settings.Change(highContrast: true); // the next change ends the subscription
+        Assert.False(_settings.IsSubscribed);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static WeakReference Drop(ISystemAccessibilitySettings settings)
+        {
+            var control = new object[1];
+            var follower = new SystemAccessibilityFollower(settings, () => control[0] = control);
+            control[0] = follower;
+            follower.Attach(); // and never detached
+            return new WeakReference(control);
+        }
+    }
 }

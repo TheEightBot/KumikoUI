@@ -22,7 +22,7 @@ public sealed partial class EditSession
 
         value = dataSource.GetCellValue(row, column);
         if (CellBeginEdit is not { } handlers) return true;
-        var args = new CellBeginEditEventArgs(row, columnIndex, column, value);
+        var args = new CellBeginEditEventArgs(row, columnIndex, column, value, item);
         handlers(this, args);
         return !args.Cancel;
     }

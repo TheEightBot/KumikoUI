@@ -32,8 +32,16 @@ public partial class KumikoDataGrid
     private void ObserveKeyboardFrame()
     {
         if (_keyboardFrameObserver != null) return;
-        _keyboardFrameObserver = UIKeyboard.Notifications.ObserveWillChangeFrame(OnKeyboardWillChangeFrame);
-        _keyboardHideObserver = UIKeyboard.Notifications.ObserveWillHide(OnKeyboardWillHide);
+        // Weakly: the notification center would otherwise keep a grid whose handler is never disconnected (#367)
+        var self = new WeakReference<KumikoDataGrid>(this);
+        _keyboardFrameObserver = UIKeyboard.Notifications.ObserveWillChangeFrame((sender, e) =>
+        {
+            if (self.TryGetTarget(out var grid)) grid.OnKeyboardWillChangeFrame(sender, e);
+        });
+        _keyboardHideObserver = UIKeyboard.Notifications.ObserveWillHide((sender, e) =>
+        {
+            if (self.TryGetTarget(out var grid)) grid.OnKeyboardWillHide(sender, e);
+        });
     }
 
     /// <summary>Stops watching the keyboard and gives the scroll range its inset back.</summary>
