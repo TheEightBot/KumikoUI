@@ -114,8 +114,8 @@ public partial class LocalizationTests
     {
         var fr = Table("fr");
         var pt = Table("pt-BR");
-        Assert.Equal("Valeurs : 0", string.Format(CultureInfo.InvariantCulture, fr.FilterRowValueCount, 0));
-        Assert.Equal("Lignes : 1.", string.Format(CultureInfo.InvariantCulture, fr.AnnounceRemoteLoaded, 1));
+        Assert.Equal("Valeurs\u00A0: 0", string.Format(CultureInfo.InvariantCulture, fr.FilterRowValueCount, 0));
+        Assert.Equal("Lignes\u00A0: 1.", string.Format(CultureInfo.InvariantCulture, fr.AnnounceRemoteLoaded, 1));
         Assert.Equal("Valores: 0", string.Format(CultureInfo.InvariantCulture, pt.FilterRowValueCount, 0));
         Assert.Equal("Células coladas: 0", string.Format(CultureInfo.InvariantCulture, pt.AnnounceCellsPasted, 0));
     }
@@ -198,5 +198,18 @@ public partial class LocalizationTests
             if (MayMatchEnglishIn.Contains(name + ":" + p.Name))
                 Assert.True(text == english, $"{name}: {p.Name} is on the per-language allow list but differs from English now");
         }
+    }
+
+    [Fact]
+    public void French_UsesANoBreakSpaceBeforeHighPunctuationAndInsideGuillemets()
+    {
+        var fr = Table("fr");
+        foreach (var p in StringProperties)
+        {
+            var text = (string)p.GetValue(fr)!;
+            Assert.False(Regex.IsMatch(text, @" [:;?!\u00BB]"), $"fr: {p.Name} has a plain space before : ; ? ! or a closing guillemet");
+            Assert.False(text.Contains("\u00AB ", StringComparison.Ordinal), $"fr: {p.Name} has a plain space after an opening guillemet");
+        }
+        Assert.Equal("Somme\u00A0: ", fr.SummarySum);
     }
 }
