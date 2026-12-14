@@ -34,6 +34,7 @@ public static class KumikoTheme
         {
             // ── Colors ───────────────────────────────────────────────
             HeaderTextColor = new KumikoColor(220, 220, 220),
+            BandHeaderTextColor = new KumikoColor(220, 220, 220),
             SelectionTextColor = new KumikoColor(255, 255, 255),
             FocusedRowColor = new KumikoColor(38, 79, 120, 50),
             AlternateRowColor = new KumikoColor(37, 37, 38),
@@ -43,6 +44,7 @@ public static class KumikoTheme
 
             // ── Header ───────────────────────────────────────────────
             HeaderBorderColor = new KumikoColor(60, 60, 60),
+            BandHeaderBorderColor = new KumikoColor(60, 60, 60),
             HeaderPadding = 8f,
 
             // ── Frozen columns ───────────────────────────────────────
@@ -115,6 +117,7 @@ public static class KumikoTheme
         {
             // ── Colors ───────────────────────────────────────────────
             HeaderTextColor = KumikoColor.White,
+            BandHeaderTextColor = KumikoColor.White,
             SelectionTextColor = new KumikoColor(255, 255, 255),
             FocusedRowColor = new KumikoColor(0, 128, 255, 80),
             AlternateRowColor = new KumikoColor(20, 20, 20),
@@ -124,6 +127,7 @@ public static class KumikoTheme
 
             // ── Header ───────────────────────────────────────────────
             HeaderBorderColor = new KumikoColor(0, 255, 0),
+            BandHeaderBorderColor = new KumikoColor(0, 255, 0),
             HeaderPadding = 10f,
 
             // ── Frozen columns ───────────────────────────────────────

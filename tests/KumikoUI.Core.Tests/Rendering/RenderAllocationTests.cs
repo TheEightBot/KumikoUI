@@ -352,6 +352,24 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_ThreeBandLevelsAcrossPanes_AllocatesNothing()
+    {
+        // Header bands (#346) over all three panes, one with its own style, and columns without a band.
+        var grid = CreateGrid(featured: true);
+        var columns = grid.Source.Columns;
+        grid.Source.SetColumnBands(
+        [
+            new KumikoColumnBand { Key = "a", Header = "Everything" },
+            new KumikoColumnBand { Key = "b", Header = "Some of it", ParentKey = "a", HeaderCellStyle = new KumikoCellStyle { TextColor = KumikoColor.Black, BackgroundColor = KumikoColor.White } },
+            new KumikoColumnBand { Key = "c", Header = "A little", ParentKey = "b" },
+        ]);
+        for (int i = 0; i < columns.Count; i++)
+            columns[i].BandKey = (i % 4) switch { 0 => "c", 1 => "b", 2 => "a", _ => i == 3 ? null : "c" };
+        Assert.Equal(3, grid.Source.BandDepth);
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
     public void SteadyState_ScrollingBackAndForthOverCachedRows_AllocatesNothing()
     {
         var grid = CreateGrid(featured: false);

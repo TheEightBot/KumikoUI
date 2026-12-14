@@ -5,8 +5,8 @@ namespace KumikoUI.Core.Layout;
 /// <summary>
 /// The grid's fixed bands above the rows, computed in one place from the style and the source, so the renderer, the hit
 /// tester, the input controller, the scroller and the popups agree on where the header ends and the data area starts.
-/// From the top of the viewport: the grouping panel (while grouping), the column headers, the filter row (#343, when
-/// shown), the top summary rows, then the data area. A value type that reads only counts and style heights: computing it is cheap and allocates nothing.
+/// From the top of the viewport: the grouping panel (while grouping), the header bands (#346), the column headers, the
+/// filter row (#343, when shown), the top summary rows, then the data area. A value type that reads only counts and style heights: computing it is cheap and allocates nothing.
 /// </summary>
 /// <remarks>
 /// The header and summary edges are measured from the bottom of the grouping panel, the coordinate space the renderer
@@ -18,7 +18,7 @@ internal readonly struct KumikoGridGeometry
     /// <summary>Height of the grouping panel above the header; 0 while the grid is not grouped.</summary>
     public float GroupPanelHeight { get; private init; }
 
-    /// <summary>Top of the column header row, below the grouping panel.</summary>
+    /// <summary>Top of the column header row, below the header bands; a column without a band above it draws its header from higher up.</summary>
     public float ColumnHeaderTop { get; private init; }
 
     /// <summary>Bottom of the column header row (<see cref="KumikoStyle.HeaderHeight"/> below its top).</summary>
@@ -41,16 +41,18 @@ internal readonly struct KumikoGridGeometry
 
     /// <summary>The bands for <paramref name="source"/> drawn with <paramref name="style"/>.</summary>
     /// <param name="style">The band heights.</param>
-    /// <param name="source">Grouping and summary rows; null for a grid with neither.</param>
+    /// <param name="source">Grouping, header bands and summary rows; null for a grid with none.</param>
     public static KumikoGridGeometry Compute(KumikoStyle style, KumikoSource? source)
     {
         float filterRow = style.ShowFilterRow ? Math.Max(0f, style.FilterRowHeight) : 0f;
-        float headerBottom = style.HeaderHeight + filterRow;
+        float columnHeaderTop = source is { BandDepth: > 0 and var bandDepth } ? bandDepth * Math.Max(0f, style.BandHeaderHeight) : 0f;
+        float columnHeaderBottom = columnHeaderTop + style.HeaderHeight;
+        float headerBottom = columnHeaderBottom + filterRow;
         return new KumikoGridGeometry
         {
             GroupPanelHeight = source is { IsGroupingActive: true } ? style.GroupPanelHeight : 0f,
-            ColumnHeaderTop = 0f,
-            ColumnHeaderBottom = style.HeaderHeight,
+            ColumnHeaderTop = columnHeaderTop,
+            ColumnHeaderBottom = columnHeaderBottom,
             FilterRowHeight = filterRow,
             HeaderBottom = headerBottom,
             DataAreaTop = headerBottom + (source?.TopSummaryCount ?? 0) * style.SummaryRowHeight,

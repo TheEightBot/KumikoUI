@@ -186,6 +186,7 @@ public sealed partial class KumikoRenderer
         KumikoStyle style, float rightLeft, float rightWidth)
     {
         DrawHeader(ctx, cols, scroll, style, pane, f.FrozenWidth, rightLeft, rightWidth, f.HandleOffset, f.RightHandleWidth);
+        if (_bandSource != null) DrawPaneBands(ctx, f, pane, cols, scroll, style); // #346
         DrawSortIndicators(ctx, cols, scroll, style, pane, f.FrozenWidth, f.IsMultiSort);
         DrawFilterIcons(ctx, cols, scroll, style, pane, f.FrozenWidth);
         DrawColumnMenuButtons(ctx, cols, scroll, style);

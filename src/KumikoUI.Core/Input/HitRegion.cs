@@ -61,5 +61,12 @@ public enum HitRegion
     /// <summary>The operator of a filter row cell, which opens the list of operators.</summary>
     FilterRowOperator,
     /// <summary>The clear button of a filter row cell whose column is filtered.</summary>
-    FilterRowClear
+    FilterRowClear,
+    /// <summary>
+    /// The header cell of a column band (#346); the hit's <see cref="KumikoHitTestResult.Band"/> is the band and its
+    /// column index the first column of the band's cell.
+    /// </summary>
+    BandHeader,
+    /// <summary>The right edge of a column band's header cell, which resizes the band's columns.</summary>
+    BandResizeGrip
 }

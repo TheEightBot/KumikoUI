@@ -7,7 +7,7 @@ using KumikoUI.Core.Rendering;
 /// Computes column widths (star sizing), total content dimensions,
 /// and determines visible row/column ranges for virtualized rendering.
 /// </summary>
-public sealed class KumikoLayoutEngine
+public sealed partial class KumikoLayoutEngine
 {
     // Header room for the glyphs a header can show beside its text: the sort arrow (8) and its gap (4), and the
     // filter icon (10) and its gap (4). The renderer reserves the same space while it draws them.
@@ -77,6 +77,7 @@ public sealed class KumikoLayoutEngine
         int lastVisibleRow)
     {
         UpdateHeaderFitWidths(columns, measuringContext, style);
+        FitBandHeaders(dataSource, measuringContext, style); // KumikoLayoutEngine.Bands.cs (#346)
         UpdateContentFitWidths(columns, dataSource, measuringContext, style, firstVisibleRow, lastVisibleRow);
         ComputeColumnWidths(columns, viewportWidth);
     }

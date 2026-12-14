@@ -258,6 +258,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
         // The fixed bands above the rows, read by everything drawn this frame
         _frame.Bands = KumikoGridGeometry.Compute(style, dataSource);
+        BeginBandsFrame(dataSource, style); // #346
 
         // Compute grouping panel offset (shifts everything below it)
         float groupPanelOffset = _frame.Bands.GroupPanelHeight;
@@ -706,10 +707,11 @@ public sealed partial class KumikoRenderer : IDisposable
                 break;
         }
 
-        ctx.FillRect(new KumikoRect(areaLeft, 0, areaWidth, style.HeaderHeight),
+        float headerBottom = ColumnHeaderBottom;
+        ctx.FillRect(new KumikoRect(areaLeft, 0, areaWidth, headerBottom),
             _paintCache.HeaderBackground);
 
-        ctx.DrawLine(areaLeft, style.HeaderHeight, areaLeft + areaWidth, style.HeaderHeight,
+        ctx.DrawLine(areaLeft, headerBottom, areaLeft + areaWidth, headerBottom,
             _paintCache.HeaderBorder);
 
         var headerPaint = _paintCache.HeaderText;
@@ -717,6 +719,8 @@ public sealed partial class KumikoRenderer : IDisposable
         foreach (var (col, colX, columnIndex) in visibleCols)
         {
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
+            float cellTop = HeaderCellTop(col); // 0 without header bands (#346)
+            var headerRect = new KumikoRect(screenX, cellTop, col.Width, headerBottom - cellTop);
 
             // Per-column header style overrides
             var hStyle = col.HeaderCellStyle;
@@ -732,16 +736,16 @@ public sealed partial class KumikoRenderer : IDisposable
             if (hStyle?.BackgroundColor != null)
             {
                 _headerBackground.Color = hStyle.BackgroundColor.Value;
-                ctx.FillRect(new KumikoRect(screenX, 0, col.Width, style.HeaderHeight), _headerBackground);
+                ctx.FillRect(headerRect, _headerBackground);
             }
 
             // Hover and pressed feedback on a sortable header
             if (OverlayFor(HitRegion.HeaderCell, -1, columnIndex, -1) is { } headerOverlay)
-                ctx.FillRect(new KumikoRect(screenX, 0, col.Width, style.HeaderHeight), headerOverlay);
+                ctx.FillRect(headerRect, headerOverlay);
 
             if (col.ColumnType == KumikoColumnType.Selection)
             {
-                DrawSelectionHeader(ctx, col, screenX, style); // the check-all box, no text
+                DrawSelectionHeader(ctx, headerRect, style); // the check-all box, no text
                 continue;
             }
 
@@ -753,11 +757,11 @@ public sealed partial class KumikoRenderer : IDisposable
 
             var cellRect = new KumikoRect(
                 screenX + padding,
-                0,
+                cellTop,
                 col.Width - padding * 2 - rightReserved,
-                style.HeaderHeight);
+                headerBottom - cellTop);
 
-            DrawHeaderContent(ctx, col, columnIndex, new KumikoRect(screenX, 0, col.Width, style.HeaderHeight),
+            DrawHeaderContent(ctx, col, columnIndex, headerRect,
                 cellRect, style, hStyle, colPaint);
         }
     }
@@ -1191,7 +1195,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
             float arrowX = screenX + col.Width - style.CellPadding - 8;
-            float arrowCenterY = style.HeaderHeight / 2;
+            float arrowCenterY = ColumnHeaderTop + style.HeaderHeight / 2;
 
             // The arrow's 12 px square, centered on the 8 px wide arrow slot
             style.IconProvider.DrawIcon(ctx,
@@ -1225,7 +1229,7 @@ public sealed partial class KumikoRenderer : IDisposable
             bool hasActiveFilter = col.ActiveFilter != null && col.ActiveFilter.IsActive;
 
             // Right of header text, left of the sort arrow when one is drawn; the hit tester uses the same geometry
-            var iconRect = InteractionGeometry.FilterIconRect(screenX, col, style);
+            var iconRect = InteractionGeometry.FilterIconRect(screenX, col, style).Offset(0, ColumnHeaderTop);
             if (OverlayFor(HitRegion.HeaderFilterIcon, -1, columnIndex, -1) is { } iconOverlay)
                 ctx.FillRoundRect(iconRect.Inflate(4, 4), 4, iconOverlay);
             style.IconProvider.DrawIcon(ctx,
@@ -1589,7 +1593,22 @@ public sealed partial class KumikoRenderer : IDisposable
         if (dragColumnIndex < 0 || dragColumnIndex >= columns.Count) return;
         var col = columns[dragColumnIndex];
 
-        var ghostRect = new KumikoRect(dragScreenX, 0, col.Width, style.HeaderHeight);
+        if (DrawBandDragOverlay(ctx, columns, dragColumnIndex, dragScreenX, style, lift)) return; // a whole band (#346)
+
+        float ghostTop = HeaderCellTop(col), ghostHeight = ColumnHeaderBottom - ghostTop;
+        var ghostRect = new KumikoRect(dragScreenX, ghostTop, col.Width, ghostHeight);
+        DrawGhostFrame(ctx, ghostRect, lift);
+
+        var textRect = new KumikoRect(
+            dragScreenX + style.CellPadding, ghostTop,
+            col.Width - style.CellPadding * 2, ghostHeight);
+        DrawHeaderContent(ctx, col, dragColumnIndex, ghostRect, textRect, style, col.HeaderCellStyle,
+            _paintCache.HeaderText);
+    }
+
+    /// <summary>The shadow, background and border of a dragged header's ghost.</summary>
+    private void DrawGhostFrame(IDrawingContext ctx, KumikoRect ghostRect, float lift)
+    {
         if (lift > 0.01f)
         {
             _ghostShadow.Color = new KumikoColor(0, 0, 0, (byte)(48 * Math.Min(1f, lift)));
@@ -1597,12 +1616,6 @@ public sealed partial class KumikoRenderer : IDisposable
         }
         ctx.FillRect(ghostRect, _paintCache.ColumnDragGhost);
         ctx.DrawRect(ghostRect, _paintCache.ColumnDragBorder);
-
-        var textRect = new KumikoRect(
-            dragScreenX + style.CellPadding, 0,
-            col.Width - style.CellPadding * 2, style.HeaderHeight);
-        DrawHeaderContent(ctx, col, dragColumnIndex, ghostRect, textRect, style, col.HeaderCellStyle,
-            _paintCache.HeaderText);
     }
 
     /// <summary>

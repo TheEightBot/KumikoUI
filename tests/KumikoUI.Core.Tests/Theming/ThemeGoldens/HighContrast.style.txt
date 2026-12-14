@@ -5,6 +5,11 @@ AllowRowDragDrop = False
 AlternateRowBackground = True
 AlternateRowColor = KumikoColor(20, 20, 20, 255)
 BackgroundColor = KumikoColor(0, 0, 0, 255)
+BandHeaderBackgroundColor = KumikoColor(0, 0, 128, 255)
+BandHeaderBorderColor = KumikoColor(0, 255, 0, 255)
+BandHeaderFont = Default 14 bold=True italic=False
+BandHeaderHeight = 32
+BandHeaderTextColor = KumikoColor(255, 255, 255, 255)
 BusyIndicatorColor = KumikoColor(255, 255, 0, 255)
 BusyIndicatorKind = Bar
 BusyOverlayColor = KumikoColor(0, 0, 0, 200)

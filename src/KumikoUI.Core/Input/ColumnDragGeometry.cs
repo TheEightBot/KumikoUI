@@ -16,7 +16,7 @@ namespace KumikoUI.Core.Input;
 /// drop over another pane or a drag handle lands at the near end of the column's own pane, and a scrolling column
 /// hidden under a frozen pane is never the target.
 /// </remarks>
-internal static class ColumnDragGeometry
+internal static partial class ColumnDragGeometry
 {
     /// <summary>The viewport x range of a column's pane.</summary>
     private static void PaneBounds(

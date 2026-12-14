@@ -173,6 +173,9 @@ public sealed class PaintCache
     internal KumikoPaint FilterRowBackground { get; private set; } = new();
     internal KumikoPaint FilterRowText { get; private set; } = new();
     internal KumikoPaint FilterRowPlaceholder { get; private set; } = new();
+    internal KumikoPaint BandHeaderBackground { get; private set; } = new();
+    internal KumikoPaint BandHeaderText { get; private set; } = new();
+    internal KumikoPaint BandHeaderBorder { get; private set; } = new();
     internal KumikoPaint DragHandleHeaderBackground { get; private set; } = new();
     internal KumikoPaint DragHandleDivider { get; private set; } = new();
     internal KumikoPaint ColumnDragGhost { get; private set; } = new();
@@ -424,6 +427,11 @@ public sealed class PaintCache
         FilterRowBackground = new KumikoPaint { Color = style.FilterRowBackgroundColor };
         FilterRowText = new KumikoPaint { Color = style.FilterRowTextColor, Font = style.CellFont, IsAntiAlias = true };
         FilterRowPlaceholder = new KumikoPaint { Color = style.FilterRowPlaceholderColor, Font = style.CellFont, IsAntiAlias = true };
+
+        // Header bands (#346)
+        BandHeaderBackground = new KumikoPaint { Color = style.BandHeaderBackgroundColor };
+        BandHeaderText = new KumikoPaint { Color = style.BandHeaderTextColor, Font = style.BandHeaderFont, IsAntiAlias = true };
+        BandHeaderBorder = new KumikoPaint { Color = style.BandHeaderBorderColor, StrokeWidth = style.GridLineWidth };
 
         ColumnDragGhost = new KumikoPaint { Color = style.HeaderBackgroundColor.WithAlpha(180) };
         ColumnDragBorder = new KumikoPaint

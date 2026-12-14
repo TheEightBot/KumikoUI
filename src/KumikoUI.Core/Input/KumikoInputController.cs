@@ -102,6 +102,7 @@ public sealed partial class KumikoInputController
     // A touch long press on a reorderable column header arms two outcomes (#288): moving past DragThreshold starts the
     // column drag, lifting with no movement raises ContextRequested. The column index and the long press position.
     private int _headerLongPressColumn = -1;
+    private KumikoColumnBand? _headerLongPressBand; // with a band's header (#346)
     private float _headerLongPressX, _headerLongPressY;
 
     // The device of the press in progress: a touch drag on a row pans, a mouse or pen drag reorders it.
@@ -1021,6 +1022,7 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (TryBeginBandResize(e, hit, dataSource)) return; // #346
         if (hit.Region == HitRegion.HeaderResizeGrip && hit.Column != null)
         {
             // Double-click on resize grip = auto-fit column width
@@ -1108,7 +1110,7 @@ public sealed partial class KumikoInputController
             int column = _headerLongPressColumn;
             _headerLongPressColumn = -1;
             if (column < columns.Count && CommitEditBeforeViewChange(dataSource, selection))
-                BeginColumnDrag(column, _headerLongPressX, e.X, scroll, style, columns);
+                BeginColumnDrag(column, _headerLongPressX, e.X, scroll, style, columns, _headerLongPressBand);
             e.Handled = true;
             return;
         }
@@ -1145,11 +1147,11 @@ public sealed partial class KumikoInputController
                 // Check if this started on a header (potential column reorder)
                 var startHit = _hitTester.HitTest(_lastPanX, _lastPanY, scroll, style, columns, totalRows, dataSource,
                     _pressDeviceType);
-                if (startHit.Region == HitRegion.HeaderCell && startHit.Column?.AllowReorder == true &&
+                if (CanDragHeader(startHit) &&
                     Math.Abs(e.X - _lastPanX) > Math.Abs(e.Y - _lastPanY) &&
                     CommitEditBeforeViewChange(dataSource, selection))
                 {
-                    BeginColumnDrag(startHit.ColumnIndex, _lastPanX, e.X, scroll, style, columns);
+                    BeginColumnDrag(startHit.ColumnIndex, _lastPanX, e.X, scroll, style, columns, startHit.Band);
                     e.Handled = true;
                     return;
                 }
@@ -1235,7 +1237,7 @@ public sealed partial class KumikoInputController
     /// </summary>
     private static KumikoCursor CursorFor(HitRegion region, FeedbackTarget target) => region switch
     {
-        HitRegion.HeaderResizeGrip => KumikoCursor.ResizeHorizontal,
+        HitRegion.HeaderResizeGrip or HitRegion.BandResizeGrip => KumikoCursor.ResizeHorizontal,
         HitRegion.HeaderFilterIcon or HitRegion.GroupChevron or HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove
             or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.FilterRowOperator or HitRegion.FilterRowClear => KumikoCursor.Hand,
         HitRegion.Cell or HitRegion.LoadMoreRow when !target.IsNone => KumikoCursor.Hand,
@@ -1330,6 +1332,11 @@ public sealed partial class KumikoInputController
         if (_isResizingColumn)
         {
             _isResizingColumn = false;
+            if (TryFinishBandResize(columns))
+            {
+                e.Handled = true;
+                return;
+            }
 
             // Only a drag that changed the width resized the column: a click on the grip (the first click of a
             // double-click that auto-fits, say) raises nothing.
@@ -1349,7 +1356,7 @@ public sealed partial class KumikoInputController
             int held = _headerLongPressColumn;
             _headerLongPressColumn = -1;
             var heldHit = _hitTester.HitTest(e.X, e.Y, scroll, style, columns, totalRows, dataSource, e.DeviceType);
-            if (heldHit.Region == HitRegion.HeaderCell && heldHit.ColumnIndex == held)
+            if (heldHit.Region is HitRegion.HeaderCell or HitRegion.BandHeader && heldHit.ColumnIndex == held && heldHit.Band == _headerLongPressBand)
                 RequestContext(KumikoContextTrigger.LongPress, e, heldHit, selection, dataSource, scroll, style);
             e.Handled = true;
             return;
@@ -1359,7 +1366,7 @@ public sealed partial class KumikoInputController
         {
             var dragged = _dragColumnIndex >= 0 && _dragColumnIndex < columns.Count ? columns[_dragColumnIndex] : null;
             float releasedAt = DragColumnScreenX;
-            FinishColumnReorder(e.X, scroll, columns, style);
+            FinishColumnReorder(e.X, scroll, columns, style, dataSource);
             _isDraggingColumn = false;
             _dragColumnIndex = -1;
             _autoScrollVelocityX = 0;
@@ -1633,6 +1640,7 @@ public sealed partial class KumikoInputController
         if (_isResizingColumn)
         {
             _isResizingColumn = false;
+            _resizeBand = null;
             SetCursor(KumikoCursor.Default);
             e.Handled = true;
             return;
@@ -1741,10 +1749,10 @@ public sealed partial class KumikoInputController
             }
 
             // A touch long press on a reorderable header waits: moving starts the column drag, lifting asks for the menu.
-            if (e.DeviceType == KumikoPointerDeviceType.Touch && hit.Region == HitRegion.HeaderCell &&
-                hit.Column?.AllowReorder == true)
+            if (e.DeviceType == KumikoPointerDeviceType.Touch && CanDragHeader(hit))
             {
                 _headerLongPressColumn = hit.ColumnIndex;
+                _headerLongPressBand = hit.Band;
                 _headerLongPressX = e.X;
                 _headerLongPressY = e.Y;
                 RequestHaptic(KumikoHapticKind.LongPress, e.DeviceType);
@@ -1797,6 +1805,11 @@ public sealed partial class KumikoInputController
 
     private void HandleColumnResize(KumikoPointerEventArgs e, IReadOnlyList<KumikoColumn> columns)
     {
+        if (_resizeBand != null)
+        {
+            ResizeBandColumns(e.X); // #346
+            return;
+        }
         if (_resizeColumnIndex < 0 || _resizeColumnIndex >= columns.Count) return;
 
         var col = columns[_resizeColumnIndex];
@@ -1812,9 +1825,16 @@ public sealed partial class KumikoInputController
 
     private void FinishColumnReorder(
         float dropX, ScrollState scroll,
-        IReadOnlyList<KumikoColumn> columns, KumikoStyle style)
+        IReadOnlyList<KumikoColumn> columns, KumikoStyle style, KumikoSource dataSource)
     {
         if (_dragColumnIndex < 0 || _dragColumnIndex >= columns.Count) return;
+
+        if (dataSource.BandDepth > 0) // a column stays in its band, a band in its parent (#346)
+        {
+            if (ColumnDragGeometry.DropAmongBands(dataSource, _dragColumnIndex, DragBand, dropX, scroll, style) is { } move)
+                ColumnReordered?.Invoke(this, move);
+            return;
+        }
 
         // Pane-aware: the slot among the other columns of the dragged column's own pane (ColumnDragGeometry).
         int dropIndex = ColumnDragGeometry.DropIndex(columns, _dragColumnIndex, dropX, scroll, style);
@@ -1887,9 +1907,10 @@ public sealed partial class KumikoInputController
     /// </summary>
     private void BeginColumnDrag(
         int columnIndex, float grabX, float pointerX, ScrollState scroll, KumikoStyle style,
-        IReadOnlyList<KumikoColumn> columns)
+        IReadOnlyList<KumikoColumn> columns, KumikoColumnBand? band = null)
     {
         _isDraggingColumn = true;
+        DragBand = band;
         _dragColumnIndex = columnIndex;
         float columnLeft = ColumnDragGeometry.ScreenLeft(columns, columnIndex, scroll, style);
         _dragColumnOffset = float.IsNaN(columnLeft) ? 0 : grabX - columnLeft;

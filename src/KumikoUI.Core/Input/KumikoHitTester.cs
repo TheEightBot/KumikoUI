@@ -164,10 +164,16 @@ public sealed partial class KumikoHitTester
                 frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset), viewportX, style, scroll, columns);
         }
 
+        if (bands.ColumnHeaderTop > 0 && adjustedY < bands.ColumnHeaderTop)
+        {
+            return HitTestBandRows(viewportX, adjustedY, effectiveContentX, contentY, scroll, style, dataSource!, deviceType); // #346
+        }
+
         if (inHeader)
         {
-            return HitTestHeader(columnAreaViewportX, effectiveContentX, contentY, columns, scroll, style,
+            var header = HitTestHeader(columnAreaViewportX, effectiveContentX, contentY, columns, scroll, style,
                 frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset, deviceType);
+            return header.Column == null ? header : header with { HeaderLevel = dataSource?.BandDepth ?? 0 };
         }
 
         // Check if in top summary area
@@ -729,6 +735,8 @@ internal readonly struct KumikoHitInfo
     public float ContentY { get; init; }
     public int GroupDescriptionIndex { get; init; } = -1;
     public int SwipeItemIndex { get; init; } = -1; // the item of a SwipeItem hit (#329)
+    public KumikoColumnBand? Band { get; init; } // of a BandHeader or BandResizeGrip hit (#346)
+    public int HeaderLevel { get; init; } = -1;
 
     public KumikoHitTestResult ToResult() => new()
     {
@@ -739,5 +747,7 @@ internal readonly struct KumikoHitInfo
         ContentX = ContentX,
         ContentY = ContentY,
         GroupDescriptionIndex = GroupDescriptionIndex,
+        Band = Band,
+        HeaderLevel = HeaderLevel,
     };
 }

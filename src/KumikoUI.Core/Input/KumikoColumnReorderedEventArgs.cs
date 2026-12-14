@@ -21,8 +21,18 @@ public sealed class KumikoColumnReorderedEventArgs : EventArgs
     public int OldIndex { get; }
     /// <summary>The column's index in <see cref="KumikoSource.Columns"/> after the move (see the remarks).</summary>
     public int NewIndex { get; }
-    /// <summary>The column that was reordered.</summary>
+    /// <summary>The column that was reordered; for a band, the first of its columns.</summary>
     public KumikoColumn Column { get; }
+    /// <summary>The column band that was dragged with its columns (#346), or null when a column was.</summary>
+    public KumikoColumnBand? Band { get; init; }
+    /// <summary>
+    /// The number of columns that moved: 1, or the columns of <see cref="Band"/>. They move together:
+    /// <see cref="KumikoSource.MoveColumns"/> with <see cref="OldIndex"/>, this count and <see cref="NewIndex"/> does
+    /// the same for columns next to each other in <see cref="KumikoSource.Columns"/>.
+    /// </summary>
+    public int ColumnCount { get; init; } = 1;
+    /// <summary>The columns of a moved band, in order, which need not be neighbors in the source; null for a column.</summary>
+    internal KumikoColumn[]? Block { get; init; }
     /// <summary>Initializes a new instance of the <see cref="KumikoColumnReorderedEventArgs"/> class.</summary>
     /// <param name="oldIndex">The column's index in <see cref="KumikoSource.Columns"/> before the move.</param>
     /// <param name="newIndex">The column's index in <see cref="KumikoSource.Columns"/> after the move.</param>
