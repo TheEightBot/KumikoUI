@@ -21,6 +21,7 @@ class Ios {
   primary = 'Touch';
   command = 'Meta';
   narrow = true;
+  hintGap = true; // an accessibility hint is in VoiceOver's speech, but not in XCUITest's snapshot
   unusedKeys = ['F5', 'F9', 'F13'];
   can = new Set(['touch', 'pinch', 'keyboard', 'clipboard', 'ime', 'softKeyboard', 'theme', 'contrast', 'textSize', 'platformTree', 'cells', 'speech']);
   reasons = {
@@ -153,8 +154,9 @@ class Ios {
   doubleTap(x, y) { return this.gesture([[[0, x, y], [40, x, y]], [[140, x, y], [180, x, y]]]); }
 
   touchDrag(points, { holdMs = 0, steps = 12, stepMs = 10, before } = {}) {
+    stepMs = Math.max(stepMs, 150 / steps); // XCTest drops a drag of a few moves
     const path = [[0, ...points[0]]];
-    if (holdMs) path.push([holdMs, ...points[0]]);
+    if (holdMs) path.push([holdMs = Math.max(holdMs, 1200), ...points[0]]); // XCTest cuts a hold short on a busy Mac
     points.slice(1).forEach((p, i) => path.push([holdMs + (i + 1) * steps * stepMs, ...p]));
     return this.gesture([path], { before, restMs: 3000 });
   }

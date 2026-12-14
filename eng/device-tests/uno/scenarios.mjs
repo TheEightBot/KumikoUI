@@ -248,8 +248,10 @@ check('base.theme-button', 'the theme button of the sample goes through its them
   const button = await until('the theme button is at rest', async () => {
     const at = await place(), same = at && last && at.x === last.x && at.y === last.y;
     last = at;
-    if (!same || !t.device.narrow || at.x + at.width < first.x + first.width) return same && at;
-    await t.device.touchDrag([[first.x + first.width - 30, at.cy], [first.x + 30, at.cy]], { holdMs: 0, steps: 20 }); // the bar of buttons scrolls
+    if (!same || !t.device.narrow || (at.x >= first.x && at.x + at.width < first.x + first.width)) return same && at;
+    // The bar of buttons scrolls: bring the button to the middle, at rest before the finger lifts, or it flies on
+    const middle = first.x + first.width / 2, by = Math.max(-150, Math.min(150, middle - at.cx));
+    await t.device.touchDrag([[middle - by, at.cy], [middle + by, at.cy]], { steps: 30, before: () => sleep(200) });
   });
   const seen = new Set([first.background + first.foreground]);
   for (let i = 0; i < 2; i++) {
@@ -647,6 +649,7 @@ check('a11y.tree', 'the platform lists the grid by name, with its size and curre
   await t.scene();
   const grid = await until('the grid is in the platform tree', () => gridElement(t));
   t.ok(!t.device.gridRole || grid.role === t.device.gridRole, `the role is ${grid.role}, not ${t.device.gridRole}`);
+  if (t.device.hintGap) return t.ok(grid.name.includes('Device test grid'), `the name is '${grid.name}'`);
   t.ok(/100 rows, 7 columns/.test(`${grid.description} ${grid.value ?? ''}`), `the description is '${grid.description}'`);
   await t.press(await t.cell(6, 'Name'));
   await until('the description tells the current cell', async () => /row 7 column 2/.test((await gridElement(t)).description))
@@ -654,10 +657,12 @@ check('a11y.tree', 'the platform lists the grid by name, with its size and curre
 });
 
 check('a11y.tree', 'the grid is still in the platform tree after the app went to another page', ['platformTree'], async t => {
-  await t.scene();
+  await t.scene({ columns: 'id,name' });
   await until('the grid is in the platform tree', () => gridElement(t));
-  await t.scene({ rows: 50 });
-  await until('the grid of the new page is there', async () => /50 rows/.test(`${(await gridElement(t)).description}`)).catch(async e => {
+  await t.scene({ rows: 50, columns: 'id,dept' });
+  await until('the grid of the new page is there', async () => t.device.hintGap
+    ? (await t.device.tree()).some(n => /^Department/.test(n.name))
+    : /50 rows/.test(`${(await gridElement(t)).description}`)).catch(async e => {
     // Is it the grid, or does Uno lose any page? Two pages without a grid tell.
     await t.device.restart();
     const listed = async name => (await t.device.tree()).some(n => n.name.includes(name));
@@ -784,10 +789,10 @@ check('a11y.speech', 'the screen reader says the text of a cell and the name of 
   await t.scene();
   await t.device.screenReader(async read => {
     await until('the platform lists cells', async () => cellNode(await t.device.tree(), personName(2)), 30_000);
+    const header = await read(n => /^Salary/.test(n.name)); // first: the reader goes on from where it is
+    t.ok(/Salary/.test(header), `the header was read as '${header}'`);
     const cell = await read(n => n.name.includes(personName(2)));
     t.ok(cell.includes(personName(2)), `the cell was read as '${cell}'`);
-    const header = await read(n => /^Salary/.test(n.name));
-    t.ok(/Salary/.test(header), `the header was read as '${header}'`);
   });
 }, { timeout: 240_000 });
 

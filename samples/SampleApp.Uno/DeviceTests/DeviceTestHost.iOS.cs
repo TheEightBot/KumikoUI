@@ -14,8 +14,8 @@ internal static partial class DeviceTestHost
         var input = UIApplication.SharedApplication.ConnectedScenes.OfType<UIWindowScene>().SelectMany(s => s.Windows)
             .Select(FindTextInput).FirstOrDefault(v => v is not null) ?? throw new InvalidOperationException("no view has the keyboard");
         string text = Text(args, "text");
-        if (Text(args, "kind") == "commit") input.InsertText(text);
-        else input.SetMarkedText(text, new NSRange(text.Length, 0));
+        input.SetMarkedText(text, new NSRange(text.Length, 0));
+        if (Text(args, "kind") == "commit") input.UnmarkText(); // the marked text stays, as after the confirm key of a Japanese keyboard
         result = true;
     }
 
