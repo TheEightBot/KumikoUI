@@ -2005,6 +2005,7 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 | Key | Outside an edit | While editing |
 |---|---|---|
 | Arrow keys | Move the current cell (Shift extends the row selection). On a group header, Right expands and Left collapses | Move the caret; a key the editor doesn't use commits and moves |
+| Right, Left in a `KumikoTreeGrid` | In the expander column, Right expands a collapsed row and Left collapses an expanded one; otherwise they move one cell. Left in the first cell of a row moves to the parent row | As above |
 | Home / End | First / last cell in the row; with Ctrl, first / last cell in the grid | Caret to the start / end |
 | Page Up / Page Down | Move one page of rows | Commit and move |
 | Tab / Shift+Tab | Next / previous tab stop, opening its editor when the column's triggers allow; past the last (first) one, the key is left to the page so focus moves on | Commit and move to the next / previous tab stop |
@@ -3196,6 +3197,12 @@ The chevrons are the `GroupExpanded` and `GroupCollapsed` icons of the [icon pro
 `Expand(item)`, `Collapse(item)`, `ExpandAll()`, `CollapseAll()` and `IsExpanded(item)` work by item. `ExpandToItem(item)` expands the item's ancestors and scrolls to it. They return whether the node has the state asked for.
 
 `NodeExpanding` and `NodeCollapsing` come before a change and can cancel it; `NodeExpanded` and `NodeCollapsed` come after it. `NodeExpanding` is also the place to load children on demand into the node's collection, as long as the node already has a child, which is what shows its chevron. `ExpandAll` and `CollapseAll` raise none of them. Collapsing commits an open edit first; when the value is refused, the node stays expanded.
+
+### Sorting and filtering a tree
+
+A sort, by one column or several, orders the children of each parent; rows never leave their parent. A filter (a column's, an expression, `SearchFiltersRows`) keeps a row that matches and the parents that lead to it; a parent that does not match itself is drawn in muted italics. Summaries count the matches only. With `ExpandToMatches="True"` a filter also expands the way to its matches, and the expansion from before comes back when the filter is cleared. Large trees sort and filter on a worker, like the data grid (`BackgroundRebuildThreshold`).
+
+The keys are the data grid's, with Left and Right for the levels: see [Keyboard](#keyboard).
 
 A tree is never grouped: it has no grouping properties, and adding a group to its `DataSource` throws an `InvalidOperationException`. To group the roots, make the group the root level of the data. Rows are not dragged, deleted or loaded from a remote source through the control; change the collections instead.
 

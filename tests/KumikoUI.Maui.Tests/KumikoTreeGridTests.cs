@@ -273,6 +273,19 @@ public class KumikoTreeGridTests
         Assert.False(tree.ExpandToItem(new Folder("other", 9, 0)));
     }
 
+    [Fact]
+    public void ExpandToMatches_OpensTheWayWhileAFilterIsActive()
+    {
+        var tree = NewFolders(expanded: false);
+        Assert.False(tree.ExpandToMatches);
+        tree.DataSource.SetFilter(i => ((Folder)i).Name == "b");
+        Assert.Equal("a", Rows(tree));
+        tree.ExpandToMatches = true;
+        Assert.Equal("a b", Rows(tree));
+        tree.DataSource.SetFilter(null);
+        Assert.Equal("a c", Rows(tree));
+    }
+
     private static IEnumerable<string> Forwarded() =>
         ((IEnumerable<(BindableProperty Own, BindableProperty Inner)>)typeof(KumikoTreeGrid)
             .GetField("s_forwarded", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!)

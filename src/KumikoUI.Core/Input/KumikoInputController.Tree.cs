@@ -3,7 +3,7 @@ using KumikoUI.Core.Models;
 
 namespace KumikoUI.Core.Input;
 
-/// <summary>Expanding and collapsing the rows of a tree with the pointer (#463).</summary>
+/// <summary>Expanding and collapsing the rows of a tree with the pointer (#463) and the keyboard (#465).</summary>
 public partial class KumikoInputController
 {
     /// <summary>
@@ -36,6 +36,37 @@ public partial class KumikoInputController
         int anchor = dataSource.IndexOfItem(node.Item);
         if (anchor >= 0 && CanAnimate(style)) _animations.StartGroupToggle(anchor, dataSource.RowCount - rowsBefore);
         Redraw();
+        return true;
+    }
+
+    /// <summary>
+    /// The two keys of the treegrid pattern that mean something else in a flat grid. In the expander column, Right expands
+    /// a collapsed row and Left collapses an expanded one; then they move between cells as everywhere. Left in the first
+    /// cell of a row, where a flat grid stays put, goes to the parent row. With a modifier they keep their meaning.
+    /// </summary>
+    private bool TryHandleTreeKey(KumikoKeyEventArgs e, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style,
+        KumikoSource dataSource)
+    {
+        if (e.Key is not (KumikoKey.Left or KumikoKey.Right) || e.HasShift || e.HasCommand || e.HasControl || e.HasAlt) return false;
+        var cell = selection.CurrentCell;
+        if (!cell.IsValid || dataSource.GetTreeNode(cell.Row) is not { } node) return false;
+
+        bool expand = e.Key == KumikoKey.Right;
+        if (node.HasChildren && node.IsExpanded != expand && cell.Column < dataSource.Columns.Count &&
+            ReferenceEquals(dataSource.Columns[cell.Column], dataSource.TreeExpanderColumn))
+        {
+            // Handled also when a handler canceled: the key meant the row, not the next cell
+            SetTreeRowExpanded(cell.Row, expand, selection, style, dataSource);
+            EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
+            e.Handled = true;
+            return true;
+        }
+
+        if (expand || dataSource.ToDisplayIndex(cell.Column) != 0 || node.Parent is not { RowIndex: >= 0 } parent) return false;
+        selection.NavigateToRow(parent.RowIndex, dataSource.RowCount);
+        EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
+        Redraw();
+        e.Handled = true;
         return true;
     }
 

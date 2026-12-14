@@ -879,6 +879,7 @@ public sealed partial class KumikoRenderer : IDisposable
         EditSession? editSession)
     {
         var expanderColumn = dataSource.TreeExpanderColumn; // null unless the source is a tree
+        bool isContext = expanderColumn != null && IsTreeContextRow(dataSource, row);
         foreach (var (col, colX, origIdx) in visibleCols)
         {
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
@@ -917,7 +918,8 @@ public sealed partial class KumikoRenderer : IDisposable
                 : dataSource.GetCachedCellText(row, dataItem, col, out value);
 
             var cell = new CellRenderContext(cellRect, row, value, displayText, col, style, colCellStyle, isSelected,
-                _paintCache, _paintCache.CellTextPaint(colCellStyle, style, isSelected),
+                _paintCache,
+                isContext ? TreeContextPaint(colCellStyle, style, isSelected) : _paintCache.CellTextPaint(colCellStyle, style, isSelected),
                 colCellStyle?.TextAlignment ?? col.TextAlignment, ImageResolver);
             if (row == _pointerCellRow && origIdx == _pointerCellColumn)
                 cell = cell with { PointerPosition = _pointerInRows, IsPointerPressed = _pointerCellPressed };

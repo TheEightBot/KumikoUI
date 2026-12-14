@@ -218,6 +218,8 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.Expand(object! item) -> bool
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpandAll() -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpandToItem(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpandToMatches.get -> bool
+[KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpandToMatches.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpanderColumn.get -> KumikoUI.Core.Models.KumikoColumn?
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.ExpanderColumn.set -> void
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.FollowSystemTheme.get -> bool
@@ -292,6 +294,7 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ChildrenPathProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ColumnsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.EditTriggersProperty -> Microsoft.UI.Xaml.DependencyProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ExpandToMatchesProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ExpanderColumnProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.FollowSystemThemeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.FrozenRowCountProperty -> Microsoft.UI.Xaml.DependencyProperty!

@@ -34,4 +34,23 @@ public partial class KumikoRenderer
         float inset = Math.Min(TreeExpander.Inset(source, row, column, style), Math.Max(0f, content.Width));
         return new KumikoRect(content.X + inset, content.Y, content.Width - inset, content.Height);
     }
+
+    private readonly KumikoPaint _treeContextText = new() { IsAntiAlias = true };
+
+    /// <summary>
+    /// Whether a row is only there because a descendant matches the filter (#466).
+    /// </summary>
+    private static bool IsTreeContextRow(KumikoSource source, int row) => source.GetTreeNode(row) is { IsMatch: false };
+
+    /// <summary>
+    /// The text of a context row: muted and italic, so a match stands out without relying on color alone (the high
+    /// contrast theme has one text color). A selected row keeps the color that is readable on the selection.
+    /// </summary>
+    private KumikoPaint TreeContextPaint(KumikoCellStyle? cellStyle, KumikoStyle style, bool isSelected)
+    {
+        var text = _paintCache.CellTextPaint(cellStyle, style, isSelected);
+        _treeContextText.Color = isSelected ? text.Color : style.EmptyViewTextColor;
+        _treeContextText.Font = (text.Font ?? style.CellFont) with { IsItalic = true };
+        return _treeContextText;
+    }
 }

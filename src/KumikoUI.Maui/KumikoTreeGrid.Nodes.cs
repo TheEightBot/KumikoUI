@@ -56,6 +56,24 @@ public partial class KumikoTreeGrid
         set => SetValue(MaxIndentLevelProperty, value);
     }
 
+    // ── Filtering ──
+
+    /// <summary>Identifies the <see cref="ExpandToMatches"/> bindable property.</summary>
+    public static readonly BindableProperty ExpandToMatchesProperty = BindableProperty.Create(
+        nameof(ExpandToMatches), typeof(bool), typeof(KumikoTreeGrid), false,
+        propertyChanged: (b, _, n) => ((KumikoTreeGrid)b)._grid.DataSource.TreeExpandsToMatches = (bool)n);
+
+    /// <summary>
+    /// Whether a filter expands the rows that lead to its matches. Default <c>false</c>: the expansion stays as it is, and a
+    /// match below a collapsed row shows as that row in muted italics. What is expanded or collapsed while the filter is
+    /// active is forgotten with it, and the expansion from before comes back.
+    /// </summary>
+    public bool ExpandToMatches
+    {
+        get => (bool)GetValue(ExpandToMatchesProperty);
+        set => SetValue(ExpandToMatchesProperty, value);
+    }
+
     private static float? ToIndent(double value) => double.IsFinite(value) ? (float)value : null;
 
     // ── Expanding and collapsing ──

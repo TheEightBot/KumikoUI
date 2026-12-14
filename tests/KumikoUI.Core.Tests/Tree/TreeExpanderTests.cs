@@ -396,4 +396,27 @@ public class TreeExpanderTests
         grid.Render();
         Assert.Equal(deep + 2 * 40 - 3 * 24, grid.Source.Columns[0].Width, 1);
     }
+
+    // ── Context rows of a filter (#466) ──
+
+    [Fact]
+    public void TheAncestorsOfAMatch_AreMutedAndItalic()
+    {
+        var grid = Create(configure: g => g.Style.SelectionTextColor = new KumikoColor(1, 2, 3));
+        grid.Source.SetFilter(i => i.ToString() is "a1" or "b");
+        Assert.Equal("0:a+? 1:a1 0:b", grid.Rows());
+        Assert.Equal((grid.Style.EmptyViewTextColor, true), Text("a"));
+        Assert.Equal((grid.Style.CellTextColor, false), Text("a1"));
+        grid.Selection.Select(grid.Source.GetItem(0));
+        Assert.Equal((new KumikoColor(1, 2, 3), true), Text("a"));
+        grid.Source.SetFilter(null);
+        grid.Selection.Clear();
+        Assert.Equal((grid.Style.CellTextColor, false), Text("a"));
+
+        (KumikoColor, bool) Text(string text)
+        {
+            var op = grid.RenderRecorded().SingleText(text);
+            return (op.Color, op.Font!.Value.IsItalic);
+        }
+    }
 }

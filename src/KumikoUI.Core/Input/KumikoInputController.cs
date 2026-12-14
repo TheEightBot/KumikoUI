@@ -690,6 +690,8 @@ public sealed partial class KumikoInputController
             }
         }
 
+        if (TryHandleTreeKey(e, scroll, selection, style, dataSource)) return; // KumikoInputController.Tree.cs
+
         switch (e.Key)
         {
             case KumikoKey.Enter:

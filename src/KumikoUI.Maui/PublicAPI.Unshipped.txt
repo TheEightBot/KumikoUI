@@ -218,6 +218,8 @@ KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.Expand(object! item) -> bool
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpandAll() -> void
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpandToItem(object! item) -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpandToMatches.get -> bool
+[KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpandToMatches.set -> void
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpanderColumn.get -> KumikoUI.Core.Models.KumikoColumn?
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.ExpanderColumn.set -> void
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.FollowSystemTheme.get -> bool
@@ -293,6 +295,7 @@ KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
 [KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ChildrenPathProperty -> Microsoft.Maui.Controls.BindableProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ColumnsProperty -> Microsoft.Maui.Controls.BindableProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.EditTriggersProperty -> Microsoft.Maui.Controls.BindableProperty!
+[KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ExpandToMatchesProperty -> Microsoft.Maui.Controls.BindableProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ExpanderColumnProperty -> Microsoft.Maui.Controls.BindableProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.FollowSystemThemeProperty -> Microsoft.Maui.Controls.BindableProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.FrozenRowCountProperty -> Microsoft.Maui.Controls.BindableProperty!
