@@ -20,7 +20,7 @@ public sealed partial class KumikoLayoutEngine
         for (int i = 0; i < columns.Count; i++)
         {
             var column = columns[i];
-            if (!column.IsVisible || column.ColumnType == KumikoColumnType.Selection) continue;
+            if (!column.IsShown || column.ColumnType == KumikoColumnType.Selection) continue;
             var wrap = style.HeaderWrapOf(column);
             if (wrap == KumikoTextWrap.None || (column.CustomHeaderRenderer ?? HeaderCellRenderer) is not (null or TextHeaderCellRenderer))
                 continue;

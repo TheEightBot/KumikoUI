@@ -1758,7 +1758,7 @@ public sealed partial class KumikoRenderer : IDisposable
         float cellX = handleOffset - scroll.OffsetX;
         for (int c = 0; c < columns.Count; c++)
         {
-            if (!columns[c].IsVisible) continue;
+            if (!columns[c].IsShown) continue;
             float colWidth = columns[c].Width;
 
             // Skip cells outside the visible area
@@ -1804,7 +1804,7 @@ public sealed partial class KumikoRenderer : IDisposable
 
         if (_ghostTexts.Length < columns.Count) _ghostTexts = new string?[columns.Count];
         for (int c = 0; c < columns.Count; c++)
-            _ghostTexts[c] = columns[c].IsVisible ? dataSource.GetCellDisplayText(row, columns[c]) : null;
+            _ghostTexts[c] = columns[c].IsShown ? dataSource.GetCellDisplayText(row, columns[c]) : null;
         _ghostItem = item;
         _ghostColumnCount = columns.Count;
     }

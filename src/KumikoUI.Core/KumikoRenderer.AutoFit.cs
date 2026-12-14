@@ -39,7 +39,7 @@ public sealed partial class KumikoRenderer
         for (int i = 0; i < columns.Count; i++)
         {
             var column = columns[i];
-            if (!column.IsVisible) continue;
+            if (!column.IsShown) continue;
             column.ApplyUserWidth(_layout.CalculateAutoFitWidth(column, dataSource, measuringContext, style,
                 _lastFirstRow, _lastLastRow, scope));
             fitted++;
@@ -74,7 +74,7 @@ public sealed partial class KumikoRenderer
 
         var targets = new List<KumikoColumn>(columns.Count);
         for (int i = 0; i < columns.Count; i++)
-            if (columns[i].IsVisible) targets.Add(columns[i]);
+            if (columns[i].IsShown) targets.Add(columns[i]);
 
         int changes = 0;
         void OnViewChanged(object? sender, KumikoViewChangedEventArgs e)

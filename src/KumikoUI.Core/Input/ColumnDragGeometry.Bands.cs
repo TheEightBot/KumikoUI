@@ -87,7 +87,7 @@ internal static partial class ColumnDragGeometry
         // Hidden columns of a band move and stay with it, so showing one later does not split the band.
         var all = source.Columns;
         bool InCell(int index, KumikoColumnBand? cell) =>
-            cell != null && index >= 0 && index < all.Count && !all[index].IsVisible && source.BandAt(all[index], level) == cell;
+            cell != null && index >= 0 && index < all.Count && !all[index].IsShown && source.BandAt(all[index], level) == cell;
 
         int oldFirst = source.ToColumnIndex(blockFirst), oldLast = source.ToColumnIndex(blockLast);
         while (InCell(oldFirst - 1, band)) oldFirst--;

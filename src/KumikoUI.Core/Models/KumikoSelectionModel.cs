@@ -422,7 +422,7 @@ public sealed partial class KumikoSelectionModel
             _currentColumn = column < Source.Columns.Count ? Source.Columns[column] : null;
         }
         // A hidden column cannot hold the current cell: the nearest visible one, right first, takes it (#335)
-        if (column >= 0 && column < Source.Columns.Count && !Source.Columns[column].IsVisible &&
+        if (column >= 0 && column < Source.Columns.Count && !Source.Columns[column].IsShown &&
             Source.NearestVisibleColumnIndex(column) is var visible and >= 0)
         {
             column = visible;

@@ -370,7 +370,7 @@ public sealed partial class KumikoHitTester
             for (int i = 0; i < columns.Count; i++)
             {
                 var col = columns[i];
-                if (!col.IsVisible || col.Pane != ColumnFreezeMode.Left) continue;
+                if (!col.IsShown || col.Pane != ColumnFreezeMode.Left) continue;
                 float colRight = x + col.Width;
                 var result = CheckHeaderColumn(columns, i, x, colRight, viewportX, effectiveContentX, contentY, style, deviceType);
                 if (result.HasValue) return result.Value;
@@ -386,7 +386,7 @@ public sealed partial class KumikoHitTester
             for (int i = 0; i < columns.Count; i++)
             {
                 var col = columns[i];
-                if (!col.IsVisible || col.Pane != ColumnFreezeMode.Right) continue;
+                if (!col.IsShown || col.Pane != ColumnFreezeMode.Right) continue;
                 float colRight = x + col.Width;
                 var result = CheckHeaderColumn(columns, i, x, colRight, viewportX, effectiveContentX, contentY, style, deviceType);
                 if (result.HasValue) return result.Value;
@@ -404,7 +404,7 @@ public sealed partial class KumikoHitTester
             {
                 int i = k % n;
                 var col = columns[i];
-                if (!col.IsVisible || FrozenPanes.ScrollPass(col) != k / n) continue;
+                if (!col.IsShown || FrozenPanes.ScrollPass(col) != k / n) continue;
                 float colRight = x + col.Width;
 
                 // The column menu button as drawn, like the filter icon, wins over a wide (touch) resize grip
@@ -496,7 +496,7 @@ public sealed partial class KumikoHitTester
         for (int j = index + 1; j < columns.Count; j++)
         {
             var c = columns[j];
-            if (c.IsVisible && c.Pane == pane) return c.Width;
+            if (c.IsShown && c.Pane == pane) return c.Width;
         }
         return float.PositiveInfinity;
     }
@@ -511,7 +511,7 @@ public sealed partial class KumikoHitTester
         for (int kk = k + 1; kk < 3 * n; kk++)
         {
             var c = columns[kk % n];
-            if (c.IsVisible && FrozenPanes.ScrollPass(c) == kk / n) return c.Width;
+            if (c.IsShown && FrozenPanes.ScrollPass(c) == kk / n) return c.Width;
         }
         return float.PositiveInfinity;
     }
@@ -614,7 +614,7 @@ public sealed partial class KumikoHitTester
             for (int i = 0; i < columns.Count; i++)
             {
                 var col = columns[i];
-                if (!col.IsVisible || col.Pane != ColumnFreezeMode.Left) continue;
+                if (!col.IsShown || col.Pane != ColumnFreezeMode.Left) continue;
                 if (viewportX >= x && viewportX < x + col.Width)
                 {
                     return new KumikoHitInfo
@@ -636,7 +636,7 @@ public sealed partial class KumikoHitTester
             for (int i = 0; i < columns.Count; i++)
             {
                 var col = columns[i];
-                if (!col.IsVisible || col.Pane != ColumnFreezeMode.Right) continue;
+                if (!col.IsShown || col.Pane != ColumnFreezeMode.Right) continue;
                 if (viewportX >= x && viewportX < x + col.Width)
                 {
                     return new KumikoHitInfo
@@ -659,7 +659,7 @@ public sealed partial class KumikoHitTester
         {
             int i = k % n;
             var col = columns[i];
-            if (!col.IsVisible || FrozenPanes.ScrollPass(col) != k / n) continue;
+            if (!col.IsShown || FrozenPanes.ScrollPass(col) != k / n) continue;
             if (scrollContentX >= cx && scrollContentX < cx + col.Width)
             {
                 return new KumikoHitInfo

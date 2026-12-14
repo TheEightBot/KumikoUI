@@ -1437,6 +1437,22 @@ kumiko.DataSource.ClearGroupDescriptions();
 
 The grid's `GroupDescriptions` and `GroupSummaryRows` replace whatever grouping was set on `DataSource` directly, so use one or the other. With a bound [`ViewState`](#keeping-the-view-in-the-view-model), `GroupDescriptions` mirrors the state's `Groups`, and the grouping panel's chips (remove, reverse) write back into the state. `GroupDescription` also has `Header`, `KeySelector` (group by a computed key), `DisplayTextSelector`, `GroupSortDirection` and `SortBySummary` ([sort groups by a summary](#sort-groups-by-a-summary)). Groups are ordered by their key (1, 2, 10; dates chronologically) and expanded by default. `GroupExpanding` and `GroupExpandedChanged` report expand and collapse. Dragging a row doesn't reorder it while grouping is active.
 
+### Hiding the grouped columns
+
+A grouped column repeats in every row what its group header says. Set `ShowGroupedColumns="False"` and the grid hides a column while the rows are grouped by it, and shows it again when that grouping level goes, whether from code, the bound collection, a chip or a dropped header:
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Employees}" ShowGroupedColumns="False">
+    <kumiko:KumikoDataGrid.GroupDescriptions>
+        <core:GroupDescription PropertyName="Department" />
+    </kumiko:KumikoDataGrid.GroupDescriptions>
+    <core:KumikoColumn Header="Name" PropertyName="Name" />
+    <core:KumikoColumn Header="Department" PropertyName="Department" />
+</kumiko:KumikoDataGrid>
+```
+
+The column's `IsVisible` does not change, so a saved layout keeps what the user chose; `KumikoColumn.IsShown` tells what the grid shows now. A column is hidden when its `PropertyName` is that of a grouping level, also when the level has a `KeySelector`: with one that groups dates by year, say, leave `ShowGroupedColumns` on to keep the dates in the rows. Copied rows leave the hidden column out, as on screen, and the search skips it. Exports still write it. The column chooser lists it as checked and locked.
+
 ### Grouping by the user
 
 `ShowGroupPanel="True"` keeps the grouping panel above the header, also while nothing is grouped, so users can group the rows themselves:
@@ -2621,6 +2637,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `FilterPanelVisibility` | `KumikoFilterPanelVisibility?` | null (style: `Never`) | When the [filter panel](#filter-panel) is shown. |
 | `ShowGroupPanel` | `bool?` | null (style: off) | Always show the [grouping panel](#grouping-by-the-user), so the user can drop column headers on it. |
 | `HeaderTextWrap`, `AutoHeaderHeight` | `KumikoTextWrap?`, `bool?` | null (style: `None`, off) | [Wrap header text](#text-wrapping), and grow the header row to fit it. |
+| `ShowGroupedColumns` | `bool` | true | False hides a column while the rows are grouped by it ([Hiding the grouped columns](#hiding-the-grouped-columns)). |
 | `AllowGroupingByDrag` | `bool` | true | The user can group, reorder levels and remove them by dragging while `ShowGroupPanel` is on. |
 | `AllowHeaderKeyboardNavigation` | `bool` | false | The keyboard can reach the column headers and the grouping panel ([Keys on the column headers](#keys-on-the-column-headers)). |
 | `AllowColumnFreezing` | `bool` | false | The user can freeze and unfreeze columns from the column menu and by dragging the line beside the frozen columns ([Freezing by the user](#freezing-by-the-user)). |

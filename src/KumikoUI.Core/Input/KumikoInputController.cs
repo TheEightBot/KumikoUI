@@ -2385,7 +2385,7 @@ public sealed partial class KumikoInputController
 
     /// <summary>A Tab stop: a visible, editable column that allows tab stops, of any column type.</summary>
     private static bool IsTabStop(KumikoColumn column, bool gridReadOnly) =>
-        !gridReadOnly && column.IsVisible && column.AllowTabStop && !column.IsReadOnly;
+        !gridReadOnly && column.IsShown && column.AllowTabStop && !column.IsReadOnly;
 
     /// <summary>
     /// The next tab stop after <paramref name="from"/> in reading order (direction +1) or before it (-1),

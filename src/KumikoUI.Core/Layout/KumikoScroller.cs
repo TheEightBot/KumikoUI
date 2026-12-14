@@ -92,7 +92,7 @@ public static class KumikoScroller
         ArgumentNullException.ThrowIfNull(columns);
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(scroll);
-        if (columnIndex < 0 || columnIndex >= columns.Count || !columns[columnIndex].IsVisible) return float.NaN;
+        if (columnIndex < 0 || columnIndex >= columns.Count || !columns[columnIndex].IsShown) return float.NaN;
 
         FrozenPanes.Resolve(columns, style, scroll.ViewportWidth);
         var (leftHandle, rightHandle) = GetHandleWidths(style);
@@ -225,7 +225,7 @@ public static class KumikoScroller
         ArgumentNullException.ThrowIfNull(scroll);
         if (columnIndex < 0 || columnIndex >= columns.Count) return scroll.OffsetX;
         var column = columns[columnIndex];
-        if (!column.IsVisible) return scroll.OffsetX;
+        if (!column.IsShown) return scroll.OffsetX;
         FrozenPanes.Resolve(columns, style, scroll.ViewportWidth);
         if (column.Pane != ColumnFreezeMode.None) return scroll.OffsetX;
 
@@ -305,7 +305,7 @@ public static class KumikoScroller
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(style);
         var columns = source.Columns;
-        if (columnIndex < 0 || columnIndex >= columns.Count || !columns[columnIndex].IsVisible) return false;
+        if (columnIndex < 0 || columnIndex >= columns.Count || !columns[columnIndex].IsShown) return false;
 
         RefreshContentExtents(scroll, source, style);
         scroll.ScrollTo(GetColumnOffsetX(columns, style, scroll, columnIndex, position), scroll.OffsetY);
@@ -361,7 +361,7 @@ public static class KumikoScroller
         float width = 0;
         var columns = source.Columns;
         for (int i = 0; i < columns.Count; i++)
-            if (columns[i].IsVisible) width += columns[i].Width;
+            if (columns[i].IsShown) width += columns[i].Width;
         scroll.ContentWidth = width + leftHandle + rightHandle;
     }
 

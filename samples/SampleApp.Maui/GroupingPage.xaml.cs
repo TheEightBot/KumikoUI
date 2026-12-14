@@ -190,6 +190,13 @@ public partial class GroupingPage : ContentPage
         kumiko.AllowFiltering = !kumiko.AllowFiltering;
     }
 
+    // A grouped column repeats what the group headers say (#382): hide it while the rows are grouped by it
+    private void OnToggleGroupedColumnsClicked(object? sender, EventArgs e)
+    {
+        kumiko.ShowGroupedColumns = !kumiko.ShowGroupedColumns;
+        groupedColumnsToggle.Text = kumiko.ShowGroupedColumns ? "Grouped Columns: Shown" : "Grouped Columns: Hidden";
+    }
+
     // The group headers' content is drawn by a custom renderer (#332): the item count in a badge. Null draws the text.
     private void OnToggleBadgeHeadersClicked(object? sender, EventArgs e)
     {

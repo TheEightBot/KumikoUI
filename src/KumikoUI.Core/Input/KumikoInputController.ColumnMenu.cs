@@ -115,7 +115,7 @@ public sealed partial class KumikoInputController
         var columns = dataSource.Columns;
         KumikoColumn? column = null;
         int current = selection.CurrentCell.IsValid ? selection.CurrentCell.Column : -1;
-        if (current >= 0 && current < columns.Count && columns[current].IsVisible)
+        if (current >= 0 && current < columns.Count && columns[current].IsShown)
         {
             column = columns[current];
         }
@@ -146,7 +146,7 @@ public sealed partial class KumikoInputController
     {
         EnsurePopupRedrawWired();
         int columnIndex = IndexOfColumn(dataSource.Columns, column);
-        if (columnIndex < 0 || !column.IsVisible || column.ColumnType == KumikoColumnType.Selection) return false; // chrome: no menu
+        if (columnIndex < 0 || !column.IsShown || column.ColumnType == KumikoColumnType.Selection) return false; // chrome: no menu
 
         var items = BuildColumnMenuItems(column, columnIndex, scroll, selection, style, dataSource);
         if (ColumnMenuOpening is { } handler)
@@ -297,7 +297,7 @@ public sealed partial class KumikoInputController
         AddSeparator(items);
         items.Add(new DrawnMenuItem(KumikoColumnMenuItems.Hide, strings.ColumnMenuHide, () =>
         {
-            if (!column.IsVisible || VisibleColumnCount(dataSource) <= 1) return;
+            if (!column.IsShown || VisibleColumnCount(dataSource) <= 1) return;
             if (!CommitEditBeforeViewChange(dataSource, selection)) return;
             column.IsVisible = false;
             Redraw();
@@ -355,7 +355,7 @@ public sealed partial class KumikoInputController
         int count = 0;
         var columns = dataSource.Columns;
         for (int i = 0; i < columns.Count; i++)
-            if (columns[i].IsVisible) count++;
+            if (columns[i].IsShown) count++;
         return count;
     }
 

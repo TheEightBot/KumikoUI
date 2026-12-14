@@ -61,4 +61,19 @@ public class KumikoDataGridGroupPanelTests
         Drag(130, 20, 130, 200);
         Assert.Equal("Dept", Groups());
     }
+
+    [Fact]
+    public void ShowGroupedColumns_ReachesTheSource_AndFollowsTheBoundGrouping()
+    {
+        var grid = new KumikoDataGrid { AnnounceChanges = false };
+        Assert.True(grid.ShowGroupedColumns);
+        grid.ShowGroupedColumns = false;
+        grid.Columns.Add(new KumikoColumn { PropertyName = "Name" });
+        grid.Columns.Add(new KumikoColumn { PropertyName = "City" });
+        grid.GroupDescriptions.Add(new GroupDescription("City"));
+        Assert.False(grid.Columns[1].IsShown);
+        Assert.True(grid.Columns[1].IsVisible);
+        grid.GroupDescriptions.Clear();
+        Assert.True(grid.Columns[1].IsShown);
+    }
 }

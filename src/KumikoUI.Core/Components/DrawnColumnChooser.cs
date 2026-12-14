@@ -610,7 +610,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
 
         // The box: checked when the column is visible, disabled when the user may not change it
         bool isChecked = column.IsVisible;
-        bool enabled = !isChecked || (column.AllowHide && visibleData > 1);
+        bool enabled = !isChecked || (column.AllowHide && visibleData > 1 && !column.HiddenByGrouping); // grouped away: nothing to hide (#382)
         var box = new KumikoRect(row.X + GripWidth, centerY - CheckboxSize / 2, CheckboxSize, CheckboxSize);
         var boxColor = !enabled ? DisabledColor : isChecked ? AccentColor : BorderColor;
         if (isChecked)
@@ -694,7 +694,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
         var columns = _source.Columns;
         for (int i = 0; i < columns.Count; i++)
         {
-            if (columns[i].IsVisible && columns[i].ColumnType != KumikoColumnType.Selection) count++;
+            if (columns[i].IsShown && columns[i].ColumnType != KumikoColumnType.Selection) count++;
         }
         return count;
     }
@@ -1021,7 +1021,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
         int entry = _visible[index];
         var column = _all[entry];
         bool show = !column.IsVisible;
-        if (!show && !_source.CanHideColumn(column))
+        if (!show && (column.HiddenByGrouping || !_source.CanHideColumn(column)))
         {
             Announce(_source.Strings.ColumnChooserCannotHide);
             return;
@@ -1255,7 +1255,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
         if (_focusIndex < 0 || _focusIndex >= _visible.Count) return;
         int entry = _visible[_focusIndex];
         var column = _all[entry];
-        bool canToggle = !column.IsVisible || _source.CanHideColumn(column);
+        bool canToggle = !column.IsVisible || (!column.HiddenByGrouping && _source.CanHideColumn(column));
         Announce(KumikoAnnouncements.ColumnChooserEntry(_source.Strings, _labels[entry], column.IsVisible, canToggle,
             _focusIndex + 1, _visible.Count));
     }

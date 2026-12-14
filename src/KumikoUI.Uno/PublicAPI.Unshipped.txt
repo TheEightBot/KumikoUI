@@ -181,6 +181,8 @@ KumikoUI.Uno.KumikoDataGrid.ShowFilterRow.get -> bool?
 KumikoUI.Uno.KumikoDataGrid.ShowFilterRow.set -> void
 KumikoUI.Uno.KumikoDataGrid.ShowGroupPanel.get -> bool?
 KumikoUI.Uno.KumikoDataGrid.ShowGroupPanel.set -> void
+KumikoUI.Uno.KumikoDataGrid.ShowGroupedColumns.get -> bool
+KumikoUI.Uno.KumikoDataGrid.ShowGroupedColumns.set -> void
 KumikoUI.Uno.KumikoDataGrid.ShowNewItemForm(object! newItem) -> bool
 KumikoUI.Uno.KumikoDataGrid.ShowSearchPanel() -> void
 KumikoUI.Uno.KumikoDataGrid.ShowSelectionColumn.get -> bool
@@ -274,6 +276,7 @@ static readonly KumikoUI.Uno.KumikoDataGrid.ShowColumnMenuButtonProperty -> Micr
 static readonly KumikoUI.Uno.KumikoDataGrid.ShowEmptyViewProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.ShowFilterRowProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.ShowGroupPanelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.ShowGroupedColumnsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.ShowSelectionColumnProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.SummaryCellRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.SwipeItemWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!

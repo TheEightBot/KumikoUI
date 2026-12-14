@@ -181,6 +181,8 @@ KumikoUI.Maui.KumikoDataGrid.ShowFilterRow.get -> bool?
 KumikoUI.Maui.KumikoDataGrid.ShowFilterRow.set -> void
 KumikoUI.Maui.KumikoDataGrid.ShowGroupPanel.get -> bool?
 KumikoUI.Maui.KumikoDataGrid.ShowGroupPanel.set -> void
+KumikoUI.Maui.KumikoDataGrid.ShowGroupedColumns.get -> bool
+KumikoUI.Maui.KumikoDataGrid.ShowGroupedColumns.set -> void
 KumikoUI.Maui.KumikoDataGrid.ShowNewItemForm(object! newItem) -> bool
 KumikoUI.Maui.KumikoDataGrid.ShowSearchPanel() -> void
 KumikoUI.Maui.KumikoDataGrid.ShowSelectionColumn.get -> bool
@@ -274,6 +276,7 @@ static readonly KumikoUI.Maui.KumikoDataGrid.ShowColumnMenuButtonProperty -> Mic
 static readonly KumikoUI.Maui.KumikoDataGrid.ShowEmptyViewProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.ShowFilterRowProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.ShowGroupPanelProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.ShowGroupedColumnsProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.ShowSelectionColumnProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.SummaryCellRendererProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.SwipeItemWidthProperty -> Microsoft.Maui.Controls.BindableProperty!

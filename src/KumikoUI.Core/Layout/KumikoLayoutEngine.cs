@@ -112,7 +112,7 @@ public sealed partial class KumikoLayoutEngine
         for (int i = 0; i < columns.Count; i++)
         {
             var col = columns[i];
-            if (!col.IsVisible) continue;
+            if (!col.IsShown) continue;
 
             if (col.SizeMode == ColumnSizeMode.Star)
             {
@@ -157,7 +157,7 @@ public sealed partial class KumikoLayoutEngine
         // No weight to share by (every Star column weighs 0): leave their widths as they are
         float totalWeight = 0f;
         for (int i = 0; i < count; i++)
-            if (columns[i].IsVisible && columns[i].SizeMode == ColumnSizeMode.Star)
+            if (columns[i].IsShown && columns[i].SizeMode == ColumnSizeMode.Star)
                 totalWeight += Math.Max(0f, columns[i].StarWeight);
         if (totalWeight <= 0f) return;
 
@@ -210,7 +210,7 @@ public sealed partial class KumikoLayoutEngine
     }
 
     private bool IsOpenStar(KumikoColumn col, int index) =>
-        col.IsVisible && col.SizeMode == ColumnSizeMode.Star && !_starSettled[index];
+        col.IsShown && col.SizeMode == ColumnSizeMode.Star && !_starSettled[index];
 
     private static float StarShare(KumikoColumn col, float space, float weights) =>
         weights > 0f ? space * (Math.Max(0f, col.StarWeight) / weights) : 0f;
@@ -226,7 +226,7 @@ public sealed partial class KumikoLayoutEngine
         for (int i = 0; i < columns.Count; i++)
         {
             var col = columns[i];
-            if (col.IsVisible)
+            if (col.IsShown)
                 col.HeaderFitWidth = MeasureHeaderFitWidth(col, measuringContext, style);
         }
     }
@@ -257,7 +257,7 @@ public sealed partial class KumikoLayoutEngine
                 col.ContentFitWidth = 0f;
                 continue;
             }
-            if (!col.IsVisible) continue;
+            if (!col.IsShown) continue;
 
             var font = CellFont(col, style);
             var measured = col.ContentMeasure;
@@ -392,7 +392,7 @@ public sealed partial class KumikoLayoutEngine
     {
         float w = 0;
         for (int i = 0; i < columns.Count; i++)
-            if (columns[i].IsVisible) w += columns[i].Width;
+            if (columns[i].IsShown) w += columns[i].Width;
         return w;
     }
 
@@ -435,7 +435,7 @@ public sealed partial class KumikoLayoutEngine
         for (int i = 0; i < columns.Count; i++)
         {
             var col = columns[i];
-            if (!col.IsVisible) continue;
+            if (!col.IsShown) continue;
             if (col.Pane != ColumnFreezeMode.Left) continue;
 
             result.Add((col, x, i));
@@ -471,7 +471,7 @@ public sealed partial class KumikoLayoutEngine
         for (int i = 0; i < columns.Count; i++)
         {
             var col = columns[i];
-            if (!col.IsVisible) continue;
+            if (!col.IsShown) continue;
             if (col.Pane != ColumnFreezeMode.Right) continue;
 
             result.Add((col, x, i));
@@ -513,7 +513,7 @@ public sealed partial class KumikoLayoutEngine
             for (int i = 0; i < columns.Count; i++)
             {
                 var col = columns[i];
-                if (!col.IsVisible || FrozenPanes.ScrollPass(col) != pass) continue;
+                if (!col.IsShown || FrozenPanes.ScrollPass(col) != pass) continue;
 
                 float colRight = x + col.Width;
 
