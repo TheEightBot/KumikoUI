@@ -189,33 +189,32 @@ class Android {
 
   // ── Touch ──
 
-  /** Each finger is a list of [ms, x, y]. `before` runs while the fingers rest at the end, for as long as `restMs`. */
-  async gesture(fingers, { before, restMs = 0 } = {}) {
-    const end = Math.max(...fingers.map(f => f.at(-1)[0]));
-    const paths = fingers.map(f => [...f, ...(before ? [[end + restMs, f.at(-1)[1], f.at(-1)[2]]] : [])].map(([ms, x, y]) => [ms, x * this.density, y * this.density]));
-    const done = this.driver('gesture', { fingers: paths });
-    if (before) {
-      await sleep(end + 700);
-      try { await before(); } finally { await done; }
-    }
-    await done;
+  /**
+   * Each finger is a list of [ms, x, y]; all go down and lift together. On the emulator's own touchscreen: the instrumentation waits
+   * until the app has taken each event, which makes a gesture many times longer while the grid scrolls.
+   */
+  gesture(fingers, { before } = {}) {
+    return this.touchscreen.gesture(fingers.map(f => f.map(([ms, x, y]) => [ms, x * this.density, y * this.density])), before);
   }
 
   tap(x, y) { return this.gesture([[[0, x, y], [60, x, y]]]); }
-  doubleTap(x, y) { return this.gesture([[[0, x, y], [50, x, y]], [[150, x, y], [200, x, y]]]); }
+
+  async doubleTap(x, y) {
+    await this.tap(x, y);
+    await sleep(60);
+    await this.tap(x, y);
+  }
 
   touchDrag(points, { holdMs = 0, steps = 12, stepMs = 10, before } = {}) {
     const path = [[0, ...points[0]]];
     if (holdMs) path.push([holdMs, ...points[0]]);
     points.slice(1).forEach((p, i) => path.push([holdMs + (i + 1) * steps * stepMs, ...p]));
-    return this.gesture([path], { before, restMs: 3000 });
+    return this.gesture([path], { before });
   }
 
-  /** Two fingers, on the emulator's own touchscreen. */
   pinch(x, y, from, to, { dx = 0, dy = 0, before } = {}) {
-    const px = value => value * this.density;
-    return this.touchscreen.gesture([-1, 1].map(side =>
-      [[0, px(x + side * from / 2), px(y)], [100, px(x + side * from / 2), px(y)], [700, px(x + dx + side * to / 2), px(y + dy)], [900, px(x + dx + side * to / 2), px(y + dy)]]), before);
+    return this.gesture([-1, 1].map(side =>
+      [[0, x + side * from / 2, y], [100, x + side * from / 2, y], [700, x + dx + side * to / 2, y + dy], [900, x + dx + side * to / 2, y + dy]]), { before });
   }
 
   // ── Mouse ──
