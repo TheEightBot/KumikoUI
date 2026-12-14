@@ -109,7 +109,7 @@ public partial class KumikoDataGrid
     private void ScrollEditedCellAboveKeyboard()
     {
         if (_wasCleanedUp) return;
-        float obscured = _editSession.IsEditing ? GetKeyboardObscuredHeight() : 0;
+        float obscured = _editSession.IsEditing ? ToGridUnits(GetKeyboardObscuredHeight()) : 0;
         float before = _scroll.BottomInset;
         float moved = KumikoKeyboardAvoidance.ScrollEditorIntoView(
             _scroll, _dataSource, _style, _editSession, obscured, applyInset: true);

@@ -29,6 +29,8 @@ public class KumikoDrawnViewTests
 
         public KumikoColor BackgroundColor => KumikoColor.White;
         public bool IsEnabled { get; set; } = true;
+        public bool ClaimsPresses { get; set; } = true;
+        public bool AcceptsMultiplePointers { get; init; }
         public bool NeedsFrames => false;
         public ITextInputSession? ActiveTextInput => null;
         public KumikoCursor Cursor => KumikoCursor.Hand;
@@ -49,16 +51,16 @@ public class KumikoDrawnViewTests
             Pointers.Add(e);
             if (e.Action != InputAction.Pressed) return;
             _fill.Color = e.X < _width / 2 ? Left : Right;
-            e.Handled = true;
+            e.Handled = ClaimsPresses;
             _host?.InvalidateFrame();
         }
 
         public void HandleKey(KumikoKeyEventArgs e) { }
     }
 
-    private static (KumikoDrawnView View, SwatchEngine Engine, SKCanvasView Canvas) Create()
+    private static (KumikoDrawnView View, SwatchEngine Engine, SKCanvasView Canvas) Create(bool multiPointer = false)
     {
-        var engine = new SwatchEngine();
+        var engine = new SwatchEngine { AcceptsMultiplePointers = multiPointer };
         var view = new KumikoDrawnView(engine, KumikoRenderMode.Software);
         var canvas = Assert.IsType<SKCanvasView>(((Grid)view.Content).Children[0]);
         canvas.Layout(new Rect(0, 0, 300, 200)); // 300 x 200 DIPs
@@ -122,6 +124,68 @@ public class KumikoDrawnViewTests
             SKTouchDeviceType.Touch, new SKPoint(400, 100), true));
 
         Assert.Equal(new long[] { 1, 2 }, engine.Pointers.Select(p => p.PointerId));
+    }
+
+    private static bool Touch(SKCanvasView canvas, long id, SKTouchAction action, float x, float y)
+    {
+        var e = new SKTouchEventArgs(id, action, SKMouseButton.Left, SKTouchDeviceType.Touch, new SKPoint(x, y),
+            action is SKTouchAction.Pressed or SKTouchAction.Moved);
+        ((ISKCanvasView)canvas).OnTouch(e);
+        return e.Handled;
+    }
+
+    [Fact]
+    public void AnEngineThatAcceptsMultiplePointers_GetsAPinch_AsTwoCompleteSequences()
+    {
+        var (_, engine, canvas) = Create(multiPointer: true);
+        using var surface = Paint(canvas); // 2 device pixels per DIP
+
+        Touch(canvas, 1, SKTouchAction.Pressed, 200, 200);
+        Touch(canvas, 2, SKTouchAction.Pressed, 400, 200);
+        Touch(canvas, 2, SKTouchAction.Moved, 500, 200);
+        Touch(canvas, 1, SKTouchAction.Released, 200, 200);
+        Touch(canvas, 2, SKTouchAction.Moved, 500, 100);
+        Touch(canvas, 2, SKTouchAction.Cancelled, 500, 100);
+
+        Assert.Equal(new[]
+        {
+            (InputAction.Pressed, 1L, 100f, 100f), (InputAction.Pressed, 2L, 200f, 100f), (InputAction.Moved, 2L, 250f, 100f),
+            (InputAction.Released, 1L, 100f, 100f), (InputAction.Moved, 2L, 250f, 50f), (InputAction.Cancelled, 2L, 250f, 50f),
+        }, engine.Pointers.Select(p => (p.Action, p.PointerId, p.X, p.Y)));
+    }
+
+    [Fact]
+    public void AnEngineThatAcceptsMultiplePointers_KeepsEveryTouch_EvenWhenItLeavesThePressUnhandled()
+    {
+        var (_, engine, canvas) = Create(multiPointer: true);
+        using var surface = Paint(canvas);
+        engine.ClaimsPresses = false;
+
+        Assert.True(Touch(canvas, 1, SKTouchAction.Pressed, 200, 200));
+        Assert.True(Touch(canvas, 2, SKTouchAction.Pressed, 400, 200));
+    }
+
+    [Fact]
+    public void AnEngineThatDoesNotOptIn_DecidesItselfWhetherAPressIsHandled()
+    {
+        var (_, engine, canvas) = Create();
+        using var surface = Paint(canvas);
+        engine.ClaimsPresses = false;
+
+        Assert.False(Touch(canvas, 1, SKTouchAction.Pressed, 200, 200));
+    }
+
+    [Fact]
+    public void Disabling_TheView_CancelsThePointersDown()
+    {
+        var (view, engine, canvas) = Create(multiPointer: true);
+        using var surface = Paint(canvas);
+        Touch(canvas, 1, SKTouchAction.Pressed, 200, 200);
+        Touch(canvas, 2, SKTouchAction.Pressed, 400, 200);
+
+        view.IsEnabled = false;
+
+        Assert.Equal(2, engine.Pointers.Count(p => p.Action == InputAction.Cancelled));
     }
 
     [Fact]

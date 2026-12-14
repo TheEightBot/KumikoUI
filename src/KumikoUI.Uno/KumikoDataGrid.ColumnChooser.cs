@@ -60,7 +60,7 @@ public partial class KumikoDataGrid
     public void ShowColumnChooser(Windows.Foundation.Rect anchor)
     {
         _inputController.ShowColumnChooser(_scroll, _selection, _style, _dataSource,
-            new KumikoRect((float)anchor.X, (float)anchor.Y, (float)anchor.Width, (float)anchor.Height));
+            new KumikoRect(ToGridUnits(anchor.X), ToGridUnits(anchor.Y), ToGridUnits(anchor.Width), ToGridUnits(anchor.Height)));
         Invalidate();
     }
 

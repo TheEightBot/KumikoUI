@@ -145,7 +145,7 @@ The test project has a host with no UI framework (`FakeEngineHost`) that drives 
 
 ## Host kit
 
-The pieces of a host that need no platform type are written once, in `src/KumikoUI.Hosting`, and compiled into every host (#450): `KumikoFrameScheduler` (when the platform frame callback runs, redraw coalescing, the measured frame step), `KumikoCaretBlink` (the caret's blink transitions), `KumikoTapTracker` (double tap) and `KumikoLongPressTracker` (long press, behind an `ILongPressTimer` each host implements on its own dispatcher). Each host lists the folder in its project file (`<Compile Include="../KumikoUI.Hosting/**/*.cs" />`), so the types are internal to each host assembly.
+The pieces of a host that need no platform type are written once, in `src/KumikoUI.Hosting`, and compiled into every host (#450): `KumikoFrameScheduler` (when the platform frame callback runs, redraw coalescing, the measured frame step), `KumikoCaretBlink` (the caret's blink transitions), `KumikoTapTracker` (double tap), `KumikoLongPressTracker` (long press, behind an `ILongPressTimer` each host implements on its own dispatcher) and `KumikoMultiPointerInput` (every pointer as a complete sequence, for an engine whose `AcceptsMultiplePointers` is true, #448). Each host lists the folder in its project file (`<Compile Include="../KumikoUI.Hosting/**/*.cs" />`), so the types are internal to each host assembly.
 
 **Why a shared source folder and not Core.** These are host concerns: a control's engine never uses them, so they do not belong in Core's public API, and making them internal to Core would need an `InternalsVisibleTo` grant for every host package, the coupling the suite is removing. A source folder gives one source of truth with no new public API and no friendship, and every future host (WPF, WinUI, Avalonia, Blazor WebAssembly) adds the same line to its project file.
 
@@ -231,6 +231,9 @@ The platform input mechanisms converge on the same Core types: command keys beco
 - **Uno, every head**: a hidden `TextBox` mirrors the editor's text; `KumikoTextInputAdapter` replays its `TextChanging` and composition events on the `ITextInputSession`, and its `KeyDown` sends command keys to `HandleKey` (`InputMapping` maps `VirtualKey` to `KumikoKey`)
 
 Core's `KumikoKeyboardAvoidance` computes how much of the grid an on-screen keyboard covers; both hosts feed it and set `ScrollState.BottomInset`.
+
+### Content Zoom
+The grid's `ZoomFactor` (#412) is a view transform in `KumikoGridEngine`: the frame is drawn through one `IVectorDrawingContext.Scale` in a viewport of the control's size divided by the factor, and pointer positions are divided by it on the way in. The renderer, the input controller, hit testing and the text and layout caches work in unzoomed grid units and do not know about it. A host converts only what it measures in its own units: the native text input it lays over an editor, the part an on-screen keyboard covers, and an anchor passed to the column chooser.
 
 ### Virtual Scrolling
 Only visible rows and columns are computed and drawn. `KumikoLayoutEngine.GetVisibleRowRangeWithOffset` gives the row range from the scroll offset, the row layout, header, summaries and frozen rows; the `PopulateVisible*` methods give the column ranges per pane.

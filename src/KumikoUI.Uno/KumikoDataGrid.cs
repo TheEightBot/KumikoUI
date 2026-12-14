@@ -92,6 +92,7 @@ public partial class KumikoDataGrid : UserControl
         // Grouping collections, option storage and command wiring (KumikoDataGrid.Options.cs)
         InitializeOptions();
         InitializeScrolling(); // KumikoDataGrid.Scrolling.cs
+        InitializeZoom(); // KumikoDataGrid.Zoom.cs (#412)
         InitializeImages(); // KumikoDataGrid.Images.cs
         InitializeLoadMore(); // KumikoDataGrid.LoadMore.cs
         InitializeRemote(); // KumikoDataGrid.Remote.cs (#359)

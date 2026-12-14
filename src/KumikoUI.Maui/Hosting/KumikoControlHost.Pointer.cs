@@ -124,6 +124,10 @@ internal sealed partial class KumikoControlHost
         float x = e.Location.X / scale;
         float y = e.Location.Y / scale;
 
+        // An engine that takes part in multi-pointer gestures gets every pointer the same way (#448)
+        if (TryDispatchMultiPointer(e, action, button, deviceType, x, y))
+            return;
+
         // A second finger while one is down: Core ignores it by id (and marks it handled). It must not restart the
         // click count or the long-press timer, or take the keyboard focus.
         long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -376,6 +380,7 @@ internal sealed partial class KumikoControlHost
                 ButtonMaskRequired = UIEventButtonMask.Secondary,
             };
             platformView.AddGestureRecognizer(_nativeSecondaryClickGesture);
+            SetupNativePinch(platformView);
         }
     }
 

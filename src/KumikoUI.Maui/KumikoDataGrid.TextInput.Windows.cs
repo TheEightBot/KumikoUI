@@ -351,7 +351,7 @@ public partial class KumikoDataGrid
             _canvasView.Handler?.PlatformView is not UIElement canvas || canvas.XamlRoot is not { } root)
             return;
 
-        var bounds = editor.Bounds;
+        var bounds = ToControlUnits(editor.Bounds);
         var local = canvas.TransformToVisual(null).TransformBounds(
             new Windows.Foundation.Rect(bounds.X, bounds.Y, Math.Max(0, bounds.Width), Math.Max(0, bounds.Height)));
         var screen = root.CoordinateConverter.ConvertLocalToScreen(local);

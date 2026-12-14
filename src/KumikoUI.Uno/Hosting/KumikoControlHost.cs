@@ -78,6 +78,7 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
         DetachSurface();
         DetachPointerHandlers();
         _pressedPointerId = null;
+        _multiPointer?.CancelAll();
         _resourceCache?.Dispose();
         _resourceCache = null;
         _engine.Detach();
@@ -89,6 +90,7 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
     /// <param name="enabled">The owner's <c>IsEnabled</c>.</param>
     public void SyncIsEnabled(bool enabled)
     {
+        if (!enabled) _multiPointer?.CancelAll(); // while the engine still listens
         _engine.IsEnabled = enabled;
         if (!enabled)
         {

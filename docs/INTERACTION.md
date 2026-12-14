@@ -24,7 +24,17 @@ Every timing, distance and target size the grid uses to read a gesture or play f
 
 ### Multi-pointer gestures for other controls
 
-The grid reads one pointer at a time (the stale pointer row above), and that is unchanged. A drawn control that wants pinch zoom or two-finger pan opts in with Core's `KumikoGestureRecognizer` (#448): it feeds every pointer event to `Process` (hosts forward every pointer with a stable `PointerId`, see `IKumikoControlEngine.HandlePointer`) and gets `KumikoGesture` steps through `IKumikoGestureHandler`.
+The grid reads one pointer at a time (the stale pointer row above) unless `AllowZoomGestures` is on ([Zoom](#zoom)). A drawn control that wants pinch zoom or two-finger pan opts in (#448): its engine returns true from `IKumikoControlEngine.AcceptsMultiplePointers`, feeds every pointer event to the `Process` method of Core's `KumikoGestureRecognizer` and gets `KumikoGesture` steps through `IKumikoGestureHandler`.
+
+Hosts read `AcceptsMultiplePointers` on the first press and then treat every pointer alike until the last one is up (the shared `KumikoMultiPointerInput` in `src/KumikoUI.Hosting`):
+
+- Each pointer reaches the engine as one press, its moves, and one release or cancel, always with the same `PointerId`, its button and its modifier keys. On Uno each is captured. A move, release or cancel of a pointer that is not down is dropped, so the capture lost after a release does not cancel a fling.
+- The host claims a press from the platform even when the engine leaves it unhandled; iOS and Android report nothing more of a touch nobody claimed.
+- A double tap and a long press belong to a pointer pressed alone. A second pointer ends both.
+- A cancel of one pointer cancels them all. A finger that was silent for 5 seconds when another one presses counts as lost and is canceled too.
+- A trackpad pinch on Mac Catalyst and iPad arrives as a wheel scroll with Control held, as Windows and browsers report it.
+
+An engine that does not opt in, such as the grid while `AllowZoomGestures` is off, gets what it always got: the first pointer with click counts and long press, and later pointers with their id and position only.
 
 | What | Value | Where | Notes |
 |---|---|---|---|
@@ -33,6 +43,20 @@ The grid reads one pointer at a time (the stale pointer row above), and that is 
 | Wheel | 48 px a notch | Core `KumikoGestureRecognizer.PixelsPerNotch` | A plain wheel or trackpad scroll raises `Pan`. |
 | Wheel zoom | 1.1 a notch | Core `KumikoGestureRecognizer.ZoomPerNotch` | With Ctrl or Command held the wheel raises `Zoom` about the pointer; up zooms in. |
 | Fling | the grid's `ScrollSettings` | Core `InertialScroller` | Lifting the last pointer while moving raises `Fling` with its velocity, then `Tick` raises `Pan` steps on the same physics as the grid's fling until it stops, then `Ended`. A press catches it. |
+
+### Zoom
+
+With `AllowZoomGestures` on (#412, off by default) the grid uses the recognizer above for pinches and for the wheel with Ctrl or Command. One finger, the mouse and the keyboard work as without it.
+
+| What | Value | Where | Notes |
+|---|---|---|---|
+| Zoom limits | 0.5 to 3 | `MinZoom`, `MaxZoom` | Each can be 0.1 to 10. A pinch that overshoots a limit has to come back to it before the content changes again. |
+| Wheel step | 1.1 per notch | `KumikoGestureRecognizer` | About the pointer. The wheel is consumed at a limit too, so it does not start to scroll there. |
+| Second finger | Starts the pinch at once | `KumikoGridEngine` | Cancels the first finger's press or pan, with no tap, selection or fling. Ignored while a row, column, resize or scroll bar drag is in progress. |
+| One finger left after a pinch | Pans | `KumikoGridEngine` | Without a fling when it lifts. |
+| Over the header or a frozen pane | | `KumikoGridEngine` | The axis that does not scroll there keeps its first row or column. |
+
+Distances in the other tables (drag thresholds, touch targets, edges) are in the grid's own units, so they grow and shrink with what is drawn.
 
 ## Targets
 

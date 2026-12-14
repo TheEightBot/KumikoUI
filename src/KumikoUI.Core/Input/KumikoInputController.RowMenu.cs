@@ -62,7 +62,7 @@ public sealed partial class KumikoInputController
         };
         if (!onRow) return;
 
-        OpenRowMenu(args.RowIndex, args.Column, args.ColumnIndex, region, new KumikoPoint(args.X, args.Y),
+        OpenRowMenu(args.RowIndex, args.Column, args.ColumnIndex, region, ToGridPoint(args.X, args.Y),
             args.DeviceType, highlightFirst: false, scroll, selection, style, dataSource);
     }
 
