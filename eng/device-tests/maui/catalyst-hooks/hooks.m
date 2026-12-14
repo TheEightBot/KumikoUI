@@ -14,6 +14,8 @@
 static BOOL s_contrast;
 static NSUInteger s_flags, s_buttons;
 static NSCursor *s_cursor;
+static BOOL s_ownPointer;          // while an event that was made here is on its way
+static NSUInteger s_realPointer;   // events of the Mac's real pointer that were kept from the app
 
 static IMP replace(Class class, SEL selector, id block) {
     Method method = class_getInstanceMethod(class, selector);
@@ -85,6 +87,16 @@ static void hookApplication(void) {
     replace(NSView.class, @selector(acceptsFirstMouse:), ^BOOL(id self, NSEvent *event) { return YES; });
     Class input = NSClassFromString(@"UINSInputView");
     if (input) replace(input, @selector(acceptsFirstMouse:), ^BOOL(id self, NSEvent *event) { return YES; });
+    // The real pointer must not end the hover of the one that the checks move: UIKit then ignores its moves
+    for (NSString *name in @[@"mouseEntered:", @"mouseExited:", @"mouseMoved:"]) {
+        SEL selector = NSSelectorFromString(name);
+        if (!input) break;
+        IMP original = class_getMethodImplementation(input, selector);
+        replace(input, selector, ^(id self, NSEvent *event) {
+            if (s_ownPointer) ((void (*)(id, SEL, NSEvent *))original)(self, selector, event);
+            else s_realPointer++;
+        });
+    }
     replace(NSCursor.class, @selector(set), ^(NSCursor *self) { s_cursor = self; });
     replace(NSWorkspace.class, @selector(openURL:), ^BOOL(id self, NSURL *url) { return YES; });
 }
@@ -141,7 +153,7 @@ static NSView *viewAt(NSPoint place) {
     return [content hitTest:[content.superview convertPoint:place fromView:nil]] ?: content;
 }
 
-static void mouse(NSDictionary *request) {
+static void sendMouse(NSDictionary *request) {
     static NSInteger number;
     static BOOL inside;
     NSDictionary *types = @{
@@ -177,6 +189,15 @@ static void mouse(NSDictionary *request) {
                                               windowNumber:window.windowNumber context:nil eventNumber:number trackingNumber:1 userData:NULL]];
     }
     [view mouseMoved:event];
+}
+
+static void mouse(NSDictionary *request) {
+    s_ownPointer = YES;
+    @try {
+        sendMouse(request);
+    } @finally {
+        s_ownPointer = NO;
+    }
 }
 
 static NSEvent *eventFrom(CGEventRef raw, NSPoint place) {
@@ -253,6 +274,7 @@ static void run(NSDictionary *request, NSMutableDictionary *answer) {
         answer[@"height"] = @(window.contentView.frame.size.height);
         answer[@"uikitHeight"] = @(uikitHeight());
         answer[@"frame"] = NSStringFromRect(window.frame);
+        answer[@"realPointer"] = @(s_realPointer);
         answer[@"alpha"] = @(window.alphaValue);
         answer[@"inFront"] = @(NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier == getpid());
     } else if ([command isEqual:@"mouse"]) mouse(request);

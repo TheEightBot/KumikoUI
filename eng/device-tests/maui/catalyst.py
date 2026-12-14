@@ -119,6 +119,10 @@ class Catalyst(Apple):
         lines = (self.out / "app.log").read_text(errors="replace").splitlines()
         return f"the app {'hangs' if self.find_process() else 'has ended'}: " + "\n".join(lines[-25:])
 
+    def before(self):
+        super().before()
+        self.driver("mouse", kind="exit", x=0, y=0)  # UIKit may have dropped the pointer since the last check: the next move enters anew
+
     def devflow_arguments(self):
         return ["--platform", "maccatalyst", "--agent-port", str(self.app.port), "--keep-running"]
 

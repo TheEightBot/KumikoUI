@@ -351,26 +351,28 @@ test_main_page() {
 
 	# Reorder: press Hire Date's header and release on the left half of Salary's. A drop only picks a slot among the
 	# columns of the pane (the pointer is kept within it), so Salary may be partly under the frozen pane. Where Hire
-	# Date's center is off screen (a phone: the scrolling pane is narrower than two columns) scroll until Salary's
-	# left edge is 40 under the pane, press Hire Date's visible part and release just inside the pane.
-	local salary_x hire_x frozen_edge start_x drop_x
+	# Date's center is off screen (a phone: the scrolling pane is narrower than two columns) drag the column right of
+	# Salary instead: scroll until Salary's left edge is 40 under the pane, press the visible part of that column and
+	# release just inside the pane.
+	local moving="Hire Date" salary_x frozen_edge start_x drop_x
 	if awk -v c="$(ext header '{"column":"Hire Date"}' | jq -r '.center.x')" -v w="$grid_width" 'BEGIN { exit !(c > w - 20) }'; then
-		y=$(ext header '{"column":"Hire Date"}' | jq -r '.center.y')
+		moving=$(state '(.grid.columns[] | select(.header == "Salary") | .displayIndex) as $i | .grid.columns[] | select(.displayIndex == $i + 1) | .header')
+		y=$(ext header '{"column":"Salary"}' | jq -r '.center.y')
 		frozen_edge=$(ext header '{"column":"Name"}' | jq -r '.bounds.x + .bounds.width')
 		salary_x=$(header_x Salary)
 		extm scroll "{\"horizontal\":$(awk -v h="$(state '.grid.scroll.horizontal')" -v s="$salary_x" -v f="$frozen_edge" 'BEGIN { print h + s - f + 40 }')}" >/dev/null; settle
-		hire_x=$(header_x "Hire Date")
-		start_x=$(awk -v x="$hire_x" 'BEGIN { print x + 28 }')
+		start_x=$(awk -v x="$(header_x "$moving")" 'BEGIN { print x + 28 }')
 		drop_x=$(awk -v f="$frozen_edge" 'BEGIN { print f + 6 }')
 	else
-		p=$(header_point "Hire Date" center)
+		p=$(header_point "$moving" center)
 		y=${p#* }
 		start_x=${p% *}
 		drop_x=$(awk -v x="$(header_x Salary)" 'BEGIN { print x + 10 }')
 	fi
+	check "the header to drag is on screen" "$(awk -v x="$start_x" -v w="$grid_width" 'BEGIN { print (x > 0 && x < w) ? "yes" : "no, at " x " of " w }')" "yes"
 	drag $start_x $y $drop_x $y; settle
-	check_true "dragging Hire Date onto Salary's left edge moves it before Salary" \
-		'(.grid.columns[] | select(.header == "Hire Date") | .displayIndex) < (.grid.columns[] | select(.header == "Salary") | .displayIndex)'
+	check_true "dragging a column onto Salary's left edge moves it before Salary" \
+		"(.grid.columns[] | select(.header == \"$moving\") | .displayIndex) < (.grid.columns[] | select(.header == \"Salary\") | .displayIndex)"
 	shot main-reordered
 	extm scroll '{"horizontal":0}' >/dev/null; settle
 
