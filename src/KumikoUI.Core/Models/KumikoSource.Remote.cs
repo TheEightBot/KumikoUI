@@ -16,6 +16,11 @@ public partial class KumikoSource
         "A group description with a KeySelector cannot be sent to a remote source that groups on the server: group by " +
         "a property the server can group by, or use a remote source without the Group capability.";
 
+    /// <summary>The message of the exception for a filter expression under a remote or virtual source that does not take one.</summary>
+    internal const string ExpressionRemoteMessage =
+        "A filter expression cannot be sent to this remote or virtual source, and applying it to the loaded rows only would " +
+        "hide the wrong rows: use column filters (SetColumnFilter), or a remote source with the FilterExpression capability.";
+
     /// <summary>The server summaries shown before a remote source's first result: none, so the values are empty.</summary>
     private static readonly IReadOnlyDictionary<string, object?> EmptySummaries = new Dictionary<string, object?>();
 
@@ -25,8 +30,8 @@ public partial class KumikoSource
     private KumikoQueryChanges _pendingQueryChanges;
 
     /// <summary>
-    /// Raised once after a sort, filter or grouping change: after <see cref="SortColumnsChanged"/> or
-    /// <see cref="FilterChanged"/>, never while a <c>*Changing</c> handler can still cancel, and once for all the changes
+    /// Raised once after a sort, filter, filter expression, row-hiding search or grouping change: after
+    /// <see cref="SortColumnsChanged"/> or <see cref="FilterChanged"/>, never while a <c>*Changing</c> handler can still cancel, and once for all the changes
     /// made in one <see cref="BeginUpdate"/> batch (at <see cref="EndUpdate"/>). Its <see cref="KumikoQuery"/> is what
     /// a server would need to run the same query. A remote source (<see cref="RemoteSource"/>) re-queries on it; without
     /// one, an app that loads its own data can handle it to re-query.
@@ -34,8 +39,8 @@ public partial class KumikoSource
     public event EventHandler<KumikoQueryChangedEventArgs>? QueryChanged;
 
     /// <summary>
-    /// A snapshot of the current sort (the sorted columns in priority order), the active column filters and the group
-    /// descriptions. Taken on each call.
+    /// A snapshot of the current sort (the sorted columns in priority order), the active column filters, the filter
+    /// expression, the search when it hides rows, and the group descriptions. Taken on each call.
     /// </summary>
     /// <returns>The query.</returns>
     public KumikoQuery GetQuery()
@@ -43,8 +48,47 @@ public partial class KumikoSource
         var sorts = new List<KumikoSortDescriptor>();
         foreach (var column in ActiveSortColumns)
             sorts.Add(new KumikoSortDescriptor(KumikoQuery.PropertyNameOf(column), column.SortDirection));
-        return new KumikoQuery(sorts, ActiveFilters, _groupDescriptions);
+        Dictionary<string, string>? names = null;
+        foreach (var column in _columns)
+        {
+            if (!string.IsNullOrEmpty(column.Key) && !string.IsNullOrEmpty(column.PropertyName) && column.Key != column.PropertyName)
+                (names ??= new(StringComparer.Ordinal)).TryAdd(column.Key, column.PropertyName);
+        }
+        return new KumikoQuery(sorts, ActiveFilters, _groupDescriptions)
+        {
+            FilterExpression = _filterExpression,
+            SearchText = _searchFiltersRows && _searchText.Length > 0 ? _searchText : null,
+            PropertyNames = names,
+        };
     }
+
+    /// <summary>The query as the remote or virtual source gets it: without the parts it does not take.</summary>
+    internal KumikoQuery GetServerQuery()
+    {
+        var query = GetQuery();
+        var caps = ServerCapabilities ?? KumikoRemoteCapabilities.None;
+        bool expression = caps.HasFlag(KumikoRemoteCapabilities.FilterExpression), search = caps.HasFlag(KumikoRemoteCapabilities.Search);
+        if ((expression || query.FilterExpression == null) && (search || query.SearchText == null)) return query;
+        return new KumikoQuery(query.Sorts, query.Filters, query.Groups)
+        {
+            FilterExpression = expression ? query.FilterExpression : null,
+            SearchText = search ? query.SearchText : null,
+            PropertyNames = query.PropertyNames,
+        };
+    }
+
+    /// <summary>
+    /// What the server behind the rows does, or null when the rows are the bound items: a remote source, the one of a
+    /// <see cref="KumikoRemoteVirtualSource"/>, or none of it for another virtual source.
+    /// </summary>
+    internal KumikoRemoteCapabilities? ServerCapabilities =>
+        IsRemoteActive ? _remote!.Capabilities : IsVirtualActive ? CapabilitiesOf(_virtual!.Source!) : null;
+
+    private static KumikoRemoteCapabilities CapabilitiesOf(IKumikoVirtualSource source) =>
+        source is KumikoRemoteVirtualSource remote ? remote.Source.Capabilities : KumikoRemoteCapabilities.None;
+
+    /// <summary>Whether a filter expression can be set: the rows are local, or their server takes it.</summary>
+    internal bool TakesFilterExpression => ServerCapabilities is not { } caps || caps.HasFlag(KumikoRemoteCapabilities.FilterExpression);
 
     /// <summary>
     /// The server that runs the grid's query (#359), or null (the default) to show the bound items. While one is set the
@@ -54,8 +98,9 @@ public partial class KumikoSource
     /// See <see cref="Remote"/> for the state, the window, the totals and the events.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// The source filters on the server and a filter predicate (<see cref="SetFilter"/>) is set, or it groups on the server
-    /// and a group description has a <see cref="GroupDescription.KeySelector"/>: neither can be sent. Or a
+    /// The source filters on the server and a filter predicate (<see cref="SetFilter"/>) is set, a filter expression
+    /// (<see cref="SetFilterExpression"/>) is set and the source does not take one, or it groups on the server
+    /// and a group description has a <see cref="GroupDescription.KeySelector"/>: they cannot be sent. Or a
     /// <see cref="VirtualSource"/> is set.
     /// </exception>
     public IKumikoRemoteSource? RemoteSource
@@ -72,6 +117,8 @@ public partial class KumikoSource
                 var caps = value.Capabilities;
                 if (caps.HasFlag(KumikoRemoteCapabilities.Filter) && _filterPredicate != null)
                     throw new InvalidOperationException(PredicateRemoteMessage);
+                if (_filterExpression != null && !caps.HasFlag(KumikoRemoteCapabilities.FilterExpression))
+                    throw new InvalidOperationException(ExpressionRemoteMessage);
                 if (caps.HasFlag(KumikoRemoteCapabilities.Group) && _groupDescriptions.Any(g => g.KeySelector != null))
                     throw new InvalidOperationException(KeySelectorRemoteMessage);
             }
@@ -160,7 +207,14 @@ public partial class KumikoSource
     {
         if (changes == KumikoQueryChanges.None || _disposed) return;
         QueryChanged?.Invoke(this, new KumikoQueryChangedEventArgs(GetQuery(), changes));
+        if (ServerCapabilities is { } caps)
+        {
+            // A change the server does not take changes none of its rows
+            if (!caps.HasFlag(KumikoRemoteCapabilities.FilterExpression)) changes &= ~KumikoQueryChanges.FilterExpression;
+            if (!caps.HasFlag(KumikoRemoteCapabilities.Search)) changes &= ~KumikoQueryChanges.Search;
+        }
+        if (changes == KumikoQueryChanges.None) return;
         _remote?.OnQueryChanged();
-        if ((changes & (KumikoQueryChanges.Sort | KumikoQueryChanges.Filter)) != 0) _virtual?.OnQueryChanged(); // #360
+        if ((changes & ~KumikoQueryChanges.Group) != 0) _virtual?.OnQueryChanged(); // #360
     }
 }

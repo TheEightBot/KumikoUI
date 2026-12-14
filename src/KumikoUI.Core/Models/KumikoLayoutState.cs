@@ -101,7 +101,8 @@ public sealed class KumikoLayoutState
     /// The cross-column filter expression (<see cref="KumikoSource.FilterExpression"/>, #408). <see cref="Capture(KumikoSource)"/>
     /// writes an empty group when the source has none, which clears the expression when the layout is applied; null
     /// (a layout saved before expressions existed) leaves it as it is. Conditions name their columns by key, so a
-    /// condition on a column the grid no longer has is inactive.
+    /// condition on a column the grid no longer has is inactive. It is skipped when the rows come from a server without
+    /// <see cref="Data.KumikoRemoteCapabilities.FilterExpression"/>.
     /// </summary>
     public KumikoFilterExpressionLayoutState? FilterExpression { get; set; }
 
@@ -360,7 +361,8 @@ public sealed class KumikoLayoutState
             if (FilterExpression != null && (parts & KumikoLayoutParts.Columns) != 0)
             {
                 var expression = FilterExpression.ToExpression();
-                if (expression != null || source.FilterExpression != null)
+                // A server that does not take an expression refuses it; the rest of the layout still applies.
+                if (expression != null ? source.TakesFilterExpression : source.FilterExpression != null)
                     source.SetFilterExpression(expression); // raises FilterExpressionChanged
             }
         }

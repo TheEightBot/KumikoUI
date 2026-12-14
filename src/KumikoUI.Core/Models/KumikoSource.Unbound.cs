@@ -103,7 +103,7 @@ public partial class KumikoSource
     private bool ColumnShapesView(KumikoColumn column)
     {
         if (column.SortDirection != KumikoSortDirection.None || column.ActiveFilter is { IsActive: true }) return true;
-        if (_searchFiltersRows && _searchText.Length > 0 && column.IsSearchable) return true;
+        if (SearchHidesLocalRows && column.IsSearchable) return true;
         string name = column.ValueName;
         if (name.Length == 0) return _groupDescriptions.Count > 0 || _tableSummaryRows.Count > 0;
         foreach (var group in _groupDescriptions)

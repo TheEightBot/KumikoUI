@@ -19,7 +19,8 @@ namespace KumikoUI.Core.Data;
 /// <para>
 /// <b>What runs where.</b> The query parts the source handles (<see cref="Capabilities"/>) are not applied again locally;
 /// the others are applied to the loaded rows, so a source with no capability still gets sorted, filtered and grouped
-/// rows, of the window only. With <see cref="KumikoRemoteCapabilities.Summaries"/> the table, group and caption summaries
+/// rows, of the window only; a filter expression and a search that hides rows are never applied locally
+/// (<see cref="KumikoRemoteCapabilities.FilterExpression"/>, <see cref="KumikoRemoteCapabilities.Search"/>). With <see cref="KumikoRemoteCapabilities.Summaries"/> the table, group and caption summaries
 /// show the server's values; otherwise they aggregate the loaded rows. With <see cref="KumikoRemoteCapabilities.Group"/>
 /// the group headers come from the server, and a group's rows (or child groups) are requested when it is first
 /// expanded; a collapsed group loads nothing, so set <see cref="KumikoSource.DefaultGroupExpanded"/> to false for many
@@ -64,6 +65,7 @@ public sealed class KumikoRemoteView
     // The result on screen: the flat rows, or (server grouping) the group tree with the rows of the groups loaded so far.
     private IReadOnlyList<object> _items = Array.Empty<object>();
     private RemoteGroupTree? _groups;
+    private bool _holdsAllRows; // the flat result on screen is the whole query, not a window of it
     private bool _loadingGroups;
     private bool _recheckGroups;
     private bool _disposed;
@@ -195,7 +197,7 @@ public sealed class KumikoRemoteView
         if (_source is IKumikoDistinctValuesSource values && Capabilities.HasFlag(KumikoRemoteCapabilities.DistinctValues))
         {
             return await values.GetDistinctValuesAsync(KumikoQuery.PropertyNameOf(column),
-                _owner.GetQuery().WithoutFilterOf(column), cancellationToken);
+                _owner.GetServerQuery().WithoutFilterOf(column), cancellationToken);
         }
         return _owner.GetUniqueColumnValues(column);
     }
@@ -212,6 +214,9 @@ public sealed class KumikoRemoteView
 
     /// <summary>Whether the server filters (so the view shows every row it returns).</summary>
     internal bool ServerFilters => IsActive && Capabilities.HasFlag(KumikoRemoteCapabilities.Filter);
+
+    /// <summary>Whether the result on screen holds every row the query matches, so a count over the loaded rows is the whole count.</summary>
+    internal bool HasAllRows => _groups == null && _holdsAllRows;
 
     /// <summary>Whether the server groups (so the group headers come from it).</summary>
     internal bool ServerGroups => CanGroupOnServer && !_owner.IsPagingActive;
@@ -240,6 +245,7 @@ public sealed class KumikoRemoteView
         Summaries = null;
         LastRequest = null;
         _items = Array.Empty<object>();
+        _holdsAllRows = false;
         _groups = null;
         _windowStart = 0;
         bool wasActive = _source != null;
@@ -370,7 +376,7 @@ public sealed class KumikoRemoteView
         _scheduled = false;
         CancelRequests();
         var caps = source.Capabilities;
-        var query = _owner.GetQuery();
+        var query = _owner.GetServerQuery();
         var pager = _owner.IsPagingActive ? _owner.Paging : null; // the pager decides the window (#345)
         bool grouped = ServerGroups && query.Groups.Count > 0;
         var request = new KumikoRemoteRequest(
@@ -475,6 +481,8 @@ public sealed class KumikoRemoteView
             {
                 _groups = null;
                 _items = result.Items;
+                _holdsAllRows = request.Skip == 0 &&
+                                (result.TotalCount is { } total ? total <= _items.Count : _items.Count < request.Take);
             }
         }
         else

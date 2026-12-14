@@ -428,11 +428,16 @@ KumikoUI.Core.Data.KumikoPagingMode.Server = 2 -> KumikoUI.Core.Data.KumikoPagin
 KumikoUI.Core.Data.KumikoPropertyAccessor.KumikoPropertyAccessor(string! name, System.Type! propertyType, System.Func<object!, object?>? getter, System.Action<object!, object?>? setter, KumikoUI.Core.Data.IKumikoPropertyValidator? validator) -> void
 KumikoUI.Core.Data.KumikoPropertyAccessor.Validator.get -> KumikoUI.Core.Data.IKumikoPropertyValidator?
 KumikoUI.Core.Data.KumikoQuery
+KumikoUI.Core.Data.KumikoQuery.FilterExpression.get -> KumikoUI.Core.Models.KumikoFilterExpression?
+KumikoUI.Core.Data.KumikoQuery.FilterExpression.init -> void
 KumikoUI.Core.Data.KumikoQuery.Filters.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.FilterDescription!>!
 KumikoUI.Core.Data.KumikoQuery.FindFilter(string! propertyName) -> KumikoUI.Core.Models.FilterDescription?
+KumikoUI.Core.Data.KumikoQuery.GetPropertyName(string! columnKey) -> string!
 KumikoUI.Core.Data.KumikoQuery.Groups.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.GroupDescription!>!
 KumikoUI.Core.Data.KumikoQuery.IsEmpty.get -> bool
 KumikoUI.Core.Data.KumikoQuery.KumikoQuery(System.Collections.Generic.IEnumerable<KumikoUI.Core.Data.KumikoSortDescriptor>? sorts, System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.FilterDescription!>? filters, System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.GroupDescription!>? groups) -> void
+KumikoUI.Core.Data.KumikoQuery.SearchText.get -> string?
+KumikoUI.Core.Data.KumikoQuery.SearchText.init -> void
 KumikoUI.Core.Data.KumikoQuery.Sorts.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoSortDescriptor>!
 KumikoUI.Core.Data.KumikoQueryChangedEventArgs
 KumikoUI.Core.Data.KumikoQueryChangedEventArgs.Changes.get -> KumikoUI.Core.Data.KumikoQueryChanges
@@ -440,8 +445,10 @@ KumikoUI.Core.Data.KumikoQueryChangedEventArgs.KumikoQueryChangedEventArgs(Kumik
 KumikoUI.Core.Data.KumikoQueryChangedEventArgs.Query.get -> KumikoUI.Core.Data.KumikoQuery!
 KumikoUI.Core.Data.KumikoQueryChanges
 KumikoUI.Core.Data.KumikoQueryChanges.Filter = 2 -> KumikoUI.Core.Data.KumikoQueryChanges
+KumikoUI.Core.Data.KumikoQueryChanges.FilterExpression = 8 -> KumikoUI.Core.Data.KumikoQueryChanges
 KumikoUI.Core.Data.KumikoQueryChanges.Group = 4 -> KumikoUI.Core.Data.KumikoQueryChanges
 KumikoUI.Core.Data.KumikoQueryChanges.None = 0 -> KumikoUI.Core.Data.KumikoQueryChanges
+KumikoUI.Core.Data.KumikoQueryChanges.Search = 16 -> KumikoUI.Core.Data.KumikoQueryChanges
 KumikoUI.Core.Data.KumikoQueryChanges.Sort = 1 -> KumikoUI.Core.Data.KumikoQueryChanges
 KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs
 KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs.Count.get -> int
@@ -453,8 +460,10 @@ KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs.Start.get -> int
 KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.DistinctValues = 32 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.Filter = 2 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteCapabilities.FilterExpression = 64 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.Group = 4 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.None = 0 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteCapabilities.Search = 128 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.Sort = 1 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.Summaries = 8 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.TotalCount = 16 -> KumikoUI.Core.Data.KumikoRemoteCapabilities

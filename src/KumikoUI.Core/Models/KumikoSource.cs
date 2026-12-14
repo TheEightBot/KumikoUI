@@ -1890,7 +1890,7 @@ public sealed partial class KumikoSource : IDisposable
         RequestRebuild();
         foreach (var col in cleared)
             FilterChanged?.Invoke(this, new FilterChangedEventArgs(col, ActiveFilters));
-        NoteQueryChanged(KumikoQueryChanges.Filter);
+        NoteQueryChanged(KumikoQueryChanges.Filter | (oldExpression != null ? KumikoQueryChanges.FilterExpression : 0));
         if (oldExpression != null)
             FilterExpressionChanged?.Invoke(this, new KumikoFilterExpressionChangedEventArgs(oldExpression, null));
     }

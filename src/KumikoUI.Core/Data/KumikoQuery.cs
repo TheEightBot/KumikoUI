@@ -3,7 +3,7 @@ using KumikoUI.Core.Models;
 namespace KumikoUI.Core.Data;
 
 /// <summary>
-/// A snapshot of a grid's sort, filter and group state (#359): what a server needs to run the same query the grid
+/// A snapshot of a grid's sort, filter, search and group state (#359): what a server needs to run the same query the grid
 /// would run locally. <see cref="KumikoSource.GetQuery"/> takes one, <see cref="KumikoSource.QueryChanged"/> carries one,
 /// and every <see cref="KumikoRemoteRequest"/> is built around one.
 /// </summary>
@@ -47,8 +47,41 @@ public sealed class KumikoQuery
     /// <summary>The group levels, outermost first.</summary>
     public IReadOnlyList<GroupDescription> Groups { get; }
 
-    /// <summary>Whether the query has no sort, no filter and no grouping.</summary>
-    public bool IsEmpty => Sorts.Count == 0 && Filters.Count == 0 && Groups.Count == 0;
+    /// <summary>
+    /// The cross-column filter expression (<see cref="KumikoSource.SetFilterExpression"/>, a read-only copy), or null for
+    /// none. A row must pass it and every filter in <see cref="Filters"/>. Its conditions name columns by key: map a
+    /// <see cref="KumikoFilterExpression.ColumnKey"/> with <see cref="GetPropertyName"/>. A remote source receives it only
+    /// with <see cref="KumikoRemoteCapabilities.FilterExpression"/>.
+    /// </summary>
+    public KumikoFilterExpression? FilterExpression { get; init; }
+
+    /// <summary>
+    /// The text of a grid-wide search that hides rows (<see cref="KumikoSource.SearchText"/> while
+    /// <see cref="KumikoSource.SearchFiltersRows"/> is on), or null for none: only rows with a cell that contains it are
+    /// wanted. A search that only highlights its matches is not part of the query. A remote source receives it only with
+    /// <see cref="KumikoRemoteCapabilities.Search"/>.
+    /// </summary>
+    public string? SearchText { get; init; }
+
+    /// <summary>Whether the query has no sort, no filter, no search and no grouping.</summary>
+    public bool IsEmpty => Sorts.Count == 0 && Filters.Count == 0 && Groups.Count == 0 &&
+                           FilterExpression == null && SearchText == null;
+
+    /// <summary>The columns whose key is not their property name, by key (ordinal); null when there are none.</summary>
+    internal IReadOnlyDictionary<string, string>? PropertyNames { get; init; }
+
+    /// <summary>
+    /// The property a column key stands for: the <see cref="KumikoColumn.PropertyName"/> of the column with that
+    /// <see cref="KumikoColumn.Key"/>, or <paramref name="columnKey"/> itself when no such column has another name.
+    /// </summary>
+    /// <param name="columnKey">The key of a column, as in a <see cref="KumikoFilterExpression"/>.</param>
+    /// <returns>The property name.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="columnKey"/> is null.</exception>
+    public string GetPropertyName(string columnKey)
+    {
+        ArgumentNullException.ThrowIfNull(columnKey);
+        return PropertyNames != null && PropertyNames.TryGetValue(columnKey, out var name) ? name : columnKey;
+    }
 
     /// <summary>
     /// The active filter of the column whose property name (or key, for a column without one) is
@@ -68,7 +101,10 @@ public sealed class KumikoQuery
 
     /// <summary>A copy of this query without <paramref name="column"/>'s filter (for its own value list).</summary>
     internal KumikoQuery WithoutFilterOf(KumikoColumn column) =>
-        new(Sorts, Filters.Where(f => !ReferenceEquals(f.Column, column)), Groups);
+        new(Sorts, Filters.Where(f => !ReferenceEquals(f.Column, column)), Groups)
+        {
+            FilterExpression = FilterExpression, SearchText = SearchText, PropertyNames = PropertyNames,
+        };
 
     /// <summary>The name a query uses for a column: its property name, or its key when it has none, or "".</summary>
     internal static string PropertyNameOf(KumikoColumn column) =>
@@ -100,6 +136,12 @@ public enum KumikoQueryChanges
 
     /// <summary>The group descriptions.</summary>
     Group = 4,
+
+    /// <summary>The cross-column filter expression (<see cref="KumikoQuery.FilterExpression"/>).</summary>
+    FilterExpression = 8,
+
+    /// <summary>The search that hides rows (<see cref="KumikoQuery.SearchText"/>).</summary>
+    Search = 16,
 }
 
 /// <summary>The data of <see cref="KumikoSource.QueryChanged"/>: the new query and what changed in it (#359).</summary>

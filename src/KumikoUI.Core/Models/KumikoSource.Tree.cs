@@ -259,7 +259,7 @@ public partial class KumikoSource : IHierarchyHost
     /// <summary>Whether anything can hide a row: the predicate, a column filter, the search (in filter mode) or the filter expression.</summary>
     private bool HasRowFilter =>
         _filterPredicate != null || _columns.Any(c => c.ActiveFilter is { IsActive: true }) ||
-        _searchFiltersRows && _searchText.Length > 0 || CaptureFilterExpression(_comparer) != null;
+        SearchHidesLocalRows || CaptureFilterExpression(_comparer) != null;
 
     private KumikoHierarchySource.HostedBuild? CaptureTreeBuild(bool forWorker)
     {

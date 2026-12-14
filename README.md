@@ -1497,7 +1497,7 @@ kumiko.FilterExpressionChanged += (_, e) => Console.WriteLine(e.NewExpression is
 kumiko.FilterExpression = null; // or DataSource.ClearAllFilters(), which clears it with the column filters
 ```
 
-A condition names its column by `KumikoColumn.Key`, else `PropertyName` (as saved layouts do), and is evaluated by the column's type, with the operators and values of the filter popup's conditions; on a Boolean column it matches the cells equal to its `Value`. Columns are matched at every rebuild, so an expression set before the columns exist (generated ones, say) applies once they do; a condition on a column the grid does not have is inactive, and so is a group with no active conditions (an empty group keeps every row). The expression is not limited to columns that allow filtering. Unlike `SetFilter`, it is saved with the layout, it runs on the background worker for large sources, and only changes to the properties its columns read rebuild the view. Trees are at most `KumikoFilterExpression.MaxDepth` (16) levels deep. A drawn editor for expressions is planned; apps that filter on a server can read `FilterExpression` and translate it.
+A condition names its column by `KumikoColumn.Key`, else `PropertyName` (as saved layouts do), and is evaluated by the column's type, with the operators and values of the filter popup's conditions; on a Boolean column it matches the cells equal to its `Value`. Columns are matched at every rebuild, so an expression set before the columns exist (generated ones, say) applies once they do; a condition on a column the grid does not have is inactive, and so is a group with no active conditions (an empty group keeps every row). The expression is not limited to columns that allow filtering. Unlike `SetFilter`, it is saved with the layout, it runs on the background worker for large sources, and only changes to the properties its columns read rebuild the view. Trees are at most `KumikoFilterExpression.MaxDepth` (16) levels deep. With a `RemoteSource` or `VirtualSource` the server has to filter by it: give the source the `FilterExpression` capability and translate `KumikoQuery.FilterExpression` (`GetPropertyName` turns a column key into its property); without it, setting an expression throws. A drawn editor for expressions is planned.
 
 ### Keeping the view in the view model
 
@@ -1553,7 +1553,7 @@ public sealed class OrdersViewModel
 kumiko.SearchText = "oslo";          // highlight every matching cell
 kumiko.SearchFiltersRows = true;     // and hide the rows without one
 kumiko.FindNext();                   // the current cell moves to the next match (FindPrevious: back)
-int matches = kumiko.SearchMatchCount; // -1 while a large grid is still counting
+int matches = kumiko.SearchMatchCount; // -1 while a large grid is still counting, or a server has more rows
 kumiko.SearchChanged += (_, _) => Console.WriteLine($"{kumiko.SearchMatchCount} matches");
 
 kumiko.ShowSearchPanel();            // the drawn search box; Ctrl/Cmd+F opens it when AllowSearchPanel is true
@@ -3847,7 +3847,7 @@ rows the server returns. The server sorts, filters, groups and totals the whole 
 asked for.
 
 `KumikoRemoteSource` turns a lambda into a source. Each `KumikoRemoteRequest` carries the `Query` (`Sorts`,
-`Filters`, `Groups`), the window (`Skip`, `Take`) and what to return:
+`Filters`, `FilterExpression`, `SearchText`, `Groups`), the window (`Skip`, `Take`) and what to return:
 
 ```csharp
 var http = new HttpClient { BaseAddress = new Uri("https://example.com/") };
@@ -3884,13 +3884,18 @@ How it behaves:
 - **What runs where.** `Capabilities` says what the server does. The parts it does not do are done by the grid over the
   rows it received: a source with no capability still shows sorted, filtered and grouped rows, of the window only.
   With `Filter`, a filter predicate (`DataSource.SetFilter`) cannot be sent, so setting one throws; with `Group`, so
-  does a group description with a `KeySelector`. Column filters travel as the grid's own `FilterDescription` objects:
+  does a group description with a `KeySelector`. A [filter expression](#filter-expressions-across-columns) and a search that hides rows
+  (`SearchFiltersRows`) are never applied to the loaded window: with the `FilterExpression` and `Search` capabilities
+  they are sent as `Query.FilterExpression` and `Query.SearchText` and a change reloads. Without them setting an
+  expression throws, and the search only marks matches in the loaded rows. `SearchMatchCount` is -1 while the server has
+  rows that are not loaded. Column filters travel as the grid's own `FilterDescription` objects:
   map their `Column.PropertyName`, `SelectedValues` and conditions to the server's query.
 - **Items.** While `RemoteSource` is set the `ItemsSource` is kept aside and comes back when it is cleared. Incremental
   loading is off meanwhile. Selection and the current cell follow items, so they survive a reload only when the server
   returns the same instances. Editing writes to the item and requests nothing.
 - **Every request is a query.** For an app that loads its own data, `DataSource.QueryChanged` (with `GetQuery()`) is
-  the same hook without a remote source: raised once after a sort, filter or grouping change.
+  the same hook without a remote source: raised once after a sort, filter, filter expression, filtering search or
+  grouping change.
 
 ### Server totals and groups
 
@@ -4132,7 +4137,9 @@ then come with one request.
 - **Memory** holds `VirtualMaxCachedPages` pages; the ones not shown for the longest time are dropped and requested again
   when they come back.
 - **Sorting and filtering** are sent with the query, which drops the rows, the selection and the current cell and reads the
-  count again. Grouping is off. A filter predicate or a filter expression cannot be sent, so setting one throws.
+  count again. Grouping is off. A filter predicate cannot be sent, so
+  setting one throws; a filter expression or a search that hides rows is sent only through a `KumikoRemoteVirtualSource`
+  whose server has the `FilterExpression` or `Search` capability.
 - **Failures** raise `RangeLoadFailed` and are announced. The rows keep their placeholders until `InvalidateRange` or until
   the user scrolls back to them. A `Count` of 0 means that the row count could not be read; `DataSource.Refresh()` asks for
   it again.
