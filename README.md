@@ -469,6 +469,16 @@ kumiko.RowHeightResolver = (in KumikoRowHeightContext context) =>
 
 Rows are measured when they are first drawn, and the measured heights are kept per item, so sorting, filtering and grouping do not measure again. A row that has not been drawn yet is laid out at an estimate (the mean of the measured rows), so in `Auto` mode the scroll range settles as you scroll, while the rows on screen stay still. `ScrollToRow` and `ScrollToItem` to a row that was never drawn scroll at once and refine the offset on the next frame. A change an item reports through `PropertyChanged` re-measures its row; call `InvalidateRowHeight(item)` or `InvalidateRowHeights()` when the height depends on something the grid cannot see. The settings live on `KumikoStyle` (`RowHeightMode`, `MinRowHeight`, `MaxRowHeight`, `CellVerticalPadding`, `RowHeightResolver`), and the grid's properties survive a `Theme` or `GridStyle` change. A custom cell renderer takes part in `Auto` mode by implementing `IMeasurableCellRenderer`. The editor stays one line tall, drawn over the full height of the row.
 
+`DataSource.SetRowHeight(item, height)` gives one row a height of its own, in either mode, and it wins over the resolver. `null` gives the row its usual height again, and `ClearRowHeightOverrides()` does so for every row. The height stays within `MinRowHeight` and `MaxRowHeight` and is never less than a line of text. It is kept by item, so it survives sorting, filtering and grouping, until the item leaves the source.
+
+Set `AllowRowResize` to let the user do the same: drag the bottom edge of a row, or double-click it to fit the row to its content. A finger finds the edge only in the drag handle column (`ShowRowDragHandle`), because a drag on the cells scrolls. Dragging below the grid scrolls it while the row grows. Group headers and summary rows cannot be resized. `RowResized` reports each change once, when the user lets go:
+
+```csharp
+var heights = new Dictionary<int, float>();
+kumiko.AllowRowResize = true;
+kumiko.RowResized += (_, e) => heights[((Employee)e.DataItem).Id] = e.NewHeight; // save them under a key of the item
+```
+
 ### Time and date-time columns
 
 A `Time` column shows and edits a time of day: a `TimeOnly`, a `TimeSpan` of less than a day, or the time part of a `DateTime` (editing it changes the time and keeps the date). A `DateTime` column shows and edits a `DateTime` or `DateTimeOffset` with its time. Both are shown with `Format` (`t` and `g`, in the grid's culture, when it is not set), so a US grid reads 2:05 PM and a German one 14:05. A `TimeSpan` takes the time formats too (`t`, `HH:mm`, `h:mm tt`) as well as its own (`c`, `hh\:mm`).
@@ -693,13 +703,14 @@ await kumiko.AutoFitColumnsAsync(KumikoAutoFitScope.AllRows, cancellationToken: 
 
 ### Resizing and hover cursors
 
-Drag the right edge of a column header to resize the column, or double-click it to auto-fit the column to its header and its widest sampled cell (`AutoFitColumnRequested`, answered by `KumikoRenderer.AutoFitColumn`; see [Column sizing](#column-sizing) to fit every column in one call). The edge is a resize grip only when the column has `AllowResize` set (the default) and room to change (`MaxWidth` above `MinWidth`). `ColumnResized` reports a resize.
+Drag the right edge of a column header to resize the column, or double-click it to auto-fit the column to its header and its widest sampled cell (`AutoFitColumnRequested`, answered by `KumikoRenderer.AutoFitColumn`; see [Column sizing](#column-sizing) to fit every column in one call). The edge is a resize grip only when the column has `AllowResize` set (the default) and room to change (`MaxWidth` above `MinWidth`). `ColumnResized` reports a resize. The bottom edge of a row resizes the row when `AllowRowResize` is set ([Row height](#row-height)).
 
 With a mouse, the cursor shows what a click does:
 
 | Over | Cursor |
 |---|---|
 | A column resize grip, and for the whole of a resize drag | Left-right resize |
+| The bottom edge of a row with `AllowRowResize`, and for the whole of that drag | Up-down resize |
 | A filter icon, a group chevron, a grouping chip or its remove button, the row drag handle, an editable check box, an enabled action button | Hand |
 | Anything else | Arrow |
 
@@ -2314,6 +2325,8 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `MinRowHeight`, `MaxRowHeight` | `float?` | null | `Auto` mode: the shortest (null: `RowHeight`) and tallest (null: no limit) a data row is |
 | `CellVerticalPadding` | `float` | 6 | `Auto` mode: space above and below a row's tallest cell |
 | `RowHeightResolver` | `KumikoRowHeightResolver?` | null | Sets or adjusts a data row's height in either mode |
+| `AllowRowResize` | `bool` | false | Drag the bottom edge of a row to resize it (also the grid's `AllowRowResize`) |
+| `RowResizeGripHeight`, `TouchRowResizeGripHeight` | `float` | 8, 20 | Height of that edge's grip for a mouse or pen, and for a finger |
 
 | Colors | Type | Light | Meaning |
 |---|---|---|---|
@@ -2509,6 +2522,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `ShowVerticalGridLines` | `bool?` | null (style: on) | Lines between columns. |
 | `AlternateRowBackground` | `Color?` | null (style) | Color of alternate rows; setting it also turns shading on. |
 | `AllowRowDragDrop` | `bool?` | null (style: off) | Drag a row from any cell. |
+| `AllowRowResize` | `bool?` | null (style: off) | Drag the bottom edge of a row to resize it ([Row height](#row-height)). |
 | `ShowRowDragHandle` | `bool?` | null (style: off) | Drag handle on each row. |
 | `ShowEmptyView` | `bool?` | null (style: on) | Draw the empty-state message while the view has no rows ([Empty View](#empty-view)). |
 | `EmptyViewText` | `string?` | null (strings) | Replaces `KumikoStrings.EmptyViewNoItems` and `EmptyViewNoMatches`. |
@@ -2558,7 +2572,7 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 
 ### Events
 
-`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `SelectionChanged`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
+`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterValuesLoading`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `RowResized`, `ColumnReordered`, `ColumnResized`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `SelectionChanged`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
 
 `DataSource.ViewChanged` reports every change of the view once, with its kind (`Redraw`, `Rebuild`, `Insert`, `Remove`); `MapRow(oldRow)` follows a row from before the change to after it, and `GetViewRow(item)` finds an item's row.
 
@@ -2681,7 +2695,7 @@ The texts come from `KumikoStrings` (`RowMenuCopy`, `RowMenuCopyWithHeaders`, `R
 
 From highest to lowest: the explicit properties below, together with `RowHeight` and `HeaderHeight`; then whichever of `Theme` or `GridStyle` was assigned last; then the system theme, while `FollowSystemTheme` is on. The order of attributes in XAML does not matter. Assigning `GridStyle` or `ScrollSettings` null resets it to the preset or the default settings.
 
-`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `ShowRowDragHandle` and `ShowEmptyView` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
+`ShowHorizontalGridLines`, `ShowVerticalGridLines`, `AlternateRowBackground`, `AllowRowDragDrop`, `AllowRowResize`, `ShowRowDragHandle` and `ShowEmptyView` are nullable. Null leaves the value to `GridStyle` and `Theme`; a value overrides it. Setting one writes it into the current style immediately, and assigning `GridStyle` or `Theme` afterwards re-applies every explicit value to the new style, so an explicit property wins over the theme in either order. Setting a property back to null stops overriding but doesn't restore the earlier value until the next style or theme assignment. `VerticalScrollBarVisibility` and `HorizontalScrollBarVisibility` are not nullable (default `Auto`); once set, they override the style the same way.
 
 ### Repainting
 
@@ -3674,7 +3688,7 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **All Components** | Every column type, frozen columns and rows, edit triggers, selection modes, summaries, adding and removing rows, theme switching, built-in or Material Icons glyphs |
 | **Grouping** | Nested groups, the grouping panel, filter popups, group summaries |
 | **Large Data** | 100,000 rows, load timings and the frame-time overlay switch |
-| **Wrapped Text** | 100,000 rows with two wrapping columns in `RowHeightMode="Auto"`, `MaxRowHeight`, a `RowHeightResolver` and a jump to a row far down, with the frame-time overlay |
+| **Wrapped Text** | 100,000 rows with two wrapping columns in `RowHeightMode="Auto"`, `MaxRowHeight`, a `RowHeightResolver`, rows that can be resized and a jump to a row far down, with the frame-time overlay |
 | **Theming** | Light, Dark and HighContrast, and custom colors |
 | **MVVM Actions** | Action button columns bound to view model commands, per-column `EditTriggers`, MVVM selection |
 | **Custom Fonts** | Japanese headers with Noto Sans JP, and icon columns with Material Icons |

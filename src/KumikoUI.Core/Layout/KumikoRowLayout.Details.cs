@@ -9,7 +9,8 @@ namespace KumikoUI.Core.Layout;
 internal sealed partial class KumikoRowLayout
 {
     // The first visible scrolling row as the last frame drew it, and how far it was scrolled. A panel that opens or
-    // closes above it changes the content height there: the next frame puts the row back (see TakeDetailsAnchor).
+    // closes above it, or a row there that is given a height (#403), changes the content height: the next frame puts the
+    // row back (see TakeDetailsAnchor).
     private int _anchorRow = -1;
     private float _anchorDelta, _anchorOffset;
     private bool _anchorMoved;
@@ -46,24 +47,32 @@ internal sealed partial class KumikoRowLayout
         return _items.TryGetValue(item, out var entry) && entry.Panel > 0 ? entry.Panel : details.ClampHeight(details.Height);
     }
 
-    /// <summary>The height of a data row from what is known of its item: 0 when it is not measured and shows no panel.</summary>
+    /// <summary>
+    /// The height of a data row from what is known of its item: 0 when it is not measured, shows no panel and was given no
+    /// height.
+    /// </summary>
     private float KnownHeight(object item, KumikoRowDetails? openDetails, out int stamp)
     {
         stamp = 0;
         bool open = openDetails != null && openDetails.ShowsPanel(item);
         bool uniform = IsBaseUniform; // the estimate is the height of the cells, always
-        if (!open && uniform) return 0f;
+        bool given = _source!.TryGetRowHeightOverride(item, out float height);
+        if (!open && !given && uniform) return 0f;
         float cells = 0f;
         if (_items.TryGetValue(item, out var entry))
         {
             stamp = entry.Stamp;
             if (!uniform) cells = entry.Height;
         }
+        if (given) cells = RowResizeGeometry.Clamp(height, _style!);
         return open ? (cells > 0 ? cells : _estimate) + PanelHeight(openDetails!, item) : cells;
     }
 
-    /// <summary>The details of <paramref name="item"/>, shown by <paramref name="row"/> (-1 for none), opened or closed.</summary>
-    internal void OnDetailsChanged(object item, int row)
+    /// <summary>
+    /// The details of <paramref name="item"/>, shown by <paramref name="row"/> (-1 for none), opened or closed, or the row was
+    /// given another height (#403).
+    /// </summary>
+    internal void OnItemHeightChanged(object item, int row)
     {
         MarkAnchorMoved();
         _version++;
@@ -74,8 +83,11 @@ internal sealed partial class KumikoRowLayout
         SetRowHeight(row, KnownHeight(item, _source!.RowDetailsOrNull, out _));
     }
 
-    /// <summary>Several panels changed, or an option their heights depend on: read every row again before the next query.</summary>
-    internal void OnDetailsReset()
+    /// <summary>
+    /// Several rows changed (panels, or heights that were set), or an option their heights depend on: read every row again
+    /// before the next query.
+    /// </summary>
+    internal void OnHeightsReset()
     {
         MarkAnchorMoved();
         InvalidateAll();
@@ -102,11 +114,6 @@ internal sealed partial class KumikoRowLayout
     internal void RememberAnchor(float offsetY, KumikoStyle style)
     {
         _anchorMoved = false;
-        if (_source?.RowDetailsOrNull is not { IsEnabled: true })
-        {
-            _anchorRow = -1;
-            return;
-        }
         _anchorRow = GetScrollRowAt(offsetY, style);
         _anchorDelta = offsetY - GetScrollTop(_anchorRow, style);
         _anchorOffset = offsetY;
@@ -121,8 +128,8 @@ internal sealed partial class KumikoRowLayout
     }
 
     /// <summary>
-    /// The offset that keeps the rows on screen still after panels opened or closed since the last frame: the first
-    /// visible row of that frame where it was (at the top when its panel, scrolled halfway, closed). False when no
+    /// The offset that keeps the rows on screen still after panels opened or closed, or rows were given heights, since the
+    /// last frame: the first visible row of that frame where it was (at the top when its panel, scrolled halfway, closed). False when no
     /// panel changed, the grid was scrolled since, or the view changed.
     /// </summary>
     internal bool TakeDetailsAnchor(float offsetY, KumikoStyle style, out float offset)

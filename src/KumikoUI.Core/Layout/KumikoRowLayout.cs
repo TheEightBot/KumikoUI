@@ -128,11 +128,12 @@ internal sealed partial class KumikoRowLayout
 
     /// <summary>
     /// Whether every row is <see cref="KumikoStyle.RowHeight"/> tall for <paramref name="style"/>:
-    /// <see cref="KumikoRowHeightMode.Fixed"/> with no <see cref="KumikoStyle.RowHeightResolver"/> and no open details
-    /// panel (or no source).
+    /// <see cref="KumikoRowHeightMode.Fixed"/> with no <see cref="KumikoStyle.RowHeightResolver"/>, no open details
+    /// panel and no row that was given a height (or no source).
     /// </summary>
     public bool IsUniform(KumikoStyle style) =>
-        _source == null || (style.RowHeightMode == KumikoRowHeightMode.Fixed && style.RowHeightResolver == null && !HasPanels);
+        _source == null || (style.RowHeightMode == KumikoRowHeightMode.Fixed && style.RowHeightResolver == null && !HasPanels &&
+                            !_source.HasRowHeightOverrides);
 
     /// <summary>The rows at the top that do not scroll, pinned and frozen (<see cref="KumikoSource.FixedTopRowCount"/>).</summary>
     public int FrozenRowCount => _source?.FixedTopRowCount ?? 0;
@@ -507,9 +508,9 @@ internal sealed partial class KumikoRowLayout
         if ((uint)row >= (uint)_count) return true;
         int stamp = _stamps[row];
         if (stamp == NonDataRow) return true;
-        // Only the rows that show a panel differ from the others: the rest is never measured
+        // Only the rows that show a panel or were given a height differ from the others: the rest is never measured
         if (IsBaseUniform && _heights[row] <= 0 && !(HasPanels && _source!.RowDetails.ShowsPanel(_source.GetItem(row))))
-            return true;
+            return true; // a row that was given a height never has 0 here
         if (stamp != _stamp) return false;
         if (_checked[row] != _dirtyGeneration)
         {

@@ -4,6 +4,8 @@ KumikoUI.Maui.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Maui.KumikoDataGrid.AllowDeleting.set -> void
 KumikoUI.Maui.KumikoDataGrid.AllowMultipleRowDetails.get -> bool
 KumikoUI.Maui.KumikoDataGrid.AllowMultipleRowDetails.set -> void
+KumikoUI.Maui.KumikoDataGrid.AllowRowResize.get -> bool?
+KumikoUI.Maui.KumikoDataGrid.AllowRowResize.set -> void
 KumikoUI.Maui.KumikoDataGrid.AllowSearchPanel.get -> bool
 KumikoUI.Maui.KumikoDataGrid.AllowSearchPanel.set -> void
 KumikoUI.Maui.KumikoDataGrid.AllowSwiping.get -> bool
@@ -171,6 +173,7 @@ KumikoUI.Maui.KumikoDataGrid.RowHeightResolver.get -> KumikoUI.Core.Models.Kumik
 KumikoUI.Maui.KumikoDataGrid.RowHeightResolver.set -> void
 KumikoUI.Maui.KumikoDataGrid.RowMenuItems.get -> System.Collections.ObjectModel.ObservableCollection<KumikoUI.Maui.MauiRowMenuItem!>!
 KumikoUI.Maui.KumikoDataGrid.RowMenuOpening -> System.EventHandler<KumikoUI.Core.Components.KumikoRowMenuOpeningEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.RowResized -> System.EventHandler<KumikoUI.Core.Input.KumikoRowResizedEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.RowsDeleted -> System.EventHandler<KumikoUI.Core.Input.KumikoRowsDeletedEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.RowsDeleting -> System.EventHandler<KumikoUI.Core.Input.KumikoRowsDeletingEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.RowsDeletingCommand.get -> System.Windows.Input.ICommand?
@@ -228,6 +231,7 @@ KumikoUI.Maui.MauiRowMenuItem.Text.get -> string!
 KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowDeletingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowMultipleRowDetailsProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.AllowRowResizeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowSwipingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AnnotationValidationProperty -> Microsoft.Maui.Controls.BindableProperty!

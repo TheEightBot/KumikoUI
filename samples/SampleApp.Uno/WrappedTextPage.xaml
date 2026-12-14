@@ -39,6 +39,7 @@
                                Grid.Row="2"
                                RowHeightMode="Auto"
                                CellVerticalPadding="6"
+                               AllowRowResize="True"
                                ShowFrameStats="True"
                                AllowSorting="True"
                                GridDescription="Notes with wrapped text and rows sized to their content">

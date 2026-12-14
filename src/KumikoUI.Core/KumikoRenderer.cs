@@ -223,6 +223,38 @@ public sealed partial class KumikoRenderer : IDisposable
         return width;
     }
 
+    /// <summary>
+    /// The height the content of a data row needs, as <see cref="KumikoRowHeightMode.Auto"/> measures it, whatever the
+    /// mode: for a double-click on the row's resize grip
+    /// (<see cref="Input.KumikoInputController.AutoFitRowRequested"/>).
+    /// </summary>
+    /// <param name="row">The row in the current view; not a group header or summary row.</param>
+    /// <param name="dataSource">The source.</param>
+    /// <param name="measuringContext">Measures the cell text; the caller owns and disposes it.</param>
+    /// <param name="style">The grid style.</param>
+    /// <returns>The height, within <see cref="KumikoStyle.MinRowHeight"/> and <see cref="KumikoStyle.MaxRowHeight"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="row"/> is not a data row.</exception>
+    public float MeasureRowContentHeight(int row, KumikoSource dataSource, IDrawingContext measuringContext, KumikoStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(dataSource);
+        ArgumentNullException.ThrowIfNull(measuringContext);
+        ArgumentNullException.ThrowIfNull(style);
+        if (row < 0 || row >= dataSource.RowCount || dataSource.IsNonDataRow(row))
+            throw new ArgumentOutOfRangeException(nameof(row), row, "The row must be a data row.");
+
+        _paintCache.Update(style);
+        var measurer = _rowMeasurer ??= new RowMeasurer(this);
+        measurer.Begin(measuringContext, dataSource, style, 0f, 0f);
+        try
+        {
+            return measurer.MeasureContentHeight(row, dataSource.GetItem(row));
+        }
+        finally
+        {
+            measurer.End();
+        }
+    }
+
     /// <summary>Render the full grid given the current state.</summary>
     public void Render(
         IDrawingContext ctx,

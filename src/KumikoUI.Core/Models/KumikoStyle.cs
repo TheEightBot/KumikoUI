@@ -415,6 +415,24 @@ public sealed partial class KumikoStyle
     public float TouchColumnResizeGripWidth { get; set => Set(ref field, value); } = 24f;
 
     /// <summary>
+    /// Whether the user can resize a data row by dragging its bottom edge, and fit it to its content with a double-click
+    /// there. The heights are kept by item (<see cref="KumikoSource.SetRowHeight"/>). Default: false.
+    /// </summary>
+    public bool AllowRowResize { get; set => Set(ref field, value); }
+
+    /// <summary>
+    /// Height in pixels of a row's resize grip for a mouse or a pen: the band centered on the row's bottom edge, along the
+    /// whole row. Each half takes at most a third of the row. Default: 8.
+    /// </summary>
+    public float RowResizeGripHeight { get; set => Set(ref field, value); } = 8f;
+
+    /// <summary>
+    /// Height in pixels of a row's resize grip for a finger. It is only in the drag handle column
+    /// (<see cref="ShowRowDragHandle"/>), because a finger that moves on a cell scrolls. Default: 20.
+    /// </summary>
+    public float TouchRowResizeGripHeight { get; set => Set(ref field, value); } = 20f;
+
+    /// <summary>
     /// Color laid over what the mouse or pen hovers when a click acts on it: a sortable column header, a filter
     /// icon, a grouping panel chip or its remove button, a group header's chevron, a Boolean cell's check box and an
     /// enabled action button. Translucent, so it darkens (or, in the Dark theme, lightens) whatever is under it.

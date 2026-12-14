@@ -23,7 +23,7 @@ namespace KumikoUI.Maui;
 /// <item><b>Mac Catalyst</b>: SKCanvasView reports touches only, so a <c>UIHoverGestureRecognizer</c> on the
 /// grid's platform view sends <see cref="InputAction.Hover"/> and <see cref="InputAction.Exited"/>. The cursor
 /// is AppKit's <c>NSCursor</c>, reached through the Objective-C runtime (<c>objc_msgSend</c> with plain
-/// handles, so trimming and Native AOT safe): UIKit's pointer styles have no left-right resize cursor.
+/// handles, so trimming and Native AOT safe): UIKit's pointer styles have no resize cursors.
 /// Because UIKit may restore the arrow as the pointer moves, a non-default cursor is set again on every
 /// hover and drag move.</item>
 /// <item><b>iPad</b>: the same hover recognizer reports a trackpad or mouse pointer, which gets the hover
@@ -96,6 +96,7 @@ internal sealed partial class KumikoControlHost
     private static readonly IntPtr s_selArrow = Selector.GetHandle("arrowCursor");
     private static readonly IntPtr s_selPointingHand = Selector.GetHandle("pointingHandCursor");
     private static readonly IntPtr s_selResizeLeftRight = Selector.GetHandle("resizeLeftRightCursor");
+    private static readonly IntPtr s_selResizeUpDown = Selector.GetHandle("resizeUpDownCursor");
 
     [DllImport(Constants.ObjectiveCLibrary, EntryPoint = "objc_msgSend")]
     private static extern IntPtr IntPtr_objc_msgSend(IntPtr receiver, IntPtr selector);
@@ -109,6 +110,7 @@ internal sealed partial class KumikoControlHost
         var shape = cursor switch
         {
             KumikoCursor.ResizeHorizontal => s_selResizeLeftRight,
+            KumikoCursor.ResizeVertical => s_selResizeUpDown,
             KumikoCursor.Hand => s_selPointingHand,
             _ => s_selArrow,
         };
@@ -126,7 +128,7 @@ internal sealed partial class KumikoControlHost
     // through reflection. typeof(...).GetProperty with constant arguments is understood by the trimmer.
     private static readonly PropertyInfo? s_protectedCursor = typeof(Microsoft.UI.Xaml.UIElement).GetProperty(
         "ProtectedCursor", BindingFlags.Instance | BindingFlags.NonPublic);
-    private static InputCursor? s_resizeCursor, s_handCursor, s_arrowCursor;
+    private static InputCursor? s_resizeCursor, s_resizeVerticalCursor, s_handCursor, s_arrowCursor;
 
     private void ApplyPlatformCursor(KumikoCursor cursor)
     {
@@ -135,6 +137,7 @@ internal sealed partial class KumikoControlHost
         InputCursor value = cursor switch
         {
             KumikoCursor.ResizeHorizontal => s_resizeCursor ??= InputSystemCursor.Create(InputSystemCursorShape.SizeWestEast),
+            KumikoCursor.ResizeVertical => s_resizeVerticalCursor ??= InputSystemCursor.Create(InputSystemCursorShape.SizeNorthSouth),
             KumikoCursor.Hand => s_handCursor ??= InputSystemCursor.Create(InputSystemCursorShape.Hand),
             _ => s_arrowCursor ??= InputSystemCursor.Create(InputSystemCursorShape.Arrow),
         };

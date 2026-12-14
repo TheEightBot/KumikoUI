@@ -18,14 +18,14 @@ public partial class KumikoSource
     internal void OnRowDetailsChanged(object item, int row)
     {
         // Before anything asked for geometry there is nothing to update
-        _rowLayout?.OnDetailsChanged(item, row >= 0 ? row : IndexOfItem(item));
+        _rowLayout?.OnItemHeightChanged(item, row >= 0 ? row : IndexOfItem(item));
         NotifyRedraw();
     }
 
     /// <summary>Several panels opened or closed, or what their heights depend on changed.</summary>
     internal void OnRowDetailsHeightsChanged()
     {
-        _rowLayout?.OnDetailsReset();
+        _rowLayout?.OnHeightsReset();
         NotifyRedraw();
     }
 

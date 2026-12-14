@@ -25,6 +25,9 @@ public sealed class KumikoStyleOptions
     /// <summary>Whether a row can be dragged from any cell (<see cref="KumikoStyle.AllowRowDragDrop"/>).</summary>
     public bool? AllowRowDragDrop { get; set; }
 
+    /// <summary>Whether the bottom edge of a row resizes it (<see cref="KumikoStyle.AllowRowResize"/>).</summary>
+    public bool? AllowRowResize { get; set; }
+
     /// <summary>Whether each row shows a drag handle (<see cref="KumikoStyle.ShowRowDragHandle"/>).</summary>
     public bool? ShowRowDragHandle { get; set; }
 
@@ -46,7 +49,7 @@ public sealed class KumikoStyleOptions
     /// <summary>True when at least one setting is set.</summary>
     public bool HasOverrides =>
         RowHeight.HasValue || HeaderHeight.HasValue || ShowHorizontalGridLines.HasValue || ShowVerticalGridLines.HasValue ||
-        AllowRowDragDrop.HasValue || ShowRowDragHandle.HasValue || AlternateRowBackground.HasValue ||
+        AllowRowDragDrop.HasValue || AllowRowResize.HasValue || ShowRowDragHandle.HasValue || AlternateRowBackground.HasValue ||
         VerticalScrollBarVisibility.HasValue || HorizontalScrollBarVisibility.HasValue || ShowEmptyView.HasValue;
 
     /// <summary>Write every setting that is set into <paramref name="style"/>; unset ones leave it untouched.</summary>
@@ -59,6 +62,7 @@ public sealed class KumikoStyleOptions
         if (ShowHorizontalGridLines is { } horizontal) style.ShowHorizontalGridLines = horizontal;
         if (ShowVerticalGridLines is { } vertical) style.ShowVerticalGridLines = vertical;
         if (AllowRowDragDrop is { } allowDrag) style.AllowRowDragDrop = allowDrag;
+        if (AllowRowResize is { } allowResize) style.AllowRowResize = allowResize;
         if (ShowRowDragHandle is { } handle) style.ShowRowDragHandle = handle;
         if (AlternateRowBackground is { } alternate)
         {

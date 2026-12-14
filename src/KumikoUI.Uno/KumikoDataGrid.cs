@@ -124,6 +124,7 @@ public partial class KumikoDataGrid : UserControl
         _inputController.NeedsRedraw += OnInputControllerNeedsRedraw;
         _inputController.ColumnReordered += OnColumnReordered;
         _inputController.AutoFitColumnRequested += OnAutoFitColumnRequested;
+        _inputController.AutoFitRowRequested += OnAutoFitRowRequested;
         _inputController.FilterPopupOpened += OnFilterPopupOpened;
         _inputController.FilterPopupClosed += OnFilterPopupClosed;
         InitializeColumnMenu(); // KumikoDataGrid.ColumnMenu.cs

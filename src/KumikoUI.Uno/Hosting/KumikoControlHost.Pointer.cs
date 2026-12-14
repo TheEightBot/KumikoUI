@@ -227,12 +227,13 @@ internal sealed partial class KumikoControlHost
     // InputSystemCursor instances are cached: the engine reports a cursor only on a change, but a cursor object per
     // change would still be churn. Created lazily on the UI thread, where cursors are set. UIElement.ProtectedCursor is
     // protected, so the owner applies the cursor to itself.
-    private InputCursor? _resizeCursor, _handCursor, _arrowCursor;
+    private InputCursor? _resizeCursor, _resizeVerticalCursor, _handCursor, _arrowCursor;
 
     /// <summary>The platform cursor for <paramref name="cursor"/>, cached.</summary>
     private InputCursor ToInputCursor(KumikoCursor cursor) => cursor switch
     {
         KumikoCursor.ResizeHorizontal => _resizeCursor ??= InputSystemCursor.Create(InputSystemCursorShape.SizeWestEast),
+        KumikoCursor.ResizeVertical => _resizeVerticalCursor ??= InputSystemCursor.Create(InputSystemCursorShape.SizeNorthSouth),
         KumikoCursor.Hand => _handCursor ??= InputSystemCursor.Create(InputSystemCursorShape.Hand),
         _ => _arrowCursor ??= InputSystemCursor.Create(InputSystemCursorShape.Arrow),
     };

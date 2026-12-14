@@ -212,6 +212,7 @@ public sealed partial class KumikoRenderer
         private float ComputeRowHeight(int row, object item)
         {
             var style = _style!;
+            if (_source!.TryGetRowHeightOverride(item, out float given)) return RowResizeGeometry.Clamp(given, style); // #403
             if (style.RowHeightResolver is { } resolver)
             {
                 var context = new KumikoRowHeightContext(item, row, style.RowHeightMode, style.RowHeight, this);

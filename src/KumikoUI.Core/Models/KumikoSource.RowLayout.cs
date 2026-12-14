@@ -51,14 +51,11 @@ public partial class KumikoSource
     private void OnRowLayoutCollectionChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs e,
         bool incremental, int viewIndex, int count, bool rowsChanged)
     {
-        if (_rowDetails is { } details)
-        {
-            if (e.Action is System.Collections.Specialized.NotifyCollectionChangedAction.Remove
-                or System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
-                details.Forget(e.OldItems);
-            else if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
-                details.ForgetMissing(_sourceItems);
-        }
+        if (e.Action is System.Collections.Specialized.NotifyCollectionChangedAction.Remove
+            or System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
+            ForgetRowStateOf(e.OldItems);
+        else if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
+            ForgetRowStateOfMissingItems();
         var layout = _rowLayout;
         if (layout == null) return;
         if (e.Action is System.Collections.Specialized.NotifyCollectionChangedAction.Remove

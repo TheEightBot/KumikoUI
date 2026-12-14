@@ -17,4 +17,7 @@ public enum KumikoCursor
     /// chip, the row drag handle, an editable check box or an enabled action button.
     /// </summary>
     Hand,
+
+    /// <summary>An up-down resize cursor: over the bottom edge of a row that can be resized, and for the whole of that drag.</summary>
+    ResizeVertical,
 }

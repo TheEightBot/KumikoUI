@@ -62,5 +62,7 @@ public enum HitRegion
     /// The details panel below the cells of a row (#341); the hit's row index is that row, and
     /// <see cref="KumikoHitTestResult.DetailsBounds"/> is the panel.
     /// </summary>
-    RowDetails
+    RowDetails,
+    /// <summary>The bottom edge of a data row, where a drag resizes it (<see cref="Models.KumikoStyle.AllowRowResize"/>, #403).</summary>
+    RowResizeGrip
 }

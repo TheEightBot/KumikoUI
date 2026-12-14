@@ -80,7 +80,7 @@ public sealed class KumikoHitTester
         ScrollState scroll, KumikoStyle style,
         IReadOnlyList<KumikoColumn> columns, int totalRows,
         KumikoSource? dataSource = null,
-        KumikoPointerDeviceType deviceType = KumikoPointerDeviceType.Mouse)
+        KumikoPointerDeviceType deviceType = KumikoPointerDeviceType.Mouse, bool rowGrips = true)
     {
         // Pinned bottom summary footer first: it is drawn last, at the bottom of the viewport, over the
         // scrolling rows — and over the header and grouping panel when the viewport is short — so a
@@ -232,6 +232,16 @@ public sealed class KumikoHitTester
             {
                 Region = HitRegion.SwipeItem, RowIndex = Swipe.Row, SwipeItemIndex = swipeItem,
                 ContentX = effectiveContentX, ContentY = contentY,
+            };
+        }
+
+        // The bottom edge of a data row (#403), which reaches a little into the row below
+        if (rowGrips && style.AllowRowResize && dataSource != null &&
+            RowResizeGeometry.GripRowAt(viewportX, adjustedY, dataAreaTop, scroll, style, dataSource, deviceType) is var gripRow and >= 0)
+        {
+            return new KumikoHitInfo
+            {
+                Region = HitRegion.RowResizeGrip, RowIndex = gripRow, ContentX = effectiveContentX, ContentY = contentY,
             };
         }
 

@@ -39,6 +39,7 @@ The grid reads one pointer at a time (the stale pointer row above), and that is 
 | What | Mouse or pen | Finger | Notes |
 |---|---|---|---|
 | Column resize grip | 12 px (`KumikoStyle.ColumnResizeGripWidth`) | 24 px (`KumikoStyle.TouchColumnResizeGripWidth`) | Centered on the column's right header edge; each half reaches at most a quarter of the column on that side for a mouse or pen (at least 3 px), a fifth for a finger (at least 8 px). A double click on it auto-fits the column. |
+| Row resize grip (`AllowRowResize`) | 8 px (`KumikoStyle.RowResizeGripHeight`) | 20 px (`KumikoStyle.TouchRowResizeGripHeight`), in the drag handle column only | Centered on the bottom edge of the row's cells; each half reaches at most a third of the row. A double click on it fits the row to its content. |
 | Filter icon | 10 px icon + 5 px each side | + 11 px each side (32 px) | The margin stops at the resize grip, but the icon itself wins over a finger's wide grip that reaches over it. Drawn left of the sort arrow on a sorted column. |
 | Group header chevron | its pill + `CellPadding` after it | + `CellPadding` before and twice after | The whole group header row toggles the group too; the chevron gets the hand cursor and the hover highlight. |
 | Grouping panel chip | the chip as drawn, + 2 px each side | as tall as the panel | Measured by the renderer while drawing (`KumikoRenderer.InputController`). Its right end (the remove button and its padding, about 25 px) removes the grouping. |

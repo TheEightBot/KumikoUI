@@ -114,6 +114,17 @@ public class RenderAllocationTests
         Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
 
+    [Fact]
+    public void SteadyState_ResizedRows_AllocateNothing()
+    {
+        var grid = CreateGrid(featured: false); // #403
+        grid.Style.AllowRowResize = true;
+        grid.Source.SetRowHeight(grid.Source.GetItem(1), 60);
+        grid.Source.SetRowHeight(grid.Source.GetItem(3), 25);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
     private sealed class BadgeGroupHeaderRenderer : IGroupHeaderRenderer
     {
         private readonly KumikoPaint _badge = new() { Color = new KumikoColor(30, 120, 220) };

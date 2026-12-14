@@ -667,7 +667,7 @@ public sealed partial class KumikoSource : IDisposable
 
         // Drop the display text of the previous items (and the references to them)
         InvalidateCellText();
-        _rowDetails?.ForgetMissing(_sourceItems);
+        ForgetRowStateOfMissingItems();
         _rowLayout?.Clear();
         // Cold path (items replaced), so LINQ is fine here.
         foreach (var col in _columns.Where(c => ReferenceEquals(c.TextCache?.Owner, this)))
@@ -766,7 +766,7 @@ public sealed partial class KumikoSource : IDisposable
         CancelBackgroundRebuild();
         _spareItems = null;
         ReleasePins();
-        _rowDetails?.ForgetAll();
+        ForgetAllRowState();
         RebuildCore();
         _view.TableAggregates.Clear(); // drop the row values they hold
         CompleteViewUpdate();
