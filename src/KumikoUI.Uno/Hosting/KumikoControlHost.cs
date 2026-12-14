@@ -280,8 +280,8 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
         {
             try
             {
-                var view = Windows.ApplicationModel.DataTransfer.Clipboard.GetContent();
-                return view.Contains(StandardDataFormats.Text) ? await view.GetTextAsync() : null;
+                DataPackageView? view = Windows.ApplicationModel.DataTransfer.Clipboard.GetContent(); // null on a head without a clipboard
+                return view?.Contains(StandardDataFormats.Text) == true ? await view.GetTextAsync() : null;
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or TaskCanceledException)
             {
