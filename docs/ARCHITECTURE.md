@@ -232,6 +232,9 @@ The platform input mechanisms converge on the same Core types: command keys beco
 
 Core's `KumikoKeyboardAvoidance` computes how much of the grid an on-screen keyboard covers; both hosts feed it and set `ScrollState.BottomInset`.
 
+### Content Zoom
+The grid's `ZoomFactor` (#412) is a view transform in `KumikoGridEngine`: the frame is drawn through one `IVectorDrawingContext.Scale` in a viewport of the control's size divided by the factor, and pointer positions are divided by it on the way in. The renderer, the input controller, hit testing and the text and layout caches work in unzoomed grid units and do not know about it. A host converts only what it measures in its own units: the native text input it lays over an editor, the part an on-screen keyboard covers, and an anchor passed to the column chooser.
+
 ### Virtual Scrolling
 Only visible rows and columns are computed and drawn. `KumikoLayoutEngine.GetVisibleRowRangeWithOffset` gives the row range from the scroll offset, the row layout, header, summaries and frozen rows; the `PopulateVisible*` methods give the column ranges per pane.
 

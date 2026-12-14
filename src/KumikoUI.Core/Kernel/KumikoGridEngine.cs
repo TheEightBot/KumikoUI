@@ -18,7 +18,7 @@ namespace KumikoUI.Core.Kernel;
 /// <see cref="KumikoInputController.EditSession"/>, when not already set), and subscribes to their events only while
 /// attached, so a detached engine roots no host.
 /// </remarks>
-public sealed class KumikoGridEngine : IKumikoControlEngine
+public sealed partial class KumikoGridEngine : IKumikoControlEngine
 {
     private readonly EventHandler _onRedraw;
     private readonly EventHandler _onKeyboardFocus;
@@ -83,6 +83,7 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
         _onHaptic = (_, e) => _host?.PerformHaptic(e.Kind);
         _onBeginEdit = (_, _) => SyncTextInput();
         _onEndEdit = (_, _) => SyncTextInput();
+        inputController.ZoomChanged += (_, _) => OnZoomChanged(); // KumikoGridEngine.Zoom.cs
     }
 
     /// <summary>The renderer that draws the grid.</summary>
@@ -94,7 +95,10 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     /// <summary>The rows and columns shown.</summary>
     public KumikoSource Source { get; }
 
-    /// <summary>The scroll offsets and extents; its viewport is set to the control's size on every frame.</summary>
+    /// <summary>
+    /// The scroll offsets and extents; its viewport is set on every frame to the control's size divided by
+    /// <see cref="KumikoInputController.ZoomFactor"/>.
+    /// </summary>
     public ScrollState Scroll { get; }
 
     /// <summary>The selection.</summary>
@@ -210,13 +214,13 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public void Render(IDrawingContext context, float width, float height)
     {
         ArgumentNullException.ThrowIfNull(context);
-        Scroll.ViewportWidth = width;
-        Scroll.ViewportHeight = height;
+        bool zoomed = BeginZoomedFrame(context, width, height); // sets the scroll viewport (KumikoGridEngine.Zoom.cs)
 
         Renderer.RenderFrame(context, Source, Scroll, Selection, _style,
             InputController.DragColumnIndex, InputController.DragColumnScreenX,
             InputController.DragRowIndex, InputController.DragRowScreenY,
             EditSession, InputController.PopupManager);
+        if (zoomed) context.Restore();
 
         // A frame can start a transition (the current row's highlight fading in) or begin an edit in code
         AfterWork();
@@ -226,7 +230,12 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public void HandlePointer(KumikoPointerEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        InputController.HandlePointer(e, Scroll, Selection, _style, Source);
+        if (!TryHandleZoomGesture(e)) // KumikoGridEngine.Zoom.cs
+        {
+            var inGrid = ToGridUnits(e);
+            InputController.HandlePointer(inGrid, Scroll, Selection, _style, Source);
+            e.Handled = inGrid.Handled;
+        }
         AfterWork();
     }
 

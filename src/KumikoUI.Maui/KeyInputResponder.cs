@@ -108,6 +108,9 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
     /// </summary>
     public Func<bool>? CanHandleFind { get; set; }
 
+    /// <summary>The grid's zoom, between the units the bridge measures in and the canvas's (#412).</summary>
+    public Func<float> GetZoom { get; set; } = static () => 1f;
+
     /// <summary>
     /// Asked before Command+Backspace is claimed (#328). Returning false (or null) leaves the key to UIKit, so a text
     /// editor still deletes to the start of the line.
@@ -121,6 +124,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         _bridge.Detach();
         CanHandleTab = null;
         CanHandleFind = null;
+        GetZoom = static () => 1f;
         CanHandleDelete = null;
     }
 
@@ -497,15 +501,21 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         return new IndexedRange(range.Start, range.End);
     }
 
-    // The bridge works in the grid's (the canvas's) device-independent coordinates; UIKit asks in this view's.
+    // The bridge works in the drawn grid's coordinates, the canvas's device-independent ones divided by the grid's zoom
+    // (#412); UIKit asks in this view's.
     private CGRect FromGrid(KumikoRect rect)
     {
-        var r = new CGRect(rect.X, rect.Y, rect.Width, rect.Height);
+        float zoom = GetZoom();
+        var r = new CGRect(rect.X * zoom, rect.Y * zoom, rect.Width * zoom, rect.Height * zoom);
         return _gridCoordinateSpace() is { } grid ? grid.ConvertRectToView(r, this) : r;
     }
 
-    private CGPoint ToGrid(CGPoint point) =>
-        _gridCoordinateSpace() is { } grid ? ConvertPointToView(point, grid) : point;
+    private CGPoint ToGrid(CGPoint point)
+    {
+        var p = _gridCoordinateSpace() is { } grid ? ConvertPointToView(point, grid) : point;
+        float zoom = GetZoom();
+        return new CGPoint(p.X / zoom, p.Y / zoom);
+    }
 
     // ── UITextInput: delegate and tokenizer ──────────────────────
 

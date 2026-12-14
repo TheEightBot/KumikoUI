@@ -75,6 +75,7 @@
                          ItemsSource="{Binding Items}"
                          ShowFrameStats="{Binding IsChecked, Source={x:Reference frameStatsCheck}}"
                          AllowSearchPanel="True"
+                         AllowZoomGestures="True"
                          SearchChanged="OnSearchChanged"
                          AllowSorting="True"
                          AllowFiltering="True"

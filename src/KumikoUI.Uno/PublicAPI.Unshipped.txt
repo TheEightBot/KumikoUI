@@ -6,6 +6,8 @@ KumikoUI.Uno.KumikoDataGrid.AllowSearchPanel.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowSearchPanel.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowSwiping.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowSwiping.set -> void
+KumikoUI.Uno.KumikoDataGrid.AllowZoomGestures.get -> bool
+KumikoUI.Uno.KumikoDataGrid.AllowZoomGestures.set -> void
 KumikoUI.Uno.KumikoDataGrid.AnnotationValidation.get -> KumikoUI.Core.Editing.KumikoAnnotationValidation
 KumikoUI.Uno.KumikoDataGrid.AnnotationValidation.set -> void
 KumikoUI.Uno.KumikoDataGrid.ApplyLayoutState(KumikoUI.Core.Models.KumikoLayoutState! state, KumikoUI.Core.Models.KumikoLayoutCaptureOptions? options) -> void
@@ -109,8 +111,12 @@ KumikoUI.Uno.KumikoDataGrid.LoadMoreThreshold.get -> int
 KumikoUI.Uno.KumikoDataGrid.LoadMoreThreshold.set -> void
 KumikoUI.Uno.KumikoDataGrid.MaxRowHeight.get -> double
 KumikoUI.Uno.KumikoDataGrid.MaxRowHeight.set -> void
+KumikoUI.Uno.KumikoDataGrid.MaxZoom.get -> double
+KumikoUI.Uno.KumikoDataGrid.MaxZoom.set -> void
 KumikoUI.Uno.KumikoDataGrid.MinRowHeight.get -> double
 KumikoUI.Uno.KumikoDataGrid.MinRowHeight.set -> void
+KumikoUI.Uno.KumikoDataGrid.MinZoom.get -> double
+KumikoUI.Uno.KumikoDataGrid.MinZoom.set -> void
 KumikoUI.Uno.KumikoDataGrid.PrintAsync(KumikoUI.Core.Export.KumikoExportOptions? options = null, KumikoUI.SkiaSharp.Export.KumikoPdfOptions? pdf = null, string? jobName = null, System.IProgress<KumikoUI.Core.Export.KumikoExportProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<KumikoUI.Core.Export.KumikoPrintResult>!
 KumikoUI.Uno.KumikoDataGrid.PrintCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Uno.KumikoDataGrid.PrintService.get -> KumikoUI.Core.Export.IKumikoPrintService?
@@ -173,6 +179,9 @@ KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibility.get -> KumikoUI.Core.Mod
 KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibility.set -> void
 KumikoUI.Uno.KumikoDataGrid.ViewState.get -> KumikoUI.Core.Models.KumikoViewState?
 KumikoUI.Uno.KumikoDataGrid.ViewState.set -> void
+KumikoUI.Uno.KumikoDataGrid.ZoomChanged -> System.EventHandler?
+KumikoUI.Uno.KumikoDataGrid.ZoomFactor.get -> double
+KumikoUI.Uno.KumikoDataGrid.ZoomFactor.set -> void
 KumikoUI.Uno.UnoRowMenuItem
 KumikoUI.Uno.UnoRowMenuItem.Action.get -> System.Action?
 KumikoUI.Uno.UnoRowMenuItem.Action.set -> void
@@ -190,6 +199,7 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowDeletingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSwipingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.AllowZoomGesturesProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AnnotationValidationProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AutoGenerateColumnsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.BusyIndicatorDelayProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -226,7 +236,9 @@ static readonly KumikoUI.Uno.KumikoDataGrid.LoadMoreModeProperty -> Microsoft.UI
 static readonly KumikoUI.Uno.KumikoDataGrid.LoadMoreStateProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.LoadMoreThresholdProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.MaxRowHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.MaxZoomProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.MinRowHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.MinZoomProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RefreshCommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RefreshCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.RemoteSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -246,6 +258,7 @@ static readonly KumikoUI.Uno.KumikoDataGrid.SummaryCellRendererProperty -> Micro
 static readonly KumikoUI.Uno.KumikoDataGrid.SwipeItemWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.VerticalScrollBarVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.ViewStateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.ZoomFactorProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.UnoRowMenuItem.CommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.UnoRowMenuItem.CommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.UnoRowMenuItem.IsEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!

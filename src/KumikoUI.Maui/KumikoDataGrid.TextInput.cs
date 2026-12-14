@@ -34,6 +34,7 @@ public partial class KumikoDataGrid
         {
             Frame = new CGRect(0, 0, 0, 0),
             Alpha = 0f,
+            GetZoom = () => _inputController.ZoomFactor, // the bridge measures in the drawn grid's units (#412)
             // Tab past the last (first) tab stop is left to UIKit so focus can leave the grid.
             CanHandleTab = backwards => _inputController.WouldHandleTab(_selection, _dataSource, backwards),
             // Command+F opens the search panel only when the grid allows it (#317)

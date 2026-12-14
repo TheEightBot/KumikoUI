@@ -26,6 +26,9 @@ public sealed partial class KumikoRenderer
     /// </summary>
     public KumikoRowViewport RowViewport { get; } = new();
 
+    /// <summary>The left edge and width of the scrolling columns in the last frame, for anchoring a zoom (#412).</summary>
+    internal (float Left, float Width) ScrollingPane => _scrollPane;
+
     /// <summary>
     /// The geometry of one frame, filled by <see cref="LayoutPanes"/> and read by the painters. One instance per
     /// renderer, reused every frame.

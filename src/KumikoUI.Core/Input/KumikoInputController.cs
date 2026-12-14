@@ -1484,7 +1484,7 @@ public sealed partial class KumikoInputController
                     dataSource.ToggleSort(hit.Column);
             }
 
-            HeaderTapped?.Invoke(this, new KumikoHeaderTappedEventArgs(hit.ColumnIndex, hit.Column, e.X, e.Y, e.Modifiers));
+            HeaderTapped?.Invoke(this, new KumikoHeaderTappedEventArgs(hit.ColumnIndex, hit.Column, ToControl(e.X), ToControl(e.Y), e.Modifiers));
 
             Redraw();
             e.Handled = true;
@@ -1537,7 +1537,7 @@ public sealed partial class KumikoInputController
             if (CellTapped != null && hit.Column != null)
             {
                 CellTapped(this, new KumikoCellTappedEventArgs(
-                    hit.RowIndex, hit.ColumnIndex, hit.Column, tappedItem, e.X, e.Y, e.ClickCount));
+                    hit.RowIndex, hit.ColumnIndex, hit.Column, tappedItem, ToControl(e.X), ToControl(e.Y), e.ClickCount));
             }
 
             var tappedCell = new CellPosition(hit.RowIndex, hit.ColumnIndex);

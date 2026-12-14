@@ -89,6 +89,7 @@ public partial class KumikoDataGrid : ContentView
 
         // Scroll offsets and the Scrolled event (KumikoDataGrid.Scrolling.cs)
         InitializeScrolling();
+        InitializeZoom(); // KumikoDataGrid.Zoom.cs (#412)
 
         // Image cells load through the grid's image cache (KumikoDataGrid.Images.cs)
         InitializeImages();

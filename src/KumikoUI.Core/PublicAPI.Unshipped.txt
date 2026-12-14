@@ -702,6 +702,8 @@ KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowSearchPanel.set -> void
 KumikoUI.Core.Input.KumikoInputController.AllowSwiping.get -> bool
 KumikoUI.Core.Input.KumikoInputController.AllowSwiping.set -> void
+KumikoUI.Core.Input.KumikoInputController.AllowZoomGestures.get -> bool
+KumikoUI.Core.Input.KumikoInputController.AllowZoomGestures.set -> void
 KumikoUI.Core.Input.KumikoInputController.CheckAllToggled -> System.EventHandler<bool>?
 KumikoUI.Core.Input.KumikoInputController.CloseColumnChooser() -> void
 KumikoUI.Core.Input.KumikoInputController.CloseSearchPanel() -> void
@@ -731,6 +733,10 @@ KumikoUI.Core.Input.KumikoInputController.IsRowMenuEnabled.get -> bool
 KumikoUI.Core.Input.KumikoInputController.IsRowMenuEnabled.set -> void
 KumikoUI.Core.Input.KumikoInputController.IsSearchPanelOpen.get -> bool
 KumikoUI.Core.Input.KumikoInputController.LeadingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
+KumikoUI.Core.Input.KumikoInputController.MaxZoom.get -> float
+KumikoUI.Core.Input.KumikoInputController.MaxZoom.set -> void
+KumikoUI.Core.Input.KumikoInputController.MinZoom.get -> float
+KumikoUI.Core.Input.KumikoInputController.MinZoom.set -> void
 KumikoUI.Core.Input.KumikoInputController.PullToRefreshThreshold.get -> float
 KumikoUI.Core.Input.KumikoInputController.PullToRefreshThreshold.set -> void
 KumikoUI.Core.Input.KumikoInputController.RefreshRequested -> System.EventHandler?
@@ -1790,6 +1796,9 @@ KumikoUI.Core.Components.PopupPlacement.Below = 0 -> KumikoUI.Core.Components.Po
 KumikoUI.Core.Components.PopupPlacement.Left = 2 -> KumikoUI.Core.Components.PopupPlacement
 KumikoUI.Core.Components.PopupPlacement.Right = 3 -> KumikoUI.Core.Components.PopupPlacement
 KumikoUI.Core.Input.KumikoInputController.PopupManager.get -> KumikoUI.Core.Components.PopupManager!
+KumikoUI.Core.Input.KumikoInputController.ZoomChanged -> System.EventHandler?
+KumikoUI.Core.Input.KumikoInputController.ZoomFactor.get -> float
+KumikoUI.Core.Input.KumikoInputController.ZoomFactor.set -> void
 KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>
 KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.ActivePressed.get -> TTarget
 KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.BeginPress(TTarget target, float x, float y) -> bool

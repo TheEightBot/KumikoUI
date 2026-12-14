@@ -408,7 +408,7 @@ public partial class KumikoDataGrid
         if (_editSession is not { IsEditing: true, ActiveEditor: { IsVisible: true } editor })
             return;
 
-        var b = editor.Bounds;
+        var b = ToControlUnits(editor.Bounds);
         int left = Math.Clamp((int)(b.X * scale), 0, Math.Max(0, host.Width - 1));
         int top = Math.Clamp((int)(b.Y * scale), 0, Math.Max(0, host.Height - 1));
         int right = Math.Clamp((int)Math.Ceiling(b.Right * scale), left + 1, Math.Max(left + 1, host.Width));
@@ -482,8 +482,8 @@ public partial class KumikoDataGrid
 
         // The geometry is shared with the other hosts (KumikoKeyboardAvoidance). The window itself shrinks or insets
         // for the keyboard here, so the grid adds no bottom inset of its own.
-        float obscured = KumikoKeyboardAvoidance.GetObscuredHeight(
-            location[1], location[1] + host.Height, windowHeight - imeBottom, float.PositiveInfinity) / scale;
+        float obscured = ToGridUnits(KumikoKeyboardAvoidance.GetObscuredHeight(
+            location[1], location[1] + host.Height, windowHeight - imeBottom, float.PositiveInfinity) / scale);
         float moved = KumikoKeyboardAvoidance.ScrollEditorIntoView(
             _scroll, _dataSource, _style, _editSession, obscured, applyInset: false, margin: 0);
         if (moved <= 0) return;

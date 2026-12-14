@@ -74,6 +74,7 @@
                              ShowFrameStats="{Binding IsOn, ElementName=frameStatsSwitch}"
                              SearchFiltersRows="{Binding IsOn, ElementName=searchFilterSwitch}"
                              AllowSearchPanel="True"
+                             AllowZoomGestures="True"
                              SearchChanged="OnSearchChanged"
                              RowHeight="32"
                              HeaderHeight="40"

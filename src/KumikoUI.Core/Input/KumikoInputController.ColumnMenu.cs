@@ -86,7 +86,7 @@ public sealed partial class KumikoInputController
         ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
         if (!IsColumnMenuEnabled || args.Handled || !args.IsHeader || args.Column is not { } column) return;
-        OpenColumnMenu(column, new KumikoPoint(args.X, args.Y), args.DeviceType, highlightFirst: false,
+        OpenColumnMenu(column, ToGridPoint(args.X, args.Y), args.DeviceType, highlightFirst: false,
             scroll, selection, style, dataSource);
     }
 
