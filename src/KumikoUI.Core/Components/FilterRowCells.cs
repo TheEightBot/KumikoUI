@@ -137,15 +137,15 @@ internal static class FilterRowCells
     // ── Geometry ─────────────────────────────────────────────────
 
     /// <summary>The operator's part of a cell at <paramref name="cell"/>: its left end; empty for a cell without one.</summary>
-    internal static KumikoRect OperatorRect(KumikoRect cell, FilterRowCellKind kind) =>
+    internal static KumikoRect OperatorRect(KumikoRect cell, FilterRowCellKind kind, KumikoStyle style) =>
         HasOperator(kind)
-            ? new KumikoRect(cell.X, cell.Y, Math.Min(OperatorWidth, cell.Width * 0.35f), cell.Height)
+            ? new KumikoRect(cell.X, cell.Y, Math.Min(OperatorWidth * style.TextScale, cell.Width * 0.35f), cell.Height)
             : new KumikoRect(cell.X, cell.Y, 0, cell.Height);
 
     /// <summary>The clear button's part of a cell: its right end while the column is filtered, else empty.</summary>
-    internal static KumikoRect ClearRect(KumikoRect cell, bool filtered)
+    internal static KumikoRect ClearRect(KumikoRect cell, bool filtered, KumikoStyle style)
     {
-        float width = filtered ? Math.Min(ClearWidth, cell.Width * 0.3f) : 0f;
+        float width = filtered ? Math.Min(ClearWidth * style.TextScale, cell.Width * 0.3f) : 0f;
         return new KumikoRect(cell.Right - width, cell.Y, width, cell.Height);
     }
 

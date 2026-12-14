@@ -779,7 +779,7 @@ public sealed partial class KumikoInputController
 
         var bands = KumikoGridGeometry.Compute(style, dataSource);
         var cell = new KumikoRect(x, bands.GroupPanelHeight + bands.ColumnHeaderBottom, column.Width, bands.FilterRowHeight);
-        float left = FilterRowCells.OperatorRect(cell, _filterRowKind).Right, right = cell.Right;
+        float left = FilterRowCells.OperatorRect(cell, _filterRowKind, style).Right, right = cell.Right;
         if (column.Pane == ColumnFreezeMode.None)
         {
             var (frozen, rightFrozen) = FrozenPanes.GetWidths(columns);
@@ -796,6 +796,8 @@ public sealed partial class KumikoInputController
         editor.Bounds = new KumikoRect(left, cell.Y + inset, right - left - inset, cell.Height - inset * 2);
     }
 
+    private static readonly KumikoFont s_filterRowErrorFont = new("Default", 12);
+
     /// <summary>Draws the open filter row editor over the grid, with its error under it; called by the renderer.</summary>
     internal void DrawFilterRowEditor(IDrawingContext ctx, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
@@ -807,10 +809,10 @@ public sealed partial class KumikoInputController
         editor.OnDraw(ctx);
         if (_filterRowError is not { Length: > 0 } message) return;
 
-        var text = _filterRowPaints.Get(color: KumikoColor.White, font: new KumikoFont("Default", 12), isAntiAlias: true);
+        var text = _filterRowPaints.Get(color: KumikoColor.White, font: style.ScaleFont(s_filterRowErrorFont), isAntiAlias: true);
         float width = Math.Max(editor.Bounds.Width, ctx.MeasureText(message, text).Width + 12);
         float left = Math.Max(0, Math.Min(editor.Bounds.X, scroll.ViewportWidth - width));
-        var box = new KumikoRect(left, editor.Bounds.Bottom + 2, width, 22);
+        var box = new KumikoRect(left, editor.Bounds.Bottom + 2, width, 22 * style.TextScale);
         ctx.FillRoundRect(box, 3, _filterRowPaints.Get(color: new KumikoColor(200, 40, 40), isAntiAlias: true));
         ctx.DrawTextInRect(message, new KumikoRect(box.X + 6, box.Y, box.Width - 12, box.Height), text);
     }

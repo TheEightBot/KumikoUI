@@ -77,7 +77,7 @@ internal sealed class KumikoTextScaler
         if (row >= 0 && row < source.RowCount && scroll.ViewportHeight > 0)
         {
             float y = KumikoScroller.GetRowY(source, before, scroll, row);
-            inView = y + KumikoScroller.GetRowHeight(source, before, row) > before.HeaderHeight && y < scroll.ViewportHeight;
+            inView = y + KumikoScroller.GetRowHeight(source, before, row) > KumikoGridGeometry.Compute(before, source).ViewportHeaderBottom && y < scroll.ViewportHeight;
         }
 
         float offsetY = before.RowHeight > 0 ? scroll.OffsetY * after.RowHeight / before.RowHeight : scroll.OffsetY;

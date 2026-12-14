@@ -1024,8 +1024,8 @@ public sealed partial class KumikoRenderer : IDisposable
             if (outcome.HasIcon && !(editSession != null && editSession.IsCellBeingEdited(row, origIdx)))
             {
                 // The icon sits in front of the text, which gives up the room (or is left out)
-                DrawRuleIcon(ctx, outcome.IconSet, outcome.IconLevel, cellRect.X, rowY, rowHeight);
-                float shift = Math.Min(IconSpace(rowHeight), Math.Max(0f, cellRect.Width));
+                DrawRuleIcon(ctx, outcome.IconSet, outcome.IconLevel, cellRect.X, rowY, rowHeight, style);
+                float shift = Math.Min(IconSpace(rowHeight, style), Math.Max(0f, cellRect.Width));
                 cellRect = new KumikoRect(cellRect.X + shift, cellRect.Y, cellRect.Width - shift, cellRect.Height);
                 if (!outcome.ShowValue) displayText = string.Empty;
             }

@@ -118,7 +118,7 @@ public sealed partial class KumikoRenderer
         {
             paint = _bandText;
             paint.Color = cellStyle.TextColor ?? style.BandHeaderTextColor;
-            paint.Font = cellStyle.Font ?? style.BandHeaderFont;
+            paint.Font = cellStyle.Font is { } own ? style.ScaleFont(own) : style.BandHeaderFont;
         }
 
         float padding = cellStyle?.Padding ?? style.HeaderPadding;

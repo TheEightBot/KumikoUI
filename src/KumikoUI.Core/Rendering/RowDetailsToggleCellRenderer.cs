@@ -22,8 +22,8 @@ internal sealed class RowDetailsToggleCellRenderer : ICellRenderer
         if (!details.CanExpand(item)) return;
 
         var bounds = cell.Bounds;
-        var icon = new KumikoRect(bounds.X + (bounds.Width - IconSize) / 2, bounds.Y + (bounds.Height - IconSize) / 2,
-            IconSize, IconSize);
+        float size = Math.Min(IconSize * cell.Style.TextScale, bounds.Width);
+        var icon = new KumikoRect(bounds.X + (bounds.Width - size) / 2, bounds.Y + (bounds.Height - size) / 2, size, size);
         if (cell.PointerPosition != null)
             ctx.FillRoundRect(icon.Inflate(4, 4), 4, cell.IsPointerPressed ? cell.Paints.PressedOverlay : cell.Paints.HoverOverlay);
         cell.Style.IconProvider.DrawIcon(ctx, details.IsExpanded(item) ? KumikoIcon.GroupExpanded : KumikoIcon.GroupCollapsed,

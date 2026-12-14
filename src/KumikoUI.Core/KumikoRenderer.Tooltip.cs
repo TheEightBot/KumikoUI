@@ -70,7 +70,7 @@ public sealed partial class KumikoRenderer
         var columns = dataSource.Columns;
         if ((uint)t.Column >= (uint)columns.Count) return false;
         var column = columns[t.Column];
-        if (!column.IsVisible || controller.PopupManager.HasActivePopups) return false;
+        if (!column.IsShown || controller.PopupManager.HasActivePopups) return false;
 
         string? text;
         object? item = null;
@@ -80,7 +80,7 @@ public sealed partial class KumikoRenderer
             mode = controller.HeaderTooltipMode;
             if (mode == KumikoTooltipMode.Never) return false;
             text = column.HeaderTooltip ?? column.Header;
-            if (mode == KumikoTooltipMode.WhenTruncated && !IsHeaderTextTruncated(ctx, column, style)) return false;
+            if (mode == KumikoTooltipMode.WhenTruncated && !IsHeaderTextTruncated(ctx, column, dataSource, style)) return false;
         }
         else
         {
@@ -135,25 +135,29 @@ public sealed partial class KumikoRenderer
     {
         if (string.IsNullOrEmpty(display) || column.CustomCellRenderer != null) return false;
         if (column.ColumnType is not (KumikoColumnType.Text or KumikoColumnType.Numeric or KumikoColumnType.Date or
-            KumikoColumnType.Time or KumikoColumnType.DateTime or KumikoColumnType.ComboBox or KumikoColumnType.Picker))
+            KumikoColumnType.Time or KumikoColumnType.DateTime or KumikoColumnType.ComboBox or KumikoColumnType.Picker or
+            KumikoColumnType.Hyperlink))
             return false;
 
         var rowStyle = style.RowStyleResolver?.Invoke(item);
         dataSource.GetCachedCellText(row, item, column, out var cellValue);
-        var ruleStyle = MeasureRuleStyle(column, cellValue, display, dataSource, style); // #369: a rule's font and padding
+        var outcome = default(RuleOutcome); // #369: a rule's font, padding and icon
+        var ruleStyle = column.FormatRuleCount > 0 ? EvaluateCellRules(column, cellValue, display, dataSource, style, ref outcome) : null;
+        if (outcome.HasIcon && !outcome.ShowValue) return false; // the icon stands for the text
+        float rowHeight = dataSource.RowLayout.GetCellHeight(row, style);
         var cellStyle = ResolveCellStyle(style, column, item, rowStyle, ruleStyle);
         float padding = cellStyle?.Padding ?? style.CellPadding;
-        float width = column.Width - padding * 2;
+        float width = column.Width - padding * 2 - Layout.TreeExpander.Inset(dataSource, row, column, style);
+        if (outcome.HasIcon) width -= IconSpace(rowHeight, style);
         var paint = _paintCache.CellTextPaint(cellStyle, style);
         if (column.TextWrap == KumikoTextWrap.None)
             return ctx.MeasureText(display, paint, float.PositiveInfinity, KumikoTextWrap.None).Width > width + 0.5f;
 
-        float rowHeight = dataSource.RowLayout.GetCellHeight(row, style);
         return ctx.MeasureText(display, paint, Math.Max(1f, width), column.TextWrap).Height > rowHeight + 0.5f;
     }
 
     /// <summary>Whether the header text is wider than the room the header leaves it (its padding and glyphs taken off).</summary>
-    private bool IsHeaderTextTruncated(IDrawingContext ctx, KumikoColumn column, KumikoStyle style)
+    private bool IsHeaderTextTruncated(IDrawingContext ctx, KumikoColumn column, KumikoSource dataSource, KumikoStyle style)
     {
         if (string.IsNullOrEmpty(column.Header) || column.CustomHeaderRenderer != null || _headerCellRenderer != null)
             return false;
@@ -164,11 +168,20 @@ public sealed partial class KumikoRenderer
         {
             paint = _headerText;
             paint.Color = hStyle.TextColor ?? style.HeaderTextColor;
-            paint.Font = hStyle.Font ?? style.HeaderFont;
+            paint.Font = hStyle.Font is { } own ? style.ScaleFont(own) : style.HeaderFont;
         }
 
         float padding = hStyle?.Padding ?? style.HeaderPadding;
         float room = column.Width - padding * 2 - SortGlyphSpace(column) - FilterGlyphSpace(column) - MenuButtonGlyphSpace(column);
-        return ctx.MeasureText(column.Header, paint, float.PositiveInfinity, KumikoTextWrap.None).Width > room + 0.5f;
+        var wrap = style.HeaderWrapOf(column);
+        if (wrap == KumikoTextWrap.None)
+            return ctx.MeasureText(column.Header, paint, float.PositiveInfinity, KumikoTextWrap.None).Width > room + 0.5f;
+
+        // A wrapped header (#379) is cut after the lines its cell has room for
+        var bands = Layout.KumikoGridGeometry.Compute(style, dataSource);
+        float top = dataSource.BandLevelOf(column) * Math.Max(0f, style.BandHeaderHeight);
+        var metrics = ctx.GetFontMetrics(paint);
+        int lines = Math.Min(Math.Max(1, style.HeaderMaxLines), KumikoTextLayout.GetMaxLines(bands.ColumnHeaderBottom - top, metrics));
+        return ctx.MeasureText(column.Header, paint, Math.Max(1f, room), wrap).Height > Layout.KumikoLayoutEngine.LinesHeight(metrics, lines) + 0.5f;
     }
 }

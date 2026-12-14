@@ -199,16 +199,16 @@ public sealed partial class KumikoRenderer
         {
             var source = _source!;
             if (source.RowDetailsOrNull is not { Renderer: { } renderer } details || !details.ShowsPanel(item)) return 0f;
-            if (details.HeightMode == KumikoRowDetailsHeightMode.Fixed) return details.Height;
+            if (details.HeightMode == KumikoRowDetailsHeightMode.Fixed) return details.HeightAt(_style!);
             var context = new KumikoRowDetailsContext(item, row,
-                new KumikoRect(_detailsLeft, 0, _detailsWidth, details.Height), isSelected: false, _style!, source);
-            return details.ClampHeight(renderer.Measure(_ctx!, in context));
+                new KumikoRect(_detailsLeft, 0, _detailsWidth, details.HeightAt(_style!)), isSelected: false, _style!, source);
+            return details.ClampHeight(renderer.Measure(_ctx!, in context), _style!);
         }
 
         private float ComputeRowHeight(int row, object item)
         {
             var style = _style!;
-            if (_source!.TryGetRowHeightOverride(item, out float given)) return RowResizeGeometry.Clamp(given, style); // #403
+            if (_source!.TryGetRowHeightOverride(item, out float given)) return RowResizeGeometry.Clamp(given * style.TextScale, style); // #403
             if (style.RowHeightResolver is { } resolver)
             {
                 var context = new KumikoRowHeightContext(item, row, style.RowHeightMode, style.RowHeight, this);

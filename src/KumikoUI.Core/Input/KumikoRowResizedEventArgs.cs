@@ -22,9 +22,12 @@ public sealed class KumikoRowResizedEventArgs : EventArgs
     /// <summary>The row's item. Save the height under a key of it to set it again with <see cref="Models.KumikoSource.SetRowHeight"/>.</summary>
     public object DataItem { get; }
 
-    /// <summary>The height of the row's cells before, in pixels.</summary>
+    /// <summary>The height of the row's cells before, in pixels, without the grid's text scaling.</summary>
     public float OldHeight { get; }
 
-    /// <summary>The height of the row's cells now, in pixels.</summary>
+    /// <summary>
+    /// The height of the row's cells now, in pixels, without the grid's text scaling: what
+    /// <see cref="Models.KumikoSource.SetRowHeight"/> takes.
+    /// </summary>
     public float NewHeight { get; }
 }

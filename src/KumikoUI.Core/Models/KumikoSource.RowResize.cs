@@ -17,7 +17,8 @@ public partial class KumikoSource
     /// sorting, filtering and grouping, until the item leaves the source.
     /// </summary>
     /// <param name="item">The row's item. Nothing happens to one that is not in the source until it is.</param>
-    /// <param name="height">The height of the row's cells in pixels; <c>null</c> gives the row its usual height again.</param>
+    /// <param name="height">The height of the row's cells in pixels, which the grid's text scaling multiplies as it does the
+    /// style's row height; <c>null</c> gives the row its usual height again.</param>
     /// <exception cref="ArgumentNullException"><paramref name="item"/> is <c>null</c>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="height"/> is not a finite number above 0.</exception>
     public void SetRowHeight(object item, float? height)

@@ -43,8 +43,8 @@ internal sealed partial class KumikoRowLayout
 
     private float PanelHeight(KumikoRowDetails details, object item)
     {
-        if (details.HeightMode == KumikoRowDetailsHeightMode.Fixed) return details.Height;
-        return _items.TryGetValue(item, out var entry) && entry.Panel > 0 ? entry.Panel : details.ClampHeight(details.Height);
+        if (details.HeightMode == KumikoRowDetailsHeightMode.Fixed) return details.HeightAt(_style!);
+        return _items.TryGetValue(item, out var entry) && entry.Panel > 0 ? entry.Panel : details.ClampHeight(details.HeightAt(_style!), _style!);
     }
 
     /// <summary>
@@ -64,7 +64,7 @@ internal sealed partial class KumikoRowLayout
             stamp = entry.Stamp;
             if (!uniform) cells = entry.Height;
         }
-        if (given) cells = RowResizeGeometry.Clamp(height, _style!);
+        if (given) cells = RowResizeGeometry.Clamp(height * _style!.TextScale, _style);
         return open ? (cells > 0 ? cells : _estimate) + PanelHeight(openDetails!, item) : cells;
     }
 

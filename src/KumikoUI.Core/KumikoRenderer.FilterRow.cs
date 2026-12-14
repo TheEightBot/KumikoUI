@@ -49,8 +49,8 @@ public sealed partial class KumikoRenderer
     {
         var filter = FilterRowCells.ActiveFilter(col);
         bool filtered = filter != null;
-        var operatorRect = FilterRowCells.OperatorRect(cell, kind);
-        var clearRect = FilterRowCells.ClearRect(cell, filtered);
+        var operatorRect = FilterRowCells.OperatorRect(cell, kind, style);
+        var clearRect = FilterRowCells.ClearRect(cell, filtered, style);
 
         if (operatorRect.Width > 0)
         {
@@ -72,9 +72,9 @@ public sealed partial class KumikoRenderer
         if (clearRect.Width > 0)
         {
             if (OverlayFor(HitRegion.FilterRowClear, -1, columnIndex, -1) is { } overlay) ctx.FillRect(clearRect, overlay);
+            float size = FilterRowClearSize * style.TextScale;
             style.IconProvider.DrawIcon(ctx, KumikoIcon.Remove,
-                new KumikoRect(clearRect.X + (clearRect.Width - FilterRowClearSize) / 2,
-                    clearRect.Y + (clearRect.Height - FilterRowClearSize) / 2, FilterRowClearSize, FilterRowClearSize),
+                new KumikoRect(clearRect.X + (clearRect.Width - size) / 2, clearRect.Y + (clearRect.Height - size) / 2, size, size),
                 _paintCache.FilterIcon);
         }
     }

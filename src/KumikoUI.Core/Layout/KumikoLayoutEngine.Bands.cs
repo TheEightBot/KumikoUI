@@ -13,7 +13,7 @@ public sealed partial class KumikoLayoutEngine
     internal float MeasureBandFitWidth(KumikoColumnBand band, IDrawingContext measuringContext, KumikoStyle style)
     {
         string header = band.Header ?? string.Empty;
-        var font = band.HeaderCellStyle?.Font ?? style.BandHeaderFont;
+        var font = band.HeaderCellStyle?.Font is { } own ? style.ScaleFont(own) : style.BandHeaderFont;
         var measured = band.HeaderMeasure;
         if (!measured.IsCurrentFor(header, font))
         {

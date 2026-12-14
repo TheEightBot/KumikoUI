@@ -81,7 +81,8 @@ public sealed class KumikoRowDetails
 
     /// <summary>
     /// The height of a panel in <see cref="KumikoRowDetailsHeightMode.Fixed"/> mode, and the height assumed for one that
-    /// was not measured yet in <see cref="KumikoRowDetailsHeightMode.Auto"/> mode. Default: 120.
+    /// was not measured yet in <see cref="KumikoRowDetailsHeightMode.Auto"/> mode. Like the row heights of the style, it grows
+    /// with the grid's text scaling, as <see cref="MinHeight"/> and <see cref="MaxHeight"/> do. Default: 120.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is not a finite number of 1 or more.</exception>
     public float Height
@@ -280,12 +281,15 @@ public sealed class KumikoRowDetails
     internal bool CanToggle(object item, KumikoRowDetailsTriggers trigger) =>
         Renderer != null && (Triggers & trigger) != 0 && CanExpand(item);
 
-    /// <summary>A measured panel height within the limits.</summary>
-    internal float ClampHeight(float height)
+    /// <summary><see cref="Height"/> as <paramref name="style"/> draws it: at its text scale (#367).</summary>
+    internal float HeightAt(KumikoStyle style) => Height * style.TextScale;
+
+    /// <summary>A measured panel height within the limits, at the text scale of <paramref name="style"/>.</summary>
+    internal float ClampHeight(float height, KumikoStyle style)
     {
-        float min = Math.Max(1f, MinHeight ?? 1f);
+        float min = Math.Max(1f, (MinHeight ?? 1f) * style.TextScale);
         if (float.IsNaN(height)) return min;
-        return Math.Max(min, Math.Min(height, MaxHeight ?? float.MaxValue / 8));
+        return Math.Max(min, Math.Min(height, MaxHeight is { } max ? max * style.TextScale : float.MaxValue / 8));
     }
 
     /// <summary>The item whose panel was just opened and should scroll into view, once; null when there is none.</summary>

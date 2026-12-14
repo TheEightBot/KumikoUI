@@ -49,7 +49,7 @@ public sealed partial class KumikoInputController
             AutoFitRowRequested?.Invoke(this, args);
             if (args.Height is { } fitted && float.IsFinite(fitted) && fitted > 0)
             {
-                dataSource.SetRowHeight(item, RowResizeGeometry.Clamp(fitted, style));
+                dataSource.SetRowHeight(item, RowResizeGeometry.Clamp(fitted, style) / style.TextScale);
                 RaiseRowResized(item, height, style, dataSource);
             }
             return true;
@@ -92,8 +92,9 @@ public sealed partial class KumikoInputController
         object item = _resizeRowItem!;
         if (dataSource.IndexOfItem(item) < 0) return false; // it left the view meanwhile
         float height = RowResizeGeometry.Clamp(_resizeRowStartHeight + pointerY - _resizeRowStartY + _resizeRowScrolled, style);
-        if (!InertialScroller.Differs(dataSource.GetRowHeightOverride(item) ?? _resizeRowStartHeight, height)) return false;
-        dataSource.SetRowHeight(item, height);
+        float current = dataSource.TryGetRowHeightOverride(item, out float set) ? set * style.TextScale : _resizeRowStartHeight;
+        if (!InertialScroller.Differs(current, height)) return false;
+        dataSource.SetRowHeight(item, height / style.TextScale); // kept as it is without the text scale (#367)
         return true;
     }
 
@@ -134,6 +135,6 @@ public sealed partial class KumikoInputController
         if (row < 0) return; // it left the view meanwhile
         float height = dataSource.RowLayout.GetCellHeight(row, style);
         if (InertialScroller.Differs(height, oldHeight))
-            RowResized?.Invoke(this, new KumikoRowResizedEventArgs(row, item, oldHeight, height));
+            RowResized?.Invoke(this, new KumikoRowResizedEventArgs(row, item, oldHeight / style.TextScale, height / style.TextScale));
     }
 }

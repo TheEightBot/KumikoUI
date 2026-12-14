@@ -23,8 +23,8 @@ public sealed partial class KumikoHitTester
         if (kind != FilterRowCellKind.None)
         {
             var cell = new KumikoRect(KumikoScroller.GetColumnX(columns, style, scroll, column.ColumnIndex), 0, col.Width, 1);
-            var clear = FilterRowCells.ClearRect(cell, FilterRowCells.ActiveFilter(col) != null);
-            if (viewportX < FilterRowCells.OperatorRect(cell, kind).Right && FilterRowCells.HasOperator(kind))
+            var clear = FilterRowCells.ClearRect(cell, FilterRowCells.ActiveFilter(col) != null, style);
+            if (viewportX < FilterRowCells.OperatorRect(cell, kind, style).Right && FilterRowCells.HasOperator(kind))
                 region = HitRegion.FilterRowOperator;
             else if (clear.Width > 0 && viewportX >= clear.X)
                 region = HitRegion.FilterRowClear;

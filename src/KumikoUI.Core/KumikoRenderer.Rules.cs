@@ -225,14 +225,14 @@ public sealed partial class KumikoRenderer
     }
 
     /// <summary>The width an icon takes in front of a cell's text, gap included.</summary>
-    private static float IconSpace(float rowHeight) => IconSize(rowHeight) + IconGap;
+    private static float IconSpace(float rowHeight, KumikoStyle style) => IconSize(rowHeight, style) + IconGap;
 
-    private static float IconSize(float rowHeight) => Math.Max(0f, Math.Min(MaxIconSize, rowHeight - 8f));
+    private static float IconSize(float rowHeight, KumikoStyle style) => Math.Max(0f, Math.Min(MaxIconSize * style.TextScale, rowHeight - 8f));
 
     /// <summary>Draws the icon of a level, vertically centered in the row, with its left edge at <paramref name="x"/>.</summary>
-    private void DrawRuleIcon(IDrawingContext ctx, KumikoIconSet set, int level, float x, float rowY, float rowHeight)
+    private void DrawRuleIcon(IDrawingContext ctx, KumikoIconSet set, int level, float x, float rowY, float rowHeight, KumikoStyle style)
     {
-        float s = IconSize(rowHeight);
+        float s = IconSize(rowHeight, style);
         if (s <= 0f) return;
         float y = rowY + (rowHeight - s) / 2f;
         _iconPaint.Color = level == 0 ? IconLow : level == 1 ? IconMiddle : IconHigh;

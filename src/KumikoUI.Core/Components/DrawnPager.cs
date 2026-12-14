@@ -22,6 +22,7 @@ public sealed class DrawnPager : DrawnComponent
     public const float CompactWidth = 480f;
 
     private const float ButtonWidth = 32f;
+    private float _buttonWidth = ButtonWidth; // at the style's text scale
     private const float Gap = 4f;
     private const float EdgePadding = 8f;
 
@@ -82,6 +83,7 @@ public sealed class DrawnPager : DrawnComponent
         ArgumentNullException.ThrowIfNull(style);
         IconProvider = style.IconProvider;
         Font = style.PagerFont ?? style.CellFont;
+        _buttonWidth = ButtonWidth * style.TextScale;
         BackgroundColor = style.PagerBackgroundColor ?? style.HeaderBackgroundColor;
         TextColor = style.PagerTextColor ?? style.HeaderTextColor;
         AccentColor = style.PagerAccentColor ?? style.AccentColor;
@@ -123,9 +125,9 @@ public sealed class DrawnPager : DrawnComponent
         string Number(int value) => value.ToString("N0", key.Culture);
 
         var b = Bounds;
-        float height = Math.Max(0, Math.Min(ButtonWidth, b.Height - 8));
+        float height = Math.Max(0, Math.Min(_buttonWidth, b.Height - 8));
         float y = b.Y + (b.Height - height) / 2;
-        bool compact = b.Width < CompactWidth;
+        bool compact = b.Width < CompactWidth * _buttonWidth / ButtonWidth;
         bool failed = key.State == KumikoPagerState.Failed;
         float x = b.X + EdgePadding;
         float right = b.Right - EdgePadding;
@@ -136,14 +138,14 @@ public sealed class DrawnPager : DrawnComponent
             x += width + Gap;
         }
 
-        Button(PagerPart.First, 0, string.Empty, ButtonWidth, _pager.CanGoFirst);
-        Button(PagerPart.Previous, 0, string.Empty, ButtonWidth, _pager.CanGoPrevious);
+        Button(PagerPart.First, 0, string.Empty, _buttonWidth, _pager.CanGoFirst);
+        Button(PagerPart.Previous, 0, string.Empty, _buttonWidth, _pager.CanGoPrevious);
         if (compact || key.PageCount < 0)
         {
             string label = key.PageCount >= 0
                 ? string.Format(key.Culture, key.Strings.PagerPageOf, Number(key.PageIndex + 1), Number(key.PageCount))
                 : string.Format(key.Culture, key.Strings.PagerPage, Number(key.PageIndex + 1));
-            float room = right - x - 2 * (ButtonWidth + Gap);
+            float room = right - x - 2 * (_buttonWidth + Gap);
             if (!failed || !compact)
             {
                 float width = Math.Max(0, Math.Min(Measure(label) + 2 * Gap, room));
@@ -158,16 +160,16 @@ public sealed class DrawnPager : DrawnComponent
             {
                 if (page < 0)
                 {
-                    _items.Add(new Item(PagerPart.None, 0, new KumikoRect(x, y, ButtonWidth / 2, height), "…", true));
-                    x += ButtonWidth / 2 + Gap;
+                    _items.Add(new Item(PagerPart.None, 0, new KumikoRect(x, y, _buttonWidth / 2, height), "…", true));
+                    x += _buttonWidth / 2 + Gap;
                     continue;
                 }
                 string text = Number(page + 1);
-                Button(PagerPart.Page, page, text, Math.Max(ButtonWidth, Measure(text) + 2 * EdgePadding), true);
+                Button(PagerPart.Page, page, text, Math.Max(_buttonWidth, Measure(text) + 2 * EdgePadding), true);
             }
         }
-        Button(PagerPart.Next, 0, string.Empty, ButtonWidth, _pager.CanGoNext);
-        Button(PagerPart.Last, 0, string.Empty, ButtonWidth, _pager.CanGoLast);
+        Button(PagerPart.Next, 0, string.Empty, _buttonWidth, _pager.CanGoNext);
+        Button(PagerPart.Last, 0, string.Empty, _buttonWidth, _pager.CanGoLast);
 
         if (failed)
         {
@@ -176,7 +178,7 @@ public sealed class DrawnPager : DrawnComponent
             var bounds = new KumikoRect(Math.Max(x, right - width), y, width, height);
             string message = key.Error ?? key.Strings.PagerLoadFailed;
             float messageWidth = Math.Min(Measure(message) + 1, bounds.X - EdgePadding - x);
-            if (messageWidth > ButtonWidth)
+            if (messageWidth > _buttonWidth)
                 _items.Add(new Item(PagerPart.None, 0, new KumikoRect(bounds.X - EdgePadding - messageWidth, y, messageWidth, height),
                     message, true, KumikoTextAlignment.Right, IsError: true));
             _items.Add(new Item(PagerPart.Retry, 0, bounds, retry, true));
@@ -277,7 +279,7 @@ public sealed class DrawnPager : DrawnComponent
 
     private void DrawArrow(IDrawingContext ctx, KumikoRect bounds, KumikoColor color, bool left, bool bar)
     {
-        const float half = 4f;
+        float half = 4f * _buttonWidth / ButtonWidth;
         var paint = Paints.Get(color: color, strokeWidth: 1.5f);
         float cx = bounds.X + bounds.Width / 2, cy = bounds.Y + bounds.Height / 2;
         float tip = left ? cx - half / 2 : cx + half / 2, back = left ? cx + half / 2 : cx - half / 2;
