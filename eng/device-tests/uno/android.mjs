@@ -275,6 +275,17 @@ class Android {
   async readClipboard() { await this.testKeyboard(); return (await this.driver('clipboard')).text; }
   async writeClipboard(text) { await this.testKeyboard(); await this.driver('clipboard', { set: text }); }
 
+  async keyboardShown() { return /mInputShown=true/.test(await this.shell('dumpsys input_method')); }
+
+  /** Escape hides the on-screen keyboard first, which keeps the key. */
+  async hideKeyboard() {
+    if (!await this.keyboardShown()) return;
+    await this.key('Escape');
+    await until('the soft keyboard is hidden', async () => !await this.keyboardShown());
+  }
+
+  async escape() { await this.hideKeyboard(); await this.key('Escape'); }
+
   /** Waits for the system's keyboard, and returns its top edge. */
   softKeyboard() {
     return until('the soft keyboard is shown', async () => {

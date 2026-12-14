@@ -60,7 +60,8 @@ export class EmulatorTouch {
     const frame = (t, pressure) => this.send(fingers.map((path, id) => { const [x, y] = at(path, t); return { x, y, id, pressure }; }));
     const end = Math.max(...fingers.map(path => path.at(-1)[0])), started = Date.now();
     try {
-      for (let t = 0; t < end; t = Date.now() - started) {
+      // On a busy Mac the finger falls behind instead of jumping: the grid would take the jump for the start of the drag
+      for (let t = 0; t < end; t = Math.min(Date.now() - started, t + 2 * FRAME)) {
         await frame(t, 1024);
         await sleep(FRAME);
       }

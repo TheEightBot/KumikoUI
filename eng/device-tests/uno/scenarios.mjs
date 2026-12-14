@@ -16,8 +16,11 @@ const hasText = (drawn, text) => drawn.texts.some(t => typeof text === 'string' 
 const hoverHeader = async (t, name) => {
   if (!t.device.can.has('mouse')) return;
   const header = await t.header(name);
-  await t.device.move(header.x + 20, header.cy);
-  await t.wait('the pointer is over the header', s => /^Header/.test(s.hover), ['hover']);
+  await until('the pointer is over the header', async () => {
+    await t.device.move(header.x + 20, header.cy);
+    await t.device.move(header.x + 22, header.cy); // the first one only enters on Android
+    return /^Header/.test((await t.state()).hover);
+  });
 };
 
 // ── What docs/uno/verification.md checked by hand ──
@@ -88,7 +91,7 @@ check('base.edit-text', 'Escape gives the edit up', ['keyboard'], async t => {
   await t.scene();
   await t.edit(1, 'Name');
   await t.retype('Nobody');
-  await t.device.key('Escape');
+  await t.escape();
   await t.wait('the editor closes', s => !s.editing, ['editing']);
   t.equal((await t.values('Name', 1, 1))[0], personName(1), 'the cell');
 });
@@ -919,6 +922,7 @@ check('feature.filter-panel', 'the panel says what is filtered and clears it', [
   const panel = await t.region('FilterPanel');
   const text = (await t.drawn()).texts.filter(x => x.cy > panel.y && x.cy < panel.y + panel.height).map(x => x.text).join(' ');
   t.ok(/Name/.test(text) && /Ada/.test(text), `the panel reads '${text}'`);
+  await t.device.hideKeyboard?.(); // it covers the panel of a phone
   await t.press(await t.region('FilterPanelClearAll'));
   await t.wait('all rows are back', s => s.rows === 100, ['rows']);
   await until('the panel goes', async () => !await t.hasRegion('FilterPanel'));
@@ -927,12 +931,12 @@ check('feature.filter-panel', 'the panel says what is filtered and clears it', [
 check('feature.group-panel', 'a header dragged to the panel groups, a chip dragged out ungroups', [], async t => {
   await t.scene({ ShowGroupPanel: true, AllowGroupingByDrag: true });
   const header = await t.header('Department'), s = await t.state();
-  await t.drag(header, { cx: header.cx, cy: s.y + 14 }, { steps: 20 });
+  await t.dragHeader(header, { cx: header.cx, cy: s.y + 14 });
   await t.event('GroupDropping');
   await t.wait('the rows are grouped', s => s.groups[0] === 'Department' && s.rows === 105, ['groups', 'rows']);
   await t.still();
   const chip = await t.region('GroupPanelChip');
-  await t.drag({ cx: chip.x + 20, cy: chip.cy }, { cx: chip.x + 60, cy: s.y + s.height / 2 }, { steps: 20 });
+  await t.dragHeader({ cx: chip.x + 20, cy: chip.cy }, { cx: chip.x + 60, cy: s.y + s.height / 2 });
   await t.wait('the rows are not grouped any more', s => s.groups.length === 0 && s.rows === 100, ['groups', 'rows']);
 });
 
@@ -948,7 +952,7 @@ check('feature.header-keyboard', 'the keyboard reaches a header, sorts by it and
   await t.wait('the rows are sorted', s => /^Department Ascending/.test(s.sort[0] ?? ''), ['sort']);
   await t.device.key('ArrowDown', ['Alt']);
   await t.wait('the filter popup opens', s => s.popup === 'DrawnFilterPopup', ['popup']);
-  await t.device.key('Escape');
+  await t.escape();
   await t.wait('and closes', s => !s.popup, ['popup']);
 });
 

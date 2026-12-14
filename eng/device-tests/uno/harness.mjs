@@ -136,6 +136,12 @@ export class Harness {
       : this.device.drag(from.cx, from.cy, to.cx, to.cy, options);
   }
 
+  /** Drags a header: a finger has to hold it first, or the drag scrolls the columns (#288). */
+  dragHeader(from, to) { return this.drag(from, to, { steps: 20, ...(this.device.primary === 'Touch' && { holdMs: 700 }) }); }
+
+  /** Escape for the grid. Where an on-screen keyboard shows, the first Escape hides that. */
+  escape() { return this.device.escape?.() ?? this.device.key('Escape'); }
+
   /** Opens a cell's editor with a double press, as the grid's defaults have it. */
   async edit(row, column) {
     await this.doublePress(await this.cell(row, column));
