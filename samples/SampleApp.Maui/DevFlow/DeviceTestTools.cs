@@ -329,32 +329,36 @@ internal static partial class DeviceTestTools
 
 	private static string Hex(KumikoColor color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 
-	/// <summary>What the grid describes of itself, read through a tree of its own: where a test aims its touches.</summary>
-	private static object Nodes()
+	private static object Nodes() => new
 	{
-		var grid = Page.Grid;
+		nodes = Describe(Page.Grid).Select(item => new
+		{
+			depth = item.Depth,
+			role = item.Node.Role.ToString(),
+			name = item.Node.Name,
+			value = item.Node.Value,
+			states = item.Node.States.ToString(),
+			actions = item.Node.Actions.ToString(),
+			row = item.Node.RowIndex,
+			column = item.Node.ColumnIndex,
+			level = item.Node.Level,
+			x = item.Node.Bounds.X, y = item.Node.Bounds.Y, width = item.Node.Bounds.Width, height = item.Node.Bounds.Height,
+		}).ToArray(),
+	};
+
+	/// <summary>What a grid describes of itself, read through a tree of its own: where a test aims its touches.</summary>
+	internal static List<(KumikoSemanticNode Node, int Depth)> Describe(KumikoDataGrid grid)
+	{
 		var create = typeof(KumikoDataGrid).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic).First(m => m.Name.EndsWith(".CreateSemanticTree", StringComparison.Ordinal));
 		using var tree = (KumikoSemanticTree)create.Invoke(grid, null)!;
-		var nodes = new List<object>();
+		var nodes = new List<(KumikoSemanticNode, int)>();
 		Collect(tree.Root, 0);
-		return new { nodes };
+		return nodes;
 
 		void Collect(KumikoSemanticId id, int depth)
 		{
 			if (!tree.TryGetNode(id, out var node) || depth > 12) return;
-			nodes.Add(new
-			{
-				depth,
-				role = node.Role.ToString(),
-				name = node.Name,
-				value = node.Value,
-				states = node.States.ToString(),
-				actions = node.Actions.ToString(),
-				row = node.RowIndex,
-				column = node.ColumnIndex,
-				level = node.Level,
-				x = node.Bounds.X, y = node.Bounds.Y, width = node.Bounds.Width, height = node.Bounds.Height,
-			});
+			nodes.Add((node, depth));
 			var children = new List<KumikoSemanticId>();
 			tree.GetChildren(id, children);
 			foreach (var child in children) Collect(child, depth + 1);

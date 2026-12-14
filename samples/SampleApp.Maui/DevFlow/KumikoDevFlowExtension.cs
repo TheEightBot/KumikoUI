@@ -1,6 +1,8 @@
+#pragma warning disable KUMIKOEXP001 // the accessibility tree, which says where the parts of a popup are
 using System.Collections;
 using System.Globalization;
 using KumikoUI.Core;
+using KumikoUI.Core.Accessibility;
 using KumikoUI.Core.Components;
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Layout;
@@ -415,17 +417,12 @@ public static class KumikoDevFlowExtension
 		if (popup is not DrawnFilterPopup filter)
 			return new { open = true, type = popup.GetType().Name, bounds = Rect(b.X, b.Y, b.Width, b.Height) };
 
-		// Mirrors DrawnFilterPopup's private layout (padding 6, separator margin 4, sort row 28, search 30,
-		// button row 32, list items 24 up to 250): sample test code, kept next to the popup it measures.
-		const float padding = 6, margin = 4, sortRow = 28, search = 30, buttonRow = 32, item = 24;
-		float x0 = b.X + padding, width = b.Width - padding * 2, half = width / 2;
-		float top = b.Y + padding;
-		float searchY = top + sortRow + margin + 1 + margin;
-		float buttonsY = searchY + search + margin;
-		float listY = buttonsY + buttonRow;
-		float listHeight = Math.Min(filter.VisibleValues.Count * item, 250);
-		float okY = listY + listHeight + margin + 1 + margin + 3;
-		float buttonWidth = (width - 8) / 3;
+		// Where the popup tells a screen reader that its parts are
+		var strings = grid.DataSource.Strings;
+		var parts = DeviceTestTools.Describe(grid).Select(item => item.Node).SkipWhile(n => n.Role != KumikoSemanticRole.Dialog).ToList();
+		var buttons = parts.Where(p => p.Role == KumikoSemanticRole.Button).ToList();
+		object Bounds(KumikoSemanticNode part) => Rect(part.Bounds.X, part.Bounds.Y, part.Bounds.Width, part.Bounds.Height);
+		object? Button(string name) => buttons.Where(p => p.Name == name).Select(Bounds).FirstOrDefault();
 		return new
 		{
 			open = true,
@@ -433,21 +430,16 @@ public static class KumikoDevFlowExtension
 			bounds = Rect(b.X, b.Y, b.Width, b.Height),
 			parts = new
 			{
-				sortAscending = Rect(x0, top, half, sortRow),
-				sortDescending = Rect(x0 + half, top, half, sortRow),
-				search = Rect(x0, searchY + 2, width, search - 4),
-				selectAll = Rect(x0, buttonsY, half, buttonRow),
-				deselectAll = Rect(x0 + half, buttonsY, half, buttonRow),
-				list = Rect(x0, listY, width, listHeight),
-				ok = Rect(x0, okY, buttonWidth, buttonRow - 6),
-				cancel = Rect(x0 + buttonWidth + 4, okY, buttonWidth, buttonRow - 6),
-				clear = Rect(x0 + (buttonWidth + 4) * 2, okY, buttonWidth, buttonRow - 6),
+				sortAscending = Bounds(buttons[0]),
+				sortDescending = Bounds(buttons[1]),
+				search = parts.Where(p => p.Role == KumikoSemanticRole.TextBox).Select(Bounds).FirstOrDefault(),
+				selectAll = Button(strings.FilterSelectAll),
+				deselectAll = Button(strings.FilterDeselectAll),
+				ok = Bounds(buttons[^3]),
+				cancel = Bounds(buttons[^2]),
+				clear = Bounds(buttons[^1]),
 			},
-			items = filter.VisibleValues.Take((int)(listHeight / item)).Select((value, i) => new
-			{
-				value,
-				bounds = Rect(x0, listY + i * item - filter.ListScrollOffset, width, item),
-			}).ToArray(),
+			items = parts.Where(p => p.Role == KumikoSemanticRole.CheckBox).Select(p => new { value = p.Name, bounds = Bounds(p) }).ToArray(),
 			valueCount = filter.ValueCount,
 			checkedValues = filter.CheckedValues,
 		};
