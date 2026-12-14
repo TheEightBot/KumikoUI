@@ -3,7 +3,7 @@ using KumikoUI.Core.Models;
 
 namespace KumikoUI.Core.Tests.Input;
 
-/// <summary>Remappable key bindings and the cancelable PreviewKeyDown (#342).</summary>
+/// <summary>Remappable key bindings and the cancelable GridKeyDown (#342).</summary>
 public class KeyBindingsTests
 {
     private static InputGrid Grid(Action<InputGrid>? configure = null) => new(rows: 30, configure: configure);
@@ -212,17 +212,17 @@ public class KeyBindingsTests
         Assert.True(g.Source.RowCount < before);
     }
 
-    // ── PreviewKeyDown ──
+    // ── GridKeyDown ──
 
     [Fact]
     public void Preview_ReportsTheKeyAndTheCommand()
     {
         var g = Grid();
         g.Select(4, 2);
-        KumikoPreviewKeyEventArgs? seen = null;
+        KumikoGridKeyEventArgs? seen = null;
         KumikoKey key = KumikoKey.None; InputModifiers mods = InputModifiers.None; bool editing = true; CellPosition cell = default;
         KumikoKeyCommand command = KumikoKeyCommand.None; char? ch = null;
-        g.Input.PreviewKeyDown += (_, a) =>
+        g.Input.GridKeyDown += (_, a) =>
         {
             seen = a; key = a.Key; mods = a.Modifiers; editing = a.IsEditing; cell = a.CurrentCell; command = a.Command; ch = a.Character;
         };
@@ -243,7 +243,7 @@ public class KeyBindingsTests
     {
         var g = Grid();
         g.Select(4, 2);
-        g.Input.PreviewKeyDown += (_, a) => a.Handled = a.Key == KumikoKey.Down;
+        g.Input.GridKeyDown += (_, a) => a.Handled = a.Key == KumikoKey.Down;
 
         var e = g.Key(KumikoKey.Down);
 
@@ -260,7 +260,7 @@ public class KeyBindingsTests
         var g = Grid();
         g.Select(4, 2);
         int raised = 0;
-        g.Input.PreviewKeyDown += (_, _) => raised++;
+        g.Input.GridKeyDown += (_, _) => raised++;
 
         Assert.True(g.Key(KumikoKey.Down).Handled);
 
@@ -273,7 +273,7 @@ public class KeyBindingsTests
     {
         var g = Grid();
         var commands = new List<KumikoKeyCommand>();
-        g.Input.PreviewKeyDown += (_, a) => commands.Add(a.Command);
+        g.Input.GridKeyDown += (_, a) => commands.Add(a.Command);
 
         g.Key(KumikoKey.Q, character: 'q');
         g.Input.KeyBindings[Plain(KumikoKey.Down)] = KumikoKeyCommand.None;
@@ -291,7 +291,7 @@ public class KeyBindingsTests
         Assert.True(g.Edit.IsEditing);
         bool? editing = null;
         KumikoKeyCommand? command = null;
-        g.Input.PreviewKeyDown += (_, a) =>
+        g.Input.GridKeyDown += (_, a) =>
         {
             editing = a.IsEditing;
             command = a.Command;
@@ -312,7 +312,7 @@ public class KeyBindingsTests
         var g = Grid();
         g.Select(4, 0);
         g.Key(KumikoKey.F2);
-        g.Input.PreviewKeyDown += (_, _) => { };
+        g.Input.GridKeyDown += (_, _) => { };
 
         g.Key(KumikoKey.Escape);
 
@@ -324,7 +324,7 @@ public class KeyBindingsTests
     {
         var g = Grid();
         int raised = 0;
-        g.Input.PreviewKeyDown += (_, _) => raised++;
+        g.Input.GridKeyDown += (_, _) => raised++;
 
         g.Input.HandleKey(new KumikoKeyEventArgs { Key = KumikoKey.Down, IsKeyDown = false }, g.Scroll, g.Selection, g.Style, g.Source);
 
@@ -339,7 +339,7 @@ public class KeyBindingsTests
         g.Tap(fx + g.Age.Width - g.Style.CellPadding - 5, InputGrid.HeaderY);
         Assert.IsType<KumikoUI.Core.Components.DrawnFilterPopup>(g.Input.ActivePopup);
         int raised = 0;
-        g.Input.PreviewKeyDown += (_, _) => raised++;
+        g.Input.GridKeyDown += (_, _) => raised++;
 
         g.Key(KumikoKey.Down);
 
@@ -350,8 +350,8 @@ public class KeyBindingsTests
     public void Preview_ReusesOneInstance_SoKeysAllocateNothingExtra()
     {
         var g = Grid();
-        var seen = new List<KumikoPreviewKeyEventArgs>();
-        g.Input.PreviewKeyDown += (_, a) => seen.Add(a);
+        var seen = new List<KumikoGridKeyEventArgs>();
+        g.Input.GridKeyDown += (_, a) => seen.Add(a);
 
         g.Key(KumikoKey.Down);
         g.Key(KumikoKey.Down);
@@ -365,7 +365,7 @@ public class KeyBindingsTests
         var g = Grid();
         g.Select(0, 0);
         bool first = true;
-        g.Input.PreviewKeyDown += (_, _) => { if (first) { first = false; throw new InvalidOperationException(); } };
+        g.Input.GridKeyDown += (_, _) => { if (first) { first = false; throw new InvalidOperationException(); } };
 
         Assert.Throws<InvalidOperationException>(() => g.Key(KumikoKey.Down));
         Assert.True(g.Key(KumikoKey.Down).Handled);

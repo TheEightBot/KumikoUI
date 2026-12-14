@@ -290,8 +290,8 @@ public partial class KumikoTreeGrid : UserControl
     /// <inheritdoc cref="KumikoDataGrid.HyperlinkTapped"/>
     public event EventHandler<KumikoHyperlinkTappedEventArgs>? HyperlinkTapped;
 
-    /// <inheritdoc cref="KumikoDataGrid.PreviewKeyDown"/>
-    public event EventHandler<KumikoPreviewKeyEventArgs>? PreviewKeyDown;
+    /// <inheritdoc cref="KumikoDataGrid.GridKeyDown"/>
+    public event EventHandler<KumikoGridKeyEventArgs>? GridKeyDown;
 
     /// <inheritdoc cref="KumikoDataGrid.ZoomChanged"/>
     public event EventHandler? ZoomChanged;
@@ -323,7 +323,7 @@ public partial class KumikoTreeGrid : UserControl
         _grid.CellPointerEntered += (_, e) => CellPointerEntered?.Invoke(this, e);
         _grid.CellPointerExited += (_, e) => CellPointerExited?.Invoke(this, e);
         _grid.HyperlinkTapped += (_, e) => HyperlinkTapped?.Invoke(this, e);
-        _grid.PreviewKeyDown += (_, e) => PreviewKeyDown?.Invoke(this, e);
+        _grid.GridKeyDown += (_, e) => GridKeyDown?.Invoke(this, e);
         _grid.ZoomChanged += (_, e) => ZoomChanged?.Invoke(this, e);
     }
 }
