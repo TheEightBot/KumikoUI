@@ -51,6 +51,9 @@ KumikoUI.Uno.KumikoDataGrid.EmptyViewRenderer.get -> KumikoUI.Core.Rendering.IKu
 KumikoUI.Uno.KumikoDataGrid.EmptyViewRenderer.set -> void
 KumikoUI.Uno.KumikoDataGrid.EmptyViewText.get -> string?
 KumikoUI.Uno.KumikoDataGrid.EmptyViewText.set -> void
+KumikoUI.Uno.KumikoDataGrid.FilterPanelClearRequested -> System.EventHandler<System.ComponentModel.CancelEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.FilterPanelVisibility.get -> KumikoUI.Core.Models.KumikoFilterPanelVisibility?
+KumikoUI.Uno.KumikoDataGrid.FilterPanelVisibility.set -> void
 KumikoUI.Uno.KumikoDataGrid.FilterRowDelay.get -> int
 KumikoUI.Uno.KumikoDataGrid.FilterRowDelay.set -> void
 KumikoUI.Uno.KumikoDataGrid.FilterValuesLoading -> System.EventHandler<KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs!>?
@@ -210,6 +213,7 @@ static readonly KumikoUI.Uno.KumikoDataGrid.CrossThreadUpdateIntervalProperty ->
 static readonly KumikoUI.Uno.KumikoDataGrid.EmptyViewRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.EmptyViewTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.FilterExpressionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly KumikoUI.Uno.KumikoDataGrid.FilterPanelVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.FilterRowDelayProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.FullSwipeModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.GroupHeaderRendererProperty -> Microsoft.UI.Xaml.DependencyProperty!

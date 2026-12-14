@@ -58,6 +58,7 @@ public partial class KumikoSource
         var keys = new HashSet<string>(StringComparer.Ordinal);
         if (expression != null) CollectKeys(expression, keys);
         _filterExpressionKeys = keys;
+        InvalidateFilterSummary();
         return old;
     }
 

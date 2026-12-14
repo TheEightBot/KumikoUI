@@ -70,6 +70,7 @@ public class InputMappingTests
     [InlineData(VirtualKey.Z, KumikoKey.Z)]
     [InlineData(VirtualKey.Y, KumikoKey.Y)]
     [InlineData(VirtualKey.F, KumikoKey.F)] // Ctrl/Cmd+F: the search panel (#317)
+    [InlineData(VirtualKey.L, KumikoKey.L)] // Ctrl/Cmd+Shift+L: clear every filter (#374)
     public void ToGridKey_ShortcutLetters_MapToMatchingGridKey(VirtualKey key, KumikoKey expected)
     {
         Assert.Equal(expected, InputMapping.ToGridKey(key));
@@ -133,6 +134,7 @@ public class InputMappingTests
             [VirtualKey.Z] = KumikoKey.Z,
             [VirtualKey.Y] = KumikoKey.Y,
             [VirtualKey.F] = KumikoKey.F,
+            [VirtualKey.L] = KumikoKey.L,
         };
 
         foreach (VirtualKey key in Enum.GetValues<VirtualKey>())

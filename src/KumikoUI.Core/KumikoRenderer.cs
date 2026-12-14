@@ -290,10 +290,11 @@ public sealed partial class KumikoRenderer : IDisposable
         FrozenPanes.Resolve(columns, style, scroll.ViewportWidth);
         scroll.ContentWidth = _layout.GetContentWidth(columns) + handleOffset + rightHandleWidth;
         // Rows of varying height (#320) are measured now, with the frame's widths, before the extent is known.
-        MeasureRowHeights(ctx, dataSource, scroll, style, groupPanelOffset, topSummaryHeight, bottomSummaryHeight);
+        float filterPanelHeight = KumikoGridGeometry.FilterPanelHeight(style, dataSource); // #374
+        MeasureRowHeights(ctx, dataSource, scroll, style, groupPanelOffset, topSummaryHeight, bottomSummaryHeight + filterPanelHeight);
         float loadMoreHeight = LoadMoreRowLayout.GetHeight(dataSource, style); // the load-more row (#318)
         scroll.ContentHeight = _layout.GetContentHeight(dataSource, style)
-            + groupPanelOffset + topSummaryHeight + bottomSummaryHeight + loadMoreHeight;
+            + groupPanelOffset + topSummaryHeight + bottomSummaryHeight + loadMoreHeight + filterPanelHeight;
         scroll.ClampOffset();
 
         _paintCache.Update(style);
@@ -324,6 +325,7 @@ public sealed partial class KumikoRenderer : IDisposable
         f.GroupPanelOffset = groupPanelOffset;
         f.TopSummaryHeight = topSummaryHeight;
         f.BottomSummaryHeight = bottomSummaryHeight;
+        f.FilterPanelHeight = filterPanelHeight;
         f.LoadMoreHeight = loadMoreHeight;
         f.HandleOffset = handleOffset;
         f.RightHandleWidth = rightHandleWidth;
@@ -369,6 +371,8 @@ public sealed partial class KumikoRenderer : IDisposable
         // Restore from grouping panel offset
         ctx.Restore();
 
+        DrawFilterPanel(ctx, dataSource, scroll, style, filterPanelHeight); // #374
+
         // Scroll bars over the rows (#316), in viewport coordinates
         _scrollBars.Draw(ctx, dataSource, scroll, style, _inputController);
         DrawPullToRefresh(ctx, scroll, style, groupPanelOffset); // the pull-to-refresh indicator (#330), over the rows
@@ -377,7 +381,7 @@ public sealed partial class KumikoRenderer : IDisposable
         // the cell is scrolled out of view, then draw it on top of everything (absolute coordinates).
         if (editSession is { IsEditing: true })
         {
-            float pinnedFooterHeight = style.PinBottomSummaryRows ? bottomSummaryHeight : 0;
+            float pinnedFooterHeight = KumikoGridGeometry.PinnedBottomHeight(style, dataSource);
             editSession.PlaceEditor(GetEditorCellBounds(editSession.EditCell, rows, scroll, style,
                 groupPanelOffset, dataAreaTop, frozenRowCount, frozenRowHeight, pinnedBandBottom,
                 scrollClipLeft, scrollClipLeft + scrollClipWidth, adjustedViewportHeight - pinnedFooterHeight));

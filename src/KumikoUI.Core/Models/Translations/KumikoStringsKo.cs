@@ -188,5 +188,22 @@ internal static class KumikoStringsKo
         AnnounceFilterRowCell = "{0} 필터: {1}",
         AnnounceFilterApplied = "{0} 필터 적용: {1}, {2}개 행",
         AnnounceFilterRemoved = "{0}의 필터가 해제됨, {1}개 행",
+
+        // #374 filter panel
+        FilterPanelClearAll = "모두 지우기",
+        FilterPanelNoFilters = "필터 없음",
+        FilterPanelCustomFilter = "사용자 지정 필터",
+        FilterPanelSearch = "검색: {0}",
+        FilterPanelValueList = "{0}: {1}",
+        FilterPanelContains = "{0}에 {1} 포함",
+        FilterPanelNotContains = "{0}에 {1} 포함 안 함",
+        FilterPanelStartsWith = "{0} 시작 문자: {1}",
+        FilterPanelEndsWith = "{0} 끝 문자: {1}",
+        FilterPanelEmpty = "{0} 비어 있음",
+        FilterPanelNotEmpty = "{0} 비어 있지 않음",
+        FilterPanelAnd = "{0} 및 {1}",
+        FilterPanelOr = "{0} 또는 {1}",
+        FilterPanelNot = "({0}) 아님",
+        AnnounceFiltersCleared = "모든 필터를 지웠습니다",
     };
 }

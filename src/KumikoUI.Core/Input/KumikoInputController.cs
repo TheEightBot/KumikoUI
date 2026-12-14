@@ -552,6 +552,8 @@ public sealed partial class KumikoInputController
         // ── Popup priority: popups always get first crack at keyboard ──
         if (_popupManager.HandleKey(e))
             return;
+        if (TryHandleFilterPanelKey(e, selection, style, dataSource)) // Ctrl/Cmd+Shift+L (#374)
+            return;
         if (TryHandleFilterRowKey(e, scroll, selection, style, dataSource)) // before Ctrl/Cmd+F: Ctrl/Cmd+Shift+F (#343)
             return;
         if (TryHandleSearchKey(e, scroll, selection, style, dataSource)) // Ctrl/Cmd+F (#317)
@@ -1240,6 +1242,7 @@ public sealed partial class KumikoInputController
         HitRegion.HeaderResizeGrip or HitRegion.BandResizeGrip => KumikoCursor.ResizeHorizontal,
         HitRegion.HeaderFilterIcon or HitRegion.GroupChevron or HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove
             or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton or HitRegion.FilterRowOperator or HitRegion.FilterRowClear => KumikoCursor.Hand,
+        HitRegion.FilterPanelClearAll when !target.IsNone => KumikoCursor.Hand,
         HitRegion.Cell or HitRegion.LoadMoreRow when !target.IsNone => KumikoCursor.Hand,
         _ => KumikoCursor.Default,
     };
@@ -1264,6 +1267,8 @@ public sealed partial class KumikoInputController
                 return new FeedbackTarget(HitRegion.HeaderMenuButton, -1, columnIndex, -1, -1);
             case HitRegion.FilterRowOperator or HitRegion.FilterRowClear:
                 return new FeedbackTarget(region, -1, columnIndex, -1, -1);
+            case HitRegion.FilterPanelClearAll when AllowFiltering:
+                return new FeedbackTarget(region, -1, -1, -1, -1);
             case HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove:
                 return new FeedbackTarget(region, -1, -1, group, -1);
             case HitRegion.GroupChevron or HitRegion.GroupHeaderRow:
@@ -1463,6 +1468,7 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (TryHandleFilterPanelRelease(e, hit.Region, selection, dataSource)) return; // #374
         if (TryHandleFilterRowRelease(e, hit, scroll, selection, style, dataSource)) return; // #343
         if (TryHandleColumnMenuButtonRelease(e, hit, scroll, selection, style, dataSource)) return;
         if (hit.Region == HitRegion.LoadMoreRow)
@@ -2497,7 +2503,7 @@ public sealed partial class KumikoInputController
     private static bool IsInRowsArea(float y, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
         float top = KumikoGridGeometry.Compute(style, dataSource).ViewportDataAreaTop;
-        float bottom = scroll.ViewportHeight - style.GetPinnedBottomSummaryHeight(dataSource.BottomSummaryCount);
+        float bottom = scroll.ViewportHeight - KumikoGridGeometry.PinnedBottomHeight(style, dataSource);
         return y >= top && y < bottom;
     }
 }

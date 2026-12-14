@@ -63,6 +63,8 @@ public sealed partial class KumikoStyle
         FilterRowBackgroundColor = tokens.Surface;
         FilterRowTextColor = tokens.Text;
         FilterRowPlaceholderColor = tokens.TextSecondary;
+        FilterPanelBackgroundColor = tokens.SurfaceVariant;
+        FilterPanelTextColor = tokens.Text;
         BandHeaderBackgroundColor = tokens.SurfaceVariant;
         AccentColor = tokens.Accent;
         GridLineColor = tokens.Border;

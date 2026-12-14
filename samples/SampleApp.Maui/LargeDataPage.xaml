@@ -78,6 +78,7 @@
         <dg:KumikoDataGrid x:Name="kumiko"
                          Grid.Row="2"
                          ItemsSource="{Binding Items}"
+                         FilterPanelVisibility="WhenFiltered"
                          ShowFrameStats="{Binding IsChecked, Source={x:Reference frameStatsCheck}}"
                          AllowSearchPanel="True"
                          SearchChanged="OnSearchChanged"

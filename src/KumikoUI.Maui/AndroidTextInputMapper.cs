@@ -36,6 +36,7 @@ internal sealed class AndroidTextInputMapper
     internal const int KeycodeA = 29;
     internal const int KeycodeC = 31;
     internal const int KeycodeF = 34; // Ctrl+F: the grid-wide search (#317)
+    internal const int KeycodeL = 40; // Ctrl+Shift+L: clear every filter (#374)
     internal const int KeycodeV = 50;
     internal const int KeycodeX = 52;
     internal const int KeycodeY = 53;
@@ -468,6 +469,7 @@ internal sealed class AndroidTextInputMapper
         KeycodeY when command => KumikoKey.Y,
         KeycodeZ when command => KumikoKey.Z,
         KeycodeF when command => KumikoKey.F, // #317
+        KeycodeL when command => KumikoKey.L, // #374
         _ => null,
     };
 

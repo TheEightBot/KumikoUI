@@ -68,5 +68,9 @@ public enum HitRegion
     /// </summary>
     BandHeader,
     /// <summary>The right edge of a column band's header cell, which resizes the band's columns.</summary>
-    BandResizeGrip
+    BandResizeGrip,
+    /// <summary>The filter panel at the bottom of the grid (#374, see <see cref="KumikoUI.Core.Models.KumikoStyle.FilterPanelVisibility"/>), outside its button.</summary>
+    FilterPanel,
+    /// <summary>The button of the filter panel that clears every filter.</summary>
+    FilterPanelClearAll
 }

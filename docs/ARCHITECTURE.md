@@ -73,7 +73,7 @@ Four packages ship: `KumikoUI.Core` (with the generator), `KumikoUI.SkiaSharp`, 
 | `KumikoRenderer` | Orchestrates the frame: layout, the pane passes, overlays, editor and popups (`RenderFrame`) |
 | `KumikoSource` | Data management: filtering, sorting, grouping, summaries, change observation, display-text cache |
 | `KumikoLayoutEngine` | Column width computation (Auto/Star/Fixed, header fit), visible row and column ranges |
-| `KumikoGridGeometry` | The fixed bands above the rows (grouping panel, header bands, column headers, filter row, top summaries), computed in one place for the renderer, the hit tester, the input controller, the scroller and the popups |
+| `KumikoGridGeometry` | The fixed bands above the rows (grouping panel, header bands, column headers, filter row, top summaries), computed in one place for the renderer, the hit tester, the input controller, the scroller and the popups; also the height pinned below the rows (bottom summaries and the filter panel) |
 | `FrozenPanes`, `PinnedGroupHeaders`, `KumikoScroller` | Which frozen columns stay pinned, sticky group headers, scroll-to-row and column offsets |
 | `KumikoRowLayout` (internal) | Where every row is vertically, owned by the `KumikoSource` (`RowLayout`): row top, row height, the row at a y, the total and frozen heights. The renderer, hit tester, input controller, row drag geometry, sticky headers and `KumikoScroller` all ask it, so they agree with variable row heights (#320) |
 | `KumikoHitTester` | Resolves pointer coordinates to one of 13 `HitRegion` values, with the geometry the renderer drew |

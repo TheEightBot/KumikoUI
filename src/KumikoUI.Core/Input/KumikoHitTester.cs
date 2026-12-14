@@ -85,9 +85,18 @@ public sealed partial class KumikoHitTester
         // Pinned bottom summary footer first: it is drawn last, at the bottom of the viewport, over the
         // scrolling rows — and over the header and grouping panel when the viewport is short — so a
         // point inside it must never reach anything underneath.
+        // The filter panel (#374) lies below the footer, at the very bottom.
+        float filterPanelHeight = KumikoGridGeometry.FilterPanelHeight(style, dataSource);
+        if (filterPanelHeight > 0 && viewportY >= scroll.ViewportHeight - filterPanelHeight)
+            return new KumikoHitInfo
+            {
+                Region = RenderedRegions?.FilterPanelClear.Contains(viewportX, viewportY) == true
+                    ? HitRegion.FilterPanelClearAll : HitRegion.FilterPanel,
+                ContentX = viewportX, ContentY = viewportY,
+            };
         int bottomSummaryCount = dataSource?.BottomSummaryCount ?? 0;
         float pinnedFooterHeight = style.GetPinnedBottomSummaryHeight(bottomSummaryCount);
-        if (pinnedFooterHeight > 0 && viewportY >= scroll.ViewportHeight - pinnedFooterHeight)
+        if (pinnedFooterHeight > 0 && viewportY >= scroll.ViewportHeight - filterPanelHeight - pinnedFooterHeight)
         {
             return new KumikoHitInfo { Region = HitRegion.TableSummaryRow, ContentX = viewportX, ContentY = viewportY };
         }

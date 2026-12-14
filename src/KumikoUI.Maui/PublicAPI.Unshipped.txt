@@ -51,6 +51,9 @@ KumikoUI.Maui.KumikoDataGrid.EmptyViewRenderer.get -> KumikoUI.Core.Rendering.IK
 KumikoUI.Maui.KumikoDataGrid.EmptyViewRenderer.set -> void
 KumikoUI.Maui.KumikoDataGrid.EmptyViewText.get -> string?
 KumikoUI.Maui.KumikoDataGrid.EmptyViewText.set -> void
+KumikoUI.Maui.KumikoDataGrid.FilterPanelClearRequested -> System.EventHandler<System.ComponentModel.CancelEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.FilterPanelVisibility.get -> KumikoUI.Core.Models.KumikoFilterPanelVisibility?
+KumikoUI.Maui.KumikoDataGrid.FilterPanelVisibility.set -> void
 KumikoUI.Maui.KumikoDataGrid.FilterRowDelay.get -> int
 KumikoUI.Maui.KumikoDataGrid.FilterRowDelay.set -> void
 KumikoUI.Maui.KumikoDataGrid.FilterValuesLoading -> System.EventHandler<KumikoUI.Core.Models.KumikoFilterValuesLoadingEventArgs!>?
@@ -210,6 +213,7 @@ static readonly KumikoUI.Maui.KumikoDataGrid.CrossThreadUpdateIntervalProperty -
 static readonly KumikoUI.Maui.KumikoDataGrid.EmptyViewRendererProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.EmptyViewTextProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.FilterExpressionProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly KumikoUI.Maui.KumikoDataGrid.FilterPanelVisibilityProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.FilterRowDelayProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.FullSwipeModeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.GroupHeaderRendererProperty -> Microsoft.Maui.Controls.BindableProperty!

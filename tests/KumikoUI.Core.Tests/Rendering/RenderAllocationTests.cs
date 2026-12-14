@@ -352,6 +352,17 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_TheFilterPanel_AllocatesNothing()
+    {
+        // The filter panel (#374): its summary is built once per change, and the button is measured every frame.
+        var grid = CreateGrid(featured: true);
+        grid.Style.FilterPanelVisibility = KumikoFilterPanelVisibility.WhenFiltered;
+        var column = grid.Source.Columns[6];
+        grid.Source.SetColumnFilter(column, new FilterDescription(column) { SelectedValues = new HashSet<string> { "Oslo", "Rome" } });
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
     public void SteadyState_ThreeBandLevelsAcrossPanes_AllocatesNothing()
     {
         // Header bands (#346) over all three panes, one with its own style, and columns without a band.

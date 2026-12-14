@@ -151,7 +151,7 @@ internal sealed class RowSwipe
         float dataTop = Layout.KumikoGridGeometry.HeaderHeight(style, source) + topSummaries;
         float groupPanel = Layout.KumikoGridGeometry.Compute(style, source).GroupPanelHeight;
         float bottom = scroll.ViewportHeight - groupPanel -
-                       (style.PinBottomSummaryRows ? source.BottomSummaryCount * style.SummaryRowHeight : 0f);
+                       Layout.KumikoGridGeometry.PinnedBottomHeight(style, source);
         float top = row < source.EffectiveFrozenRowCount ? dataTop : dataTop + rows.GetFrozenHeight(style);
 
         float left = BandLeft(style), right = BandRight(scroll, style);

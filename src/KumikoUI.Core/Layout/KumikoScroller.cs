@@ -355,7 +355,7 @@ public static class KumikoScroller
             ? source.RowCount * style.RowHeight
             : (float)rows.GetTotalHeight(style);
         scroll.ContentHeight = KumikoGridGeometry.Compute(style, source).ViewportDataAreaTop + rowsHeight + summaries
-            + LoadMoreRowLayout.GetHeight(source, style);
+            + LoadMoreRowLayout.GetHeight(source, style) + KumikoGridGeometry.FilterPanelHeight(style, source);
 
         var (leftHandle, rightHandle) = GetHandleWidths(style);
         float width = 0;
@@ -372,7 +372,7 @@ public static class KumikoScroller
     internal static float GetScrollableRowsViewportHeight(ScrollState scroll, KumikoStyle style, KumikoSource? source)
     {
         float frozenRowHeight = source?.RowLayout.GetFrozenHeight(style) ?? 0;
-        float pinnedFooterHeight = style.GetPinnedBottomSummaryHeight(source?.BottomSummaryCount ?? 0);
+        float pinnedFooterHeight = KumikoGridGeometry.PinnedBottomHeight(style, source);
         return scroll.ViewportHeight - KumikoGridGeometry.Compute(style, source).ViewportDataAreaTop
             - frozenRowHeight - pinnedFooterHeight;
     }

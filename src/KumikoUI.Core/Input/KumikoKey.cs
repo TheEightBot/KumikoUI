@@ -66,4 +66,8 @@ public enum KumikoKey
     // ── Grid-wide search (#317) ──
     /// <summary>F key (Ctrl/Cmd+F opens the grid's search panel when it is allowed).</summary>
     F,
+
+    // ── Filter panel (#374) ──
+    /// <summary>L key (Ctrl/Cmd+Shift+L clears every filter while the filter panel is shown).</summary>
+    L,
 }

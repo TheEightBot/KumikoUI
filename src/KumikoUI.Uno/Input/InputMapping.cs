@@ -54,6 +54,9 @@ internal static class InputMapping
         // ── Grid-wide search (#317): Ctrl/Cmd+F ──
         VirtualKey.F => KumikoKey.F,
 
+        // ── Filter panel (#374): Ctrl/Cmd+Shift+L ──
+        VirtualKey.L => KumikoKey.L,
+
         _ => KumikoKey.None
     };
 

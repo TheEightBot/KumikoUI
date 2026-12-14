@@ -39,7 +39,7 @@ public sealed partial class KumikoRenderer
         public KumikoGridGeometry Bands;
 
         public float GroupPanelOffset, TopSummaryHeight, BottomSummaryHeight, LoadMoreHeight;
-        public float HandleOffset, RightHandleWidth, EffectiveViewportWidth, AdjustedViewportHeight;
+        public float HandleOffset, RightHandleWidth, EffectiveViewportWidth, AdjustedViewportHeight, FilterPanelHeight;
         public float FrozenWidth, RightFrozenWidth, RightFrozenLeft, ScrollClipLeft, ScrollClipWidth;
         public int FrozenRowCount;
         public float FrozenRowHeight, DataAreaTop, DataClipBottom, DataClipHeight, ScrollingRowsTop, PinnedBandBottom;
@@ -111,7 +111,7 @@ public sealed partial class KumikoRenderer
         f.IsMultiSort = dataSource.IsMultiSortActive;
 
         // Vertical extent rows may paint in: below header + top summaries, above a pinned footer.
-        f.DataClipBottom = f.AdjustedViewportHeight - (style.PinBottomSummaryRows ? f.BottomSummaryHeight : 0);
+        f.DataClipBottom = f.AdjustedViewportHeight - (style.PinBottomSummaryRows ? f.BottomSummaryHeight : 0) - f.FilterPanelHeight;
         f.DataClipHeight = Math.Max(0, f.DataClipBottom - f.DataAreaTop);
         f.DataClip = new KumikoRect(0, f.DataAreaTop, scroll.ViewportWidth, f.DataClipHeight);
         f.ScrollingRowsTop = f.DataAreaTop + f.FrozenRowHeight;
@@ -276,7 +276,7 @@ public sealed partial class KumikoRenderer
         // keyboard ensure-visible exclude this band (see KumikoHitTester / EnsureCurrentCellVisible).
         if (dataSource.BottomSummaryCount > 0 && style.PinBottomSummaryRows)
         {
-            float pinnedBottomSummaryY = f.AdjustedViewportHeight - f.BottomSummaryHeight;
+            float pinnedBottomSummaryY = f.AdjustedViewportHeight - f.FilterPanelHeight - f.BottomSummaryHeight;
             DrawTableSummaryRows(ctx, dataSource, allCols, scroll, style, f.FrozenWidth,
                 dataSource.ComputedBottomSummaries, pinnedBottomSummaryY, f.HandleOffset);
         }

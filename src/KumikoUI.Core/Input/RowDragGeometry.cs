@@ -27,7 +27,7 @@ internal static class RowDragGeometry
 
     /// <summary>The bottom of the rows area: the viewport bottom, or the top of the pinned summary footer.</summary>
     public static float RowsBottom(ScrollState scroll, KumikoStyle style, KumikoSource dataSource) =>
-        scroll.ViewportHeight - style.GetPinnedBottomSummaryHeight(dataSource.BottomSummaryCount);
+        scroll.ViewportHeight - Layout.KumikoGridGeometry.PinnedBottomHeight(style, dataSource);
 
     /// <summary>The top of visible row <paramref name="row"/>: fixed for a frozen row, scrolled otherwise.</summary>
     public static float RowTop(int row, ScrollState scroll, KumikoStyle style, KumikoSource dataSource) =>

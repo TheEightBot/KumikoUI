@@ -65,6 +65,8 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         cmds.Add(UIKeyCommand.Create((NSString)"f", UIKeyModifierFlags.Command, new Selector("handleFindKey:")));
         // Command+Shift+F: the filter row (#343), claimed only while the grid shows it (CanHandleFilterRow)
         cmds.Add(UIKeyCommand.Create((NSString)"f", UIKeyModifierFlags.Command | UIKeyModifierFlags.Shift, new Selector("handleFilterRowKey:")));
+        // Command+Shift+L: clear every filter (#374), claimed only while the filter panel can do it (CanHandleClearFilters)
+        cmds.Add(UIKeyCommand.Create((NSString)"l", UIKeyModifierFlags.Command | UIKeyModifierFlags.Shift, new Selector("handleClearFiltersKey:")));
 
         // Command+Backspace: the key Apple keyboards label Delete deletes the selected rows (#328), claimed only while
         // the grid wants it (CanHandleDelete)
@@ -113,6 +115,9 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
     /// <summary>Asked before Command+Shift+F is claimed (#343). Returning false (or null) leaves the key to UIKit.</summary>
     public Func<bool>? CanHandleFilterRow { get; set; }
 
+    /// <summary>Asked before Command+Shift+L is claimed (#374). Returning false (or null) leaves the key to UIKit.</summary>
+    public Func<bool>? CanHandleClearFilters { get; set; }
+
     /// <summary>
     /// Asked before Command+Backspace is claimed (#328). Returning false (or null) leaves the key to UIKit, so a text
     /// editor still deletes to the start of the line.
@@ -127,6 +132,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         CanHandleTab = null;
         CanHandleFind = null;
         CanHandleFilterRow = null;
+        CanHandleClearFilters = null;
         CanHandleDelete = null;
     }
 
@@ -144,6 +150,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         if (action.Name == "handleShiftTabKey:") return ClaimsTab(true);
         if (action.Name == "handleFindKey:") return !_bridge.HasMarkedText && (CanHandleFind?.Invoke() ?? false);
         if (action.Name == "handleFilterRowKey:") return !_bridge.HasMarkedText && (CanHandleFilterRow?.Invoke() ?? false);
+        if (action.Name == "handleClearFiltersKey:") return !_bridge.HasMarkedText && (CanHandleClearFilters?.Invoke() ?? false);
         if (action.Name == "handleDeleteKey:") return !_bridge.HasMarkedText && (CanHandleDelete?.Invoke() ?? false);
         return base.CanPerform(action, withSender);
     }
@@ -159,6 +166,9 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
 
     [Export("handleFilterRowKey:")]
     private void HandleFilterRowKey(UIKeyCommand cmd) => _sendKey(KumikoKey.F, InputModifiers.Meta | InputModifiers.Shift); // #343
+
+    [Export("handleClearFiltersKey:")]
+    private void HandleClearFiltersKey(UIKeyCommand cmd) => _sendKey(KumikoKey.L, InputModifiers.Meta | InputModifiers.Shift); // #374
 
     [Export("handleDeleteKey:")]
     private void HandleDeleteKey(UIKeyCommand cmd) => _sendKey(KumikoKey.Backspace, InputModifiers.Meta); // #328

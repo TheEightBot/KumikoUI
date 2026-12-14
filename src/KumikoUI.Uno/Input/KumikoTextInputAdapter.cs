@@ -369,7 +369,7 @@ internal sealed class KumikoTextInputAdapter
 
         var modifiers = _target.Modifiers;
         if ((key is KumikoKey.A or KumikoKey.C or KumikoKey.V or KumikoKey.X or KumikoKey.Z or KumikoKey.Y
-                or KumikoKey.F) &&
+                or KumikoKey.F or KumikoKey.L) &&
             (modifiers & (InputModifiers.Control | InputModifiers.Meta)) == 0)
             return null; // a plain letter: typed
 

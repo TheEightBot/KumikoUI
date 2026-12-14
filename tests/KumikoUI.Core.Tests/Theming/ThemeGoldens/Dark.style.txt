@@ -29,6 +29,11 @@ EmptyViewTextColor = KumikoColor(150, 150, 150, 255)
 EnableAnimations = True
 FilterActiveIconColor = KumikoColor(55, 148, 255, 255)
 FilterIconColor = KumikoColor(140, 140, 140, 255)
+FilterPanelBackgroundColor = KumikoColor(45, 45, 48, 255)
+FilterPanelFont = Default 12 bold=False italic=False
+FilterPanelHeight = 32
+FilterPanelTextColor = KumikoColor(204, 204, 204, 255)
+FilterPanelVisibility = Never
 FilterRowBackgroundColor = KumikoColor(30, 30, 30, 255)
 FilterRowHeight = 36
 FilterRowPlaceholderColor = KumikoColor(150, 150, 150, 255)

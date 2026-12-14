@@ -18,6 +18,9 @@ internal sealed class RenderedHitRegions
     /// <summary>The height of the grouping panel the chips were drawn in.</summary>
     public float PanelHeight { get; private set; }
 
+    /// <summary>The filter panel's Clear All button as drawn in the last frame (#374); empty when there was none.</summary>
+    public KumikoRect FilterPanelClear { get; set; }
+
     /// <summary>Starts a frame's grouping panel (or clears it when none is drawn).</summary>
     public void BeginGroupPanel(float panelHeight)
     {

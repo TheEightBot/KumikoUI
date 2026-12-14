@@ -530,6 +530,7 @@ public class KumikoTextInputAdapterTests
     [InlineData(KumikoKey.Z)]
     [InlineData(KumikoKey.Y)]
     [InlineData(KumikoKey.F)]
+    [InlineData(KumikoKey.L)]
     public void APlainShortcutLetter_IsLeftToTheTextBoxToType(KumikoKey key)
     {
         var (_, _, adapter, target) = Editor("ab");

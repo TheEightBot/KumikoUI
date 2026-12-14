@@ -73,6 +73,7 @@
         <kumiko:KumikoDataGrid x:Name="kumiko"
                              Grid.Row="3"
                              ItemsSource="{Binding Items}"
+                             FilterPanelVisibility="WhenFiltered"
                              ShowFrameStats="{Binding IsOn, ElementName=frameStatsSwitch}"
                              SearchFiltersRows="{Binding IsOn, ElementName=searchFilterSwitch}"
                              AllowSearchPanel="True"

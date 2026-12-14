@@ -189,5 +189,22 @@ internal static class KumikoStringsDe
         AnnounceFilterRowCell = "Filter für {0}: {1}",
         AnnounceFilterApplied = "{0} gefiltert: {1}, {2} Zeilen",
         AnnounceFilterRemoved = "Filter von {0} entfernt, {1} Zeilen",
+
+        // #374 filter panel
+        FilterPanelClearAll = "Alle löschen",
+        FilterPanelNoFilters = "Keine Filter",
+        FilterPanelCustomFilter = "Benutzerdefinierter Filter",
+        FilterPanelSearch = "Suche: {0}",
+        FilterPanelValueList = "{0} ist {1}",
+        FilterPanelContains = "{0} enthält {1}",
+        FilterPanelNotContains = "{0} enthält nicht {1}",
+        FilterPanelStartsWith = "{0} beginnt mit {1}",
+        FilterPanelEndsWith = "{0} endet mit {1}",
+        FilterPanelEmpty = "{0} ist leer",
+        FilterPanelNotEmpty = "{0} ist nicht leer",
+        FilterPanelAnd = "{0} und {1}",
+        FilterPanelOr = "{0} oder {1}",
+        FilterPanelNot = "nicht ({0})",
+        AnnounceFiltersCleared = "Alle Filter gelöscht",
     };
 }

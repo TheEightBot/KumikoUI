@@ -39,6 +39,18 @@ internal readonly struct KumikoGridGeometry
     /// <summary>The data area's top in viewport coordinates, grouping panel included.</summary>
     public float ViewportDataAreaTop => GroupPanelHeight + DataAreaTop;
 
+    /// <summary>Height of the filter panel at the bottom of the viewport (#374); 0 while it is not shown.</summary>
+    public static float FilterPanelHeight(KumikoStyle style, KumikoSource? source) => style.FilterPanelVisibility switch
+    {
+        KumikoFilterPanelVisibility.Always => Math.Max(0f, style.FilterPanelHeight),
+        KumikoFilterPanelVisibility.WhenFiltered when source is { IsFiltered: true } => Math.Max(0f, style.FilterPanelHeight),
+        _ => 0f,
+    };
+
+    /// <summary>Height of everything fixed below the rows: the pinned bottom summary rows and, under them, the filter panel.</summary>
+    public static float PinnedBottomHeight(KumikoStyle style, KumikoSource? source) =>
+        style.GetPinnedBottomSummaryHeight(source?.BottomSummaryCount ?? 0) + FilterPanelHeight(style, source);
+
     /// <summary>The bands for <paramref name="source"/> drawn with <paramref name="style"/>.</summary>
     /// <param name="style">The band heights.</param>
     /// <param name="source">Grouping, header bands and summary rows; null for a grid with none.</param>
