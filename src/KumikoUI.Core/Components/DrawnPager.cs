@@ -46,7 +46,7 @@ public sealed class DrawnPager : DrawnComponent, IDrawnSemantics
 
     /// <summary>One piece of the bar: a button, or (part None) a text.</summary>
     private readonly record struct Item(PagerPart Part, int Page, KumikoRect Bounds, string Text, bool Enabled,
-        KumikoTextAlignment Alignment = KumikoTextAlignment.Center, bool IsError = false);
+        KumikoTextAlignment Alignment = KumikoTextAlignment.Center, bool IsError = false, bool Wraps = false);
 
     /// <summary>Creates a pager bar.</summary>
     /// <param name="pager">The paging state it shows and changes (<see cref="KumikoSource.Paging"/>).</param>
@@ -141,7 +141,14 @@ public sealed class DrawnPager : DrawnComponent, IDrawnSemantics
             x += width + Gap;
         }
 
-        Button(PagerPart.First, 0, string.Empty, _buttonWidth, _pager.CanGoFirst);
+        // A failed page on a narrow bar: without room for the message, First and Last make way for it
+        string message = failed ? key.Error ?? key.Strings.PagerLoadFailed : string.Empty;
+        float messageNeeds = failed ? Measure(message) + 1 : 0;
+        float retryWidth = failed ? Measure(key.Strings.PagerRetry) + 2 * EdgePadding : 0;
+        bool showEnds = !failed || !compact ||
+            messageNeeds <= right - x - 4 * (_buttonWidth + Gap) - retryWidth - EdgePadding;
+
+        if (showEnds) Button(PagerPart.First, 0, string.Empty, _buttonWidth, _pager.CanGoFirst);
         Button(PagerPart.Previous, 0, string.Empty, _buttonWidth, _pager.CanGoPrevious);
         if (compact || key.PageCount < 0)
         {
@@ -172,19 +179,21 @@ public sealed class DrawnPager : DrawnComponent, IDrawnSemantics
             }
         }
         Button(PagerPart.Next, 0, string.Empty, _buttonWidth, _pager.CanGoNext);
-        Button(PagerPart.Last, 0, string.Empty, _buttonWidth, _pager.CanGoLast);
+        if (showEnds) Button(PagerPart.Last, 0, string.Empty, _buttonWidth, _pager.CanGoLast);
 
         if (failed)
         {
-            string retry = key.Strings.PagerRetry;
-            float width = Measure(retry) + 2 * EdgePadding;
-            var bounds = new KumikoRect(Math.Max(x, right - width), y, width, height);
-            string message = key.Error ?? key.Strings.PagerLoadFailed;
-            float messageWidth = Math.Min(Measure(message) + 1, bounds.X - EdgePadding - x);
+            var bounds = new KumikoRect(Math.Max(x, right - retryWidth), y, retryWidth, height);
+            float messageWidth = Math.Min(messageNeeds, bounds.X - EdgePadding - x);
             if (messageWidth > _buttonWidth)
-                _items.Add(new Item(PagerPart.None, 0, new KumikoRect(bounds.X - EdgePadding - messageWidth, y, messageWidth, height),
-                    message, true, KumikoTextAlignment.Right, IsError: true));
-            _items.Add(new Item(PagerPart.Retry, 0, bounds, retry, true));
+            {
+                // On more lines where one is too narrow, in the full height of the bar
+                bool wraps = messageNeeds > messageWidth;
+                _items.Add(new Item(PagerPart.None, 0,
+                    new KumikoRect(bounds.X - EdgePadding - messageWidth, wraps ? b.Y : y, messageWidth, wraps ? b.Height : height),
+                    message, true, KumikoTextAlignment.Right, IsError: true, Wraps: wraps));
+            }
+            _items.Add(new Item(PagerPart.Retry, 0, bounds, key.Strings.PagerRetry, true));
             return;
         }
 
@@ -268,7 +277,7 @@ public sealed class DrawnPager : DrawnComponent, IDrawnSemantics
                     break;
                 default:
                     ctx.DrawTextInRect(item.Text, item.Bounds, Paints.Get(color: color, font: Font), item.Alignment,
-                        KumikoVerticalAlignment.Center);
+                        KumikoVerticalAlignment.Center, clip: true, item.Wraps ? KumikoTextWrap.Word : KumikoTextWrap.None);
                     break;
             }
             if (IsFocused && item.Part == _focusPart && item.Page == _focusPage && item.Part != PagerPart.None)

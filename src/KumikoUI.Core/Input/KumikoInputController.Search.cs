@@ -170,8 +170,11 @@ public sealed partial class KumikoInputController
         KumikoRect Anchor()
         {
             _popupManager.Viewport = new KumikoRect(0, 0, scroll.ViewportWidth, scroll.ViewportHeight);
+            panel.PopupViewport = _popupManager.Viewport; // it widens for its texts as far as they fit
             float top = Layout.KumikoGridGeometry.Compute(style, dataSource).ViewportHeaderBottom + 6;
             float x = Math.Max(4, scroll.ViewportWidth - panel.PanelWidth - 12);
+            if (panel.Bounds.Width != panel.PanelWidth)
+                panel.Bounds = new KumikoRect(x, top, panel.PanelWidth, panel.PanelHeight);
             return new KumikoRect(x, top, panel.PanelWidth, 0);
         }
 

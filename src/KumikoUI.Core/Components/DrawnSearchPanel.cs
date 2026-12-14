@@ -15,12 +15,11 @@ namespace KumikoUI.Core.Components;
 internal sealed partial class DrawnSearchPanel : DrawnComponent
 {
     private float _textScale = 1f; // of the grid's style (#367)
-    internal float PanelWidth => 300f * _textScale;
     internal float PanelHeight => 38f * _textScale;
     private const float Padding = 6f;
     private float ButtonSize => 26f * _textScale;
-    private float CountWidth => 70f * _textScale;
     private const float Gap = 4f;
+    private const float MinBoxWidth = 40f;
 
     private readonly KumikoSource _source;
     private readonly Func<CellPosition> _currentCell;
@@ -215,9 +214,14 @@ internal sealed partial class DrawnSearchPanel : DrawnComponent
         var close = new KumikoRect(right - ButtonSize, y, ButtonSize, ButtonSize);
         var next = new KumikoRect(close.X - ButtonSize, y, ButtonSize, ButtonSize);
         var previous = new KumikoRect(next.X - ButtonSize, y, ButtonSize, ButtonSize);
-        var count = new KumikoRect(previous.X - Gap - CountWidth, b.Y, CountWidth, b.Height);
         float boxX = b.X + Padding;
-        var box = new KumikoRect(boxX, y, Math.Max(40f, count.X - Gap - boxX), ButtonSize);
+        float countWidth = Math.Max(0, Math.Min(CountWidth, previous.X - Gap * 2 - MinBoxWidth - boxX));
+        var count = new KumikoRect(previous.X - Gap - countWidth, b.Y, countWidth, b.Height);
+        float boxWidth = Math.Max(MinBoxWidth, count.X - Gap - boxX);
+        // On a narrow grid the placeholder uses the count label's room, which is empty while there is no search
+        if (_countText.Length == 0 && boxWidth < _placeholderWidth)
+            boxWidth = Math.Min(_placeholderWidth, previous.X - Gap - boxX);
+        var box = new KumikoRect(boxX, y, boxWidth, ButtonSize);
         return new PanelLayout(box, count, previous, next, close);
     }
 
@@ -225,6 +229,7 @@ internal sealed partial class DrawnSearchPanel : DrawnComponent
     public override void OnDraw(IDrawingContext ctx)
     {
         if (!IsVisible) return;
+        MeasureTexts(ctx); // a panel shown without a popup manager; otherwise it is measured already
         var layout = Layout();
         ctx.FillRect(Bounds, Paints.Get(color: BackgroundColor));
         ctx.DrawRect(Bounds, Paints.Get(color: BorderColor, strokeWidth: 1));

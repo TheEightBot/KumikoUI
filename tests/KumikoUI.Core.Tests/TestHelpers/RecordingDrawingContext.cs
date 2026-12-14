@@ -133,8 +133,13 @@ internal static class RectMath
 /// <see cref="Restore"/>.
 /// </para>
 /// </summary>
-internal sealed class RecordingDrawingContext : IVectorDrawingContext
+/// <param name="charWidth">
+/// The width of a character. <see cref="NarrowCharWidth"/> keeps a popup that widens for its labels at its least width, for
+/// tests that press at fixed places in it.
+/// </param>
+internal sealed class RecordingDrawingContext(float charWidth = RecordingDrawingContext.CharWidth) : IVectorDrawingContext
 {
+    public const float NarrowCharWidth = 2f;
     public const float CharWidth = 8f;
     public const float TextHeight = 14f;
 
@@ -248,7 +253,7 @@ internal sealed class RecordingDrawingContext : IVectorDrawingContext
         bool clip = true) =>
         Record(DrawOpKind.TextInRect, Map(rect), paint, text, hAlign, clip);
 
-    public KumikoSize MeasureText(string text, KumikoPaint paint) => new(text.Length * CharWidth, TextHeight);
+    public KumikoSize MeasureText(string text, KumikoPaint paint) => new(text.Length * charWidth, TextHeight);
 
     /// <summary>
     /// The text a <see cref="DrawOpKind.TextInRect"/> call shows on screen, by the rule the SkiaSharp context

@@ -256,7 +256,7 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
         if (_stop != FocusStop.ModeSwitch)
             _stop = mode == KumikoFilterPopupMode.Values ? FocusStop.Search : FocusStop.Operator1;
         ApplyFocus();
-        Bounds = new KumikoRect(Bounds.X, Bounds.Y, PopupWidth, ComputePopupHeight());
+        Resize();
         if (announce) Announce(mode == KumikoFilterPopupMode.Values ? Strings.FilterValuesTab : Strings.FilterConditionsTab);
         InvalidateVisual();
     }
