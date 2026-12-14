@@ -28,7 +28,6 @@ public sealed partial class KumikoRenderer
     {
         bool hasCurrentRow = selection.CurrentCell.IsValid;
         int currentRow = selection.CurrentCell.Row;
-        bool isBottom = firstRow >= f.FrozenRowCount;
 
         var rows = f.Rows;
         int end = Math.Min(firstRow + count, dataSource.RowCount);
@@ -94,9 +93,8 @@ public sealed partial class KumikoRenderer
         }
         DrawActiveRangeOutline(ctx, dataSource, visibleCols, firstRow, end - 1, scroll, style, f.TopSummaryHeight, f.FrozenRowCount);
 
-        // The fill covers the current cell's border too. (Not for a frozen row at the top, drawn as it always was.)
-        if (hasCurrentRow && currentRow >= firstRow && currentRow < end &&
-            (isBottom || dataSource.GetRowPinPosition(currentRow) != KumikoPinPosition.None))
+        // The fill covers the current cell's border too
+        if (hasCurrentRow && currentRow >= firstRow && currentRow < end)
             DrawFixedCurrentCellBorder(ctx, f, visibleCols, scroll, selection.CurrentCell, style);
     }
 
