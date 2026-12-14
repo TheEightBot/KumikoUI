@@ -73,6 +73,7 @@ public sealed partial class EditSession
             _isReadOnly = value;
             if (value && _isEditing) CancelEdit();
             if (value && _rowSource is { } rowSource) CancelRowEdit(rowSource); // EditSession.Row.cs
+            IsReadOnlyChanged?.Invoke();
         }
     }
     private bool _isReadOnly;
@@ -92,7 +93,7 @@ public sealed partial class EditSession
     public bool DismissKeyboardOnEnter { get; set; } = true;
 
     /// <summary>
-    /// Optional validator, called with the visible row, the column index and the value converted to the
+    /// Optional validator, called with the visible row (-1 for an item being added), the column index and the value converted to the
     /// property type, before the value is written. An error keeps the editor open; the item's own
     /// validation (<see cref="System.ComponentModel.IDataErrorInfo"/>,
     /// <see cref="System.ComponentModel.INotifyDataErrorInfo"/>) still runs after this one passes.
@@ -222,7 +223,7 @@ public sealed partial class EditSession
     {
         if (_isReadOnly) return false;
 
-        var target = _rowEditMode == KumikoRowEditMode.Row ? dataSource.GetRowKey(rowIndex) : null;
+        var target = UsesRowEdits ? RowKeyAt(dataSource, rowIndex) : null;
         if (_isEditing && !CommitEdit(_editDataSource ?? dataSource))
             return false;
 
@@ -231,10 +232,10 @@ public sealed partial class EditSession
             CancelEdit();
 
         // An edit of another row commits the open row edit first (#351); its row may have moved meanwhile
-        if (_rowEditMode == KumikoRowEditMode.Row)
+        if (UsesRowEdits)
         {
             if (!LeaveRowFor(EditMode == KumikoEditMode.Form ? null : target)) return false;
-            if (target != null && !ReferenceEquals(dataSource.GetRowKey(rowIndex), target)) rowIndex = dataSource.IndexOfRowKey(target);
+            if (target != null && !ReferenceEquals(RowKeyAt(dataSource, rowIndex), target)) rowIndex = dataSource.IndexOfRowKey(target);
         }
 
         // Form edit mode (#364): the trigger opens the record's form instead (EditSession.Form.cs)
@@ -245,12 +246,10 @@ public sealed partial class EditSession
         }
 
         if (column.IsReadOnly) return false;
-        if (rowIndex < 0 || rowIndex >= dataSource.RowCount || dataSource.IsNonDataRow(rowIndex)) return false;
-
-        var item = dataSource.GetItem(rowIndex);
+        if (!TryGetRowItem(dataSource, rowIndex, out var item)) return false; // EditSession.NewRow.cs
         if (column.IsComputedReadOnly(item)) return false; // an expression or computer without a write-back (#378)
         if (IsLockedByResolver(item, column)) return false; // a per-cell rule (#358)
-        var cellValue = dataSource.GetCellValue(rowIndex, column);
+        var cellValue = KumikoSource.ReadItemValue(item, column);
 
         // Raise begin-edit event (cancelable)
         var args = new CellBeginEditEventArgs(rowIndex, columnIndex, column, cellValue, item);
@@ -529,13 +528,11 @@ public sealed partial class EditSession
     public void ToggleBooleanCell(int rowIndex, int columnIndex, KumikoColumn column, KumikoSource dataSource)
     {
         if (_isReadOnly || column.IsReadOnly) return;
-        if (rowIndex < 0 || rowIndex >= dataSource.RowCount || dataSource.IsNonDataRow(rowIndex)) return;
+        if (!TryGetRowItem(dataSource, rowIndex, out _)) return;
 
         if (_isEditing && !CommitEdit(_editDataSource ?? dataSource)) return;
         // The commit may have moved rows (sort, grouping): the row is checked again
-        if (rowIndex >= dataSource.RowCount || dataSource.IsNonDataRow(rowIndex)) return;
-
-        var item = dataSource.GetItem(rowIndex);
+        if (!TryGetRowItem(dataSource, rowIndex, out var item)) return;
         if (_rowItem != null && !ReferenceEquals(_rowItem, item)) // the row edit of another row commits first (#351)
         {
             if (!LeaveRowFor(item)) return;
@@ -544,7 +541,7 @@ public sealed partial class EditSession
         }
         if (column.IsComputedReadOnly(item)) return; // an expression or computer without a write-back (#378)
         if (IsLockedByResolver(item, column)) return; // a per-cell rule (#358)
-        var currentValue = dataSource.GetCellValue(rowIndex, column);
+        var currentValue = KumikoSource.ReadItemValue(item, column);
         var newValue = NextBooleanValue(currentValue, column.IsThreeState);
 
         // Raise begin-edit (cancelable)
@@ -634,7 +631,9 @@ public sealed partial class EditSession
 
         int row = e.IsStructural ? e.GetViewRow(_editItem) : _editCell.Row;
         int column = IndexOfColumn(_editDataSource, _editColumn);
-        if (row >= 0 && column >= 0)
+        bool isNew = ReferenceEquals(_editItem, PendingNewItem); // not a row of the view (#348)
+        if (isNew) row = Layout.NewRowLayout.RowIndex;
+        if ((row >= 0 || isNew) && column >= 0)
             _editCell = new CellPosition(row, column);
         else if (!_isCommitting)
             CancelEdit();
@@ -711,7 +710,7 @@ public sealed partial class EditSession
             DrawValidation(ctx, bounds, validation);
     }
 
-    /// <summary>The red (error) or orange (warning) outline, the "!" icon, and the message below the editor.</summary>
+    /// <summary>The red (error) or orange (warning) outline, the "!" icon, and the message below (or above) the editor.</summary>
     private void DrawValidation(IDrawingContext ctx, KumikoRect bounds, CellValidationResult validation)
     {
         var color = !validation.IsValid && validation.Severity != ValidationSeverity.Warning
@@ -730,7 +729,9 @@ public sealed partial class EditSession
         if (string.IsNullOrEmpty(validation.ErrorMessage)) return;
         var messagePaint = _paints.Get(color: KumikoColor.White, font: new KumikoFont("Default", 12), isAntiAlias: true);
         float width = Math.Max(bounds.Width, ctx.MeasureText(validation.ErrorMessage, messagePaint).Width + 12);
-        var message = new KumikoRect(bounds.X, bounds.Bottom + 2, width, 22);
+        // Below the cell, or above it when the grid ends there (the last row, the new-item row)
+        bool above = Viewport.Height > 0 && bounds.Bottom + 24 > Viewport.Bottom && bounds.Y - 24 >= Viewport.Y;
+        var message = new KumikoRect(bounds.X, above ? bounds.Y - 24 : bounds.Bottom + 2, width, 22);
         ctx.FillRoundRect(message, 3, _paints.Get(color: color, isAntiAlias: true));
         ctx.DrawTextInRect(validation.ErrorMessage, new KumikoRect(message.X + 6, message.Y, message.Width - 12, message.Height),
             messagePaint, KumikoTextAlignment.Left, KumikoVerticalAlignment.Center);

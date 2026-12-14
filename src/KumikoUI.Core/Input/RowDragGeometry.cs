@@ -1,3 +1,4 @@
+using KumikoUI.Core.Layout;
 using KumikoUI.Core.Models;
 
 namespace KumikoUI.Core.Input;
@@ -20,7 +21,7 @@ internal static class RowDragGeometry
     /// <summary>The top of the rows: below the grouping panel, the header and the top summary rows.</summary>
     public static float DataAreaTop(KumikoStyle style, KumikoSource dataSource) =>
         (dataSource.IsGroupingActive ? style.GroupPanelHeight : 0) + style.HeaderHeight +
-        dataSource.TopSummaryCount * style.SummaryRowHeight;
+        NewRowLayout.GetTopBandsHeight(dataSource, style);
 
     /// <summary>The top of the scrolling rows: below the frozen rows.</summary>
     public static float ScrollableTop(KumikoStyle style, KumikoSource dataSource) =>

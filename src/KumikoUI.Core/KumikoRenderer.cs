@@ -261,7 +261,7 @@ public sealed partial class KumikoRenderer : IDisposable
         float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
 
         // Compute top summary height
-        float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
+        float topSummaryHeight = NewRowLayout.GetTopBandsHeight(dataSource, style);
         float bottomSummaryHeight = dataSource.BottomSummaryCount * style.SummaryRowHeight;
 
         // Compute drag handle offsets
@@ -290,7 +290,8 @@ public sealed partial class KumikoRenderer : IDisposable
         MeasureRowHeights(ctx, dataSource, scroll, style, groupPanelOffset, topSummaryHeight, bottomSummaryHeight);
         float loadMoreHeight = LoadMoreRowLayout.GetHeight(dataSource, style); // the load-more row (#318)
         scroll.ContentHeight = _layout.GetContentHeight(dataSource, style)
-            + groupPanelOffset + topSummaryHeight + bottomSummaryHeight + loadMoreHeight;
+            + groupPanelOffset + topSummaryHeight + bottomSummaryHeight + loadMoreHeight
+            + NewRowLayout.GetBottomHeight(dataSource, style);
         scroll.ClampOffset();
 
         _paintCache.Update(style);
@@ -350,6 +351,8 @@ public sealed partial class KumikoRenderer : IDisposable
         _rightPane = (f.RightFrozenLeft, f.RightFrozenWidth);
         DrawSwipedRow(ctx, dataSource, scroll, selection, style, editSession, f.TopSummaryHeight, f.FrozenRowCount,
             f.FrozenWidth); // KumikoRenderer.Swipe.cs (#329)
+
+        DrawNewRow(ctx, f, dataSource, scroll, selection, style, editSession); // KumikoRenderer.NewRow.cs (#348)
 
         // ── Full-width bands, then the overlays ──
         PaintFullWidthBands(ctx, f, dataSource, scroll, style);
@@ -417,7 +420,8 @@ public sealed partial class KumikoRenderer : IDisposable
         float groupPanelOffset, float dataAreaTop, int frozenRowCount, float frozenRowHeight, float scrollingRowsTop,
         float scrollPaneLeft, float scrollPaneRight, float dataAreaBottom)
     {
-        if (!cell.IsValid) return null;
+        bool isNewRow = cell.Row == NewRowLayout.RowIndex && _newRowBand.Height > 0; // #348
+        if (!cell.IsValid && !isNewRow) return null;
 
         // The column's layout this frame; absent when it is scrolled out horizontally or hidden.
         var match = Find(_frozenCols, cell.Column) ?? Find(_scrollableCols, cell.Column) ?? Find(_rightFrozenCols, cell.Column);
@@ -427,6 +431,8 @@ public sealed partial class KumikoRenderer : IDisposable
         float width = found.Column.Width;
         if (found.Column.Pane == ColumnFreezeMode.None && (x + width <= scrollPaneLeft || x >= scrollPaneRight))
             return null;
+        if (isNewRow)
+            return new KumikoRect(x, _newRowBand.Y + groupPanelOffset, width, _newRowBand.Height);
 
         float y = rows.GetRowY(cell.Row, dataAreaTop, scroll.OffsetY, style);
         float height = rows.GetRowHeight(cell.Row, style);
@@ -916,6 +922,7 @@ public sealed partial class KumikoRenderer : IDisposable
             // Skip rendering content for the cell being edited (editor draws on top)
             if (editSession != null && editSession.IsCellBeingEdited(row, origIdx))
                 continue;
+            if (row < 0 && !ShowsInNewRow(col)) continue; // KumikoRenderer.NewRow.cs
 
             var renderer = col.CustomCellRenderer ?? GetCellRenderer(col.ColumnType);
             TrackInteractive(renderer);

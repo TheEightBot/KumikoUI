@@ -13,20 +13,25 @@ public partial class KumikoInputController
     private bool TryHandleRowEditKey(
         KumikoKeyEventArgs e, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
-        if (_editSession is not { RowEditMode: KumikoRowEditMode.Row } session) return false;
+        if (_editSession is not { UsesRowEdits: true } session)
+            return TryHandleNewRowKey(e, scroll, selection, style, dataSource); // KumikoInputController.NewRow.cs (#348)
 
         if (e.Key == KumikoKey.Enter && e.HasCommand && (session.IsEditing || session.IsRowEditing))
         {
-            if (!session.CommitRowEdit(dataSource))
+            bool wasNew = session.IsNewItemPending;
+            bool committed = session.CommitRowEdit(dataSource);
+            if (wasNew) ShowNewRowAfterCommit(session, scroll, selection, style, dataSource);
+            else if (!committed)
                 EnsureCurrentCellVisible(scroll, selection, style, dataSource.Columns, dataSource);
         }
         else if (e.Key == KumikoKey.Escape && session is { IsEditing: false, IsRowEditing: true })
         {
             session.CancelRowEdit(dataSource);
+            selection.NewRowColumn = -1;
         }
         else
         {
-            return false;
+            return TryHandleNewRowKey(e, scroll, selection, style, dataSource);
         }
 
         selection.IsEditing = session.IsEditing;

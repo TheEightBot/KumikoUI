@@ -145,7 +145,7 @@ public sealed partial class KumikoInputController
             else
             {
                 float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
-                float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
+                float topSummaryHeight = NewRowLayout.GetTopBandsHeight(dataSource, style);
                 var cell = GetCellScreenBounds(row, Math.Max(columnIndex, 0), scroll, style, dataSource.Columns,
                     groupPanelOffset, topSummaryHeight, dataSource);
                 anchor = new KumikoRect(cell.X, cell.Y + cell.Height, cell.Width, 0);

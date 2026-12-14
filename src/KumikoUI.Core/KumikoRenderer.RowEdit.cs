@@ -21,7 +21,14 @@ public sealed partial class KumikoRenderer
     {
         int row = editSession.RowEditIndex;
         var color = style.EditingRowIndicatorColor ?? style.AccentColor;
-        if (row < 0 || color.A == 0) return;
+        if (color.A == 0) return;
+        if (editSession.IsNewItemPending && _newRowBand.Height > 0) // the item being added (#348)
+        {
+            float clipTop = Math.Max(_newRowBand.Y, style.HeaderHeight), clipBottom = Math.Min(_newRowBand.Bottom, dataAreaBottom);
+            if (clipBottom > clipTop)
+                ctx.FillRect(new KumikoRect(0, clipTop + groupPanelOffset, EditingRowIndicatorWidth, clipBottom - clipTop), _rowEditPaints.Get(color: color));
+        }
+        if (row < 0) return;
 
         float y = rows.GetRowY(row, dataAreaTop, scroll.OffsetY, style);
         float bottom = Math.Min(y + rows.GetRowHeight(row, style), dataAreaBottom);

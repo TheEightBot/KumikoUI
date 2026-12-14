@@ -165,7 +165,19 @@ public sealed class KumikoHitTester
         }
 
         // Account for top summary height
-        float topSummaryHeight = dataSource != null ? dataSource.TopSummaryCount * style.SummaryRowHeight : 0;
+        float topSummaryHeight = dataSource != null ? NewRowLayout.GetTopBandsHeight(dataSource, style) : 0;
+
+        // The new-item row (#348) is one band: below the top summaries, or after the last row and the load-more row
+        if (dataSource is { IsNewRowShown: true })
+        {
+            float newRowTop = NewRowLayout.GetTop(dataSource, style, style.HeaderHeight + topSummaryHeight, scroll.OffsetY);
+            if (adjustedY >= newRowTop && adjustedY < newRowTop + style.RowHeight)
+            {
+                var cell = HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, NewRowLayout.RowIndex, columns, scroll,
+                    frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset);
+                return cell with { Region = HitRegion.NewItemRow };
+            }
+        }
 
         // Check if in top summary area
         if (adjustedY >= style.HeaderHeight && adjustedY < style.HeaderHeight + topSummaryHeight)
@@ -212,7 +224,8 @@ public sealed class KumikoHitTester
         if (pinnedFooterHeight == 0 && bottomSummaryCount > 0)
         {
             float rowsHeight = rowLayout.IsUniform(style) ? totalRows * style.RowHeight : (float)rowLayout.GetTotalHeight(style);
-            float bottomSummaryTop = dataAreaTop + rowsHeight - scroll.OffsetY + loadMoreHeight;
+            float bottomSummaryTop = dataAreaTop + rowsHeight - scroll.OffsetY + loadMoreHeight
+                + NewRowLayout.GetBottomHeight(dataSource!, style);
             if (adjustedY >= bottomSummaryTop && adjustedY < bottomSummaryTop + bottomSummaryCount * style.SummaryRowHeight)
             {
                 return new KumikoHitInfo { Region = HitRegion.TableSummaryRow, ContentX = effectiveContentX, ContentY = contentY };

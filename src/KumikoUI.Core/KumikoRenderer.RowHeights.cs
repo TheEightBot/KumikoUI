@@ -108,7 +108,7 @@ public sealed partial class KumikoRenderer
         float groupPanelOffset, float topSummaryHeight, float bottomSummaryHeight)
     {
         float content = style.HeaderHeight + RowsHeight(source, style) + groupPanelOffset + topSummaryHeight
-            + bottomSummaryHeight + LoadMoreRowLayout.GetHeight(source, style);
+            + bottomSummaryHeight + LoadMoreRowLayout.GetHeight(source, style) + NewRowLayout.GetBottomHeight(source, style);
         float max = Math.Max(0, content + scroll.BottomInset - scroll.ViewportHeight);
         return Math.Clamp(offset, 0, max);
     }

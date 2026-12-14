@@ -1707,6 +1707,23 @@ Escape with no open editor, or `CancelRowEdit()`, takes every change back; Escap
 
 A sort from code moves the row and the edit follows it. When the row leaves the view (a filter from code, a collapsed group), the edit commits, or is taken back if the row is refused; when the item is removed from the collection, or the row is deleted, it is taken back. Making the grid read-only takes it back too. `RowValidating` and `RowEditEnded` are also raised when an [edit form](#editing-in-a-form) saves, in either mode.
 
+### Adding rows in the grid
+
+`NewRowPosition` shows a row that adds an item in place, after the last row (`Bottom`) or fixed above the first one (`Top`):
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Employees}" NewRowPosition="Bottom" />
+```
+
+```csharp
+kumiko.AddingNewItem += (_, e) => e.NewItem = new Employee { Department = "Sales", IsActive = true };
+kumiko.NewItemCommitted += (_, e) => Console.WriteLine($"Store {e.Item}, at {e.SourceIndex}");
+```
+
+A tap on the row, or Enter, F2, Space or typing with the keyboard on it, raises `AddingNewItem` for the item and its initial values; without a handler the grid calls the parameterless constructor of the collection's item type (through reflection, so set `NewItem` under Native AOT and full trimming). The first editable cell opens, and Enter or Tab goes on to the next one; Space or a tap toggles a check box. The item is a [row edit](#editing-a-row-as-a-whole) of its own in either `RowEditMode`, and **is not in the collection** until the row commits: after Enter or Tab on the last cell, on Ctrl/Cmd+Enter or `CommitRowEdit()`, or on leaving the row. Then `RowValidating` runs (its `RowIndex` is -1), the item is added once to the end of `ItemsSource`, `RowEditEnded` and `NewItemCommitted` (and `NewItemCommittedCommand`) are raised, the new row takes its place in the sort order, and the keyboard is on the new-item row again. A refused item stays in the row with its message. Escape with no open editor, or `CancelRowEdit()`, drops the item, and so does leaving the row before anything was entered. `BeginAddNew()` starts an item from a button.
+
+With the keyboard, Down from the last row or Ctrl/Cmd+End reaches a bottom row, and Up from the first row or Ctrl/Cmd+Home a top one. The row is not a row of the view: it is not counted, selected, exported, searched or summarized. It is hidden while nothing can be added: in a read-only grid, and when `ItemsSource` is not a writable, resizable `IList` (an array, a read-only collection, a query, a [remote source](#remote-data), a `DataView`, which must create its rows itself). With `EditMode="Form"` it opens a form for the new record instead.
+
 ### Editing in a form
 
 On a phone, editing a wide record cell by cell is slow. With `EditMode="Form"` the edit triggers (a double tap, Enter, F2, typing, the row menu's Edit) open the current row's record in a form built from the columns instead of a cell editor: one labeled native editor per visible column, then Cancel and Save. On MAUI the form is a modal page pushed with the grid's `Navigation` (so the grid must be in a page of a window); on Uno it is a `ContentDialog` in the grid's `XamlRoot`. Boolean cells still toggle in place.
@@ -2413,6 +2430,7 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `ScrollBarTrackColor` | `KumikoColor` | 0, 0, 0, 20 | Track, drawn only while the bar is expanded |
 | `RefreshIndicatorColor` | `KumikoColor?` | null (`AccentColor`) | The pull-to-refresh arrow and spinner ([Pull to refresh](#pull-to-refresh)); yellow on HighContrast |
 | `RefreshIndicatorBackgroundColor` | `KumikoColor` | white | The pull-to-refresh indicator's disc (58, 58, 62 on Dark, black on HighContrast) |
+| `NewRowBackgroundColor`, `NewRowTextColor` | `KumikoColor?` | null (`BackgroundColor`, `EmptyViewTextColor`) | The new-item row and its text ([Adding rows in the grid](#adding-rows-in-the-grid)) |
 | `EditingRowIndicatorColor` | `KumikoColor?` | null (`AccentColor`) | The bar at the leading edge of the row in edit ([Editing a row as a whole](#editing-a-row-as-a-whole)); yellow on HighContrast |
 
 | Empty view | Type | Light | Meaning |
@@ -2492,6 +2510,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `IsReadOnly` | `bool` | false | True refuses every edit, Boolean toggle and Tab stop; combines with `KumikoColumn.IsReadOnly`. |
 | `CellReadOnlyResolver` | `Func<object, KumikoColumn, bool>?` | null | True for a cell that must not be edited ([Read-only cells](#read-only-cells)); bindable. |
 | `RowEditMode`, `CommitRowEditOnFocusLoss`, `RowEditEndedCommand` | `KumikoRowEditMode`, `bool`, `ICommand?` | `Cell`, true, null | Keep or discard the edited cells of a row together ([Editing a row as a whole](#editing-a-row-as-a-whole)); bindable. |
+| `NewRowPosition`, `NewItemCommittedCommand` | `KumikoNewRowPosition`, `ICommand?` | `None`, null | The row that adds an item in place ([Adding rows in the grid](#adding-rows-in-the-grid)); bindable. |
 | `AllowSorting`, `AllowFiltering` | `bool` | true | False stops header-tap sorting, or hides and disables the header filter icons; a grid-level false wins over the column's setting. |
 | `IsColumnMenuEnabled` | `bool` | false | The grid's own column menu on a header right click or long press, the header menu button and the Menu key ([Column menu](#column-menu)). |
 | `ShowColumnMenuButton` | `bool` | false | A menu button (three dots) in every header that opens the column menu with a tap; shown while `IsColumnMenuEnabled` is on. |

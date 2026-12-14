@@ -101,7 +101,8 @@ public static class KumikoKeyboardAvoidance
 
         // A frozen row does not scroll
         int frozen = source.EffectiveFrozenRowCount;
-        if (edit.EditCell.Row < frozen) return 0;
+        bool isScrollingNewRow = edit.EditCell.Row < 0 && source.NewRowPosition == KumikoNewRowPosition.Bottom; // #348
+        if (edit.EditCell.Row < frozen && !isScrollingNewRow) return 0;
 
         // The scrolling rows start below the header, summaries and frozen rows: a tall cell keeps its top there
         float minTop = KumikoScroller.GetRowY(source, style, scroll, frozen) + scroll.OffsetY;

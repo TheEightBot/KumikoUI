@@ -130,6 +130,7 @@ public partial class KumikoDataGrid : UserControl
         InitializeColumnChooser(); // KumikoDataGrid.ColumnChooser.cs (#335)
         InitializeDeleting(); // KumikoDataGrid.Deleting.cs
         InitializeRowEdit(); // KumikoDataGrid.RowEdit.cs
+        InitializeNewRow(); // KumikoDataGrid.NewRow.cs
         InitializePullToRefresh(); // KumikoDataGrid.PullToRefresh.cs
         InitializeSwipe(); // KumikoDataGrid.Swipe.cs (#329)
         InitializeRowMenu(); // KumikoDataGrid.RowMenu.cs (#331)

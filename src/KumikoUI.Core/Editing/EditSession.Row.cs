@@ -93,7 +93,7 @@ public sealed partial class EditSession
     public bool CommitRowEdit(KumikoSource dataSource)
     {
         ArgumentNullException.ThrowIfNull(dataSource);
-        if (_rowEditMode == KumikoRowEditMode.Row && _isEditing && !CommitEdit(_editDataSource ?? dataSource)) return false;
+        if (UsesRowEdits && _isEditing && !CommitEdit(_editDataSource ?? dataSource)) return false;
         if (_rowItem is not { } item) return true;
         if (_rowEnding) return false; // a handler of the row's own events
         var source = _rowSource!;
@@ -122,6 +122,7 @@ public sealed partial class EditSession
                 RefuseRow(CellValidationResult.Error(ex.Message), null);
                 return false;
             }
+            if (_rowIsNew && !TryInsertNewItem(source, item)) return false; // EditSession.NewRow.cs (#348)
         }
         finally
         {
@@ -189,16 +190,23 @@ public sealed partial class EditSession
     private void CloseRow(KumikoSource source, object item, bool committed)
     {
         var changes = _rowChanges.Where(change => !Equals(change.OldValue, change.NewValue)).ToArray();
+        bool isNew = _rowIsNew;
         ForgetRow(source);
         NeedsRedraw?.Invoke(this, EventArgs.Empty);
-        EditorAnnouncementRequested?.Invoke(committed ? source.Strings.AnnounceRowSaved : source.Strings.AnnounceRowRestored);
+        if (committed || !isNew || changes.Length > 0)
+            EditorAnnouncementRequested?.Invoke(!committed ? source.Strings.AnnounceRowRestored
+                : isNew ? source.Strings.AnnounceRowAdded : source.Strings.AnnounceRowSaved);
         RowEditEnded?.Invoke(this, new KumikoRowEditEndedEventArgs(item, committed, changes));
+        if (isNew && committed) RaiseNewItemCommitted(source, item);
     }
 
     private void ForgetRow(KumikoSource source)
     {
         source.ViewChanged -= OnRowViewChanged;
         source.ItemsReplacing -= EndRowEditNow;
+        source.NewRowHiding -= EndRowEditNow;
+        if (_rowIsNew) source.InvalidateNewRowText();
+        _rowIsNew = false;
         _rowChanges.Clear();
         _rowItem = null;
         _rowSource = null;
@@ -212,9 +220,9 @@ public sealed partial class EditSession
     /// <summary>Ends the row edit where it cannot stay open: commits it, or cancels it when the commit is refused.</summary>
     internal void EndRowEditNow()
     {
-        if (_rowEditMode != KumikoRowEditMode.Row || _rowEnding) return;
+        if (!UsesRowEdits || _rowEnding) return;
         if (_isEditing && !CommitEdit(_editDataSource!)) CancelEdit();
-        if (_rowSource is { } source && !CommitRowEdit(source)) CancelRowEdit(source);
+        if (_rowSource is { } source && !LeaveRow()) CancelRowEdit(source);
     }
 
     /// <summary>
@@ -222,7 +230,7 @@ public sealed partial class EditSession
     /// about to go there. Returns false when the row was refused and the move must not happen.
     /// </summary>
     internal bool LeaveRowFor(object? nextItem) =>
-        _rowItem == null || ReferenceEquals(_rowItem, nextItem) || CommitRowEdit(_rowSource!);
+        _rowItem == null || ReferenceEquals(_rowItem, nextItem) || LeaveRow();
 
     // ── Validation ──────────────────────────────────────────────
 
@@ -259,7 +267,8 @@ public sealed partial class EditSession
 
         _rowErrorColumn = source.Columns[column];
         _rowValidation = result;
-        if (_rowIndex >= 0) RowSelection?.SetCurrentCell(_rowIndex, column);
+        if (_rowIsNew) { if (RowSelection != null) RowSelection.NewRowColumn = column; }
+        else if (_rowIndex >= 0) RowSelection?.SetCurrentCell(_rowIndex, column);
         ValidationFailed?.Invoke(this, new CellValidationEventArgs(
             _rowIndex, column, _rowErrorColumn, item, KumikoSource.ReadItemValue(item, _rowErrorColumn), result, committed: false));
         NeedsRedraw?.Invoke(this, EventArgs.Empty);
@@ -279,15 +288,23 @@ public sealed partial class EditSession
     /// </summary>
     private bool BeginRowWrite(KumikoSource source, object item)
     {
-        if (_rowEditMode != KumikoRowEditMode.Row) return false;
+        if (!UsesRowEdits) return false;
         _rowWriting = true;
         if (_rowItem != null) return false;
+        OpenRow(source, item, isNew: false);
+        return true;
+    }
 
+    /// <summary>Opens the row edit of <paramref name="item"/>; <paramref name="isNew"/> for one that is being added (#348).</summary>
+    private void OpenRow(KumikoSource source, object item, bool isNew)
+    {
         _rowItem = item;
         _rowSource = source;
-        _rowIndex = source.IndexOfRowKey(item);
+        _rowIsNew = isNew;
+        _rowIndex = isNew ? -1 : source.IndexOfRowKey(item);
         source.ViewChanged += OnRowViewChanged;
         source.ItemsReplacing += EndRowEditNow;
+        source.NewRowHiding += EndRowEditNow;
         if (item is IEditableObject editable)
         {
             try
@@ -300,7 +317,6 @@ public sealed partial class EditSession
                 System.Diagnostics.Trace.TraceWarning($"KumikoUI: BeginEdit of {item.GetType().FullName} threw: {ex.Message}");
             }
         }
-        return true;
     }
 
     /// <summary>
@@ -318,6 +334,7 @@ public sealed partial class EditSession
             else _rowChanges.Add(new KumikoCellChange(item, column, oldValue, newValue));
             _rowWarningShown = false;
             ClearRowValidation();
+            if (_rowIsNew) _rowSource!.InvalidateNewRowText();
         }
         else if (opened)
         {
@@ -334,12 +351,13 @@ public sealed partial class EditSession
     /// <summary>After a cell's events: a write that took the row out of the view (a filter it no longer passes) ends the row edit.</summary>
     private void AfterRowWrite()
     {
-        if (_rowItem != null && _rowIndex < 0 && !_rowWriting) EndRowOutOfView();
+        if (_rowIsNew) _rowSource!.InvalidateNewRowText(); // a handler may have set other properties
+        else if (_rowItem != null && _rowIndex < 0 && !_rowWriting) EndRowOutOfView();
     }
 
     private void OnRowViewChanged(object? sender, KumikoViewChangedEventArgs e)
     {
-        if (_rowItem == null || !e.IsStructural) return;
+        if (_rowItem == null || _rowIsNew || !e.IsStructural) return;
         _rowIndex = e.GetViewRow(_rowItem);
         if (_rowIndex < 0 && !_rowWriting && !_rowEnding) EndRowOutOfView();
     }

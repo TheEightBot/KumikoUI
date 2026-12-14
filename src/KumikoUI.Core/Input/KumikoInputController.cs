@@ -1231,7 +1231,7 @@ public sealed partial class KumikoInputController
         HitRegion.HeaderResizeGrip => KumikoCursor.ResizeHorizontal,
         HitRegion.HeaderFilterIcon or HitRegion.GroupChevron or HitRegion.GroupPanelChip or HitRegion.GroupPanelChipRemove
             or HitRegion.RowDragHandle or HitRegion.HeaderMenuButton => KumikoCursor.Hand,
-        HitRegion.Cell or HitRegion.LoadMoreRow when !target.IsNone => KumikoCursor.Hand,
+        HitRegion.Cell or HitRegion.LoadMoreRow or HitRegion.NewItemRow when !target.IsNone => KumikoCursor.Hand,
         _ => KumikoCursor.Default,
     };
 
@@ -1259,6 +1259,8 @@ public sealed partial class KumikoInputController
                 return new FeedbackTarget(HitRegion.GroupHeaderRow, row, -1, -1, -1);
             case HitRegion.LoadMoreRow when IsLoadMoreRowActionable(dataSource):
                 return new FeedbackTarget(HitRegion.LoadMoreRow, -1, -1, -1, -1);
+            case HitRegion.NewItemRow when _editSession is { IsNewItemPending: false }: // #348
+                return new FeedbackTarget(HitRegion.NewItemRow, -1, -1, -1, -1);
             case HitRegion.Cell when column?.ColumnType == KumikoColumnType.Selection && row >= 0 &&
                                      row < dataSource.RowCount && !dataSource.IsNonDataRow(row):
                 // The whole cell is the box's target, unless the mode has no selection
@@ -1451,6 +1453,13 @@ public sealed partial class KumikoInputController
         if (hit.Region == HitRegion.LoadMoreRow)
         {
             TapLoadMoreRow(dataSource); // load or retry (#318)
+            e.Handled = true;
+            return;
+        }
+
+        if (hit.Region == HitRegion.NewItemRow)
+        {
+            TapNewRow(e, hit, scroll, selection, style, dataSource); // KumikoInputController.NewRow.cs (#348)
             e.Handled = true;
             return;
         }
@@ -2204,7 +2213,7 @@ public sealed partial class KumikoInputController
         int row, int col, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
         float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
-        float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
+        float topSummaryHeight = NewRowLayout.GetTopBandsHeight(dataSource, style);
         var cell = GetCellScreenBounds(row, col, scroll, style, dataSource.Columns, groupPanelOffset, topSummaryHeight, dataSource);
         float padding = dataSource.Columns[col].CellStyle?.Padding ?? style.CellPadding;
         return new KumikoRect(cell.X + padding, cell.Y, cell.Width - padding * 2, cell.Height);
@@ -2268,7 +2277,7 @@ public sealed partial class KumikoInputController
 
         // Calculate cell bounds on screen (accounting for group panel offset and top summaries)
         float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
-        float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
+        float topSummaryHeight = NewRowLayout.GetTopBandsHeight(dataSource, style);
         var cellBounds = GetCellScreenBounds(row, col, scroll, style, dataSource.Columns, groupPanelOffset, topSummaryHeight, dataSource);
         if (cellBounds.Width <= 0 || cellBounds.Height <= 0) return false;
 
@@ -2459,7 +2468,7 @@ public sealed partial class KumikoInputController
     private static bool IsOnCheckBox(float x, float y, CellPosition cell, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
         float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
-        float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
+        float topSummaryHeight = NewRowLayout.GetTopBandsHeight(dataSource, style);
         var cellBounds = GetCellScreenBounds(cell.Row, cell.Column, scroll, style, dataSource.Columns,
             groupPanelOffset, topSummaryHeight, dataSource);
         return BooleanCellRenderer.GetCheckBoxHitBounds(cellBounds).Contains(x, y);
@@ -2477,7 +2486,7 @@ public sealed partial class KumikoInputController
     private static bool IsInRowsArea(float y, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
         float top = (dataSource.IsGroupingActive ? style.GroupPanelHeight : 0) + style.HeaderHeight
-            + dataSource.TopSummaryCount * style.SummaryRowHeight;
+            + NewRowLayout.GetTopBandsHeight(dataSource, style);
         float bottom = scroll.ViewportHeight - style.GetPinnedBottomSummaryHeight(dataSource.BottomSummaryCount);
         return y >= top && y < bottom;
     }

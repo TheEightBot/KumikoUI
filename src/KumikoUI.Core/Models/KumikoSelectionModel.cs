@@ -97,6 +97,7 @@ public sealed partial class KumikoSelectionModel
     private bool TrySetCurrentCell(int row, int column)
     {
         if (!CommitRowEditBeforeLeaving(ref row)) return false;
+        _isNewRowCurrent = false; // KumikoSelectionModel.NewRow.cs
         var previous = _currentCell;
         _currentKey = row >= 0 ? Source.GetRowKey(row) : null;
         if (_currentKey == null)

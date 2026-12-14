@@ -350,13 +350,13 @@ public static class KumikoScroller
     public static void RefreshContentExtents(ScrollState scroll, KumikoSource source, KumikoStyle style)
     {
         float groupPanel = source.IsGroupingActive ? style.GroupPanelHeight : 0;
-        float summaries = (source.TopSummaryCount + source.BottomSummaryCount) * style.SummaryRowHeight;
+        float summaries = NewRowLayout.GetTopBandsHeight(source, style) + source.BottomSummaryCount * style.SummaryRowHeight;
         var rows = source.RowLayout;
         float rowsHeight = rows.IsUniform(style)
             ? source.RowCount * style.RowHeight
             : (float)rows.GetTotalHeight(style);
         scroll.ContentHeight = style.HeaderHeight + rowsHeight + groupPanel + summaries
-            + LoadMoreRowLayout.GetHeight(source, style);
+            + LoadMoreRowLayout.GetHeight(source, style) + NewRowLayout.GetBottomHeight(source, style);
 
         var (leftHandle, rightHandle) = GetHandleWidths(style);
         float width = 0;
@@ -373,7 +373,7 @@ public static class KumikoScroller
     internal static float GetScrollableRowsViewportHeight(ScrollState scroll, KumikoStyle style, KumikoSource? source)
     {
         float groupPanelHeight = source != null && source.IsGroupingActive ? style.GroupPanelHeight : 0;
-        float topSummaryHeight = source != null ? source.TopSummaryCount * style.SummaryRowHeight : 0;
+        float topSummaryHeight = source != null ? NewRowLayout.GetTopBandsHeight(source, style) : 0;
         float frozenRowHeight = source?.RowLayout.GetFrozenHeight(style) ?? 0;
         float pinnedFooterHeight = style.GetPinnedBottomSummaryHeight(source?.BottomSummaryCount ?? 0);
         return scroll.ViewportHeight - groupPanelHeight - style.HeaderHeight - topSummaryHeight
@@ -384,7 +384,7 @@ public static class KumikoScroller
     private static float GetRowsTop(KumikoSource source, KumikoStyle style)
     {
         float groupPanel = source.IsGroupingActive ? style.GroupPanelHeight : 0;
-        return groupPanel + style.HeaderHeight + source.TopSummaryCount * style.SummaryRowHeight;
+        return groupPanel + style.HeaderHeight + NewRowLayout.GetTopBandsHeight(source, style);
     }
 
     private static (float Left, float Right) GetHandleWidths(KumikoStyle style)

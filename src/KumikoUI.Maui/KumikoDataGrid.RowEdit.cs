@@ -38,7 +38,8 @@ public partial class KumikoDataGrid
 
     /// <summary>
     /// Whether an open row edit commits when the keyboard focus leaves the grid (on Windows and Android; iOS and Mac Catalyst report no focus change to the grid). A refused row stays in
-    /// edit. Only used in <see cref="KumikoRowEditMode.Row"/>. Default: true.
+    /// edit. Used in <see cref="KumikoRowEditMode.Row"/> and, in either mode, for an item being added
+    /// (<see cref="NewRowPosition"/>). Default: true.
     /// </summary>
     public bool CommitRowEditOnFocusLoss
     {
@@ -104,6 +105,15 @@ public partial class KumikoDataGrid
     /// <summary>The keyboard focus left the grid.</summary>
     internal void OnKeyboardFocusLeft()
     {
-        if (CommitRowEditOnFocusLoss && RowEditMode == KumikoRowEditMode.Row) CommitRowEdit();
+        if (!CommitRowEditOnFocusLoss) return;
+        if (_editSession.IsNewItemPending) // the new-item row (#348), in either mode: an untouched item is dropped
+        {
+            _editSession.LeaveRow();
+            _selection.IsEditing = _editSession.IsEditing;
+        }
+        else if (RowEditMode == KumikoRowEditMode.Row)
+        {
+            CommitRowEdit();
+        }
     }
 }

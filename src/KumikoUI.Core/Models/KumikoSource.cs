@@ -2364,6 +2364,7 @@ public sealed partial class KumikoSource : IDisposable
     /// </summary>
     internal string GetCachedCellText(int visibleRow, object item, KumikoColumn column, out object? value)
     {
+        if (visibleRow < 0) return GetNewRowCellText(item, column, out value); // KumikoSource.NewRow.cs (#348)
         var cache = column.TextCache;
         if (cache == null || !cache.IsCurrentFor(this, column, _textLayoutVersion))
             column.TextCache = cache = new CellTextCache(this, column, _textLayoutVersion, _textFrozenRows + _textRingSize);

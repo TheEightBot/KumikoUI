@@ -52,5 +52,10 @@ public enum HitRegion
     /// An item revealed beside a row swiped open (#329, see <see cref="KumikoInputController.AllowSwiping"/>); the hit's
     /// row index is the swiped row.
     /// </summary>
-    SwipeItem
+    SwipeItem,
+    /// <summary>
+    /// The new-item row (#348, see <see cref="Models.KumikoSource.NewRowPosition"/>). It is not a row of the view, so the
+    /// hit's row index is -1.
+    /// </summary>
+    NewItemRow
 }

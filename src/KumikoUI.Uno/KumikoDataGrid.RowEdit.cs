@@ -44,7 +44,8 @@ public partial class KumikoDataGrid
 
     /// <summary>
     /// Whether an open row edit commits when the keyboard focus leaves the grid for another element. A refused row stays in
-    /// edit. Only used in <see cref="KumikoRowEditMode.Row"/>. Default: true.
+    /// edit. Used in <see cref="KumikoRowEditMode.Row"/> and, in either mode, for an item being added
+    /// (<see cref="NewRowPosition"/>). Default: true.
     /// </summary>
     public bool CommitRowEditOnFocusLoss
     {
@@ -112,12 +113,21 @@ public partial class KumikoDataGrid
     /// <summary>The keyboard focus left the grid.</summary>
     internal void OnKeyboardFocusLeft()
     {
-        if (CommitRowEditOnFocusLoss && RowEditMode == KumikoRowEditMode.Row) CommitRowEdit();
+        if (!CommitRowEditOnFocusLoss) return;
+        if (_editSession.IsNewItemPending) // the new-item row (#348), in either mode: an untouched item is dropped
+        {
+            _editSession.LeaveRow();
+            _selection.IsEditing = _editSession.IsEditing;
+        }
+        else if (RowEditMode == KumikoRowEditMode.Row)
+        {
+            CommitRowEdit();
+        }
     }
 
     private void OnGridLostFocus(object sender, RoutedEventArgs e)
     {
-        if (!CommitRowEditOnFocusLoss || RowEditMode != KumikoRowEditMode.Row) return;
+        if (!CommitRowEditOnFocusLoss || !_editSession.UsesRowEdits) return;
         // The grid and its text-input proxy pass the focus between them: look once the change has settled
         DispatcherQueue?.TryEnqueue(() =>
         {

@@ -143,6 +143,26 @@ public class RenderAllocationTests
             grid.Renderer.Render(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, editSession: edit)));
     }
 
+    [Theory]
+    [InlineData(KumikoNewRowPosition.Top, false)]
+    [InlineData(KumikoNewRowPosition.Top, true)]
+    [InlineData(KumikoNewRowPosition.Bottom, false)]
+    [InlineData(KumikoNewRowPosition.Bottom, true)]
+    public void SteadyState_NewItemRow_AllocatesNothing(KumikoNewRowPosition position, bool pending)
+    {
+        // The placeholder, and the cells of the item being added (#348).
+        var grid = CreateGrid(featured: false);
+        grid.Source.NewRowPosition = position;
+        grid.Source.SetItems(new List<object> { grid.Source.GetItem(0), grid.Source.GetItem(1) });
+        var edit = new KumikoUI.Core.Editing.EditSession();
+        var item = grid.Source.GetItem(0);
+        edit.AddingNewItem += (_, e) => e.NewItem = item;
+        Assert.Equal(pending, pending && edit.BeginAddNew(grid.Source));
+
+        Assert.Equal(0, MeasureSteadyState(ctx =>
+            grid.Renderer.Render(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, editSession: edit)));
+    }
+
     private sealed class BarSummaryRenderer : ISummaryCellRenderer
     {
         private readonly KumikoPaint _bar = new() { Color = new KumikoColor(200, 0, 0) };

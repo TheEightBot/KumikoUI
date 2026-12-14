@@ -203,7 +203,7 @@ public sealed partial class KumikoRenderer
         if (dataSource.BottomSummaryCount > 0 && !style.PinBottomSummaryRows)
         {
             float bottomSummaryY = f.DataAreaTop + RowsHeight(dataSource, style) - scroll.OffsetY
-                + RowShift(dataSource.RowCount) + f.LoadMoreHeight;
+                + RowShift(dataSource.RowCount) + f.LoadMoreHeight + NewRowLayout.GetBottomHeight(dataSource, style);
             DrawTableSummaryRows(ctx, dataSource, allCols, scroll, style, f.FrozenWidth,
                 dataSource.ComputedBottomSummaries, bottomSummaryY, f.HandleOffset);
         }
@@ -273,7 +273,9 @@ public sealed partial class KumikoRenderer
                 dataSource.ComputedBottomSummaries, pinnedBottomSummaryY, f.HandleOffset);
         }
 
-        DrawEmptyView(ctx, dataSource, style, new KumikoRect(0, f.DataAreaTop, scroll.ViewportWidth, f.DataClipHeight)); // #326
+        float newRow = NewRowLayout.GetBottomHeight(dataSource, style); // an empty grid's new-item row stays above the text
+        DrawEmptyView(ctx, dataSource, style, new KumikoRect(0, f.DataAreaTop + newRow, scroll.ViewportWidth,
+            f.DataClipHeight - newRow)); // #326
         DrawBusyIndicator(ctx, style, scroll.ViewportWidth, f.DataAreaTop, f.DataClipBottom); // KumikoRenderer.Busy.cs (#327)
     }
 

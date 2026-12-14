@@ -125,13 +125,13 @@ public partial class KumikoDataGrid
         return ShowForm(newItem, isNewItem: true);
     }
 
-    private void OnEditFormRequested(object? sender, KumikoEditFormRequestedEventArgs e) => ShowForm(e.Item, isNewItem: false);
+    private void OnEditFormRequested(object? sender, KumikoEditFormRequestedEventArgs e) => ShowForm(e.Item, e.IsNewItem);
 
     private bool ShowForm(object item, bool isNewItem)
     {
         if (_activeEditForm != null || IsReadOnly) return false;
         if (_editSession.IsEditing && !_editSession.CommitEdit(_dataSource)) return false;
-        if (!_editSession.CommitRowEdit(_dataSource)) return false; // the form is a row edit of its own (#351)
+        if (!_editSession.LeaveRow()) return false; // the form is a row edit of its own (#351)
 
         var form = _editSession.CreateEditForm(_dataSource, item, isNewItem);
         var args = new KumikoEditFormOpeningEventArgs(form);

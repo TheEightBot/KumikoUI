@@ -273,6 +273,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         }
         Close(committed: true);
         if (changes.Count > 0 || IsNewItem) _session.RaiseFormRowSaved(Item, ToCellChanges(changes));
+        if (IsNewItem) _session.RaiseNewItemCommitted(DataSource, Item);
         return true;
     }
 
