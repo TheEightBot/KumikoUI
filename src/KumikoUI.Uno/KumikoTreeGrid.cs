@@ -199,6 +199,10 @@ public partial class KumikoTreeGrid : UserControl
     /// <summary>The edit session of the cell being edited.</summary>
     public EditSession EditSession => _grid.EditSession;
 
+    /// <inheritdoc cref="KumikoDataGrid.SemanticTree"/>
+    [System.Diagnostics.CodeAnalysis.Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
+    public KumikoUI.Core.Accessibility.KumikoSemanticTree? SemanticTree => _grid.SemanticTree;
+
     /// <summary>Repaints the control, for a change nothing reports.</summary>
     public void Invalidate() => _grid.Invalidate();
 
@@ -238,6 +242,60 @@ public partial class KumikoTreeGrid : UserControl
     /// <summary>Raised after an edit changed the value of a cell.</summary>
     public event EventHandler<CellValueChangedEventArgs>? CellValueChanged;
 
+    /// <inheritdoc cref="KumikoDataGrid.RowValidating"/>
+    public event EventHandler<KumikoRowValidatingEventArgs>? RowValidating;
+
+    /// <inheritdoc cref="KumikoDataGrid.RowEditEnded"/>
+    public event EventHandler<KumikoRowEditEndedEventArgs>? RowEditEnded;
+
+    /// <inheritdoc cref="KumikoDataGrid.CellsPasting"/>
+    public event EventHandler<KumikoCellsPastingEventArgs>? CellsPasting;
+
+    /// <inheritdoc cref="KumikoDataGrid.CellsPasted"/>
+    public event EventHandler<KumikoCellsPastedEventArgs>? CellsPasted;
+
+    /// <inheritdoc cref="KumikoDataGrid.CellsClearing"/>
+    public event EventHandler<KumikoCellsClearingEventArgs>? CellsClearing;
+
+    /// <inheritdoc cref="KumikoDataGrid.CellsCleared"/>
+    public event EventHandler<KumikoCellsClearedEventArgs>? CellsCleared;
+
+    /// <inheritdoc cref="KumikoDataGrid.FilterPanelClearRequested"/>
+    public event EventHandler<System.ComponentModel.CancelEventArgs>? FilterPanelClearRequested;
+
+    /// <inheritdoc cref="KumikoDataGrid.HeaderTapped"/>
+    public event EventHandler<KumikoHeaderTappedEventArgs>? HeaderTapped;
+
+    /// <inheritdoc cref="KumikoDataGrid.ColumnFreezeChanged"/>
+    public event EventHandler<KumikoColumnFreezeChangedEventArgs>? ColumnFreezeChanged;
+
+    /// <inheritdoc cref="KumikoDataGrid.RowDetailsExpanding"/>
+    public event EventHandler<KumikoRowDetailsExpandingEventArgs>? RowDetailsExpanding;
+
+    /// <inheritdoc cref="KumikoDataGrid.RowDetailsExpandedChanged"/>
+    public event EventHandler<KumikoRowDetailsChangedEventArgs>? RowDetailsExpandedChanged;
+
+    /// <inheritdoc cref="KumikoDataGrid.RowResized"/>
+    public event EventHandler<KumikoRowResizedEventArgs>? RowResized;
+
+    /// <inheritdoc cref="KumikoDataGrid.TooltipOpening"/>
+    public event EventHandler<KumikoTooltipOpeningEventArgs>? TooltipOpening;
+
+    /// <inheritdoc cref="KumikoDataGrid.CellPointerEntered"/>
+    public event EventHandler<KumikoCellPointerEventArgs>? CellPointerEntered;
+
+    /// <inheritdoc cref="KumikoDataGrid.CellPointerExited"/>
+    public event EventHandler<KumikoCellPointerEventArgs>? CellPointerExited;
+
+    /// <inheritdoc cref="KumikoDataGrid.HyperlinkTapped"/>
+    public event EventHandler<KumikoHyperlinkTappedEventArgs>? HyperlinkTapped;
+
+    /// <inheritdoc cref="KumikoDataGrid.PreviewKeyDown"/>
+    public event EventHandler<KumikoPreviewKeyEventArgs>? PreviewKeyDown;
+
+    /// <inheritdoc cref="KumikoDataGrid.ZoomChanged"/>
+    public event EventHandler? ZoomChanged;
+
     // The grid is the control's own and lives as long as it does, so these are never removed
     private void InitializeEvents()
     {
@@ -249,5 +307,23 @@ public partial class KumikoTreeGrid : UserControl
         _grid.CellBeginEdit += (_, e) => CellBeginEdit?.Invoke(this, e);
         _grid.CellEndEdit += (_, e) => CellEndEdit?.Invoke(this, e);
         _grid.CellValueChanged += (_, e) => CellValueChanged?.Invoke(this, e);
+        _grid.RowValidating += (_, e) => RowValidating?.Invoke(this, e);
+        _grid.RowEditEnded += (_, e) => RowEditEnded?.Invoke(this, e);
+        _grid.CellsPasting += (_, e) => CellsPasting?.Invoke(this, e);
+        _grid.CellsPasted += (_, e) => CellsPasted?.Invoke(this, e);
+        _grid.CellsClearing += (_, e) => CellsClearing?.Invoke(this, e);
+        _grid.CellsCleared += (_, e) => CellsCleared?.Invoke(this, e);
+        _grid.FilterPanelClearRequested += (_, e) => FilterPanelClearRequested?.Invoke(this, e);
+        _grid.HeaderTapped += (_, e) => HeaderTapped?.Invoke(this, e);
+        _grid.ColumnFreezeChanged += (_, e) => ColumnFreezeChanged?.Invoke(this, e);
+        _grid.RowDetailsExpanding += (_, e) => RowDetailsExpanding?.Invoke(this, e);
+        _grid.RowDetailsExpandedChanged += (_, e) => RowDetailsExpandedChanged?.Invoke(this, e);
+        _grid.RowResized += (_, e) => RowResized?.Invoke(this, e);
+        _grid.TooltipOpening += (_, e) => TooltipOpening?.Invoke(this, e);
+        _grid.CellPointerEntered += (_, e) => CellPointerEntered?.Invoke(this, e);
+        _grid.CellPointerExited += (_, e) => CellPointerExited?.Invoke(this, e);
+        _grid.HyperlinkTapped += (_, e) => HyperlinkTapped?.Invoke(this, e);
+        _grid.PreviewKeyDown += (_, e) => PreviewKeyDown?.Invoke(this, e);
+        _grid.ZoomChanged += (_, e) => ZoomChanged?.Invoke(this, e);
     }
 }

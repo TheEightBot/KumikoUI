@@ -4014,6 +4014,8 @@ tree.LayoutStateKey = "Folders";
 
 A tree is never grouped: it has no grouping properties, and adding a group to its `DataSource` throws an `InvalidOperationException`. To group the roots, make the group the root level of the data. Rows are not dragged, deleted or loaded from a remote source through the control; change the collections instead.
 
+The filter row and filter panel, column bands, header wrapping, column freezing, cell selection, paste and clear, read-only cells, row edits, undo, row heights and details, tooltips, skeleton rows and zoom have the same properties and events as on `KumikoDataGrid`. The new-item row, pinned items, row dragging, paging, and virtual, remote and incremental sources are not available for a hierarchy: the control has no properties for them, and paging or a virtual source set on its `DataSource` is refused with an exception.
+
 The API is experimental and can change in a minor release. Using it reports `KUMIKOEXP002` until the project suppresses it; see [Experimental API](docs/VERSIONING.md#experimental-api).
 
 ## Paging
