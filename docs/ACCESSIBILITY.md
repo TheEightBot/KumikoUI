@@ -1,0 +1,40 @@
+# The accessibility tree
+
+KumikoUI controls draw everything on a canvas, so the platform sees one native element. The accessibility tree describes what is drawn: rows, cells, headers, the open editor, popups. One control describes itself once, in Core; each host delivers that description through its platform's own accessibility API.
+
+The design is in [specs/455-semantic-tree.md](specs/455-semantic-tree.md) (the model) and [specs/79-accessibility-tree.md](specs/79-accessibility-tree.md) (the grid and the platforms). This page says how the code is laid out and how to add a control. The types are experimental ([KUMIKOEXP001](VERSIONING.md#KUMIKOEXP001)).
+
+## The pieces
+
+All in `KumikoUI.Core.Accessibility`. None of them knows a grid, except the last.
+
+| Type | Role |
+|---|---|
+| `KumikoSemanticId` | Names an element by its role and its data (an item, an item and a column), never by its position. It stays the same when the control is sorted, filtered or scrolled. |
+| `KumikoSemanticNode` | One element as it is now: role, name, value, description, bounds, states, the actions it offers, row and column, level, position in set and set size, sort, range. |
+| `IKumikoElementSource` | What a control implements: children, nodes, items by position, headers, hit test, actions. It is asked, it never pushes. |
+| `IKumikoSemanticSink` | Where a source reports that something changed. |
+| `KumikoSemanticTree` | What a host reads. It adds integer handles, merges changes, publishes them after a frame and holds back those that only follow a scroll (one per 100 ms, the last one always). |
+| `KumikoCompositeElementSource` | Puts one source inside an element of another, so a control can host another control. |
+| `KumikoGridElementSource` | The datagrid as elements. |
+
+## What it costs
+
+A host creates the tree when the platform first asks for accessibility. Without a tree there is no subscription and no work per frame. With a tree but no assistive technology running (`HasListeners` is false), a flush returns at once. Reading the whole visible tree again while scrolling allocates nothing. `KumikoSemanticsAllocationTests` checks all three.
+
+## Rules for a source
+
+- **Realized elements only.** Children are what is on screen, the focused element with its ancestors, and fixed bands. Counts are always the totals, and `GetItem` and `TryGetNode` answer for an element that is scrolled away.
+- **One focus.** `Focused` is the innermost thing that has the keyboard: the current cell, the open editor, an item of a popup. Every change of it carries an origin. A host moves the platform's focus for a keyboard or pointer change, never for a scroll or for what the assistive technology asked itself.
+- **Actions are the control's own.** `Perform` takes the same path as the tap or key: the same gates, the same commit of an open edit, the same events. An action the element does not offer now is not in its `Actions`.
+- **Texts are composed once.** A name that has to be formatted is kept until its inputs change.
+- **All words come from `KumikoStrings`.**
+
+A tree control needs nothing extra: its root has the role `TreeGrid`, its rows carry `Level`, `PositionInSet`, `SetSize` and `Expanded` or `Collapsed`, and the actions `Expand` and `Collapse`.
+
+## The grid's elements
+
+- Rows are numbered from the header row (0), through the top summary rows and the body, to the bottom summary rows. Columns are numbered as on screen; hidden ones are not counted.
+- A group header is a row with a level, a position among its siblings and one cell across all columns. While the grid is grouped its role is `TreeGrid`; its id does not change.
+- A cell's value is its display text. A custom cell renderer can say something else with `ICellRenderer.GetAccessibleText`; header, group header and summary renderers have the same method. `KumikoColumn.AccessibleName` names a column whose header is a symbol or an abbreviation.
+- The open editor is a child of its cell. Popups are children of the grid; the filter popup, the menus, the search panel, the column chooser and an open drop-down describe their items. An app's own editor or popup is one element without items.

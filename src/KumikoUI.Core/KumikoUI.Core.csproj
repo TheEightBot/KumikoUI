@@ -13,6 +13,8 @@
     <EnablePackageValidation>true</EnablePackageValidation>
     <!-- The recommended code-analysis rules (#112); Directory.Build.props sets `latest` for tests and samples. -->
     <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- The library uses its own experimental API, such as the accessibility tree (docs/VERSIONING.md, #456). -->
+    <NoWarn>$(NoWarn);KUMIKOEXP001</NoWarn>
 
     <!-- NuGet Package Metadata (Authors, License, URLs inherited from Directory.Build.props) -->
     <PackageId>KumikoUI.Core</PackageId>

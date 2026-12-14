@@ -43,6 +43,12 @@ public sealed class PopupManager
     /// <summary>The popup shown last (drawn on top of the others), or null when none is open.</summary>
     public DrawnComponent? TopPopup => _popups.Count > 0 ? _popups[^1].Component : null;
 
+    /// <summary>How many popups are open, for the accessibility tree (#456).</summary>
+    internal int OpenCount => _popups.Count;
+
+    /// <summary>An open popup; the last is on top.</summary>
+    internal DrawnComponent PopupAt(int index) => _popups[index].Component;
+
     /// <summary>
     /// Raised when the popup manager needs the hosting surface to redraw.
     /// Wire this to the same redraw callback used by the grid.

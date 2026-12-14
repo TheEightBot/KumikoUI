@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Accessibility tree model in Core (#456, #338): `KumikoUI.Core.Accessibility` describes what a control draws to assistive technology, for any control. A control implements `IKumikoElementSource`; a `KumikoSemanticTree` gives a host the elements, their names, states, bounds and actions, stable ids and handles, and merged change notifications. `KumikoCompositeElementSource` puts one control inside another. `KumikoGridElementSource` is the datagrid: header, rows, cells, groups with level and position, summaries, the group panel, cell buttons, the open editor and popups with their items. Ids follow the data, so they survive sorting, filtering and scrolling, and actions take the path of the tap or key they stand for. Nothing runs per frame until a host creates a tree. The types are experimental (`KUMIKOEXP001`); see [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
+- `KumikoColumn.AccessibleName` names a column for screen readers, and `ICellRenderer.GetAccessibleText` lets a custom cell renderer say what it draws (#456). Both are experimental. New `KumikoStrings` with the `Accessible` prefix hold the tree's words, in every shipped translation.
+
 ## [1.1.0-preview.1] - 2026-12-14
 
 The first preview of 1.1: new features for the data grid and its engine, two new packages (KumikoUI.Export.Excel and KumikoUI.Data) and the fixes planned for 1.0.1. Nothing in the frozen 1.0.0 API was removed or changed. A preview carries no compatibility promise: API that is new here can still change before 1.1.0 ([docs/VERSIONING.md](docs/VERSIONING.md)). In particular, the control kernel API (#444 to #449, #453, #454) is experimental by that policy but does not carry the `[Experimental]` attribute yet; it will before 1.1.0, and apps that use it directly will then need the `KUMIKOEXP001` suppression.

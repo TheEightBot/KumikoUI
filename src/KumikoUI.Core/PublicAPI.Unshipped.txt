@@ -1133,6 +1133,68 @@ KumikoUI.Core.Models.KumikoSource.UseCultureStrings.get -> bool
 KumikoUI.Core.Models.KumikoSource.UseCultureStrings.set -> void
 KumikoUI.Core.Models.KumikoSource.ViewUpdatePendingChanged -> System.EventHandler?
 KumikoUI.Core.Models.KumikoSource.VisibleColumnCount.get -> int
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionCollapse.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionCollapse.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionEdit.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionEdit.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionExpand.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionExpand.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionFilter.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionFilter.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionMenu.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionMenu.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionMoveDown.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionMoveDown.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionMoveLeft.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionMoveLeft.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionMoveRight.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionMoveRight.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionMoveUp.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionMoveUp.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionNarrow.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionNarrow.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionRemoveGroup.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionRemoveGroup.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionSort.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionSort.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionWiden.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleActionWiden.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleCellRoleName.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleCellRoleName.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleCollapsed.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleCollapsed.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleEditHint.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleEditHint.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleExpanded.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleExpanded.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleFiltered.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleFiltered.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleGroupHeader.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleGroupHeader.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleGroupPanel.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleGroupPanel.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleInvalid.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleInvalid.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleLevel.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleLevel.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessiblePosition.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessiblePosition.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleProgress.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleProgress.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleScrollStatus.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleScrollStatus.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleSearchNext.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleSearchNext.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleSearchPrevious.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleSearchPrevious.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleSelected.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleSelected.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleSortedAscending.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleSortedAscending.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleSortedDescending.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleSortedDescending.init -> void
+KumikoUI.Core.Models.KumikoStrings.AccessibleSummaryRow.get -> string!
+KumikoUI.Core.Models.KumikoStrings.AccessibleSummaryRow.init -> void
 KumikoUI.Core.Models.KumikoStrings.AllRowsSelected.get -> string!
 KumikoUI.Core.Models.KumikoStrings.AllRowsSelected.init -> void
 KumikoUI.Core.Models.KumikoStrings.AnnounceAllColumnsShown.get -> string!
@@ -1562,6 +1624,345 @@ KumikoUI.Core.Rendering.TextHeaderCellRenderer
 KumikoUI.Core.Rendering.TextHeaderCellRenderer.TextHeaderCellRenderer() -> void
 KumikoUI.Core.Rendering.TextSummaryCellRenderer
 KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.Attach(KumikoUI.Core.Accessibility.IKumikoSemanticSink? sink) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.Focused.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.GetChildren(in KumikoUI.Core.Accessibility.KumikoSemanticId parent, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.GetCustomActions(in KumikoUI.Core.Accessibility.KumikoSemanticId id, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoCustomAction>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.GetHeaders(in KumikoUI.Core.Accessibility.KumikoSemanticId item, KumikoUI.Core.Accessibility.KumikoHeaderAxis axis, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.GetItem(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int row, int column) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.HitTest(float x, float y) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.KeyComparer.get -> System.Collections.Generic.IEqualityComparer<object!>?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.Perform(in KumikoUI.Core.Accessibility.KumikoSemanticId id, KumikoUI.Core.Accessibility.KumikoSemanticActions action, in KumikoUI.Core.Accessibility.KumikoSemanticActionArgs args) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.Poll() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.Root.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.TryGetCollection(in KumikoUI.Core.Accessibility.KumikoSemanticId container, out KumikoUI.Core.Accessibility.KumikoCollectionInfo info) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoElementSource.TryGetNode(in KumikoUI.Core.Accessibility.KumikoSemanticId id, out KumikoUI.Core.Accessibility.KumikoSemanticNode node) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoSemanticSink
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoSemanticSink.Announce(string! message, KumikoUI.Core.Accessibility.KumikoAnnouncementPriority priority) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.IKumikoSemanticSink.Invalidate(in KumikoUI.Core.Accessibility.KumikoSemanticsChange change) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoAnnouncementHandler
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoAnnouncementPriority
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoAnnouncementPriority.Assertive = 1 -> KumikoUI.Core.Accessibility.KumikoAnnouncementPriority
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoAnnouncementPriority.Polite = 0 -> KumikoUI.Core.Accessibility.KumikoAnnouncementPriority
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoChangeOrigin
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoChangeOrigin.AssistiveTechnology = 3 -> KumikoUI.Core.Accessibility.KumikoChangeOrigin
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoChangeOrigin.Data = 0 -> KumikoUI.Core.Accessibility.KumikoChangeOrigin
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoChangeOrigin.Keyboard = 1 -> KumikoUI.Core.Accessibility.KumikoChangeOrigin
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoChangeOrigin.Pointer = 2 -> KumikoUI.Core.Accessibility.KumikoChangeOrigin
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoChangeOrigin.Programmatic = 4 -> KumikoUI.Core.Accessibility.KumikoChangeOrigin
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoChangeOrigin.Viewport = 5 -> KumikoUI.Core.Accessibility.KumikoChangeOrigin
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.ColumnCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.ColumnCount.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.HeaderColumnCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.HeaderColumnCount.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.HeaderRowCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.HeaderRowCount.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.IsHierarchical.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.IsHierarchical.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.KumikoCollectionInfo() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.Order.get -> KumikoUI.Core.Accessibility.KumikoTableOrder
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.Order.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.RowCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.RowCount.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.SelectedCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.SelectedCount.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.Selection.get -> KumikoUI.Core.Accessibility.KumikoSelectionKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCollectionInfo.Selection.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.Attach(KumikoUI.Core.Accessibility.IKumikoSemanticSink? sink) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.Focused.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.GetChildren(in KumikoUI.Core.Accessibility.KumikoSemanticId parent, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.GetCustomActions(in KumikoUI.Core.Accessibility.KumikoSemanticId id, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoCustomAction>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.GetHeaders(in KumikoUI.Core.Accessibility.KumikoSemanticId item, KumikoUI.Core.Accessibility.KumikoHeaderAxis axis, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.GetItem(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int row, int column) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.HitTest(float x, float y) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.KeyComparer.get -> System.Collections.Generic.IEqualityComparer<object!>?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.KumikoCompositeElementSource(KumikoUI.Core.Accessibility.IKumikoElementSource! parent) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.Mount(in KumikoUI.Core.Accessibility.KumikoSemanticId at, KumikoUI.Core.Accessibility.IKumikoElementSource! child) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.Perform(in KumikoUI.Core.Accessibility.KumikoSemanticId id, KumikoUI.Core.Accessibility.KumikoSemanticActions action, in KumikoUI.Core.Accessibility.KumikoSemanticActionArgs args) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.Poll() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.Root.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.TryGetCollection(in KumikoUI.Core.Accessibility.KumikoSemanticId container, out KumikoUI.Core.Accessibility.KumikoCollectionInfo info) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.TryGetNode(in KumikoUI.Core.Accessibility.KumikoSemanticId id, out KumikoUI.Core.Accessibility.KumikoSemanticNode node) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCompositeElementSource.Unmount(KumikoUI.Core.Accessibility.IKumikoElementSource! child) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCustomAction
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCustomAction.Deconstruct(out int Id, out string! Label) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCustomAction.Equals(KumikoUI.Core.Accessibility.KumikoCustomAction other) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCustomAction.Id.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCustomAction.Id.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCustomAction.KumikoCustomAction() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCustomAction.KumikoCustomAction(int Id, string! Label) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCustomAction.Label.get -> string!
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoCustomAction.Label.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.Attach(KumikoUI.Core.Accessibility.IKumikoSemanticSink? sink) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.Description.get -> string?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.Description.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.Focused.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.GetChildren(in KumikoUI.Core.Accessibility.KumikoSemanticId parent, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.GetCustomActions(in KumikoUI.Core.Accessibility.KumikoSemanticId id, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoCustomAction>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.GetHeaders(in KumikoUI.Core.Accessibility.KumikoSemanticId item, KumikoUI.Core.Accessibility.KumikoHeaderAxis axis, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.GetItem(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int row, int column) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.HitTest(float x, float y) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.KeyComparer.get -> System.Collections.Generic.IEqualityComparer<object!>?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.KumikoGridElementSource(KumikoUI.Core.Kernel.KumikoGridEngine! grid) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.Name.get -> string?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.Name.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.Perform(in KumikoUI.Core.Accessibility.KumikoSemanticId id, KumikoUI.Core.Accessibility.KumikoSemanticActions action, in KumikoUI.Core.Accessibility.KumikoSemanticActionArgs args) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.Poll() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.Root.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.TryGetCollection(in KumikoUI.Core.Accessibility.KumikoSemanticId container, out KumikoUI.Core.Accessibility.KumikoCollectionInfo info) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoGridElementSource.TryGetNode(in KumikoUI.Core.Accessibility.KumikoSemanticId id, out KumikoUI.Core.Accessibility.KumikoSemanticNode node) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoHeaderAxis
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoHeaderAxis.Column = 1 -> KumikoUI.Core.Accessibility.KumikoHeaderAxis
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoHeaderAxis.Row = 0 -> KumikoUI.Core.Accessibility.KumikoHeaderAxis
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoOrientation
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoOrientation.Horizontal = 1 -> KumikoUI.Core.Accessibility.KumikoOrientation
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoOrientation.None = 0 -> KumikoUI.Core.Accessibility.KumikoOrientation
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoOrientation.Vertical = 2 -> KumikoUI.Core.Accessibility.KumikoOrientation
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSelectionKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSelectionKind.Multiple = 2 -> KumikoUI.Core.Accessibility.KumikoSelectionKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSelectionKind.None = 0 -> KumikoUI.Core.Accessibility.KumikoSelectionKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSelectionKind.Single = 1 -> KumikoUI.Core.Accessibility.KumikoSelectionKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActionArgs
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActionArgs.CustomId.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActionArgs.CustomId.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActionArgs.KumikoSemanticActionArgs() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActionArgs.Number.get -> double
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActionArgs.Number.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActionArgs.Origin.get -> KumikoUI.Core.Accessibility.KumikoChangeOrigin
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActionArgs.Origin.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActionArgs.Text.get -> string?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActionArgs.Text.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Activate = 1 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.AddToSelection = 8 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.BeginEdit = 512 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.CancelEdit = 2048 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Collapse = 64 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.CommitEdit = 1024 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Custom = 33554432 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Decrement = 32768 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Expand = 32 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Focus = 2 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Grow = 4194304 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Increment = 16384 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.MoveBackward = 524288 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.MoveForward = 1048576 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.None = 0 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.OpenFilter = 256 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Remove = 2097152 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.RemoveFromSelection = 16 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.ScrollBackward = 262144 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.ScrollForward = 131072 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.ScrollIntoView = 65536 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Select = 4 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.SetValue = 4096 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.ShowMenu = 16777216 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Shrink = 8388608 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Sort = 128 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticActions.Toggle = 8192 -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticId.Equals(KumikoUI.Core.Accessibility.KumikoSemanticId other) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticId.Index.get -> long
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticId.IsEmpty.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticId.Key.get -> object?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticId.KumikoSemanticId() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticId.KumikoSemanticId(KumikoUI.Core.Accessibility.KumikoSemanticRole role, object? key = null, object? subKey = null, long index = 0, byte part = 0) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticId.Part.get -> byte
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticId.Role.get -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticId.SubKey.get -> object?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticId.WithPart(byte part) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Actions.get -> KumikoUI.Core.Accessibility.KumikoSemanticActions
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Actions.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Alternative.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Alternative.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Bounds.get -> KumikoUI.Core.Rendering.KumikoRect
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Bounds.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.ColumnIndex.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.ColumnIndex.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.ColumnSpan.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.ColumnSpan.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Controls.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Controls.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Description.get -> string?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Description.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Id.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Id.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.ItemCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.ItemCount.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.KumikoSemanticNode() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.LabeledBy.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.LabeledBy.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Level.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Level.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Name.get -> string?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Name.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Orientation.get -> KumikoUI.Core.Accessibility.KumikoOrientation
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Orientation.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Parent.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Parent.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.PositionInSet.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.PositionInSet.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Range.get -> KumikoUI.Core.Accessibility.KumikoSemanticRange
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Range.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Role.get -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Role.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.RoleDescription.get -> string?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.RoleDescription.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.RowIndex.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.RowIndex.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.RowSpan.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.RowSpan.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.SetSize.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.SetSize.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.SortDirection.get -> KumikoUI.Core.Models.KumikoSortDirection
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.SortDirection.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.SortOrder.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.SortOrder.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.States.get -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.States.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Value.get -> string?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticNode.Value.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.Deconstruct(out double Minimum, out double Maximum, out double Value, out double SmallChange) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.Equals(KumikoUI.Core.Accessibility.KumikoSemanticRange other) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.KumikoSemanticRange() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.KumikoSemanticRange(double Minimum, double Maximum, double Value, double SmallChange) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.Maximum.get -> double
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.Maximum.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.Minimum.get -> double
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.Minimum.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.SmallChange.get -> double
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.SmallChange.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.Value.get -> double
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRange.Value.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Button = 7 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Calendar = 24 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Cell = 29 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.CheckBox = 9 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.ColumnHeader = 27 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.ComboBox = 12 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Dialog = 6 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.GraphicsDocument = 30 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.GraphicsObject = 31 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.GraphicsSymbol = 32 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Grid = 22 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Group = 0 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.HeaderRow = 25 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Heading = 4 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Image = 5 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.List = 14 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.ListItem = 15 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Menu = 16 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.MenuItem = 17 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Pane = 1 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.RadioButton = 10 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Row = 26 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.RowHeader = 28 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.SpinButton = 13 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Splitter = 21 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Tab = 19 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.TabList = 18 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.TabPanel = 20 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Text = 3 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.TextBox = 11 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.ToggleButton = 8 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.Toolbar = 2 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticRole.TreeGrid = 23 -> KumikoUI.Core.Accessibility.KumikoSemanticRole
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Busy = 524288 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Checked = 1024 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Collapsed = 32 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Current = 2 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Disabled = 262144 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Editable = 128 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Editing = 256 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Expanded = 16 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Filterable = 16384 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Filtered = 32768 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Focusable = 1048576 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Frozen = 65536 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Indeterminate = 4096 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Invalid = 512 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Modal = 8388608 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.MultiSelectable = 8 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.None = 0 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Offscreen = 131072 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Pressed = 2097152 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.ReadOnly = 64 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Required = 4194304 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Selectable = 4 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Selected = 1 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Sortable = 8192 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticStates.Unchecked = 2048 -> KumikoUI.Core.Accessibility.KumikoSemanticStates
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.Announcement -> KumikoUI.Core.Accessibility.KumikoAnnouncementHandler?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.Changed -> KumikoUI.Core.Accessibility.KumikoSemanticsChangedHandler?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.Dispose() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.Flush() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.Focused.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.GetChildren(in KumikoUI.Core.Accessibility.KumikoSemanticId parent, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.GetCustomActions(in KumikoUI.Core.Accessibility.KumikoSemanticId id, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoCustomAction>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.GetHandle(in KumikoUI.Core.Accessibility.KumikoSemanticId id) -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.GetHeaders(in KumikoUI.Core.Accessibility.KumikoSemanticId item, KumikoUI.Core.Accessibility.KumikoHeaderAxis axis, System.Collections.Generic.List<KumikoUI.Core.Accessibility.KumikoSemanticId>! buffer) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.GetItem(in KumikoUI.Core.Accessibility.KumikoSemanticId container, int row, int column) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.HasListeners.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.HasListeners.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.HitTest(float x, float y) -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.IdComparer.get -> System.Collections.Generic.IEqualityComparer<KumikoUI.Core.Accessibility.KumikoSemanticId>!
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.KumikoSemanticTree(KumikoUI.Core.Accessibility.IKumikoElementSource! source) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.PendingFlushDelay.get -> System.TimeSpan?
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.Perform(in KumikoUI.Core.Accessibility.KumikoSemanticId id, KumikoUI.Core.Accessibility.KumikoSemanticActions action, in KumikoUI.Core.Accessibility.KumikoSemanticActionArgs args = default(KumikoUI.Core.Accessibility.KumikoSemanticActionArgs)) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.Root.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.Source.get -> KumikoUI.Core.Accessibility.IKumikoElementSource!
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.TryGetCollection(in KumikoUI.Core.Accessibility.KumikoSemanticId container, out KumikoUI.Core.Accessibility.KumikoCollectionInfo info) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.TryGetId(int handle, out KumikoUI.Core.Accessibility.KumikoSemanticId id) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.TryGetNode(in KumikoUI.Core.Accessibility.KumikoSemanticId id, out KumikoUI.Core.Accessibility.KumikoSemanticNode node) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticTree.Version.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChange
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChange.FirstIndex.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChange.Kind.get -> KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChange.KumikoSemanticsChange() -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChange.KumikoSemanticsChange(KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind kind, KumikoUI.Core.Accessibility.KumikoSemanticId node = default(KumikoUI.Core.Accessibility.KumikoSemanticId), KumikoUI.Core.Accessibility.KumikoChangeOrigin origin = KumikoUI.Core.Accessibility.KumikoChangeOrigin.Data, int firstIndex = -1, int lastIndex = -1) -> void
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChange.LastIndex.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChange.Node.get -> KumikoUI.Core.Accessibility.KumikoSemanticId
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChange.Origin.get -> KumikoUI.Core.Accessibility.KumikoChangeOrigin
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind.Bounds = 2 -> KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind.Collection = 128 -> KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind.Focus = 16 -> KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind.Name = 64 -> KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind.None = 0 -> KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind.Selection = 32 -> KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind.State = 4 -> KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind.Structure = 1 -> KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind.Value = 8 -> KumikoUI.Core.Accessibility.KumikoSemanticsChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoSemanticsChangedHandler
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoTableOrder
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoTableOrder.ColumnMajor = 1 -> KumikoUI.Core.Accessibility.KumikoTableOrder
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoTableOrder.Indeterminate = 2 -> KumikoUI.Core.Accessibility.KumikoTableOrder
+[KUMIKOEXP001]KumikoUI.Core.Accessibility.KumikoTableOrder.RowMajor = 0 -> KumikoUI.Core.Accessibility.KumikoTableOrder
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoColumn.AccessibleName.get -> string?
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoColumn.AccessibleName.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.ICellRenderer.GetAccessibleText(object? value, KumikoUI.Core.Models.KumikoColumn! column) -> string?
+[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoCustomAction.GetHashCode() -> int
+[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoSemanticId.Equals(object? obj) -> bool
+[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoSemanticId.GetHashCode() -> int
+[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoSemanticId.ToString() -> string!
+[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoSemanticRange.GetHashCode() -> int
+[KUMIKOEXP001]static KumikoUI.Core.Accessibility.KumikoCustomAction.operator !=(KumikoUI.Core.Accessibility.KumikoCustomAction left, KumikoUI.Core.Accessibility.KumikoCustomAction right) -> bool
+[KUMIKOEXP001]static KumikoUI.Core.Accessibility.KumikoCustomAction.operator ==(KumikoUI.Core.Accessibility.KumikoCustomAction left, KumikoUI.Core.Accessibility.KumikoCustomAction right) -> bool
+[KUMIKOEXP001]static KumikoUI.Core.Accessibility.KumikoSemanticId.operator !=(KumikoUI.Core.Accessibility.KumikoSemanticId left, KumikoUI.Core.Accessibility.KumikoSemanticId right) -> bool
+[KUMIKOEXP001]static KumikoUI.Core.Accessibility.KumikoSemanticId.operator ==(KumikoUI.Core.Accessibility.KumikoSemanticId left, KumikoUI.Core.Accessibility.KumikoSemanticId right) -> bool
+[KUMIKOEXP001]static KumikoUI.Core.Accessibility.KumikoSemanticRange.operator !=(KumikoUI.Core.Accessibility.KumikoSemanticRange left, KumikoUI.Core.Accessibility.KumikoSemanticRange right) -> bool
+[KUMIKOEXP001]static KumikoUI.Core.Accessibility.KumikoSemanticRange.operator ==(KumikoUI.Core.Accessibility.KumikoSemanticRange left, KumikoUI.Core.Accessibility.KumikoSemanticRange right) -> bool
+[KUMIKOEXP001]virtual KumikoUI.Core.Accessibility.KumikoAnnouncementHandler.Invoke(KumikoUI.Core.Accessibility.KumikoSemanticTree! sender, string! message, KumikoUI.Core.Accessibility.KumikoAnnouncementPriority priority) -> void
+[KUMIKOEXP001]virtual KumikoUI.Core.Accessibility.KumikoSemanticsChangedHandler.Invoke(KumikoUI.Core.Accessibility.KumikoSemanticTree! sender, in KumikoUI.Core.Accessibility.KumikoSemanticsChange change) -> void
 const KumikoUI.Core.Components.DrawnColumnChooser.DefaultMaxHeight = 340 -> float
 const KumikoUI.Core.Components.DrawnColumnChooser.DefaultWidth = 260 -> float
 const KumikoUI.Core.Components.DrawnColumnChooser.MinItemHeight = 28 -> float
@@ -1694,6 +2095,10 @@ virtual KumikoUI.Core.Models.KumikoRowHeightResolver.Invoke(in KumikoUI.Core.Mod
 virtual KumikoUI.Core.Rendering.TextCellRenderer.MeasureHeight(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) -> float?
 virtual KumikoUI.Core.Rendering.TextHeaderCellRenderer.Render(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.HeaderCellRenderContext context) -> void
 virtual KumikoUI.Core.Rendering.TextSummaryCellRenderer.Render(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.SummaryCellRenderContext context) -> void
+~[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoCustomAction.Equals(object obj) -> bool
+~[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoCustomAction.ToString() -> string
+~[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoSemanticRange.Equals(object obj) -> bool
+~[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoSemanticRange.ToString() -> string
 ~override KumikoUI.Core.Data.KumikoSortDescriptor.Equals(object obj) -> bool
 ~override KumikoUI.Core.Data.KumikoSortDescriptor.ToString() -> string
 ~override KumikoUI.Core.Export.KumikoExportProgress.Equals(object obj) -> bool

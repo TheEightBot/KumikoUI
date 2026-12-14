@@ -188,14 +188,13 @@ public sealed partial class KumikoInputController
             return anchor;
         }
 
+        menu.AccessibleName = KumikoAnnouncements.ColumnMenuName(dataSource.Strings, column, DisplayIndexOrIndex(dataSource, columnIndex));
         _popupManager.Show(menu, Anchor, PopupPlacement.Below);
         _columnMenu = menu;
         if (highlightFirst) menu.HighlightFirst();
 
         // The menu first, then the item the keyboard is on, then every item the keyboard reaches
-        Announce(KumikoAnnouncements.MenuOpened(dataSource.Strings,
-            KumikoAnnouncements.ColumnMenuName(dataSource.Strings, column, DisplayIndexOrIndex(dataSource, columnIndex)),
-            menu.SelectableCount));
+        Announce(KumikoAnnouncements.MenuOpened(dataSource.Strings, menu.AccessibleName, menu.SelectableCount));
         if (highlightFirst && menu.HighlightedIndex >= 0)
             Announce(KumikoAnnouncements.MenuItem(dataSource.Strings, menu.Items[menu.HighlightedIndex]));
         menu.KeyboardHighlightChanged += item => Announce(KumikoAnnouncements.MenuItem(dataSource.Strings, item));

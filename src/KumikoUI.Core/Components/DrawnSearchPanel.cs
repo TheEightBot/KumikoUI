@@ -12,7 +12,7 @@ namespace KumikoUI.Core.Components;
 /// <see cref="DrawnTextBox"/>, so input methods, the soft keyboard and the clipboard work as in the filter popup's
 /// search box. The panel has the keyboard while it is focused; a press on the grid takes it back.
 /// </summary>
-internal sealed class DrawnSearchPanel : DrawnComponent
+internal sealed partial class DrawnSearchPanel : DrawnComponent
 {
     internal const float PanelWidth = 300f;
     internal const float PanelHeight = 38f;

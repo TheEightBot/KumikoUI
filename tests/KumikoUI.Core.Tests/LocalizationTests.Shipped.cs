@@ -26,6 +26,7 @@ public partial class LocalizationTests
         nameof(KumikoStrings.SummaryMin),
         nameof(KumikoStrings.SummaryMax),
         nameof(KumikoStrings.ComboBoxColumnText), // "{0}: {1}" is punctuation only (#377)
+        nameof(KumikoStrings.AccessibleProgress), // "{0}%" is punctuation only (#456)
     };
 
     /// <summary>Strings that are the same word as English in one language (culture:property).</summary>

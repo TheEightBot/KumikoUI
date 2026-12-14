@@ -1,3 +1,4 @@
+using KumikoUI.Core.Accessibility;
 using KumikoUI.Core.Editing;
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Models;
@@ -226,7 +227,15 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public void HandlePointer(KumikoPointerEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        InputController.HandlePointer(e, Scroll, Selection, _style, Source);
+        var outer = BeginInput(KumikoChangeOrigin.Pointer);
+        try
+        {
+            InputController.HandlePointer(e, Scroll, Selection, _style, Source);
+        }
+        finally
+        {
+            InputOrigin = outer;
+        }
         AfterWork();
     }
 
@@ -234,7 +243,15 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public void HandleKey(KumikoKeyEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        InputController.HandleKey(e, Scroll, Selection, _style, Source);
+        var outer = BeginInput(KumikoChangeOrigin.Keyboard);
+        try
+        {
+            InputController.HandleKey(e, Scroll, Selection, _style, Source);
+        }
+        finally
+        {
+            InputOrigin = outer;
+        }
         AfterWork();
     }
 
@@ -251,7 +268,24 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
         return scrolling || autoScrolling || animating || transitioning;
     }
 
-    private void AfterWork()
+    /// <summary>
+    /// What is driving the grid right now, for the accessibility tree (#456): a pointer or a key while the engine handles one,
+    /// an assistive technology while it runs an action, else app code.
+    /// </summary>
+    internal KumikoChangeOrigin InputOrigin { get; set; } = KumikoChangeOrigin.Programmatic;
+
+    /// <summary>The last origin that was not app code; what opened a popup or an editor found open after a frame.</summary>
+    internal KumikoChangeOrigin LastInputOrigin { get; private set; } = KumikoChangeOrigin.Programmatic;
+
+    /// <summary>Starts an input from <paramref name="origin"/> and returns the origin to restore in <see cref="InputOrigin"/> afterwards.</summary>
+    internal KumikoChangeOrigin BeginInput(KumikoChangeOrigin origin)
+    {
+        var outer = InputOrigin;
+        InputOrigin = LastInputOrigin = origin;
+        return outer;
+    }
+
+    internal void AfterWork()
     {
         SyncTextInput();
         if (_host != null && NeedsFrames) _host.RequestFrames();

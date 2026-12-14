@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <!-- The accessibility contracts are experimental (#456). -->
+    <NoWarn>$(NoWarn);KUMIKOEXP001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

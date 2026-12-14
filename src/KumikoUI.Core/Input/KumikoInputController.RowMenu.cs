@@ -154,6 +154,7 @@ public sealed partial class KumikoInputController
             return anchor;
         }
 
+        menu.AccessibleName = dataSource.Strings.RowMenuName;
         _popupManager.Show(menu, Anchor, PopupPlacement.Below);
         if (highlightFirst) menu.HighlightFirst();
 

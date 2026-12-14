@@ -10,6 +10,7 @@ KumikoUI/
 │   ├── KumikoUI.Core/            # Platform-independent engine (net10.0), no UI framework or SkiaSharp
 │   │   ├── KumikoRenderer.cs     #   The frame: RenderFrame and its passes
 │   │   ├── Components/           #   Drawn UI controls (editors, popups), focus and popup managers, event args
+│   │   ├── Accessibility/        #   The accessibility tree: the control-neutral model and the grid's elements
 │   │   ├── Data/                 #   Property accessors: registry, reflection factory, [KumikoGridItem] attribute, value converter
 │   │   ├── Editing/              #   Cell editing: EditSession, CellEditorFactory, EditorDescriptors, validation
 │   │   ├── Input/                #   KumikoInputController, KumikoHitTester, InteractionGeometry, scrolling physics, key and pointer types
@@ -138,6 +139,8 @@ The suite's controls share one contract between a drawn control and its host, in
 | `KumikoPointerFeedback<TTarget>` | Hover and pressed feedback keyed on the control's own targets; each change reports whether a redraw is needed. The grid's `InteractionFeedback` derives from it, keyed on its hit regions. |
 | `KumikoTransition` | One eased transition advanced from `Tick`, with the ease-out curve the grid's transitions use. |
 | `PaintMemo` | Paints memoized by value, so a component that draws every frame allocates none; `DrawnComponent.Paints` gives each component one. |
+
+**Accessibility tree** (#456). A control describes what it draws through one `IKumikoElementSource`, and the host delivers it to the platform from a `KumikoSemanticTree`. The grid's is `KumikoGridElementSource`, which reads the shared layout helpers and acts through the input controller. See [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
 **Layering rule for new controls.** A control's engine lives in Core (or in its own control package, which depends only on Core) and implements `IKumikoControlEngine`. It never references a host type, a UI framework or SkiaSharp: everything it needs from the platform goes through `IKumikoEngineHost`, and everything it draws goes through `IDrawingContext`. A host owns the surface, the frame loop, platform input normalized to `KumikoPointerEventArgs` and `KumikoKeyEventArgs`, native text input over `ITextInputSession`, the clipboard, haptics, the cursor and the accessibility bridge, and drives any engine through the contract; it adds no per-control frame or input code. Every member is called on the UI thread except `IKumikoEngineHost.InvalidateFrame`, and the steady-state `Render` and `Tick` allocate nothing.
 
