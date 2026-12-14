@@ -37,7 +37,7 @@ public partial class KumikoTreeGrid
     /// Saves the layout under <see cref="LayoutStateKey"/> now, instead of waiting for <see cref="LayoutSaveDelay"/>.
     /// </summary>
     /// <returns>A task that completes when the store has written it; a completed one when there is nothing to save.</returns>
-    public Task SaveLayoutStateAsync() => _grid.SaveLayoutStateAsync();
+    public Task SaveLayoutStateAsync(CancellationToken cancellationToken = default) => _grid.SaveLayoutStateAsync(cancellationToken);
 
     /// <summary>Raised when saving or restoring a layout by itself failed.</summary>
     public event EventHandler<KumikoLayoutStateErrorEventArgs>? LayoutStateError;

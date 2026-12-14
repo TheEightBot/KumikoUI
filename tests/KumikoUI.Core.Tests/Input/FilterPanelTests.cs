@@ -225,7 +225,7 @@ public class FilterPanelTests
     [Fact]
     public void TypingInTheFilterRow_IsDropped()
     {
-        var grid = NewGrid(configure: g => { g.Style.ShowFilterRow = true; g.Input.FilterRowDelay = 10_000; });
+        var grid = NewGrid(configure: g => { g.Style.ShowFilterRow = true; g.Input.FilterRowDelay = TimeSpan.FromMilliseconds(10_000); });
         Filter(grid);
         Assert.True(grid.Input.BeginFilterRowEdit(grid.Name, grid.Scroll, grid.Selection, grid.Style, grid.Source));
         grid.Type('x');

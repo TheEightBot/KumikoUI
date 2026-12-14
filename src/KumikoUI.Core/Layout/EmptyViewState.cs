@@ -1,4 +1,5 @@
 using KumikoUI.Core.Models;
+using KumikoUI.Core.Rendering;
 
 namespace KumikoUI.Core.Layout;
 
@@ -20,9 +21,15 @@ internal static class EmptyViewState
     public static string TextFor(KumikoStrings strings, KumikoEmptyViewKind kind, string? overrideText) =>
         KumikoAnnouncements.EmptyView(strings, kind, overrideText);
 
-    /// <summary>The text to show now, or null when no empty view is shown.</summary>
-    public static string? CurrentText(KumikoSource source, KumikoStyle style, string? overrideText, bool isBusy) =>
-        IsShown(source, style, isBusy) ? TextFor(source.Strings, source.EmptyViewKind, overrideText) : null;
+    /// <summary>The text a screen reader hears now, or null when no empty view is shown.</summary>
+    public static string? CurrentText(KumikoSource source, KumikoStyle style, string? overrideText, bool isBusy,
+        IKumikoEmptyViewRenderer? renderer = null)
+    {
+        if (!IsShown(source, style, isBusy)) return null;
+        var kind = source.EmptyViewKind;
+        string text = TextFor(source.Strings, kind, overrideText);
+        return renderer?.GetAccessibleText(new KumikoEmptyViewContext(default, kind, text, style, source)) ?? text;
+    }
 }
 
 /// <summary>
@@ -37,12 +44,13 @@ internal sealed class EmptyViewAnnouncer
     /// The text to announce for this change, or null. It is non-null when the view just went from rows to none because
     /// of a filter or search, and an empty view is shown.
     /// </summary>
-    public string? Observe(KumikoSource source, KumikoStyle style, string? overrideText, bool isBusy)
+    public string? Observe(KumikoSource source, KumikoStyle style, string? overrideText, bool isBusy,
+        IKumikoEmptyViewRenderer? renderer = null)
     {
         bool hasRows = source.RowCount > 0;
         bool emptied = _hadRows && !hasRows;
         _hadRows = hasRows;
         if (!emptied || !source.IsFiltered || source.ItemCount == 0) return null;
-        return EmptyViewState.CurrentText(source, style, overrideText, isBusy);
+        return EmptyViewState.CurrentText(source, style, overrideText, isBusy, renderer);
     }
 }

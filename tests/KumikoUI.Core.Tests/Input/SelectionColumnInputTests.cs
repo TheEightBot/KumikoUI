@@ -288,7 +288,7 @@ public class SelectionColumnInputTests
     {
         var g = Grid();
         var states = new List<bool>();
-        g.Input.CheckAllToggled += (_, all) => states.Add(all);
+        g.Input.CheckAllToggled += (_, e) => states.Add(e.IsAllSelected);
 
         g.Tap(Box, InputGrid.HeaderY);
         g.Tap(Box, InputGrid.HeaderY);

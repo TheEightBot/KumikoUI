@@ -9,7 +9,8 @@ namespace KumikoUI.Core.Data;
 /// <remarks>
 /// <para>
 /// Both methods are called on the grid's UI thread and should return quickly; their results may complete on any thread.
-/// The query holds the sort and the column filters to apply; its <see cref="KumikoQuery.Groups"/> are always empty.
+/// The query holds the sort and the column filters to apply; its <see cref="KumikoQuery.Groups"/> are always empty, and
+/// a filter expression or a search is sent only through a <see cref="KumikoRemoteVirtualSource"/> whose server takes it.
 /// </para>
 /// <para>
 /// A server that implements <see cref="IKumikoRemoteSource"/> is used through <see cref="KumikoRemoteVirtualSource"/>.

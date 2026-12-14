@@ -27,6 +27,7 @@ public enum KumikoFilterValueKind
     /// <summary>
     /// A <see cref="TimeOnly"/>, or a <see cref="TimeSpan"/> (saved as a time of day within a day, restored as a
     /// <see cref="TimeOnly"/>; a duration of a day or more, or a negative one, is restored as a <see cref="TimeSpan"/>).
+    /// New in 1.1: version 1.0.0 refuses a layout that holds it (see <see cref="KumikoLayoutState.FromJson"/>).
     /// </summary>
     Time,
 }

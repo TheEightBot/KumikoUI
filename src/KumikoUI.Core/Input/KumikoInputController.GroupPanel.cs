@@ -22,7 +22,7 @@ public sealed partial class KumikoInputController
     /// Raised when the user drops a column header on the grouping panel, before the grid groups by the column. A handler
     /// may complete the new grouping level, or cancel the drop.
     /// </summary>
-    public event EventHandler<KumikoGroupingDropEventArgs>? GroupingDrop;
+    public event EventHandler<KumikoGroupDroppingEventArgs>? GroupDropping;
 
     /// <summary>The grouping level whose chip is being dragged, or null.</summary>
     internal GroupDescription? DragChip => _dragChip;
@@ -84,9 +84,9 @@ public sealed partial class KumikoInputController
         int from = LevelOf(dataSource, column.PropertyName);
         int to = from >= 0 && slot > from ? slot - 1 : slot;
         var group = from >= 0 ? dataSource.GroupDescriptions[from] : new GroupDescription(column.PropertyName);
-        if (GroupingDrop is { } handler)
+        if (GroupDropping is { } handler)
         {
-            var args = new KumikoGroupingDropEventArgs(column, group, to);
+            var args = new KumikoGroupDroppingEventArgs(column, group, to);
             handler(this, args);
             if (args.Cancel) return true;
             // The handler may have changed the grouping itself

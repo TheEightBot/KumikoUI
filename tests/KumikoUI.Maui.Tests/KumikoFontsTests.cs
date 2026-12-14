@@ -133,7 +133,7 @@ public class KumikoFontsTests : IDisposable
         Assert.Null(sender);
         Assert.Equal(Family, args.Family);
         Assert.Equal("Missing.ttf", args.Source);
-        Assert.Same(error, args.Exception);
+        Assert.Same(error, args.Error);
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public class KumikoFontsTests : IDisposable
         }
 
         Assert.NotNull(raised);
-        Assert.IsType<InvalidOperationException>(raised.Exception);
+        Assert.IsType<InvalidOperationException>(raised.Error);
     }
 
     [Fact]

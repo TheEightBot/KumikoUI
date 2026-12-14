@@ -1,7 +1,7 @@
 namespace KumikoUI.Core.Editing;
 
 /// <summary>What one edit transaction covers: each cell on its own, or the cells of a row together (#351).</summary>
-public enum KumikoRowEditMode
+public enum KumikoEditCommitUnit
 {
     /// <summary>Every cell commits on its own (the default).</summary>
     Cell,

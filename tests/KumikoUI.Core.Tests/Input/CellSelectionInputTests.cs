@@ -459,7 +459,7 @@ public class CellSelectionInputTests
         var g = Grid();
         g.Selection.SelectRange(new CellPosition(1, 1), new CellPosition(2, 2));
         g.Key(KumikoKey.Space, Ctrl);
-        Assert.Equal(KumikoCellRange.EntireColumns(1, 2).SpansAllRows, Active(g).SpansAllRows);
+        Assert.Equal(KumikoCellRange.EntireDisplayColumns(1, 2).SpansAllRows, Active(g).SpansAllRows);
         Assert.Equal(60, g.Selection.CellSelection.CellCount);
         g.Key(KumikoKey.Right, Shift); // still whole columns
         Assert.True(Active(g).SpansAllRows);

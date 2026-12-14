@@ -467,7 +467,7 @@ public class EditFormTests
 
         g.DoubleTapRow(1);
         Assert.False(g.Edit.IsEditing);
-        Assert.Same(g.Rows[1], Assert.Single(g.Requests).Item);
+        Assert.Same(g.Rows[1], Assert.Single(g.Requests).DataItem);
 
         g.Selection.CurrentCell = new CellPosition(0, 1);
         g.Key(KumikoKey.F2);
@@ -475,7 +475,7 @@ public class EditFormTests
 
         Assert.False(g.Edit.IsEditing);
         Assert.Equal(3, g.Requests.Count);
-        Assert.Same(g.Rows[0], g.Requests[1].Item);
+        Assert.Same(g.Rows[0], g.Requests[1].DataItem);
         Assert.Equal(1, g.Requests[1].ColumnIndex);
         Assert.Equal(30, g.Rows[0].Age);
     }

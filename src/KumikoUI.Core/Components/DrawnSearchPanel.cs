@@ -191,7 +191,7 @@ internal sealed partial class DrawnSearchPanel : DrawnComponent
         _countStrings = strings;
         if (total < 0)
         {
-            _countText = strings.SearchCountPending;
+            _countText = _source.IsSearchCountUnknown ? string.Empty : strings.SearchCountPending;
             return;
         }
         if (total == 0)

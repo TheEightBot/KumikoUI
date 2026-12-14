@@ -48,8 +48,8 @@ public sealed class KumikoFilterLayoutState
     }
 
     /// <summary>
-    /// True when <paramref name="a"/> and <paramref name="b"/> describe the same filter: the same checked values (in
-    /// any order), conditions and combination. Two nulls are equal.
+    /// True when <paramref name="a"/> and <paramref name="b"/> describe the same filter: the same checked values and
+    /// predefined filters (in any order), conditions and combination. Two nulls are equal.
     /// </summary>
     internal static bool ValueEquals(KumikoFilterLayoutState? a, KumikoFilterLayoutState? b)
     {
@@ -58,10 +58,13 @@ public sealed class KumikoFilterLayoutState
         if (a.Combination != b.Combination) return false;
         if (!KumikoFilterConditionLayoutState.ValueEquals(a.Condition1, b.Condition1)) return false;
         if (!KumikoFilterConditionLayoutState.ValueEquals(a.Condition2, b.Condition2)) return false;
+        if (!SameNames(a.PredefinedFilters ?? new(), b.PredefinedFilters ?? new())) return false; // none is null or empty
         if (a.SelectedValues is null || b.SelectedValues is null) return a.SelectedValues is null && b.SelectedValues is null;
-        var set = new HashSet<string>(a.SelectedValues, StringComparer.Ordinal);
-        return set.SetEquals(b.SelectedValues);
+        return SameNames(a.SelectedValues, b.SelectedValues);
     }
+
+    private static bool SameNames(List<string> a, List<string> b) =>
+        a.Count == 0 && b.Count == 0 || new HashSet<string>(a, StringComparer.Ordinal).SetEquals(b);
 
     /// <summary>A new filter for <paramref name="column"/> with this state.</summary>
     internal FilterDescription ToFilterDescription(KumikoColumn column) => new(column)

@@ -180,6 +180,7 @@ internal static class KumikoStringsEs
         EditFormChecked = "Marcado",
         EditFormUnchecked = "No marcado",
         EditFormCannotAdd = "No se pudo agregar el registro.",
+        EditFormRowGone = "Las filas se han vuelto a cargar, por lo que este formulario ya no se puede guardar. Cancele y abra el registro de nuevo.",
         AnnounceEditFormSaved = "Guardado",
         // #376 input masks
         EnterCompleteValue = "Introduzca un valor completo.",
@@ -263,6 +264,7 @@ internal static class KumikoStringsEs
         RowLoading = "Cargando",
         AnnounceLoading = "Cargando",
         FilterLoadedValuesOnly = "Solo valores de las filas cargadas",
+        FilterValuesTruncated = "No se muestran todos los valores",
         AnnouncePageChanged = "Página {0} de {1}, filas {2} a {3}.",
         AnnouncePageChangedUnknownTotal = "Página {0}, filas {1} a {2}.",
 

@@ -48,7 +48,7 @@ public class CellChangeHandlersTests
         var g = Grid();
         _clipboard.Text = "a";
         var items = new List<object?>();
-        g.Edit.CellBeginEdit += (_, e) => items.Add(e.Item);
+        g.Edit.CellBeginEdit += (_, e) => items.Add(e.DataItem);
         SelectCells(g, 0, 1, 0, 0);
         g.Key(key, key == KumikoKey.Delete ? InputModifiers.None : InputModifiers.Control);
         Assert.Equal(g.Items.Take(2), items);
@@ -67,10 +67,10 @@ public class CellChangeHandlersTests
         g.Input.CellsClearing += (_, _) => Touch();
         // The items are checked after the write: the second row is refused then, so everything is taken back
         bool refuse = true;
-        g.Edit.RowEditMode = KumikoRowEditMode.Row;
+        g.Edit.EditCommitUnit = KumikoEditCommitUnit.Row;
         g.Edit.RowValidating += (_, e) =>
         {
-            if (refuse && ReferenceEquals(e.Item, g.Items[1])) e.Result = CellValidationResult.Error("no");
+            if (refuse && ReferenceEquals(e.DataItem, g.Items[1])) e.Result = CellValidationResult.Error("no");
         };
 
         Change();

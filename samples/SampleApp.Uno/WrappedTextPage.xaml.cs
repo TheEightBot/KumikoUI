@@ -26,7 +26,7 @@ public sealed partial class WrappedTextPage : Page
     private static readonly string[] Cities = { "Springfield", "Rivertown", "Lakeside", "Northbrook", "Fairview" };
 
     private static readonly KumikoRowHeightResolver StarredResolver =
-        (in KumikoRowHeightContext context) => ((WrappedNote)context.Item).Starred ? 64 : null;
+        (in KumikoRowHeightContext context) => ((WrappedNote)context.DataItem).Starred ? 64 : null;
 
     public WrappedTextPage()
     {

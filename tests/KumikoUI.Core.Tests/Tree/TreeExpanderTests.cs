@@ -335,10 +335,10 @@ public class TreeExpanderTests
     {
         var grid = Create();
         var log = new List<string>();
-        grid.Source.TreeNodeExpanding += (_, e) => log.Add($"expanding {e.Item} {grid.Source.RowCount}");
-        grid.Source.TreeNodeExpanded += (_, e) => log.Add($"expanded {e.Item} {grid.Source.RowCount}");
-        grid.Source.TreeNodeCollapsing += (_, e) => log.Add($"collapsing {e.Item} {grid.Source.RowCount}");
-        grid.Source.TreeNodeCollapsed += (_, e) => log.Add($"collapsed {e.Item} {grid.Source.RowCount}");
+        grid.Source.TreeNodeExpanding += (_, e) => log.Add($"expanding {e.DataItem} {grid.Source.RowCount}");
+        grid.Source.TreeNodeExpanded += (_, e) => log.Add($"expanded {e.DataItem} {grid.Source.RowCount}");
+        grid.Source.TreeNodeCollapsing += (_, e) => log.Add($"collapsing {e.DataItem} {grid.Source.RowCount}");
+        grid.Source.TreeNodeCollapsed += (_, e) => log.Add($"collapsed {e.DataItem} {grid.Source.RowCount}");
         var b = grid.Source.GetItem(5);
 
         grid.TapChevron(5);

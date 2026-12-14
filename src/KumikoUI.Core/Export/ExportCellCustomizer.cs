@@ -12,17 +12,19 @@ internal sealed class ExportCellCustomizer
     private readonly KumikoExportColumn[] _columns;
     private readonly KumikoExportOptions _options;
     private readonly KumikoComparer _comparer;
+    private readonly KumikoStrings _strings;
     private readonly bool _raw;
     private readonly bool _styles;
     private readonly KumikoExportingCell _cell;
     private readonly KumikoCellStyle?[] _effective;
 
-    public ExportCellCustomizer(KumikoExportColumn[] columns, KumikoExportOptions options, KumikoComparer comparer, bool raw,
-        string formatName)
+    public ExportCellCustomizer(KumikoExportColumn[] columns, KumikoExportOptions options, KumikoComparer comparer,
+        KumikoStrings strings, bool raw, string formatName)
     {
         _columns = columns;
         _options = options;
         _comparer = comparer;
+        _strings = strings;
         _raw = raw;
         _styles = options.ApplyCellStyles;
         _cell = new KumikoExportingCell(formatName);
@@ -78,7 +80,7 @@ internal sealed class ExportCellCustomizer
         {
             text = kind is KumikoExportRowKind.Header or KumikoExportRowKind.GroupHeader
                 ? value?.ToString() ?? string.Empty
-                : _raw ? KumikoExportText.Invariant(value) : _comparer.Format(value, column.Format);
+                : KumikoExportSnapshot.FormatText(value, column, _comparer, _strings, _raw);
         }
         else if (textChanged && !valueChanged)
         {

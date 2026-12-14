@@ -68,7 +68,7 @@ public partial class KumikoSource
         if (_filterExpression != null && IsFilterExpressionActive && ExpressionPart(_filterExpression) is { } expression)
             parts.Add(expression);
         if (_filterPredicate != null) parts.Add(new SummaryPart(_strings.FilterPanelCustomFilter));
-        if (_searchFiltersRows && _searchText.Length > 0)
+        if (SearchHidesRows)
             parts.Add(new SummaryPart(Phrase(_strings.FilterPanelSearch, _searchText)));
         return Join(parts, FilterCombination.And)?.Text ?? string.Empty;
     }

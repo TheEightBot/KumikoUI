@@ -33,7 +33,7 @@ public partial class KumikoDataGrid
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// <see cref="PageSize"/> is above 0, or an <see cref="IncrementalSource"/>, a <see cref="RemoteSource"/>, a filter predicate or
-    /// a filter expression is set. Setting one of them while a virtual source is set throws too.
+    /// a filter expression its server does not take is set. Setting one of them while a virtual source is set throws too.
     /// </exception>
     public IKumikoVirtualSource? VirtualSource
     {

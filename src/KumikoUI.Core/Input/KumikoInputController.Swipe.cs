@@ -369,6 +369,7 @@ public sealed partial class KumikoInputController
         swipe.Clear();
         swipe.Phase = SwipePhase.Tracking;
         swipe.Item = item;
+        swipe.Source = dataSource;
         swipe.Row = row;
         swipe.ViewVersion = dataSource.ViewVersion;
         swipe.Direction = direction;
@@ -479,9 +480,10 @@ public sealed partial class KumikoInputController
 
         // The row closes before the item runs: the item may change or remove the rows
         var direction = swipe.Direction;
+        var source = swipe.Source;
         SnapSwipe(SwipePhase.Closing, 0);
         bool ran = ActionButtonPainter.TryInvoke(definition, dataItem);
-        SwipeEnded?.Invoke(this, new KumikoSwipeEndedEventArgs(dataItem, direction, ran ? definition : null));
+        SwipeEnded?.Invoke(this, new KumikoSwipeEndedEventArgs(dataItem, source?.IndexOfRowKey(dataItem) ?? -1, direction, ran ? definition : null));
         return ran;
     }
 
@@ -499,8 +501,9 @@ public sealed partial class KumikoInputController
         var swipe = Swipe;
         var item = swipe.Item;
         var direction = swipe.Direction;
+        var source = swipe.Source;
         SnapSwipe(SwipePhase.Closing, 0);
-        if (item != null) SwipeEnded?.Invoke(this, new KumikoSwipeEndedEventArgs(item, direction, invoked));
+        if (item != null) SwipeEnded?.Invoke(this, new KumikoSwipeEndedEventArgs(item, source?.IndexOfRowKey(item) ?? -1, direction, invoked));
     }
 
     /// <summary>The row closes at once, with no transition (the view changed, or the grid was disabled).</summary>
@@ -510,13 +513,14 @@ public sealed partial class KumikoInputController
         bool wasActive = swipe.IsActive;
         var item = swipe.Item;
         var direction = swipe.Direction;
+        var source = swipe.Source;
         _animations.StopSwipeSnap();
         swipe.Clear();
         _swipeCandidate = false;
         _swipePressOnOpenRow = false;
         _swipePressItem = -1;
         Redraw();
-        if (wasActive && item != null) SwipeEnded?.Invoke(this, new KumikoSwipeEndedEventArgs(item, direction, null));
+        if (wasActive && item != null) SwipeEnded?.Invoke(this, new KumikoSwipeEndedEventArgs(item, source?.IndexOfRowKey(item) ?? -1, direction, null));
     }
 
     /// <summary>

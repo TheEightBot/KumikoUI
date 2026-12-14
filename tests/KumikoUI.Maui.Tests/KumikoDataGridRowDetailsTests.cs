@@ -71,11 +71,11 @@ public class KumikoDataGridRowDetailsTests
         var log = new List<string>();
         grid.RowDetailsExpanding += (_, e) =>
         {
-            log.Add($"ing {((Item)e.Item).Name}");
-            e.Cancel = ReferenceEquals(e.Item, items[3]);
+            log.Add($"ing {((Item)e.DataItem).Name}");
+            e.Cancel = ReferenceEquals(e.DataItem, items[3]);
         };
-        grid.RowDetailsExpandedChanged += (_, e) => log.Add($"ed {((Item)e.Item).Name} {e.IsExpanded}");
-        grid.RowDetailsExpandedCommand = new Command<KumikoRowDetailsChangedEventArgs>(e => log.Add($"cmd {((Item)e.Item).Name}"));
+        grid.RowDetailsExpandedChanged += (_, e) => log.Add($"ed {((Item)e.DataItem).Name} {e.IsExpanded}");
+        grid.RowDetailsExpandedCommand = new Command<KumikoRowDetailsChangedEventArgs>(e => log.Add($"cmd {((Item)e.DataItem).Name}"));
 
         Assert.True(grid.ExpandRowDetails(items[1]));
         Assert.True(grid.IsRowDetailsExpanded(items[1]));

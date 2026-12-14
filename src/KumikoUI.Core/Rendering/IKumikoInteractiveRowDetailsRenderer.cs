@@ -1,7 +1,7 @@
 namespace KumikoUI.Core.Rendering;
 
 /// <summary>A details panel renderer whose panel has something to tap, as <see cref="IInteractiveCellRenderer"/> is for cells.</summary>
-public interface IInteractiveRowDetailsRenderer : IKumikoRowDetailsRenderer
+public interface IKumikoInteractiveRowDetailsRenderer : IKumikoRowDetailsRenderer
 {
     /// <summary>
     /// The panel was tapped. The grid commits an open edit first, and neither selects the row nor reads anything about it

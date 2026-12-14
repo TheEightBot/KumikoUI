@@ -98,7 +98,7 @@ public class DataViewEditingTests
     {
         var table = TestTables.Orders();
         var (session, source) = Edit(table, "Qty", "17");
-        session.RowEditMode = KumikoRowEditMode.Row;
+        session.EditCommitUnit = KumikoEditCommitUnit.Row;
         object original = table.Rows[0]["Qty"];
 
         Assert.True(session.CommitEdit(source));
@@ -110,7 +110,7 @@ public class DataViewEditingTests
         Assert.Equal(original, table.Rows[0]["Qty"]);
 
         (session, source) = Edit(table, "Qty", "18");
-        session.RowEditMode = KumikoRowEditMode.Row;
+        session.EditCommitUnit = KumikoEditCommitUnit.Row;
         Assert.True(session.CommitRowEdit(source));
         Assert.False(table.DefaultView[0].IsEdit);
         Assert.Equal(18, table.Rows[0]["Qty"]);
@@ -121,7 +121,7 @@ public class DataViewEditingTests
     {
         var table = TestTables.Orders();
         var (session, source) = Edit(table, "Id", "2"); // taken
-        session.RowEditMode = KumikoRowEditMode.Row;
+        session.EditCommitUnit = KumikoEditCommitUnit.Row;
         string? message = null;
         session.ValidationFailed += (_, e) => message = e.Result.ErrorMessage;
 

@@ -1,3 +1,4 @@
+using KumikoUI.Core.Input;
 using System.Collections.ObjectModel;
 using KumikoUI.Core.Models;
 using Microsoft.UI.Xaml;
@@ -93,7 +94,7 @@ public partial class KumikoDataGrid
 
     // ── Accessibility ──
 
-    private void OnCheckAllToggled(object? sender, bool allSelected) =>
-        Announce(KumikoAnnouncements.CheckAllToggled(_dataSource.Strings, allSelected, _dataSource.DataRowCount,
+    private void OnCheckAllToggled(object? sender, KumikoCheckAllToggledEventArgs e) =>
+        Announce(KumikoAnnouncements.CheckAllToggled(_dataSource.Strings, e.IsAllSelected, _dataSource.DataRowCount,
             _dataSource.Culture), important: true);
 }

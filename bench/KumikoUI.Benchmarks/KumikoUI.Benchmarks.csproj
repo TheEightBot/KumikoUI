@@ -8,6 +8,8 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <IncludeSymbols>false</IncludeSymbols>
+    <!-- The tree benchmarks bind a hierarchy directly, which is experimental (docs/VERSIONING.md). -->
+    <NoWarn>$(NoWarn);KUMIKOEXP001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

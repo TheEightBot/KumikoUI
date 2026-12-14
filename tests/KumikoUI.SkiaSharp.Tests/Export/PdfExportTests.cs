@@ -529,6 +529,22 @@ public class PdfExportTests : IDisposable
         Assert.Equal(pooled.Pages[^1].Texts, caller.Pages[^1].Texts);
     }
 
+    [Fact]
+    public async Task Margins_CanDifferPerSide()
+    {
+        var even = await Pdf.ExportAsync(Pdf.Source(Pdf.Orders(200)), Pdf.Options with { Margins = 36 });
+        var own = await Pdf.ExportAsync(Pdf.Source(Pdf.Orders(200)), Pdf.Options with { Margins = new KumikoPageMargins(60, 100, 36, 72) });
+
+        var evenHeader = even.Pages[0].Items.First(i => i.Text == "Id");
+        var ownHeader = own.Pages[0].Items.First(i => i.Text == "Id");
+        Assert.Equal(64f, ownHeader.Y - evenHeader.Y, 0.5f);
+        Assert.Equal(-36f, own.Pages[0].Items.First(i => i.Text.StartsWith("Page 1")).Y - even.Pages[0].Items.First(i => i.Text.StartsWith("Page 1")).Y, 0.5f);
+        Assert.True(ownHeader.X >= 60f);
+        Assert.True(DataRows(own.Pages[0]) < DataRows(even.Pages[0]));
+        Assert.Equal(new KumikoPageMargins(36, 36, 36, 36), Pdf.Options.Margins);
+        await Assert.ThrowsAsync<ArgumentException>(() => Pdf.ExportAsync(Pdf.Source([]), Pdf.Options with { Margins = new(1, 1, -1, 1) }));
+    }
+
     [Theory]
     [InlineData(0f)]
     [InlineData(1.5f)]

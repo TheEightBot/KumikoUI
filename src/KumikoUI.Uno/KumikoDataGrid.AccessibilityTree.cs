@@ -68,7 +68,7 @@ public partial class KumikoDataGrid
     {
         if (_semanticPeers is not null) return _semanticPeers;
         if (_isUnloaded || AccessibilityTreeMode == KumikoAccessibilityTreeMode.Off || !ShowsVirtualPeers) return null;
-        var source = new KumikoGridElementSource(_engine) { Name = GridDescription, Description = GridHint };
+        var source = new KumikoGridElementSource(_engine) { Name = GridDescription, Description = GridHint ?? GetEmptyViewHint() };
         return _semanticPeers = new KumikoSemanticPeers(new KumikoSemanticTree(source), host);
     }
 
@@ -76,7 +76,7 @@ public partial class KumikoDataGrid
     {
         if (_semanticPeers?.Tree.Source is not KumikoGridElementSource source) return;
         source.Name = GridDescription;
-        source.Description = GridHint;
+        source.Description = GridHint ?? GetEmptyViewHint();
     }
 
     private void DropSemanticTree()

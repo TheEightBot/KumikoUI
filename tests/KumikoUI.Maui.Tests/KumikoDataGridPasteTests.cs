@@ -32,7 +32,7 @@ public class KumikoDataGridPasteTests
         Assert.False(await grid.PasteAsync()); // "x" is no number
         Assert.Equal("old", rows[0].Name);
 
-        grid.PasteErrorBehavior = PasteErrorBehavior.SkipInvalid;
+        grid.PasteErrorBehavior = KumikoPasteErrorBehavior.SkipInvalid;
         grid.CurrentCell = new CellPosition(0, 0);
         Assert.True(await grid.PasteAsync());
         Assert.Equal(("a", 1, "b", 0), (rows[0].Name, rows[0].Age, rows[1].Name, rows[1].Age));

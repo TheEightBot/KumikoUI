@@ -76,7 +76,7 @@ public sealed partial class KumikoRenderer
             ctx.ClipRect(bounds);
             ctx.FillRect(bounds, _paintCache.RowDetailsBackground);
             var context = new KumikoRowDetailsContext(item, row, bounds, selection.IsRowSelected(row), style, dataSource);
-            renderer.Draw(ctx, in context);
+            renderer.Render(ctx, in context);
             ctx.FillRect(new KumikoRect(left, y, DetailsIndicatorWidth, height), _paintCache.RowDetailsIndicator);
             ctx.FillRect(new KumikoRect(left, y + height - 1, width, 1), _paintCache.RowDetailsBorder);
             ctx.Restore();

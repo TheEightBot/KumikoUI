@@ -180,6 +180,7 @@ internal static class KumikoStringsKo
         EditFormChecked = "선택됨",
         EditFormUnchecked = "선택 안 됨",
         EditFormCannotAdd = "레코드를 추가할 수 없습니다.",
+        EditFormRowGone = "행을 다시 불러왔으므로 이 양식을 더 이상 저장할 수 없습니다. 취소한 후 레코드를 다시 여세요.",
         AnnounceEditFormSaved = "저장됨",
         // #376 input masks
         EnterCompleteValue = "값을 모두 입력하세요.",
@@ -263,6 +264,7 @@ internal static class KumikoStringsKo
         RowLoading = "불러오는 중",
         AnnounceLoading = "불러오는 중",
         FilterLoadedValuesOnly = "불러온 행의 값만 표시",
+        FilterValuesTruncated = "일부 값은 목록에 없습니다",
         AnnouncePageChanged = "{1}페이지 중 {0}페이지, {2}~{3}행.",
         AnnouncePageChangedUnknownTotal = "{0}페이지, {1}~{2}행.",
 

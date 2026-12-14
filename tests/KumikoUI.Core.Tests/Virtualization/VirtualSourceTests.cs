@@ -340,7 +340,7 @@ public class VirtualSourceTests
         grid.Source.ToggleSort(grid.Source.Columns[1]);
 
         Assert.Equal(2, virtualSource.Counts.Count);
-        Assert.Equal(nameof(VirtualRow.Name), Assert.Single(virtualSource.Counts[^1].Query.Sorts).PropertyName);
+        Assert.Equal(nameof(VirtualRow.Name), Assert.Single(virtualSource.Counts[^1].Query.Sorts).ColumnKey);
         Assert.False(grid.Source.IsRowLoaded(0));
         Assert.Empty(grid.Engine.Selection.SelectedItems);
         Assert.Equal(Million2, grid.Source.RowCount); // until the new count is there

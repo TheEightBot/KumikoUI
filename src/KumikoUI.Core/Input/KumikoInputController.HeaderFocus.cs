@@ -127,7 +127,7 @@ public sealed partial class KumikoInputController
     private void ActivateSelectionHeader(KumikoSelectionModel selection, KumikoSource dataSource)
     {
         if (!selection.HasCheckAll || !CommitEditBeforeViewChange(dataSource, selection) || !selection.ToggleCheckAll()) return;
-        CheckAllToggled?.Invoke(this, selection.CheckAllState == true);
+        CheckAllToggled?.Invoke(this, new KumikoCheckAllToggledEventArgs(selection.CheckAllState == true));
         Redraw();
     }
 
