@@ -62,23 +62,33 @@ public sealed partial class KumikoInputController
     /// </summary>
     internal bool CopyRows(KumikoSelectionModel selection, KumikoSource dataSource, bool includeHeaders)
     {
-        if (!selection.HasSelection) return false;
+        if (FormatSelection(selection, dataSource, includeHeaders) is not { } copy) return false;
+
+        bool taken = OfferCopy(copy) || Clipboard?.TrySetText(copy.Text) == true;
+        if (taken) _ownCopy = copy;
+        return taken;
+    }
+
+    /// <summary>The selected rows or cells as text, with their values; null when there is nothing to copy.</summary>
+    private OwnCopy? FormatSelection(KumikoSelectionModel selection, KumikoSource dataSource, bool includeHeaders)
+    {
+        if (!selection.HasSelection) return null;
 
         var block = selection.SelectsCells ? CellBlock.ToCopy(selection) : null;
-        if (selection.SelectsCells && block == null) return false;
+        if (selection.SelectsCells && block == null) return null;
         var columns = block?.Columns ?? KumikoTsvFormatter.ColumnsOf(dataSource);
         var copy = new OwnCopy(columns, includeHeaders);
-        string text = KumikoTsvFormatter.FormatAscending(
+        copy.Text = KumikoTsvFormatter.FormatAscending(
             dataSource, block?.Rows ?? selection.SelectedRows.Order(), columns, includeHeaders, copy,
             guardFormulas: CopyFormulaInjection == Export.KumikoFormulaInjection.Prefix);
-        if (text.Length == 0) return false;
-        copy.SetText(text);
+        return copy.Text.Length == 0 ? null : copy;
+    }
 
-        var args = new ClipboardTextEventArgs(text);
+    /// <summary>Whether a handler of <see cref="ClipboardCopyRequested"/> put the text somewhere itself.</summary>
+    private bool OfferCopy(OwnCopy copy)
+    {
+        var args = new ClipboardTextEventArgs(copy.Text);
         ClipboardCopyRequested?.Invoke(this, args);
-        if (!args.Handled && Clipboard is { } clipboard)
-            args.Handled = clipboard.TrySetText(text);
-        if (args.Handled) _ownCopy = copy;
         return args.Handled;
     }
 

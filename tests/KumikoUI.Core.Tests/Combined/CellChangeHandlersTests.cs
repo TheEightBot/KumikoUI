@@ -128,6 +128,56 @@ public class CellChangeHandlersTests
         finally { SynchronizationContext.SetSynchronizationContext(old); }
     }
 
+    // ── A clipboard that says later whether it took the text ──
+
+    private sealed class ConfirmingClipboard : IKumikoClipboard
+    {
+        public readonly TaskCompletionSource<bool> Taken = new();
+        public bool TrySetText(string text) => true; // all it knows at once
+        public Task<bool> SetTextAsync(string text) => Taken.Task;
+        public Task<string?> GetTextAsync() => Task.FromResult<string?>(null);
+    }
+
+    [Theory]
+    [InlineData("taken", "")]
+    [InlineData("refused", "N00")]
+    [InlineData("failed", "N00")]
+    [InlineData("moved", "N00")]
+    [InlineData("changed", "new")]
+    public void ACut_EmptiesTheCells_OnlyWhenTheClipboardHasTheText(string how, string expected)
+    {
+        var old = SynchronizationContext.Current;
+        var ui = new Queue();
+        SynchronizationContext.SetSynchronizationContext(ui);
+        try
+        {
+            var g = Grid();
+            var clipboard = new ConfirmingClipboard();
+            g.Input.Clipboard = clipboard;
+            SelectCells(g, 0, 0, 0, 0);
+            Assert.True(g.Key(KumikoKey.X, InputModifiers.Control).Handled);
+            Assert.Equal("N00", g.Items[0].Name);
+
+            if (how == "moved") g.Select(3, 0);
+            if (how == "changed") g.Items[0].Name = "new"; // not what the clipboard holds
+            if (how == "failed") clipboard.Taken.SetException(new UnauthorizedAccessException());
+            else clipboard.Taken.SetResult(how != "refused");
+            ui.Run();
+            Assert.Equal(expected, g.Items[0].Name ?? "");
+        }
+        finally { SynchronizationContext.SetSynchronizationContext(old); }
+    }
+
+    [Fact]
+    public void ACopyHandlerThatChangesACell_KeepsIt()
+    {
+        var g = Grid();
+        g.Input.ClipboardCopyRequested += (_, _) => g.Items[0].Name = "handler";
+        SelectCells(g, 0, 1, 0, 0);
+        g.Key(KumikoKey.X, InputModifiers.Control);
+        Assert.Equal(("handler", null), (g.Items[0].Name, g.Items[1].Name));
+    }
+
     // ── Formulas in copied text ──
 
     [Fact]

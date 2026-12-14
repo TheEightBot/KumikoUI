@@ -2618,7 +2618,7 @@ While [cells are selected](#selecting-cells) in an editable grid, the Delete key
 kumiko.Columns[2].ClearValue = "n/a";
 ```
 
-Like a paste, the change is validated first (`PasteErrorBehavior` decides about refused values), leaves read-only cells alone, is one change of the view with a `CellValueChanged` per cell, and is refused above a million cells. `CellsClearing` can change or cancel it, and `CellsCleared` lists the old values for an undo. A cut empties exactly the cells that were copied, and nothing when the clipboard did not take the text. A cell that a paste could not bring back, because the validation refuses the value it has now, keeps its value (`SkippedCells` lists it).
+Like a paste, the change is validated first (`PasteErrorBehavior` decides about refused values), leaves read-only cells alone, is one change of the view with a `CellValueChanged` per cell, and is refused above a million cells. `CellsClearing` can change or cancel it, and `CellsCleared` lists the old values for an undo. A cut empties exactly the cells that were copied, and nothing when the clipboard did not take the text; a clipboard of your own that learns this later (a browser's) implements `IKumikoClipboard.SetTextAsync`. A cell that a paste could not bring back, because the validation refuses the value it has now or the value changed since the copy, keeps its value (`SkippedCells` lists it).
 
 ---
 

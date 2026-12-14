@@ -233,6 +233,49 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
             }
         }
 
+        /// <summary>
+        /// Places the text and makes sure that it is there: Uno's <c>SetContent</c> returns before the platform has the text,
+        /// and only logs what goes wrong after that.
+        /// </summary>
+        public Task<bool> SetTextAsync(string text)
+        {
+#if WINDOWS
+            return Task.FromResult(TrySetText(text)); // SetContent throws when it fails
+#elif BROWSERWASM
+            return OperatingSystem.IsBrowser() ? KumikoUI.Uno.Input.BrowserMedia.TryWriteClipboardAsync(text) : SetAndConfirmAsync(text);
+#else
+            return SetAndConfirmAsync(text);
+#endif
+        }
+
+#if !WINDOWS
+        // Reading back what the app itself has just written asks nobody for permission on these heads
+        private async Task<bool> SetAndConfirmAsync(string text)
+        {
+            if (!TrySetText(text)) return false;
+            return await ConfirmAsync(text, GetTextAsync, TimeSpan.FromSeconds(1));
+        }
+#endif
+
+        /// <summary>Reads until the clipboard holds <paramref name="text"/>, however it ends its lines; false after the time is up.</summary>
+        internal static async Task<bool> ConfirmAsync(string text, Func<Task<string?>> read, TimeSpan timeout)
+        {
+            string expected = Lines(text);
+            var time = System.Diagnostics.Stopwatch.StartNew();
+            while (timeout - time.Elapsed is var left && left > TimeSpan.Zero)
+            {
+                try
+                {
+                    if (await read().WaitAsync(left) is { } now && Lines(now) == expected) return true;
+                }
+                catch (TimeoutException) { return false; }
+                await Task.Delay(15);
+            }
+            return false;
+
+            static string Lines(string text) => text.Replace("\r\n", "\n").TrimEnd('\n');
+        }
+
         public async Task<string?> GetTextAsync()
         {
             try

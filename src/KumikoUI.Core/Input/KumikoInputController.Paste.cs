@@ -83,6 +83,16 @@ public sealed partial class KumikoInputController
     private async Task<bool> PasteWhenReadAsync(
         Task<string?> read, int request, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
+        return await StaysAsync(read, selection, dataSource) && request == _pasteRequest && CanPaste(selection, dataSource) &&
+            Paste(await read, scroll, selection, style, dataSource);
+    }
+
+    /// <summary>
+    /// Waits for the clipboard. False when it failed, or when the selection, the view or an edit changed in the meantime, so
+    /// the answer no longer belongs to what the user sees.
+    /// </summary>
+    private async Task<bool> StaysAsync(Task clipboard, KumikoSelectionModel selection, KumikoSource dataSource)
+    {
         bool stale = false;
         void OnSelectionChanged(object? sender, EventArgs e) => stale = true;
         void OnViewChanged(object? sender, KumikoViewChangedEventArgs e) => stale |= e.IsStructural;
@@ -90,8 +100,7 @@ public sealed partial class KumikoInputController
         selection.SelectionChanged += OnSelectionChanged;
         selection.CurrentCellChanged += OnSelectionChanged;
         dataSource.ViewChanged += OnViewChanged;
-        string? text;
-        try { text = await read; }
+        try { await clipboard; }
         catch (Exception ex) when (IsClipboardFailure(ex)) { return false; }
         finally
         {
@@ -99,10 +108,11 @@ public sealed partial class KumikoInputController
             selection.CurrentCellChanged -= OnSelectionChanged;
             dataSource.ViewChanged -= OnViewChanged;
         }
-
-        if (stale || request != _pasteRequest || _editSession is not { IsEditing: false, IsRowEditing: false } || !CanPaste(selection, dataSource)) return false;
-        return Paste(text, scroll, selection, style, dataSource);
+        return !stale && _editSession is { IsEditing: false, IsRowEditing: false };
     }
+
+    // Nobody awaits what a key or a menu started: what a handler throws goes to the UI thread, as from any other event
+    private static async void ReportFailure(Task started) => await started;
 
     private bool TryHandlePasteKey(
         ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
@@ -112,9 +122,6 @@ public sealed partial class KumikoInputController
         if (paste.IsFaulted) paste.GetAwaiter().GetResult();
         else if (!paste.IsCompleted) ReportFailure(paste);
         return true;
-
-        // Nobody awaits the key's paste: what a handler throws goes to the UI thread, as from any other event
-        static async void ReportFailure(Task paste) => await paste;
     }
 
     private bool CanPaste(KumikoSelectionModel selection, KumikoSource dataSource) =>

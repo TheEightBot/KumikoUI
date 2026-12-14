@@ -927,6 +927,7 @@ KumikoUI.Core.Input.HitRegion.SwipeItem = 19 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.TreeExpander = 28 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarThumb = 13 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarTrack = 14 -> KumikoUI.Core.Input.HitRegion
+KumikoUI.Core.Input.IKumikoClipboard.SetTextAsync(string! text) -> System.Threading.Tasks.Task<bool>!
 KumikoUI.Core.Input.IKumikoUriLauncher
 KumikoUI.Core.Input.IKumikoUriLauncher.LaunchAsync(System.Uri! uri) -> System.Threading.Tasks.Task<bool>!
 KumikoUI.Core.Input.KumikoAutoFitRowEventArgs

@@ -93,7 +93,7 @@ public static class KumikoTsvFormatter
                 if (guardFormulas && Export.KumikoDelimitedText.IsFormula(value, text)) text = "'" + text;
                 sb.Append(EscapeField(text));
             }
-            if (cells != null) values!.Add(cells);
+            if (cells != null) values!.Add(row, cells);
             sb.Append(RowSeparator);
         }
 

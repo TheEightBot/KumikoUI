@@ -62,15 +62,16 @@ public sealed partial class KumikoInputController
     /// <remarks>
     /// Pasting in this grid brings the exact values back, whatever their text shows (see <see cref="PasteAsync"/>). A cell
     /// that a paste could not restore keeps its value and is in <see cref="KumikoCellsClearingEventArgs.SkippedCells"/>:
-    /// its present value is one that the validation refuses. Another app gets the text only, and so does this grid when a
+    /// its present value is one that the validation refuses, or it changed after it was copied. Another app gets the text only, and so does this grid when a
     /// <see cref="ClipboardCopyRequested"/> handler puts something else on the clipboard.
     /// </remarks>
     /// <param name="scroll">The grid's scroll state.</param>
     /// <param name="selection">The selection to cut.</param>
     /// <param name="style">The grid's style.</param>
     /// <param name="dataSource">The data source to write to.</param>
-    /// <returns>Whether cells were cut. After <c>false</c> the text can be on the clipboard all the same, when the clearing
-    /// was canceled or refused.</returns>
+    /// <returns>Whether cells were cut, or will be as soon as a clipboard that answers later
+    /// (<see cref="IKumikoClipboard.SetTextAsync"/>) has the text, unless the selection, the view or an edit changes first.
+    /// After <c>false</c> the text can be on the clipboard all the same, when the clearing was canceled or refused.</returns>
     /// <exception cref="ArgumentNullException">An argument is <c>null</c>.</exception>
     public bool CutSelection(ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
@@ -80,11 +81,37 @@ public sealed partial class KumikoInputController
         ArgumentNullException.ThrowIfNull(dataSource);
         if (!CanClearCells(selection) || !CommitEditBeforeViewChange(dataSource, selection) || !CanClearCells(selection)) return false;
         var selected = selection.CellSelection.State;
-        if (CellBlock.ToCopy(selection) is not { } block || !CopySelection(selection, dataSource)) return false;
+        if (CellBlock.ToCopy(selection) is not { } block || FormatSelection(selection, dataSource, CopyIncludesHeaders) is not { } copy) return false;
+
+        if (!OfferCopy(copy))
+        {
+            if (Clipboard is not { } clipboard) return false;
+            var taken = clipboard.SetTextAsync(copy.Text);
+            if (!taken.IsCompleted)
+            {
+                ReportFailure(CutWhenTakenAsync(taken, new CutCells(block, copy), scroll, selection, style, dataSource));
+                return true;
+            }
+            if (!taken.IsCompletedSuccessfully || !taken.Result) return false;
+        }
+        _ownCopy = copy;
 
         // A copy handler may have changed the view or the selection: the block's rows would be other items now
-        return ReferenceEquals(selected, selection.CellSelection.State) && ClearCells(block, scroll, selection, style, dataSource);
+        return ReferenceEquals(selected, selection.CellSelection.State) &&
+            ClearCells(new CutCells(block, copy), scroll, selection, style, dataSource);
     }
+
+    private async Task CutWhenTakenAsync(
+        Task<bool> taken, CutCells cut, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
+    {
+        bool stays = await StaysAsync(taken, selection, dataSource);
+        if (!taken.IsCompletedSuccessfully || !taken.Result) return;
+        _ownCopy = cut.Copy;
+        if (stays && CanClearCells(selection)) ClearCells(cut, scroll, selection, style, dataSource);
+    }
+
+    /// <summary>The cells of a cut and what was copied of them.</summary>
+    private sealed record CutCells(CellBlock Block, OwnCopy Copy);
 
     /// <summary>Whether there are selected cells that could be cleared. The new-item row (#348) is not among them: while it is
     /// current, the cells that are still selected are not what the user looks at.</summary>
@@ -103,9 +130,9 @@ public sealed partial class KumikoInputController
     }
 
     /// <summary>Clears the cells of <paramref name="cut"/>, or every selected cell when it is null.</summary>
-    private bool ClearCells(CellBlock? cut, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
+    private bool ClearCells(CutCells? cut, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
-        long count = cut?.CellCount ?? selection.CellSelection.CellCount;
+        long count = cut?.Block.CellCount ?? selection.CellSelection.CellCount;
         string? refusal = count > CellChangeBatch.MaxCells ? dataSource.Strings.TooManyCells : null;
         var batch = new CellChangeBatch(_editSession!, dataSource);
         if (refusal == null) CollectCells(batch, cut, selection, dataSource);
@@ -128,16 +155,18 @@ public sealed partial class KumikoInputController
         return cleared > 0;
     }
 
-    private static void CollectCells(CellChangeBatch batch, CellBlock? cut, KumikoSelectionModel selection, KumikoSource dataSource)
+    private static void CollectCells(CellChangeBatch batch, CutCells? cut, KumikoSelectionModel selection, KumikoSource dataSource)
     {
         var indexes = new Dictionary<KumikoColumn, int>();
         for (int i = 0; i < dataSource.Columns.Count; i++) indexes[dataSource.Columns[i]] = i;
 
         if (cut != null)
         {
-            foreach (int row in cut.Rows)
+            foreach (int row in cut.Block.Rows)
             {
-                foreach (var column in cut.Columns) batch.AddCleared(row, indexes[column], column, cut: true);
+                if (cut.Copy.ValuesOf(row) is not { } copied) continue;
+                for (int c = 0; c < copied.Length; c++)
+                    batch.AddCleared(row, indexes[cut.Block.Columns[c]], cut.Block.Columns[c], new PasteField(string.Empty, cut.Block.Columns[c], copied[c]));
             }
             return;
         }
@@ -146,7 +175,7 @@ public sealed partial class KumikoInputController
         foreach (var (row, columns) in state.Rows())
         {
             foreach (int display in columns.ToArray())
-                batch.AddCleared(row, indexes[state.View.Columns[display]], state.View.Columns[display], cut: false);
+                batch.AddCleared(row, indexes[state.View.Columns[display]], state.View.Columns[display]);
         }
     }
 }

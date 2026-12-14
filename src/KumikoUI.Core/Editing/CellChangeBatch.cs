@@ -37,24 +37,25 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
     /// <param name="field">The text to convert, or the copied value.</param>
     public void Add(int row, int columnIndex, KumikoColumn column, PasteField field)
     {
-        if (NewCell(row, columnIndex, column, field.Text, mustComeBack: false) is not { } cell) return;
+        if (NewCell(row, columnIndex, column, field.Text, cut: null) is not { } cell) return;
         if (field.From == null || !TryTakeCopied(cell, field)) Check(cell, field.Text);
         _cells.Add(cell);
     }
 
     /// <summary>
-    /// Adds the cell of a data row with the value that empties it. A cell that is cut (<paramref name="cut"/>) must be able
-    /// to come back: one whose value a paste would refuse, because it is not valid itself, is recorded as skipped.
+    /// Adds the cell of a data row with the value that empties it. A cell that is cut (<paramref name="cut"/> is what was
+    /// copied) must be able to come back: one whose value a paste would refuse, because it is not valid itself, or that has
+    /// another value by now is recorded as skipped.
     /// </summary>
-    public void AddCleared(int row, int columnIndex, KumikoColumn column, bool cut)
+    public void AddCleared(int row, int columnIndex, KumikoColumn column, PasteField? cut = null)
     {
-        if (NewCell(row, columnIndex, column, null, mustComeBack: cut) is not { } cell) return;
+        if (NewCell(row, columnIndex, column, null, cut) is not { } cell) return;
         Check(cell, EmptyValue(cell.Item, column));
         _cells.Add(cell);
     }
 
     /// <summary>The cell of a data row; null, and recorded as skipped, when it cannot be edited.</summary>
-    private KumikoPendingCell? NewCell(int row, int columnIndex, KumikoColumn column, string? text, bool mustComeBack)
+    private KumikoPendingCell? NewCell(int row, int columnIndex, KumikoColumn column, string? text, PasteField? cut)
     {
         var item = source.GetItem(row);
         if (!session.CanChangeCell(row, columnIndex, column, item, source, out var oldValue))
@@ -63,7 +64,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
             return null;
         }
         var cell = new KumikoPendingCell(row, columnIndex, item, column, text, oldValue);
-        if (!mustComeBack || CanComeBack(cell)) return cell;
+        if (cut is not { } copied || (Equals(copied.Value, oldValue) && CanComeBack(cell))) return cell;
         _skipped.Add(new KumikoCellInfo(item, column));
         return null;
     }

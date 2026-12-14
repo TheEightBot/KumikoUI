@@ -49,8 +49,6 @@ internal sealed class PasteBlock
 /// </summary>
 internal sealed class OwnCopy(IReadOnlyList<KumikoColumn> columns, bool hasHeaders)
 {
-    private string _text = string.Empty;
-
     /// <summary>The copied columns, in the order of each row's values.</summary>
     public IReadOnlyList<KumikoColumn> Columns { get; } = columns;
 
@@ -60,18 +58,27 @@ internal sealed class OwnCopy(IReadOnlyList<KumikoColumn> columns, bool hasHeade
     /// <summary>The values of the copied cells by row; null after more cells than a paste takes.</summary>
     public List<object?[]>? Values { get; private set; } = new();
 
-    public void Add(object?[] row)
+    private readonly List<int> _rows = new(); // the visible row of each entry of Values when it was copied
+
+    /// <summary>The text that went to the clipboard.</summary>
+    public string Text { get; set; } = string.Empty;
+
+    public void Add(int row, object?[] cells)
     {
-        Values?.Add(row);
-        if (Values != null && (long)Values.Count * Columns.Count > Editing.CellChangeBatch.MaxCells) Values = null;
+        if (Values == null) return;
+        Values.Add(cells);
+        _rows.Add(row);
+        if ((long)Values.Count * Columns.Count > Editing.CellChangeBatch.MaxCells) Values = null;
     }
 
-    public void SetText(string text) => _text = text;
+    /// <summary>The copied values of a visible row, while the view is still the one that was copied; null when it was not.</summary>
+    public object?[]? ValuesOf(int row) =>
+        Values is { } values && _rows.BinarySearch(row) is >= 0 and var at ? values[at] : null;
 
     /// <summary>Whether the clipboard still holds this copy. A platform may have rewritten the line ends.</summary>
     public bool IsTextOf(string? text) =>
-        text != null && (string.Equals(text, _text, StringComparison.Ordinal) ||
-            (text.Length != _text.Length && string.Equals(Lines(text), Lines(_text), StringComparison.Ordinal)));
+        text != null && (string.Equals(text, Text, StringComparison.Ordinal) ||
+            (text.Length != Text.Length && string.Equals(Lines(text), Lines(Text), StringComparison.Ordinal)));
 
     private static string Lines(string text) => text.Replace("\r\n", "\n").TrimEnd('\n');
 }
