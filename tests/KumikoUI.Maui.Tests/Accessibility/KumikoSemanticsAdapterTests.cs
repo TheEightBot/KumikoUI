@@ -75,7 +75,7 @@ public sealed class KumikoSemanticsAdapterTests : IDisposable
             AnnounceChanges = false, // the screen reader has no implementation in the test host
         };
         _adapter = new Adapter(_grid);
-        _grid.SetSemanticsAdapter(_adapter);
+        _grid.SetSemanticsAdapter(() => _adapter);
         Draw();
     }
 
@@ -120,6 +120,22 @@ public sealed class KumikoSemanticsAdapterTests : IDisposable
         Draw();
         _grid.Host.Engine.HandleKey(new KumikoKeyEventArgs { Key = key });
         Draw();
+    }
+
+    [Fact]
+    public void TheOldAdapter_Disposed_BeforeTheNewOneIsMade()
+    {
+        _ = _adapter.Spoken;
+        Assert.NotNull(_grid.GetSemanticTree());
+        Adapter? made = null;
+        _grid.SetSemanticsAdapter(() =>
+        {
+            Assert.True(_adapter.Disposed);
+            Assert.Null(_grid.GetSemanticTree());
+            return made = new Adapter(_grid);
+        });
+        Assert.NotNull(made);
+        Assert.False(made.Disposed);
     }
 
     // ── Elements ─────────────────────────────────────────────────
