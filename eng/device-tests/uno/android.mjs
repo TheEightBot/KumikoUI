@@ -104,9 +104,9 @@ class Android {
       { stdio: ['ignore', log, log] });
     this.serial = `emulator-${port}`;
     await until('the emulator has booted', async () => {
-      if (this.emulator.exitCode !== null) throw new Error('the emulator ended, see emulator.log');
-      return await this.quietly('getprop sys.boot_completed') === '1';
+      return this.emulator.exitCode !== null || await this.quietly('getprop sys.boot_completed') === '1';
     }, 400_000);
+    if (this.emulator.exitCode !== null) throw new Error('the emulator ended, see emulator.log');
   }
 
   async startDriver() {
@@ -172,8 +172,14 @@ class Android {
     writeFileSync(file, stdout);
   }
 
+  /** A tap leaves the keyboard where it is, so that it does not raise the soft keyboard; a press with the mouse gives it to the grid. */
+  prepare(check) { this.primary = check.needs?.includes('hardwareKeys') ? 'Mouse' : 'Touch'; }
+
   async reset() {
-    if (this.hovering) await this.mouse('exit', 1, 1);
+    if (this.hovering) { // the system takes an exit only from a pointer that hovers, which it does not after a click
+      await this.mouse('move', 1, 1);
+      await this.mouse('exit', 1, 1);
+    }
     this.hovering = false;
   }
 
@@ -212,7 +218,11 @@ class Android {
     return this.driver('mouse', { kind, x: x * this.density, y: y * this.density, meta: meta(modifiers), notches });
   }
 
-  move(x, y) { return this.mouse('move', x, y); }
+  /** The first event only enters the window. */
+  async move(x, y) {
+    if (!this.hovering) await this.mouse('move', x, y);
+    await this.mouse('move', x, y);
+  }
 
   async click(x, y, { button = 'left', count = 1, modifiers = [] } = {}) {
     if (button !== 'left') throw new Unavailable('the driver of the emulator has no right mouse button');

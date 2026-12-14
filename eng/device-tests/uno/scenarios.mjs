@@ -25,7 +25,7 @@ const hoverHeader = async (t, name) => {
 check('base.render', 'the grid draws its headers and first rows', [], async t => {
   await t.scene();
   const drawn = await t.drawn();
-  for (const text of ['Name', 'Department', 'Salary', personName(0), personName(3), 'Engineering', '2020-01-01'])
+  for (const text of ['Name', 'Department', 'Salary', personName(0), personName(3), 'Engineering', ...(t.device.narrow ? [] : ['2020-01-01'])])
     t.ok(hasText(drawn, text), `'${text}' is not drawn; drawn: ${drawn.texts.slice(0, 30).map(x => x.text).join(', ')}`);
   const s = await t.state();
   t.equal([s.rows, s.columns.length], [100, 7], 'rows and columns');
@@ -127,7 +127,7 @@ check('base.edit-combo', 'a pick from the list of a combo box is committed', [],
 });
 
 check('base.edit-date', 'a day picked in the calendar is committed', [], async t => {
-  await t.scene();
+  await t.scene({ columns: 'id,name,hired' });
   await t.edit(4, 'Hired'); // 2020-01-05
   const s0 = await t.cell(4, 'Hired');
   // The days have no accessibility elements: they are found by what is drawn below the cell.
@@ -163,9 +163,9 @@ check('base.keyboard', 'arrows, Tab, Home, End and Page Down move the current ce
 });
 
 check('base.tab-out', 'Tab leaves the grid at its last cell and Shift+Tab at its first', ['hardwareKeys'], async t => {
-  await t.scene({ rows: 3, EditTriggers: 'None' });
+  await t.scene({ rows: 3, columns: 'id,name,quantity', EditTriggers: 'None' });
   await t.press(await t.cell(2, 'Quantity'));
-  await t.wait('the last cell is current', s => s.current?.[0] === 2 && s.current[1] === 6 && s.gridHasFocus, ['current', 'focused']);
+  await t.wait('the last cell is current', s => s.current?.[0] === 2 && s.current[1] === 2 && s.gridHasFocus, ['current', 'focused']);
   await t.device.key('Tab');
   await t.wait('the focus is on the button after the grid', s => s.focused === 'After', ['focused', 'current']);
   await t.press(await t.cell(0, 'Id'));
@@ -294,7 +294,8 @@ check('base.large-data', '100,000 rows load and the last one is a key or a scrol
   await t.scene({ rows: 100_000, EditTriggers: 'F2Key' });
   t.ok(Date.now() - started < 20_000, 'loading took 20 s');
   if (t.device.can.has('hardwareKeys')) {
-    await t.press(await t.cell(0, 'Name'));
+    const first = await t.cell(0, 'Name');
+    await (t.device.can.has('mouse') ? t.device.click(first.cx, first.cy) : t.press(first));
     await t.wait('the first row is current', s => s.current?.[0] === 0, ['current']);
     await t.device.key('End', ['Control']);
     await t.wait('Ctrl+End goes to the last cell', s => s.current[0] === 99_999 && s.current[1] === 6, ['current']);
