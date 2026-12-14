@@ -479,7 +479,7 @@ A column that wraps its header can be as narrow as those lines allow without cut
 
 ```csharp
 kumiko.RowHeightResolver = (in KumikoRowHeightContext context) =>
-    context.Item is Employee { IsActive: false } ? 56 : null;
+    context.DataItem is Employee { IsActive: false } ? 56 : null;
 ```
 
 Rows are measured when they are first drawn, and the measured heights are kept per item, so sorting, filtering and grouping do not measure again. A row that has not been drawn yet is laid out at an estimate (the mean of the measured rows), so in `Auto` mode the scroll range settles as you scroll, while the rows on screen stay still. `ScrollToRow` and `ScrollToItem` to a row that was never drawn scroll at once and refine the offset on the next frame. A change an item reports through `PropertyChanged` re-measures its row; call `InvalidateRowHeight(item)` or `InvalidateRowHeights()` when the height depends on something the grid cannot see. The settings live on `KumikoStyle` (`RowHeightMode`, `MinRowHeight`, `MaxRowHeight`, `CellVerticalPadding`, `RowHeightResolver`), and the grid's properties survive a `Theme` or `GridStyle` change. A custom cell renderer takes part in `Auto` mode by implementing `IMeasurableCellRenderer`. The editor stays one line tall, drawn over the full height of the row.
@@ -867,7 +867,7 @@ Set `LayoutStateKey` and the grid does the file or preferences glue for you (MAU
 kumiko.LayoutStateOptions = new KumikoLayoutCaptureOptions { Parts = KumikoLayoutParts.Default | KumikoLayoutParts.GroupExpansion };
 kumiko.LayoutStateStore = null;                        // or your IKumikoLayoutStore; null uses the platform store
 kumiko.LayoutSaveDelay = TimeSpan.FromSeconds(1);      // default 500 ms
-kumiko.LayoutStateError += (_, e) => Console.WriteLine($"Layout {e.Operation} failed: {e.Exception.Message}");
+kumiko.LayoutStateError += (_, e) => Console.WriteLine($"Layout {e.Operation} failed: {e.Error.Message}");
 
 await kumiko.SaveLayoutStateAsync();                   // save now, for example before the app suspends
 ```
@@ -1040,10 +1040,10 @@ public sealed class NotePanel : IKumikoRowDetailsRenderer
     private readonly KumikoPaint _paint = new() { Color = new KumikoColor(60, 60, 60) };
 
     public float Measure(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
-        24 + ctx.MeasureText(((Employee)context.Item).Level, _paint, context.Bounds.Width - 24, KumikoTextWrap.Word).Height;
+        24 + ctx.MeasureText(((Employee)context.DataItem).Level, _paint, context.Bounds.Width - 24, KumikoTextWrap.Word).Height;
 
     public void Render(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
-        ctx.DrawTextInRect(((Employee)context.Item).Level, context.Bounds.Inflate(-12, -12), _paint,
+        ctx.DrawTextInRect(((Employee)context.DataItem).Level, context.Bounds.Inflate(-12, -12), _paint,
             KumikoTextAlignment.Left, KumikoVerticalAlignment.Top, clip: true, KumikoTextWrap.Word);
 }
 ```
@@ -1987,14 +1987,14 @@ By default every cell commits on its own. With `EditCommitUnit="Row"` the edited
 ```csharp
 kumiko.RowValidating += (_, e) =>
 {
-    if (e.Item is Employee { IsActive: true, Salary: <= 0 })
+    if (e.DataItem is Employee { IsActive: true, Salary: <= 0 })
     {
         e.Result = CellValidationResult.Error("An active employee needs a salary");
         e.ErrorColumn = kumiko.Columns.First(c => c.PropertyName == "Salary");
     }
 };
 kumiko.RowEditEnded += (_, e) =>
-    Console.WriteLine(e.Committed ? $"Save {e.Item}: {e.Changes.Count} changes" : "Taken back");
+    Console.WriteLine(e.Committed ? $"Save {e.DataItem}: {e.Changes.Count} changes" : "Taken back");
 ```
 
 The first value written to an item opens the row edit; a bar in `EditingRowIndicatorColor` marks the row. Cells are still converted, checked and written one by one, with their events, so the item holds the new values when `RowValidating` runs. The row commits when the current cell moves to another row (by key, tap or code), on Ctrl/Cmd+Enter, on `CommitRowEdit()`, before the grid sorts, filters, groups or deletes other rows, when `ItemsSource` is replaced, and, with `CommitRowEditOnFocusLoss` (the default), when the keyboard focus leaves the grid (not on iOS and Mac Catalyst, where the grid is not told). Tab stays in the row up to its last tab stop. A refused row stays in edit: the current cell moves to `ErrorColumn` (the last changed cell when null) with the message, and the key, tap or sort that asked for the commit does not happen. A warning is shown once and accepted by the next commit.
@@ -2013,7 +2013,7 @@ A sort from code moves the row and the edit follows it. When the row leaves the 
 
 ```csharp
 kumiko.AddingNewItem += (_, e) => e.NewItem = new Employee { Department = "Sales", IsActive = true };
-kumiko.NewItemCommitted += (_, e) => Console.WriteLine($"Store {e.Item}, at {e.SourceIndex}");
+kumiko.NewItemCommitted += (_, e) => Console.WriteLine($"Store {e.DataItem}, at {e.SourceIndex}");
 ```
 
 A tap on the row, or Enter, F2, Space or typing with the keyboard on it, raises `AddingNewItem` for the item and its initial values; without a handler the grid calls the parameterless constructor of the collection's item type (through reflection, so set `NewItem` under Native AOT and full trimming). The first editable cell opens, and Enter or Tab goes on to the next one; Space or a tap toggles a check box. The item is a [row edit](#editing-a-row-as-a-whole) of its own in either `EditCommitUnit`, and **is not in the collection** until the row commits: after Enter or Tab on the last cell, on Ctrl/Cmd+Enter or `CommitRowEdit()`, or on leaving the row. Then `RowValidating` runs (its `RowIndex` is -1), the item is added once to the end of `ItemsSource`, `RowEditEnded` and `NewItemCommitted` (and `NewItemCommittedCommand`) are raised, the new row takes its place in the sort order, and the keyboard is on the new-item row again. A refused item stays in the row with its message. Escape with no open editor, or `CancelRowEdit()`, drops the item, and so does leaving the row before anything was entered. `BeginAddNew()` starts an item from a button.
@@ -2035,7 +2035,7 @@ kumiko.ShowEditForm(employee);                                    // edit a reco
 kumiko.ShowNewItemForm(new Employee { Department = "Sales" });    // add one, with your defaults
 
 kumiko.EditFormClosed += (_, e) =>
-    Console.WriteLine(e.Committed ? $"Saved {e.Form.Item}" : "Canceled");
+    Console.WriteLine(e.Committed ? $"Saved {e.Form.DataItem}" : "Canceled");
 ```
 
 The fields come from the visible columns, in on-screen order: text and template columns get a text box, numeric columns a number box, Boolean columns a check box (three-state ones a three-way choice on MAUI), date, date-time and time columns native pickers, and combo box and picker columns a list of their `EditorItems`. Image, progress bar, selection and action-button columns are left out. A field is read-only when its column or the grid is, or when its property has no setter. Save converts every changed field in the grid's `Culture`, runs the grid's `CellValidator` (with the record's row, or -1 for a new one) and writes all of them as one change: one view rebuild, `IEditableObject.BeginEdit`/`EndEdit` around it when the record implements it, then the record's own validation (`IDataErrorInfo`, `INotifyDataErrorInfo`) and `RowValidating`. A refused field shows its message under the editor and nothing is written; a warning is shown once and accepted on a second Save. After a save `CellValueChanged` is raised once per changed field, so code that saves on that event saves form edits too. Cancel writes nothing. In the form, Tab moves between fields, Return in a text field (MAUI) or Enter (Uno) saves, Escape (Uno) or the Android back button cancels; the first editable field takes the focus, every editor carries its field's label for screen readers, and "Saved" or the first error is announced. The titles and buttons come from `KumikoStrings` (`EditFormTitle`, `EditFormNewTitle`, `EditFormSave`, `EditFormCancel`).
@@ -2368,7 +2368,7 @@ selection.SetSelectedRanges(new[] { new KumikoCellRange(0, 4, 0, 0) }); // top r
 
 KumikoCellSelection cells = kumiko.CellSelection;
 long count = cells.CellCount;
-foreach (KumikoCellInfo cell in cells.EnumerateCells()) { /* cell.Item, cell.Column */ }
+foreach (KumikoCellInfo cell in cells.EnumerateCells()) { /* cell.DataItem, cell.Column */ }
 ```
 
 `CellSelection` on the grid is a read-only bindable property that gets a new snapshot whenever the cells change. `SelectedItem`, `SelectedItems` and `SelectedRows` hold the rows whose cells are all selected, and so do layouts and `KumikoExportRows.Selected`. `SelectionChanged` is raised for every change of the cells, with the new `CellSelection` in its arguments and empty item lists when no whole row came or went; `SelectionChanging` can cancel it. `CanSelectItem` holds for cells too: a range passes over the rows it rejects.
@@ -2606,7 +2606,7 @@ kumiko.CellsPasting += (_, e) =>
 };
 kumiko.CellsPasted += (_, e) =>
 {
-    foreach (KumikoCellChange change in e.Changes) { /* change.Item, change.Column, change.OldValue, change.NewValue */ }
+    foreach (KumikoCellChange change in e.Changes) { /* change.DataItem, change.Column, change.OldValue, change.NewValue */ }
 };
 ```
 

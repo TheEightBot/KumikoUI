@@ -59,10 +59,11 @@ public class MaskedEditorTests
     }
 
     [Theory]
-    [InlineData('_', '_')]
-    [InlineData('\0', '_')]
-    [InlineData('*', '*')]
-    public void ThePromptCharReachesTheTextBox_OrTheDefaultForNone(char prompt, char expected)
+    [InlineData("_", '_')]
+    [InlineData("", '_')]
+    [InlineData("*", '*')]
+    [InlineData("ab", 'a')]
+    public void ThePromptCharIsTheFirstCharacterOfTheString_OrTheDefault(string prompt, char expected)
     {
         var f = new Fixture();
         f.Phone.EditorMaskPromptChar = prompt;
@@ -76,7 +77,7 @@ public class MaskedEditorTests
     public void TheColumnSettings_ReachTheTextBox_OfTextAndNumericColumns()
     {
         var f = new Fixture();
-        f.Phone.EditorMaskPromptChar = '.';
+        f.Phone.EditorMaskPromptChar = ".";
         f.Phone.EditorMaxLength = 20;
         f.Phone.EditorMaskIncludesLiterals = true;
         Func<string, bool> validator = _ => true;
