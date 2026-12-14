@@ -15,6 +15,9 @@ internal sealed class SystemAccessibilitySettings : ISystemAccessibilitySettings
     private UISettings? _uiSettings;
     private AccessibilitySettings? _accessibility;
     private Action? _changed;
+#if __ANDROID__
+    private AndroidTextSizeListener? _androidTextSize;
+#endif
 
     /// <inheritdoc/>
     public bool HighContrast
@@ -56,6 +59,9 @@ internal sealed class SystemAccessibilitySettings : ISystemAccessibilitySettings
         {
             _uiSettings = new UISettings();
             _uiSettings.TextScaleFactorChanged += OnSettingsChanged;
+#if __ANDROID__
+            _androidTextSize = new AndroidTextSizeListener(() => _changed?.Invoke());
+#endif
             _accessibility = new AccessibilitySettings();
 #if WINDOWS
             // A contrast theme changes the system colors. HighContrastChanged is raised only for apps with a CoreWindow,
@@ -75,6 +81,10 @@ internal sealed class SystemAccessibilitySettings : ISystemAccessibilitySettings
     public void Unsubscribe()
     {
         _changed = null;
+#if __ANDROID__
+        _androidTextSize?.Stop();
+        _androidTextSize = null;
+#endif
         if (_uiSettings != null)
         {
             _uiSettings.TextScaleFactorChanged -= OnSettingsChanged;
