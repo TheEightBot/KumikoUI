@@ -17,6 +17,8 @@ internal sealed class SystemAccessibilitySettings : ISystemAccessibilitySettings
     private Action? _changed;
 #if __ANDROID__
     private AndroidTextSizeListener? _androidTextSize;
+#elif __IOS__
+    private Foundation.NSObject? _iosTextSize;
 #endif
 
     /// <inheritdoc/>
@@ -61,6 +63,9 @@ internal sealed class SystemAccessibilitySettings : ISystemAccessibilitySettings
             _uiSettings.TextScaleFactorChanged += OnSettingsChanged;
 #if __ANDROID__
             _androidTextSize = new AndroidTextSizeListener(() => _changed?.Invoke());
+#elif __IOS__
+            // Uno 7.0.65 gives the new TextScaleFactor here but never raises TextScaleFactorChanged
+            _iosTextSize = UIKit.UIApplication.Notifications.ObserveContentSizeCategoryChanged((_, _) => _changed?.Invoke());
 #endif
             _accessibility = new AccessibilitySettings();
 #if WINDOWS
@@ -84,6 +89,9 @@ internal sealed class SystemAccessibilitySettings : ISystemAccessibilitySettings
 #if __ANDROID__
         _androidTextSize?.Stop();
         _androidTextSize = null;
+#elif __IOS__
+        _iosTextSize?.Dispose(); // which ends the observation
+        _iosTextSize = null;
 #endif
         if (_uiSettings != null)
         {
