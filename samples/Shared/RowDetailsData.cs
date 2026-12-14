@@ -93,19 +93,19 @@ public sealed class TicketNotePanel : IKumikoRowDetailsRenderer
     public float Measure(IDrawingContext ctx, in KumikoRowDetailsContext context)
     {
         _text.Font = context.Style.CellFont;
-        return 2 * Margin + ctx.MeasureText(((SupportTicket)context.Item).Note, _text,
+        return 2 * Margin + ctx.MeasureText(((SupportTicket)context.DataItem).Note, _text,
             Math.Max(1, context.Bounds.Width - 2 * Margin), KumikoTextWrap.Word).Height;
     }
 
     /// <inheritdoc />
-    public void Draw(IDrawingContext ctx, in KumikoRowDetailsContext context)
+    public void Render(IDrawingContext ctx, in KumikoRowDetailsContext context)
     {
         _text.Font = context.Style.CellFont;
         _text.Color = context.Style.CellTextColor;
-        ctx.DrawTextInRect(((SupportTicket)context.Item).Note, context.Bounds.Inflate(-Margin, -Margin), _text,
+        ctx.DrawTextInRect(((SupportTicket)context.DataItem).Note, context.Bounds.Inflate(-Margin, -Margin), _text,
             KumikoTextAlignment.Left, KumikoVerticalAlignment.Top, clip: true, KumikoTextWrap.Word);
     }
 
     /// <inheritdoc />
-    public string? GetAccessibleText(in KumikoRowDetailsContext context) => ((SupportTicket)context.Item).Note;
+    public string? GetAccessibleText(in KumikoRowDetailsContext context) => ((SupportTicket)context.DataItem).Note;
 }

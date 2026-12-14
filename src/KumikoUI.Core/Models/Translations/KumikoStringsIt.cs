@@ -264,6 +264,7 @@ internal static class KumikoStringsIt
         RowLoading = "Caricamento",
         AnnounceLoading = "Caricamento",
         FilterLoadedValuesOnly = "Solo valori delle righe caricate",
+        FilterValuesTruncated = "Non tutti i valori sono elencati",
         AnnouncePageChanged = "Pagina {0} di {1}, righe da {2} a {3}.",
         AnnouncePageChangedUnknownTotal = "Pagina {0}, righe da {1} a {2}.",
 

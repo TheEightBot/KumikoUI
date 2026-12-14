@@ -47,16 +47,16 @@ public partial class KumikoDataGrid
 
     /// <summary>Identifies the <see cref="TooltipDelay"/> bindable property.</summary>
     public static readonly BindableProperty TooltipDelayProperty = BindableProperty.Create(
-        nameof(TooltipDelay), typeof(int), typeof(KumikoDataGrid), 600,
-        propertyChanged: (b, _, n) => ((KumikoDataGrid)b)._inputController.TooltipDelay = (int)n);
+        nameof(TooltipDelay), typeof(TimeSpan), typeof(KumikoDataGrid), KumikoInputController.DefaultTooltipDelay,
+        propertyChanged: (b, _, n) => ((KumikoDataGrid)b)._inputController.TooltipDelay = (TimeSpan)n);
 
     /// <summary>
-    /// Milliseconds the pointer must rest on a cell or header before its tooltip shows. Moving within the same cell does
-    /// not restart it. Default 600; negative values are treated as 0.
+    /// How long the pointer must rest on a cell or header before its tooltip shows. Moving within the same cell does
+    /// not restart it. Default 600 ms; a negative value is treated as zero. In XAML: <c>0:0:0.6</c>.
     /// </summary>
-    public int TooltipDelay
+    public TimeSpan TooltipDelay
     {
-        get => (int)GetValue(TooltipDelayProperty);
+        get => (TimeSpan)GetValue(TooltipDelayProperty);
         set => SetValue(TooltipDelayProperty, value);
     }
 

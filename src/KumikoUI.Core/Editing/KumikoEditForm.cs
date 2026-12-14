@@ -53,7 +53,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     {
         _session = session;
         DataSource = dataSource;
-        Item = item;
+        DataItem = item;
         IsNewItem = isNewItem;
         _fields = BuildFields(session, dataSource, item);
         SaveCommand = new FormCommand(() => TryCommit(), () => IsOpen);
@@ -66,9 +66,9 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     }
 
     /// <summary>The record the form edits, or the new record it adds.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
 
-    /// <summary>Whether the form adds <see cref="Item"/> to the items source when it saves (a new record).</summary>
+    /// <summary>Whether the form adds <see cref="DataItem"/> to the items source when it saves (a new record).</summary>
     public bool IsNewItem { get; }
 
     /// <summary>The grid's source: the columns the fields come from, the culture values convert in, the strings.</summary>
@@ -172,13 +172,13 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         if (!IsOpen) return false;
         if (!_holdsRow) return Commit(out invalidFields);
 
-        if (DataSource.VirtualRowOf(Item) < 0)
+        if (DataSource.VirtualRowOf(DataItem) < 0)
         {
             SetError(DataSource.Strings.EditFormRowGone); // the grid has another item for the row, or none
             return false;
         }
         // The row is loaded again only after the handlers of everything the save raises
-        DataSource.HoldItem(Item);
+        DataSource.HoldItem(DataItem);
         _committing = true;
         try
         {
@@ -187,7 +187,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         finally
         {
             _committing = false;
-            DataSource.LetItem(Item);
+            DataSource.LetItem(DataItem);
         }
     }
 
@@ -197,7 +197,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     /// </summary>
     private void OnVirtualRowsDropping(int firstRow)
     {
-        if (_committing || !IsOpen || DataSource.VirtualRowOf(Item) < firstRow) return;
+        if (_committing || !IsOpen || DataSource.VirtualRowOf(DataItem) < firstRow) return;
         if (!_fields.Any(field => field is { IsReadOnly: false, IsDirty: true })) Cancel();
         else if (!TryCommit()) SetError(DataSource.Strings.EditFormRowGone);
     }
@@ -210,7 +210,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         var changes = new List<(KumikoEditFormField Field, object? Value)>();
         var culture = DataSource.Comparer.Culture;
         var strings = DataSource.Strings;
-        int row = IsNewItem ? -1 : DataSource.IndexOfItem(Item);
+        int row = IsNewItem ? -1 : DataSource.IndexOfItem(DataItem);
 
         // 1. Convert and validate every changed field; nothing is written yet
         foreach (var field in _fields)
@@ -220,7 +220,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
 
             var raw = ToPropertyShape(field);
             object? newValue = raw;
-            if (EditSession.TargetType(Item, field.Column, field.OriginalValue) is { } targetType &&
+            if (EditSession.TargetType(DataItem, field.Column, field.OriginalValue) is { } targetType &&
                 !KumikoValueConverter.TryConvert(raw, targetType, culture, strings, out newValue, out var conversionError))
             {
                 Refuse(field, conversionError ?? strings.EnterValidValue, invalid);
@@ -245,7 +245,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
             }
             // The property's validation attributes (#352), before anything is written, as a cell commit does
             if (_session.AnnotationValidation == KumikoAnnotationValidation.On &&
-                EditSession.CheckAnnotations(Item, field.Column, newValue, strings) is { IsValid: false } annotation)
+                EditSession.CheckAnnotations(DataItem, field.Column, newValue, strings) is { IsValid: false } annotation)
             {
                 Refuse(field, annotation.ErrorMessage ?? strings.EnterValidValue, invalid);
                 continue;
@@ -261,7 +261,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         // 2. Write everything as one change, then let the item validate itself with the new values in place
         if (changes.Count > 0 || IsNewItem)
         {
-            var editable = Item as IEditableObject;
+            var editable = DataItem as IEditableObject;
             editable?.BeginEdit();
             bool written = false;
             using (DataSource.BeginUpdate())
@@ -272,7 +272,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
                     for (; done < changes.Count; done++)
                     {
                         var (field, value) = changes[done];
-                        if (!DataSource.TrySetItemValue(Item, field.Column, value, out var writeError))
+                        if (!DataSource.TrySetItemValue(DataItem, field.Column, value, out var writeError))
                         {
                             Refuse(field, writeError ?? strings.ValueCouldNotBeSaved, invalid);
                             break;
@@ -282,13 +282,13 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
                     {
                         foreach (var (field, _) in changes)
                         {
-                            if (EditSession.ValidateItem(Item, field.Column) is { IsValid: false } modelResult)
+                            if (EditSession.ValidateItem(DataItem, field.Column) is { IsValid: false } modelResult)
                                 Refuse(field, modelResult.ErrorMessage ?? strings.EnterValidValue, invalid);
                         }
                     }
                     if (invalid.Count == 0)
                         ValidateRow(row, changes, invalid); // a rule over several fields (#351)
-                    if (invalid.Count == 0 && _error == null && IsNewItem && !DataSource.TryAddItem(Item))
+                    if (invalid.Count == 0 && _error == null && IsNewItem && !DataSource.TryAddItem(DataItem))
                         SetError(strings.EditFormCannotAdd);
 
                     if (invalid.Count > 0 || _error != null)
@@ -312,14 +312,14 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
         // 3. Report each change as an in-cell commit does, then close
         if (changes.Count > 0)
         {
-            int viewRow = DataSource.IndexOfItem(Item);
+            int viewRow = DataSource.IndexOfItem(DataItem);
             if (!IsNewItem) _session.UndoStack.RecordRow(DataSource, ToCellChanges(changes)); // one step (#363)
             foreach (var (field, value) in changes)
-                _session.RaiseFormValueChanged(new CellValueChangedEventArgs(viewRow, field.ColumnIndex, field.Column, field.OriginalValue, value) { Item = Item });
+                _session.RaiseFormValueChanged(new CellValueChangedEventArgs(viewRow, field.ColumnIndex, field.Column, field.OriginalValue, value) { DataItem = DataItem });
         }
         Close(committed: true);
-        if (changes.Count > 0 || IsNewItem) _session.RaiseFormRowSaved(Item, ToCellChanges(changes));
-        if (IsNewItem) _session.RaiseNewItemCommitted(DataSource, Item);
+        if (changes.Count > 0 || IsNewItem) _session.RaiseFormRowSaved(DataItem, ToCellChanges(changes));
+        if (IsNewItem) _session.RaiseNewItemCommitted(DataSource, DataItem);
         return true;
     }
 
@@ -329,7 +329,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     /// </summary>
     private void ValidateRow(int row, List<(KumikoEditFormField Field, object? Value)> changes, List<KumikoEditFormField> invalid)
     {
-        if (_session.ValidateFormRow(Item, row, ToCellChanges(changes)) is not { } args ||
+        if (_session.ValidateFormRow(DataItem, row, ToCellChanges(changes)) is not { } args ||
             !EditSession.Blocks(args.Result, ref _rowWarningShown)) return;
 
         string message = args.Result!.ErrorMessage is { Length: > 0 } text ? text : DataSource.Strings.EnterValidValue;
@@ -342,7 +342,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     private bool _rowWarningShown;
 
     private KumikoCellChange[] ToCellChanges(List<(KumikoEditFormField Field, object? Value)> changes) =>
-        changes.Select(change => new KumikoCellChange(Item, change.Field.Column, change.Field.OriginalValue, change.Value)).ToArray();
+        changes.Select(change => new KumikoCellChange(DataItem, change.Field.Column) { OldValue = change.Field.OriginalValue, NewValue = change.Value }).ToArray();
 
     /// <summary>
     /// What a host announces after a refused commit: the form's <see cref="Error"/>, else the first refused field's label
@@ -374,7 +374,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
             if (_holdsRow)
             {
                 DataSource.VirtualRowsDropping -= OnVirtualRowsDropping;
-                DataSource.LetItem(Item);
+                DataSource.LetItem(DataItem);
             }
         }
     }
@@ -383,7 +383,7 @@ public sealed class KumikoEditForm : INotifyPropertyChanged
     private void RollBack(List<(KumikoEditFormField Field, object? Value)> changes, int count)
     {
         for (int i = Math.Min(count, changes.Count) - 1; i >= 0; i--)
-            DataSource.TrySetItemValue(Item, changes[i].Field.Column, changes[i].Field.OriginalValue, out _);
+            DataSource.TrySetItemValue(DataItem, changes[i].Field.Column, changes[i].Field.OriginalValue, out _);
     }
 
     private static void Refuse(KumikoEditFormField field, string message, List<KumikoEditFormField> invalid)

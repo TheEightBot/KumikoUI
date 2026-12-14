@@ -12,13 +12,15 @@ public sealed partial class DrawnFilterPopup
 
     private bool _loadingValues;
     private bool _pageValuesOnly;
+    private bool _valuesTruncated;
 
     /// <summary>The note below the value list, or null.</summary>
     internal string? ValuesNote => _loadingValues ? _dataSource.Strings.ComboBoxSearching
+        : _valuesTruncated ? _dataSource.Strings.FilterValuesTruncated
         : !_pageValuesOnly ? null
         : _dataSource.IsVirtualActive ? _dataSource.Strings.FilterLoadedValuesOnly : _dataSource.Strings.FilterPageValuesOnly;
 
-    private float ValuesNoteHeight => _loadingValues || _pageValuesOnly ? NoteHeight : 0;
+    private float ValuesNoteHeight => _loadingValues || _pageValuesOnly || _valuesTruncated ? NoteHeight : 0;
 
     /// <summary>The distinct values to list now; with a server that lists them, none until they arrive.</summary>
     private IReadOnlyList<KumikoFilterValue> LoadValues()
@@ -39,9 +41,14 @@ public sealed partial class DrawnFilterPopup
     {
         _pageValuesOnly = _dataSource.PagingOrNull?.Mode == KumikoPagingMode.Server || _dataSource.IsVirtualActive;
         var values = _dataSource.GetFilterValues(_column);
-        if (!_pageValuesOnly || _column.ActiveFilter?.SelectedValues is not { Count: > 0 } selected) return values;
+        return _pageValuesOnly ? WithSelectedValues(values) : values;
+    }
 
-        // A chosen value need not be on this page: keep it in the list, so OK does not drop it from the filter.
+    /// <summary>A chosen value need not be in an incomplete list: keep it there, so OK does not drop it from the filter.</summary>
+    private IReadOnlyList<KumikoFilterValue> WithSelectedValues(IReadOnlyList<KumikoFilterValue> values)
+    {
+        if (_column.ActiveFilter?.SelectedValues is not { Count: > 0 } selected) return values;
+
         var known = new HashSet<string>(values.Select(v => v.Value), _dataSource.Comparer.TextComparer);
         var all = values.ToList();
         foreach (string value in selected)
@@ -55,7 +62,10 @@ public sealed partial class DrawnFilterPopup
         try
         {
             // Resumes on the UI thread when there is a context.
-            values = _dataSource.GetFilterValues(_column, await _dataSource.GetServerDistinctValuesAsync(_column));
+            var result = await _dataSource.GetServerDistinctValuesAsync(_column);
+            values = _dataSource.GetFilterValues(_column, result.Values.Select(v => v.Text!).Distinct().ToList());
+            _valuesTruncated = result.IsTruncated;
+            if (_valuesTruncated) values = WithSelectedValues(values);
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {

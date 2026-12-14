@@ -129,7 +129,7 @@ public class VirtualRowsWithNewerFeaturesTests
     {
         var g = Create(1000);
         g.Selection.CurrentCell = new CellPosition(1, 0);
-        g.Selection.SetSelectedRanges(new[] { new KumikoCellRange(1, 5, 0, 1), KumikoCellRange.EntireColumns(1, 1) });
+        g.Selection.SetSelectedRanges(new[] { new KumikoCellRange(1, 5, 0, 1), KumikoCellRange.EntireDisplayColumns(1, 1) });
         g.Source.ToggleSort(g.Source.Columns[0]);
         g.Host.Paint();
         Assert.True(Assert.Single(g.Selection.SelectedRanges).SpansAllRows);

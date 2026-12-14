@@ -127,7 +127,7 @@ public class AccessibilityOfNewerPartsTests
         {
             g.Engine.Style.ShowFilterRow = true;
             g.Engine.Style.FilterPanelVisibility = KumikoFilterPanelVisibility.WhenFiltered;
-            g.Engine.InputController.FilterRowDelay = 0;
+            g.Engine.InputController.FilterRowDelay = TimeSpan.Zero;
         });
         var row = g.Children(g.Tree.Root)[1];
         var cells = g.Children(row);

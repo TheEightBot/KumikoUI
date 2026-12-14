@@ -401,7 +401,7 @@ public class ComputedColumnTests
         Assert.Null(g.Source.GetCellValue(0, g.Total));
         var request = Assert.Single(requests);
         Assert.Same(g.Total, request.Column);
-        Assert.Same(g.Orders[0], request.Item);
+        Assert.Same(g.Orders[0], request.DataItem);
         Assert.Equal("Division by zero", request.Error);
 
         // Sorting by the column with the error neither throws nor loses the row.
@@ -546,7 +546,7 @@ public class ComputedColumnTests
         {
             requests++;
             Assert.Null(e.Error);
-            e.Value = "default " + ((Order)e.Item).Id;
+            e.Value = "default " + ((Order)e.DataItem).Id;
         };
 
         Assert.Equal("default 1", g.Source.GetCellValue(0, g.Note));

@@ -38,7 +38,7 @@ public partial class KumikoDataGrid
     public KumikoRowHeightMode RowHeightMode
     {
         get => (KumikoRowHeightMode)GetValue(RowHeightModeProperty);
-        set => SetValue(RowHeightModeProperty, value);
+        set => SetStyleValue(RowHeightModeProperty, value);
     }
 
     // ── MinRowHeight / MaxRowHeight ──
@@ -61,7 +61,7 @@ public partial class KumikoDataGrid
     public double MinRowHeight
     {
         get => (double)GetValue(MinRowHeightProperty);
-        set => SetValue(MinRowHeightProperty, value);
+        set => SetStyleValue(MinRowHeightProperty, value);
     }
 
     /// <summary>Identifies the <see cref="MaxRowHeight"/> dependency property.</summary>
@@ -83,7 +83,7 @@ public partial class KumikoDataGrid
     public double MaxRowHeight
     {
         get => (double)GetValue(MaxRowHeightProperty);
-        set => SetValue(MaxRowHeightProperty, value);
+        set => SetStyleValue(MaxRowHeightProperty, value);
     }
 
     // ── CellVerticalPadding ──
@@ -106,7 +106,7 @@ public partial class KumikoDataGrid
     public double CellVerticalPadding
     {
         get => (double)GetValue(CellVerticalPaddingProperty);
-        set => SetValue(CellVerticalPaddingProperty, value);
+        set => SetStyleValue(CellVerticalPaddingProperty, value);
     }
 
     // ── RowHeightResolver ──
@@ -130,7 +130,7 @@ public partial class KumikoDataGrid
     public KumikoRowHeightResolver? RowHeightResolver
     {
         get => (KumikoRowHeightResolver?)GetValue(RowHeightResolverProperty);
-        set => SetValue(RowHeightResolverProperty, value);
+        set => SetStyleValue(RowHeightResolverProperty, value);
     }
 
     // ── Invalidation ──

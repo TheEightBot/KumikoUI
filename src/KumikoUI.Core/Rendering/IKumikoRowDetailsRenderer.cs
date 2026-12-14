@@ -4,11 +4,11 @@ namespace KumikoUI.Core.Rendering;
 
 /// <summary>
 /// Draws the details panel of a row on the grid's canvas (<see cref="KumikoRowDetails.Renderer"/>).
-/// <see cref="KumikoFieldListRowDetails"/> is the built-in one. Implement <see cref="IInteractiveRowDetailsRenderer"/>
+/// <see cref="KumikoFieldListRowDetails"/> is the built-in one. Implement <see cref="IKumikoInteractiveRowDetailsRenderer"/>
 /// for a panel with buttons or links.
 /// </summary>
 /// <remarks>
-/// One instance draws the panels of every row, so it must keep nothing about a row between calls. <see cref="Draw"/>
+/// One instance draws the panels of every row, so it must keep nothing about a row between calls. <see cref="Render"/>
 /// runs for every open panel on screen in every frame: reuse paints and texts, and allocate nothing.
 /// </remarks>
 public interface IKumikoRowDetailsRenderer
@@ -29,7 +29,7 @@ public interface IKumikoRowDetailsRenderer
     /// </summary>
     /// <param name="ctx">The drawing context.</param>
     /// <param name="context">The panel.</param>
-    void Draw(IDrawingContext ctx, in KumikoRowDetailsContext context);
+    void Render(IDrawingContext ctx, in KumikoRowDetailsContext context);
 
     /// <summary>
     /// What the panel says, in plain text for a screen reader. Never called while drawing. The default is <c>null</c>:

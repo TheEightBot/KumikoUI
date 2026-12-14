@@ -14,9 +14,14 @@ public interface IKumikoEmptyViewRenderer
 {
     /// <summary>Draws the empty view.</summary>
     /// <param name="ctx">Drawing context.</param>
-    /// <param name="bounds">The data area: below the header, grouping panel and top summaries, above a pinned footer, across the full viewport width.</param>
-    /// <param name="kind">Why there are no rows.</param>
-    /// <param name="text">The text the built-in view would draw for <paramref name="kind"/> (the host's empty view text when one is set), for reuse.</param>
-    /// <param name="style">The grid's style.</param>
-    void Render(IDrawingContext ctx, KumikoRect bounds, KumikoEmptyViewKind kind, string text, KumikoStyle style);
+    /// <param name="context">The area, why there are no rows, the built-in text and the style.</param>
+    void Render(IDrawingContext ctx, in KumikoEmptyViewContext context);
+
+    /// <summary>
+    /// What a screen reader says for the empty view, as the grid's hint and when a filter or search empties it; <c>null</c>
+    /// (the default) says <see cref="KumikoEmptyViewContext.Text"/>. Return the text you draw when it is another one.
+    /// </summary>
+    /// <param name="context">As for <see cref="Render"/>, without <see cref="KumikoEmptyViewContext.Bounds"/>.</param>
+    /// <returns>The text, or <c>null</c>.</returns>
+    string? GetAccessibleText(in KumikoEmptyViewContext context) => null;
 }

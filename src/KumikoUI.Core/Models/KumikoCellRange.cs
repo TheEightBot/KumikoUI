@@ -7,7 +7,7 @@ namespace KumikoUI.Core.Models;
 /// <see cref="KumikoSource.ToColumnIndex"/> convert.
 /// </summary>
 /// <remarks>
-/// Either axis can be <em>whole</em>: <see cref="EntireColumns"/> covers every row and keeps covering them as rows come
+/// Either axis can be <em>whole</em>: <see cref="EntireDisplayColumns"/> covers every row and keeps covering them as rows come
 /// and go, <see cref="EntireRows"/> covers every column, and <see cref="AllCells"/> both. A range read from
 /// <see cref="KumikoCellSelection.Ranges"/> has the positions of the view it was read from. Group rows inside a range
 /// are covered by it but never selected.
@@ -60,7 +60,7 @@ public readonly struct KumikoCellRange : IEquatable<KumikoCellRange>
     /// <param name="firstDisplayColumn">The first display column.</param>
     /// <param name="lastDisplayColumn">The last display column.</param>
     /// <exception cref="ArgumentOutOfRangeException">A column is negative.</exception>
-    public static KumikoCellRange EntireColumns(int firstDisplayColumn, int lastDisplayColumn)
+    public static KumikoCellRange EntireDisplayColumns(int firstDisplayColumn, int lastDisplayColumn)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(firstDisplayColumn);
         ArgumentOutOfRangeException.ThrowIfNegative(lastDisplayColumn);
@@ -94,7 +94,7 @@ public readonly struct KumikoCellRange : IEquatable<KumikoCellRange>
     /// <summary>Whether the range covers the cell at a visible row and display column.</summary>
     /// <param name="row">The visible row.</param>
     /// <param name="displayColumn">The position in <see cref="KumikoSource.DisplayColumns"/>.</param>
-    public bool Contains(int row, int displayColumn) =>
+    public bool ContainsDisplayCell(int row, int displayColumn) =>
         row >= TopRow && row <= BottomRow && displayColumn >= FirstDisplayColumn && displayColumn <= LastDisplayColumn;
 
     /// <inheritdoc />

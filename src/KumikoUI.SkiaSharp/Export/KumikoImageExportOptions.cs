@@ -1,3 +1,4 @@
+using KumikoUI.Core;
 using KumikoUI.Core.Models;
 
 namespace KumikoUI.SkiaSharp.Export;
@@ -39,6 +40,14 @@ public sealed record KumikoImageExportOptions
     /// <see langword="null"/>, no cell has that style.
     /// </summary>
     public Func<object, KumikoColumn, bool>? CellReadOnlyResolver { get; init; }
+
+    /// <summary>
+    /// The renderer whose settings the image is drawn with: the cell renderers set for a column type, the header, group
+    /// header, summary and empty view renderers, the empty view's text, and the filter icons and menu buttons of the
+    /// headers. The hosts pass the grid's own. It is only read, and its <see cref="KumikoRenderer.ImageResolver"/> is not
+    /// used. Default: <see langword="null"/>, the built-in drawing.
+    /// </summary>
+    public KumikoRenderer? Renderer { get; init; }
 
     /// <summary>
     /// The longest side of the image in pixels. A request for a larger image throws before anything is drawn.

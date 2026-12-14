@@ -14,6 +14,6 @@ public sealed class KumikoCellsPastedEventArgs : EventArgs
     /// <summary>The cells whose value changed, in the order they were written.</summary>
     public IReadOnlyList<KumikoCellChange> Changes { get; }
 
-    /// <summary>The cells that kept their value because the new one was refused (<see cref="PasteErrorBehavior.SkipInvalid"/>).</summary>
+    /// <summary>The cells that kept their value because the new one was refused (<see cref="KumikoPasteErrorBehavior.SkipInvalid"/>).</summary>
     public IReadOnlyList<KumikoPendingCell> InvalidCells { get; }
 }

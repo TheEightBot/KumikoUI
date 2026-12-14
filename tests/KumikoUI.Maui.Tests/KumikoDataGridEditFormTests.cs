@@ -174,7 +174,7 @@ public class KumikoDataGridEditFormTests
         h.Grid.InputController.HandleKey(new KumikoKeyEventArgs { Key = KumikoKey.F2 },
             new ScrollState { ViewportWidth = 600, ViewportHeight = 400 }, h.Grid.Selection, h.Grid.GridStyle, h.Grid.DataSource);
 
-        Assert.Same(h.People[1], h.Page.Form.Item);
+        Assert.Same(h.People[1], h.Page.Form.DataItem);
         Assert.False(h.Grid.EditSession.IsEditing);
     }
 

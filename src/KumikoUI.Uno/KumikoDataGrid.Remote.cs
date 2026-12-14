@@ -72,8 +72,10 @@ public partial class KumikoDataGrid
     /// Sends the current query to the <see cref="RemoteSource"/> again (a retry after a failure, or after the data
     /// changed on the server) and completes when its result is applied or it failed.
     /// </summary>
+    /// <param name="cancellationToken">Ends the wait and cancels the request (see <see cref="KumikoRemoteView.ReloadAsync"/>).</param>
     /// <returns>A task that completes when no remote request is in flight.</returns>
-    public Task ReloadRemoteAsync() => _dataSource.Remote.ReloadAsync();
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public Task ReloadRemoteAsync(CancellationToken cancellationToken = default) => _dataSource.Remote.ReloadAsync(cancellationToken);
 
     private void OnRemoteQueryFailed(object? sender, KumikoRemoteQueryFailedEventArgs e) => RemoteQueryFailed?.Invoke(this, e);
 

@@ -65,7 +65,7 @@ public class EditingVirtualRowsTests
     /// <summary>A row edit with one committed cell and no open editor.</summary>
     private Row OpenRow(int row, string text)
     {
-        _edit.RowEditMode = KumikoRowEditMode.Row;
+        _edit.EditCommitUnit = KumikoEditCommitUnit.Row;
         var item = Open(row, text);
         Assert.True(_edit.CommitEdit(_source));
         Assert.True(_edit.IsRowEditing);
@@ -159,7 +159,7 @@ public class EditingVirtualRowsTests
         Assert.False(_edit.IsEditing);
         Assert.False(_edit.IsRowEditing);
         Assert.Equal("new", item.Name);
-        Assert.Same(item, Assert.Single(_changed).Item);
+        Assert.Same(item, Assert.Single(_changed).DataItem);
         if (rowEdit) Assert.True(Assert.Single(_ended).Committed);
     }
 
@@ -253,7 +253,7 @@ public class EditingVirtualRowsTests
         TakeAway(what);
         Assert.True(committed);
         Assert.Equal("new", item.Name);
-        Assert.Same(item, Assert.Single(_changed).Item);
+        Assert.Same(item, Assert.Single(_changed).DataItem);
         Assert.Equal(7, _changed[0].RowIndex); // still a row when the handlers ran
     }
 

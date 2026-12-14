@@ -28,7 +28,7 @@ public sealed partial class EditSession
     public object? PendingNewItem => _rowIsNew ? _rowItem : null;
 
     /// <summary>Whether edits belong to a row edit: in row mode, and always while an item is being added.</summary>
-    internal bool UsesRowEdits => _rowEditMode == KumikoRowEditMode.Row || _rowIsNew;
+    internal bool UsesRowEdits => _rowEditMode == KumikoEditCommitUnit.Row || _rowIsNew;
 
     /// <summary>Raised when <see cref="IsReadOnly"/> changed.</summary>
     internal event Action? IsReadOnlyChanged;
@@ -36,7 +36,7 @@ public sealed partial class EditSession
     /// <summary>
     /// Starts adding an item in the new-item row (<see cref="KumikoSource.NewRowPosition"/>): an open edit and an open row
     /// edit commit, <see cref="AddingNewItem"/> supplies the item, and a row edit of it opens, in either
-    /// <see cref="RowEditMode"/>. No cell editor opens; the hosts' <c>BeginAddNew</c> opens the first one.
+    /// <see cref="EditCommitUnit"/>. No cell editor opens; the hosts' <c>BeginAddNew</c> opens the first one.
     /// </summary>
     /// <remarks>
     /// <para>

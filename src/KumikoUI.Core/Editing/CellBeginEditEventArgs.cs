@@ -21,7 +21,7 @@ public sealed class CellBeginEditEventArgs : EventArgs
     public object? CellValue { get; }
 
     /// <summary>The row's data item. Null only for arguments created without one; the grid always sets it.</summary>
-    public object? Item { get; }
+    public object? DataItem { get; }
 
     /// <summary>Set to true to cancel the edit operation.</summary>
     public bool Cancel { get; set; }
@@ -44,7 +44,7 @@ public sealed class CellBeginEditEventArgs : EventArgs
     /// <param name="columnIndex">Zero-based column index of the cell.</param>
     /// <param name="column">Column definition for the cell.</param>
     /// <param name="value">Current value of the cell before editing.</param>
-    /// <param name="item">The row's data item.</param>
-    public CellBeginEditEventArgs(int rowIndex, int columnIndex, KumikoColumn column, object? value, object? item)
-        : this(rowIndex, columnIndex, column, value) => Item = item;
+    /// <param name="dataItem">The row's data item.</param>
+    public CellBeginEditEventArgs(int rowIndex, int columnIndex, KumikoColumn column, object? value, object? dataItem)
+        : this(rowIndex, columnIndex, column, value) => DataItem = dataItem;
 }

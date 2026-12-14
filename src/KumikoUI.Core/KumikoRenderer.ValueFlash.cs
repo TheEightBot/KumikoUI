@@ -22,7 +22,7 @@ public sealed partial class KumikoRenderer
     {
         _flashes = null;
         var controller = _inputController;
-        bool on = controller != null && controller.CanAnimate(style) && style.ValueFlashDurationMs > 0f;
+        bool on = controller != null && controller.CanAnimate(style) && style.ValueFlashDuration > TimeSpan.Zero;
         if (dataSource.HasPendingFlashes)
         {
             if (!on) dataSource.ClearPendingFlashes();
@@ -30,7 +30,7 @@ public sealed partial class KumikoRenderer
             {
                 var clock = controller!.Animations;
                 while (dataSource.TryDequeueFlash(out var flash))
-                    clock.StartFlash(flash.Item, flash.Column, flash.Direction, style.ValueFlashDurationMs);
+                    clock.StartFlash(flash.Item, flash.Column, flash.Direction, (float)style.ValueFlashDuration.TotalMilliseconds);
             }
         }
 

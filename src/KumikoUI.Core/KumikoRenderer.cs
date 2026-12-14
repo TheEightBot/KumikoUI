@@ -458,8 +458,11 @@ public sealed partial class KumikoRenderer : IDisposable
         // Draw any popups (filter, etc.) on top of everything
         popupManager?.DrawPopups(ctx);
 
-        ObserveLoadMore(dataSource, scroll, style); // after the frame: may schedule the next batch (#318)
-        ObserveVirtualRows(dataSource); // and the rows on screen that are not loaded (#360)
+        if (!IsExport)
+        {
+            ObserveLoadMore(dataSource, scroll, style); // after the frame: may schedule the next batch (#318)
+            ObserveVirtualRows(dataSource); // and the rows on screen that are not loaded (#360)
+        }
 
         if (stats != null)
         {

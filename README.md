@@ -479,7 +479,7 @@ A column that wraps its header can be as narrow as those lines allow without cut
 
 ```csharp
 kumiko.RowHeightResolver = (in KumikoRowHeightContext context) =>
-    context.Item is Employee { IsActive: false } ? 56 : null;
+    context.DataItem is Employee { IsActive: false } ? 56 : null;
 ```
 
 Rows are measured when they are first drawn, and the measured heights are kept per item, so sorting, filtering and grouping do not measure again. A row that has not been drawn yet is laid out at an estimate (the mean of the measured rows), so in `Auto` mode the scroll range settles as you scroll, while the rows on screen stay still. `ScrollToRow` and `ScrollToItem` to a row that was never drawn scroll at once and refine the offset on the next frame. A change an item reports through `PropertyChanged` re-measures its row; call `InvalidateRowHeight(item)` or `InvalidateRowHeights()` when the height depends on something the grid cannot see. The settings live on `KumikoStyle` (`RowHeightMode`, `MinRowHeight`, `MaxRowHeight`, `CellVerticalPadding`, `RowHeightResolver`), and the grid's properties survive a `Theme` or `GridStyle` change. A custom cell renderer takes part in `Auto` mode by implementing `IMeasurableCellRenderer`. The editor stays one line tall, drawn over the full height of the row.
@@ -867,7 +867,7 @@ Set `LayoutStateKey` and the grid does the file or preferences glue for you (MAU
 kumiko.LayoutStateOptions = new KumikoLayoutCaptureOptions { Parts = KumikoLayoutParts.Default | KumikoLayoutParts.GroupExpansion };
 kumiko.LayoutStateStore = null;                        // or your IKumikoLayoutStore; null uses the platform store
 kumiko.LayoutSaveDelay = TimeSpan.FromSeconds(1);      // default 500 ms
-kumiko.LayoutStateError += (_, e) => Console.WriteLine($"Layout {e.Operation} failed: {e.Exception.Message}");
+kumiko.LayoutStateError += (_, e) => Console.WriteLine($"Layout {e.Operation} failed: {e.Error.Message}");
 
 await kumiko.SaveLayoutStateAsync();                   // save now, for example before the app suspends
 ```
@@ -914,7 +914,7 @@ kumiko.ColumnsChanged += (_, e) =>
     Console.WriteLine($"{e.Kind} {e.Column?.Header}: {kumiko.GetLayoutState().ToJson().Length} bytes of layout");
 ```
 
-A tap on a row toggles its column (the whole row is the target, as tall as a grid row), and dragging the grip moves the column. A column moves only within its pane, as a header drag does: a frozen column shows a pin, and a drop on another pane is refused. Hidden columns keep their place and can be moved too. While a search is active the grips are dimmed and the list cannot be reordered. The last visible column cannot be hidden, and neither can a column with `AllowHide="False"`; `ShowInChooser="False"` leaves a column out of the list (a selection column never appears). A sorted or filtered column shows its sort or filter glyph, so a hidden column that still orders or filters the rows can be told apart; hiding a column keeps its sort and filter. Hiding the current cell's column moves the current cell to the nearest visible column, and an open edit is committed first.
+A tap on a row toggles its column (the whole row is the target, as tall as a grid row), and dragging the grip moves the column. A column moves only within its pane, as a header drag does: a frozen column shows a pin, and a drop on another pane is refused. Hidden columns keep their place and can be moved too. While a search is active the grips are dimmed and the list cannot be reordered. The last visible column cannot be hidden, and neither can a column with `AllowHiding="False"`; `ShowInChooser="False"` leaves a column out of the list (a selection column never appears). A sorted or filtered column shows its sort or filter glyph, so a hidden column that still orders or filters the rows can be told apart; hiding a column keeps its sort and filter. Hiding the current cell's column moves the current cell to the nearest visible column, and an open edit is committed first.
 
 The chooser works from the keyboard alone: it opens with the keyboard in the search box; Down moves into the list, where Up, Down, Home, End, PageUp and PageDown move, Space or Enter toggles, and Alt+Up or Alt+Down moves the column; Tab and Shift+Tab cycle the search box, the list, **Show all**, **Reset** and the close button; Escape clears the search, then closes. A screen reader hears the panel and its size when it opens, each column the keyboard reaches ("Salary, checked, 3 of 12"), and every change ("Salary hidden", "Salary moved to position 3 of 12", "Column layout reset"); the texts are `KumikoStrings` members (`ColumnChooserTitle`, `AnnounceColumnHidden` and so on).
 
@@ -1040,10 +1040,10 @@ public sealed class NotePanel : IKumikoRowDetailsRenderer
     private readonly KumikoPaint _paint = new() { Color = new KumikoColor(60, 60, 60) };
 
     public float Measure(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
-        24 + ctx.MeasureText(((Employee)context.Item).Level, _paint, context.Bounds.Width - 24, KumikoTextWrap.Word).Height;
+        24 + ctx.MeasureText(((Employee)context.DataItem).Level, _paint, context.Bounds.Width - 24, KumikoTextWrap.Word).Height;
 
-    public void Draw(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
-        ctx.DrawTextInRect(((Employee)context.Item).Level, context.Bounds.Inflate(-12, -12), _paint,
+    public void Render(IDrawingContext ctx, in KumikoRowDetailsContext context) =>
+        ctx.DrawTextInRect(((Employee)context.DataItem).Level, context.Bounds.Inflate(-12, -12), _paint,
             KumikoTextAlignment.Left, KumikoVerticalAlignment.Top, clip: true, KumikoTextWrap.Word);
 }
 ```
@@ -1053,7 +1053,7 @@ public sealed class NotePanel : IKumikoRowDetailsRenderer
 - **Scrolling.** The panel is part of its row and as wide as the grid, whatever the horizontal scroll. Opening a row scrolls until its panel shows (`DataSource.RowDetails.ScrollIntoViewOnExpand`); a row that opens or closes above the visible ones does not move them.
 - **State.** Open rows are remembered by item, so they stay open through sorting, filtering, grouping and edits, and are forgotten when the item leaves `ItemsSource`.
 - **Events.** `RowDetailsExpanding` can cancel; `RowDetailsExpandedChanged` and `RowDetailsExpandedCommand` follow a change, for example to load what the panel shows.
-- **Taps.** A tap on the panel does not select the row. Implement `IInteractiveRowDetailsRenderer` for buttons and links in it. Return the panel's text from `GetAccessibleText`, and the screen reader reads it when the panel opens.
+- **Taps.** A tap on the panel does not select the row. Implement `IKumikoInteractiveRowDetailsRenderer` for buttons and links in it. Return the panel's text from `GetAccessibleText`, and the screen reader reads it when the panel opens.
 
 ---
 
@@ -1363,7 +1363,7 @@ kumiko.DataSource.ClearAllFilters();
 
 #### Filter row
 
-`ShowFilterRow="True"` adds a row of filter cells under the column headers. Typing in a cell filters its column, 300 ms after the last keystroke (`FilterRowDelay`; 0 filters on every keystroke) or at once with Enter. The symbol on the left of a cell is its operator (`*a*` contains, `a*` starts with, `≥` at least, and so on); tapping it lists the operators. A filtered cell has a clear button on its right.
+`ShowFilterRow="True"` adds a row of filter cells under the column headers. Typing in a cell filters its column, 300 ms after the last keystroke (`FilterRowDelay`, a `TimeSpan`: `0:0:0.3` in XAML; zero filters on every keystroke) or at once with Enter. The symbol on the left of a cell is its operator (`*a*` contains, `a*` starts with, `≥` at least, and so on); tapping it lists the operators. A filtered cell has a clear button on its right.
 
 ```xml
 <kumiko:KumikoDataGrid ItemsSource="{Binding Orders}" ShowFilterRow="True" />
@@ -1497,7 +1497,7 @@ kumiko.FilterExpressionChanged += (_, e) => Console.WriteLine(e.NewExpression is
 kumiko.FilterExpression = null; // or DataSource.ClearAllFilters(), which clears it with the column filters
 ```
 
-A condition names its column by `KumikoColumn.Key`, else `PropertyName` (as saved layouts do), and is evaluated by the column's type, with the operators and values of the filter popup's conditions; on a Boolean column it matches the cells equal to its `Value`. Columns are matched at every rebuild, so an expression set before the columns exist (generated ones, say) applies once they do; a condition on a column the grid does not have is inactive, and so is a group with no active conditions (an empty group keeps every row). The expression is not limited to columns that allow filtering. Unlike `SetFilter`, it is saved with the layout, it runs on the background worker for large sources, and only changes to the properties its columns read rebuild the view. Trees are at most `KumikoFilterExpression.MaxDepth` (16) levels deep. A drawn editor for expressions is planned; apps that filter on a server can read `FilterExpression` and translate it.
+A condition names its column by `KumikoColumn.Key`, else `PropertyName` (as saved layouts do), and is evaluated by the column's type, with the operators and values of the filter popup's conditions; on a Boolean column it matches the cells equal to its `Value`. Columns are matched at every rebuild, so an expression set before the columns exist (generated ones, say) applies once they do; a condition on a column the grid does not have is inactive, and so is a group with no active conditions (an empty group keeps every row). The expression is not limited to columns that allow filtering. Unlike `SetFilter`, it is saved with the layout, it runs on the background worker for large sources, and only changes to the properties its columns read rebuild the view. Trees are at most `KumikoFilterExpression.MaxDepth` (16) levels deep. With a `RemoteSource` or `VirtualSource` the server has to filter by it: give the source the `FilterExpression` capability and translate `KumikoQuery.FilterExpression` (`GetPropertyName` turns a column key into its property); without it, setting an expression throws. A drawn editor for expressions is planned.
 
 ### Keeping the view in the view model
 
@@ -1553,7 +1553,7 @@ public sealed class OrdersViewModel
 kumiko.SearchText = "oslo";          // highlight every matching cell
 kumiko.SearchFiltersRows = true;     // and hide the rows without one
 kumiko.FindNext();                   // the current cell moves to the next match (FindPrevious: back)
-int matches = kumiko.SearchMatchCount; // -1 while a large grid is still counting
+int matches = kumiko.SearchMatchCount; // -1 while a large grid is still counting, or a server has more rows
 kumiko.SearchChanged += (_, _) => Console.WriteLine($"{kumiko.SearchMatchCount} matches");
 
 kumiko.ShowSearchPanel();            // the drawn search box; Ctrl/Cmd+F opens it when AllowSearchPanel is true
@@ -1612,7 +1612,7 @@ A grouped column repeats in every row what its group header says. Set `ShowGroup
 </kumiko:KumikoDataGrid>
 ```
 
-The column's `IsVisible` does not change, so a saved layout keeps what the user chose; `KumikoColumn.IsShown` tells what the grid shows now. A column is hidden when its `PropertyName` is that of a grouping level, also when the level has a `KeySelector`: with one that groups dates by year, say, leave `ShowGroupedColumns` on to keep the dates in the rows. Copied rows leave the hidden column out, as on screen, and the search skips it. Exports still write it. The column chooser lists it as checked and locked.
+The column's `IsVisible` does not change, so a saved layout keeps what the user chose; `KumikoColumn.IsShown` tells what the grid shows now. A column is hidden when its `PropertyName` is that of a grouping level, also when the level has a `KeySelector`: with one that groups dates by year, say, leave `ShowGroupedColumns` on to keep the dates in the rows. Copied rows and exports leave the hidden column out, as on screen, and the search skips it; `IncludeHiddenColumns` exports it. The column chooser lists it as checked and locked.
 
 ### Grouping by the user
 
@@ -1628,10 +1628,10 @@ The column's `IsVisible` does not change, so a saved layout keeps what the user 
 
 `AllowGrouping="False"` on a column keeps the user from grouping by it, by dragging or from the menu. `AllowGroupingByDrag="False"` turns the drags off and leaves the panel with its chips. The grid's `GroupDescriptions` collection follows every change, and a screen reader hears it.
 
-`GroupingDrop` is raised before a dropped header groups. Set `Cancel` to refuse it, or complete the level, for example to group dates by month:
+`GroupDropping` is raised before a dropped header groups. Set `Cancel` to refuse it, or complete the level, for example to group dates by month:
 
 ```csharp
-kumiko.GroupingDrop += (_, e) =>
+kumiko.GroupDropping += (_, e) =>
 {
     if (e.Column.PropertyName == "OrderDate")
         e.Group.KeySelector = value => value is DateTime day ? new DateTime(day.Year, day.Month, 1) : null;
@@ -1683,7 +1683,7 @@ By default a group header reads "Header: Key (count)" followed by the caption su
 | Member | Meaning |
 |---|---|
 | `Bounds` | The rectangle to draw in: right of the chevron up to the row's right padding |
-| `RowBounds`, `Row` | The whole header row, and its visible row index |
+| `RowBounds`, `RowIndex` | The whole header row, and its visible row index |
 | `IsPinned` | Whether the header is drawn as a sticky header over the rows |
 | `Group` | The `GroupHeaderInfo`: `Level`, `Key`, `DisplayText`, `ItemCount`, `IsExpanded` and `GetCaptionValue(property, type)` for the raw caption aggregate |
 | `Description` | The `GroupDescription` of the header's level |
@@ -1978,23 +1978,23 @@ An open edit belongs to its item and column, not a row number. If rows move unde
 
 ### Editing a row as a whole
 
-By default every cell commits on its own. With `RowEditMode="Row"` the edited cells of a row are kept or discarded together, so a rule can look at several of them:
+By default every cell commits on its own. With `EditCommitUnit="Row"` the edited cells of a row are kept or discarded together, so a rule can look at several of them:
 
 ```xml
-<kumiko:KumikoDataGrid ItemsSource="{Binding Employees}" RowEditMode="Row" />
+<kumiko:KumikoDataGrid ItemsSource="{Binding Employees}" EditCommitUnit="Row" />
 ```
 
 ```csharp
 kumiko.RowValidating += (_, e) =>
 {
-    if (e.Item is Employee { IsActive: true, Salary: <= 0 })
+    if (e.DataItem is Employee { IsActive: true, Salary: <= 0 })
     {
         e.Result = CellValidationResult.Error("An active employee needs a salary");
         e.ErrorColumn = kumiko.Columns.First(c => c.PropertyName == "Salary");
     }
 };
 kumiko.RowEditEnded += (_, e) =>
-    Console.WriteLine(e.Committed ? $"Save {e.Item}: {e.Changes.Count} changes" : "Taken back");
+    Console.WriteLine(e.Committed ? $"Save {e.DataItem}: {e.Changes.Count} changes" : "Taken back");
 ```
 
 The first value written to an item opens the row edit; a bar in `EditingRowIndicatorColor` marks the row. Cells are still converted, checked and written one by one, with their events, so the item holds the new values when `RowValidating` runs. The row commits when the current cell moves to another row (by key, tap or code), on Ctrl/Cmd+Enter, on `CommitRowEdit()`, before the grid sorts, filters, groups or deletes other rows, when `ItemsSource` is replaced, and, with `CommitRowEditOnFocusLoss` (the default), when the keyboard focus leaves the grid (not on iOS and Mac Catalyst, where the grid is not told). Tab stays in the row up to its last tab stop. A refused row stays in edit: the current cell moves to `ErrorColumn` (the last changed cell when null) with the message, and the key, tap or sort that asked for the commit does not happen. A warning is shown once and accepted by the next commit.
@@ -2013,10 +2013,10 @@ A sort from code moves the row and the edit follows it. When the row leaves the 
 
 ```csharp
 kumiko.AddingNewItem += (_, e) => e.NewItem = new Employee { Department = "Sales", IsActive = true };
-kumiko.NewItemCommitted += (_, e) => Console.WriteLine($"Store {e.Item}, at {e.SourceIndex}");
+kumiko.NewItemCommitted += (_, e) => Console.WriteLine($"Store {e.DataItem}, at {e.SourceIndex}");
 ```
 
-A tap on the row, or Enter, F2, Space or typing with the keyboard on it, raises `AddingNewItem` for the item and its initial values; without a handler the grid calls the parameterless constructor of the collection's item type (through reflection, so set `NewItem` under Native AOT and full trimming). The first editable cell opens, and Enter or Tab goes on to the next one; Space or a tap toggles a check box. The item is a [row edit](#editing-a-row-as-a-whole) of its own in either `RowEditMode`, and **is not in the collection** until the row commits: after Enter or Tab on the last cell, on Ctrl/Cmd+Enter or `CommitRowEdit()`, or on leaving the row. Then `RowValidating` runs (its `RowIndex` is -1), the item is added once to the end of `ItemsSource`, `RowEditEnded` and `NewItemCommitted` (and `NewItemCommittedCommand`) are raised, the new row takes its place in the sort order, and the keyboard is on the new-item row again. A refused item stays in the row with its message. Escape with no open editor, or `CancelRowEdit()`, drops the item, and so does leaving the row before anything was entered. `BeginAddNew()` starts an item from a button.
+A tap on the row, or Enter, F2, Space or typing with the keyboard on it, raises `AddingNewItem` for the item and its initial values; without a handler the grid calls the parameterless constructor of the collection's item type (through reflection, so set `NewItem` under Native AOT and full trimming). The first editable cell opens, and Enter or Tab goes on to the next one; Space or a tap toggles a check box. The item is a [row edit](#editing-a-row-as-a-whole) of its own in either `EditCommitUnit`, and **is not in the collection** until the row commits: after Enter or Tab on the last cell, on Ctrl/Cmd+Enter or `CommitRowEdit()`, or on leaving the row. Then `RowValidating` runs (its `RowIndex` is -1), the item is added once to the end of `ItemsSource`, `RowEditEnded` and `NewItemCommitted` (and `NewItemCommittedCommand`) are raised, the new row takes its place in the sort order, and the keyboard is on the new-item row again. A refused item stays in the row with its message. Escape with no open editor, or `CancelRowEdit()`, drops the item, and so does leaving the row before anything was entered. `BeginAddNew()` starts an item from a button.
 
 With the keyboard, Down from the last row or Ctrl/Cmd+End reaches a bottom row, and Up from the first row or Ctrl/Cmd+Home a top one. The row is not a row of the view: it is not counted, selected, exported, searched or summarized. It is hidden while nothing can be added: in a read-only grid, and when `ItemsSource` is not a writable, resizable `IList` (an array, a read-only collection, a query, a [remote source](#remote-data), a `DataView`, which must create its rows itself). With `EditMode="Form"` it opens a form for the new record instead.
 
@@ -2035,7 +2035,7 @@ kumiko.ShowEditForm(employee);                                    // edit a reco
 kumiko.ShowNewItemForm(new Employee { Department = "Sales" });    // add one, with your defaults
 
 kumiko.EditFormClosed += (_, e) =>
-    Console.WriteLine(e.Committed ? $"Saved {e.Form.Item}" : "Canceled");
+    Console.WriteLine(e.Committed ? $"Saved {e.Form.DataItem}" : "Canceled");
 ```
 
 The fields come from the visible columns, in on-screen order: text and template columns get a text box, numeric columns a number box, Boolean columns a check box (three-state ones a three-way choice on MAUI), date, date-time and time columns native pickers, and combo box and picker columns a list of their `EditorItems`. Image, progress bar, selection and action-button columns are left out. A field is read-only when its column or the grid is, or when its property has no setter. Save converts every changed field in the grid's `Culture`, runs the grid's `CellValidator` (with the record's row, or -1 for a new one) and writes all of them as one change: one view rebuild, `IEditableObject.BeginEdit`/`EndEdit` around it when the record implements it, then the record's own validation (`IDataErrorInfo`, `INotifyDataErrorInfo`) and `RowValidating`. A refused field shows its message under the editor and nothing is written; a warning is shown once and accepted on a second Save. After a save `CellValueChanged` is raised once per changed field, so code that saves on that event saves form edits too. Cancel writes nothing. In the form, Tab moves between fields, Return in a text field (MAUI) or Enter (Uno) saves, Escape (Uno) or the Android back button cancels; the first editable field takes the focus, every editor carries its field's label for screen readers, and "Saved" or the first error is announced. The titles and buttons come from `KumikoStrings` (`EditFormTitle`, `EditFormNewTitle`, `EditFormSave`, `EditFormCancel`).
@@ -2068,7 +2068,7 @@ kumiko.Undo();
 kumiko.Redo();
 ```
 
-A step is one committed cell or check box, one saved [edit form](#editing-in-a-form) or, with `RowEditMode="Row"`, one [row](#editing-a-row-as-a-whole). Steps refer to the item and the column, so they still work after sorting, filtering or grouping; the restored cell becomes current and scrolls into view. Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z redoes, until a new edit is made; while a text editor is open, the keys undo its typing instead. `Undo()`, `Redo()`, `UndoCommand` and `RedoCommand` are for toolbar buttons, with `CanUndo` and `CanRedo`, and `MaxUndoDepth` (100) limits the history. `CellValueChanged` is raised for each restored cell, with its `Item`, so an app that saves on that event saves it; `RowValidating` and `RowEditEnded` are not raised.
+A step is one committed cell or check box, one saved [edit form](#editing-in-a-form) or, with `EditCommitUnit="Row"`, one [row](#editing-a-row-as-a-whole). Steps refer to the item and the column, so they still work after sorting, filtering or grouping; the restored cell becomes current and scrolls into view. Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z redoes, until a new edit is made; while a text editor is open, the keys undo its typing instead. `Undo()`, `Redo()`, `UndoCommand` and `RedoCommand` are for toolbar buttons, with `CanUndo` and `CanRedo`, and `MaxUndoDepth` (100) limits the history. `CellValueChanged` is raised for each restored cell, with its `Item`, so an app that saves on that event saves it; `RowValidating` and `RowEditEnded` are not raised.
 
 A cell is left alone when its item or column is gone, when it is read-only now or when something else changed it since the edit, and on redo also when validation refuses the value. `EditSession.UndoStack.Applied` reports the changed and the skipped cells with the reason. Adding and deleting rows is not undone. `UndoStack.Record` adds changes your code has already written to the items. The history holds on to the items in it, and is cleared when `ItemsSource` is replaced, when the collection raises a reset (a `DataView` does when its sort or filter changes), and when the grid is detached.
 
@@ -2362,12 +2362,13 @@ A range is a rectangle on the screen, across frozen panes and group rows alike (
 ```csharp
 var selection = kumiko.Selection;
 selection.SelectRange(new CellPosition(0, 1), new CellPosition(9, 3)); // visible row, index into Columns
-selection.AddRange(KumikoCellRange.EntireColumns(2, 2));               // ranges count columns as displayed
+selection.AddRange(KumikoCellRange.EntireDisplayColumns(2, 2));               // ranges count columns as displayed
+selection.SelectColumns(kumiko.Columns[0], kumiko.Columns[0], KumikoSelectionOperation.Add); // a whole column, kept beside the rest
 selection.SetSelectedRanges(new[] { new KumikoCellRange(0, 4, 0, 0) }); // top row, bottom row, first and last column
 
 KumikoCellSelection cells = kumiko.CellSelection;
 long count = cells.CellCount;
-foreach (KumikoCellInfo cell in cells.EnumerateCells()) { /* cell.Item, cell.Column */ }
+foreach (KumikoCellInfo cell in cells.EnumerateCells()) { /* cell.DataItem, cell.Column */ }
 ```
 
 `CellSelection` on the grid is a read-only bindable property that gets a new snapshot whenever the cells change. `SelectedItem`, `SelectedItems` and `SelectedRows` hold the rows whose cells are all selected, and so do layouts and `KumikoExportRows.Selected`. `SelectionChanged` is raised for every change of the cells, with the new `CellSelection` in its arguments and empty item lists when no whole row came or went; `SelectionChanging` can cancel it. `CanSelectItem` holds for cells too: a range passes over the rows it rejects.
@@ -2447,7 +2448,7 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 | Ctrl+Page Up / Ctrl+Page Down | Previous or next page, with [paging](#paging) | Commit and change the page |
 | Alt+Home / Alt+End | First or last page, with [paging](#paging) | Commit and change the page |
 | Tab / Shift+Tab | Next / previous tab stop, opening its editor when the column's triggers allow; past the last (first) one, the key is left to the page so focus moves on | Commit and move to the next / previous tab stop |
-| Ctrl/Cmd+Enter | Commit the [row edit](#editing-a-row-as-a-whole) that is open (`RowEditMode="Row"`) | Commit the cell and the row, staying on the cell (`RowEditMode="Row"`) |
+| Ctrl/Cmd+Enter | Commit the [row edit](#editing-a-row-as-a-whole) that is open (`EditCommitUnit="Row"`) | Commit the cell and the row, staying on the cell (`EditCommitUnit="Row"`) |
 | Enter | Run the first action button of an action cell, toggle a Boolean cell, toggle a group header, or open the editor (`F2Key` trigger); otherwise left to the page | Commit and move down (and keep editing when `DismissKeyboardOnEnter` is false) |
 | F2 | Toggle a Boolean cell or open the editor (`F2Key` trigger) | |
 | Escape | Take back the open [row edit](#editing-a-row-as-a-whole); otherwise clear the selection and the current cell; with nothing to clear, left to the page | Cancel the edit |
@@ -2545,10 +2546,10 @@ To keep the edited cell visible above the soft keyboard on Android, set the acti
 Text that does not fit its cell or header can show in full in a tooltip, drawn by the grid itself (so it looks the same on every head) over the cells and under any popup. It is off by default.
 
 ```xml
-<kumiko:KumikoDataGrid CellTooltipMode="WhenTruncated" HeaderTooltipMode="WhenTruncated" TooltipDelay="600" ShowTooltipOnLongPress="True" />
+<kumiko:KumikoDataGrid CellTooltipMode="WhenTruncated" HeaderTooltipMode="WhenTruncated" TooltipDelay="0:0:0.6" ShowTooltipOnLongPress="True" />
 ```
 
-`CellTooltipMode` and `HeaderTooltipMode` are `Never` (the default), `WhenTruncated` (only when the text is cut off: wider than the cell, or more lines than the row shows in a wrapping column, or wider than the header's room) or `Always`. The tooltip shows after a mouse or pen has rested on the cell for `TooltipDelay` milliseconds, wraps at `KumikoStyle.TooltipMaxWidth`, and stays inside the viewport. A press, a key, the wheel or a scroll, an open popup or an edit on the cell hides it, and Escape closes it before it clears the selection. A finger does not hover; with `ShowTooltipOnLongPress` a long press shows it in place of the context menu and lifting the finger hides it.
+`CellTooltipMode` and `HeaderTooltipMode` are `Never` (the default), `WhenTruncated` (only when the text is cut off: wider than the cell, or more lines than the row shows in a wrapping column, or wider than the header's room) or `Always`. The tooltip shows after a mouse or pen has rested on the cell for `TooltipDelay` (600 ms by default), wraps at `KumikoStyle.TooltipMaxWidth`, and stays inside the viewport. A press, a key, the wheel or a scroll, an open popup or an edit on the cell hides it, and Escape closes it before it clears the selection. A finger does not hover; with `ShowTooltipOnLongPress` a long press shows it in place of the context menu and lifting the finger hides it.
 
 A column can override the grid and give other text:
 
@@ -2578,7 +2579,7 @@ Copied text is what the cells show, so a spreadsheet can run a cell whose text s
 
 ### Pasting cells
 
-Set `AllowPasting` and Ctrl/Cmd+V, while no editor is open, writes a block copied from a spreadsheet, another grid or this one into the cells. `PasteAsync()` does the same from a button, whatever `AllowPasting` says.
+Set `AllowPasting` and Ctrl/Cmd+V, while no editor is open, writes a block copied from a spreadsheet, another grid or this one into the cells. `PasteAsync()` does the same from a button, whatever `AllowPasting` says; its cancellation token ends the wait for a clipboard that answers late.
 
 ```csharp
 kumiko.AllowPasting = true;
@@ -2605,7 +2606,7 @@ kumiko.CellsPasting += (_, e) =>
 };
 kumiko.CellsPasted += (_, e) =>
 {
-    foreach (KumikoCellChange change in e.Changes) { /* change.Item, change.Column, change.OldValue, change.NewValue */ }
+    foreach (KumikoCellChange change in e.Changes) { /* change.DataItem, change.Column, change.OldValue, change.NewValue */ }
 };
 ```
 
@@ -2724,9 +2725,9 @@ await kumiko.ExportToImageAsync(file, new KumikoImageExportOptions
 });
 ```
 
-`Scope` is `Viewport` (the default: the control's size at its scroll offsets), `AllRows` (the group panel, header, top summaries, every row, bottom summaries and all visible columns, no scrolling) or `RowRange` (header, top summaries, the rows, pinned bottom summaries; frozen and pinned rows stay at the top and the bottom as they do on screen). Header bands, the filter row, the new-item row, the filter panel and open row details are in the image when the grid shows them; the pager, scroll bars, popups and an open editor never are, and `ZoomFactor` does not change the size (use `Scale`). With no options, the image is the viewport at the display's density. `IncludeSelection` draws the selection and the current cell; by default nothing is selected in the image. `MaxPixelSize` (16384 on a side) and `MaxPixels` (40 million) make a request that is too big, such as 100,000 rows with `AllRows`, throw an `ArgumentException` before anything is drawn or written. Call it on the UI thread: the image is drawn there and the PNG is encoded on a pool thread. The stream is not closed and need not be seekable. The export leaves the grid unchanged (no selection, focus or scroll change, no announcement), and cells whose images have not finished loading draw their placeholder.
+`Scope` is `Viewport` (the default: the control's size at its scroll offsets), `AllRows` (the group panel, header, top summaries, every row, bottom summaries and all visible columns, no scrolling) or `RowRange` (header, top summaries, the rows, pinned bottom summaries; frozen and pinned rows stay at the top and the bottom as they do on screen). Header bands, the filter row, the new-item row, the filter panel and open row details are in the image when the grid shows them; the pager, scroll bars, popups and an open editor never are, and `ZoomFactor` does not change the size (use `Scale`). With no options, the image is the viewport at the display's density. `IncludeSelection` draws the selection and the current cell; by default nothing is selected in the image. `MaxPixelSize` (16384 on a side) and `MaxPixels` (40 million) make a request that is too big, such as 100,000 rows with `AllRows`, throw an `ArgumentException` before anything is drawn or written. Call it on the UI thread: the image is drawn there and the PNG is encoded on a pool thread. The stream is not closed and need not be seekable. The export leaves the grid unchanged (no selection, focus or scroll change, no announcement), and cells whose images, or rows, have not finished loading draw their placeholder; the export starts no load. Custom renderers, the empty view and the header settings of the grid are used as on screen.
 
-Without a control, `KumikoImageExporter.ExportToImageAsync(source, style, stream, options, imageResolver)` does the same from a `KumikoSource` and a `KumikoStyle`; the options then carry the viewport (`ViewportWidth`, `ViewportHeight`, `OffsetX`, `OffsetY`) and the `SelectionModel` and `CellReadOnlyResolver` that the control fills in. Saving or sharing the file is up to the app (the sample app's Export page shares it).
+Without a control, `KumikoImageExporter.ExportToImageAsync(source, style, stream, options, imageResolver)` does the same from a `KumikoSource` and a `KumikoStyle`; the options then carry the viewport (`ViewportWidth`, `ViewportHeight`, `OffsetX`, `OffsetY`) and the `SelectionModel`, `CellReadOnlyResolver` and `Renderer` (whose custom renderers are used) that the control fills in. Saving or sharing the file is up to the app (the sample app's Export page shares it).
 
 ---
 
@@ -2955,7 +2956,7 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `TooltipMaxWidth` | `float` | 320 | Widest a tooltip gets before its text wraps (never wider than the viewport) |
 | `ValueFlashColor` | `KumikoColor` | 0, 120, 215, 90 | Flash of a cell whose value changed (`KumikoColumn.ValueFlash` `Changed`, and `UpDown` for values that are not numbers); the alpha is the strength at the start ([Flashing changed values](#flashing-changed-values)) |
 | `ValueFlashUpColor`, `ValueFlashDownColor` | `KumikoColor` | translucent green, translucent red | Flash of a number that rose or fell (`UpDown`) |
-| `ValueFlashDurationMs` | `float` | 600 | How long a flash takes to fade out; 0 or less shows none |
+| `ValueFlashDuration` | `TimeSpan` | 600 ms | How long a flash takes to fade out; 0 or less shows none |
 | `DisableConditionalColors` | `bool` | false | Turns color scales and data bars off (value rules and icon sets stay); on in the high-contrast theme ([Conditional formatting](#conditional-formatting)) |
 | `AccentColor` | `KumikoColor` | 0, 120, 215 | Accent for interactive elements such as check marks |
 | `SearchHighlightColor` | `KumikoColor` | 255, 214, 0, 110 | Behind the text that matches the grid-wide search ([Searching](#searching)) |
@@ -3188,14 +3189,14 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `IsPullToRefreshEnabled`, `IsRefreshing`, `RefreshCommand`, `RefreshCommandParameter` | `bool`, `bool`, `ICommand?`, `object?` | false, false, null, null | Pull to refresh; `IsRefreshing` is two-way, and a pull also raises `Refreshing` ([Pull to refresh](#pull-to-refresh)). |
 | `Clipboard` | `IKumikoClipboard?` | the platform clipboard | Used for copy, cut and paste; null turns them off ([Copying rows](#copying-rows)). |
 | `AllowPasting` | `bool` | false | Ctrl/Cmd+V writes tab-separated text into the cells ([Pasting cells](#pasting-cells)). |
-| `PasteErrorBehavior` | `PasteErrorBehavior` | `AbortAll` | Whether one refused value stops a paste or a clearing (AbortAll) or only its cell (SkipInvalid). |
+| `PasteErrorBehavior` | `KumikoPasteErrorBehavior` | `AbortAll` | Whether one refused value stops a paste or a clearing (AbortAll) or only its cell (SkipInvalid). |
 | `AllowCellClearing` | `bool` | true | While cells are selected, the Delete key empties them and Ctrl/Cmd+X cuts them ([Cutting and clearing cells](#cutting-and-clearing-cells)). |
 | `ClipboardCopyIncludesHeaders` | `bool` | false | Ctrl/Cmd+C starts the copied text with the column headers. |
 | `ClipboardCopyFormulaInjection` | `KumikoFormulaInjection` | `None` | Whether copied text that a spreadsheet would run as a formula gets a leading apostrophe (`Prefix`). |
 | `RenderMode` | `KumikoRenderMode` | `Auto` | The drawing surface; `ActiveRenderMode` reports the one in use. MAUI: `Auto` rasterizes on the GPU (`SKGLView`) on Android and Mac Catalyst and on the CPU (`SKCanvasView`) on iOS and Windows; `Hardware` (the GPU view) and `Software` ask for one. Uno: `Auto` draws through Uno's GPU-backed `SKCanvasElement` on the Skia-rendered heads and through `SKXamlCanvas` elsewhere; `Hardware` and `Software` ask for one. |
 | `IsReadOnly` | `bool` | false | True refuses every edit, Boolean toggle and Tab stop; combines with `KumikoColumn.IsReadOnly`. |
 | `CellReadOnlyResolver` | `Func<object, KumikoColumn, bool>?` | null | True for a cell that must not be edited ([Read-only cells](#read-only-cells)); bindable. |
-| `RowEditMode`, `CommitRowEditOnFocusLoss`, `RowEditEndedCommand` | `KumikoRowEditMode`, `bool`, `ICommand?` | `Cell`, true, null | Keep or discard the edited cells of a row together ([Editing a row as a whole](#editing-a-row-as-a-whole)); bindable. |
+| `EditCommitUnit`, `CommitRowEditOnFocusLoss`, `RowEditEndedCommand` | `KumikoEditCommitUnit`, `bool`, `ICommand?` | `Cell`, true, null | Keep or discard the edited cells of a row together ([Editing a row as a whole](#editing-a-row-as-a-whole)); bindable. |
 | `NewRowPosition`, `NewItemCommittedCommand` | `KumikoNewRowPosition`, `ICommand?` | `None`, null | The row that adds an item in place ([Adding rows in the grid](#adding-rows-in-the-grid)); bindable. |
 | `IsUndoEnabled`, `MaxUndoDepth` | `bool`, `int` | false, 100 | Undo and redo of committed edits ([Undo and redo](#undo-and-redo)); bindable. `CanUndo`, `CanRedo`, `UndoCommand` and `RedoCommand` are read-only. |
 | `AllowSorting`, `AllowFiltering` | `bool` | true | False stops header-tap sorting, or hides and disables the header filter icons; a grid-level false wins over the column's setting. |
@@ -3206,7 +3207,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `SearchFiltersRows` | `bool` | false | The search also hides the rows with no match. |
 | `AllowSearchPanel` | `bool` | false | Ctrl/Cmd+F opens the drawn search panel. |
 | `ShowFilterRow` | `bool?` | null (style: off) | Show the [filter row](#filter-row) under the column headers. |
-| `FilterRowDelay` | `int` | 300 | Milliseconds the filter row waits after the last keystroke before filtering. |
+| `FilterRowDelay` | `TimeSpan` | 300 ms | How long the filter row waits after the last keystroke before filtering. |
 | `FilterPanelVisibility` | `KumikoFilterPanelVisibility?` | null (style: `Never`) | When the [filter panel](#filter-panel) is shown. |
 | `ShowGroupPanel` | `bool?` | null (style: off) | Always show the [grouping panel](#grouping-by-the-user), so the user can drop column headers on it. |
 | `HeaderTextWrap`, `AutoHeaderHeight` | `KumikoTextWrap?`, `bool?` | null (style: `None`, off) | [Wrap header text](#text-wrapping), and grow the header row to fit it. |
@@ -3238,7 +3239,7 @@ Each command is executed with the event arguments as its parameter (`SelectionCh
 
 ### Events
 
-`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `CellPointerEntered`, `CellPointerExited`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `GroupingDrop`, `FilterValuesLoading`, `FilterPopupShown`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `RowResized`, `ColumnReordered`, `ColumnResized`, `ColumnFreezeChanged`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `CellsClearing`, `CellsCleared`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
+`RowTapped`, `RowDoubleTapped`, `CellTapped`, `HeaderTapped`, `CellPointerEntered`, `CellPointerExited`, `ContextMenuRequested`, `ColumnMenuOpening`, `CellBeginEdit`, `CellEndEdit`, `CellValueChanged`, `ValidationFailed`, `SortChanging`, `SortChanged`, `FilterChanging`, `FilterChanged`, `FilterPanelClearRequested`, `GroupDropping`, `FilterValuesLoading`, `FilterPopupShown`, `ViewChanged`, `GroupExpanding`, `GroupExpandedChanged`, `SearchChanged`, `RowReordered`, `RowReorderRejected`, `RowResized`, `ColumnReordered`, `ColumnResized`, `ColumnFreezeChanged`, `ColumnsChanged`, `ColumnChooserOpened`, `ColumnChooserClosed`, `Scrolled`, `ZoomChanged`, `SelectionChanging`, `SelectionChanged`, `CellsPasting`, `CellsPasted`, `CellsClearing`, `CellsCleared`, `AutoGeneratingColumn` and `AutoGeneratedColumns` ([Generated columns](#generated-columns)). Most of them forward to the matching events on `DataSource`, `InputController`, `EditSession` and `Selection` (`ColumnReordered` is raised by the grid once it has moved the column), which stay available for anything not listed (for example `ScrollState.ScrollChanged` through a custom host, or `InputController.CursorChanged`).
 
 `DataSource.ViewChanged` reports every change of the view once, with its kind (`Redraw`, `Rebuild`, `Insert`, `Remove`); `MapRow(oldRow)` follows a row from before the change to after it, and `GetViewRow(item)` finds an item's row.
 
@@ -3848,7 +3849,7 @@ rows the server returns. The server sorts, filters, groups and totals the whole 
 asked for.
 
 `KumikoRemoteSource` turns a lambda into a source. Each `KumikoRemoteRequest` carries the `Query` (`Sorts`,
-`Filters`, `Groups`), the window (`Skip`, `Take`) and what to return:
+`Filters`, `FilterExpression`, `SearchText`, `Groups`), the window (`Skip`, `Take`) and what to return:
 
 ```csharp
 var http = new HttpClient { BaseAddress = new Uri("https://example.com/") };
@@ -3857,9 +3858,9 @@ kumiko.RemoteSource = new KumikoRemoteSource(
     KumikoRemoteCapabilities.Sort | KumikoRemoteCapabilities.Filter | KumikoRemoteCapabilities.TotalCount,
     async (request, cancellationToken) =>
     {
-        // Map the grid's query to the API's own: sort keys are column property names.
+        // Map the grid's query to the API's own: sort keys name columns, GetPropertyName gives their property.
         string orderBy = string.Join(",", request.Query.Sorts.Select(s =>
-            s.Direction == KumikoSortDirection.Descending ? s.PropertyName + " desc" : s.PropertyName));
+            request.Query.GetPropertyName(s.ColumnKey) + (s.Direction == KumikoSortDirection.Descending ? " desc" : "")));
         string? department = request.Query.FindFilter("Department")?.SelectedValues?.FirstOrDefault();
 
         string url = $"api/employees?skip={request.Skip}&take={request.Take}&orderBy={Uri.EscapeDataString(orderBy)}" +
@@ -3885,20 +3886,25 @@ How it behaves:
 - **What runs where.** `Capabilities` says what the server does. The parts it does not do are done by the grid over the
   rows it received: a source with no capability still shows sorted, filtered and grouped rows, of the window only.
   With `Filter`, a filter predicate (`DataSource.SetFilter`) cannot be sent, so setting one throws; with `Group`, so
-  does a group description with a `KeySelector`. Column filters travel as the grid's own `FilterDescription` objects:
+  does a group description with a `KeySelector`. A [filter expression](#filter-expressions-across-columns) and a search that hides rows
+  (`SearchFiltersRows`) are never applied to the loaded window: with the `FilterExpression` and `Search` capabilities
+  they are sent as `Query.FilterExpression` and `Query.SearchText` and a change reloads. Without them setting an
+  expression throws, and the search only marks matches in the loaded rows. `SearchMatchCount` is -1 while the server has
+  rows that are not loaded. Column filters travel as the grid's own `FilterDescription` objects:
   map their `Column.PropertyName`, `SelectedValues` and conditions to the server's query.
 - **Items.** While `RemoteSource` is set the `ItemsSource` is kept aside and comes back when it is cleared. Incremental
   loading is off meanwhile. Selection and the current cell follow items, so they survive a reload only when the server
   returns the same instances. Editing writes to the item and requests nothing.
 - **Every request is a query.** For an app that loads its own data, `DataSource.QueryChanged` (with `GetQuery()`) is
-  the same hook without a remote source: raised once after a sort, filter or grouping change.
+  the same hook without a remote source: raised once after a sort, filter, filter expression, filtering search or
+  grouping change.
 
 ### Server totals and groups
 
 With `Summaries` the server computes the table summaries over the whole query: each request lists the
 `SummaryColumnDescription`s it wants in `Summaries`, and the result returns their values keyed by
 `KumikoRemoteResult.SummaryKey(propertyName, type)` (`"Total:Sum"`). With `Group` the server groups as well: a
-request whose `ReturnsGroups` is true returns `Groups`, one `KumikoRemoteGroup(key, count, summaries)` per group, and
+request whose `ReturnsGroups` is true returns `Groups`, one `KumikoRemoteGroup(key, count)` with its `Summaries` per group, and
 the grid draws them as group headers with the server's counts, captions and group summaries. A group's rows (or its
 child groups) are requested only when it is expanded, with its keys in `GroupPath`; collapsed groups load nothing, so
 call `DataSource.CollapseAllGroups()` before grouping a large table.
@@ -3919,9 +3925,10 @@ kumiko.RemoteSource = new KumikoRemoteSource(
         {
             return Task.FromResult(new KumikoRemoteResult
             {
-                Groups = matched.GroupBy(e => e.Department).Select(g => new KumikoRemoteGroup(g.Key, g.Count(),
-                    new Dictionary<string, object?> { [KumikoRemoteResult.SummaryKey("Salary", SummaryType.Sum)] = g.Sum(e => e.Salary) }))
-                    .ToList(),
+                Groups = matched.GroupBy(e => e.Department).Select(g => new KumikoRemoteGroup(g.Key, g.Count())
+                {
+                    Summaries = new Dictionary<string, object?> { [KumikoRemoteResult.SummaryKey("Salary", SummaryType.Sum)] = g.Sum(e => e.Salary) },
+                }).ToList(),
             });
         }
         return Task.FromResult(new KumikoRemoteResult { Items = matched.Skip(request.Skip).Take(request.Take).ToList() });
@@ -3930,7 +3937,10 @@ kumiko.RemoteSource = new KumikoRemoteSource(
 
 A filter's value list shows the values of the loaded rows; a source that also implements
 `IKumikoDistinctValuesSource` (or a `KumikoRemoteSource` given a distinct-values delegate) can list every value on the
-server: the filter popup asks for it, and `DataSource.Remote.GetDistinctValuesAsync(column)` returns it. The grid announces "Loading rows.", the row count and
+server: the filter popup asks for it, and `DataSource.Remote.GetDistinctValuesAsync(column)` returns it. It answers with a
+`KumikoDistinctValuesResult`: the raw `Values`, each with its own `Text` or shown in the column's format
+(`KumikoDistinctValuesResult.FromValues(values)`), and `IsTruncated` when it stopped at a limit, which the popup says
+below its list (`KumikoStrings.FilterValuesTruncated`). The grid announces "Loading rows.", the row count and
 failures to screen readers (`KumikoStrings.AnnounceRemoteLoading`, `AnnounceRemoteLoaded`, `RemoteLoadFailed`,
 `AnnounceRemoteLoadFailed`). To scroll through a very large table with rows on demand, use the same source as a
 [virtual source](#data-virtualization).
@@ -3941,7 +3951,7 @@ failures to screen readers (`KumikoStrings.AnnounceRemoteLoading`, `AnnounceRemo
 | `RemoteWindowSize` | 200 | Rows per request, at the top level and per expanded server group |
 | `RemoteState` | `Idle` | Read-only: `Idle`, `Loading` or `Failed` |
 | `RemoteQueryFailed` | | A request failed: its `Request` and `Error`; a handler can set `ErrorText` |
-| `ReloadRemoteAsync()` | | Sends the current query again |
+| `ReloadRemoteAsync(cancellationToken)` | | Sends the current query again; the token ends the wait and cancels the request |
 
 The same is `kumiko.DataSource.Remote` (a `KumikoRemoteView`) for code that works with a `KumikoSource` directly.
 
@@ -4133,7 +4143,9 @@ then come with one request.
 - **Memory** holds `VirtualMaxCachedPages` pages; the ones not shown for the longest time are dropped and requested again
   when they come back.
 - **Sorting and filtering** are sent with the query, which drops the rows, the selection and the current cell and reads the
-  count again. Grouping is off. A filter predicate or a filter expression cannot be sent, so setting one throws.
+  count again. Grouping is off. A filter predicate cannot be sent, so
+  setting one throws; a filter expression or a search that hides rows is sent only through a `KumikoRemoteVirtualSource`
+  whose server has the `FilterExpression` or `Search` capability.
 - **Failures** raise `RangeLoadFailed` and are announced. The rows keep their placeholders until `InvalidateRange` or until
   the user scrolls back to them. A `Count` of 0 means that the row count could not be read; `DataSource.Refresh()` asks for
   it again.
@@ -4210,16 +4222,16 @@ public sealed class IllustratedEmptyView : IKumikoEmptyViewRenderer
 {
     private readonly KumikoPaint _text = new() { IsAntiAlias = true };
 
-    public void Render(IDrawingContext ctx, KumikoRect bounds, KumikoEmptyViewKind kind, string text, KumikoStyle style)
+    public void Render(IDrawingContext ctx, in KumikoEmptyViewContext context)
     {
-        _text.Color = style.EmptyViewTextColor;
-        _text.Font = new KumikoFont("Default", 16, bold: kind == KumikoEmptyViewKind.NoMatches);
-        ctx.DrawTextInRect(text, bounds, _text, KumikoTextAlignment.Center, KumikoVerticalAlignment.Center);
+        _text.Color = context.Style.EmptyViewTextColor;
+        _text.Font = new KumikoFont("Default", 16, bold: context.Kind == KumikoEmptyViewKind.NoMatches);
+        ctx.DrawTextInRect(context.Text, context.Bounds, _text, KumikoTextAlignment.Center, KumikoVerticalAlignment.Center);
     }
 }
 ```
 
-Screen readers: while the view is empty, the grid's hint (unless `GridHint` is set) is the empty text instead of the row and column counts, and the text is announced once when a filter or a search change empties a view that had rows (`AnnounceChanges`).
+Screen readers: while the view is empty, the grid's hint (unless `GridHint` is set) is the empty text instead of the row and column counts, and the text is announced once when a filter or a search change empties a view that had rows (`AnnounceChanges`). A renderer that draws other words returns them from `GetAccessibleText`.
 
 ---
 
@@ -4460,7 +4472,7 @@ Set `KumikoColumn.ValueFlash` to `Changed` or `UpDown` to flash a cell briefly w
 <core:KumikoColumn Header="Price" PropertyName="Price" ColumnType="Numeric" ValueFlash="UpDown" />
 ```
 
-`Changed` flashes with `KumikoStyle.ValueFlashColor`; `UpDown` flashes a number green (`ValueFlashUpColor`) when it rose and red (`ValueFlashDownColor`) when it fell, and anything else like `Changed`. The flash fades out over `ValueFlashDurationMs` (600), is drawn over the cell's background and under its content, follows the item when the change moves its row (sort, group) and restarts on a repeat change. At most 256 cells flash at once; beyond that the oldest end early. Nothing flashes when animations are off (`KumikoStyle.EnableAnimations` or the host's reduced-motion setting), and a flash is visual only: it adds no screen reader announcement, and color is not the only cue since the new text is read as before. Rendering allocates nothing, with or without flashes running.
+`Changed` flashes with `KumikoStyle.ValueFlashColor`; `UpDown` flashes a number green (`ValueFlashUpColor`) when it rose and red (`ValueFlashDownColor`) when it fell, and anything else like `Changed`. The flash fades out over `ValueFlashDuration` (600), is drawn over the cell's background and under its content, follows the item when the change moves its row (sort, group) and restarts on a repeat change. At most 256 cells flash at once; beyond that the oldest end early. Nothing flashes when animations are off (`KumikoStyle.EnableAnimations` or the host's reduced-motion setting), and a flash is visual only: it adds no screen reader announcement, and color is not the only cue since the new text is read as before. Rendering allocates nothing, with or without flashes running.
 
 ### Skeleton rows
 

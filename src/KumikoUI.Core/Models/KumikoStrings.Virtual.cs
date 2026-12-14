@@ -8,4 +8,10 @@ public sealed partial record KumikoStrings
 
     /// <summary>The note below a filter's value list while it holds the values of the loaded rows only. Default: "Showing values of loaded rows".</summary>
     public string FilterLoadedValuesOnly { get; init; } = "Showing values of loaded rows";
+
+    /// <summary>
+    /// The note below a filter popup's value list when the server has more values than it returned
+    /// (<see cref="Data.KumikoDistinctValuesResult.IsTruncated"/>). Default: "Not all values are listed".
+    /// </summary>
+    public string FilterValuesTruncated { get; init; } = "Not all values are listed";
 }

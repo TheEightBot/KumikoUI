@@ -14,7 +14,13 @@ public partial class KumikoDataGrid
     /// <summary>Identifies the <see cref="FilterExpression"/> bindable property.</summary>
     public static readonly BindableProperty FilterExpressionProperty = BindableProperty.Create(
         nameof(FilterExpression), typeof(KumikoFilterExpression), typeof(KumikoDataGrid), null, BindingMode.TwoWay,
-        propertyChanged: (b, _, n) => ((KumikoDataGrid)b).OnFilterExpressionPropertyChanged((KumikoFilterExpression?)n));
+        propertyChanged: (b, _, n) => ((KumikoDataGrid)b).OnFilterExpressionPropertyChanged((KumikoFilterExpression?)n),
+        coerceValue: (b, v) =>
+        {
+            // Refused before it is stored: a value set back from propertyChanged is lost when that throws.
+            if (v != null) ((KumikoDataGrid)b)._dataSource.VerifyTakesFilterExpression();
+            return v!;
+        });
 
     /// <summary>
     /// The cross-column filter expression, or null (the default) for none: a row is shown only when it passes it, the
@@ -24,6 +30,10 @@ public partial class KumikoDataGrid
     /// applied with <see cref="ApplyLayoutState(KumikoLayoutState)"/>). Two-way. To change the expression, assign a new tree (or a
     /// changed <see cref="KumikoFilterExpression.Clone"/>).
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// A <see cref="RemoteSource"/> or <see cref="VirtualSource"/> is set that does not take an expression
+    /// (<see cref="KumikoUI.Core.Data.KumikoRemoteCapabilities.FilterExpression"/>).
+    /// </exception>
     public KumikoFilterExpression? FilterExpression
     {
         get => (KumikoFilterExpression?)GetValue(FilterExpressionProperty);
@@ -43,14 +53,17 @@ public partial class KumikoDataGrid
         _dataSource.SetFilterExpression(expression);
     }
 
+    private void SyncFilterExpression()
+    {
+        if (ReferenceEquals(FilterExpression, _dataSource.FilterExpression)) return;
+        _syncingFilterExpression = true;
+        try { FilterExpression = _dataSource.FilterExpression; }
+        finally { _syncingFilterExpression = false; }
+    }
+
     private void OnDataSourceFilterExpressionChanged(object? sender, KumikoFilterExpressionChangedEventArgs e)
     {
-        if (!ReferenceEquals(FilterExpression, _dataSource.FilterExpression))
-        {
-            _syncingFilterExpression = true;
-            try { FilterExpression = _dataSource.FilterExpression; }
-            finally { _syncingFilterExpression = false; }
-        }
+        SyncFilterExpression();
         FilterExpressionChanged?.Invoke(this, e);
     }
 }

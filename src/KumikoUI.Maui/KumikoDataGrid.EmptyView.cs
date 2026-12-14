@@ -69,8 +69,8 @@ public partial class KumikoDataGrid
         });
 
     /// <summary>
-    /// Draws the empty view instead of the built-in centered text. It gets the data area, the reason there are no rows
-    /// and the text the built-in view would draw, and must not allocate per frame. Null (the default) draws the text.
+    /// Draws the empty view instead of the built-in centered text. It gets a <see cref="KumikoEmptyViewContext"/> and must not
+    /// allocate per frame. Null (the default) draws the text.
     /// </summary>
     public IKumikoEmptyViewRenderer? EmptyViewRenderer
     {
@@ -79,12 +79,12 @@ public partial class KumikoDataGrid
     }
 
     /// <summary>The empty text a screen reader hears in place of the size of the grid while the view has no rows, else null.</summary>
-    private string? GetEmptyViewHint() => EmptyViewState.CurrentText(_dataSource, _style, EmptyViewText, _renderer.IsBusy);
+    private string? GetEmptyViewHint() => EmptyViewState.CurrentText(_dataSource, _style, EmptyViewText, _renderer.IsBusy, EmptyViewRenderer);
 
     /// <summary>After a structural view change: announces the empty text once when a filter or search just emptied the view.</summary>
     private void AnnounceEmptyView()
     {
-        if (_emptyViewAnnouncer.Observe(_dataSource, _style, EmptyViewText, _renderer.IsBusy) is { } text)
+        if (_emptyViewAnnouncer.Observe(_dataSource, _style, EmptyViewText, _renderer.IsBusy, EmptyViewRenderer) is { } text)
             Announce(text);
     }
 }

@@ -13,7 +13,7 @@ public partial class KumikoSource
 
     /// <summary>The message of the exception for a filter that only the grid could evaluate.</summary>
     internal const string PredicateVirtualMessage =
-        "A filter predicate or a filter expression cannot be sent to a virtual source: use column filters (SetColumnFilter).";
+        "A filter predicate cannot be sent to a virtual source: use column filters (SetColumnFilter).";
 
     private VirtualRowCache? _virtual;
     private KumikoVirtualizationOptions? _virtualization;
@@ -44,7 +44,8 @@ public partial class KumikoSource
     /// </summary>
     /// <remarks>
     /// The grid holds only part of the table, so a sort or a column filter is sent to the source, which clears the loaded
-    /// rows, the selection and the current cell; grouping is off and the grid-wide search finds nothing; every row has
+    /// rows, the selection and the current cell; grouping is off and the grid-wide search hides rows only when the
+    /// server takes it (<see cref="KumikoRemoteCapabilities.Search"/>); every row has
     /// <see cref="KumikoStyle.RowHeight"/>. The selection holds loaded rows only: select all selects those, and a selected
     /// row that was dropped and loaded again is selected with its new item. Table summaries show the values of a
     /// <see cref="KumikoRemoteVirtualSource"/> whose server computes them and are empty otherwise.
@@ -72,7 +73,8 @@ public partial class KumikoSource
     /// </remarks>
     /// <exception cref="InvalidOperationException">
     /// Paging is on, or an <see cref="IncrementalSource"/> or a <see cref="RemoteSource"/> is set: they exclude each other. Or
-    /// a filter predicate or a filter expression is set, which cannot be sent.
+    /// a filter predicate is set, which cannot be sent, or a filter expression, which only a
+    /// <see cref="KumikoRemoteVirtualSource"/> over a server with <see cref="KumikoRemoteCapabilities.FilterExpression"/> takes.
     /// </exception>
     public IKumikoVirtualSource? VirtualSource
     {
@@ -86,8 +88,9 @@ public partial class KumikoSource
             {
                 if (IsPagingActive || _incremental?.ExplicitSource != null || IsRemoteActive)
                     throw new InvalidOperationException(ExclusiveVirtualMessage);
-                if (_filterPredicate != null || _filterExpression != null)
-                    throw new InvalidOperationException(PredicateVirtualMessage);
+                if (_filterPredicate != null) throw new InvalidOperationException(PredicateVirtualMessage);
+                if (_filterExpression != null && !CapabilitiesOf(value).HasFlag(KumikoRemoteCapabilities.FilterExpression))
+                    throw new InvalidOperationException(ExpressionRemoteMessage);
                 if (_tree != null) throw new InvalidOperationException(TreeRemoteMessage);
             }
             var rows = _virtual ??= new VirtualRowCache(this, Virtualization);
@@ -151,11 +154,14 @@ public partial class KumikoSource
 
     internal void NotifyVirtualLoading() => VirtualLoadingChanged?.Invoke();
 
-    /// <summary>The query a virtual source gets: the sort and the filters; grouping is off.</summary>
+    /// <summary>The query a virtual source gets: the sort, the filters and what else its server takes; grouping is off.</summary>
     internal KumikoQuery GetVirtualQuery()
     {
-        var query = GetQuery();
-        return query.Groups.Count == 0 ? query : new KumikoQuery(query.Sorts, query.Filters, null);
+        var query = GetServerQuery();
+        return query.Groups.Count == 0 ? query : new KumikoQuery(query.Sorts, query.Filters, null)
+        {
+            FilterExpression = query.FilterExpression, SearchText = query.SearchText, PropertyNames = query.PropertyNames,
+        };
     }
 
     /// <summary>Whether the remote or virtual source can list the values of a column.</summary>
@@ -174,11 +180,22 @@ public partial class KumikoSource
     };
 
     /// <summary>The values of <paramref name="column"/> the server lists, under the other columns' filters.</summary>
-    internal Task<IReadOnlyList<string>> GetServerDistinctValuesAsync(KumikoColumn column) =>
+    internal async Task<KumikoDistinctValuesResult> GetServerDistinctValuesAsync(KumikoColumn column) =>
         VirtualDistinctValues is { } values
-            ? values.GetDistinctValuesAsync(KumikoQuery.PropertyNameOf(column), GetVirtualQuery().WithoutFilterOf(column),
-                CancellationToken.None)
-            : Remote.GetDistinctValuesAsync(column);
+            ? WithTexts(column, await values.GetDistinctValuesAsync(KumikoQuery.PropertyNameOf(column),
+                GetVirtualQuery().WithoutFilterOf(column), CancellationToken.None))
+            : await Remote.GetDistinctValuesAsync(column);
+
+    /// <summary>A server's values with the text the grid shows for each, which its filter compares.</summary>
+    internal KumikoDistinctValuesResult WithTexts(KumikoColumn column, KumikoDistinctValuesResult result)
+    {
+        if (result.Values.All(static v => v.Text != null)) return result;
+        return new KumikoDistinctValuesResult(result.Values
+            .Select(v => v.Text != null ? v : v with { Text = FormatCellValue(v.Value, column) }).ToArray())
+        {
+            IsTruncated = result.IsTruncated,
+        };
+    }
 
     /// <summary>The next row at or after <paramref name="row"/> worth asking for an item: skips unloaded pages at once.</summary>
     internal int NextLoadedRow(int row) => _view.Virtual is { } rows ? rows.NextLoadedRow(row) : row;

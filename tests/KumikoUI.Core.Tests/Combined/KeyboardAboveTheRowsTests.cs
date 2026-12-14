@@ -122,7 +122,7 @@ public class KeyboardAboveTheRowsTests
     {
         var g = Grid(3, KumikoNewRowPosition.Top);
         g.Style.FilterPanelVisibility = KumikoFilterPanelVisibility.WhenFiltered;
-        g.Edit.RowEditMode = KumikoRowEditMode.Row;
+        g.Edit.EditCommitUnit = KumikoEditCommitUnit.Row;
         g.Source.SetColumnFilter(g.City, new FilterDescription(g.City) { SelectedValues = new HashSet<string> { "Oslo" } });
         g.Render();
         g.Select(0, 0);
@@ -144,7 +144,7 @@ public class KeyboardAboveTheRowsTests
         var g = new InputGrid(4);
         g.Selection.FollowRowEdits(g.Edit);
         g.Selection.Unit = KumikoSelectionUnit.Cell;
-        g.Edit.RowEditMode = KumikoRowEditMode.Row;
+        g.Edit.EditCommitUnit = KumikoEditCommitUnit.Row;
         g.Select(1, 0);
         g.Type('x');
         Click(150, 1);

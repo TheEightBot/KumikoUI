@@ -264,6 +264,7 @@ internal static class KumikoStringsFr
         RowLoading = "Chargement",
         AnnounceLoading = "Chargement",
         FilterLoadedValuesOnly = "Valeurs des lignes chargées uniquement",
+        FilterValuesTruncated = "Toutes les valeurs ne sont pas listées",
         AnnouncePageChanged = "Page {0} sur {1}, lignes {2} à {3}.",
         AnnouncePageChangedUnknownTotal = "Page {0}, lignes {1} à {2}.",
 

@@ -61,12 +61,12 @@ public class CellSelectionRenderTests
     public void AWholeRow_IsFilledAsARow_OnlyInTheRowOrCellUnit()
     {
         var h = Grid(KumikoSelectionUnit.RowOrCell);
-        h.Selection.SelectRows(1, 1, add: false);
+        h.Selection.SelectRows(1, 1);
         h.Selection.AddRange(new KumikoCellRange(3, 3, 0, 0));
         Assert.Equal(new[] { new KumikoRect(0, 76, 600, 36), new KumikoRect(0, 148, 150, 36) }, Fills(h, h.Render()));
 
         h.Selection.Unit = KumikoSelectionUnit.Cell;
-        h.Selection.SelectRows(1, 1, add: false);
+        h.Selection.SelectRows(1, 1);
         Assert.Equal(new[] { 150f, 100f, 150f, 150f }, Fills(h, h.Render()).Select(r => r.Width));
     }
 
@@ -117,7 +117,7 @@ public class CellSelectionRenderTests
         var h = Grid();
         h.Selection.CanSelectItem = item => ((RenderHarness.Person)item).Name != "P02";
         h.Source.AddGroupDescription(new GroupDescription("City"));
-        h.Selection.SelectColumns(0, 0, add: false);
+        h.Selection.SelectDisplayColumns(0, 0);
 
         // The grouping panel (40 px) is above the header
         var rows = Fills(h, h.Render()).Select(r => (int)((r.Y - 80) / 36)).ToList();
@@ -151,7 +151,7 @@ public class CellSelectionRenderTests
             g.Column("Salary").FreezeMode = ColumnFreezeMode.Right;
             g.Source.FrozenRowCount = 1;
         });
-        h.Selection.SelectRows(4, 6, add: false);
+        h.Selection.SelectRows(4, 6);
         for (int row = 0; row < 18; row += 3) h.Selection.AddRange(new KumikoCellRange(row, row, row % 4, 3));
         h.Selection.AddRange(new KumikoCellRange(0, 12, 0, 2));
 

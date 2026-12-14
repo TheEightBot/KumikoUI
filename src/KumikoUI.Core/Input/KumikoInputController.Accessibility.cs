@@ -212,7 +212,7 @@ public sealed partial class KumikoInputController
         if (col.ColumnType == KumikoColumnType.Selection)
         {
             if (!selection.HasCheckAll || !CommitEditBeforeViewChange(source, selection) || !selection.ToggleCheckAll()) return false;
-            CheckAllToggled?.Invoke(this, selection.CheckAllState == true);
+            CheckAllToggled?.Invoke(this, new KumikoCheckAllToggledEventArgs(selection.CheckAllState == true));
             Redraw();
             return true;
         }

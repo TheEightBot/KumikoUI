@@ -113,7 +113,7 @@ public enum KumikoKeyCommand
     /// </summary>
     Redo,
     /// <summary>
-    /// Commits the open cell and the row edit (<see cref="Editing.KumikoRowEditMode.Row"/>) or the item being added;
+    /// Commits the open cell and the row edit (<see cref="Editing.KumikoEditCommitUnit.Row"/>) or the item being added;
     /// without one it is <see cref="Activate"/>. Works while a cell is edited.
     /// </summary>
     CommitRow,

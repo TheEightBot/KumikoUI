@@ -283,7 +283,7 @@ public sealed partial class KumikoHierarchySource : IDisposable
         for (var a = node.Parent; a is not null; a = a.Parent)
             ancestors.Push(a);
         while (ancestors.TryPop(out var ancestor))
-            SetExpanded(ancestor.Item, true);
+            SetExpanded(ancestor.DataItem, true);
         return node.RowIndex >= 0;
     }
 
@@ -453,7 +453,7 @@ public sealed partial class KumikoHierarchySource : IDisposable
         }
 
         bool ownerWasVisible = owner?.IsVisible ?? true;
-        var children = owner is null ? _itemsSource : binding.GetChildren(owner.Item);
+        var children = owner is null ? _itemsSource : binding.GetChildren(owner.DataItem);
         var oldChildren = owner is null ? _allRoots : owner.AllChildren;
         var reuse = new Dictionary<object, KumikoHierarchyNode>(_binding.KeyComparer);
         if (oldChildren is not null)

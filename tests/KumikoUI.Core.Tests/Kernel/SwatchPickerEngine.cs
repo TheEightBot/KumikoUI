@@ -32,7 +32,7 @@ internal sealed class SwatchPickerEngine : IKumikoControlEngine
     public PopupManager Popups { get; } = new();
     public DrawnFocusManager Focus { get; } = new();
     public KumikoPointerFeedback<int> Feedback { get; } = new(-1); // 0 left button, 1 right button
-    public KumikoTransition Fade { get; } = new(100f);
+    public KumikoTransition Fade { get; } = new(TimeSpan.FromMilliseconds(100));
     public SwatchButton Left { get; }
     public SwatchButton Right { get; }
     public SwatchPopup? OpenPopup { get; private set; }

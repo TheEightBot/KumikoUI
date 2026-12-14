@@ -215,7 +215,7 @@ public sealed partial class KumikoSelectionModel
         {
             int last = Source.RowCount - 1, top = Math.Clamp(Math.Min(fromRow, toRow), 0, Math.Max(0, last));
             if (Mode == KumikoSelectionMode.Single) top = Math.Clamp(toRow, 0, Math.Max(0, last));
-            if (last >= 0) SelectRows(top, Mode == KumikoSelectionMode.Single ? top : Math.Clamp(Math.Max(fromRow, toRow), 0, last), add: true);
+            if (last >= 0) SelectRows(top, Mode == KumikoSelectionMode.Single ? top : Math.Clamp(Math.Max(fromRow, toRow), 0, last), KumikoSelectionOperation.Add);
             return;
         }
         if (Mode == KumikoSelectionMode.Single)
@@ -483,7 +483,7 @@ public sealed partial class KumikoSelectionModel
         }
         if (SelectsCells) FollowCells(e);
         FollowCurrentCell(e);
-        if (SelectsCells) ReportCellChange(e);
+        if (SelectsCells) ReportCellChange(e: e);
     }
 
     private void FollowCurrentCell(KumikoViewChangedEventArgs e)
@@ -630,7 +630,7 @@ public sealed partial class KumikoSelectionModel
 
         Source.RowDetailsOrNull?.OnSelectionChanged(added, removed); // details that follow the selection (#341)
         SelectionChanged?.Invoke(this, new KumikoSelectionChangedEventArgs(
-            added, removed, _rows.Order().ToArray(), _currentCell));
+            added, removed, _rows.Order().ToArray(), _currentCell, reason ?? KumikoSelectionChangeReason.ViewChanged));
         return true;
     }
 }

@@ -10,12 +10,12 @@ public sealed class KumikoUnboundValueEventArgs : EventArgs
 
     /// <summary>Creates the event data.</summary>
     /// <param name="column">The column being read.</param>
-    /// <param name="item">The row item.</param>
+    /// <param name="dataItem">The row item.</param>
     /// <param name="error">Why the value could not be computed, or null when an unbound column simply has no value yet.</param>
-    public KumikoUnboundValueEventArgs(KumikoColumn column, object item, string? error)
+    public KumikoUnboundValueEventArgs(KumikoColumn column, object dataItem, string? error)
     {
         Column = column;
-        Item = item;
+        DataItem = dataItem;
         Error = error;
     }
 
@@ -23,7 +23,7 @@ public sealed class KumikoUnboundValueEventArgs : EventArgs
     public KumikoColumn Column { get; }
 
     /// <summary>The row item.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
 
     /// <summary>
     /// Why the value could not be computed: the evaluation error of an <see cref="KumikoColumn.Expression"/> (an

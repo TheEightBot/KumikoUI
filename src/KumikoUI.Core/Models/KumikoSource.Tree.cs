@@ -136,7 +136,7 @@ public partial class KumikoSource : IHierarchyHost
         if (_tree == null || key is GroupRowKey || _tree.FindNode(key) is not { IsVisible: true } node) return null;
         while (node.Parent is { } parent)
         {
-            if (parent.RowIndex >= 0) return parent.Item;
+            if (parent.RowIndex >= 0) return parent.DataItem;
             node = parent;
         }
         return null;
@@ -157,7 +157,7 @@ public partial class KumikoSource : IHierarchyHost
         bool raises = node.HasChildren;
         if (raises && (expanded ? TreeNodeExpanding : TreeNodeCollapsing) is { } changing)
         {
-            var args = new KumikoTreeNodeCancelEventArgs(node.Item, node.Level);
+            var args = new KumikoTreeNodeCancelEventArgs(node.DataItem, node.Level);
             changing(this, args);
             if (args.Cancel) return false;
             // The handler may have loaded the children or changed the tree.
@@ -167,20 +167,20 @@ public partial class KumikoSource : IHierarchyHost
 
         if (!_treeAdopted)
         {
-            tree.SetExpanded(node.Item, expanded); // the rebuild that is due reads it
+            tree.SetExpanded(node.DataItem, expanded); // the rebuild that is due reads it
             RequestRebuild();
         }
         else
         {
             int row = node.RowIndex;
             int before = tree.Rows.Count;
-            tree.SetExpanded(node.Item, expanded);
+            tree.SetExpanded(node.DataItem, expanded);
             MirrorTreeToggle(row + 1, tree.Rows.Count - before);
         }
 
         TreeExpansionChanged?.Invoke(this, EventArgs.Empty);
         if (raises)
-            (expanded ? TreeNodeExpanded : TreeNodeCollapsed)?.Invoke(this, new KumikoTreeNodeEventArgs(node.Item, node.Level));
+            (expanded ? TreeNodeExpanded : TreeNodeCollapsed)?.Invoke(this, new KumikoTreeNodeEventArgs(node.DataItem, node.Level));
         return true;
     }
 
@@ -214,10 +214,10 @@ public partial class KumikoSource : IHierarchyHost
     {
         if (FindTreeNode(item) is not { IsVisible: true } node) return -1;
         var ancestors = new Stack<object>();
-        for (var a = node.Parent; a != null; a = a.Parent) ancestors.Push(a.Item);
+        for (var a = node.Parent; a != null; a = a.Parent) ancestors.Push(a.DataItem);
         while (ancestors.TryPop(out var ancestor))
             if (!SetTreeNodeExpanded(ancestor, true)) return -1;
-        return IndexOfItem(node.Item);
+        return IndexOfItem(node.DataItem);
     }
 
     /// <summary>Drop the hierarchy and stop observing its collections.</summary>
@@ -259,7 +259,7 @@ public partial class KumikoSource : IHierarchyHost
     /// <summary>Whether anything can hide a row: the predicate, a column filter, the search (in filter mode) or the filter expression.</summary>
     private bool HasRowFilter =>
         _filterPredicate != null || _columns.Any(c => c.ActiveFilter is { IsActive: true }) ||
-        _searchFiltersRows && _searchText.Length > 0 || CaptureFilterExpression(_comparer) != null;
+        SearchHidesLocalRows || CaptureFilterExpression(_comparer) != null;
 
     private KumikoHierarchySource.HostedBuild? CaptureTreeBuild(bool forWorker)
     {

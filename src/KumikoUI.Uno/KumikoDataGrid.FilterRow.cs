@@ -40,17 +40,17 @@ public partial class KumikoDataGrid
     /// <summary>Identifies the <see cref="FilterRowDelay"/> dependency property.</summary>
     public static readonly DependencyProperty FilterRowDelayProperty =
         DependencyProperty.Register(
-            nameof(FilterRowDelay), typeof(int), typeof(KumikoDataGrid),
+            nameof(FilterRowDelay), typeof(TimeSpan), typeof(KumikoDataGrid),
             new PropertyMetadata(KumikoInputController.DefaultFilterRowDelay,
-                (d, e) => ((KumikoDataGrid)d)._inputController.FilterRowDelay = (int)e.NewValue));
+                (d, e) => ((KumikoDataGrid)d)._inputController.FilterRowDelay = (TimeSpan)e.NewValue));
 
     /// <summary>
-    /// How long the filter row waits after the last keystroke before it filters the rows, in milliseconds; Enter filters
-    /// at once. 0 filters on every keystroke. Default: 300.
+    /// How long the filter row waits after the last keystroke before it filters the rows; Enter filters at once.
+    /// <see cref="TimeSpan.Zero"/> filters on every keystroke. Default: 300 ms. In XAML: <c>0:0:0.3</c>.
     /// </summary>
-    public int FilterRowDelay
+    public TimeSpan FilterRowDelay
     {
-        get => (int)GetValue(FilterRowDelayProperty);
+        get => (TimeSpan)GetValue(FilterRowDelayProperty);
         set => SetValue(FilterRowDelayProperty, value);
     }
 }

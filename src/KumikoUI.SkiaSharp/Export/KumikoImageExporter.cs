@@ -24,7 +24,8 @@ namespace KumikoUI.SkiaSharp.Export;
 /// control's frame loop. Images in <c>Image</c> columns come from the resolver passed in; one that has not finished
 /// loading draws its placeholder (the export does not wait for it). Selection is left out unless
 /// <see cref="KumikoImageExportOptions.IncludeSelection"/> is set. Exporting changes nothing in the grid: no selection,
-/// focus, scroll position or data, and nothing a screen reader would announce.
+/// focus, scroll position or data, and nothing a screen reader would announce. It starts no load either: rows of a
+/// remote or virtual source that are not there yet are drawn as their placeholders.
 /// </para>
 /// <para>
 /// While the rows are paged the image has those of the current page. The bands around the rows are in the image when the grid shows them: header bands, filter row, new-item row, filter
@@ -115,7 +116,8 @@ public static class KumikoImageExporter
         // Only for its rule: the cells it locks have the style for them (KumikoStyle.ReadOnlyCellStyle, #358)
         var edit = options.CellReadOnlyResolver is { } locked ? new EditSession { CellReadOnlyResolver = locked } : null;
         using var cache = new SkiaResourceCache();
-        using var renderer = new KumikoRenderer { ImageResolver = images };
+        using var renderer = new KumikoRenderer { ImageResolver = images, IsExport = true };
+        if (options.Renderer is { } settings) renderer.CopySettingsFrom(settings);
         var plan = Plan(source, style, options, cache, renderer, selection, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
 

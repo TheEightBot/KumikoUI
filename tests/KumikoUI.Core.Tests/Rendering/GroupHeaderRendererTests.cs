@@ -33,7 +33,7 @@ public class GroupHeaderRendererTests
         {
             Calls.Add(new Seen
             {
-                Bounds = context.Bounds, RowBounds = context.RowBounds, Row = context.Row,
+                Bounds = context.Bounds, RowBounds = context.RowBounds, Row = context.RowIndex,
                 Level = context.Group.Level, IsPinned = context.IsPinned, IsExpanded = context.Group.IsExpanded,
                 Title = context.Title, CountText = context.CountText, CaptionText = context.CaptionText,
                 Description = context.Description, CaptionSum = context.Group.GetCaptionValue("Salary", SummaryType.Sum),

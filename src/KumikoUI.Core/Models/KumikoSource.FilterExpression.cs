@@ -35,23 +35,32 @@ public partial class KumikoSource
     /// generated from the items) are picked up; a condition whose key matches no column is inactive. Unlike the
     /// filter popup, the expression is not limited to columns that allow filtering. While it has conditions, a change
     /// of an item property that a referenced column reads rebuilds the view. It is saved in
-    /// <see cref="KumikoLayoutState.FilterExpression"/>.
+    /// <see cref="KumikoLayoutState.FilterExpression"/>. With a <see cref="RemoteSource"/> or
+    /// <see cref="VirtualSource"/> the server filters by it (<see cref="Data.KumikoQuery.FilterExpression"/>).
     /// </remarks>
     /// <param name="expression">The root of the tree, or null to clear it.</param>
     /// <exception cref="ArgumentException">The tree is deeper than <see cref="KumikoFilterExpression.MaxDepth"/>, or contains itself.</exception>
     /// <exception cref="InvalidOperationException">
-    /// Called from a thread other than the source's, or a <see cref="VirtualSource"/> is set, which the tree cannot be sent to.
+    /// Called from a thread other than the source's, or a <see cref="RemoteSource"/> or <see cref="VirtualSource"/> is set
+    /// whose server lacks <see cref="Data.KumikoRemoteCapabilities.FilterExpression"/>.
     /// </exception>
     public void SetFilterExpression(KumikoFilterExpression? expression)
     {
         VerifyAccess();
         if (expression == null && _filterExpression == null) return;
-        if (expression != null && IsVirtualActive) throw new InvalidOperationException(PredicateVirtualMessage); // #360
+        if (expression != null) VerifyTakesFilterExpression();
         var copy = expression?.CloneReadOnly();
         var old = StoreFilterExpression(copy);
-        _paging?.OnQueryChanging(serverQuery: false);
+        _paging?.OnQueryChanging(serverQuery: true);
         RequestRebuild();
         FilterExpressionChanged?.Invoke(this, new KumikoFilterExpressionChangedEventArgs(old, copy));
+        NoteQueryChanged(Data.KumikoQueryChanges.FilterExpression);
+    }
+
+    /// <exception cref="InvalidOperationException">The rows come from a server that takes no expression.</exception>
+    internal void VerifyTakesFilterExpression()
+    {
+        if (!TakesFilterExpression) throw new InvalidOperationException(ExpressionRemoteMessage);
     }
 
     /// <summary>Store a read-only tree (or null) and the keys it names; returns the tree it replaced.</summary>
@@ -96,7 +105,7 @@ public partial class KumikoSource
     /// <summary>Whether a change of <paramref name="propName"/> on an item hides or shows rows through the expression.</summary>
     private bool FilterExpressionReadsProperty(string propName)
     {
-        if (_filterExpressionKeys.Count == 0) return false;
+        if (_filterExpressionKeys.Count == 0 || ServerCapabilities != null) return false; // a server's rows stay until it is asked again
         foreach (var col in _columns)
         {
             if (!_filterExpressionKeys.Contains(col.LayoutKey)) continue;
@@ -129,7 +138,7 @@ public partial class KumikoSource
     /// </summary>
     private FilterExpressionSpec? CaptureFilterExpression(KumikoComparer comparer, bool forWorker = false)
     {
-        if (_filterExpression == null || !IsFilterExpressionActive) return null;
+        if (_filterExpression == null || ServerCapabilities != null || !IsFilterExpressionActive) return null; // else the server filters
         var byKey = new Dictionary<string, KumikoColumn>(StringComparer.Ordinal);
         foreach (var column in _columns)
         {

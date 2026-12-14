@@ -44,7 +44,7 @@ public sealed class KumikoFieldListRowDetails : IKumikoRowDetailsRenderer
     public float Measure(IDrawingContext ctx, in KumikoRowDetailsContext context) => Layout(ctx, in context, draw: false);
 
     /// <inheritdoc />
-    public void Draw(IDrawingContext ctx, in KumikoRowDetailsContext context) => Layout(ctx, in context, draw: true);
+    public void Render(IDrawingContext ctx, in KumikoRowDetailsContext context) => Layout(ctx, in context, draw: true);
 
     /// <inheritdoc />
     public string? GetAccessibleText(in KumikoRowDetailsContext context)
@@ -69,8 +69,8 @@ public sealed class KumikoFieldListRowDetails : IKumikoRowDetailsRenderer
         // The cached text follows changes of the source's own columns only
         var own = context.Source.Columns;
         for (int i = 0; i < own.Count; i++)
-            if (ReferenceEquals(own[i], column)) return context.Source.GetCachedCellText(context.Row, context.Item, column, out _);
-        return context.Source.GetCellDisplayText(context.Row, column);
+            if (ReferenceEquals(own[i], column)) return context.Source.GetCachedCellText(context.RowIndex, context.DataItem, column, out _);
+        return context.Source.GetCellDisplayText(context.RowIndex, column);
     }
 
     /// <summary>Places the fields line by line, drawing them when asked to; returns the height of the panel.</summary>

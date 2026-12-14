@@ -30,7 +30,7 @@ public sealed partial class EditSession
     {
         var skipped = new List<KumikoUndoSkippedChange>();
         var allowed = new List<KumikoCellChange>(step.Changes.Length);
-        var present = source.FindSourceItems(step.Changes.Select(change => change.Item));
+        var present = source.FindSourceItems(step.Changes.Select(change => change.DataItem));
         foreach (var recorded in step.Changes)
         {
             var change = redo ? recorded : recorded with { OldValue = recorded.NewValue, NewValue = recorded.OldValue };
@@ -47,7 +47,7 @@ public sealed partial class EditSession
         {
             foreach (var change in allowed)
             {
-                if (source.TrySetItemValue(change.Item, change.Column, change.NewValue, out _)) written.Add(change);
+                if (source.TrySetItemValue(change.DataItem, change.Column, change.NewValue, out _)) written.Add(change);
                 else skipped.Add(new KumikoUndoSkippedChange(change, KumikoUndoSkipReason.Refused));
             }
             if (redo)
@@ -56,8 +56,8 @@ public sealed partial class EditSession
                 for (int i = written.Count - 1; i >= 0; i--)
                 {
                     var change = written[i];
-                    if (ValidateItem(change.Item, change.Column) is not { IsValid: false }) continue;
-                    source.TrySetItemValue(change.Item, change.Column, change.OldValue, out _);
+                    if (ValidateItem(change.DataItem, change.Column) is not { IsValid: false }) continue;
+                    source.TrySetItemValue(change.DataItem, change.Column, change.OldValue, out _);
                     written.RemoveAt(i);
                     skipped.Add(new KumikoUndoSkippedChange(change, KumikoUndoSkipReason.Refused));
                 }
@@ -66,20 +66,20 @@ public sealed partial class EditSession
         if (!redo) written.Reverse();
         // What the items hold now: a setter may round, or depend on the cells written after it
         for (int i = 0; i < written.Count; i++)
-            written[i] = written[i] with { NewValue = KumikoSource.ReadItemValue(written[i].Item, written[i].Column) };
+            written[i] = written[i] with { NewValue = KumikoSource.ReadItemValue(written[i].DataItem, written[i].Column) };
         return (written.ToArray(), skipped.ToArray());
     }
 
     private KumikoUndoSkipReason? WhyNotApplied(KumikoSource source, KumikoCellChange change, HashSet<object> present, bool validate)
     {
-        if (!present.Contains(change.Item)) return KumikoUndoSkipReason.ItemRemoved;
+        if (!present.Contains(change.DataItem)) return KumikoUndoSkipReason.ItemRemoved;
         int column = IndexOfColumn(source, change.Column);
         if (column < 0) return KumikoUndoSkipReason.ColumnRemoved;
-        if (IsCellReadOnly(change.Item, change.Column)) return KumikoUndoSkipReason.ReadOnly;
-        if (!Equals(KumikoSource.ReadItemValue(change.Item, change.Column), change.OldValue)) return KumikoUndoSkipReason.ValueChanged;
+        if (IsCellReadOnly(change.DataItem, change.Column)) return KumikoUndoSkipReason.ReadOnly;
+        if (!Equals(KumikoSource.ReadItemValue(change.DataItem, change.Column), change.OldValue)) return KumikoUndoSkipReason.ValueChanged;
         if (!validate) return null;
-        if (CellValidator?.Invoke(source.IndexOfItem(change.Item), column, change.NewValue) is { IsValid: false } ||
-            ValidateAnnotations(change.Item, change.Column, change.NewValue, source.Strings) is { IsValid: false })
+        if (CellValidator?.Invoke(source.IndexOfItem(change.DataItem), column, change.NewValue) is { IsValid: false } ||
+            ValidateAnnotations(change.DataItem, change.Column, change.NewValue, source.Strings) is { IsValid: false })
             return KumikoUndoSkipReason.Refused;
         return null;
     }
@@ -90,9 +90,9 @@ public sealed partial class EditSession
         if (changes.Length > 0)
         {
             var first = changes[0];
-            int row = source.IndexOfItem(first.Item);
+            int row = source.IndexOfItem(first.DataItem);
             // Not while a background rebuild is pending: expanding would do it here, on the UI thread
-            if (row < 0 && source.GroupDescriptions.Count > 0 && !source.IsViewUpdatePending) row = source.ExpandToItem(first.Item);
+            if (row < 0 && source.GroupDescriptions.Count > 0 && !source.IsViewUpdatePending) row = source.ExpandToItem(first.DataItem);
             int column = IndexOfColumn(source, first.Column);
             if (row >= 0 && column >= 0) RowSelection?.SetCurrentCell(row, column);
             NeedsRedraw?.Invoke(this, EventArgs.Empty);
@@ -102,9 +102,9 @@ public sealed partial class EditSession
         foreach (var change in changes)
         {
             CellValueChanged?.Invoke(this, new CellValueChangedEventArgs(
-                source.IndexOfItem(change.Item), IndexOfColumn(source, change.Column), change.Column, change.OldValue, change.NewValue)
+                source.IndexOfItem(change.DataItem), IndexOfColumn(source, change.Column), change.Column, change.OldValue, change.NewValue)
             {
-                Item = change.Item,
+                DataItem = change.DataItem,
             });
         }
     }

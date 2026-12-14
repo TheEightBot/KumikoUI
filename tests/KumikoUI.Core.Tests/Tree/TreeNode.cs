@@ -72,11 +72,11 @@ internal static class TreeTestSource
         for (int row = 0; row < source.RowCount; row++)
         {
             var node = source.GetTreeNode(row)!;
-            Assert.Same(source.GetItem(row), node.Item);
+            Assert.Same(source.GetItem(row), node.DataItem);
             Assert.Equal(row, node.RowIndex);
-            Assert.Equal(row, source.IndexOfItem(node.Item));
+            Assert.Equal(row, source.IndexOfItem(node.DataItem));
             Assert.False(source.IsNonDataRow(row));
-            parts.Add($"{node.Level}:{node.Item}{(node.HasChildren ? node.IsExpanded ? "+" : "-" : "")}{(node.IsMatch ? "" : "?")}");
+            parts.Add($"{node.Level}:{node.DataItem}{(node.HasChildren ? node.IsExpanded ? "+" : "-" : "")}{(node.IsMatch ? "" : "?")}");
         }
         return string.Join(" ", parts);
     }

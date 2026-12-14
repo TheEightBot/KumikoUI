@@ -220,19 +220,37 @@ public sealed partial class KumikoSelectionModel
     /// </summary>
     /// <param name="firstDisplayColumn">The first position in <see cref="KumikoSource.DisplayColumns"/>.</param>
     /// <param name="lastDisplayColumn">The last position, in either order.</param>
-    /// <param name="add"><c>true</c> keeps what is selected already.</param>
-    public void SelectColumns(int firstDisplayColumn, int lastDisplayColumn, bool add) =>
-        AddOrReplaceRange(KumikoCellRange.EntireColumns(firstDisplayColumn, lastDisplayColumn), add,
-            KumikoSelectionChangeReason.Programmatic);
+    /// <param name="operation">Whether what is selected already stays.</param>
+    public void SelectDisplayColumns(int firstDisplayColumn, int lastDisplayColumn,
+        KumikoSelectionOperation operation = KumikoSelectionOperation.Replace) =>
+        AddOrReplaceRange(KumikoCellRange.EntireDisplayColumns(firstDisplayColumn, lastDisplayColumn),
+            operation == KumikoSelectionOperation.Add, KumikoSelectionChangeReason.Programmatic);
+
+    /// <summary>
+    /// Select whole columns, as <see cref="SelectDisplayColumns"/> does: the two columns and those displayed between them.
+    /// Nothing happens when one of the two is hidden or is not a column of the grid.
+    /// </summary>
+    /// <param name="first">One end of the columns.</param>
+    /// <param name="last">The other end; the same column selects only that one.</param>
+    /// <param name="operation">Whether what is selected already stays.</param>
+    /// <exception cref="ArgumentNullException">A column is <c>null</c>.</exception>
+    public void SelectColumns(KumikoColumn first, KumikoColumn last,
+        KumikoSelectionOperation operation = KumikoSelectionOperation.Replace)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(last);
+        int from = Source.GetDisplayIndex(first), to = Source.GetDisplayIndex(last);
+        if (from >= 0 && to >= 0) SelectDisplayColumns(from, to, operation);
+    }
 
     /// <summary>
     /// Select whole rows: every column, also columns that are shown later. Group rows in between are skipped.
     /// </summary>
     /// <param name="fromRow">One end of the rows.</param>
     /// <param name="toRow">The other end.</param>
-    /// <param name="add"><c>true</c> keeps what is selected already.</param>
-    public void SelectRows(int fromRow, int toRow, bool add) =>
-        AddOrReplaceRange(KumikoCellRange.EntireRows(fromRow, toRow), add, KumikoSelectionChangeReason.Programmatic);
+    /// <param name="operation">Whether what is selected already stays.</param>
+    public void SelectRows(int fromRow, int toRow, KumikoSelectionOperation operation = KumikoSelectionOperation.Replace) =>
+        AddOrReplaceRange(KumikoCellRange.EntireRows(fromRow, toRow), operation == KumikoSelectionOperation.Add, KumikoSelectionChangeReason.Programmatic);
 
     private bool AddOrReplaceRange(KumikoCellRange range, bool add, KumikoSelectionChangeReason reason)
     {
@@ -267,7 +285,7 @@ public sealed partial class KumikoSelectionModel
     /// <param name="column">The index in <see cref="KumikoSource.Columns"/> that was clicked.</param>
     /// <param name="shift">Whether Shift is held.</param>
     /// <param name="command">Whether Ctrl (Cmd on Apple platforms) is held.</param>
-    public void HandleCellSelection(int row, int column, bool shift, bool command)
+    internal void HandleCellSelection(int row, int column, bool shift, bool command)
     {
         if (!SelectsCells)
         {
@@ -348,7 +366,7 @@ public sealed partial class KumikoSelectionModel
             // Shift+arrow on a whole column (row) takes more columns (rows), still whole
             var active = ranges[^1];
             if (active.SpansAllRows && !active.SpansAllColumns)
-                range = KumikoCellRange.EntireColumns(range.FirstDisplayColumn, range.LastDisplayColumn);
+                range = KumikoCellRange.EntireDisplayColumns(range.FirstDisplayColumn, range.LastDisplayColumn);
             else if (active.SpansAllColumns && !active.SpansAllRows)
                 range = KumikoCellRange.EntireRows(range.TopRow, range.BottomRow);
         }
@@ -415,10 +433,10 @@ public sealed partial class KumikoSelectionModel
         }
 
         var ranges = CurrentRanges;
-        var range = KumikoCellRange.EntireColumns(display, display);
+        var range = KumikoCellRange.EntireDisplayColumns(display, display);
         if (Mode == KumikoSelectionMode.Extended && shift && _anchorColumn != null && Source.GetDisplayIndex(_anchorColumn) is var from and >= 0)
         {
-            range = KumikoCellRange.EntireColumns(from, display);
+            range = KumikoCellRange.EntireDisplayColumns(from, display);
             bool replace = !command && _extendTarget != ExtendTarget.NewRange && ranges.Length > 0;
             ChangeRanges(KumikoSelectionChangeReason.Pointer, Append(replace ? ranges[..^1] : ranges, range),
                 ExtendTarget.ActiveRange);
@@ -441,7 +459,7 @@ public sealed partial class KumikoSelectionModel
         var ranges = CurrentRanges;
         var resolved = ranges.Length > 0 ? Resolve(ranges[^1]) : null;
         var range = resolved ?? RangeBetween(_currentCell, _currentCell);
-        range = columns ? KumikoCellRange.EntireColumns(range.FirstDisplayColumn, range.LastDisplayColumn)
+        range = columns ? KumikoCellRange.EntireDisplayColumns(range.FirstDisplayColumn, range.LastDisplayColumn)
             : KumikoCellRange.EntireRows(range.TopRow, range.BottomRow);
         if (resolved == null) SetAnchor(_currentCell.Row, _currentCell.Column);
         ChangeRanges(KumikoSelectionChangeReason.Keyboard, Append(ranges.Length > 0 ? ranges[..^1] : ranges, range),
@@ -468,7 +486,7 @@ public sealed partial class KumikoSelectionModel
     /// </summary>
     /// <param name="last"><c>true</c> for the last data row, <c>false</c> for the first.</param>
     /// <param name="shift">Whether Shift is held.</param>
-    public void NavigateToEdgeRow(bool last, bool shift)
+    internal void NavigateToEdgeRow(bool last, bool shift)
     {
         if (!_currentCell.IsValid) return;
         int row = last ? LastDataRow() : FirstDataRow();
@@ -481,7 +499,7 @@ public sealed partial class KumikoSelectionModel
     /// </summary>
     /// <param name="last"><c>true</c> for the last display column, <c>false</c> for the first.</param>
     /// <param name="shift">Whether Shift is held.</param>
-    public void NavigateToEdgeColumn(bool last, bool shift)
+    internal void NavigateToEdgeColumn(bool last, bool shift)
     {
         if (!_currentCell.IsValid) return;
         MoveToDisplayColumn(last ? Source.DisplayColumns.Count - 1 : 0, shift);

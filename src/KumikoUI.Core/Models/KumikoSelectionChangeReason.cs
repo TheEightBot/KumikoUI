@@ -1,6 +1,7 @@
 namespace KumikoUI.Core.Models;
 
-/// <summary>What asked for a selection change (<see cref="KumikoSelectionChangingEventArgs.Reason"/>).</summary>
+/// <summary>What asked for a selection change (<see cref="KumikoSelectionChangingEventArgs.Reason"/> and
+/// <see cref="KumikoSelectionChangedEventArgs.Reason"/>).</summary>
 public enum KumikoSelectionChangeReason
 {
     /// <summary>
@@ -23,4 +24,11 @@ public enum KumikoSelectionChangeReason
 
     /// <summary>The view model: a bound selected item, index or list (<see cref="KumikoSelectionBinder"/>).</summary>
     Binding,
+
+    /// <summary>
+    /// The selection follows the grid: selected rows or columns left the view or joined it, or another
+    /// <see cref="KumikoSelectionModel.Unit"/> or <see cref="KumikoSelectionModel.CanSelectItem"/> was set. Such a change
+    /// cannot be canceled, so only <see cref="KumikoSelectionModel.SelectionChanged"/> reports it.
+    /// </summary>
+    ViewChanged,
 }

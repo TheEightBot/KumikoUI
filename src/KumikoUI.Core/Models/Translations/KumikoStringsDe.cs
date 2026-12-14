@@ -265,6 +265,7 @@ internal static class KumikoStringsDe
         RowLoading = "Wird geladen",
         AnnounceLoading = "Wird geladen",
         FilterLoadedValuesOnly = "Nur Werte der geladenen Zeilen",
+        FilterValuesTruncated = "Nicht alle Werte sind aufgeführt",
         AnnouncePageChanged = "Seite {0} von {1}, Zeilen {2} bis {3}.",
         AnnouncePageChangedUnknownTotal = "Seite {0}, Zeilen {1} bis {2}.",
 

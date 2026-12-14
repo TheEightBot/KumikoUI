@@ -46,7 +46,7 @@ public partial class KumikoSource
     {
         get
         {
-            if (_filterPredicate != null || (_searchFiltersRows && _searchText.Length > 0)) return true;
+            if (_filterPredicate != null || SearchHidesRows) return true;
             if (IsFilterExpressionActive) return true; // #408
             for (int i = 0; i < _columns.Count; i++)
             {

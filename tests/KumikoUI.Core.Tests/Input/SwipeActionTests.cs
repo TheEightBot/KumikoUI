@@ -589,6 +589,7 @@ public class SwipeActionTests
         s.Touched(InputAction.Pressed, 60, s.RowY(2));
         s.Touched(InputAction.Released, 60, s.RowY(2));
         Assert.Single(s.Ended); // nothing more to close
+        Assert.Equal(-1, s.Ended[0].RowIndex); // the row is gone
         Assert.Equal(2, s.Grid.Selection.CurrentCell.Row); // the tap selects the row that moved up
     }
 
@@ -640,6 +641,7 @@ public class SwipeActionTests
         Assert.Same(s.Grid.Items[4], s.Swipe.Item);
         Assert.Equal(SwipePhase.Open, s.Swipe.Phase);
         Assert.Same(s.Grid.Items[2], Assert.Single(s.Ended).DataItem);
+        Assert.Equal(2, s.Ended[0].RowIndex);
     }
 
     [Fact]

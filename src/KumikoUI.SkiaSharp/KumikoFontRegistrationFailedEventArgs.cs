@@ -14,18 +14,18 @@ public sealed class KumikoFontRegistrationFailedEventArgs : EventArgs
     /// <summary>Creates the event data.</summary>
     /// <param name="family">The family name the font was to be registered under.</param>
     /// <param name="source">Where the font was to be read from, such as an <c>ms-appx:///</c> URI or a file name.</param>
-    /// <param name="exception">The exception that stopped the registration.</param>
+    /// <param name="error">The exception that stopped the registration.</param>
     /// <exception cref="ArgumentNullException">
-    /// Thrown when <paramref name="family"/>, <paramref name="source"/> or <paramref name="exception"/> is <c>null</c>.
+    /// Thrown when <paramref name="family"/>, <paramref name="source"/> or <paramref name="error"/> is <c>null</c>.
     /// </exception>
-    public KumikoFontRegistrationFailedEventArgs(string family, string source, Exception exception)
+    public KumikoFontRegistrationFailedEventArgs(string family, string source, Exception error)
     {
         ArgumentNullException.ThrowIfNull(family);
         ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(exception);
+        ArgumentNullException.ThrowIfNull(error);
         Family = family;
         Source = source;
-        Exception = exception;
+        Error = error;
     }
 
     /// <summary>Gets the family name the font was to be registered under.</summary>
@@ -35,5 +35,5 @@ public sealed class KumikoFontRegistrationFailedEventArgs : EventArgs
     public string Source { get; }
 
     /// <summary>Gets the exception that stopped the registration.</summary>
-    public Exception Exception { get; }
+    public Exception Error { get; }
 }

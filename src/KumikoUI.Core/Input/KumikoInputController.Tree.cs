@@ -32,8 +32,8 @@ public partial class KumikoInputController
 
         // The commit can have moved the row (a sort by the edited value)
         int rowsBefore = dataSource.RowCount;
-        if (!dataSource.SetTreeNodeExpanded(node.Item, wanted)) return false;
-        int anchor = dataSource.IndexOfItem(node.Item);
+        if (!dataSource.SetTreeNodeExpanded(node.DataItem, wanted)) return false;
+        int anchor = dataSource.IndexOfItem(node.DataItem);
         if (anchor >= 0 && CanAnimate(style)) _animations.StartGroupToggle(anchor, dataSource.RowCount - rowsBefore);
         Redraw();
         return true;
