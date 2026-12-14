@@ -1,0 +1,41 @@
+<Page x:Class="SampleApp.Uno.FavoritesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:kumiko="using:KumikoUI.Uno"
+      xmlns:core="using:KumikoUI.Core.Models"
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Padding="16,12,16,4" FontSize="13" TextWrapping="Wrap"
+                   Text="Pinned rows stay at the top or bottom whatever you sort, filter or scroll. Select a row and pin it, or drag a pinned row by its handle to reorder the favorites." />
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Padding="16,0,16,8" Spacing="8">
+            <Button Content="Pin to top" Command="{Binding PinToTopCommand}" />
+            <Button Content="Pin to bottom" Command="{Binding PinToBottomCommand}" />
+            <Button Content="Unpin" Command="{Binding UnpinCommand}" />
+            <CheckBox Content="Pin big moves" IsChecked="{Binding PinBigMoves, Mode=TwoWay}" />
+        </StackPanel>
+
+        <kumiko:KumikoDataGrid x:Name="kumiko"
+                               Grid.Row="2"
+                               ItemsSource="{Binding Quotes}"
+                               SelectedItem="{Binding SelectedQuote, Mode=TwoWay}"
+                               PinnedTopItems="{Binding Favorites}"
+                               PinnedBottomItems="{Binding Watched}"
+                               PinnedItemSelector="{Binding PinRule}"
+                               ShowRowDragHandle="True"
+                               HorizontalAlignment="Stretch"
+                               VerticalAlignment="Stretch">
+            <core:KumikoColumn Header="Symbol" PropertyName="Symbol" Width="{kumiko:KumikoFloat Value=130}" IsReadOnly="True" />
+            <core:KumikoColumn Header="Sector" PropertyName="Sector" Width="{kumiko:KumikoFloat Value=130}" IsReadOnly="True" />
+            <core:KumikoColumn Header="Price" PropertyName="Price" ColumnType="Numeric" Format="N2" Width="{kumiko:KumikoFloat Value=110}" IsReadOnly="True" />
+            <core:KumikoColumn Header="Change %" PropertyName="Change" ColumnType="Numeric" Format="N3" Width="{kumiko:KumikoFloat Value=110}" IsReadOnly="True" />
+        </kumiko:KumikoDataGrid>
+    </Grid>
+</Page>

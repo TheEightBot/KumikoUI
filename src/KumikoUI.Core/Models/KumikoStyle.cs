@@ -236,6 +236,20 @@ public sealed partial class KumikoStyle
     /// <summary>Background color for frozen row cells.</summary>
     public KumikoColor FrozenRowBackgroundColor { get; set => Set(ref field, value); } = new(250, 250, 250);
 
+    // ── Pinned rows (#356) ───────────────────────────────────────
+    /// <summary>
+    /// Background color of rows pinned to the top or bottom (<see cref="KumikoSource.Pin"/>), unless the row is selected,
+    /// current, an alternate row or colored by <see cref="RowStyleResolver"/>.
+    /// </summary>
+    public KumikoColor PinnedRowBackgroundColor { get; set => Set(ref field, value); } = new(250, 250, 250);
+    /// <summary>
+    /// Color of the line between pinned rows and frozen rows, and above rows pinned to the bottom. The line below all the
+    /// rows fixed at the top keeps <see cref="FrozenRowDividerColor"/>.
+    /// </summary>
+    public KumikoColor PinnedRowDividerColor { get; set => Set(ref field, value); } = new(180, 180, 180);
+    /// <summary>Width of the pinned row divider lines.</summary>
+    public float PinnedRowDividerWidth { get; set => Set(ref field, value); } = 2f;
+
     // ── Filter ───────────────────────────────────────────────
     /// <summary>Color of the filter icon in column headers.</summary>
     public KumikoColor FilterIconColor { get; set => Set(ref field, value); } = new(140, 140, 140);

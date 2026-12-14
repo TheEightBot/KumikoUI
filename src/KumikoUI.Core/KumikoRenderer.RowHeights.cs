@@ -42,8 +42,8 @@ public sealed partial class KumikoRenderer
         measurer.Begin(ctx, source, style);
         try
         {
-            int count = rows.Count;
-            int frozen = source.EffectiveFrozenRowCount;
+            int count = rows.Count - source.FixedBottomRowCount; // the rows fixed at the bottom are measured below (#356)
+            int frozen = source.FixedTopRowCount;
             bool exhausted = false;
 
             float offset = scroll.OffsetY;
@@ -56,9 +56,11 @@ public sealed partial class KumikoRenderer
             int anchor = Math.Clamp(rows.GetScrollRowAt(offset, style), frozen, Math.Max(frozen, count - 1));
             float anchorDelta = offset - rows.GetScrollTop(anchor, style);
 
-            // Frozen rows are always exact: they are measured whenever they are stale.
+            // Fixed rows are always on screen, so always exact: they are measured whenever they are stale.
             bool frozenChanged = false;
             for (int row = 0; row < frozen && !exhausted; row++)
+                frozenChanged |= measurer.Measure(row, ref exhausted);
+            for (int row = count; row < rows.Count && !exhausted; row++)
                 frozenChanged |= measurer.Measure(row, ref exhausted);
             if (frozenChanged && !targeted) offset = rows.GetScrollTop(anchor, style) + anchorDelta;
 

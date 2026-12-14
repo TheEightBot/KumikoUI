@@ -857,8 +857,34 @@ On a narrow screen the frozen columns can take too much of the width. When the c
 Pin the first rows so they stay visible while the rest scroll:
 
 ```xml
-<kumiko:KumikoDataGrid FrozenRowCount="2" />
+<kumiko:KumikoDataGrid FrozenRowCount="2" FrozenBottomRowCount="1" />
 ```
+
+`FrozenBottomRowCount` keeps the last rows at the bottom the same way. Both go by position, so other rows freeze when the sort or the filter changes, and both do nothing while the grid is grouped.
+
+### Pinned rows
+
+Pinning keeps the rows of chosen *items* at the top or bottom, whatever the sort, the filter and the scroll position: favorites, drafts, the rows being compared. Bind the lists from the view model:
+
+```xml
+<kumiko:KumikoDataGrid ItemsSource="{Binding Quotes}"
+                       PinnedTopItems="{Binding Favorites}"
+                       PinnedBottomItems="{Binding Watched}" />
+```
+
+or pin from code, for example in a button column's or a row menu item's command:
+
+```csharp
+kumiko.Pin(employee, KumikoPinPosition.Top);
+kumiko.Unpin(employee);
+```
+
+- **Lists.** The list order is the row order. An `ObservableCollection` is followed, and the grid writes `Pin`, `Unpin` and a dragged pinned row back to a list that can be changed. An item that is not in `ItemsSource` has no row until it is. Without bound lists, an item that leaves `ItemsSource` is unpinned; a bound list is yours and keeps it.
+- **By rule.** `PinnedItemSelector` returns `Top`, `Bottom` or `None` for items in neither list. It runs when the view is rebuilt and for an item that raises `PropertyChanged`, so it must be fast and free of side effects (it runs on a worker thread for large lists). Its rows come after the listed ones, in the order of the sort.
+- **Sort, filter, grouping.** The sort does not order listed rows. Filters do not hide pinned rows unless `FilterPinnedItems` is set. While grouping, pinned rows stand outside every group and do not count in group summaries. Table summaries cover the rows that pass the filters, pinned or not.
+- **Layout.** From top to bottom: header, top summaries, rows pinned to the top, frozen rows, the scrolling rows, frozen bottom rows, rows pinned to the bottom, a pinned footer. When the rows do not fill the grid, the bottom ones sit right after the others. Nothing limits how many rows you pin; pin fewer than fit.
+- **Drag.** With row drag on, a pinned row can be dragged among the rows pinned with it. A drop never pins or unpins.
+- **Events.** `PinnedItemsChanged` reports both lists and what was added and removed. `DataSource.GetPinPosition(item)` and `GetRowPinPosition(row)` say what is pinned.
 
 ---
 
@@ -2296,6 +2322,9 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `FrozenRowDividerColor` | `KumikoColor` | 180, 180, 180 | Divider below frozen rows |
 | `FrozenRowDividerWidth` | `float` | 2 | Width of that divider |
 | `FrozenRowBackgroundColor` | `KumikoColor` | 250, 250, 250 | Background of frozen rows |
+| `PinnedRowBackgroundColor` | `KumikoColor` | 250, 250, 250 | Background of [pinned rows](#pinned-rows) |
+| `PinnedRowDividerColor` | `KumikoColor` | 180, 180, 180 | Divider between pinned and frozen rows, and above rows pinned to the bottom |
+| `PinnedRowDividerWidth` | `float` | 2 | Width of that divider |
 
 | Filter | Type | Light | Meaning |
 |---|---|---|---|
@@ -2416,7 +2445,10 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `ClearSelectionOnEmptyAreaTap` | `bool` | true | A tap below the last row or right of the last column clears the selection. |
 | `ShowSelectionColumn` | `bool` | false | Adds a column of row check boxes with a check-all header as the first column ([Selection column](#selection-column)). |
 | `SelectOnRowClick` | `bool` | true | False: a tap on a row only moves the current cell; check boxes and the keyboard select. |
-| `FrozenRowCount` | `int` | 0 | Top rows frozen while scrolling. |
+| `FrozenRowCount`, `FrozenBottomRowCount` | `int` | 0 | Top and bottom rows frozen while scrolling. |
+| `PinnedTopItems`, `PinnedBottomItems` | `IList?` | null | Items whose rows stay at the top or bottom ([Pinned rows](#pinned-rows)); also `Pin(item, position)`, `Unpin(item)` and the `PinnedItemsChanged` event. |
+| `PinnedItemSelector` | `Func<object, KumikoPinPosition>?` | null | Pins items by rule. |
+| `FilterPinnedItems` | `bool` | false | Whether filters also hide pinned rows. |
 | `RowHeight`, `HeaderHeight` | `double` | 36, 40 | Row and header heights. |
 | `RowHeightMode`, `MinRowHeight`, `MaxRowHeight`, `CellVerticalPadding`, `RowHeightResolver` | see [Row height](#row-height) | `Fixed`, NaN, NaN, 6, null | Variable and auto row height; `InvalidateRowHeights()` and `InvalidateRowHeight(item)` re-measure. |
 | `EditTriggers` | `EditTrigger` | `Default` (DoubleTap, F2Key, Typing) | Gestures and keys that start editing. |
@@ -3602,6 +3634,7 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **Load More** | Orders loaded in batches from a simulated server (`KumikoIncrementalCollection<T>`), Automatic and Manual modes, a failed request and its retry row, sorting and totals over the loaded rows |
 | **Remote Data** | A simulated server that sorts, filters, groups and totals 5,000 orders (`RemoteSource`, `KumikoRemoteSource`), paging through row windows, server groups that load their rows when expanded, a failed request that keeps the rows, and Reload |
 | **Data Table** | A `DataTable` bound through its `DataView` (`KumikoUI.Data`): columns from `ColumnsFor`, rows added and deleted in code, the view's own sort and filter, and edits the table refuses |
+| **Favorites** | Rows pinned to the top and bottom from view model lists and by a rule, over 100,000 rows |
 
 - `samples/SampleApp.Maui`: .NET MAUI (iOS, Mac Catalyst, Android, Windows).
 - `samples/SampleApp.Uno`: Uno Platform (desktop, WebAssembly, iOS, Android, Windows App SDK).

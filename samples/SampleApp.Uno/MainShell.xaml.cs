@@ -88,6 +88,7 @@ public sealed partial class MainShell : Page
             "Export" => typeof(ExportPage),
             "DataTable" => typeof(DataTablePage),
             "SwipeActions" => typeof(SwipeActionsPage),
+            "Favorites" => typeof(FavoritesPage),
             _ => null,
         };
 

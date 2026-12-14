@@ -132,6 +132,12 @@
             Icon="icon_actions.png"
             ContentTemplate="{DataTemplate local:SwipeActionsPage}"
             Route="SwipeActionsPage" />
+
+        <ShellContent
+            Title="Favorites"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:FavoritesPage}"
+            Route="FavoritesPage" />
     </TabBar>
 
 </Shell>

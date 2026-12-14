@@ -35,12 +35,12 @@ KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, ed
 │ D. PaintPane, scrolling columns (KumikoPaneClip to the pane)                │
 │      DrawPaneRows (DrawRowBand: DrawRows → DrawCurrentCellBorder →          │
 │      DrawGridLines) → PaintHeaderBand (DrawHeader → DrawSortIndicators →    │
-│      DrawFilterIcons → DrawColumnMenuButtons) → DrawFrozenRows              │
+│      DrawFilterIcons → DrawColumnMenuButtons) → DrawFixedRows (top, bottom) │
 │ E. PaintPane, left-frozen columns: FillRect(FrozenColumnBackground), the    │
 │      same bands in the pane's clip, then DrawFrozenColumnDivider            │
 │ F. PaintPane, right-frozen columns: DrawRightFrozenBackground, the same     │
 │      bands, then DrawRightFrozenColumnDivider                               │
-│ G. DrawFrozenRowDivider                                                     │
+│ G. DrawFixedRowDividers                                                     │
 │ G2. DrawSwipedRow (#329): the row a finger swipes, drawn again moved by     │
 │      its offset in every pane, and the items it uncovers                    │
 │ H. PaintFullWidthBands, H to L:                                             │
@@ -145,8 +145,10 @@ Each "column pane" (scrolling, left-frozen, right-frozen) is rendered with the s
   DrawHeader         DrawHeader          DrawHeader
   DrawSortIndicators DrawSortIndicators  DrawSortIndicators
   DrawFilterIcons    DrawFilterIcons     DrawFilterIcons
-  DrawFrozenRows     DrawFrozenRows      DrawFrozenRows   (only when there are frozen rows)
+  DrawFixedRows      DrawFixedRows       DrawFixedRows    (only when rows are pinned or frozen, once per end)
 ```
+
+**Fixed rows.** The rows that do not scroll are the first `KumikoSource.FixedTopRowCount` rows of the view (pinned to the top, then frozen) and the last `FixedBottomRowCount` (frozen at the bottom, then pinned). `KumikoRowLayout.GetBottomBandTop` places the bottom ones: at the bottom of the data area, or right after the scrolling rows (and the load-more row) when those end above it. The scrolling rows, the full-width group rows, sticky group headers and drag grips are clipped above them.
 
 The passes run in the order scrolling, left-frozen, right-frozen. Table summaries, group header and summary rows, sticky group headers, the drag handle column and the drag overlays are drawn once across the full width afterwards (see the lifecycle above), outside the pane clips.
 
@@ -230,10 +232,10 @@ PaintCache.Update()  — rebuilds only on a new style instance or version
        ↓
 the pre-computed KumikoPaint objects, each a property of the cache:
   ├─ Background, HeaderBackground, FrozenColumnBackground, RightFrozenColumnBackground
-  ├─ SelectionBackground, FocusedRowBackground, AlternateRowBackground, FrozenRowBackground
+  ├─ SelectionBackground, FocusedRowBackground, AlternateRowBackground, FrozenRowBackground, PinnedRowBackground
   ├─ HeaderText, CellText
   ├─ GridLine, HeaderBorder, CurrentCellBorder, AccentStroke
-  ├─ FrozenColumnDivider, RightFrozenColumnDivider, FrozenRowDivider
+  ├─ FrozenColumnDivider, RightFrozenColumnDivider, FrozenRowDivider, PinnedRowDivider
   ├─ SortIndicator, FilterIcon, FilterActiveIcon
   ├─ DragHandleBackground, DragHandleIcon
   ├─ GroupPanelBackground, GroupPanelText, GroupChipBackground, GroupChipBorder
@@ -246,7 +248,7 @@ Per-row and per-cell overrides (resolver backgrounds, cell style text color or f
 
 ## Display Text Cache
 
-`KumikoSource` caches the value and formatted text of each drawn cell, per column and visible row (frozen rows have their own slots; scrolling rows share a ring twice the visible row count). An entry is reused while its row shows the same item and its stamp is current, so redrawing unchanged data reads, boxes and formats nothing. It is invalidated per item by `PropertyChanged` and `SetCellValue`, and entirely by a view rebuild, `Refresh()`, a collection reset or a culture change; a change to a column's `Format`, `PropertyName`, `ValueAccessor`, `ValueComputer`, `Expression` or `IsUnbound` replaces that column's cache. For an `Expression` column, only a `PropertyChanged` of a property the expression reads (or a parent of one) invalidates the item's entry; `SetUnboundValue` invalidates the item's entry in that unbound column. Value types are still boxed once when a cell is first read: the accessors return `object?`.
+`KumikoSource` caches the value and formatted text of each drawn cell, per column and visible row (rows fixed at the top or bottom have their own slots; scrolling rows share a ring twice the visible row count). An entry is reused while its row shows the same item and its stamp is current, so redrawing unchanged data reads, boxes and formats nothing. It is invalidated per item by `PropertyChanged` and `SetCellValue`, and entirely by a view rebuild, `Refresh()`, a collection reset or a culture change; a change to a column's `Format`, `PropertyName`, `ValueAccessor`, `ValueComputer`, `Expression` or `IsUnbound` replaces that column's cache. For an `Expression` column, only a `PropertyChanged` of a property the expression reads (or a parent of one) invalidates the item's entry; `SetUnboundValue` invalidates the item's entry in that unbound column. Value types are still boxed once when a cell is first read: the accessors return `object?`.
 
 ## SkiaDrawingContext Caching
 

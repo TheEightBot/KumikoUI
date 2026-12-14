@@ -142,8 +142,9 @@ public sealed partial class KumikoRenderer
     private void ObserveLoadMore(KumikoSource source, ScrollState scroll, KumikoStyle style)
     {
         if (source.IncrementalLoaderOrNull is not { } loader || scroll.ViewportHeight <= 0) return;
-        // With every row frozen nothing scrolls, and the last frozen row is the last one on screen.
-        int last = _lastLastRow >= 0 ? _lastLastRow : source.EffectiveFrozenRowCount - 1;
+        // With every row fixed nothing scrolls, and the last one is on screen. Rows fixed at the bottom come after the
+        // load-more row, so they are as good as seen (#356).
+        int last = (_lastLastRow >= 0 ? _lastLastRow : source.FixedTopRowCount - 1) + source.FixedBottomRowCount;
         loader.ObserveFrame(last, source.RowCount, LoadMoreRowLayout.GetRowsPerViewport(scroll, style, source),
             scroll.OffsetY, scroll.ViewportHeight);
     }

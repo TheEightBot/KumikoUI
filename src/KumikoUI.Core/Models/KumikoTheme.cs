@@ -55,6 +55,10 @@ public static class KumikoTheme
             FrozenRowDividerColor = new KumikoColor(80, 80, 80),
             FrozenRowBackgroundColor = new KumikoColor(38, 38, 40),
 
+            // ── Pinned rows ──────────────────────────────────────────
+            PinnedRowDividerColor = new KumikoColor(80, 80, 80),
+            PinnedRowBackgroundColor = new KumikoColor(38, 38, 40),
+
             // ── Filter ───────────────────────────────────────────────
             FilterIconColor = new KumikoColor(140, 140, 140),
             FilterActiveIconColor = new KumikoColor(55, 148, 255),
@@ -138,6 +142,11 @@ public static class KumikoTheme
             FrozenRowDividerColor = new KumikoColor(255, 255, 0),
             FrozenRowDividerWidth = 2f,
             FrozenRowBackgroundColor = new KumikoColor(10, 10, 10),
+
+            // ── Pinned rows ──────────────────────────────────────────
+            PinnedRowDividerColor = new KumikoColor(255, 255, 0),
+            PinnedRowDividerWidth = 2f,
+            PinnedRowBackgroundColor = new KumikoColor(10, 10, 10),
 
             // ── Filter ───────────────────────────────────────────────
             FilterIconColor = new KumikoColor(0, 255, 255),

@@ -75,6 +75,26 @@ public class RenderAllocationTests
         Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SteadyState_PinnedTopAndBottomWithFrozenRows_AllocatesNothing(bool autoHeight)
+    {
+        // Pinned and frozen rows at both ends (#356), a selector, and the current cell in a pinned row.
+        var grid = CreateGrid(featured: false);
+        if (autoHeight) grid.Style.RowHeightMode = KumikoRowHeightMode.Auto;
+        var items = Enumerable.Range(0, 10).Select(grid.Source.GetItem).ToArray();
+        grid.Source.PinnedItemSelector = o => ReferenceEquals(o, items[7]) ? KumikoPinPosition.Bottom : KumikoPinPosition.None;
+        grid.Source.SetPinnedItems(new[] { items[4], items[9] }, new[] { items[2] });
+        grid.Source.FrozenRowCount = 1;
+        grid.Source.FrozenBottomRowCount = 1;
+        grid.Selection.CurrentCell = new CellPosition(0, 0);
+        grid.Scroll.OffsetY = 40;
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+        Assert.Equal((3, 3), (grid.Source.FixedTopRowCount, grid.Source.FixedBottomRowCount));
+    }
+
     private sealed class BadgeGroupHeaderRenderer : IGroupHeaderRenderer
     {
         private readonly KumikoPaint _badge = new() { Color = new KumikoColor(30, 120, 220) };

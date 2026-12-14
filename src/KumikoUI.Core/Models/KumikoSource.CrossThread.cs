@@ -203,6 +203,7 @@ public partial class KumikoSource
         InvalidateCellText();
         _rowLayout?.InvalidateAll();
 
+        object[]? unpinned = DropMissingPins(copy); // #356
         _crossThreadCopy = copy;
         try
         {
@@ -214,6 +215,7 @@ public partial class KumikoSource
             if (_crossThreadCopy != null) ReturnItemBuffer(_crossThreadCopy);
             _crossThreadCopy = null;
         }
+        if (unpinned != null) RaisePinnedItemsChanged(Array.Empty<object>(), unpinned);
     }
 
     /// <summary>

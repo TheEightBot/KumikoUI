@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Pinned rows (#356, spec #109): the rows of chosen items stay at the top or bottom of the grid whatever the sort, the filter and the scroll position. `KumikoSource.Pin`, `Unpin`, `SetPinnedItems`, `MovePinnedItem`, `PinnedTopItems`, `PinnedBottomItems`, `PinnedItemSelector` (pins by rule, asked again when an item changes), `FilterPinnedItems`, `GetPinPosition`, `GetRowPinPosition` and `PinnedItemsChanged`, and on both hosts bindable `PinnedTopItems` and `PinnedBottomItems` (observable lists are followed, and written to by `Pin`, `Unpin` and a row drag), `PinnedItemSelector`, `FilterPinnedItems`, `Pin` and `Unpin`. Pinned rows stand outside groups, can be dragged among themselves (`KumikoReorderResult.NotSupportedAcrossPinnedRows` across the bands) and have their own style (`PinnedRowBackgroundColor`, `PinnedRowDividerColor`, `PinnedRowDividerWidth`).
+- `FrozenBottomRowCount` (#356) on `KumikoSource` and both hosts keeps the last rows at the bottom, as `FrozenRowCount` keeps the first ones at the top. `KumikoSource.FixedTopRowCount` and `FixedBottomRowCount` count all the rows that do not scroll, and `KumikoRowViewport` reports the bottom ones (`FixedBottomRowCount`, `ScrollingRowsBottom`).
+
 ## [1.1.0-preview.1] - 2026-12-14
 
 The first preview of 1.1: new features for the data grid and its engine, two new packages (KumikoUI.Export.Excel and KumikoUI.Data) and the fixes planned for 1.0.1. Nothing in the frozen 1.0.0 API was removed or changed. A preview carries no compatibility promise: API that is new here can still change before 1.1.0 ([docs/VERSIONING.md](docs/VERSIONING.md)). In particular, the control kernel API (#444 to #449, #453, #454) is experimental by that policy but does not carry the `[Experimental]` attribute yet; it will before 1.1.0, and apps that use it directly will then need the `KUMIKOEXP001` suppression.

@@ -1904,9 +1904,11 @@ public sealed partial class KumikoInputController
     private void UpdateRowDrag(float pointerY, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
         DragRowScreenY = RowDragGeometry.ClampGhostTop(pointerY - _dragRowOffset, scroll, style, dataSource, _dragRowIndex);
-        _autoScrollVelocityY = ComputeAutoScrollVelocity(
-            pointerY, RowDragGeometry.ScrollableTop(style, dataSource),
-            RowDragGeometry.RowsBottom(scroll, style, dataSource), scroll.OffsetY, scroll.MaxOffsetY);
+        // A pinned row moves only among the rows pinned with it, which do not scroll (#356)
+        _autoScrollVelocityY = dataSource.GetRowPinPosition(_dragRowIndex) != KumikoPinPosition.None
+            ? 0
+            : ComputeAutoScrollVelocity(pointerY, RowDragGeometry.ScrollableTop(style, dataSource),
+                RowDragGeometry.ScrollableBottom(scroll, style, dataSource), scroll.OffsetY, scroll.MaxOffsetY);
         Redraw();
     }
 
@@ -2017,8 +2019,7 @@ public sealed partial class KumikoInputController
         if (!wasExpanded || !style.StickyGroupHeaders || dataSource.GetGroupHeaderInfo(headerRow) is not { IsExpanded: false } collapsed)
             return;
 
-        int frozenRowCount = dataSource.EffectiveFrozenRowCount;
-        if (headerRow < frozenRowCount) return;
+        if (headerRow < dataSource.FixedTopRowCount) return;
 
         float slotOffset = PinnedGroupHeaders.SlotOffset(dataSource, style, headerRow, collapsed.Level);
         if (scroll.OffsetY > slotOffset)
@@ -2298,7 +2299,7 @@ public sealed partial class KumikoInputController
     {
         // Calculate Y position accounting for frozen rows (fixed) and the scroll offset (the rest)
         var rowLayout = dataSource?.RowLayout ?? KumikoRowLayout.Detached;
-        float rowY = rowLayout.GetRowY(row, style.HeaderHeight + topSummaryHeight, scroll.OffsetY, style) + groupPanelOffset;
+        float rowY = rowLayout.GetRowY(row, style.HeaderHeight + topSummaryHeight, scroll, style) + groupPanelOffset;
         float rowHeight = rowLayout.GetRowHeight(row, style);
 
         // X position by the column's pane, as drawn (#268: frozen panes that do not fit are unpinned)

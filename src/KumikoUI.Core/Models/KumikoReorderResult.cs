@@ -35,4 +35,11 @@ public enum KumikoReorderResult
     /// because moving it to another group would mean changing the item's grouped value; nothing changed.
     /// </summary>
     NotSupportedAcrossGroups,
+
+    /// <summary>
+    /// One of the rows is pinned (<see cref="KumikoSource.Pin"/>) and the other is not, or they are pinned to different
+    /// ends. A pinned row moves only among the rows pinned with it; nothing changed. Use <see cref="KumikoSource.Pin"/>
+    /// or <see cref="KumikoSource.Unpin"/> to move a row in or out.
+    /// </summary>
+    NotSupportedAcrossPinnedRows,
 }

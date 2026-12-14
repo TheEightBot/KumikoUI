@@ -134,11 +134,11 @@ RenderFrame
   ├─ layout           SyncCellTextCulture, GetVisibleRowRangeWithOffset, ComputeColumnWidths, FrozenPanes.Resolve,
   │                   content size, ScrollState.ClampOffset, PaintCache.Update, CaptureFeedback
   ├─ background       FillRect(PaintCache.Background), DrawGroupingPanel (when grouped)
-  ├─ pass 1  scrolling columns    DrawPaneRows → DrawHeader → DrawSortIndicators → DrawFilterIcons → DrawFrozenRows
+  ├─ pass 1  scrolling columns    DrawPaneRows → DrawHeader → DrawSortIndicators → DrawFilterIcons → DrawFixedRows
   ├─ pass 2  left-frozen columns  the same calls, clipped to the pane, then DrawFrozenColumnDivider
   ├─ pass 3  right-frozen columns DrawRightFrozenBackground, the same calls, then DrawRightFrozenColumnDivider
   │            (DrawPaneRows = DrawRowBand: DrawRows, DrawCurrentCellBorder, DrawGridLines)
-  ├─ DrawFrozenRowDivider
+  ├─ DrawFixedRowDividers
   ├─ DrawSwipedRow                 the swiped row (#329) again, moved in every pane, and its items
   ├─ DrawTableSummaryRows          top summaries, and bottom ones that scroll with the rows
   ├─ DrawGroupHeaderRow / DrawGroupSummaryRow   full-width rows, outside the column clips

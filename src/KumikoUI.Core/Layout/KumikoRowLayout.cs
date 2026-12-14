@@ -22,9 +22,17 @@ internal readonly record struct PendingRowScroll(int Row, KumikoScrollPosition P
 /// <b>Coordinate spaces.</b> <em>Content</em> space (<see cref="GetRowTop"/>, <see cref="GetRowAt"/>,
 /// <see cref="GetTotalHeight"/>) starts at the top of row 0, frozen rows included. <em>Scroll</em> space
 /// (<see cref="GetScrollTop"/>, <see cref="GetScrollRowAt"/>) is the space of <see cref="ScrollState.OffsetY"/>: 0 is the
-/// top of the first row after the frozen rows. <em>Data-area</em> helpers (<see cref="GetRowY"/>,
+/// top of the first row after the frozen rows. <em>Data-area</em> helpers (<see cref="GetRowY(int, float, ScrollState, KumikoStyle)"/>,
 /// <see cref="GetRowAtY"/>) take the screen y of the top of the rows (below the header and top summaries) and the
-/// scroll offset, and place frozen rows at fixed positions and the others scrolled.
+/// scroll state, and place fixed rows at fixed positions and the others scrolled. <c>GetRowY</c> with
+/// <see cref="GetRowHeight"/> is the one answer to "where is this row on screen, and how tall is it?".
+/// </para>
+/// <para>
+/// <b>Fixed rows (#356).</b> The first <see cref="FrozenRowCount"/> rows (pinned to the top, then frozen) and the last
+/// <see cref="FixedBottomRowCount"/> rows (frozen at the bottom, then pinned) do not scroll. The bottom rows sit at the
+/// bottom of the data area, or right after the scrolling rows (and the load-more row) when those end above it
+/// (<see cref="GetBottomBandTop"/>). They count in the total height and take the same height from the scrolling rows'
+/// viewport, so the scroll extent is the same with and without them.
 /// </para>
 /// <para>
 /// <b>Uniform path.</b> With <see cref="KumikoRowHeightMode.Fixed"/> and no <see cref="KumikoStyle.RowHeightResolver"/>
@@ -119,8 +127,11 @@ internal sealed class KumikoRowLayout
     public bool IsUniform(KumikoStyle style) =>
         _source == null || (style.RowHeightMode == KumikoRowHeightMode.Fixed && style.RowHeightResolver == null);
 
-    /// <summary>The rows that do not scroll (<see cref="KumikoSource.EffectiveFrozenRowCount"/>).</summary>
-    public int FrozenRowCount => _source?.EffectiveFrozenRowCount ?? 0;
+    /// <summary>The rows at the top that do not scroll, pinned and frozen (<see cref="KumikoSource.FixedTopRowCount"/>).</summary>
+    public int FrozenRowCount => _source?.FixedTopRowCount ?? 0;
+
+    /// <summary>The rows at the bottom that do not scroll, frozen and pinned (<see cref="KumikoSource.FixedBottomRowCount"/>).</summary>
+    public int FixedBottomRowCount => _source?.FixedBottomRowCount ?? 0;
 
     /// <summary>Whether per-row heights are being kept (the last query was for a non-uniform style).</summary>
     internal bool IsActive => _active;
@@ -184,6 +195,25 @@ internal sealed class KumikoRowLayout
         return (float)GetRowTop(frozen, style);
     }
 
+    /// <summary>The height of the fixed rows at the bottom.</summary>
+    public float GetFixedBottomHeight(KumikoStyle style)
+    {
+        int bottom = FixedBottomRowCount;
+        if (bottom == 0) return 0f;
+        if (IsUniform(style)) return bottom * style.RowHeight;
+        EnsureIndex(style);
+        return (float)(TopOf(_count) - TopOf(_count - bottom));
+    }
+
+    /// <summary>The height of the rows above the fixed bottom rows: where the load-more row starts, in content.</summary>
+    public float GetHeightAboveBottomRows(KumikoStyle style)
+    {
+        int end = (_source?.RowCount ?? 0) - FixedBottomRowCount;
+        if (IsUniform(style)) return end * style.RowHeight;
+        EnsureIndex(style);
+        return (float)TopOf(end);
+    }
+
     // ── Scroll space (ScrollState.OffsetY) ───────────────────────
 
     /// <summary>
@@ -219,12 +249,25 @@ internal sealed class KumikoRowLayout
 
     /// <summary>
     /// The screen y of the top of <paramref name="row"/> when the rows start at <paramref name="dataTop"/> (below the
-    /// header and the top summaries): a frozen row at its fixed place, a scrolling row moved by
-    /// <paramref name="offsetY"/>.
+    /// header and the top summaries): a fixed row at its fixed place, a scrolling row moved by the scroll offset.
     /// </summary>
-    public float GetRowY(int row, float dataTop, float offsetY, KumikoStyle style)
+    public float GetRowY(int row, float dataTop, ScrollState scroll, KumikoStyle style) =>
+        GetRowY(row, dataTop, scroll.OffsetY, IsBottomRow(row) ? GetBottomBandTop(dataTop, scroll, style) : 0f, style);
+
+    /// <summary>
+    /// <see cref="GetRowY(int, float, ScrollState, KumikoStyle)"/> with the top of the fixed bottom rows given, for a
+    /// caller that laid it out already (it is ignored for the other rows).
+    /// </summary>
+    public float GetRowY(int row, float dataTop, float offsetY, float bottomBandTop, KumikoStyle style)
     {
         int frozen = FrozenRowCount;
+        if (IsBottomRow(row))
+        {
+            int first = _source!.RowCount - FixedBottomRowCount;
+            if (IsUniform(style)) return bottomBandTop + (row - first) * style.RowHeight;
+            EnsureIndex(style);
+            return bottomBandTop + (float)(TopOf(row) - TopOf(first));
+        }
         if (IsUniform(style))
         {
             float rowHeight = style.RowHeight;
@@ -238,12 +281,71 @@ internal sealed class KumikoRowLayout
             : dataTop + (float)(TopOf(row) - offsetY);
     }
 
+    /// <summary>Whether <paramref name="row"/> is one of the fixed rows at the bottom.</summary>
+    private bool IsBottomRow(int row)
+    {
+        int bottom = FixedBottomRowCount;
+        if (bottom == 0) return false;
+        int rowCount = _source!.RowCount;
+        return row >= rowCount - bottom && row < rowCount;
+    }
+
     /// <summary>
-    /// The row at screen <paramref name="y"/> when the rows start at <paramref name="dataTop"/>: a frozen row over the
-    /// frozen band (clamped to it), otherwise the scrolling row under y at <paramref name="offsetY"/>, which is the row
-    /// count or more below the last row.
+    /// The height of the data area: the viewport less the group panel, the header, the top summaries and a pinned footer.
+    /// Rows, fixed or not, draw only inside it.
     /// </summary>
-    public int GetRowAtY(float y, float dataTop, float offsetY, KumikoStyle style)
+    public float GetDataAreaHeight(ScrollState scroll, KumikoStyle style)
+    {
+        float height = scroll.ViewportHeight - style.HeaderHeight;
+        if (_source == null) return height;
+        if (_source.IsGroupingActive) height -= style.GroupPanelHeight;
+        return height - _source.TopSummaryCount * style.SummaryRowHeight
+            - style.GetPinnedBottomSummaryHeight(_source.BottomSummaryCount);
+    }
+
+    /// <summary>
+    /// The screen y of the top of the fixed bottom rows when the rows start at <paramref name="dataTop"/>: at the bottom
+    /// of the data area, or right after the scrolling rows and the load-more row when those end above it.
+    /// <paramref name="shift"/> is how far a transition moves the end of the scrolling rows this frame. The bottom of the
+    /// data area when there are no such rows.
+    /// </summary>
+    public float GetBottomBandTop(float dataTop, ScrollState scroll, KumikoStyle style, float shift = 0f)
+    {
+        float docked = dataTop + GetDataAreaHeight(scroll, style) - GetFixedBottomHeight(style);
+        if (FixedBottomRowCount == 0) return docked;
+        double natural = dataTop + GetRowTop(_source!.RowCount - FixedBottomRowCount, style)
+            + LoadMoreRowLayout.GetHeight(_source, style) - scroll.OffsetY + shift;
+        // After a million rows the offset is only exact to a few pixels: that must not move the band at the end.
+        float offsetError = MathF.BitIncrement(scroll.OffsetY) - scroll.OffsetY;
+        return natural >= docked - offsetError ? docked : (float)natural;
+    }
+
+    /// <summary>
+    /// The row at screen <paramref name="y"/> when the rows start at <paramref name="dataTop"/>: a fixed row over the
+    /// fixed rows at the top (clamped to them) or the bottom, otherwise the scrolling row under y at the scroll offset,
+    /// which is the row count or more below the last row.
+    /// </summary>
+    public int GetRowAtY(float y, float dataTop, ScrollState scroll, KumikoStyle style)
+    {
+        float offsetY = scroll.OffsetY;
+        int bottom = FixedBottomRowCount;
+        if (bottom > 0 && y >= dataTop + GetFrozenHeight(style))
+        {
+            int rowCount = _source!.RowCount;
+            float bandTop = GetBottomBandTop(dataTop, scroll, style);
+            if (y >= bandTop)
+            {
+                int first = rowCount - bottom;
+                return Math.Max(first, GetRowAt(GetRowTop(first, style) + (y - bandTop), style));
+            }
+            int row = ScrollingRowAtY(y, dataTop, offsetY, style);
+            return row >= rowCount - bottom ? rowCount : row; // past the scrolling rows: the load-more row or nothing
+        }
+        return ScrollingRowAtY(y, dataTop, offsetY, style);
+    }
+
+    /// <summary><see cref="GetRowAtY"/> without fixed rows at the bottom.</summary>
+    private int ScrollingRowAtY(float y, float dataTop, float offsetY, KumikoStyle style)
     {
         int frozen = FrozenRowCount;
         if (IsUniform(style))
@@ -268,7 +370,7 @@ internal sealed class KumikoRowLayout
     /// </summary>
     public (int First, int Last) GetVisibleScrollingRows(float offsetY, float scrollingHeight, KumikoStyle style)
     {
-        int rowCount = _source?.RowCount ?? 0;
+        int rowCount = (_source?.RowCount ?? 0) - FixedBottomRowCount;
         int frozen = FrozenRowCount;
         if (rowCount - frozen <= 0) return (0, -1);
         int first = Math.Max(frozen, GetScrollRowAt(offsetY, style));

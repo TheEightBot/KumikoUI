@@ -8,7 +8,7 @@ namespace KumikoUI.Core;
 /// <summary>
 /// The frame split into painters (#446). <see cref="LayoutPanes"/> computes everything the painters draw from into a
 /// <see cref="GridFrame"/>, with no drawing; <see cref="PaintPane"/> draws one column pane (its clip, background, row
-/// band, header band and frozen rows); <see cref="PaintFullWidthBands"/> draws what spans every pane (table summaries,
+/// band, header band and fixed rows); <see cref="PaintFullWidthBands"/> draws what spans every pane (table summaries,
 /// group rows, the load-more row, sticky group headers, drag handles, the pinned footer, the empty view and the busy
 /// indicator); <see cref="PaintOverlays"/> draws the column and row drag ghosts. Each painter reads its geometry from
 /// the frame it is given, not from values left behind by an earlier pass. The renderer composes them in
@@ -35,8 +35,15 @@ public sealed partial class KumikoRenderer
         public float GroupPanelOffset, TopSummaryHeight, BottomSummaryHeight, LoadMoreHeight;
         public float HandleOffset, RightHandleWidth, EffectiveViewportWidth, AdjustedViewportHeight;
         public float FrozenWidth, RightFrozenWidth, RightFrozenLeft, ScrollClipLeft, ScrollClipWidth;
-        public int FrozenRowCount;
+        /// <summary>The rows fixed at the top (pinned, then frozen) and at the bottom (frozen, then pinned, #356).</summary>
+        public int FrozenRowCount, FixedBottomRowCount;
         public float FrozenRowHeight, DataAreaTop, DataClipBottom, DataClipHeight, ScrollingRowsTop, PinnedBandBottom;
+
+        /// <summary>
+        /// The top of the rows fixed at the bottom, and where the scrolling rows stop painting: there, or at the bottom
+        /// of the data area when there are none.
+        /// </summary>
+        public float BottomBandTop, RowsClipBottom;
         public KumikoRect DataClip;
 
         /// <summary>The first and last row drawn (the last extended below the viewport while a group slides shut).</summary>
@@ -107,20 +114,26 @@ public sealed partial class KumikoRenderer
         // Vertical extent rows may paint in: below header + top summaries, above a pinned footer.
         f.DataClipBottom = f.AdjustedViewportHeight - (style.PinBottomSummaryRows ? f.BottomSummaryHeight : 0);
         f.DataClipHeight = Math.Max(0, f.DataClipBottom - f.DataAreaTop);
-        f.DataClip = new KumikoRect(0, f.DataAreaTop, scroll.ViewportWidth, f.DataClipHeight);
         f.ScrollingRowsTop = f.DataAreaTop + f.FrozenRowHeight;
+        f.BottomBandTop = f.RowsClipBottom = f.DataClipBottom;
+        if (f.FixedBottomRowCount > 0) PlaceBottomBand(f, scroll, style, 0);
 
         RowViewport.Update(dataSource, style, f.GroupPanelOffset, f.DataAreaTop, f.ScrollingRowsTop, f.DataClipBottom,
-            scroll.OffsetY, f.FrozenRowCount, firstRow, lastRow);
+            scroll.OffsetY, f.FrozenRowCount, firstRow, lastRow, f.FixedBottomRowCount, f.BottomBandTop);
 
         // Transitions (#101): a group sliding open draws rows from below the viewport too, while they slide up into it
-        CaptureTransitions(dataSource, selection, scroll, style, f.FrozenRowCount, f.ScrollingRowsTop, f.DataClipBottom);
+        CaptureTransitions(dataSource, selection, scroll, style, f.FrozenRowCount, f.ScrollingRowsTop, f.RowsClipBottom);
+        int lastScrollingRow = dataSource.RowCount - f.FixedBottomRowCount - 1;
         if (_slideShift < 0)
             lastRow = rows.IsUniform(style)
-                ? Math.Min(dataSource.RowCount - 1, lastRow + (int)MathF.Ceiling(-_slideShift / style.RowHeight) + 1)
-                : Math.Min(dataSource.RowCount - 1, Math.Max(lastRow,
+                ? Math.Min(lastScrollingRow, lastRow + (int)MathF.Ceiling(-_slideShift / style.RowHeight) + 1)
+                : Math.Min(lastScrollingRow, Math.Max(lastRow,
                     rows.GetScrollRowAt(rows.GetScrollTop(lastRow + 1, style) - _slideShift, style)) + 1);
-        dataSource.PrepareCellTextCache(f.FrozenRowCount, Math.Max(0, lastRow - firstRow + 1));
+        // Short rows that slide take the rows fixed below them along
+        if (f.FixedBottomRowCount > 0) PlaceBottomBand(f, scroll, style, RowShift(dataSource.RowCount));
+        f.DataClip = new KumikoRect(0, f.DataAreaTop, scroll.ViewportWidth,
+            f.FixedBottomRowCount > 0 ? Math.Max(0, f.RowsClipBottom - f.DataAreaTop) : f.DataClipHeight);
+        dataSource.PrepareCellTextCache(f.FrozenRowCount, Math.Max(0, lastRow - firstRow + 1), f.FixedBottomRowCount);
         f.FirstRow = firstRow;
         f.LastRow = lastRow;
 
@@ -136,9 +149,16 @@ public sealed partial class KumikoRenderer
         f.AllCols = _allCols;
     }
 
+    /// <summary>Places the rows fixed at the bottom (#356), with the end of the scrolling rows moved by <paramref name="shift"/>.</summary>
+    private static void PlaceBottomBand(GridFrame f, ScrollState scroll, KumikoStyle style, float shift)
+    {
+        f.BottomBandTop = f.Rows.GetBottomBandTop(f.DataAreaTop, scroll, style, shift);
+        f.RowsClipBottom = Math.Min(f.DataClipBottom, f.BottomBandTop);
+    }
+
     /// <summary>
     /// Paints one column pane: clipped to the pane's extent, its background (frozen panes), the row band (clipped to
-    /// the data area), the header band (header cells, sort and filter glyphs, menu buttons) and the frozen rows.
+    /// the data area), the header band (header cells, sort and filter glyphs, menu buttons) and the fixed rows (pinned and frozen).
     /// </summary>
     private void PaintPane(IDrawingContext ctx, GridFrame f, ColumnFreezeMode pane, KumikoSource dataSource,
         ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, EditSession? editSession)
@@ -169,8 +189,17 @@ public sealed partial class KumikoRenderer
             PaintHeaderBand(ctx, f, pane, cols, scroll, style, rightLeft, rightWidth);
 
             if (f.FrozenRowCount > 0)
-                DrawFrozenRows(ctx, dataSource, cols, f.FrozenRowCount, scroll, selection, style, pane, f.FrozenWidth,
-                    editSession, f.TopSummaryHeight);
+                DrawFixedRows(ctx, f, dataSource, cols, 0, f.FrozenRowCount, scroll, selection, style, pane, editSession);
+            if (f.FixedBottomRowCount > 0)
+            {
+                // Inside the data area below the rows fixed at the top, whatever the number of fixed rows
+                ctx.Save();
+                ctx.ClipRect(new KumikoRect(0, f.ScrollingRowsTop, scroll.ViewportWidth,
+                    Math.Max(0, f.DataClipBottom - f.ScrollingRowsTop)));
+                DrawFixedRows(ctx, f, dataSource, cols, dataSource.RowCount - f.FixedBottomRowCount, f.FixedBottomRowCount,
+                    scroll, selection, style, pane, editSession);
+                ctx.Restore();
+            }
         }
     }
 
@@ -203,7 +232,7 @@ public sealed partial class KumikoRenderer
         if (dataSource.BottomSummaryCount > 0 && !style.PinBottomSummaryRows)
         {
             float bottomSummaryY = f.DataAreaTop + RowsHeight(dataSource, style) - scroll.OffsetY
-                + RowShift(dataSource.RowCount) + f.LoadMoreHeight;
+                + RowShift(dataSource.RowCount) + f.LoadMoreHeight; // below the rows fixed at the bottom, too
             DrawTableSummaryRows(ctx, dataSource, allCols, scroll, style, f.FrozenWidth,
                 dataSource.ComputedBottomSummaries, bottomSummaryY, f.HandleOffset);
         }
@@ -212,7 +241,8 @@ public sealed partial class KumikoRenderer
         // (below header + top summaries) so they don't scroll over the header
         float dataClipTop = style.HeaderHeight + f.TopSummaryHeight;
         using (KumikoPaneClip.Begin(ctx,
-                   new KumikoRect(0, dataClipTop, scroll.ViewportWidth, f.AdjustedViewportHeight - dataClipTop)))
+                   new KumikoRect(0, dataClipTop, scroll.ViewportWidth,
+                       (f.FixedBottomRowCount > 0 ? f.RowsClipBottom : f.AdjustedViewportHeight) - dataClipTop)))
         {
             for (int row = f.FirstRow; row <= f.LastRow; row++)
             {
@@ -224,7 +254,7 @@ public sealed partial class KumikoRenderer
                         Math.Max(0, f.AdjustedViewportHeight - _slideTop)));
                 }
 
-                float rowY = rows.GetRowY(row, style.HeaderHeight + f.TopSummaryHeight, scroll.OffsetY, style)
+                float rowY = rows.GetRowY(row, style.HeaderHeight + f.TopSummaryHeight, scroll, style)
                     + RowShift(row);
 
                 if (dataSource.IsGroupHeaderRow(row))
@@ -243,7 +273,7 @@ public sealed partial class KumikoRenderer
         if (_pinnedGroupHeaders.Count > 0)
         {
             using (KumikoPaneClip.Begin(ctx, new KumikoRect(0, f.ScrollingRowsTop, scroll.ViewportWidth,
-                       Math.Max(0, f.DataClipBottom - f.ScrollingRowsTop))))
+                       Math.Max(0, f.RowsClipBottom - f.ScrollingRowsTop))))
             {
                 for (int i = _pinnedGroupHeaders.Count - 1; i >= 0; i--)
                 {
@@ -258,7 +288,8 @@ public sealed partial class KumikoRenderer
         {
             DrawDragHandleColumn(ctx, dataSource, f.FirstRow, f.LastRow, scroll, style,
                 f.HandleOffset, f.RightHandleWidth, f.TopSummaryHeight, f.FrozenRowCount, f.FrozenRowHeight,
-                f.AdjustedViewportHeight, _pinnedGroupHeaders.Count > 0 ? f.PinnedBandBottom : float.NegativeInfinity);
+                f.AdjustedViewportHeight, f.FixedBottomRowCount, f.BottomBandTop, f.DataClipBottom,
+                _pinnedGroupHeaders.Count > 0 ? f.PinnedBandBottom : float.NegativeInfinity);
         }
 
         // Pinned bottom summary (footer): drawn on top of all scrolling data — and after the drag-handle

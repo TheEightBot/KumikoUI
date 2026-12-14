@@ -219,12 +219,12 @@ public sealed class KumikoLayoutState
             OffsetX = float.IsFinite(scroll.OffsetX) ? scroll.OffsetX : 0,
             OffsetY = float.IsFinite(scroll.OffsetY) ? scroll.OffsetY : 0,
         };
-        int rowCount = source.RowCount;
+        int rowCount = source.RowCount - source.FixedBottomRowCount;
         if (selector == null || style == null || rowCount == 0) return state;
 
         // The first data row at or below the top of the scrolling rows: the anchor that survives a change of the data
         // or of the row heights.
-        int row = Math.Max(source.EffectiveFrozenRowCount, source.RowLayout.GetScrollRowAt(scroll.OffsetY, style));
+        int row = Math.Max(source.FixedTopRowCount, source.RowLayout.GetScrollRowAt(scroll.OffsetY, style));
         for (int scanned = 0; row < rowCount && scanned < 256; row++, scanned++)
         {
             if (source.IsNonDataRow(row)) continue;

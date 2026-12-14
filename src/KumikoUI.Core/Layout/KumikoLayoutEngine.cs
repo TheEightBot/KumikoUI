@@ -539,10 +539,10 @@ public sealed class KumikoLayoutEngine
         return style.HeaderHeight + (float)rows.GetTotalHeight(style);
     }
 
-    /// <summary>The height of the frozen rows of <paramref name="source"/> as laid out now.</summary>
+    /// <summary>The height of the rows of <paramref name="source"/> fixed at the top, pinned and frozen, as laid out now.</summary>
     /// <param name="source">The rows.</param>
     /// <param name="style">Row heights.</param>
-    /// <returns>The height in pixels of the first <see cref="KumikoSource.EffectiveFrozenRowCount"/> rows.</returns>
+    /// <returns>The height in pixels of the first <see cref="KumikoSource.FixedTopRowCount"/> rows.</returns>
     public float GetFrozenRowHeight(KumikoSource source, KumikoStyle style)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -567,11 +567,11 @@ public sealed class KumikoLayoutEngine
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(source);
         var rows = source.RowLayout;
-        int frozen = source.EffectiveFrozenRowCount;
+        int frozen = source.FixedTopRowCount;
+        int totalRows = source.RowCount - source.FixedBottomRowCount; // the rows fixed at the bottom do not scroll (#356)
         if (rows.IsUniform(style))
-            return GetVisibleRowRangeWithOffset(scroll, style, source.RowCount, topOffset, frozen);
+            return GetVisibleRowRangeWithOffset(scroll, style, totalRows, topOffset, frozen);
 
-        int totalRows = source.RowCount;
         if (totalRows - frozen <= 0) return (0, -1);
         float frozenHeight = rows.GetFrozenHeight(style);
         float scrollingHeight = scroll.ViewportHeight - style.HeaderHeight - topOffset - frozenHeight;

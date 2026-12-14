@@ -174,7 +174,7 @@ public sealed class KumikoHitTester
         }
 
         // Compute frozen rows
-        int frozenRowCount = dataSource?.EffectiveFrozenRowCount ?? 0;
+        int frozenRowCount = dataSource?.FixedTopRowCount ?? 0;
         var rowLayout = dataSource?.RowLayout ?? KumikoRowLayout.Detached;
         float frozenRowHeight = rowLayout.GetFrozenHeight(style);
 
@@ -184,7 +184,14 @@ public sealed class KumikoHitTester
         // Sticky group headers (#174) are drawn over the scrolling rows, so a point on one hits that group's header,
         // never the row beneath. Outermost first: it is drawn on top of a pushed-up inner header.
         float scrollingRowsTop = dataAreaTop + frozenRowHeight;
-        if (dataSource != null && adjustedY >= scrollingRowsTop)
+        // The rows fixed at the bottom (#356) lie over all of it.
+        bool onBottomRows = false;
+        if (dataSource != null && adjustedY >= scrollingRowsTop && dataSource.FixedBottomRowCount > 0)
+        {
+            float bottomTop = rowLayout.GetBottomBandTop(dataAreaTop, scroll, style);
+            onBottomRows = adjustedY >= bottomTop && adjustedY < bottomTop + rowLayout.GetFixedBottomHeight(style);
+        }
+        if (dataSource != null && adjustedY >= scrollingRowsTop && !onBottomRows)
         {
             PinnedGroupHeaders.Compute(dataSource, style, scrollingRowsTop, scroll.OffsetY, frozenRowCount, _pinnedGroupHeaders);
             foreach (var pinned in _pinnedGroupHeaders)
@@ -201,7 +208,7 @@ public sealed class KumikoHitTester
         // The load-more row (#318) scrolls with the content right after the last row, and the unpinned bottom summary
         // rows come after it.
         float loadMoreHeight = dataSource != null ? LoadMoreRowLayout.GetHeight(dataSource, style) : 0;
-        if (loadMoreHeight > 0 && adjustedY >= scrollingRowsTop)
+        if (loadMoreHeight > 0 && adjustedY >= scrollingRowsTop && !onBottomRows)
         {
             float loadMoreTop = LoadMoreRowLayout.GetTop(dataSource!, style, dataAreaTop, scroll.OffsetY);
             if (adjustedY >= loadMoreTop && adjustedY < loadMoreTop + loadMoreHeight)
@@ -209,7 +216,7 @@ public sealed class KumikoHitTester
         }
 
         // Unpinned bottom summary rows scroll with the content, directly after the last row.
-        if (pinnedFooterHeight == 0 && bottomSummaryCount > 0)
+        if (pinnedFooterHeight == 0 && bottomSummaryCount > 0 && !onBottomRows)
         {
             float rowsHeight = rowLayout.IsUniform(style) ? totalRows * style.RowHeight : (float)rowLayout.GetTotalHeight(style);
             float bottomSummaryTop = dataAreaTop + rowsHeight - scroll.OffsetY + loadMoreHeight;
@@ -233,13 +240,13 @@ public sealed class KumikoHitTester
         if (frozenRowCount > 0 && adjustedY >= dataAreaTop && adjustedY < dataAreaTop + frozenRowHeight)
         {
             // Click is in the frozen row area (fixed, doesn't scroll)
-            row = rowLayout.GetRowAtY(adjustedY, dataAreaTop, scroll.OffsetY, style);
+            row = rowLayout.GetRowAtY(adjustedY, dataAreaTop, scroll, style);
             row = Math.Clamp(row, 0, frozenRowCount - 1);
         }
         else
         {
-            // Click is in the scrollable row area
-            row = rowLayout.GetRowAtY(adjustedY, dataAreaTop, scroll.OffsetY, style);
+            // Click is in the scrollable row area, or on the rows fixed at the bottom
+            row = rowLayout.GetRowAtY(adjustedY, dataAreaTop, scroll, style);
         }
 
         if (row < 0 || row >= totalRows)

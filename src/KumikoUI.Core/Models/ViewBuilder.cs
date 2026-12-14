@@ -100,6 +100,9 @@ internal sealed class ViewBuildSettings
 
     /// <summary>The cross-column filter expression, when it has an active condition (#408); null otherwise.</summary>
     public FilterExpressionSpec? Expression { get; init; }
+
+    /// <summary>The pinned items (#356); null when nothing can be pinned.</summary>
+    public PinSpec? Pins { get; init; }
     public required SortSpec[] Sorts { get; init; }
     public required GroupSpec[] Groups { get; init; }
     public required IReadOnlyDictionary<GroupKeyPath, bool> ExpandedState { get; init; }
@@ -180,14 +183,17 @@ internal sealed partial class ViewBuilder
         var builder = new ViewBuilder(settings, view, ct);
         if (settings.RemoteGroups is { } remoteGroups && settings.Groups.Length > 0)
         {
+            builder.FindRemotePins();
             builder.BuildRemoteGroups(remoteGroups); // the server grouped, sorted and filtered (#359)
         }
         else
         {
             builder.Filter();
-            builder.Sort();
+            builder.Sort(view.ViewIndices);
             if (settings.Groups.Length > 0)
                 builder.Group();
+            else
+                builder.SplicePinnedRows();
         }
         ComputeTableSummaries(view, settings, ct);
         if (settings.BuildLookups)
@@ -211,13 +217,17 @@ internal sealed partial class ViewBuilder
         var predicate = _s.Predicate;
         var search = _s.Search;
         var expression = _s.Expression;
+        var pins = _s.Pins;
         for (int i = 0; i < _items.Count; i++)
         {
             Check(i);
             if (_items[i] is not { } item)
                 continue; // null items never become rows
-            if (predicate == null && filters.Length == 0 && search == null && expression == null ||
-                Passes(item, predicate, filters, _s.Comparer, search, expression))
+            bool passes = predicate == null && filters.Length == 0 && search == null && expression == null ||
+                Passes(item, predicate, filters, _s.Comparer, search, expression);
+            if (pins != null && TryPin(pins, item, i, passes))
+                continue; // a pinned row (#356), spliced in at an end of the view
+            if (passes)
                 indices.Add(i);
         }
     }
@@ -249,10 +259,9 @@ internal sealed partial class ViewBuilder
 
     // ── Sort ─────────────────────────────────────────────────────
 
-    private void Sort()
+    private void Sort(List<int> indices)
     {
         var sorts = _s.Sorts;
-        var indices = _view.ViewIndices;
         int n = indices.Count;
         if (sorts.Length == 0 || n < 2) return;
 
@@ -341,8 +350,8 @@ internal sealed partial class ViewBuilder
         for (int i = 0; i < _levels.Length; i++) _levels[i] = new LevelBuffers(text);
 
         PrepareGroupSummaries();
-        BuildLevel(0, n, 0, null, -1);
-        view.GroupOrder = _segment; // the rows in group order, for the grid-wide search (#317)
+        // The pinned rows go around the groups (#356); the rows in group order are for the grid-wide search (#317)
+        SplicePinnedRows(() => BuildLevel(0, n, 0, null, -1), () => _segment);
     }
 
     /// <summary>
@@ -708,7 +717,7 @@ internal sealed partial class ViewBuilder
                 aggregates.Remove(unused.PropertyName);
         }
 
-        Accumulate(aggregates, view.ViewIndices, settings, ct);
+        Accumulate(aggregates, view.SummaryIndices ?? view.ViewIndices, settings, ct);
         view.TableValuesCount = settings.Items.Count;
 
         foreach (var row in settings.TableSummaries)

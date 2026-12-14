@@ -5,7 +5,7 @@ namespace KumikoUI.Core.Layout;
 
 /// <summary>
 /// The geometry of the load-more row (#318): one full-width band after the last row of the view and before the
-/// unpinned bottom summary rows. The renderer (content height, drawing, the unpinned summaries below it), the
+/// unpinned bottom summary rows (above the rows fixed at the bottom, #356). The renderer (content height, drawing, the unpinned summaries below it), the
 /// scroller's content extent, the hit tester and the loader's near-end check all read it from here, so they cannot
 /// disagree. The band is not a row of the view: it is not counted in <see cref="KumikoSource.RowCount"/>.
 /// </summary>
@@ -21,7 +21,7 @@ internal static class LoadMoreRowLayout
             ? style.EffectiveLoadMoreRowHeight
             : 0f;
 
-    /// <summary>The height of every row of the view (frozen and scrolling) stacked: where the band starts, in content.</summary>
+    /// <summary>The height of every row of the view (fixed and scrolling) stacked: where the band starts, in content, when no rows are fixed at the bottom.</summary>
     public static float GetRowsHeight(KumikoSource source, KumikoStyle style)
     {
         var rows = source.RowLayout;
@@ -33,7 +33,7 @@ internal static class LoadMoreRowLayout
     /// at <paramref name="dataAreaTop"/> and a vertical offset of <paramref name="offsetY"/>.
     /// </summary>
     public static float GetTop(KumikoSource source, KumikoStyle style, float dataAreaTop, float offsetY) =>
-        dataAreaTop + GetRowsHeight(source, style) - offsetY;
+        dataAreaTop + source.RowLayout.GetHeightAboveBottomRows(style) - offsetY;
 
     /// <summary>
     /// How many rows fit the scrolling area (the viewport less the group panel, header, top summaries, frozen rows and

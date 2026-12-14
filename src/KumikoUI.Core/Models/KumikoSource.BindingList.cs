@@ -114,7 +114,7 @@ public sealed partial class KumikoSource
     private bool ViewReadsItemValues()
     {
         if (_filterPredicate != null || _groupDescriptions.Count > 0 || _tableSummaryRows.Count > 0 ||
-            _groupSummaryRows.Count > 0 || _captionSummary != null)
+            _groupSummaryRows.Count > 0 || _captionSummary != null || _pinnedItemSelector != null)
             return true;
         if (_searchFiltersRows && _searchText.Length > 0) return true;
         foreach (var col in _columns)

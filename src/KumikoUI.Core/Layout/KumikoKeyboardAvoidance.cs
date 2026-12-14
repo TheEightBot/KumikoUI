@@ -1,3 +1,4 @@
+using KumikoUI.Core.Components;
 using KumikoUI.Core.Editing;
 using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
@@ -99,9 +100,11 @@ public static class KumikoKeyboardAvoidance
         if (applyInset) scroll.BottomInset = obscuredHeight;
         if (edit is not { IsEditing: true, ActiveEditor: { IsVisible: true } editor }) return 0;
 
-        // A frozen row does not scroll
-        int frozen = source.EffectiveFrozenRowCount;
+        // A row fixed at the top does not scroll
+        int frozen = source.FixedTopRowCount;
         if (edit.EditCell.Row < frozen) return 0;
+        if (source.IsFixedRow(edit.EditCell.Row))
+            return LiftBottomRows(scroll, source, style, edit.EditCell.Row, editor, obscuredHeight, margin);
 
         // The scrolling rows start below the header, summaries and frozen rows: a tall cell keeps its top there
         float minTop = KumikoScroller.GetRowY(source, style, scroll, frozen) + scroll.OffsetY;
@@ -116,5 +119,27 @@ public static class KumikoKeyboardAvoidance
         if (moved > 0)
             editor.Bounds = new KumikoRect(bounds.X, bounds.Y - moved, bounds.Width, bounds.Height);
         return moved;
+    }
+
+    /// <summary>
+    /// The same for a row fixed at the bottom (#356): it stays at the bottom of the rows until the scrolling rows end
+    /// above it, then moves up with them, so the grid scrolls to its end and as far past it as the keyboard needs.
+    /// </summary>
+    private static float LiftBottomRows(ScrollState scroll, KumikoSource source, KumikoStyle style, int row,
+        DrawnComponent editor, float obscuredHeight, float margin)
+    {
+        var bounds = editor.Bounds;
+        float needed = bounds.Bottom + margin - (scroll.ViewportHeight - obscuredHeight);
+        if (obscuredHeight <= 0 || obscuredHeight >= scroll.ViewportHeight || needed <= 0) return 0;
+
+        var rows = source.RowLayout;
+        float docked = rows.GetDataAreaHeight(scroll, style) - rows.GetFixedBottomHeight(style);
+        float rowsEnd = rows.GetHeightAboveBottomRows(style) + LoadMoreRowLayout.GetHeight(source, style);
+        float before = scroll.OffsetY, rowBefore = KumikoScroller.GetRowY(source, style, scroll, row);
+        scroll.ScrollTo(scroll.OffsetX, before + Math.Max(0, rowsEnd - before - docked) + needed);
+
+        float lifted = rowBefore - KumikoScroller.GetRowY(source, style, scroll, row);
+        if (lifted > 0) editor.Bounds = new KumikoRect(bounds.X, bounds.Y - lifted, bounds.Width, bounds.Height);
+        return scroll.OffsetY - before;
     }
 }
