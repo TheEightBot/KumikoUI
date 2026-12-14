@@ -132,7 +132,7 @@ public partial class KumikoSource
 
     /// <summary>Whether a rebuild requested now runs in the background.</summary>
     private bool UseBackgroundRebuild() =>
-        !_forceSyncRebuild && BackgroundRebuildsEnabled && _sourceItems.Count >= _backgroundRebuildThreshold &&
+        !_forceSyncRebuild && BackgroundRebuildsEnabled && RebuildItemCount >= _backgroundRebuildThreshold &&
         !IsRemoteActive; // a remote result is a window of rows, built synchronously (#359)
 
     /// <summary>Request a background rebuild: one start is posted per turn of the source's thread.</summary>
@@ -167,7 +167,9 @@ public partial class KumikoSource
             _bgCancelStreak++;
         }
 
-        var settings = CaptureBuildSettings(CopyItems(), itemsAreCopy: true, forWorker: true);
+        // A hierarchy is read by the worker itself: there is no flat list to copy (#461).
+        var settings = CaptureBuildSettings(_tree != null ? Array.Empty<object>() : CopyItems(), itemsAreCopy: _tree == null,
+            forWorker: true);
         _bgRequested = false;
         _bgRunning = true;
         BackgroundBuildsStarted++;
@@ -268,6 +270,7 @@ public partial class KumikoSource
         _bgRunning = false;
         _bgCts = null;
         _bgCancelStreak = 0;
+        if (RestartTornTreeBuild(failure.SourceException)) return;
         _bgRequested = false;
         NotifyPendingChanged();
         var awaiters = _viewUpdated;

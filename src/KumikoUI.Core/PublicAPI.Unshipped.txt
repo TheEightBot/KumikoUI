@@ -1562,6 +1562,14 @@ KumikoUI.Core.Rendering.TextHeaderCellRenderer
 KumikoUI.Core.Rendering.TextHeaderCellRenderer.TextHeaderCellRenderer() -> void
 KumikoUI.Core.Rendering.TextSummaryCellRenderer
 KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> void
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.Cancel.get -> bool
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.Cancel.set -> void
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.KumikoTreeNodeCancelEventArgs(object! item, int level) -> void
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs.Item.get -> object!
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs.KumikoTreeNodeEventArgs(object! item, int level) -> void
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs.Level.get -> int
 const KumikoUI.Core.Components.DrawnColumnChooser.DefaultMaxHeight = 340 -> float
 const KumikoUI.Core.Components.DrawnColumnChooser.DefaultWidth = 260 -> float
 const KumikoUI.Core.Components.DrawnColumnChooser.MinItemHeight = 28 -> float

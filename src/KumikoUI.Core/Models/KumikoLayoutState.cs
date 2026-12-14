@@ -340,9 +340,9 @@ public sealed class KumikoLayoutState
         {
             if (Columns != null && (parts & KumikoLayoutParts.Columns) != 0)
                 ApplyColumns(source, Columns);
-            if (Groups != null && (parts & KumikoLayoutParts.Grouping) != 0)
+            if (Groups != null && !source.IsTree && (parts & KumikoLayoutParts.Grouping) != 0)
                 ApplyGroups(source, Groups);
-            if ((parts & KumikoLayoutParts.GroupExpansion) != 0 && (ExpandedGroups != null || DefaultGroupExpanded != null))
+            if (!source.IsTree && (parts & KumikoLayoutParts.GroupExpansion) != 0 && (ExpandedGroups != null || DefaultGroupExpanded != null))
                 source.RestoreGroupExpansion(DefaultGroupExpanded, ExpandedGroups);
             if ((parts & KumikoLayoutParts.Summaries) != 0)
                 ApplySummaries(source, TableSummaryRows, GroupSummaryRows);

@@ -642,19 +642,21 @@ public sealed partial class KumikoSource : IDisposable
         UnsubscribeFromCollection();
         UnsubscribeFromItemPropertyChanged();
 
-        _sourceItemsAreCopy = items is not IList;
-        if (items is IList list)
+        _sourceItemsAreCopy = items is not IList || _tree != null;
+        if (_tree != null)
+            BindTreeItems(items); // the hierarchy observes its collections itself (#461)
+        else if (items is IList list)
             _sourceItems = list;
         else
             _sourceItems = items.Cast<object>().ToList();
 
         // Subscribe to INotifyCollectionChanged if supported
-        if (items is INotifyCollectionChanged incc)
+        if (_tree == null && items is INotifyCollectionChanged incc)
         {
             _observableCollection = incc;
             _observableCollection.CollectionChanged += OnSourceCollectionChanged;
         }
-        else
+        else if (_tree == null)
         {
             SubscribeToBindingList(items); // DataView, BindingList<T>: ListChanged (#362)
         }
@@ -698,6 +700,7 @@ public sealed partial class KumikoSource : IDisposable
         UnsubscribeFromColumns();
         UnsubscribeFromCollection();
         UnsubscribeFromItemPropertyChanged();
+        _tree?.SetObserving(false);
         _incremental?.OnDetached(); // cancels a batch in flight (#318)
         _remote?.OnDetached();      // cancels a request in flight (#359)
     }
@@ -716,6 +719,7 @@ public sealed partial class KumikoSource : IDisposable
         Interlocked.Exchange(ref _crossThreadPending, 0); // everything is read again
         _collectionVersion++; // the collection may have changed while detached
         SubscribeToColumns();
+        _tree?.SetObserving(true);
         if (_sourceItems is INotifyCollectionChanged incc)
         {
             _observableCollection = incc;
@@ -747,6 +751,7 @@ public sealed partial class KumikoSource : IDisposable
         UnsubscribeFromCollection();
         UnsubscribeFromItemPropertyChanged();
         _viewChanged = null;
+        DisposeTree();
         _sourceItems = Array.Empty<object>();
         InvalidateCellText();
         foreach (var col in _columns.Where(c => ReferenceEquals(c.TextCache?.Owner, this)))
@@ -1014,7 +1019,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         if (sender != null)
             InvalidateCellText(sender, propertyName);
-        var impact = ItemPropertyImpact(propertyName);
+        var impact = TreeRelationChanged(sender, propertyName) ? PropertyImpact.Rows : ItemPropertyImpact(propertyName);
         if (impact == PropertyImpact.Rows ||
             impact == PropertyImpact.GroupSummaries && !UpdateGroupSummaries(sender, propertyName!))
         {
@@ -1050,6 +1055,10 @@ public sealed partial class KumikoSource : IDisposable
     {
         // All properties changed, or an opaque filter predicate that may read any of them
         if (string.IsNullOrEmpty(propName) || _filterPredicate != null)
+            return PropertyImpact.Rows;
+
+        // The child collection, the id or the parent id of a hierarchy (#461)
+        if (TreeRelationReads(propName))
             return PropertyImpact.Rows;
 
         // A searched column while the search hides rows (#317)
@@ -1531,6 +1540,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         int row = IndexOfItem(item);
         if (row >= 0 || _view.FlatView == null) return row;
+        if (_tree != null) return ExpandToTreeItem(item);
 
         // Hidden by a filter: no group holds it, so there is nothing to expand.
         bool inView = false;
@@ -1612,12 +1622,14 @@ public sealed partial class KumikoSource : IDisposable
     /// Add a group description. Groups are applied in order (multi-level).
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// A <see cref="RemoteSource"/> groups on the server and the description has a <see cref="GroupDescription.KeySelector"/>.
+    /// A <see cref="RemoteSource"/> groups on the server and the description has a <see cref="GroupDescription.KeySelector"/>,
+    /// or the source shows a hierarchy (a tree grid), which cannot be grouped.
     /// </exception>
     public void AddGroupDescription(GroupDescription group)
     {
         VerifyAccess();
         VerifyRemoteGroup(group);
+        VerifyNoTree();
         _groupDescriptions.Add(group);
         PruneGroupExpandedState();
         RequestRebuild();
@@ -1636,12 +1648,14 @@ public sealed partial class KumikoSource : IDisposable
     /// Insert a group description at a specific position.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// A <see cref="RemoteSource"/> groups on the server and the description has a <see cref="GroupDescription.KeySelector"/>.
+    /// A <see cref="RemoteSource"/> groups on the server and the description has a <see cref="GroupDescription.KeySelector"/>,
+    /// or the source shows a hierarchy (a tree grid), which cannot be grouped.
     /// </exception>
     public void InsertGroupDescription(int index, GroupDescription group)
     {
         VerifyAccess();
         VerifyRemoteGroup(group);
+        VerifyNoTree();
         _groupDescriptions.Insert(index, group);
         PruneGroupExpandedState();
         RequestRebuild();
@@ -1668,6 +1682,7 @@ public sealed partial class KumikoSource : IDisposable
     public void ClearGroupDescriptions()
     {
         VerifyAccess();
+        if (_tree != null) return; // a hierarchy has no groups (#469)
         bool hadGroups = _groupDescriptions.Count > 0;
         _groupDescriptions.Clear();
         PruneGroupExpandedState();
@@ -1706,6 +1721,7 @@ public sealed partial class KumikoSource : IDisposable
     public void SetGroupDescriptions(IEnumerable<GroupDescription>? groups)
     {
         VerifyAccess();
+        if (_tree != null && groups?.Any() != true) return; // a hierarchy has no groups to clear (#469)
         BeginUpdate();
         _groupDescriptionsBatch++;
         try
@@ -2550,7 +2566,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         _viewStale = false;
         CancelBackgroundRebuild();
-        bool copy = BackgroundRebuildsEnabled || MarshalsCrossThreadChanges; // #410: never read a collection another thread changes
+        bool copy = _tree == null && (BackgroundRebuildsEnabled || MarshalsCrossThreadChanges); // #410: never read a collection another thread changes
         var oldItems = _view.Items as ItemBuffer;
         var settings = CaptureBuildSettings(copy ? CopyItems() : _sourceItems, copy, forWorker: false);
         PublishView(ViewBuilder.Build(settings, _view, CancellationToken.None));
@@ -2564,6 +2580,7 @@ public sealed partial class KumikoSource : IDisposable
     private void PublishView(ViewSnapshot view)
     {
         _view = view;
+        AdoptTree(view);
         _viewStale = false;
         ViewVersion++;
         InvalidateCellText();
@@ -2649,6 +2666,7 @@ public sealed partial class KumikoSource : IDisposable
 
         return new ViewBuildSettings
         {
+            Tree = CaptureTreeBuild(forWorker),
             Items = items,
             ItemsAreCopy = itemsAreCopy,
             CollectionVersion = _collectionVersion,
@@ -2659,7 +2677,7 @@ public sealed partial class KumikoSource : IDisposable
             Search = CaptureSearchFilter(comparer), // #317
             Expression = CaptureFilterExpression(comparer, forWorker), // #408
             // A first background build allocates the buffer the next copy reuses (see CopyItems).
-            AllocateSpareItems = forWorker && _spareItems == null && _view.Items is not ItemBuffer,
+            AllocateSpareItems = forWorker && _tree == null && _spareItems == null && _view.Items is not ItemBuffer,
             Sorts = remote?.ServerSorts == true ? Array.Empty<SortSpec>() : sorts,
             Groups = noGroups ? Array.Empty<GroupSpec>() : groups,
             RemoteGroups = noGroups ? null : remoteTree?.Roots,

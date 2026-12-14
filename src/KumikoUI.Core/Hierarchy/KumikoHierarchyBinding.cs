@@ -34,6 +34,12 @@ public abstract class KumikoHierarchyBinding
     /// </summary>
     internal abstract object GetKey(object item);
 
+    /// <summary>
+    /// The property paths the binding reads (empty for delegates): a change of one of them can move an item, which a
+    /// hosted source has to follow.
+    /// </summary>
+    internal IReadOnlyList<string> ReadPaths { get; init; } = Array.Empty<string>();
+
     /// <summary>Compares the keys returned by <see cref="GetKey"/>.</summary>
     internal abstract IEqualityComparer<object> KeyComparer { get; }
 
@@ -68,7 +74,10 @@ public abstract class KumikoHierarchyBinding
             KumikoAccessorRegistry.GetPath(item.GetType(), propertyName).GetValue(item) is IEnumerable children
             and not string
                 ? children
-                : null);
+                : null)
+        {
+            ReadPaths = [propertyName],
+        };
     }
 
     /// <summary>
@@ -136,10 +145,13 @@ public abstract class KumikoHierarchyBinding
     {
         ArgumentException.ThrowIfNullOrEmpty(idPropertyName);
         ArgumentException.ThrowIfNullOrEmpty(parentIdPropertyName);
-        return FromParentId(
+        return new ParentIdBinding(
             item => KumikoAccessorRegistry.GetPath(item.GetType(), idPropertyName).GetValue(item),
             item => KumikoAccessorRegistry.GetPath(item.GetType(), parentIdPropertyName).GetValue(item),
-            idComparer);
+            idComparer ?? EqualityComparer<object>.Default)
+        {
+            ReadPaths = [idPropertyName, parentIdPropertyName],
+        };
     }
 }
 

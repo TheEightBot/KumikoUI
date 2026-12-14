@@ -29,7 +29,7 @@ namespace KumikoUI.Core.Hierarchy;
 /// are listed in <see cref="Issues"/>.
 /// </para>
 /// </remarks>
-public sealed class KumikoHierarchySource : IDisposable
+public sealed partial class KumikoHierarchySource : IDisposable
 {
     private readonly KumikoHierarchyBinding _binding;
     private IEnumerable? _itemsSource;
@@ -37,7 +37,7 @@ public sealed class KumikoHierarchySource : IDisposable
     private IComparer<object>? _sortComparer;
     private Predicate<object>? _filter;
     private bool _expandedByDefault;
-    private readonly HashSet<object> _toggled;          // keys whose expansion differs from _expandedByDefault
+    private HashSet<object> _toggled;                   // keys whose expansion differs from _expandedByDefault
     private int _expansionVersion;
 
     private List<KumikoHierarchyNode> _allRoots = new();
@@ -242,10 +242,10 @@ public sealed class KumikoHierarchySource : IDisposable
         ArgumentNullException.ThrowIfNull(item);
         var key = _binding.GetKey(item);
         bool changed = expanded != _expandedByDefault ? _toggled.Add(key) : _toggled.Remove(key);
-        if (!changed)
-            return;
-        _expansionVersion++;
+        if (changed)
+            _expansionVersion++;
 
+        // The node can differ from the stored state while a build of a hosted tree is pending (see SetFilterExpansion).
         if (!_nodes.TryGetValue(key, out var node) || node.IsExpanded == expanded)
             return;
         if (node.RowIndex < 0)
@@ -383,7 +383,7 @@ public sealed class KumikoHierarchySource : IDisposable
 
     private void Subscribe(KumikoHierarchyNode node)
     {
-        if (node.ObservedChildren is null || node.ChildrenHandler is not null)
+        if (node.ObservedChildren is null || node.ChildrenHandler is not null || !_observing)
             return;
         node.ChildrenHandler = (_, _) => OnChildrenChanged(node);
         node.ObservedChildren.CollectionChanged += node.ChildrenHandler;
@@ -401,10 +401,12 @@ public sealed class KumikoHierarchySource : IDisposable
     {
         if (_binding is ParentIdBinding)
         {
+            if (_disposed || _host?.DeferChange() == true)
+                return;
             if (_pendingBuilds > 0)
                 _changedDuringBuild = true;
             else
-                Refresh();
+                RebuildAll();
             return;
         }
 
@@ -417,7 +419,7 @@ public sealed class KumikoHierarchySource : IDisposable
     /// </summary>
     private void OnChildrenChanged(KumikoHierarchyNode? owner)
     {
-        if (_disposed)
+        if (_disposed || _host?.DeferChange() == true)
             return;
         if (_pendingBuilds > 0)
         {
@@ -430,7 +432,7 @@ public sealed class KumikoHierarchySource : IDisposable
         if (_issues.Count > 0)
         {
             // Which occurrence of a repeated item wins depends on the whole tree.
-            Refresh();
+            RebuildAll();
             return;
         }
 
@@ -470,7 +472,7 @@ public sealed class KumikoHierarchySource : IDisposable
             HierarchyBuilder.ExpandSubtree(node, binding, settings, _nodes, _issues, CancellationToken.None);
         if (_issues.Count > 0)
         {
-            Refresh();
+            RebuildAll();
             return;
         }
 
@@ -488,9 +490,11 @@ public sealed class KumikoHierarchySource : IDisposable
             HierarchyBuilder.Flatten(_visibleRoots, rows);
             _rows = rows;
             RowsChanged?.Invoke(this, new KumikoHierarchyChangedEventArgs(KumikoHierarchyChangeKind.Replace, 0, oldCount, rows.Count));
+            _host?.OnStructureChanged();
             return;
         }
 
+        owner.Relation = children;
         var observed = children as INotifyCollectionChanged;
         if (!ReferenceEquals(observed, owner.ObservedChildren))
         {
@@ -508,16 +512,21 @@ public sealed class KumikoHierarchySource : IDisposable
                 HierarchyBuilder.UpdateVisibility(a, _filter);
             _visibleRoots = _filter is null ? _allRoots : _allRoots.FindAll(static n => n.IsVisible);
             Reflatten();
+            _host?.OnStructureChanged();
             return;
         }
 
         if (owner.RowIndex < 0)
+        {
+            _host?.OnStructureChanged();
             return; // the owner's row is not shown, so no row changed
+        }
 
         var replacement = new List<KumikoHierarchyRow> { new(owner) };
         if (owner.IsExpanded && owner.VisibleChildren is { Count: > 0 } visible)
             HierarchyBuilder.Flatten(visible, replacement);
         Splice(oldStart, oldCount, replacement);
+        _host?.OnStructureChanged();
     }
 
     /// <summary>Forgets <paramref name="node"/> and its descendants.</summary>

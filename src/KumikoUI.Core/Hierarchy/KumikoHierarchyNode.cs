@@ -61,6 +61,15 @@ public sealed class KumikoHierarchyNode
     /// <summary>The position of the item in its source collection, used to keep sorting stable.</summary>
     internal int Ordinal { get; set; }
 
+    /// <summary>The index of the item in the items of the <see cref="Models.KumikoSource"/> view the node belongs to, or -1.</summary>
+    internal int ItemIndex { get; set; } = -1;
+
+    /// <summary>
+    /// What the binding read for the item when the node was built: the child collection, or the parent id. A hosted
+    /// source compares it with the current value to see whether a property change moved the node.
+    /// </summary>
+    internal object? Relation { get; set; }
+
     /// <summary>Whether the node or a descendant passes the filter.</summary>
     internal bool IsVisible { get; set; } = true;
 

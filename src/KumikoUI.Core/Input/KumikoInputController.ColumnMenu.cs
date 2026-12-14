@@ -267,7 +267,7 @@ public sealed partial class KumikoInputController
             });
         }
 
-        if (!string.IsNullOrEmpty(column.PropertyName))
+        if (!string.IsNullOrEmpty(column.PropertyName) && !dataSource.IsTree) // a hierarchy is not grouped (#469)
         {
             AddSeparator(items);
             string property = column.PropertyName;

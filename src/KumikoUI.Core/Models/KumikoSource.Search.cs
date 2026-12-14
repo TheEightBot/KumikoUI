@@ -220,6 +220,8 @@ public partial class KumikoSource
     {
         var view = _view;
         if (view.FlatView is not { } flat) return visibleRow;
+        if (view.Tree is { } tree)
+            return visibleRow < flat.Count ? tree.Positions[flat[visibleRow].SourceIndex] : view.GroupOrder!.Length;
         int position = 0;
         int end = Math.Min(visibleRow, flat.Count);
         for (int r = 0; r < end; r++)
