@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Input;
 
 /// <summary>
@@ -5,6 +7,7 @@ namespace KumikoUI.Core.Input;
 /// frame loop through the control's <see cref="Kernel.IKumikoControlEngine.Tick"/>. It eases out (fast, then
 /// settling), the curve the grid's own transitions use, and allocates nothing.
 /// </summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoTransition
 {
     private float _elapsed = float.NaN;

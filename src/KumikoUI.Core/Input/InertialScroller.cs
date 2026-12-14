@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Input;
 
 /// <summary>
@@ -25,9 +27,11 @@ public sealed class InertialScroller
     public bool IsActive => _isActive;
 
     /// <summary>The horizontal velocity tracked from the pan, or of the fling while it coasts, in pixels per second.</summary>
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public float VelocityX => _velocityX;
 
     /// <summary>The vertical velocity tracked from the pan, or of the fling while it coasts, in pixels per second.</summary>
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public float VelocityY => _velocityY;
 
     /// <summary>

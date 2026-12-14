@@ -1,6 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Input;
 
 /// <summary>What a <see cref="KumikoGestureRecognizer"/> recognized.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public enum KumikoGestureKind
 {
     /// <summary>One pointer moved past the slop: a pan begins (no movement yet).</summary>
@@ -44,6 +47,7 @@ public enum KumikoGestureKind
 /// scaled by <see cref="Scale"/>: <c>offset = focal - (focal - delta - offset) * scale</c>, and <c>zoom *= scale</c>.
 /// A pan step has a scale of 1, a zoom step a delta of 0.
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public readonly struct KumikoGesture
 {
     /// <summary>Creates a gesture step.</summary>
@@ -104,6 +108,7 @@ public readonly struct KumikoGesture
 }
 
 /// <summary>Receives the gestures a <see cref="KumikoGestureRecognizer"/> recognizes.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public interface IKumikoGestureHandler
 {
     /// <summary>Called for each recognized gesture step, synchronously, from the call that fed the event.</summary>

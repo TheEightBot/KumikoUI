@@ -2,6 +2,7 @@ using KumikoUI.Core.Editing;
 using KumikoUI.Core.Layout;
 using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core;
 
@@ -24,6 +25,7 @@ public sealed partial class KumikoRenderer
     /// heights, and shares the grid's <see cref="ScrollState"/> to scroll with it. Updated by every frame, without
     /// allocating.
     /// </summary>
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public KumikoRowViewport RowViewport { get; } = new();
 
     /// <summary>

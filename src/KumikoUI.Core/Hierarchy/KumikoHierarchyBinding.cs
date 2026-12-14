@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using KumikoUI.Core.Data;
 
@@ -19,6 +20,7 @@ namespace KumikoUI.Core.Hierarchy;
 /// under Native AOT and full trimming without reflection.
 /// </para>
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public abstract class KumikoHierarchyBinding
 {
     private protected KumikoHierarchyBinding()

@@ -1,5 +1,6 @@
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Components;
 
@@ -22,6 +23,7 @@ namespace KumikoUI.Core.Components;
 /// a popup goes to <see cref="DrawnComponent.OnScroll"/>. A modeless popup (the search panel, #317) stays open
 /// when the press lands outside it, and a press that only modeless popups are open for reaches the grid.
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class PopupManager
 {
     private readonly List<PopupEntry> _popups = new();

@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Hierarchy;
 
@@ -10,6 +11,7 @@ namespace KumikoUI.Core.Hierarchy;
 /// Nodes belong to the source and change only on its thread. A node that is removed from the
 /// hierarchy keeps its last values and has a <see cref="RowIndex"/> of -1.
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoHierarchyNode
 {
     internal KumikoHierarchyNode(object item, object key, KumikoHierarchyNode? parent, int ordinal)

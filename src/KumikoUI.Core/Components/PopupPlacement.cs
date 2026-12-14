@@ -1,8 +1,10 @@
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Components;
 
 /// <summary>Where to place a popup relative to its anchor.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public enum PopupPlacement
 {
     /// <summary>Place the popup below the anchor.</summary>

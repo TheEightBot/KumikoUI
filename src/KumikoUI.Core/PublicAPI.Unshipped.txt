@@ -1700,430 +1700,430 @@ virtual KumikoUI.Core.Rendering.TextSummaryCellRenderer.Render(KumikoUI.Core.Ren
 ~override KumikoUI.Core.Export.KumikoExportProgress.ToString() -> string
 ~override KumikoUI.Core.Input.KumikoShortcut.Equals(object obj) -> bool
 ~override KumikoUI.Core.Input.KumikoShortcut.ToString() -> string
-KumikoUI.Core.Kernel.IKumikoControlEngine
-KumikoUI.Core.Kernel.IKumikoControlEngine.ActiveTextInput.get -> KumikoUI.Core.Input.ITextInputSession?
-KumikoUI.Core.Kernel.IKumikoControlEngine.Attach(KumikoUI.Core.Kernel.IKumikoEngineHost! host) -> void
-KumikoUI.Core.Kernel.IKumikoControlEngine.BackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Kernel.IKumikoControlEngine.Cursor.get -> KumikoUI.Core.Input.KumikoCursor
-KumikoUI.Core.Kernel.IKumikoControlEngine.Detach() -> void
-KumikoUI.Core.Kernel.IKumikoControlEngine.HandleKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> void
-KumikoUI.Core.Kernel.IKumikoControlEngine.HandlePointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> void
-KumikoUI.Core.Kernel.IKumikoControlEngine.IsEnabled.get -> bool
-KumikoUI.Core.Kernel.IKumikoControlEngine.IsEnabled.set -> void
-KumikoUI.Core.Kernel.IKumikoControlEngine.NeedsFrames.get -> bool
-KumikoUI.Core.Kernel.IKumikoControlEngine.Render(KumikoUI.Core.Rendering.IDrawingContext! context, float width, float height) -> void
-KumikoUI.Core.Kernel.IKumikoControlEngine.Tick(float frameIntervalMs) -> bool
-KumikoUI.Core.Kernel.IKumikoEngineHost
-KumikoUI.Core.Kernel.IKumikoEngineHost.Clipboard.get -> KumikoUI.Core.Input.IKumikoClipboard?
-KumikoUI.Core.Kernel.IKumikoEngineHost.InvalidateFrame() -> void
-KumikoUI.Core.Kernel.IKumikoEngineHost.PerformHaptic(KumikoUI.Core.Input.KumikoHapticKind kind) -> void
-KumikoUI.Core.Kernel.IKumikoEngineHost.RequestFrames() -> void
-KumikoUI.Core.Kernel.IKumikoEngineHost.RequestKeyboardFocus() -> void
-KumikoUI.Core.Kernel.IKumikoEngineHost.SetCursor(KumikoUI.Core.Input.KumikoCursor cursor) -> void
-KumikoUI.Core.Kernel.IKumikoEngineHost.TextInputChanged() -> void
-KumikoUI.Core.Kernel.KumikoGridEngine
-KumikoUI.Core.Kernel.KumikoGridEngine.ActiveTextInput.get -> KumikoUI.Core.Input.ITextInputSession?
-KumikoUI.Core.Kernel.KumikoGridEngine.Attach(KumikoUI.Core.Kernel.IKumikoEngineHost! host) -> void
-KumikoUI.Core.Kernel.KumikoGridEngine.BackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Kernel.KumikoGridEngine.Cursor.get -> KumikoUI.Core.Input.KumikoCursor
-KumikoUI.Core.Kernel.KumikoGridEngine.Detach() -> void
-KumikoUI.Core.Kernel.KumikoGridEngine.EditSession.get -> KumikoUI.Core.Editing.EditSession!
-KumikoUI.Core.Kernel.KumikoGridEngine.HandleKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> void
-KumikoUI.Core.Kernel.KumikoGridEngine.HandlePointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> void
-KumikoUI.Core.Kernel.KumikoGridEngine.Host.get -> KumikoUI.Core.Kernel.IKumikoEngineHost?
-KumikoUI.Core.Kernel.KumikoGridEngine.InputController.get -> KumikoUI.Core.Input.KumikoInputController!
-KumikoUI.Core.Kernel.KumikoGridEngine.IsEnabled.get -> bool
-KumikoUI.Core.Kernel.KumikoGridEngine.IsEnabled.set -> void
-KumikoUI.Core.Kernel.KumikoGridEngine.KumikoGridEngine(KumikoUI.Core.KumikoRenderer! renderer, KumikoUI.Core.Input.KumikoInputController! inputController, KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Editing.EditSession! editSession, KumikoUI.Core.Models.KumikoStyle! style) -> void
-KumikoUI.Core.Kernel.KumikoGridEngine.KumikoGridEngine(KumikoUI.Core.Models.KumikoSource! source) -> void
-KumikoUI.Core.Kernel.KumikoGridEngine.NeedsFrames.get -> bool
-KumikoUI.Core.Kernel.KumikoGridEngine.Render(KumikoUI.Core.Rendering.IDrawingContext! context, float width, float height) -> void
-KumikoUI.Core.Kernel.KumikoGridEngine.Renderer.get -> KumikoUI.Core.KumikoRenderer!
-KumikoUI.Core.Kernel.KumikoGridEngine.Scroll.get -> KumikoUI.Core.Models.ScrollState!
-KumikoUI.Core.Kernel.KumikoGridEngine.Selection.get -> KumikoUI.Core.Models.KumikoSelectionModel!
-KumikoUI.Core.Kernel.KumikoGridEngine.Source.get -> KumikoUI.Core.Models.KumikoSource!
-KumikoUI.Core.Kernel.KumikoGridEngine.Style.get -> KumikoUI.Core.Models.KumikoStyle!
-KumikoUI.Core.Kernel.KumikoGridEngine.Style.set -> void
-KumikoUI.Core.Kernel.KumikoGridEngine.Tick(float frameIntervalMs) -> bool
-KumikoUI.Core.Components.DrawnComponent.Paints.get -> KumikoUI.Core.Rendering.PaintMemo!
-KumikoUI.Core.Components.DrawnFocusManager
-KumikoUI.Core.Components.DrawnFocusManager.ClearFocus() -> void
-KumikoUI.Core.Components.DrawnFocusManager.DispatchKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> bool
-KumikoUI.Core.Components.DrawnFocusManager.DispatchPointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
-KumikoUI.Core.Components.DrawnFocusManager.DrawnFocusManager() -> void
-KumikoUI.Core.Components.DrawnFocusManager.FocusChanged -> System.EventHandler<KumikoUI.Core.Components.KumikoFocusChangedEventArgs!>?
-KumikoUI.Core.Components.DrawnFocusManager.FocusNext() -> void
-KumikoUI.Core.Components.DrawnFocusManager.FocusPrevious() -> void
-KumikoUI.Core.Components.DrawnFocusManager.FocusedComponent.get -> KumikoUI.Core.Components.DrawnComponent?
-KumikoUI.Core.Components.DrawnFocusManager.Register(KumikoUI.Core.Components.DrawnComponent! component) -> void
-KumikoUI.Core.Components.DrawnFocusManager.SetFocus(KumikoUI.Core.Components.DrawnComponent? component) -> void
-KumikoUI.Core.Components.DrawnFocusManager.Unregister(KumikoUI.Core.Components.DrawnComponent! component) -> void
-KumikoUI.Core.Components.KumikoFocusChangedEventArgs
-KumikoUI.Core.Components.KumikoFocusChangedEventArgs.KumikoFocusChangedEventArgs(KumikoUI.Core.Components.DrawnComponent? oldFocus, KumikoUI.Core.Components.DrawnComponent? newFocus) -> void
-KumikoUI.Core.Components.KumikoFocusChangedEventArgs.NewFocus.get -> KumikoUI.Core.Components.DrawnComponent?
-KumikoUI.Core.Components.KumikoFocusChangedEventArgs.OldFocus.get -> KumikoUI.Core.Components.DrawnComponent?
-KumikoUI.Core.Components.PopupManager
-KumikoUI.Core.Components.PopupManager.Close(KumikoUI.Core.Components.DrawnComponent! component) -> void
-KumikoUI.Core.Components.PopupManager.CloseAll() -> void
-KumikoUI.Core.Components.PopupManager.DrawPopups(KumikoUI.Core.Rendering.IDrawingContext! ctx) -> void
-KumikoUI.Core.Components.PopupManager.HandleKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> bool
-KumikoUI.Core.Components.PopupManager.HandlePointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
-KumikoUI.Core.Components.PopupManager.HasActivePopups.get -> bool
-KumikoUI.Core.Components.PopupManager.HitTest(float x, float y) -> KumikoUI.Core.Components.DrawnComponent?
-KumikoUI.Core.Components.PopupManager.IsPointOutsideAllPopups(float x, float y) -> bool
-KumikoUI.Core.Components.PopupManager.NeedsRedraw -> System.Action?
-KumikoUI.Core.Components.PopupManager.PopupClosed -> System.Action<KumikoUI.Core.Components.DrawnComponent!>?
-KumikoUI.Core.Components.PopupManager.PopupManager() -> void
-KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, KumikoUI.Core.Rendering.KumikoRect anchor, KumikoUI.Core.Components.PopupPlacement placement) -> void
-KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, KumikoUI.Core.Rendering.KumikoRect anchor) -> void
-KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, System.Func<KumikoUI.Core.Rendering.KumikoRect>! anchor, KumikoUI.Core.Components.PopupPlacement placement) -> void
-KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, System.Func<KumikoUI.Core.Rendering.KumikoRect>! anchor, KumikoUI.Core.Components.PopupPlacement placement, bool modeless) -> void
-KumikoUI.Core.Components.PopupManager.TopPopup.get -> KumikoUI.Core.Components.DrawnComponent?
-KumikoUI.Core.Components.PopupManager.TryGetVisibleBounds(out KumikoUI.Core.Rendering.KumikoRect bounds) -> bool
-KumikoUI.Core.Components.PopupManager.UpdateAnchors() -> void
-KumikoUI.Core.Components.PopupManager.Viewport.get -> KumikoUI.Core.Rendering.KumikoRect
-KumikoUI.Core.Components.PopupManager.Viewport.set -> void
-KumikoUI.Core.Components.PopupPlacement
-KumikoUI.Core.Components.PopupPlacement.Above = 1 -> KumikoUI.Core.Components.PopupPlacement
-KumikoUI.Core.Components.PopupPlacement.Below = 0 -> KumikoUI.Core.Components.PopupPlacement
-KumikoUI.Core.Components.PopupPlacement.Left = 2 -> KumikoUI.Core.Components.PopupPlacement
-KumikoUI.Core.Components.PopupPlacement.Right = 3 -> KumikoUI.Core.Components.PopupPlacement
-KumikoUI.Core.Input.KumikoInputController.PopupManager.get -> KumikoUI.Core.Components.PopupManager!
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.ActivePressed.get -> TTarget
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.BeginPress(TTarget target, float x, float y) -> bool
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.ClearHover() -> bool
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.EndPress() -> bool
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.Hover.get -> TTarget
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.IsNone(TTarget target) -> bool
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.IsPressedOver.get -> bool
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.KumikoPointerFeedback(TTarget none) -> void
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.None.get -> TTarget
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.PointerX.get -> float
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.PointerY.get -> float
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.Pressed.get -> TTarget
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.SetHover(TTarget target, float x, float y) -> bool
-KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.TrackPress(TTarget under, float x, float y) -> bool
-KumikoUI.Core.Input.KumikoTransition
-KumikoUI.Core.Input.KumikoTransition.DurationMs.get -> float
-KumikoUI.Core.Input.KumikoTransition.IsRunning.get -> bool
-KumikoUI.Core.Input.KumikoTransition.KumikoTransition(float durationMs) -> void
-KumikoUI.Core.Input.KumikoTransition.Progress.get -> float
-KumikoUI.Core.Input.KumikoTransition.Start() -> void
-KumikoUI.Core.Input.KumikoTransition.Stop() -> void
-KumikoUI.Core.Input.KumikoTransition.Update(float frameIntervalMs) -> bool
-KumikoUI.Core.Rendering.PaintMemo
-KumikoUI.Core.Rendering.PaintMemo.Get(KumikoUI.Core.Rendering.KumikoColor? color = null, float strokeWidth = 1, KumikoUI.Core.Rendering.KumikoFont? font = null, bool isAntiAlias = true) -> KumikoUI.Core.Rendering.KumikoPaint!
-KumikoUI.Core.Rendering.PaintMemo.PaintMemo() -> void
-const KumikoUI.Core.Rendering.PaintMemo.Capacity = 48 -> int
-static KumikoUI.Core.Input.KumikoTransition.EaseOut(float t) -> float
-KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, System.Func<KumikoUI.Core.Rendering.KumikoRect>! anchor) -> void
-KumikoUI.Core.KumikoRenderer.RowViewport.get -> KumikoUI.Core.Rendering.KumikoRowViewport!
-KumikoUI.Core.Rendering.KumikoPaneClip
-KumikoUI.Core.Rendering.KumikoPaneClip.Dispose() -> void
-KumikoUI.Core.Rendering.KumikoPaneClip.KumikoPaneClip() -> void
-KumikoUI.Core.Rendering.KumikoRowViewport
-KumikoUI.Core.Rendering.KumikoRowViewport.FirstRow.get -> int
-KumikoUI.Core.Rendering.KumikoRowViewport.FrozenRowCount.get -> int
-KumikoUI.Core.Rendering.KumikoRowViewport.GetRowHeight(int row) -> float
-KumikoUI.Core.Rendering.KumikoRowViewport.GetRowTop(int row) -> float
-KumikoUI.Core.Rendering.KumikoRowViewport.IsValid.get -> bool
-KumikoUI.Core.Rendering.KumikoRowViewport.LastRow.get -> int
-KumikoUI.Core.Rendering.KumikoRowViewport.OffsetY.get -> float
-KumikoUI.Core.Rendering.KumikoRowViewport.RowCount.get -> int
-KumikoUI.Core.Rendering.KumikoRowViewport.RowsBottom.get -> float
-KumikoUI.Core.Rendering.KumikoRowViewport.RowsTop.get -> float
-KumikoUI.Core.Rendering.KumikoRowViewport.ScrollingRowsTop.get -> float
-static KumikoUI.Core.Rendering.KumikoPaneClip.Begin(KumikoUI.Core.Rendering.IDrawingContext! context, KumikoUI.Core.Rendering.KumikoRect pane) -> KumikoUI.Core.Rendering.KumikoPaneClip
-KumikoUI.Core.Input.IKumikoGestureHandler
-KumikoUI.Core.Input.IKumikoGestureHandler.OnGesture(in KumikoUI.Core.Input.KumikoGesture gesture) -> void
-KumikoUI.Core.Input.InertialScroller.VelocityX.get -> float
-KumikoUI.Core.Input.InertialScroller.VelocityY.get -> float
-KumikoUI.Core.Input.KumikoGesture
-KumikoUI.Core.Input.KumikoGesture.DeltaX.get -> float
-KumikoUI.Core.Input.KumikoGesture.DeltaY.get -> float
-KumikoUI.Core.Input.KumikoGesture.FocalX.get -> float
-KumikoUI.Core.Input.KumikoGesture.FocalY.get -> float
-KumikoUI.Core.Input.KumikoGesture.Kind.get -> KumikoUI.Core.Input.KumikoGestureKind
-KumikoUI.Core.Input.KumikoGesture.KumikoGesture() -> void
-KumikoUI.Core.Input.KumikoGesture.KumikoGesture(KumikoUI.Core.Input.KumikoGestureKind kind, float focalX, float focalY, float deltaX, float deltaY, float scale, float velocityX, float velocityY, int pointerCount, long timestampMs) -> void
-KumikoUI.Core.Input.KumikoGesture.PointerCount.get -> int
-KumikoUI.Core.Input.KumikoGesture.Scale.get -> float
-KumikoUI.Core.Input.KumikoGesture.TimestampMs.get -> long
-KumikoUI.Core.Input.KumikoGesture.VelocityX.get -> float
-KumikoUI.Core.Input.KumikoGesture.VelocityY.get -> float
-KumikoUI.Core.Input.KumikoGestureKind
-KumikoUI.Core.Input.KumikoGestureKind.Cancelled = 7 -> KumikoUI.Core.Input.KumikoGestureKind
-KumikoUI.Core.Input.KumikoGestureKind.Ended = 6 -> KumikoUI.Core.Input.KumikoGestureKind
-KumikoUI.Core.Input.KumikoGestureKind.Fling = 5 -> KumikoUI.Core.Input.KumikoGestureKind
-KumikoUI.Core.Input.KumikoGestureKind.Pan = 1 -> KumikoUI.Core.Input.KumikoGestureKind
-KumikoUI.Core.Input.KumikoGestureKind.PanStarted = 0 -> KumikoUI.Core.Input.KumikoGestureKind
-KumikoUI.Core.Input.KumikoGestureKind.Pinch = 3 -> KumikoUI.Core.Input.KumikoGestureKind
-KumikoUI.Core.Input.KumikoGestureKind.PinchStarted = 2 -> KumikoUI.Core.Input.KumikoGestureKind
-KumikoUI.Core.Input.KumikoGestureKind.Zoom = 4 -> KumikoUI.Core.Input.KumikoGestureKind
-KumikoUI.Core.Input.KumikoGestureRecognizer
-KumikoUI.Core.Input.KumikoGestureRecognizer.IsActive.get -> bool
-KumikoUI.Core.Input.KumikoGestureRecognizer.IsFlinging.get -> bool
-KumikoUI.Core.Input.KumikoGestureRecognizer.KumikoGestureRecognizer(KumikoUI.Core.Input.IKumikoGestureHandler! handler) -> void
-KumikoUI.Core.Input.KumikoGestureRecognizer.PanSlop.get -> float
-KumikoUI.Core.Input.KumikoGestureRecognizer.PanSlop.set -> void
-KumikoUI.Core.Input.KumikoGestureRecognizer.PixelsPerNotch.get -> float
-KumikoUI.Core.Input.KumikoGestureRecognizer.PixelsPerNotch.set -> void
-KumikoUI.Core.Input.KumikoGestureRecognizer.PointerCount.get -> int
-KumikoUI.Core.Input.KumikoGestureRecognizer.Process(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
-KumikoUI.Core.Input.KumikoGestureRecognizer.Reset() -> void
-KumikoUI.Core.Input.KumikoGestureRecognizer.ScrollSettings.get -> KumikoUI.Core.Input.ScrollSettings!
-KumikoUI.Core.Input.KumikoGestureRecognizer.ScrollSettings.set -> void
-KumikoUI.Core.Input.KumikoGestureRecognizer.StopFling() -> void
-KumikoUI.Core.Input.KumikoGestureRecognizer.Tick(float frameIntervalMs) -> bool
-KumikoUI.Core.Input.KumikoGestureRecognizer.ZoomPerNotch.get -> float
-KumikoUI.Core.Input.KumikoGestureRecognizer.ZoomPerNotch.set -> void
-KumikoUI.Core.Models.KumikoStyle.ApplyTokens(KumikoUI.Core.Models.KumikoThemeTokens! tokens) -> void
-KumikoUI.Core.Models.KumikoThemeTokens
-KumikoUI.Core.Models.KumikoThemeTokens.<Clone>$() -> KumikoUI.Core.Models.KumikoThemeTokens!
-KumikoUI.Core.Models.KumikoThemeTokens.Accent.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Models.KumikoThemeTokens.Accent.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.Border.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Models.KumikoThemeTokens.Border.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.BorderWidth.get -> float
-KumikoUI.Core.Models.KumikoThemeTokens.BorderWidth.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.Equals(KumikoUI.Core.Models.KumikoThemeTokens? other) -> bool
-KumikoUI.Core.Models.KumikoThemeTokens.Error.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Models.KumikoThemeTokens.Error.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.Focus.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Models.KumikoThemeTokens.Focus.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.FocusWidth.get -> float
-KumikoUI.Core.Models.KumikoThemeTokens.FocusWidth.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.Font.get -> KumikoUI.Core.Rendering.KumikoFont
-KumikoUI.Core.Models.KumikoThemeTokens.Font.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.HeadingFont.get -> KumikoUI.Core.Rendering.KumikoFont
-KumikoUI.Core.Models.KumikoThemeTokens.HeadingFont.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.KumikoThemeTokens() -> void
-KumikoUI.Core.Models.KumikoThemeTokens.Padding.get -> float
-KumikoUI.Core.Models.KumikoThemeTokens.Padding.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.Selection.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Models.KumikoThemeTokens.Selection.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.Surface.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Models.KumikoThemeTokens.Surface.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.SurfaceVariant.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Models.KumikoThemeTokens.SurfaceVariant.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.Text.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Models.KumikoThemeTokens.Text.init -> void
-KumikoUI.Core.Models.KumikoThemeTokens.TextSecondary.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Models.KumikoThemeTokens.TextSecondary.init -> void
-override KumikoUI.Core.Models.KumikoThemeTokens.Equals(object? obj) -> bool
-override KumikoUI.Core.Models.KumikoThemeTokens.GetHashCode() -> int
-override KumikoUI.Core.Models.KumikoThemeTokens.ToString() -> string!
-static KumikoUI.Core.Models.KumikoStyle.FromTokens(KumikoUI.Core.Models.KumikoThemeTokens! tokens) -> KumikoUI.Core.Models.KumikoStyle!
-static KumikoUI.Core.Models.KumikoThemeTokens.ContrastRatio(KumikoUI.Core.Rendering.KumikoColor foreground, KumikoUI.Core.Rendering.KumikoColor background) -> double
-static KumikoUI.Core.Models.KumikoThemeTokens.Dark.get -> KumikoUI.Core.Models.KumikoThemeTokens!
-static KumikoUI.Core.Models.KumikoThemeTokens.For(KumikoUI.Core.Models.KumikoThemeMode mode) -> KumikoUI.Core.Models.KumikoThemeTokens!
-static KumikoUI.Core.Models.KumikoThemeTokens.HighContrast.get -> KumikoUI.Core.Models.KumikoThemeTokens!
-static KumikoUI.Core.Models.KumikoThemeTokens.Light.get -> KumikoUI.Core.Models.KumikoThemeTokens!
-static KumikoUI.Core.Models.KumikoThemeTokens.operator !=(KumikoUI.Core.Models.KumikoThemeTokens? left, KumikoUI.Core.Models.KumikoThemeTokens? right) -> bool
-static KumikoUI.Core.Models.KumikoThemeTokens.operator ==(KumikoUI.Core.Models.KumikoThemeTokens? left, KumikoUI.Core.Models.KumikoThemeTokens? right) -> bool
-KumikoUI.Core.Hierarchy.KumikoHierarchyBinding
-KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
-KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind.Replace = 1 -> KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
-KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind.Reset = 0 -> KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
-KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs
-KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.InsertedCount.get -> int
-KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.Kind.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
-KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.KumikoHierarchyChangedEventArgs(KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind kind, int startIndex, int removedCount, int insertedCount) -> void
-KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.RemovedCount.get -> int
-KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.StartIndex.get -> int
-KumikoUI.Core.Hierarchy.KumikoHierarchyIssue
-KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.Item.get -> object!
-KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.Kind.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
-KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
-KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.Cycle = 1 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
-KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.DuplicateId = 3 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
-KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.DuplicateItem = 2 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
-KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.Orphan = 0 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
-KumikoUI.Core.Hierarchy.KumikoHierarchyNode
-KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Children.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyNode!>!
-KumikoUI.Core.Hierarchy.KumikoHierarchyNode.HasChildren.get -> bool
-KumikoUI.Core.Hierarchy.KumikoHierarchyNode.IsExpanded.get -> bool
-KumikoUI.Core.Hierarchy.KumikoHierarchyNode.IsMatch.get -> bool
-KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Item.get -> object!
-KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Level.get -> int
-KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Parent.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyNode?
-KumikoUI.Core.Hierarchy.KumikoHierarchyNode.RowIndex.get -> int
-KumikoUI.Core.Hierarchy.KumikoHierarchyRow
-KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Equals(KumikoUI.Core.Hierarchy.KumikoHierarchyRow other) -> bool
-KumikoUI.Core.Hierarchy.KumikoHierarchyRow.HasChildren.get -> bool
-KumikoUI.Core.Hierarchy.KumikoHierarchyRow.IsExpanded.get -> bool
-KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Item.get -> object?
-KumikoUI.Core.Hierarchy.KumikoHierarchyRow.KumikoHierarchyRow() -> void
-KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Level.get -> int
-KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Node.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyNode?
-KumikoUI.Core.Hierarchy.KumikoHierarchyShape
-KumikoUI.Core.Hierarchy.KumikoHierarchyShape.ChildCollection = 0 -> KumikoUI.Core.Hierarchy.KumikoHierarchyShape
-KumikoUI.Core.Hierarchy.KumikoHierarchyShape.ParentId = 1 -> KumikoUI.Core.Hierarchy.KumikoHierarchyShape
-KumikoUI.Core.Hierarchy.KumikoHierarchySource
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.Binding.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.CollapseAll() -> void
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.Dispose() -> void
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.ExpandAll() -> void
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.ExpandTo(object! item) -> bool
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.Filter.get -> System.Predicate<object!>?
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.Filter.set -> void
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.FindNode(object! item) -> KumikoUI.Core.Hierarchy.KumikoHierarchyNode?
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.IsExpanded(object! item) -> bool
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.IsExpandedByDefault.get -> bool
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.IsExpandedByDefault.set -> void
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.Issues.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyIssue!>!
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.ItemsSource.get -> System.Collections.IEnumerable?
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.ItemsSource.set -> void
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.KumikoHierarchySource(KumikoUI.Core.Hierarchy.KumikoHierarchyBinding! binding) -> void
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.Refresh() -> void
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.RefreshAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.Roots.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyNode!>!
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.Rows.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyRow>!
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.RowsChanged -> System.EventHandler<KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs!>?
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.SetExpanded(object! item, bool expanded) -> void
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.SortComparer.get -> System.Collections.Generic.IComparer<object!>?
-KumikoUI.Core.Hierarchy.KumikoHierarchySource.SortComparer.set -> void
-abstract KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.Shape.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyShape
-override KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.ToString() -> string!
-override KumikoUI.Core.Hierarchy.KumikoHierarchyNode.ToString() -> string!
-override KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Equals(object? obj) -> bool
-override KumikoUI.Core.Hierarchy.KumikoHierarchyRow.GetHashCode() -> int
-static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromChildren(System.Func<object!, System.Collections.IEnumerable?>! childrenSelector) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
-static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromChildrenProperty(string! propertyName) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
-static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentId(System.Func<object!, object?>! idSelector, System.Func<object!, object?>! parentIdSelector) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
-static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentId(System.Func<object!, object?>! idSelector, System.Func<object!, object?>! parentIdSelector, System.Collections.Generic.IEqualityComparer<object!>? idComparer) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
-static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentIdProperties(string! idPropertyName, string! parentIdPropertyName) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
-static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentIdProperties(string! idPropertyName, string! parentIdPropertyName, System.Collections.Generic.IEqualityComparer<object!>? idComparer) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
-static KumikoUI.Core.Hierarchy.KumikoHierarchyRow.operator !=(KumikoUI.Core.Hierarchy.KumikoHierarchyRow left, KumikoUI.Core.Hierarchy.KumikoHierarchyRow right) -> bool
-static KumikoUI.Core.Hierarchy.KumikoHierarchyRow.operator ==(KumikoUI.Core.Hierarchy.KumikoHierarchyRow left, KumikoUI.Core.Hierarchy.KumikoHierarchyRow right) -> bool
-KumikoUI.Core.Layout.KumikoViewport
-KumikoUI.Core.Layout.KumikoViewport.ApplyTo(KumikoUI.Core.Models.ScrollState! state) -> void
-KumikoUI.Core.Layout.KumikoViewport.CentersSmallContent.get -> bool
-KumikoUI.Core.Layout.KumikoViewport.Clamp() -> KumikoUI.Core.Layout.KumikoViewport
-KumikoUI.Core.Layout.KumikoViewport.ContentSize.get -> KumikoUI.Core.Rendering.KumikoSize
-KumikoUI.Core.Layout.KumikoViewport.ContentToViewport(KumikoUI.Core.Rendering.KumikoPoint contentPoint) -> KumikoUI.Core.Rendering.KumikoPoint
-KumikoUI.Core.Layout.KumikoViewport.ContentToViewport(KumikoUI.Core.Rendering.KumikoRect contentRect) -> KumikoUI.Core.Rendering.KumikoRect
-KumikoUI.Core.Layout.KumikoViewport.Equals(KumikoUI.Core.Layout.KumikoViewport other) -> bool
-KumikoUI.Core.Layout.KumikoViewport.KumikoViewport() -> void
-KumikoUI.Core.Layout.KumikoViewport.KumikoViewport(KumikoUI.Core.Rendering.KumikoPoint offset, float scale, KumikoUI.Core.Rendering.KumikoSize viewportSize, KumikoUI.Core.Rendering.KumikoSize contentSize, float minScale, float maxScale, bool centersSmallContent) -> void
-KumikoUI.Core.Layout.KumikoViewport.KumikoViewport(KumikoUI.Core.Rendering.KumikoSize viewportSize, KumikoUI.Core.Rendering.KumikoSize contentSize) -> void
-KumikoUI.Core.Layout.KumikoViewport.MaxOffset.get -> KumikoUI.Core.Rendering.KumikoPoint
-KumikoUI.Core.Layout.KumikoViewport.MaxScale.get -> float
-KumikoUI.Core.Layout.KumikoViewport.MinScale.get -> float
-KumikoUI.Core.Layout.KumikoViewport.Offset.get -> KumikoUI.Core.Rendering.KumikoPoint
-KumikoUI.Core.Layout.KumikoViewport.PanBy(float dx, float dy) -> KumikoUI.Core.Layout.KumikoViewport
-KumikoUI.Core.Layout.KumikoViewport.Reanchor(KumikoUI.Core.Rendering.KumikoPoint contentPoint, KumikoUI.Core.Rendering.KumikoPoint viewportAnchor) -> KumikoUI.Core.Layout.KumikoViewport
-KumikoUI.Core.Layout.KumikoViewport.Scale.get -> float
-KumikoUI.Core.Layout.KumikoViewport.ScrollTo(KumikoUI.Core.Rendering.KumikoPoint offset) -> KumikoUI.Core.Layout.KumikoViewport
-KumikoUI.Core.Layout.KumikoViewport.ViewportSize.get -> KumikoUI.Core.Rendering.KumikoSize
-KumikoUI.Core.Layout.KumikoViewport.ViewportToContent(KumikoUI.Core.Rendering.KumikoPoint viewportPoint) -> KumikoUI.Core.Rendering.KumikoPoint
-KumikoUI.Core.Layout.KumikoViewport.VisibleBounds.get -> KumikoUI.Core.Rendering.KumikoRect
-KumikoUI.Core.Layout.KumikoViewport.VisibleHeight.get -> float
-KumikoUI.Core.Layout.KumikoViewport.VisibleWidth.get -> float
-KumikoUI.Core.Layout.KumikoViewport.WithCentersSmallContent(bool centersSmallContent) -> KumikoUI.Core.Layout.KumikoViewport
-KumikoUI.Core.Layout.KumikoViewport.WithContentSize(KumikoUI.Core.Rendering.KumikoSize contentSize) -> KumikoUI.Core.Layout.KumikoViewport
-KumikoUI.Core.Layout.KumikoViewport.WithScaleLimits(float minScale, float maxScale) -> KumikoUI.Core.Layout.KumikoViewport
-KumikoUI.Core.Layout.KumikoViewport.WithViewportSize(KumikoUI.Core.Rendering.KumikoSize viewportSize) -> KumikoUI.Core.Layout.KumikoViewport
-KumikoUI.Core.Layout.KumikoViewport.ZoomAt(float scale, KumikoUI.Core.Rendering.KumikoPoint viewportAnchor) -> KumikoUI.Core.Layout.KumikoViewport
-KumikoUI.Core.Layout.KumikoViewport.ZoomBy(float factor, KumikoUI.Core.Rendering.KumikoPoint viewportAnchor) -> KumikoUI.Core.Layout.KumikoViewport
-override KumikoUI.Core.Layout.KumikoViewport.Equals(object? obj) -> bool
-override KumikoUI.Core.Layout.KumikoViewport.GetHashCode() -> int
-override KumikoUI.Core.Layout.KumikoViewport.ToString() -> string!
-static KumikoUI.Core.Layout.KumikoViewport.FromScrollState(KumikoUI.Core.Models.ScrollState! state) -> KumikoUI.Core.Layout.KumikoViewport
-static KumikoUI.Core.Layout.KumikoViewport.operator !=(KumikoUI.Core.Layout.KumikoViewport left, KumikoUI.Core.Layout.KumikoViewport right) -> bool
-static KumikoUI.Core.Layout.KumikoViewport.operator ==(KumikoUI.Core.Layout.KumikoViewport left, KumikoUI.Core.Layout.KumikoViewport right) -> bool
-KumikoUI.Core.Layout.KumikoViewport.Relayout(KumikoUI.Core.Rendering.KumikoSize contentSize, KumikoUI.Core.Rendering.KumikoSize viewportSize, KumikoUI.Core.Rendering.KumikoPoint relativeAnchor) -> KumikoUI.Core.Layout.KumikoViewport
-KumikoUI.Core.Rendering.IVectorDrawingContext
-KumikoUI.Core.Rendering.IVectorDrawingContext.DrawArc(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.DrawCircle(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.DrawLine(float x1, float y1, float x2, float y2, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.DrawRotatedText(string! text, float x, float y, float degrees, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.FillArc(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle, bool useCenter, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.FillCircle(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.FillPath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoGradient! gradient) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.FillPath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.FillRect(KumikoUI.Core.Rendering.KumikoRect rect, KumikoUI.Core.Rendering.KumikoGradient! gradient) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.Rotate(float degrees) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.SaveLayer(float opacity) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.Scale(float scaleX, float scaleY) -> void
-KumikoUI.Core.Rendering.IVectorDrawingContext.StrokePath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
-KumikoUI.Core.Rendering.KumikoDrawingContextExtensions
-KumikoUI.Core.Rendering.KumikoGradient
-KumikoUI.Core.Rendering.KumikoGradient.Stops.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Rendering.KumikoGradientStop>!
-KumikoUI.Core.Rendering.KumikoGradientStop
-KumikoUI.Core.Rendering.KumikoGradientStop.Color.get -> KumikoUI.Core.Rendering.KumikoColor
-KumikoUI.Core.Rendering.KumikoGradientStop.KumikoGradientStop() -> void
-KumikoUI.Core.Rendering.KumikoGradientStop.KumikoGradientStop(float offset, KumikoUI.Core.Rendering.KumikoColor color) -> void
-KumikoUI.Core.Rendering.KumikoGradientStop.Offset.get -> float
-KumikoUI.Core.Rendering.KumikoLinearGradient
-KumikoUI.Core.Rendering.KumikoLinearGradient.End.get -> KumikoUI.Core.Rendering.KumikoPoint
-KumikoUI.Core.Rendering.KumikoLinearGradient.KumikoLinearGradient(KumikoUI.Core.Rendering.KumikoPoint start, KumikoUI.Core.Rendering.KumikoPoint end, KumikoUI.Core.Rendering.KumikoColor startColor, KumikoUI.Core.Rendering.KumikoColor endColor) -> void
-KumikoUI.Core.Rendering.KumikoLinearGradient.KumikoLinearGradient(KumikoUI.Core.Rendering.KumikoPoint start, KumikoUI.Core.Rendering.KumikoPoint end, System.Collections.Generic.IEnumerable<KumikoUI.Core.Rendering.KumikoGradientStop>! stops) -> void
-KumikoUI.Core.Rendering.KumikoLinearGradient.Start.get -> KumikoUI.Core.Rendering.KumikoPoint
-KumikoUI.Core.Rendering.KumikoPath
-KumikoUI.Core.Rendering.KumikoPath.AddCircle(float centerX, float centerY, float radius) -> void
-KumikoUI.Core.Rendering.KumikoPath.AddOval(KumikoUI.Core.Rendering.KumikoRect oval) -> void
-KumikoUI.Core.Rendering.KumikoPath.AddRect(KumikoUI.Core.Rendering.KumikoRect rect) -> void
-KumikoUI.Core.Rendering.KumikoPath.ArcTo(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle) -> void
-KumikoUI.Core.Rendering.KumikoPath.Close() -> void
-KumikoUI.Core.Rendering.KumikoPath.Commands.get -> System.ReadOnlySpan<KumikoUI.Core.Rendering.KumikoPathCommand>
-KumikoUI.Core.Rendering.KumikoPath.Count.get -> int
-KumikoUI.Core.Rendering.KumikoPath.CubicTo(float control1X, float control1Y, float control2X, float control2Y, float x, float y) -> void
-KumikoUI.Core.Rendering.KumikoPath.FillRule.get -> KumikoUI.Core.Rendering.KumikoPathFillRule
-KumikoUI.Core.Rendering.KumikoPath.FillRule.set -> void
-KumikoUI.Core.Rendering.KumikoPath.IsEmpty.get -> bool
-KumikoUI.Core.Rendering.KumikoPath.KumikoPath() -> void
-KumikoUI.Core.Rendering.KumikoPath.KumikoPath(int capacity) -> void
-KumikoUI.Core.Rendering.KumikoPath.LineTo(float x, float y) -> void
-KumikoUI.Core.Rendering.KumikoPath.MoveTo(float x, float y) -> void
-KumikoUI.Core.Rendering.KumikoPath.QuadTo(float controlX, float controlY, float x, float y) -> void
-KumikoUI.Core.Rendering.KumikoPath.Reset() -> void
-KumikoUI.Core.Rendering.KumikoPath.Version.get -> int
-KumikoUI.Core.Rendering.KumikoPathCommand
-KumikoUI.Core.Rendering.KumikoPathCommand.KumikoPathCommand() -> void
-KumikoUI.Core.Rendering.KumikoPathCommand.Oval.get -> KumikoUI.Core.Rendering.KumikoRect
-KumikoUI.Core.Rendering.KumikoPathCommand.Point1.get -> KumikoUI.Core.Rendering.KumikoPoint
-KumikoUI.Core.Rendering.KumikoPathCommand.Point2.get -> KumikoUI.Core.Rendering.KumikoPoint
-KumikoUI.Core.Rendering.KumikoPathCommand.Point3.get -> KumikoUI.Core.Rendering.KumikoPoint
-KumikoUI.Core.Rendering.KumikoPathCommand.StartAngle.get -> float
-KumikoUI.Core.Rendering.KumikoPathCommand.SweepAngle.get -> float
-KumikoUI.Core.Rendering.KumikoPathCommand.Verb.get -> KumikoUI.Core.Rendering.KumikoPathVerb
-KumikoUI.Core.Rendering.KumikoPathFillRule
-KumikoUI.Core.Rendering.KumikoPathFillRule.EvenOdd = 1 -> KumikoUI.Core.Rendering.KumikoPathFillRule
-KumikoUI.Core.Rendering.KumikoPathFillRule.NonZero = 0 -> KumikoUI.Core.Rendering.KumikoPathFillRule
-KumikoUI.Core.Rendering.KumikoPathVerb
-KumikoUI.Core.Rendering.KumikoPathVerb.Arc = 4 -> KumikoUI.Core.Rendering.KumikoPathVerb
-KumikoUI.Core.Rendering.KumikoPathVerb.Close = 5 -> KumikoUI.Core.Rendering.KumikoPathVerb
-KumikoUI.Core.Rendering.KumikoPathVerb.Cubic = 3 -> KumikoUI.Core.Rendering.KumikoPathVerb
-KumikoUI.Core.Rendering.KumikoPathVerb.Line = 1 -> KumikoUI.Core.Rendering.KumikoPathVerb
-KumikoUI.Core.Rendering.KumikoPathVerb.Move = 0 -> KumikoUI.Core.Rendering.KumikoPathVerb
-KumikoUI.Core.Rendering.KumikoPathVerb.Quad = 2 -> KumikoUI.Core.Rendering.KumikoPathVerb
-KumikoUI.Core.Rendering.KumikoRadialGradient
-KumikoUI.Core.Rendering.KumikoRadialGradient.Center.get -> KumikoUI.Core.Rendering.KumikoPoint
-KumikoUI.Core.Rendering.KumikoRadialGradient.KumikoRadialGradient(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoColor centerColor, KumikoUI.Core.Rendering.KumikoColor edgeColor) -> void
-KumikoUI.Core.Rendering.KumikoRadialGradient.KumikoRadialGradient(KumikoUI.Core.Rendering.KumikoPoint center, float radius, System.Collections.Generic.IEnumerable<KumikoUI.Core.Rendering.KumikoGradientStop>! stops) -> void
-KumikoUI.Core.Rendering.KumikoRadialGradient.Radius.get -> float
-KumikoUI.Core.Rendering.KumikoStrokeCap
-KumikoUI.Core.Rendering.KumikoStrokeCap.Butt = 0 -> KumikoUI.Core.Rendering.KumikoStrokeCap
-KumikoUI.Core.Rendering.KumikoStrokeCap.Round = 1 -> KumikoUI.Core.Rendering.KumikoStrokeCap
-KumikoUI.Core.Rendering.KumikoStrokeCap.Square = 2 -> KumikoUI.Core.Rendering.KumikoStrokeCap
-KumikoUI.Core.Rendering.KumikoStrokeJoin
-KumikoUI.Core.Rendering.KumikoStrokeJoin.Bevel = 2 -> KumikoUI.Core.Rendering.KumikoStrokeJoin
-KumikoUI.Core.Rendering.KumikoStrokeJoin.Miter = 0 -> KumikoUI.Core.Rendering.KumikoStrokeJoin
-KumikoUI.Core.Rendering.KumikoStrokeJoin.Round = 1 -> KumikoUI.Core.Rendering.KumikoStrokeJoin
-KumikoUI.Core.Rendering.KumikoStrokeStyle
-KumikoUI.Core.Rendering.KumikoStrokeStyle.Cap.get -> KumikoUI.Core.Rendering.KumikoStrokeCap
-KumikoUI.Core.Rendering.KumikoStrokeStyle.DashPattern.get -> System.Collections.Generic.IReadOnlyList<float>!
-KumikoUI.Core.Rendering.KumikoStrokeStyle.DashPhase.get -> float
-KumikoUI.Core.Rendering.KumikoStrokeStyle.IsDashed.get -> bool
-KumikoUI.Core.Rendering.KumikoStrokeStyle.Join.get -> KumikoUI.Core.Rendering.KumikoStrokeJoin
-KumikoUI.Core.Rendering.KumikoStrokeStyle.KumikoStrokeStyle(KumikoUI.Core.Rendering.KumikoStrokeCap cap, KumikoUI.Core.Rendering.KumikoStrokeJoin join) -> void
-KumikoUI.Core.Rendering.KumikoStrokeStyle.KumikoStrokeStyle(KumikoUI.Core.Rendering.KumikoStrokeCap cap, KumikoUI.Core.Rendering.KumikoStrokeJoin join, float miterLimit, System.Collections.Generic.IEnumerable<float>! dashPattern, float dashPhase) -> void
-KumikoUI.Core.Rendering.KumikoStrokeStyle.MiterLimit.get -> float
-static KumikoUI.Core.Rendering.KumikoDrawingContextExtensions.TryGetVectorContext(this KumikoUI.Core.Rendering.IDrawingContext! context, out KumikoUI.Core.Rendering.IVectorDrawingContext? vectorContext) -> bool
-static KumikoUI.Core.Rendering.KumikoStrokeStyle.Dashed(float dash, float gap) -> KumikoUI.Core.Rendering.KumikoStrokeStyle!
-static KumikoUI.Core.Rendering.KumikoStrokeStyle.Default.get -> KumikoUI.Core.Rendering.KumikoStrokeStyle!
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.ActiveTextInput.get -> KumikoUI.Core.Input.ITextInputSession?
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.Attach(KumikoUI.Core.Kernel.IKumikoEngineHost! host) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.BackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.Cursor.get -> KumikoUI.Core.Input.KumikoCursor
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.Detach() -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.HandleKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.HandlePointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.IsEnabled.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.IsEnabled.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.NeedsFrames.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.Render(KumikoUI.Core.Rendering.IDrawingContext! context, float width, float height) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoControlEngine.Tick(float frameIntervalMs) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoEngineHost
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoEngineHost.Clipboard.get -> KumikoUI.Core.Input.IKumikoClipboard?
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoEngineHost.InvalidateFrame() -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoEngineHost.PerformHaptic(KumikoUI.Core.Input.KumikoHapticKind kind) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoEngineHost.RequestFrames() -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoEngineHost.RequestKeyboardFocus() -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoEngineHost.SetCursor(KumikoUI.Core.Input.KumikoCursor cursor) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.IKumikoEngineHost.TextInputChanged() -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.ActiveTextInput.get -> KumikoUI.Core.Input.ITextInputSession?
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Attach(KumikoUI.Core.Kernel.IKumikoEngineHost! host) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.BackgroundColor.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Cursor.get -> KumikoUI.Core.Input.KumikoCursor
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Detach() -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.EditSession.get -> KumikoUI.Core.Editing.EditSession!
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.HandleKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.HandlePointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Host.get -> KumikoUI.Core.Kernel.IKumikoEngineHost?
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.InputController.get -> KumikoUI.Core.Input.KumikoInputController!
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.IsEnabled.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.IsEnabled.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.KumikoGridEngine(KumikoUI.Core.KumikoRenderer! renderer, KumikoUI.Core.Input.KumikoInputController! inputController, KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Editing.EditSession! editSession, KumikoUI.Core.Models.KumikoStyle! style) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.KumikoGridEngine(KumikoUI.Core.Models.KumikoSource! source) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.NeedsFrames.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Render(KumikoUI.Core.Rendering.IDrawingContext! context, float width, float height) -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Renderer.get -> KumikoUI.Core.KumikoRenderer!
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Scroll.get -> KumikoUI.Core.Models.ScrollState!
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Selection.get -> KumikoUI.Core.Models.KumikoSelectionModel!
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Source.get -> KumikoUI.Core.Models.KumikoSource!
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Style.get -> KumikoUI.Core.Models.KumikoStyle!
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Style.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Kernel.KumikoGridEngine.Tick(float frameIntervalMs) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnComponent.Paints.get -> KumikoUI.Core.Rendering.PaintMemo!
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager.ClearFocus() -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager.DispatchKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager.DispatchPointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager.DrawnFocusManager() -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager.FocusChanged -> System.EventHandler<KumikoUI.Core.Components.KumikoFocusChangedEventArgs!>?
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager.FocusNext() -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager.FocusPrevious() -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager.FocusedComponent.get -> KumikoUI.Core.Components.DrawnComponent?
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager.Register(KumikoUI.Core.Components.DrawnComponent! component) -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager.SetFocus(KumikoUI.Core.Components.DrawnComponent? component) -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.DrawnFocusManager.Unregister(KumikoUI.Core.Components.DrawnComponent! component) -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.KumikoFocusChangedEventArgs
+[KUMIKOEXP001]KumikoUI.Core.Components.KumikoFocusChangedEventArgs.KumikoFocusChangedEventArgs(KumikoUI.Core.Components.DrawnComponent? oldFocus, KumikoUI.Core.Components.DrawnComponent? newFocus) -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.KumikoFocusChangedEventArgs.NewFocus.get -> KumikoUI.Core.Components.DrawnComponent?
+[KUMIKOEXP001]KumikoUI.Core.Components.KumikoFocusChangedEventArgs.OldFocus.get -> KumikoUI.Core.Components.DrawnComponent?
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.Close(KumikoUI.Core.Components.DrawnComponent! component) -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.CloseAll() -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.DrawPopups(KumikoUI.Core.Rendering.IDrawingContext! ctx) -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.HandleKey(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.HandlePointer(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.HasActivePopups.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.HitTest(float x, float y) -> KumikoUI.Core.Components.DrawnComponent?
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.IsPointOutsideAllPopups(float x, float y) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.NeedsRedraw -> System.Action?
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.PopupClosed -> System.Action<KumikoUI.Core.Components.DrawnComponent!>?
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.PopupManager() -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, KumikoUI.Core.Rendering.KumikoRect anchor, KumikoUI.Core.Components.PopupPlacement placement) -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, KumikoUI.Core.Rendering.KumikoRect anchor) -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, System.Func<KumikoUI.Core.Rendering.KumikoRect>! anchor, KumikoUI.Core.Components.PopupPlacement placement) -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, System.Func<KumikoUI.Core.Rendering.KumikoRect>! anchor, KumikoUI.Core.Components.PopupPlacement placement, bool modeless) -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.TopPopup.get -> KumikoUI.Core.Components.DrawnComponent?
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.TryGetVisibleBounds(out KumikoUI.Core.Rendering.KumikoRect bounds) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.UpdateAnchors() -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.Viewport.get -> KumikoUI.Core.Rendering.KumikoRect
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.Viewport.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupPlacement
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupPlacement.Above = 1 -> KumikoUI.Core.Components.PopupPlacement
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupPlacement.Below = 0 -> KumikoUI.Core.Components.PopupPlacement
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupPlacement.Left = 2 -> KumikoUI.Core.Components.PopupPlacement
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupPlacement.Right = 3 -> KumikoUI.Core.Components.PopupPlacement
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoInputController.PopupManager.get -> KumikoUI.Core.Components.PopupManager!
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.ActivePressed.get -> TTarget
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.BeginPress(TTarget target, float x, float y) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.ClearHover() -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.EndPress() -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.Hover.get -> TTarget
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.IsNone(TTarget target) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.IsPressedOver.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.KumikoPointerFeedback(TTarget none) -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.None.get -> TTarget
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.PointerX.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.PointerY.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.Pressed.get -> TTarget
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.SetHover(TTarget target, float x, float y) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.TrackPress(TTarget under, float x, float y) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.DurationMs.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.IsRunning.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.KumikoTransition(float durationMs) -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.Progress.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.Start() -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.Stop() -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.Update(float frameIntervalMs) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Rendering.PaintMemo
+[KUMIKOEXP001]KumikoUI.Core.Rendering.PaintMemo.Get(KumikoUI.Core.Rendering.KumikoColor? color = null, float strokeWidth = 1, KumikoUI.Core.Rendering.KumikoFont? font = null, bool isAntiAlias = true) -> KumikoUI.Core.Rendering.KumikoPaint!
+[KUMIKOEXP001]KumikoUI.Core.Rendering.PaintMemo.PaintMemo() -> void
+[KUMIKOEXP001]const KumikoUI.Core.Rendering.PaintMemo.Capacity = 48 -> int
+[KUMIKOEXP001]static KumikoUI.Core.Input.KumikoTransition.EaseOut(float t) -> float
+[KUMIKOEXP001]KumikoUI.Core.Components.PopupManager.Show(KumikoUI.Core.Components.DrawnComponent! component, System.Func<KumikoUI.Core.Rendering.KumikoRect>! anchor) -> void
+[KUMIKOEXP001]KumikoUI.Core.KumikoRenderer.RowViewport.get -> KumikoUI.Core.Rendering.KumikoRowViewport!
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPaneClip
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPaneClip.Dispose() -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPaneClip.KumikoPaneClip() -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport.FirstRow.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport.FrozenRowCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport.GetRowHeight(int row) -> float
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport.GetRowTop(int row) -> float
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport.IsValid.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport.LastRow.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport.OffsetY.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport.RowCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport.RowsBottom.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport.RowsTop.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRowViewport.ScrollingRowsTop.get -> float
+[KUMIKOEXP001]static KumikoUI.Core.Rendering.KumikoPaneClip.Begin(KumikoUI.Core.Rendering.IDrawingContext! context, KumikoUI.Core.Rendering.KumikoRect pane) -> KumikoUI.Core.Rendering.KumikoPaneClip
+[KUMIKOEXP001]KumikoUI.Core.Input.IKumikoGestureHandler
+[KUMIKOEXP001]KumikoUI.Core.Input.IKumikoGestureHandler.OnGesture(in KumikoUI.Core.Input.KumikoGesture gesture) -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.InertialScroller.VelocityX.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.InertialScroller.VelocityY.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.DeltaX.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.DeltaY.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.FocalX.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.FocalY.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.Kind.get -> KumikoUI.Core.Input.KumikoGestureKind
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.KumikoGesture() -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.KumikoGesture(KumikoUI.Core.Input.KumikoGestureKind kind, float focalX, float focalY, float deltaX, float deltaY, float scale, float velocityX, float velocityY, int pointerCount, long timestampMs) -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.PointerCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.Scale.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.TimestampMs.get -> long
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.VelocityX.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGesture.VelocityY.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureKind
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureKind.Cancelled = 7 -> KumikoUI.Core.Input.KumikoGestureKind
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureKind.Ended = 6 -> KumikoUI.Core.Input.KumikoGestureKind
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureKind.Fling = 5 -> KumikoUI.Core.Input.KumikoGestureKind
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureKind.Pan = 1 -> KumikoUI.Core.Input.KumikoGestureKind
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureKind.PanStarted = 0 -> KumikoUI.Core.Input.KumikoGestureKind
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureKind.Pinch = 3 -> KumikoUI.Core.Input.KumikoGestureKind
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureKind.PinchStarted = 2 -> KumikoUI.Core.Input.KumikoGestureKind
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureKind.Zoom = 4 -> KumikoUI.Core.Input.KumikoGestureKind
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.IsActive.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.IsFlinging.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.KumikoGestureRecognizer(KumikoUI.Core.Input.IKumikoGestureHandler! handler) -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.PanSlop.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.PanSlop.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.PixelsPerNotch.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.PixelsPerNotch.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.PointerCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.Process(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.Reset() -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.ScrollSettings.get -> KumikoUI.Core.Input.ScrollSettings!
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.ScrollSettings.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.StopFling() -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.Tick(float frameIntervalMs) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.ZoomPerNotch.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoGestureRecognizer.ZoomPerNotch.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoStyle.ApplyTokens(KumikoUI.Core.Models.KumikoThemeTokens! tokens) -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.<Clone>$() -> KumikoUI.Core.Models.KumikoThemeTokens!
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Accent.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Accent.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Border.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Border.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.BorderWidth.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.BorderWidth.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Equals(KumikoUI.Core.Models.KumikoThemeTokens? other) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Error.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Error.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Focus.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Focus.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.FocusWidth.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.FocusWidth.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Font.get -> KumikoUI.Core.Rendering.KumikoFont
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Font.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.HeadingFont.get -> KumikoUI.Core.Rendering.KumikoFont
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.HeadingFont.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.KumikoThemeTokens() -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Padding.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Padding.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Selection.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Selection.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Surface.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Surface.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.SurfaceVariant.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.SurfaceVariant.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Text.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.Text.init -> void
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.TextSecondary.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Models.KumikoThemeTokens.TextSecondary.init -> void
+[KUMIKOEXP001]override KumikoUI.Core.Models.KumikoThemeTokens.Equals(object? obj) -> bool
+[KUMIKOEXP001]override KumikoUI.Core.Models.KumikoThemeTokens.GetHashCode() -> int
+[KUMIKOEXP001]override KumikoUI.Core.Models.KumikoThemeTokens.ToString() -> string!
+[KUMIKOEXP001]static KumikoUI.Core.Models.KumikoStyle.FromTokens(KumikoUI.Core.Models.KumikoThemeTokens! tokens) -> KumikoUI.Core.Models.KumikoStyle!
+[KUMIKOEXP001]static KumikoUI.Core.Models.KumikoThemeTokens.ContrastRatio(KumikoUI.Core.Rendering.KumikoColor foreground, KumikoUI.Core.Rendering.KumikoColor background) -> double
+[KUMIKOEXP001]static KumikoUI.Core.Models.KumikoThemeTokens.Dark.get -> KumikoUI.Core.Models.KumikoThemeTokens!
+[KUMIKOEXP001]static KumikoUI.Core.Models.KumikoThemeTokens.For(KumikoUI.Core.Models.KumikoThemeMode mode) -> KumikoUI.Core.Models.KumikoThemeTokens!
+[KUMIKOEXP001]static KumikoUI.Core.Models.KumikoThemeTokens.HighContrast.get -> KumikoUI.Core.Models.KumikoThemeTokens!
+[KUMIKOEXP001]static KumikoUI.Core.Models.KumikoThemeTokens.Light.get -> KumikoUI.Core.Models.KumikoThemeTokens!
+[KUMIKOEXP001]static KumikoUI.Core.Models.KumikoThemeTokens.operator !=(KumikoUI.Core.Models.KumikoThemeTokens? left, KumikoUI.Core.Models.KumikoThemeTokens? right) -> bool
+[KUMIKOEXP001]static KumikoUI.Core.Models.KumikoThemeTokens.operator ==(KumikoUI.Core.Models.KumikoThemeTokens? left, KumikoUI.Core.Models.KumikoThemeTokens? right) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyBinding
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind.Replace = 1 -> KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind.Reset = 0 -> KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.InsertedCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.Kind.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.KumikoHierarchyChangedEventArgs(KumikoUI.Core.Hierarchy.KumikoHierarchyChangeKind kind, int startIndex, int removedCount, int insertedCount) -> void
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.RemovedCount.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.StartIndex.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssue
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.Item.get -> object!
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.Kind.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.Cycle = 1 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.DuplicateId = 3 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.DuplicateItem = 2 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.Orphan = 0 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Children.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyNode!>!
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.HasChildren.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.IsExpanded.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.IsMatch.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Item.get -> object!
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Level.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Parent.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyNode?
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.RowIndex.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Equals(KumikoUI.Core.Hierarchy.KumikoHierarchyRow other) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.HasChildren.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.IsExpanded.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Item.get -> object?
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.KumikoHierarchyRow() -> void
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Level.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Node.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyNode?
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyShape
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyShape.ChildCollection = 0 -> KumikoUI.Core.Hierarchy.KumikoHierarchyShape
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyShape.ParentId = 1 -> KumikoUI.Core.Hierarchy.KumikoHierarchyShape
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.Binding.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.CollapseAll() -> void
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.Dispose() -> void
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.ExpandAll() -> void
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.ExpandTo(object! item) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.Filter.get -> System.Predicate<object!>?
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.Filter.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.FindNode(object! item) -> KumikoUI.Core.Hierarchy.KumikoHierarchyNode?
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.IsExpanded(object! item) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.IsExpandedByDefault.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.IsExpandedByDefault.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.Issues.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyIssue!>!
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.ItemsSource.get -> System.Collections.IEnumerable?
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.ItemsSource.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.KumikoHierarchySource(KumikoUI.Core.Hierarchy.KumikoHierarchyBinding! binding) -> void
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.Refresh() -> void
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.RefreshAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.Roots.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyNode!>!
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.Rows.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyRow>!
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.RowsChanged -> System.EventHandler<KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs!>?
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.SetExpanded(object! item, bool expanded) -> void
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.SortComparer.get -> System.Collections.Generic.IComparer<object!>?
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchySource.SortComparer.set -> void
+[KUMIKOEXP001]abstract KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.Shape.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyShape
+[KUMIKOEXP001]override KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.ToString() -> string!
+[KUMIKOEXP001]override KumikoUI.Core.Hierarchy.KumikoHierarchyNode.ToString() -> string!
+[KUMIKOEXP001]override KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Equals(object? obj) -> bool
+[KUMIKOEXP001]override KumikoUI.Core.Hierarchy.KumikoHierarchyRow.GetHashCode() -> int
+[KUMIKOEXP001]static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromChildren(System.Func<object!, System.Collections.IEnumerable?>! childrenSelector) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+[KUMIKOEXP001]static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromChildrenProperty(string! propertyName) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+[KUMIKOEXP001]static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentId(System.Func<object!, object?>! idSelector, System.Func<object!, object?>! parentIdSelector) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+[KUMIKOEXP001]static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentId(System.Func<object!, object?>! idSelector, System.Func<object!, object?>! parentIdSelector, System.Collections.Generic.IEqualityComparer<object!>? idComparer) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+[KUMIKOEXP001]static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentIdProperties(string! idPropertyName, string! parentIdPropertyName) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+[KUMIKOEXP001]static KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromParentIdProperties(string! idPropertyName, string! parentIdPropertyName, System.Collections.Generic.IEqualityComparer<object!>? idComparer) -> KumikoUI.Core.Hierarchy.KumikoHierarchyBinding!
+[KUMIKOEXP001]static KumikoUI.Core.Hierarchy.KumikoHierarchyRow.operator !=(KumikoUI.Core.Hierarchy.KumikoHierarchyRow left, KumikoUI.Core.Hierarchy.KumikoHierarchyRow right) -> bool
+[KUMIKOEXP001]static KumikoUI.Core.Hierarchy.KumikoHierarchyRow.operator ==(KumikoUI.Core.Hierarchy.KumikoHierarchyRow left, KumikoUI.Core.Hierarchy.KumikoHierarchyRow right) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.ApplyTo(KumikoUI.Core.Models.ScrollState! state) -> void
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.CentersSmallContent.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.Clamp() -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.ContentSize.get -> KumikoUI.Core.Rendering.KumikoSize
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.ContentToViewport(KumikoUI.Core.Rendering.KumikoPoint contentPoint) -> KumikoUI.Core.Rendering.KumikoPoint
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.ContentToViewport(KumikoUI.Core.Rendering.KumikoRect contentRect) -> KumikoUI.Core.Rendering.KumikoRect
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.Equals(KumikoUI.Core.Layout.KumikoViewport other) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.KumikoViewport() -> void
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.KumikoViewport(KumikoUI.Core.Rendering.KumikoPoint offset, float scale, KumikoUI.Core.Rendering.KumikoSize viewportSize, KumikoUI.Core.Rendering.KumikoSize contentSize, float minScale, float maxScale, bool centersSmallContent) -> void
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.KumikoViewport(KumikoUI.Core.Rendering.KumikoSize viewportSize, KumikoUI.Core.Rendering.KumikoSize contentSize) -> void
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.MaxOffset.get -> KumikoUI.Core.Rendering.KumikoPoint
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.MaxScale.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.MinScale.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.Offset.get -> KumikoUI.Core.Rendering.KumikoPoint
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.PanBy(float dx, float dy) -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.Reanchor(KumikoUI.Core.Rendering.KumikoPoint contentPoint, KumikoUI.Core.Rendering.KumikoPoint viewportAnchor) -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.Scale.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.ScrollTo(KumikoUI.Core.Rendering.KumikoPoint offset) -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.ViewportSize.get -> KumikoUI.Core.Rendering.KumikoSize
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.ViewportToContent(KumikoUI.Core.Rendering.KumikoPoint viewportPoint) -> KumikoUI.Core.Rendering.KumikoPoint
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.VisibleBounds.get -> KumikoUI.Core.Rendering.KumikoRect
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.VisibleHeight.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.VisibleWidth.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.WithCentersSmallContent(bool centersSmallContent) -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.WithContentSize(KumikoUI.Core.Rendering.KumikoSize contentSize) -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.WithScaleLimits(float minScale, float maxScale) -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.WithViewportSize(KumikoUI.Core.Rendering.KumikoSize viewportSize) -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.ZoomAt(float scale, KumikoUI.Core.Rendering.KumikoPoint viewportAnchor) -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.ZoomBy(float factor, KumikoUI.Core.Rendering.KumikoPoint viewportAnchor) -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]override KumikoUI.Core.Layout.KumikoViewport.Equals(object? obj) -> bool
+[KUMIKOEXP001]override KumikoUI.Core.Layout.KumikoViewport.GetHashCode() -> int
+[KUMIKOEXP001]override KumikoUI.Core.Layout.KumikoViewport.ToString() -> string!
+[KUMIKOEXP001]static KumikoUI.Core.Layout.KumikoViewport.FromScrollState(KumikoUI.Core.Models.ScrollState! state) -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]static KumikoUI.Core.Layout.KumikoViewport.operator !=(KumikoUI.Core.Layout.KumikoViewport left, KumikoUI.Core.Layout.KumikoViewport right) -> bool
+[KUMIKOEXP001]static KumikoUI.Core.Layout.KumikoViewport.operator ==(KumikoUI.Core.Layout.KumikoViewport left, KumikoUI.Core.Layout.KumikoViewport right) -> bool
+[KUMIKOEXP001]KumikoUI.Core.Layout.KumikoViewport.Relayout(KumikoUI.Core.Rendering.KumikoSize contentSize, KumikoUI.Core.Rendering.KumikoSize viewportSize, KumikoUI.Core.Rendering.KumikoPoint relativeAnchor) -> KumikoUI.Core.Layout.KumikoViewport
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.DrawArc(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.DrawCircle(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.DrawLine(float x1, float y1, float x2, float y2, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.DrawRotatedText(string! text, float x, float y, float degrees, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.FillArc(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle, bool useCenter, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.FillCircle(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.FillPath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoGradient! gradient) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.FillPath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoPaint! paint) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.FillRect(KumikoUI.Core.Rendering.KumikoRect rect, KumikoUI.Core.Rendering.KumikoGradient! gradient) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.Rotate(float degrees) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.SaveLayer(float opacity) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.Scale(float scaleX, float scaleY) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.IVectorDrawingContext.StrokePath(KumikoUI.Core.Rendering.KumikoPath! path, KumikoUI.Core.Rendering.KumikoPaint! paint, KumikoUI.Core.Rendering.KumikoStrokeStyle? strokeStyle) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoDrawingContextExtensions
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoGradient
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoGradient.Stops.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Rendering.KumikoGradientStop>!
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoGradientStop
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoGradientStop.Color.get -> KumikoUI.Core.Rendering.KumikoColor
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoGradientStop.KumikoGradientStop() -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoGradientStop.KumikoGradientStop(float offset, KumikoUI.Core.Rendering.KumikoColor color) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoGradientStop.Offset.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoLinearGradient
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoLinearGradient.End.get -> KumikoUI.Core.Rendering.KumikoPoint
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoLinearGradient.KumikoLinearGradient(KumikoUI.Core.Rendering.KumikoPoint start, KumikoUI.Core.Rendering.KumikoPoint end, KumikoUI.Core.Rendering.KumikoColor startColor, KumikoUI.Core.Rendering.KumikoColor endColor) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoLinearGradient.KumikoLinearGradient(KumikoUI.Core.Rendering.KumikoPoint start, KumikoUI.Core.Rendering.KumikoPoint end, System.Collections.Generic.IEnumerable<KumikoUI.Core.Rendering.KumikoGradientStop>! stops) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoLinearGradient.Start.get -> KumikoUI.Core.Rendering.KumikoPoint
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.AddCircle(float centerX, float centerY, float radius) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.AddOval(KumikoUI.Core.Rendering.KumikoRect oval) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.AddRect(KumikoUI.Core.Rendering.KumikoRect rect) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.ArcTo(KumikoUI.Core.Rendering.KumikoRect oval, float startAngle, float sweepAngle) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.Close() -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.Commands.get -> System.ReadOnlySpan<KumikoUI.Core.Rendering.KumikoPathCommand>
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.Count.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.CubicTo(float control1X, float control1Y, float control2X, float control2Y, float x, float y) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.FillRule.get -> KumikoUI.Core.Rendering.KumikoPathFillRule
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.FillRule.set -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.IsEmpty.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.KumikoPath() -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.KumikoPath(int capacity) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.LineTo(float x, float y) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.MoveTo(float x, float y) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.QuadTo(float controlX, float controlY, float x, float y) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.Reset() -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPath.Version.get -> int
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathCommand
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathCommand.KumikoPathCommand() -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathCommand.Oval.get -> KumikoUI.Core.Rendering.KumikoRect
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathCommand.Point1.get -> KumikoUI.Core.Rendering.KumikoPoint
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathCommand.Point2.get -> KumikoUI.Core.Rendering.KumikoPoint
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathCommand.Point3.get -> KumikoUI.Core.Rendering.KumikoPoint
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathCommand.StartAngle.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathCommand.SweepAngle.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathCommand.Verb.get -> KumikoUI.Core.Rendering.KumikoPathVerb
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathFillRule
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathFillRule.EvenOdd = 1 -> KumikoUI.Core.Rendering.KumikoPathFillRule
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathFillRule.NonZero = 0 -> KumikoUI.Core.Rendering.KumikoPathFillRule
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathVerb
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathVerb.Arc = 4 -> KumikoUI.Core.Rendering.KumikoPathVerb
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathVerb.Close = 5 -> KumikoUI.Core.Rendering.KumikoPathVerb
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathVerb.Cubic = 3 -> KumikoUI.Core.Rendering.KumikoPathVerb
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathVerb.Line = 1 -> KumikoUI.Core.Rendering.KumikoPathVerb
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathVerb.Move = 0 -> KumikoUI.Core.Rendering.KumikoPathVerb
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoPathVerb.Quad = 2 -> KumikoUI.Core.Rendering.KumikoPathVerb
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRadialGradient
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRadialGradient.Center.get -> KumikoUI.Core.Rendering.KumikoPoint
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRadialGradient.KumikoRadialGradient(KumikoUI.Core.Rendering.KumikoPoint center, float radius, KumikoUI.Core.Rendering.KumikoColor centerColor, KumikoUI.Core.Rendering.KumikoColor edgeColor) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRadialGradient.KumikoRadialGradient(KumikoUI.Core.Rendering.KumikoPoint center, float radius, System.Collections.Generic.IEnumerable<KumikoUI.Core.Rendering.KumikoGradientStop>! stops) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoRadialGradient.Radius.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeCap
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeCap.Butt = 0 -> KumikoUI.Core.Rendering.KumikoStrokeCap
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeCap.Round = 1 -> KumikoUI.Core.Rendering.KumikoStrokeCap
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeCap.Square = 2 -> KumikoUI.Core.Rendering.KumikoStrokeCap
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeJoin
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeJoin.Bevel = 2 -> KumikoUI.Core.Rendering.KumikoStrokeJoin
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeJoin.Miter = 0 -> KumikoUI.Core.Rendering.KumikoStrokeJoin
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeJoin.Round = 1 -> KumikoUI.Core.Rendering.KumikoStrokeJoin
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeStyle
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeStyle.Cap.get -> KumikoUI.Core.Rendering.KumikoStrokeCap
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeStyle.DashPattern.get -> System.Collections.Generic.IReadOnlyList<float>!
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeStyle.DashPhase.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeStyle.IsDashed.get -> bool
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeStyle.Join.get -> KumikoUI.Core.Rendering.KumikoStrokeJoin
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeStyle.KumikoStrokeStyle(KumikoUI.Core.Rendering.KumikoStrokeCap cap, KumikoUI.Core.Rendering.KumikoStrokeJoin join) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeStyle.KumikoStrokeStyle(KumikoUI.Core.Rendering.KumikoStrokeCap cap, KumikoUI.Core.Rendering.KumikoStrokeJoin join, float miterLimit, System.Collections.Generic.IEnumerable<float>! dashPattern, float dashPhase) -> void
+[KUMIKOEXP001]KumikoUI.Core.Rendering.KumikoStrokeStyle.MiterLimit.get -> float
+[KUMIKOEXP001]static KumikoUI.Core.Rendering.KumikoDrawingContextExtensions.TryGetVectorContext(this KumikoUI.Core.Rendering.IDrawingContext! context, out KumikoUI.Core.Rendering.IVectorDrawingContext? vectorContext) -> bool
+[KUMIKOEXP001]static KumikoUI.Core.Rendering.KumikoStrokeStyle.Dashed(float dash, float gap) -> KumikoUI.Core.Rendering.KumikoStrokeStyle!
+[KUMIKOEXP001]static KumikoUI.Core.Rendering.KumikoStrokeStyle.Default.get -> KumikoUI.Core.Rendering.KumikoStrokeStyle!
 KumikoUI.Core.Components.KumikoSummaryMenu
 KumikoUI.Core.Models.KumikoColumn.AllowedSummaries.get -> KumikoUI.Core.Models.KumikoSummaryTypes?
 KumikoUI.Core.Models.KumikoColumn.AllowedSummaries.set -> void

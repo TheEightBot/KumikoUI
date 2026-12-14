@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Hierarchy;
 
@@ -29,6 +30,7 @@ namespace KumikoUI.Core.Hierarchy;
 /// are listed in <see cref="Issues"/>.
 /// </para>
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoHierarchySource : IDisposable
 {
     private readonly KumikoHierarchyBinding _binding;

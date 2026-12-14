@@ -3,6 +3,7 @@ using KumikoUI.Core.Rendering;
 using KumikoUI.Core.Editing;
 using KumikoUI.Core.Components;
 using KumikoUI.Core.Layout;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Input;
 
@@ -259,6 +260,7 @@ public sealed partial class KumikoInputController
     /// host passes it to the frame so popups draw on top, and reads <see cref="PopupManager.TryGetVisibleBounds"/> to
     /// redraw only the popups' area while a caret blinks. The grid opens and closes its popups itself.
     /// </summary>
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public PopupManager PopupManager => _popupManager;
 
     /// <summary>

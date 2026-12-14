@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Input;
 
 /// <summary>
@@ -12,6 +14,7 @@ namespace KumikoUI.Core.Input;
 /// The grid does not use it: its single-pointer behavior is unchanged. A pointer beyond the second is tracked but does
 /// not take part in the gesture. Hover moves are ignored.
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoGestureRecognizer
 {
     private const int MaxPointers = 10;

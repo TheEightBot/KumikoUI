@@ -1,6 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Rendering;
 
 /// <summary>How the ends of an open stroke are drawn.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public enum KumikoStrokeCap
 {
     /// <summary>The stroke stops exactly at the end point.</summary>
@@ -14,6 +17,7 @@ public enum KumikoStrokeCap
 }
 
 /// <summary>How the corners of a stroke are drawn.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public enum KumikoStrokeJoin
 {
     /// <summary>A sharp corner, cut to a bevel beyond <see cref="KumikoStrokeStyle.MiterLimit"/>.</summary>
@@ -31,6 +35,7 @@ public enum KumikoStrokeJoin
 /// come from the <see cref="KumikoPaint"/>. Styles are immutable, so a drawing context can create its native dash
 /// effect once per style; keep the instance and reuse it.
 /// </summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoStrokeStyle
 {
     private readonly float[] _dashPattern;

@@ -1,8 +1,10 @@
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Components;
 
 /// <summary>Provides data for the <see cref="DrawnFocusManager.FocusChanged"/> event.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoFocusChangedEventArgs : EventArgs
 {
     /// <summary>The component that previously held focus, or <c>null</c> if none.</summary>

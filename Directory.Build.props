@@ -93,6 +93,16 @@
     <TargetPlatformMinVersion Condition="'$(_KumikoPlatform)' == 'windows'">$(KumikoMinWindowsVersion)</TargetPlatformMinVersion>
   </PropertyGroup>
 
+  <!--
+    Experimental API (docs/VERSIONING.md): the control kernel and host kit are marked KUMIKOEXP001. The repository's own
+    libraries and tests use that API directly, so they suppress the id here, in one place. Samples, benchmarks, eng tools
+    and the documentation snippet projects are not covered on purpose: they build like an app that uses only stable API,
+    and a project that needs kernel API suppresses the id itself.
+  -->
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src')) Or ($(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)tests')) And !$(MSBuildProjectName.StartsWith('KumikoUI.Docs.Snippets')))">
+    <NoWarn>$(NoWarn);KUMIKOEXP001</NoWarn>
+  </PropertyGroup>
+
   <!-- Include the icon in every package -->
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)images/logo.png" Pack="true" PackagePath="\"/>
