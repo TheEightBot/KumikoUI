@@ -45,6 +45,12 @@ public sealed partial class KumikoInputController
     /// <see cref="EditSession.CellBeginEdit"/> handler) keep their values.
     /// </para>
     /// <para>
+    /// Text this grid copied itself stands for the values it was copied from: they are written without loss to the same
+    /// column and to columns of a similar type, text columns get the text that was shown, and a line of headers
+    /// (<see cref="CopyIncludesHeaders"/>) is left out. In other text the first line is always data; a number can have the
+    /// currency or percent sign, or the unit, that the column's <see cref="KumikoColumn.Format"/> writes.
+    /// </para>
+    /// <para>
     /// Every value is converted and validated like an edit, in the source's culture, before any is written; then
     /// <see cref="CellsPasting"/> is raised and all values are written in one update of the source. A refused value stops
     /// the paste, or only its cell, as <see cref="PasteErrorBehavior"/> says. <see cref="EditSession.CellEndEdit"/> is not
@@ -116,8 +122,8 @@ public sealed partial class KumikoInputController
 
     private bool Paste(string? text, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
-        var block = KumikoTsvParser.Parse(text);
-        if (block.Length == 0) return false;
+        var block = PasteBlock.Create(text, _ownCopy, dataSource);
+        if (block.Height == 0) return false;
 
         var batch = new CellChangeBatch(_editSession!, dataSource);
         var plan = PastePlan.Create(block, selection, dataSource);

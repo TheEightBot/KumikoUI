@@ -6,6 +6,8 @@ namespace KumikoUI.Core.Input;
 
 public sealed partial class KumikoInputController
 {
+    private OwnCopy? _ownCopy; // what this grid last put on the clipboard
+
     /// <summary>
     /// The system clipboard, supplied by the host. Used by <see cref="CopySelection"/> (Ctrl/Cmd+C), by copy,
     /// cut and paste in the active cell editor and by the filter popup's search box. <c>null</c> (the default)
@@ -35,7 +37,9 @@ public sealed partial class KumikoInputController
     /// <remarks>
     /// When cells are selected (<see cref="KumikoSelectionModel.Unit"/>), the selected cells are copied as one block.
     /// Several ranges are copied together when every selected row has the same columns selected; otherwise only the
-    /// active range is. Group rows, the selection column and rows that cannot be selected are left out.
+    /// active range is. Group rows, the selection column and rows that cannot be selected are left out. The grid also keeps
+    /// the values of its last copy: <see cref="PasteAsync"/> writes those, with every digit and time of day the text does
+    /// not show, as long as the clipboard holds that text.
     /// </remarks>
     /// <param name="selection">The selection to copy.</param>
     /// <param name="dataSource">The data source the selection belongs to.</param>
@@ -51,20 +55,22 @@ public sealed partial class KumikoInputController
     {
         if (!selection.HasSelection) return false;
 
-        string text = selection.SelectsCells
-            ? FormatCells(CellBlock.ToCopy(selection), dataSource, includeHeaders)
-            : KumikoTsvFormatter.Format(dataSource, selection.SelectedRows, includeHeaders);
+        var block = selection.SelectsCells ? CellBlock.ToCopy(selection) : null;
+        if (selection.SelectsCells && block == null) return false;
+        var columns = block?.Columns ?? KumikoTsvFormatter.ColumnsOf(dataSource);
+        var copy = new OwnCopy(columns, includeHeaders);
+        string text = KumikoTsvFormatter.FormatAscending(
+            dataSource, block?.Rows ?? selection.SelectedRows.Order(), columns, includeHeaders, copy);
         if (text.Length == 0) return false;
+        copy.SetText(text);
 
         var args = new ClipboardTextEventArgs(text);
         ClipboardCopyRequested?.Invoke(this, args);
         if (!args.Handled && Clipboard is { } clipboard)
             args.Handled = clipboard.TrySetText(text);
+        if (args.Handled) _ownCopy = copy;
         return args.Handled;
     }
-
-    private static string FormatCells(CellBlock? block, KumikoSource dataSource, bool includeHeaders) =>
-        block is null ? string.Empty : KumikoTsvFormatter.FormatAscending(dataSource, block.Rows, block.Columns, includeHeaders);
 
     private void WireEditorClipboard(EditSession? session)
     {

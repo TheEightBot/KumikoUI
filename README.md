@@ -2586,7 +2586,11 @@ bool pasted = await kumiko.PasteAsync();
 - A block is repeated over a selected range whose size is a multiple of its own. Otherwise it is written from the top left of the range, or from the current cell, down the rows and right along the columns as displayed, and what does not fit is cut off. Several ranges take only a single value.
 - Group rows, and rows that `CanSelectItem` rejects, are passed over. Read-only cells, and cells whose `CellBeginEdit` you cancel, keep their values.
 
-Each value is converted and validated like an edit, in the grid's culture, before anything is written; a combo box or picker column takes an entry's label or its value. With `PasteErrorBehavior="AbortAll"` (the default) one refused value stops the whole paste and opens that cell's editor with the message. With `SkipInvalid` the other cells are written. All of them are written as one change of the view, with a `CellValueChanged` for each, on the UI thread: half a million cells take about half a second on a desktop, and a paste into more than a million is refused.
+Each value is converted and validated like an edit, in the grid's culture, before anything is written; a combo box or picker column takes an entry's label or its value, and a number may carry the currency or percent sign, or the unit, that its column's `Format` writes (`$1,234.50`, `12.3%`).
+
+What the grid copied itself comes back without loss: it keeps the values of its last copy and writes those, with every digit and time of day the text does not show, as long as the clipboard holds that text. A text column gets the text that was shown. The header line of such a copy is left out; in text from elsewhere the first line is data.
+
+With `PasteErrorBehavior="AbortAll"` (the default) one refused value stops the whole paste and opens that cell's editor with the message. With `SkipInvalid` the other cells are written. All of them are written as one change of the view, with a `CellValueChanged` for each, on the UI thread: half a million cells take about half a second on a desktop, and a paste into more than a million is refused.
 
 `CellsPasting` shows every target cell with its converted value or error before the write, and can change or cancel the paste. `CellsPasted` lists what changed, which is what you need to undo it:
 
@@ -2612,7 +2616,7 @@ While [cells are selected](#selecting-cells) in an editable grid, the Delete key
 kumiko.Columns[2].ClearValue = "n/a";
 ```
 
-Like a paste, the change is validated first (`PasteErrorBehavior` decides about refused values), leaves read-only cells alone, is one change of the view with a `CellValueChanged` per cell, and is refused above a million cells. `CellsClearing` can change or cancel it, and `CellsCleared` lists the old values for an undo. A cut empties exactly the cells that were copied, and nothing when the clipboard did not take the text.
+Like a paste, the change is validated first (`PasteErrorBehavior` decides about refused values), leaves read-only cells alone, is one change of the view with a `CellValueChanged` per cell, and is refused above a million cells. `CellsClearing` can change or cancel it, and `CellsCleared` lists the old values for an undo. A cut empties exactly the cells that were copied, and nothing when the clipboard did not take the text. A cell that a paste could not bring back, because the validation refuses the value it has now, keeps its value (`SkippedCells` lists it).
 
 ---
 

@@ -59,6 +59,12 @@ public sealed partial class KumikoInputController
     /// Ctrl/Cmd+X does but whatever <see cref="AllowCellClearing"/> says. Nothing is emptied when neither a
     /// <see cref="ClipboardCopyRequested"/> handler nor the <see cref="Clipboard"/> took the text.
     /// </summary>
+    /// <remarks>
+    /// Pasting in this grid brings the exact values back, whatever their text shows (see <see cref="PasteAsync"/>). A cell
+    /// that a paste could not restore keeps its value and is in <see cref="KumikoCellsClearingEventArgs.SkippedCells"/>:
+    /// its present value is one that the validation refuses. Another app gets the text only, and so does this grid when a
+    /// <see cref="ClipboardCopyRequested"/> handler puts something else on the clipboard.
+    /// </remarks>
     /// <param name="scroll">The grid's scroll state.</param>
     /// <param name="selection">The selection to cut.</param>
     /// <param name="style">The grid's style.</param>
@@ -131,7 +137,7 @@ public sealed partial class KumikoInputController
         {
             foreach (int row in cut.Rows)
             {
-                foreach (var column in cut.Columns) batch.AddCleared(row, indexes[column], column);
+                foreach (var column in cut.Columns) batch.AddCleared(row, indexes[column], column, cut: true);
             }
             return;
         }
@@ -140,7 +146,7 @@ public sealed partial class KumikoInputController
         foreach (var (row, columns) in state.Rows())
         {
             foreach (int display in columns.ToArray())
-                batch.AddCleared(row, indexes[state.View.Columns[display]], state.View.Columns[display]);
+                batch.AddCleared(row, indexes[state.View.Columns[display]], state.View.Columns[display], cut: false);
         }
     }
 }
