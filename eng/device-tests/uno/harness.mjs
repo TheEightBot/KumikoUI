@@ -122,6 +122,9 @@ export class Harness {
 
   press(at) { return this.device.primary === 'Touch' ? this.device.tap(at.cx, at.cy) : this.device.click(at.cx, at.cy); }
 
+  /** A press after which the grid has the keyboard, which a finger does not give it. */
+  pressForKeys(at) { return this.device.can.has('mouse') ? this.device.click(at.cx, at.cy) : this.press(at); }
+
   async doublePress(at) {
     if (this.device.primary === 'Touch') return this.device.doubleTap(at.cx, at.cy);
     return this.device.click(at.cx, at.cy, { count: 2 });

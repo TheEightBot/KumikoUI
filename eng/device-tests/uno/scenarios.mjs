@@ -295,8 +295,7 @@ check('base.large-data', '100,000 rows load and the last one is a key or a scrol
   await t.scene({ rows: 100_000, EditTriggers: 'F2Key' });
   t.ok(Date.now() - started < 20_000, 'loading took 20 s');
   if (t.device.can.has('hardwareKeys')) {
-    const first = await t.cell(0, 'Name');
-    await (t.device.can.has('mouse') ? t.device.click(first.cx, first.cy) : t.press(first));
+    await t.pressForKeys(await t.cell(0, 'Name'));
     await t.wait('the first row is current', s => s.current?.[0] === 0, ['current']);
     await t.device.key('End', ['Control']);
     await t.wait('Ctrl+End goes to the last cell', s => s.current[0] === 99_999 && s.current[1] === 6, ['current']);
@@ -810,7 +809,7 @@ check('text.languages', 'every language: the column menu and the operator menu s
       await t.still();
       const bad = (await t.drawn()).texts.filter(x => x.cutOff && x.text.trim() && !['Name', 'Department', 'Salary', 'Id'].includes(x.text));
       t.equal(bad.map(x => `${x.text} (${Math.round(x.textWidth)} of ${Math.round(x.width)})`), [], `${language}: labels cut off in the menu of ${region}`);
-      await t.press(await t.cell(8, 'Salary')); // a press outside closes it
+      await t.press(await t.cell(8, 'Id')); // a press outside closes it
       await t.wait('the menu closes', s => !s.popup, ['popup']);
       await t.still();
     }
@@ -1072,7 +1071,7 @@ check('feature.flash', 'a changed value flashes and fades', [], async t => {
 });
 
 check('feature.conditional-formatting', 'rules color the cells that meet them, also after an edit', ['keyboard'], async t => {
-  await t.scene({ FormatRules: true });
+  await t.scene({ FormatRules: true, columns: 'id,salary,quantity' });
   const green = async () => (await t.drawn()).fills['#FF01C864'] ?? 0, bars = async () => (await t.drawn()).fills['#FF0264C8'] ?? 0;
   const before = await green();
   t.ok(before > 3, `${before} green cells`);
@@ -1142,7 +1141,7 @@ check('feature.tree-grid', 'a node opens and closes by its chevron and by the ar
   await t.wait('as many rows as before', s => s.rows === closed.rows, ['rows']);
   if (!t.device.can.has('hardwareKeys')) return;
   await t.still();
-  await t.press(await t.cell(0, 'Size'));
+  await t.pressForKeys(await t.cell(0, 'Size'));
   await t.wait('the node is current', s => s.current?.[0] === 0 && s.gridHasFocus, ['current']);
   await t.device.key('Home');
   await t.device.key('ArrowRight');
@@ -1153,7 +1152,7 @@ check('feature.tree-grid', 'a node opens and closes by its chevron and by the ar
 });
 
 check('feature.custom-filter-popup', 'a popup of the app\'s own filters the column', [], async t => {
-  await t.scene({ 'Quantity.FilterPopup': 'range', rows: 101 });
+  await t.scene({ 'Quantity.FilterPopup': 'range', rows: 101, columns: 'id,name,quantity' });
   await t.press(await t.region('HeaderFilterIcon', { column: 'Quantity' }));
   await t.wait('the popup of the app', s => s.popup === 'RangePopup', ['popup']);
   const range = (await t.drawn()).texts.find(x => x.text === '100 to 499');
