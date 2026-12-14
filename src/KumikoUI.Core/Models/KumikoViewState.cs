@@ -219,6 +219,8 @@ public sealed class KumikoViewState : INotifyPropertyChanged
             }
             if (layout.Groups is { } groups)
             {
+                // Version 1 did not save the summary groups sort by: one set in code stays (#405)
+                var current = layout.Version < 2 ? Groups.Where(g => g is not null).ToList() : new List<GroupDescription>();
                 Replace(Groups, groups
                     .Where(g => g is not null && !string.IsNullOrEmpty(g.PropertyName))
                     .Select(g => new GroupDescription(g.PropertyName)
@@ -228,7 +230,7 @@ public sealed class KumikoViewState : INotifyPropertyChanged
                         // #405; a Custom aggregate is code and is not restored, as in KumikoLayoutState.ApplyTo
                         SortBySummary = g.SortSummaryType is { } type && type != SummaryType.Custom
                             ? new SummaryColumnDescription(g.SortSummaryPropertyName ?? "", type)
-                            : null,
+                            : current.Find(c => c.PropertyName == g.PropertyName)?.SortBySummary,
                     })
                     .ToList());
             }
@@ -255,9 +257,9 @@ public sealed class KumikoViewState : INotifyPropertyChanged
         Condition1 = Copy(filter.Condition1),
         Condition2 = Copy(filter.Condition2),
         Combination = filter.Combination,
+        PredefinedFilters = filter.PredefinedFilters is { } names ? new List<string>(names) : null,
     };
 
-        PredefinedFilters = filter.PredefinedFilters is { } names ? new List<string>(names) : null,
     private static KumikoFilterConditionLayoutState? Copy(KumikoFilterConditionLayoutState? condition) =>
         condition is null ? null : new KumikoFilterConditionLayoutState
         {

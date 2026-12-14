@@ -349,7 +349,7 @@ public sealed class KumikoLayoutState
             if (Columns != null && (parts & KumikoLayoutParts.Columns) != 0)
                 ApplyColumns(source, Columns);
             if (Groups != null && !source.IsTree && (parts & KumikoLayoutParts.Grouping) != 0)
-                ApplyGroups(source, Groups);
+                ApplyGroups(source, Groups, savesSortSummary: Version >= 2);
             if ((parts & KumikoLayoutParts.GroupExpansion) != 0 && (ExpandedGroups != null || DefaultGroupExpanded != null))
             {
                 if (!source.IsTree) source.RestoreGroupExpansion(DefaultGroupExpanded, ExpandedGroups);
@@ -550,7 +550,7 @@ public sealed class KumikoLayoutState
         }
     }
 
-    private static void ApplyGroups(KumikoSource source, List<KumikoGroupLayoutState> saved)
+    private static void ApplyGroups(KumikoSource source, List<KumikoGroupLayoutState> saved, bool savesSortSummary)
     {
         var groups = new List<GroupDescription>(saved.Count);
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -571,9 +571,10 @@ public sealed class KumikoLayoutState
                     !string.Equals(live.PropertyName, state.SortSummaryPropertyName ?? "", StringComparison.Ordinal))
                     group.SortBySummary = new SummaryColumnDescription(state.SortSummaryPropertyName ?? "", type);
             }
-            else if (state.SortSummaryType == null && group.SortBySummary is not { SummaryType: SummaryType.Custom })
+            else if (savesSortSummary && state.SortSummaryType == null && group.SortBySummary is not { SummaryType: SummaryType.Custom })
             {
-                group.SortBySummary = null; // saved sorted by key (a code-set custom aggregate is not saved, so it stays)
+                // Saved sorted by key. A custom aggregate is not saved and version 1 saved none at all, so those stay.
+                group.SortBySummary = null;
             }
             groups.Add(group);
         }
