@@ -700,8 +700,9 @@ public sealed partial class KumikoRenderer : IDisposable
             topSummaryHeight, frozenRowCount);
         DrawActiveRangeOutline(ctx, dataSource, cols, firstRow, lastRow, scroll, style, topSummaryHeight, frozenRowCount);
         int currentRow = selection.CurrentCell.Row;
-        bool currentInBand = currentRow < frozenRowCount || (currentRow >= firstRow && currentRow <= lastRow) ||
-                             (_slideAnchor < 0 && currentRow > lastRow) || (_slideAnchor < 0 && currentRow < firstRow);
+        // A row that does not scroll gets its border over its own fill, in DrawFixedRows
+        bool currentInBand = currentRow >= frozenRowCount && currentRow < dataSource.RowCount - dataSource.FixedBottomRowCount &&
+                             (_slideAnchor < 0 || currentRow >= firstRow && currentRow <= lastRow);
         if (currentInBand)
             DrawCurrentCellBorder(ctx, cols, scroll, selection, style, mode, frozenWidth, dataSource, topSummaryHeight, frozenRowCount);
         DrawGridLines(ctx, cols, firstRow, lastRow, scroll, style, dataSource.RowCount, mode, frozenWidth, dataSource,
