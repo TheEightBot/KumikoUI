@@ -22,6 +22,7 @@ class Desktop {
   primary = 'Mouse';
   wheelPixelsPerNotch = 100;
   command = 'Meta';
+  pageGap = 'Uno\'s macOS bridge loses the tree of the whole window after a page change (docs/uno/verification.md, F4, #277)';
   gridRole = 'AXTable';
   can = new Set(['mouse', 'touch', 'pinch', 'wheel', 'keyboard', 'hardwareKeys', 'ime', 'clipboard', 'contrast', 'textSize', 'theme', 'cursor', 'announce', 'platformTree', 'tabOut']);
   reasons = {
@@ -56,6 +57,11 @@ class Desktop {
     await this.resetWindowSize();
     const info = await this.mac('info');
     if (info.frontmost || info.visible) throw new Error('the app came to the front: the hooks are not in effect');
+  }
+
+  /** Uno's macOS tree loses its root once a text box is added to a window that is already shown, so these checks start with a new app. */
+  async prepare(check) {
+    if (check.needs?.includes('platformTree')) await this.restart();
   }
 
   async restart() {

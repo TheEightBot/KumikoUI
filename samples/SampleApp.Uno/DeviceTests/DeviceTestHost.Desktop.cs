@@ -14,17 +14,23 @@ internal static partial class DeviceTestHost
 {
     private static InputInjector? s_injector;
     private static nint s_hooks;
+    private static long s_lastTouch;
 
     static partial void ExecuteNative(string command, JsonObject args, ref JsonNode? result)
     {
         if (command == "touch")
         {
             s_injector ??= InputInjector.TryCreate() ?? throw new InvalidOperationException("no input injector");
-            s_injector.InjectTouchInput([.. args["points"]!.AsArray().Select(p => new InjectedInputTouchInfo
+            // An injected touch takes the time of the last one plus this offset: without it a fling has no speed
+            long now = Environment.TickCount64;
+            uint elapsed = s_lastTouch == 0 ? 0 : (uint)Math.Min(now - s_lastTouch, 60_000);
+            s_lastTouch = now;
+            s_injector.InjectTouchInput([.. args["points"]!.AsArray().Select((p, i) => new InjectedInputTouchInfo
             {
                 PointerInfo = new InjectedInputPointerInfo
                 {
                     PointerId = (uint)(int)p!["id"]!,
+                    TimeOffsetInMilliseconds = i == 0 ? elapsed : 0,
                     PixelLocation = new InjectedInputPoint { PositionX = (int)p["x"]!, PositionY = (int)p["y"]! },
                     PointerOptions = (string)p["phase"]! switch
                     {

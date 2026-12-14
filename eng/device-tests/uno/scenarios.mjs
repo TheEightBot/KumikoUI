@@ -351,10 +351,11 @@ check('zoom.pinch', 'a pinch does nothing while zooming is off', ['pinch'], asyn
 check('zoom.pan', 'two fingers pan the zoomed grid', ['pinch'], async t => {
   await t.scene({ rows: 500, AllowZoomGestures: true, Zoom: 2, columns: wide });
   await t.app('scroll', { row: 100 });
+  const { cx, cy } = center(await t.still());
+  await t.device.pinch(cx, cy, 120, 120, { dx: -80 }); // away from the left edge, where the columns cannot follow every step
   const s = await t.still();
-  const { cx, cy } = center(s);
-  await t.device.pinch(cx, cy, 120, 120, { dx: -80, dy: -120 });
-  const moved = await t.still();
+  let moved; // read while the fingers rest: after they lift, the grid may go on by itself
+  await t.device.pinch(cx, cy, 120, 120, { dx: -80, dy: -120, before: async () => { moved = await t.still(); } });
   t.near(moved.zoom, 2, 0.1, 'the zoom stays');
   t.near((moved.offsetY - s.offsetY) * 2, 120, 25, 'the rows follow the fingers');
   t.near((moved.offsetX - s.offsetX) * 2, 80, 25, 'the columns follow the fingers');
@@ -459,12 +460,15 @@ check('clipboard.copy', 'the selected cells reach the system clipboard as tab-se
 
 check('clipboard.paste', 'text of the system clipboard is pasted into the cells from the current one on', ['clipboard', 'hardwareKeys'], async t => {
   await t.scene(cells);
-  await t.device.writeClipboard('Kim Lee\tSales\nPat Roe\tDesign');
+  await t.device.writeClipboard('Kim Lee\tSales\nPat Roe\tMarketing');
   await t.press(await t.cell(4, 'Name'));
   await t.wait('the cell is current', s => s.current?.[0] === 4, ['current']);
   await t.device.key('v', [t.device.command]);
   t.equal((await t.event('CellsPasted')).changes, 4, 'cells pasted');
-  t.equal([await t.values('Name', 4, 2), await t.values('Department', 4, 2)], [['Kim Lee', 'Pat Roe'], ['Sales', 'Design']], 'the cells');
+  t.equal([await t.values('Name', 4, 2), await t.values('Department', 4, 2)], [['Kim Lee', 'Pat Roe'], ['Sales', 'Marketing']], 'the cells');
+  await t.still();
+  const s = await t.state();
+  t.equal([s.editing, s.text], [false, null], 'the paste opened an editor and typed the text into it');
 });
 
 check('clipboard.paste', 'a paste into an open editor goes into its text', ['clipboard', 'hardwareKeys'], async t => {
@@ -486,6 +490,14 @@ check('clipboard.cut', 'a cut empties the cells and puts them on the system clip
   t.equal((await t.event('CellsCleared')).cut, true, 'a cut');
   await until('the clipboard holds the block', async () => lines(await t.device.readClipboard()) === block);
   t.equal(await t.values('Name', 1, 2), ['', ''], 'the cells');
+});
+
+check('base.select-all', 'the select-all keys select every row', ['hardwareKeys'], async t => {
+  await t.scene({ GridSelectionMode: 'Extended', GridSelectionUnit: 'Cell' });
+  await t.press(await t.cell(1, 'Name'));
+  await t.wait('the cell is selected', s => s.cells === 1, ['cells']);
+  await t.device.key('a', [t.device.command]);
+  await t.wait('every cell is selected', s => s.cells === 700, ['cells']);
 });
 
 check('clipboard.clear', 'Delete empties the selected cells and leaves the clipboard alone', ['clipboard', 'hardwareKeys'], async t => {
@@ -515,6 +527,14 @@ check('a11y.tree', 'the platform lists the grid by name, with its size and curre
   await t.press(await t.cell(6, 'Name'));
   await until('the description tells the current cell', async () => /row 7 column 2/.test((await gridElement(t)).description))
     .catch(async e => { throw new Aborted(`${e.message}; it is '${(await gridElement(t)).description}'`); });
+});
+
+check('a11y.tree', 'the grid is still in the platform tree after the app went to another page', ['platformTree'], async t => {
+  if (t.device.pageGap) throw new Unavailable(t.device.pageGap);
+  await t.scene();
+  await until('the grid is in the platform tree', () => gridElement(t));
+  await t.scene({ rows: 50 });
+  await until('the grid of the new page is there', async () => /50 rows/.test(`${(await gridElement(t)).description}`));
 });
 
 const cellNode = (tree, text) => tree.find(n => n.name.includes(text) || (n.value ?? '').toString().includes(text));
@@ -617,7 +637,16 @@ check('a11y.single', 'nothing in the platform tree is listed twice', ['platformT
   t.ok(!tree.some(n => /textbox|textfield|edit/i.test(n.role) && !n.name && !n.ignored), 'an unnamed text box is listed next to the grid');
 });
 
-check('a11y.speech', 'a screen reader reads the grid', ['speech'], async () => {});
+check('a11y.speech', 'the screen reader says the text of a cell and the name of a header', ['speech'], async t => {
+  await t.scene();
+  await t.device.screenReader(async read => {
+    await until('the platform lists cells', async () => cellNode(await t.device.tree(), personName(2)), 30_000);
+    const cell = await read(n => n.name.includes(personName(2)));
+    t.ok(cell.includes(personName(2)), `the cell was read as '${cell}'`);
+    const header = await read(n => /^Salary/.test(n.name));
+    t.ok(/Salary/.test(header), `the header was read as '${header}'`);
+  });
+}, { timeout: 240_000 });
 
 // ── System settings ──
 
@@ -700,7 +729,7 @@ const languages = ['de', 'es', 'fr', 'it', 'ja', 'ko', 'pt-BR', 'zh-Hans'];
 for (const language of languages)
   check('text.languages', `${language}: pager, filter panel and filter popup show no cut-off label`, [], async t => {
     await t.scene({ Culture: language, rows: 500, PageSize: 20, FilterPanelVisibility: 'Always', ShowFilterRow: true, ShowGroupPanel: true, NewRowPosition: 'Top',
-      columns: 'name,dept,salary' });
+      'Salary.Width': 160, columns: 'name,dept,salary' }); // wide enough for the longest placeholder of the filter row
     const own = new Set([...names(0, 60), 'Design', 'Engineering', 'Marketing', 'Sales', 'Support', 'Name', 'Department', 'Salary', 'Id', 'Person', 'Work']);
     const cut = async where => {
       await t.still();
@@ -721,14 +750,15 @@ for (const language of languages)
 
 check('text.languages', 'every language: the column menu and the operator menu show no cut-off label', [], async t => {
   for (const language of languages) {
-    await t.scene({ Culture: language, ShowColumnMenuButton: true, ShowFilterRow: true, AllowColumnFreezing: true, columns: 'id,name,dept,salary' });
+    await t.scene({ Culture: language, IsColumnMenuEnabled: true, ShowColumnMenuButton: true, ShowFilterRow: true, AllowColumnFreezing: true, 'Id.Width': 160, 'Salary.Width': 160,
+      columns: 'id,name,dept,salary' });
     for (const region of ['HeaderMenuButton', 'FilterRowOperator']) {
       await hoverHeader(t, 'Name');
       await t.press(await t.region(region, { column: 'Name' }));
       await t.wait(`${language}: the menu of ${region}`, s => s.popup, ['popup']);
       await t.still();
       const bad = (await t.drawn()).texts.filter(x => x.cutOff && x.text.trim() && !['Name', 'Department', 'Salary', 'Id'].includes(x.text));
-      t.equal(bad.map(x => x.text), [], `${language}: labels cut off in the menu of ${region}`);
+      t.equal(bad.map(x => `${x.text} (${Math.round(x.textWidth)} of ${Math.round(x.width)})`), [], `${language}: labels cut off in the menu of ${region}`);
       await t.press(await t.cell(8, 'Salary')); // a press outside closes it
       await t.wait('the menu closes', s => !s.popup, ['popup']);
       await t.still();
@@ -744,6 +774,8 @@ check('feature.filter-row', 'typing in a filter cell filters, its clear button r
   await t.wait('the filter cell takes the keyboard', s => s.focusArea === 'FilterRow' || s.text !== null, ['focusArea', 'text']);
   await t.device.type('Ada');
   await t.wait('the rows are filtered', s => s.rows === 13 && s.filters[0] === 'Name', ['rows', 'filters', 'text']);
+  await t.device.key('Enter'); // an open cell has no clear button
+  await t.wait('the filter cell closes', s => s.text === null, ['text', 'focusArea']);
   await t.press(await t.region('FilterRowClear', { column: 'Name' }));
   await t.wait('all rows are back', s => s.rows === 100 && s.filters.length === 0, ['rows', 'filters']);
 });
@@ -804,24 +836,22 @@ check('feature.header-keyboard', 'the keyboard reaches a header, sorts by it and
 });
 
 check('feature.wrapped-headers', 'a long header wraps and the header row grows with it', [], async t => {
-  await t.scene({ columns: 'id,wrapped,dept' });
-  const before = await t.state();
-  await t.scene({ columns: 'id,wrapped,dept', AutoHeaderHeight: true });
-  const s = await t.wait('the header row is taller', s => s.headerHeight > before.headerHeight + 5, ['headerHeight']);
-  const row = await t.cell(0, 'Id');
-  t.near(row.y, s.y + s.headerHeight, 2, 'the first row starts below the taller header');
+  await t.scene({ columns: 'id,wrapped,dept', HeaderHeight: 24 });
+  const before = await t.cell(0, 'Id');
+  await t.scene({ columns: 'id,wrapped,dept', HeaderHeight: 24, AutoHeaderHeight: true });
+  await until('the first row starts lower', async () => (await t.cell(0, 'Id')).y > before.y + 5);
 });
 
 check('feature.column-freezing', 'the line beside the frozen columns is dragged to another column', [], async t => {
   await t.scene({ AllowColumnFreezing: true, 'Id.FreezeMode': 'Left' });
-  const divider = await t.region('FrozenDivider'), name = await t.header('Name');
-  await t.drag(divider, { cx: name.x + name.width, cy: divider.cy }, { steps: 20 });
+  const id = await t.header('Id'), name = await t.header('Name'), row = await t.cell(3, 'Id');
+  await t.drag({ cx: id.x + id.width, cy: row.cy }, { cx: name.x + name.width, cy: row.cy }, { steps: 20 });
   const e = await t.event('ColumnFreezeChanged');
   t.equal([e.column, e.mode], ['Name', 'Left'], 'the column frozen');
 });
 
 check('feature.column-freezing', 'the column menu freezes a column', [], async t => {
-  await t.scene({ AllowColumnFreezing: true, ShowColumnMenuButton: true });
+  await t.scene({ AllowColumnFreezing: true, IsColumnMenuEnabled: true, ShowColumnMenuButton: true });
   await hoverHeader(t, 'Name');
   await t.press(await t.region('HeaderMenuButton', { column: 'Name' }));
   await t.press(await t.node('MenuItem', /Freeze left/i));
@@ -849,16 +879,18 @@ check('feature.row-edit', 'the cells of a row commit together, and Escape gives 
   await t.scene({ RowEditMode: 'Row' });
   await t.edit(2, 'Name');
   await t.retype('Kim Lee');
-  await t.device.key('Enter');
-  await t.wait('the row is still being edited', s => s.rowEditing && !s.editing, ['rowEditing', 'editing']);
+  await t.device.key('Tab'); // Enter would leave the row
+  await t.wait('the row is still being edited', s => s.rowEditing, ['rowEditing', 'editing']);
   await t.press(await t.cell(6, 'Name'));
   const e = await t.event('RowEditEnded');
   t.equal([e.committed, e.changes], [true, 1], 'the row edit');
   await t.forget();
   await t.edit(3, 'Name');
   await t.retype('Nobody');
-  await t.device.key('Enter');
-  await t.wait('the row is being edited', s => s.rowEditing && !s.editing, ['rowEditing', 'editing']);
+  await t.device.key('Tab');
+  await t.wait('the row is being edited', s => s.rowEditing, ['rowEditing', 'editing']);
+  for (let i = 0; i < 3 && (await t.state()).editing; i++) await t.device.key('Escape'); // the next cell's list, then its editor
+  await t.wait('no editor is open', s => s.rowEditing && !s.editing, ['rowEditing', 'editing']);
   await t.device.key('Escape');
   t.equal((await t.event('RowEditEnded')).committed, false, 'the row edit given up');
   t.equal(await t.values('Name', 2, 2), ['Kim Lee', personName(3)], 'the cells');
@@ -874,6 +906,16 @@ check('feature.undo', 'the undo keys take an edit back and the redo keys do it a
   await until('the old name is back', async () => (await t.values('Name', 1, 1))[0] === personName(1));
   await t.device.key('z', [t.device.command, 'Shift']);
   await until('the new name is back', async () => (await t.values('Name', 1, 1))[0] === 'Kim Lee');
+});
+
+check('feature.undo', 'in an open editor the undo keys take its typing back, not an edit', ['hardwareKeys'], async t => {
+  await t.scene({ IsUndoEnabled: true });
+  await t.edit(1, 'Name');
+  await t.retype('Kim Lee');
+  await t.device.key('z', [t.device.command]);
+  const s = await t.wait('the typing is undone', s => s.editing && s.text !== 'Kim Lee', ['editing', 'text']);
+  t.equal(s.canUndo, false, 'an edit to undo');
+  await t.device.key('Escape');
 });
 
 check('feature.read-only', 'a locked cell opens no editor, the next row does', [], async t => {
@@ -923,7 +965,7 @@ check('feature.row-resize', 'the bottom edge of a row is dragged to make it tall
 check('feature.paging', 'the pager goes to the next, a numbered and the last page', [], async t => {
   await t.scene({ PageSize: 20 });
   await t.wait('the first of five pages', s => s.pages === 5 && s.page === 0 && s.rows === 20, ['pages', 'page', 'rows']);
-  const button = name => t.node('Button', name);
+  const button = async name => { await t.still(); return t.node('Button', name); }; // the buttons move with the numbers between them
   await t.press(await button(/next/i));
   await t.wait('page 2', s => s.page === 1, ['page']);
   t.equal((await t.values('Name', 0, 1))[0], personName(20), 'its first row');

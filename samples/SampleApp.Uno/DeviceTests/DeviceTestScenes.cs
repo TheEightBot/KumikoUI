@@ -77,6 +77,7 @@ internal static class DeviceTestScenes
         else
         {
             foreach (string key in columns) grid.Columns.Add(Column(key));
+            if (columns.Contains("details")) grid.RowDetailsRenderer = new KumikoFieldListRowDetails { Columns = grid.Columns.Where(c => !c.IsVisible).ToList() };
         }
         foreach (var (name, value) in options) Set(grid, name, value);
         switch (source)
@@ -148,6 +149,7 @@ internal static class DeviceTestScenes
             case "GridSelectionMode": grid.GridSelectionMode = Enum<KumikoSelectionMode>(value); break;
             case "GridSelectionUnit": grid.GridSelectionUnit = Enum<KumikoSelectionUnit>(value); break;
             case "GroupBy": grid.DataSource.SetGroupDescriptions(value.Length == 0 ? null : value.Split(',').Select(p => new GroupDescription(p, Header(grid, p)))); break;
+            case "HeaderHeight": grid.GridStyle = new KumikoStyle { HeaderHeight = (float)Number(value) }; break;
             case "IsColumnMenuEnabled": grid.IsColumnMenuEnabled = Bool(value); break;
             case "IsRowMenuEnabled": grid.IsRowMenuEnabled = Bool(value); break;
             case "IsUndoEnabled": grid.IsUndoEnabled = Bool(value); break;
@@ -156,7 +158,11 @@ internal static class DeviceTestScenes
                 grid.CellReadOnlyResolver = (item, _) => item is DeviceTestRow row && locked.Contains(row.Id);
                 break;
             case "MaxZoom": grid.MaxZoom = Number(value); break;
-            case "NewRowPosition": grid.NewRowPosition = Enum<KumikoNewRowPosition>(value); break;
+            case "NewRowPosition":
+                grid.NewRowPosition = Enum<KumikoNewRowPosition>(value);
+                // Full trimming takes the constructor away that the grid would find by itself
+                if (OperatingSystem.IsBrowser()) grid.AddingNewItem += (_, e) => e.NewItem = new DeviceTestRow();
+                break;
             case "PageSize": grid.PageSize = (int)Number(value); break;
             case "PageSizeOptions": grid.PageSizeOptions = value.Split(',').Select(int.Parse).ToList(); break;
             case "PagerPosition": grid.PagerPosition = Enum<KumikoPagerPosition>(value); break;

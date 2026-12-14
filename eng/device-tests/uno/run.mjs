@@ -54,6 +54,7 @@ for (const check of selected) {
   const started = Date.now();
   const seconds = () => Math.round((Date.now() - started) / 100) / 10;
   try {
+    await device.prepare?.(check);
     await withTimeout(check.run(harness), check.timeout ?? 60_000, 'the check');
     report(check.scenario, check.name, 'passed', '', seconds());
     lost = 0;

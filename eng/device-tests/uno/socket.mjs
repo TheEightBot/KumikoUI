@@ -60,3 +60,25 @@ export class AppSocket {
 
   close() { this.socket?.destroy(); this.socket = null; }
 }
+
+/** The driver that runs on a phone (../maui/android-driver): the same lines, with its own commands. */
+export class DriverSocket extends AppSocket {
+  async open(timeout) {
+    const end = Date.now() + timeout;
+    for (let last = 'no answer'; ; await sleep(300)) {
+      try {
+        await this.connect();
+        await this.request({ command: 'ping' }, 5000);
+        return;
+      } catch (error) { last = error.message; }
+      this.close();
+      if (Date.now() > end) throw new Error(`the driver on the device did not answer within ${timeout / 1000} s: ${last}`);
+    }
+  }
+
+  async request(message, timeout) {
+    const answer = JSON.parse(await this.call(JSON.stringify(message), timeout));
+    if (answer.error) throw new Error(`driver, ${message.command}: ${answer.error}`);
+    return answer;
+  }
+}

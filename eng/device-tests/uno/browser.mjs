@@ -249,7 +249,7 @@ class Browser {
   }
 
   /** Two fingers side by side around (x, y), from one distance to another while their middle moves by (dx, dy). */
-  async pinch(x, y, from, to, { dx = 0, dy = 0, steps = 15 } = {}) {
+  async pinch(x, y, from, to, { dx = 0, dy = 0, steps = 15, before } = {}) {
     const at = i => {
       const half = (from + (to - from) * i / steps) / 2, mx = x + dx * i / steps, my = y + dy * i / steps;
       return [[mx - half, my], [mx + half, my]];
@@ -257,6 +257,7 @@ class Browser {
     await this.touch('touchStart', [at(0)[0]]);
     await this.touch('touchStart', at(0));
     for (let i = 1; i <= steps; i++) { await this.touch('touchMove', at(i)); await sleep(10); }
+    await before?.();
     await this.touch('touchEnd', []);
   }
 
@@ -365,7 +366,11 @@ class Browser {
 
   /** What the live regions said since the last call. */
   async announcements() {
-    await this.enableAccessibility();
+    if (!this.accessible) {
+      await this.enableAccessibility();
+      await until('the page says that its accessibility is on', () => this.evaluate('globalThis.__said.some(x => /enabled/i.test(x))'), 3000).catch(() => {});
+      await this.evaluate('void globalThis.__said.splice(0)');
+    }
     return this.evaluate('globalThis.__said.splice(0)');
   }
 

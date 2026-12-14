@@ -6,6 +6,7 @@
 // - the appearance, contrast and text size it reads are set here, for this process only.
 // The app's test host passes each {"cmd":"mac.…"} to dt_command, on the main thread.
 #import <AppKit/AppKit.h>
+#import <objc/message.h>
 #import <objc/runtime.h>
 
 @interface NSObject (UnoApplicationDelegate)
@@ -101,16 +102,27 @@ static NSString *described(id value) {
     return [value isKindOfClass:NSString.class] ? value : value == nil ? @"" : [NSString stringWithFormat:@"%@", value];
 }
 
+/// An attribute of an element, or nil when it has none: AppKit's own proxies answer only some of them.
+static id attribute(id element, SEL getter) {
+    return [element respondsToSelector:getter] ? ((id(*)(id, SEL))objc_msgSend)(element, getter) : nil;
+}
+
+static BOOL flag(id element, SEL getter) {
+    return [element respondsToSelector:getter] && ((BOOL(*)(id, SEL))objc_msgSend)(element, getter);
+}
+
 /// The accessibility elements below one, as an assistive technology finds them.
 static void describe(id element, NSInteger depth, NSMutableArray *into) {
     if (depth > 40 || into.count > 4000) return;
-    for (id child in [element accessibilityChildren]) {
-        NSRect frame = [mainWindow() convertRectFromScreen:[child accessibilityFrame]];
-        NSString *label = [child accessibilityLabel], *title = [child accessibilityTitle];
+    for (id child in attribute(element, @selector(accessibilityChildren))) {
+        NSRect frame = NSZeroRect;
+        if ([child respondsToSelector:@selector(accessibilityFrame)]) frame = [mainWindow() convertRectFromScreen:[child accessibilityFrame]];
+        NSString *label = described(attribute(child, @selector(accessibilityLabel))), *title = described(attribute(child, @selector(accessibilityTitle)));
         [into addObject:@{
-            @"id": [NSString stringWithFormat:@"%p", child], @"depth": @(depth), @"role": described([child accessibilityRole]),
-            @"name": described(label.length > 0 ? label : title), @"value": described([child accessibilityValue]), @"description": described([child accessibilityHelp]),
-            @"element": @([child isAccessibilityElement]), @"focused": @([child isAccessibilityFocused]),
+            @"id": [NSString stringWithFormat:@"%p", child], @"depth": @(depth), @"role": described(attribute(child, @selector(accessibilityRole))),
+            @"name": label.length > 0 ? label : title, @"value": described(attribute(child, @selector(accessibilityValue))),
+            @"description": described(attribute(child, @selector(accessibilityHelp))),
+            @"element": @(flag(child, @selector(isAccessibilityElement))), @"focused": @(flag(child, @selector(isAccessibilityFocused))),
             @"x": @(frame.origin.x), @"y": @(mainWindow().contentView.frame.size.height - NSMaxY(frame)), @"width": @(frame.size.width), @"height": @(frame.size.height),
         }];
         describe(child, depth + 1, into);
