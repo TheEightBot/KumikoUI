@@ -16,11 +16,10 @@ public sealed partial class KumikoInputController
         _pointerSelection is not { CanSelectItem: not null } model || model.IsSelectableRow(row) || model.IsRowSelected(row);
 
     /// <summary>
-    /// Raised after a tap on the check-all box of a selection column's header changed the selection. The argument is
-    /// <c>true</c> when it selected every row and <c>false</c> when it cleared the selection. The MAUI and Uno grids
-    /// use it to announce the change to a screen reader.
+    /// Raised after a tap on the check-all box of a selection column's header changed the selection. The MAUI and
+    /// Uno grids use it to announce the change to a screen reader.
     /// </summary>
-    public event EventHandler<bool>? CheckAllToggled;
+    public event EventHandler<KumikoCheckAllToggledEventArgs>? CheckAllToggled;
 
     /// <summary>
     /// A release on a selection column's header that was pressed too toggles check-all: it selects every row when not

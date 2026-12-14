@@ -65,7 +65,7 @@ public class TooltipTests
         Assert.Empty(requests);
         Assert.False(g.Input.Tooltip.IsVisible);
         Assert.False(g.Input.ShowTooltipOnLongPress);
-        Assert.Equal(600, g.Input.TooltipDelay);
+        Assert.Equal(TimeSpan.FromMilliseconds(600), g.Input.TooltipDelay);
     }
 
     // ── Delay and restart ──
@@ -98,7 +98,7 @@ public class TooltipTests
     [Fact]
     public void TheDelayIsTheTooltipDelay()
     {
-        var h = new Harness(g => g.Input.TooltipDelay = 250);
+        var h = new Harness(g => g.Input.TooltipDelay = TimeSpan.FromMilliseconds(250));
 
         h.HoverCell(1);
 
@@ -108,12 +108,12 @@ public class TooltipTests
     [Fact]
     public void ZeroDelay_ShowsInTheNextFrame_WithoutATimer()
     {
-        var h = new Harness(g => g.Input.TooltipDelay = -5);
+        var h = new Harness(g => g.Input.TooltipDelay = TimeSpan.FromMilliseconds(-5));
 
         h.HoverCell(1);
         h.Grid.Render();
 
-        Assert.Equal(0, h.Input.TooltipDelay);
+        Assert.Equal(TimeSpan.Zero, h.Input.TooltipDelay);
         Assert.Empty(h.TimerRequests);
         Assert.True(h.Visible);
     }

@@ -435,7 +435,7 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// <see cref="KumikoSource.SetColumnVisible"/> refuses to hide it. Default true. Setting <see cref="IsVisible"/> in
     /// code is not affected.
     /// </summary>
-    public bool AllowHide
+    public bool AllowHiding
     {
         get => _allowHide;
         set => SetField(ref _allowHide, value);
@@ -743,8 +743,8 @@ public partial class KumikoColumn : INotifyPropertyChanged
 
     /// <summary>
     /// The character that stands for an unfilled position of <see cref="EditorMask"/> while editing, written as a
-    /// one-character string so XAML on both hosts can set it (<c>EditorMaskPromptChar="."</c>). Default <c>"_"</c>.
-    /// Only the first character is used; an empty string means the default.
+    /// one-character string so XAML on both hosts can set it (<c>EditorMaskPromptChar="."</c>; Uno cannot convert text to
+    /// a <see cref="char"/>). Default <c>"_"</c>. Only the first character is used; an empty string means the default.
     /// </summary>
     public string EditorMaskPromptChar { get; set; } = "_";
 

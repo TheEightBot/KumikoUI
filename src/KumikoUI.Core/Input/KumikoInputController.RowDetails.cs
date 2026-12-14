@@ -12,11 +12,11 @@ public sealed partial class KumikoInputController
     /// (<see cref="KumikoRowDetails.ExpandedChanged"/> has both). The MAUI and Uno grids use it to announce the change to a
     /// screen reader.
     /// </summary>
-    public event EventHandler<KumikoRowDetailsChangedEventArgs>? RowDetailsToggled;
+    internal event EventHandler<KumikoRowDetailsChangedEventArgs>? RowDetailsToggled;
 
     /// <summary>
     /// A release on a chevron toggles the row's details when the press was on it too; one on a panel goes to its renderer
-    /// (<see cref="IInteractiveRowDetailsRenderer"/>). Neither selects the row. Returns whether the release was on one of them.
+    /// (<see cref="IKumikoInteractiveRowDetailsRenderer"/>). Neither selects the row. Returns whether the release was on one of them.
     /// </summary>
     private bool TryHandleRowDetailsRelease(KumikoPointerEventArgs e, KumikoHitTestResult hit, ScrollState scroll,
         KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
@@ -39,7 +39,7 @@ public sealed partial class KumikoInputController
         {
             SetDetailsExpanded(item, row, !dataSource.RowDetails.IsExpanded(item), dataSource);
         }
-        else if (dataSource.RowDetails.Renderer is IInteractiveRowDetailsRenderer interactive)
+        else if (dataSource.RowDetails.Renderer is IKumikoInteractiveRowDetailsRenderer interactive)
         {
             var context = new KumikoRowDetailsContext(item, row, hit.DetailsBounds, selection.IsRowSelected(row), style, dataSource);
             interactive.OnTap(in context, e.X, e.Y);
@@ -116,7 +116,7 @@ public sealed partial class KumikoInputController
     /// <summary>Whether the pointer is over a control of the panel of <paramref name="row"/>.</summary>
     private static bool IsOnDetailsControl(int row, float x, float y, ScrollState scroll, KumikoStyle style, KumikoSource dataSource)
     {
-        if (dataSource.RowDetailsOrNull?.Renderer is not IInteractiveRowDetailsRenderer interactive ||
+        if (dataSource.RowDetailsOrNull?.Renderer is not IKumikoInteractiveRowDetailsRenderer interactive ||
             !IsDataRow(dataSource, row) || !RowDetailsGeometry.TryGetBounds(row, scroll, style, dataSource, out var bounds))
             return false;
         var context = new KumikoRowDetailsContext(dataSource.GetItem(row), row, bounds, isSelected: false, style, dataSource);

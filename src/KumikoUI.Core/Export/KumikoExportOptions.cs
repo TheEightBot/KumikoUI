@@ -19,7 +19,10 @@ public sealed record KumikoExportOptions
     /// <summary>The columns to export, in this order, including ones that are hidden or have no text; <c>null</c> (the default) uses the visible columns in pane order.</summary>
     public IReadOnlyList<KumikoColumn>? Columns { get; init; }
 
-    /// <summary>Whether to include columns that are not visible when <see cref="Columns"/> is <c>null</c>. Default: <c>false</c>.</summary>
+    /// <summary>
+    /// Whether to include columns the grid does not show when <see cref="Columns"/> is <c>null</c>: hidden ones, and grouped ones
+    /// while <see cref="KumikoSource.ShowGroupedColumns"/> is off. Default: <c>false</c>.
+    /// </summary>
     public bool IncludeHiddenColumns { get; init; }
 
     /// <summary>Keeps only the columns it returns <c>true</c> for when <see cref="Columns"/> is <c>null</c>; <c>null</c> keeps them all.</summary>

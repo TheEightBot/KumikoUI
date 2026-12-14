@@ -298,7 +298,7 @@ public sealed partial class KumikoSelectionModel
         _ranges = next;
         _cellState = after;
         _extendTarget = extend;
-        ReportCellChange();
+        ReportCellChange(reason ?? KumikoSelectionChangeReason.ViewChanged);
         return true;
     }
 
@@ -315,8 +315,10 @@ public sealed partial class KumikoSelectionModel
     }
 
     /// <summary>Raises <see cref="SelectionChanged"/> when the cells differ from what was last reported.</summary>
+    /// <param name="reason">What changed them.</param>
     /// <param name="e">The view change that moved them, if one did.</param>
-    private void ReportCellChange(KumikoViewChangedEventArgs? e = null)
+    private void ReportCellChange(KumikoSelectionChangeReason reason = KumikoSelectionChangeReason.ViewChanged,
+        KumikoViewChangedEventArgs? e = null)
     {
         var after = CellState;
         var before = _reportedState;
@@ -328,7 +330,7 @@ public sealed partial class KumikoSelectionModel
         if (SelectionChanged is not { } handler) return;
         var delta = new CellRowDelta(before, after, e);
         handler(this, new KumikoSelectionChangedEventArgs(delta.Added, delta.Removed,
-            new LazyList<int>(() => after.FullRowIndices().ToArray()), _currentCell, _unit, CellSelection));
+            new LazyList<int>(() => after.FullRowIndices().ToArray()), _currentCell, reason, _unit, CellSelection));
     }
 
     /// <summary>

@@ -206,12 +206,12 @@ public class ColumnsChangedTests
     public void SetColumnVisible_RefusesToHideAColumnThatDoesNotAllowHiding_ButShowsIt()
     {
         var source = NewSource(out var c);
-        c[1].AllowHide = false;
+        c[1].AllowHiding = false;
 
         Assert.False(source.SetColumnVisible(c[1], false));
         Assert.True(c[1].IsVisible);
 
-        c[1].IsVisible = false; // code is not limited by AllowHide
+        c[1].IsVisible = false; // code is not limited by AllowHiding
         Assert.True(source.SetColumnVisible(c[1], true));
         Assert.True(c[1].IsVisible);
     }
@@ -233,11 +233,11 @@ public class ColumnsChangedTests
         column.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
         Assert.True(column.ShowInChooser);
-        Assert.True(column.AllowHide);
+        Assert.True(column.AllowHiding);
         column.ShowInChooser = false;
-        column.AllowHide = false;
+        column.AllowHiding = false;
 
-        Assert.Equal(new[] { nameof(KumikoColumn.ShowInChooser), nameof(KumikoColumn.AllowHide) }, changed);
+        Assert.Equal(new[] { nameof(KumikoColumn.ShowInChooser), nameof(KumikoColumn.AllowHiding) }, changed);
     }
 
     // ── Default layout and Reset ─────────────────────────────────

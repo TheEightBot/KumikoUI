@@ -58,12 +58,14 @@ public interface IKumikoRemoteSource
 /// </summary>
 public interface IKumikoDistinctValuesSource
 {
-    /// <summary>The distinct display values of a property under a query.</summary>
-    /// <param name="propertyName">The property (a column is named as in <see cref="KumikoSortDescriptor"/>).</param>
+    /// <summary>The distinct values of a property under a query.</summary>
+    /// <param name="propertyName">
+    /// The column's <see cref="Models.KumikoColumn.PropertyName"/>, or its <see cref="Models.KumikoColumn.Key"/> when it has none.
+    /// </param>
     /// <param name="query">The current query without the column's own filter, so the list shows every reachable value.</param>
     /// <param name="cancellationToken">Canceled when the list is no longer wanted.</param>
-    /// <returns>The values as display text.</returns>
-    Task<IReadOnlyList<string>> GetDistinctValuesAsync(string propertyName, KumikoQuery query, CancellationToken cancellationToken);
+    /// <returns>The values, and whether there are more.</returns>
+    Task<KumikoDistinctValuesResult> GetDistinctValuesAsync(string propertyName, KumikoQuery query, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -105,4 +107,17 @@ public enum KumikoRemoteCapabilities
 
     /// <summary>The source also implements <see cref="IKumikoDistinctValuesSource"/>.</summary>
     DistinctValues = 32,
+
+    /// <summary>
+    /// The source filters by <see cref="KumikoQuery.FilterExpression"/>. Without it the grid refuses an expression
+    /// (<see cref="Models.KumikoSource.SetFilterExpression"/>), because it could only filter the loaded rows.
+    /// </summary>
+    FilterExpression = 64,
+
+    /// <summary>
+    /// The source filters by <see cref="KumikoQuery.SearchText"/>. Without it a search
+    /// (<see cref="Models.KumikoSource.SearchText"/>) marks the matches in the loaded rows and hides nothing, whatever
+    /// <see cref="Models.KumikoSource.SearchFiltersRows"/> says.
+    /// </summary>
+    Search = 128,
 }

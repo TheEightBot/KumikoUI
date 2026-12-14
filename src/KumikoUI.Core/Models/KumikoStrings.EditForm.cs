@@ -33,6 +33,9 @@ public sealed partial record KumikoStrings
     /// </summary>
     public string EditFormCannotAdd { get; init; } = "The record could not be added.";
 
+    /// <summary>The message of an edit form whose record was replaced while the form was open, so that it can no longer be saved.</summary>
+    public string EditFormRowGone { get; init; } = "The rows were loaded again, so this form can no longer be saved. Cancel and open the record again.";
+
     /// <summary>The announcement after the form saved. Default: "Saved".</summary>
     public string AnnounceEditFormSaved { get; init; } = "Saved";
 }

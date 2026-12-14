@@ -47,7 +47,7 @@ public sealed partial class KumikoSelectionModel
             int last = Source.RowCount - 1, end = Math.Clamp(toRow, 0, Math.Max(0, last));
             if (last < 0) return;
             int start = selected && Mode == KumikoSelectionMode.Single ? end : Math.Clamp(fromRow, 0, last);
-            if (selected) SelectRows(start, end, add: true);
+            if (selected) SelectRows(start, end, KumikoSelectionOperation.Add);
             else DeselectRange(KumikoCellRange.EntireRows(start, end));
             return;
         }
@@ -76,7 +76,7 @@ public sealed partial class KumikoSelectionModel
     /// </remarks>
     /// <param name="row">The visible row whose box was clicked.</param>
     /// <param name="shift">Whether Shift is held (range toggle).</param>
-    public void HandleCheckBoxToggle(int row, bool shift) =>
+    internal void HandleCheckBoxToggle(int row, bool shift) =>
         HandleCheckBoxToggle(row, shift, KumikoSelectionChangeReason.Pointer);
 
     /// <summary><see cref="HandleCheckBoxToggle(int, bool)"/> for a caller that knows why (a tap or Space).</summary>

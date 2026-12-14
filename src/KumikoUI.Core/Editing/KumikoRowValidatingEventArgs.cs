@@ -9,21 +9,21 @@ namespace KumikoUI.Core.Editing;
 public sealed class KumikoRowValidatingEventArgs : EventArgs
 {
     /// <summary>Creates the event data.</summary>
-    /// <param name="item">The row's item.</param>
+    /// <param name="dataItem">The row's item.</param>
     /// <param name="rowIndex">The item's visible row, or -1 when it has none.</param>
     /// <param name="pendingChanges">The changed cells, in the order they were first changed.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="item"/> or <paramref name="pendingChanges"/> is null.</exception>
-    public KumikoRowValidatingEventArgs(object item, int rowIndex, IReadOnlyList<KumikoCellChange> pendingChanges)
+    /// <exception cref="ArgumentNullException"><paramref name="dataItem"/> or <paramref name="pendingChanges"/> is null.</exception>
+    public KumikoRowValidatingEventArgs(object dataItem, int rowIndex, IReadOnlyList<KumikoCellChange> pendingChanges)
     {
-        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(dataItem);
         ArgumentNullException.ThrowIfNull(pendingChanges);
-        Item = item;
+        DataItem = dataItem;
         RowIndex = rowIndex;
         PendingChanges = pendingChanges;
     }
 
     /// <summary>The row's item, with the new values in place.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
 
     /// <summary>The item's visible row, or -1 when it has none (hidden by a filter, or a new record not added yet).</summary>
     public int RowIndex { get; }

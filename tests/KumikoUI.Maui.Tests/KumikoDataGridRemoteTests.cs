@@ -62,6 +62,19 @@ public class KumikoDataGridRemoteTests
     }
 
     [Fact]
+    public void FilterExpression_RefusedByTheRemoteSource_LeavesThePropertyAtTheOneInForce()
+    {
+        var grid = Grid();
+        grid.RemoteSource = new PendingRemoteSource();
+
+        Assert.Throws<InvalidOperationException>(() => grid.FilterExpression =
+            KumikoUI.Core.Models.KumikoFilterExpression.Where("Id", new KumikoUI.Core.Models.FilterCondition { Value = 1d }));
+
+        Assert.Null(grid.FilterExpression);
+        Assert.Null(grid.DataSource.FilterExpression);
+    }
+
+    [Fact]
     public async Task RemoteQueryFailed_IsRaisedWithTheGridAsSender_AndReloadRetries()
     {
         var grid = Grid();

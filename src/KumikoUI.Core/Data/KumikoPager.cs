@@ -45,6 +45,7 @@ public sealed class KumikoPager
     private int _loadedCount = -1;    // -1: nothing loaded yet
 
     private Snapshot _reported;       // what StateChanged last told
+    private KumikoPageChangeReason _changeReason; // why _pageIndex changed last
     private int _shownIndex;          // the page PageChanged last told
 
     private readonly record struct Snapshot(KumikoPagingMode Mode, int PageSize, int PageIndex, int PageCount, int Total,
@@ -292,14 +293,14 @@ public sealed class KumikoPager
             // No rows to page yet: keep the value (a bound view model sets it before the items arrive).
             int wanted = Math.Max(0, pageIndex);
             if (wanted == _pageIndex) return false;
-            _pageIndex = wanted;
+            SetPageIndex(wanted, reason);
             _indexPending = wanted > 0;
             Notify(allowPageChanged: false);
             return false;
         }
         int target = Math.Max(0, count >= 0 ? Math.Min(pageIndex, count - 1) : pageIndex);
         if (target == _pageIndex || !Confirm(target, reason)) return false;
-        _pageIndex = target;
+        SetPageIndex(target, reason);
         _indexPending = false;
         if (mode == KumikoPagingMode.Server)
         {
@@ -311,6 +312,13 @@ public sealed class KumikoPager
             _owner.Repage();
         }
         return true;
+    }
+
+    private void SetPageIndex(int pageIndex, KumikoPageChangeReason reason)
+    {
+        if (pageIndex == _pageIndex) return;
+        _pageIndex = pageIndex;
+        _changeReason = reason;
     }
 
     /// <summary>Raise <see cref="PageChanging"/>; false when canceled, or when a handler already moved the page.</summary>
@@ -342,7 +350,7 @@ public sealed class KumikoPager
         if (value > 0 && target != _pageIndex && !Confirm(target, KumikoPageChangeReason.PageSizeChanged)) return;
 
         _pageSize = value;
-        _pageIndex = target;
+        SetPageIndex(target, KumikoPageChangeReason.PageSizeChanged);
         if (value > 0) WarnIfIncremental();
         if (_owner.IsRemoteActive)
         {
@@ -402,7 +410,7 @@ public sealed class KumikoPager
     {
         if (!ResetPageOnQueryChange || _pageSize <= 0 || _pageIndex == 0 || _indexPending) return;
         if (!serverQuery && _owner.IsRemoteActive) return;
-        if (Confirm(0, KumikoPageChangeReason.QueryChanged)) _pageIndex = 0;
+        if (Confirm(0, KumikoPageChangeReason.QueryChanged)) SetPageIndex(0, KumikoPageChangeReason.QueryChanged);
     }
 
     /// <summary>The items were replaced or reset: start at the first page, unless one was asked for before any rows came.</summary>
@@ -410,14 +418,14 @@ public sealed class KumikoPager
     {
         _loadedCount = -1;
         _loadedIndex = 0;
-        if (!_indexPending) _pageIndex = 0;
+        if (!_indexPending) SetPageIndex(0, KumikoPageChangeReason.RowsChanged);
     }
 
     /// <summary>The published view shows <paramref name="viewPageIndex"/> (clamped) of <paramref name="total"/> rows.</summary>
     internal void OnViewPublished(int viewPageIndex, int total)
     {
         if (Mode != KumikoPagingMode.Client || total == 0 && _indexPending) return;
-        _pageIndex = viewPageIndex;
+        SetPageIndex(viewPageIndex, KumikoPageChangeReason.RowsChanged);
         _indexPending = false;
     }
 
@@ -433,7 +441,7 @@ public sealed class KumikoPager
             int last = Math.Max(0, (rows - 1) / _pageSize);
             if (last < index)
             {
-                _pageIndex = last;
+                SetPageIndex(last, KumikoPageChangeReason.RowsChanged);
                 return false;
             }
         }
@@ -472,6 +480,7 @@ public sealed class KumikoPager
         _reported = now;
         // A page is shown once its rows are: not while it loads, failed to load or is still being built.
         bool pageChanged = false;
+        int oldIndex = _shownIndex;
         if (now.Mode == KumikoPagingMode.None) _shownIndex = 0;
         else if (allowPageChanged && now.PageIndex != _shownIndex && now.State == KumikoPagerState.Idle &&
                  !_owner.IsViewUpdatePending)
@@ -481,7 +490,7 @@ public sealed class KumikoPager
         }
         if (changed) StateChanged?.Invoke(this, EventArgs.Empty);
         if (pageChanged)
-            PageChanged?.Invoke(this, new KumikoPageChangedEventArgs(now.PageIndex, now.PageCount, RowsOnPage));
+            PageChanged?.Invoke(this, new KumikoPageChangedEventArgs(now.PageIndex, now.PageCount, RowsOnPage, oldIndex, _changeReason));
     }
 
     private int RowsOnPage => Mode == KumikoPagingMode.Server ? Math.Max(0, _loadedCount) : _owner.PageItemCount;

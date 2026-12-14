@@ -82,7 +82,7 @@ public class RowHeightAllocationTests
     public void SteadyState_AutoWithAResolver_AllocatesNothing()
     {
         var grid = CreateGrid();
-        grid.Style.RowHeightResolver = (in KumikoRowHeightContext c) => ((Row)c.Item).Quantity % 3 == 0 ? 60 : null;
+        grid.Style.RowHeightResolver = (in KumikoRowHeightContext c) => ((Row)c.DataItem).Quantity % 3 == 0 ? 60 : null;
 
         Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
@@ -92,7 +92,7 @@ public class RowHeightAllocationTests
     {
         var grid = CreateGrid();
         grid.Style.RowHeightMode = KumikoRowHeightMode.Fixed;
-        grid.Style.RowHeightResolver = (in KumikoRowHeightContext c) => ((Row)c.Item).Quantity % 3 == 0 ? 60 : null;
+        grid.Style.RowHeightResolver = (in KumikoRowHeightContext c) => ((Row)c.DataItem).Quantity % 3 == 0 ? 60 : null;
 
         Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
@@ -101,7 +101,7 @@ public class RowHeightAllocationTests
     public void SteadyState_ScrollingOverMeasuredRows_AllocatesNothing()
     {
         var grid = CreateGrid();
-        grid.Style.RowHeightResolver = (in KumikoRowHeightContext c) => ((Row)c.Item).Quantity % 3 == 0 ? 60 : null;
+        grid.Style.RowHeightResolver = (in KumikoRowHeightContext c) => ((Row)c.DataItem).Quantity % 3 == 0 ? 60 : null;
         int frame = 0;
 
         Assert.Equal(0, MeasureSteadyState(ctx =>

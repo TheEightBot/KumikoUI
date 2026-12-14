@@ -10,17 +10,25 @@ public sealed class KumikoSwipeEndedEventArgs : EventArgs
 {
     /// <summary>Creates the arguments.</summary>
     /// <param name="dataItem">The item of the row that was swiped.</param>
+    /// <param name="rowIndex">The row's visible index now, or -1 when it is gone.</param>
     /// <param name="direction">The side the swipe revealed items on.</param>
     /// <param name="invokedItem">The swipe item that ran, or null when the row closed without running one.</param>
-    public KumikoSwipeEndedEventArgs(object dataItem, KumikoSwipeDirection direction, IActionButtonDefinition? invokedItem)
+    public KumikoSwipeEndedEventArgs(object dataItem, int rowIndex, KumikoSwipeDirection direction, IActionButtonDefinition? invokedItem)
     {
         DataItem = dataItem;
+        RowIndex = rowIndex;
         Direction = direction;
         InvokedItem = invokedItem;
     }
 
     /// <summary>The item of the row that was swiped. The row may be gone already, when the item that ran removed it.</summary>
     public object DataItem { get; }
+
+    /// <summary>
+    /// The row's visible index when the event is raised, or -1 when the row is gone (the item that ran removed it, or a
+    /// filter hides it).
+    /// </summary>
+    public int RowIndex { get; }
 
     /// <summary>The side the swipe revealed items on.</summary>
     public KumikoSwipeDirection Direction { get; }

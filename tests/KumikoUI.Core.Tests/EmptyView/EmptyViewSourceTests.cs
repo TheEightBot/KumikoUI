@@ -1,3 +1,4 @@
+using KumikoUI.Core.Rendering;
 using System.Collections.ObjectModel;
 using KumikoUI.Core.Layout;
 using KumikoUI.Core.Models;
@@ -240,6 +241,35 @@ public class EmptyViewSourceTests
         Assert.Null(announcer.Observe(source, style, null, false));
         source.SetFilter(_ => false);
         Assert.NotNull(announcer.Observe(source, style, null, false)); // a new emptying speaks again
+    }
+
+    private sealed class SpeakingRenderer(string? text) : IKumikoEmptyViewRenderer
+    {
+        public KumikoEmptyViewKind Kind { get; private set; }
+
+        public void Render(IDrawingContext ctx, in KumikoEmptyViewContext context) { }
+
+        public string? GetAccessibleText(in KumikoEmptyViewContext context)
+        {
+            Kind = context.Kind;
+            return text == null ? null : text + context.Text;
+        }
+    }
+
+    [Fact]
+    public void ARenderer_CanSayWhatItDraws()
+    {
+        var source = Create(Items(3));
+        var style = new KumikoStyle();
+        var announcer = new EmptyViewAnnouncer();
+        announcer.Observe(source, style, null, false);
+        source.SetFilter(_ => false);
+        var renderer = new SpeakingRenderer("Sorry: ");
+
+        Assert.Equal("Sorry: Nothing", announcer.Observe(source, style, "Nothing", false, renderer));
+        Assert.Equal(KumikoEmptyViewKind.NoMatches, renderer.Kind);
+        Assert.Equal("Sorry: Nothing", EmptyViewState.CurrentText(source, style, "Nothing", false, renderer));
+        Assert.Equal("Nothing", EmptyViewState.CurrentText(source, style, "Nothing", false, new SpeakingRenderer(null)));
     }
 
     [Fact]

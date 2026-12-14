@@ -180,6 +180,7 @@ internal static class KumikoStringsZhHans
         EditFormChecked = "已勾选",
         EditFormUnchecked = "未勾选",
         EditFormCannotAdd = "无法添加记录。",
+        EditFormRowGone = "行已重新加载，因此无法再保存此表单。请取消后重新打开该记录。",
         AnnounceEditFormSaved = "已保存",
         // #376 input masks
         EnterCompleteValue = "请输入完整的值。",
@@ -263,6 +264,7 @@ internal static class KumikoStringsZhHans
         RowLoading = "正在加载",
         AnnounceLoading = "正在加载",
         FilterLoadedValuesOnly = "仅显示已加载行的值",
+        FilterValuesTruncated = "未列出所有值",
         AnnouncePageChanged = "第 {0} 页，共 {1} 页，第 {2} 至 {3} 行。",
         AnnouncePageChangedUnknownTotal = "第 {0} 页，第 {1} 至 {2} 行。",
 

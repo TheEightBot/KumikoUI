@@ -10,7 +10,7 @@ namespace KumikoUI.Core.Tests.Tree;
 public sealed class TreeSourceTests
 {
     private static Node Find(KumikoSource source, string name) =>
-        (Node)source.Tree!.AllRoots.SelectMany(Walk).First(n => ((Node)n.Item).Name == name).Item;
+        (Node)source.Tree!.AllRoots.SelectMany(Walk).First(n => ((Node)n.DataItem).Name == name).DataItem;
 
     private static IEnumerable<KumikoHierarchyNode> Walk(KumikoHierarchyNode node) =>
         new[] { node }.Concat((node.AllChildren ?? []).SelectMany(Walk));
@@ -214,10 +214,10 @@ public sealed class TreeSourceTests
         var source = Create(Roots(), expanded: false);
         var log = new List<string>();
         bool cancel = false;
-        source.TreeNodeExpanding += (_, e) => { log.Add($"expanding {e.Item} {e.Level} {source.RowCount}"); e.Cancel = cancel; };
-        source.TreeNodeExpanded += (_, e) => log.Add($"expanded {e.Item} {source.RowCount}");
-        source.TreeNodeCollapsing += (_, e) => { log.Add($"collapsing {e.Item} {source.RowCount}"); e.Cancel = cancel; };
-        source.TreeNodeCollapsed += (_, e) => log.Add($"collapsed {e.Item} {source.RowCount}");
+        source.TreeNodeExpanding += (_, e) => { log.Add($"expanding {e.DataItem} {e.Level} {source.RowCount}"); e.Cancel = cancel; };
+        source.TreeNodeExpanded += (_, e) => log.Add($"expanded {e.DataItem} {source.RowCount}");
+        source.TreeNodeCollapsing += (_, e) => { log.Add($"collapsing {e.DataItem} {source.RowCount}"); e.Cancel = cancel; };
+        source.TreeNodeCollapsed += (_, e) => log.Add($"collapsed {e.DataItem} {source.RowCount}");
 
         var a = source.GetItem(0);
         Assert.True(source.SetTreeNodeExpanded(a, true));
@@ -255,7 +255,7 @@ public sealed class TreeSourceTests
     {
         var source = Create(Roots(), expanded: false);
         var expanded = new List<string>();
-        source.TreeNodeExpanded += (_, e) => expanded.Add(e.Item.ToString()!);
+        source.TreeNodeExpanded += (_, e) => expanded.Add(e.DataItem.ToString()!);
         Assert.Equal(3, source.ExpandToItem(Find(source, "a12")));
         Assert.Equal(["a", "a1"], expanded);
 

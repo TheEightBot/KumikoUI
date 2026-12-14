@@ -34,46 +34,103 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
     /// <param name="row">The visible row.</param>
     /// <param name="columnIndex">The index in the source's columns.</param>
     /// <param name="column">The column.</param>
-    /// <param name="value">The new value, before conversion.</param>
-    /// <param name="text">The text it comes from, if any.</param>
-    public void Add(int row, int columnIndex, KumikoColumn column, object? value, string? text) =>
-        Add(row, columnIndex, column, text, (_, _) => value);
+    /// <param name="field">The text to convert, or the copied value.</param>
+    public void Add(int row, int columnIndex, KumikoColumn column, PasteField field)
+    {
+        if (NewCell(row, columnIndex, column, field.Text, cut: null) is not { } cell) return;
+        if (field.From == null || !TryTakeCopied(cell, field)) Check(cell, field.Text);
+        _cells.Add(cell);
+    }
 
-    /// <summary>Adds the cell of a data row with the value that empties it.</summary>
-    public void AddCleared(int row, int columnIndex, KumikoColumn column) => Add(row, columnIndex, column, null, EmptyValue);
+    /// <summary>
+    /// Adds the cell of a data row with the value that empties it. A cell that is cut (<paramref name="cut"/> is what was
+    /// copied) must be able to come back: one whose value a paste would refuse, because it is not valid itself, or that has
+    /// another value by now is recorded as skipped.
+    /// </summary>
+    public void AddCleared(int row, int columnIndex, KumikoColumn column, PasteField? cut = null)
+    {
+        if (NewCell(row, columnIndex, column, null, cut) is not { } cell) return;
+        Check(cell, EmptyValue(cell.DataItem, column));
+        _cells.Add(cell);
+    }
 
-    private void Add(int row, int columnIndex, KumikoColumn column, string? text, Func<object, KumikoColumn, object?> value)
+    /// <summary>The cell of a data row; null, and recorded as skipped, when it cannot be edited.</summary>
+    private KumikoPendingCell? NewCell(int row, int columnIndex, KumikoColumn column, string? text, PasteField? cut)
     {
         var item = source.GetItem(row);
         if (!session.CanChangeCell(row, columnIndex, column, item, source, out var oldValue))
         {
             _skipped.Add(new KumikoCellInfo(item, column));
-            return;
+            return null;
         }
         var cell = new KumikoPendingCell(row, columnIndex, item, column, text, oldValue);
-        Check(cell, value(item, column));
-        _cells.Add(cell);
+        if (cut is not { } copied || (Equals(copied.Value, oldValue) && CanComeBack(cell))) return cell;
+        _skipped.Add(new KumikoCellInfo(item, column));
+        return null;
+    }
+
+    /// <summary>Whether a paste could write the cell's present value.</summary>
+    private bool CanComeBack(KumikoPendingCell cell) =>
+        TryConvertCopied(cell, cell.OldValue, out var value) && Equals(value, cell.OldValue) &&
+        session.CheckValue(cell.RowIndex, cell.ColumnIndex, cell.DataItem, cell.Column, value, source.Strings) is null or { IsValid: true };
+
+    /// <summary>
+    /// Takes the value the grid copied rather than its text, so nothing the text does not show is lost: in the same column
+    /// always, in another one when its type is of the same kind. A text column takes the text that was shown, and a list
+    /// the entry with that label.
+    /// </summary>
+    private bool TryTakeCopied(KumikoPendingCell cell, in PasteField field)
+    {
+        if (!ReferenceEquals(field.From, cell.Column))
+        {
+            if (PicksFromList(cell.Column)) return false;
+            var type = EditSession.TargetType(cell.DataItem, cell.Column, cell.OldValue);
+            type = type == null ? null : Nullable.GetUnderlyingType(type) ?? type;
+            if (type == typeof(string) || (type != null && field.Value is { } copied && !type.IsInstanceOfType(copied) &&
+                !(IsNumber(type) && IsNumber(copied.GetType())) && !(IsTime(type) && IsTime(copied.GetType())))) return false;
+        }
+        if (!TryConvertCopied(cell, field.Value, out var value)) return false;
+        Accept(cell, value);
+        return true;
+
+        static bool IsNumber(Type type) => !type.IsEnum && Type.GetTypeCode(type) is >= TypeCode.SByte and <= TypeCode.Decimal;
+        static bool IsTime(Type type) => type == typeof(DateTime) || type == typeof(DateTimeOffset) || type == typeof(DateOnly) ||
+            type == typeof(TimeOnly) || type == typeof(TimeSpan);
+    }
+
+    private bool TryConvertCopied(KumikoPendingCell cell, object? copied, out object? value)
+    {
+        value = copied;
+        return EditSession.TargetType(cell.DataItem, cell.Column, copied) is not { } type ||
+            KumikoValueConverter.TryConvert(copied, type, source.Comparer.Culture, source.Strings, out value, out _);
     }
 
     /// <summary>
-    /// Writes the cells that are not skipped. With <see cref="PasteErrorBehavior.AbortAll"/> a refused value leaves every
+    /// Writes the cells that are not skipped. With <see cref="KumikoPasteErrorBehavior.AbortAll"/> a refused value leaves every
     /// cell as it was and is returned; otherwise the refused cells are in <see cref="InvalidCells"/>.
     /// </summary>
-    public KumikoPendingCell? Write(PasteErrorBehavior errorBehavior)
+    public KumikoPendingCell? Write(KumikoPasteErrorBehavior errorBehavior)
     {
-        foreach (var cell in _cells.Where(cell => cell is { Skip: false, IsReplaced: true })) Check(cell, cell.Value);
+        foreach (var cell in _cells.Where(cell => !cell.Skip))
+        {
+            // A handler may have changed the item itself: that value is the one to go back to, and to undo to
+            object? now = KumikoSource.ReadItemValue(cell.DataItem, cell.Column);
+            bool changed = !Equals(now, cell.OldValue);
+            if (changed) cell.OldValue = now;
+            if (cell.IsReplaced || (changed && cell.Error == null)) Check(cell, cell.Value);
+        }
 
         var writes = new List<KumikoPendingCell>();
         foreach (var cell in _cells.Where(cell => !cell.Skip))
         {
             if (cell.Error == null) writes.Add(cell);
-            else if (errorBehavior == PasteErrorBehavior.AbortAll) return cell;
+            else if (errorBehavior == KumikoPasteErrorBehavior.AbortAll) return cell;
             else _invalid.Add(cell);
         }
         writes.RemoveAll(cell => Equals(cell.Value, cell.OldValue));
         if (writes.Count == 0) return null;
 
-        bool all = errorBehavior == PasteErrorBehavior.AbortAll;
+        bool all = errorBehavior == KumikoPasteErrorBehavior.AbortAll;
         using (source.BeginUpdate())
         {
             BeginRows(writes);
@@ -82,7 +139,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
             for (; done < writes.Count && !(failed && all); done++)
             {
                 var cell = writes[done];
-                if (source.TrySetItemValue(cell.Item, cell.Column, cell.Value, out var error)) continue;
+                if (source.TrySetItemValue(cell.DataItem, cell.Column, cell.Value, out var error)) continue;
                 cell.Refuse(CellValidationResult.Error(error ?? source.Strings.ValueCouldNotBeSaved));
                 failed = true;
             }
@@ -92,7 +149,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
             {
                 foreach (var cell in writes.Where(cell => cell.Error == null))
                 {
-                    if (EditSession.ValidateItem(cell.Item, cell.Column) is { IsValid: false } refused)
+                    if (EditSession.ValidateItem(cell.DataItem, cell.Column) is { IsValid: false } refused)
                     {
                         cell.Refuse(refused);
                         failed = true;
@@ -115,7 +172,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
         }
 
         foreach (var cell in writes.Where(cell => cell.Error == null))
-            _changes.Add(new KumikoCellChange(cell.Item, cell.Column, cell.OldValue, cell.Value));
+            _changes.Add(new KumikoCellChange(cell.DataItem, cell.Column) { OldValue = cell.OldValue, NewValue = cell.Value });
         session.RecordChanges(_changes, source); // one step to undo (#363)
         session.RaiseValuesChanged(_changes, source);
         ReportRows();
@@ -125,7 +182,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
     /// <summary>Writes the values back that the cells had, the last one first.</summary>
     private void Restore(IEnumerable<KumikoPendingCell> cells)
     {
-        foreach (var cell in cells.Reverse()) source.TrySetItemValue(cell.Item, cell.Column, cell.OldValue, out _);
+        foreach (var cell in cells.Reverse()) source.TrySetItemValue(cell.DataItem, cell.Column, cell.OldValue, out _);
     }
 
     /// <summary>The column's <see cref="KumikoColumn.ClearValue"/>, else null where the type takes it, else the type's default.</summary>
@@ -165,15 +222,33 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
         if (value != null || cell.OldValue != null)
         {
             // Clearing a cell without a declared type is always possible: only a new value has to be like the old one
-            if (EditSession.TargetType(cell.Item, cell.Column, value == null ? null : cell.OldValue) is { } targetType &&
-                !KumikoValueConverter.TryConvert(value, targetType, source.Comparer.Culture, strings, out value, out var conversionError))
+            if (EditSession.TargetType(cell.DataItem, cell.Column, value == null ? null : cell.OldValue) is { } targetType &&
+                !TryConvert(value, targetType, cell.Column, out value, out var conversionError))
             {
                 cell.SetChecked(null, CellValidationResult.Error(conversionError ?? strings.EnterValidValue));
                 return;
             }
         }
-        cell.SetChecked(value, Equals(value, cell.OldValue) ? null : session.CheckValue(cell.RowIndex, cell.ColumnIndex, cell.Item, cell.Column, value, strings));
+        Accept(cell, value);
     }
+
+    /// <summary>Gives the cell its converted value and what the validators say about it.</summary>
+    private void Accept(KumikoPendingCell cell, object? value) =>
+        cell.SetChecked(value, Equals(value, cell.OldValue) ? null
+            : session.CheckValue(cell.RowIndex, cell.ColumnIndex, cell.DataItem, cell.Column, value, source.Strings));
+
+    /// <summary>Converts like an edit; a number may also be written as the column's format shows it ("$1,234.50", "12.3%").</summary>
+    private bool TryConvert(object? value, Type type, KumikoColumn column, out object? result, out string? error)
+    {
+        var culture = source.Comparer.Culture;
+        if (KumikoValueConverter.TryConvert(value, type, culture, source.Strings, out result, out error)) return true;
+        return value is string text && Type.GetTypeCode(Nullable.GetUnderlyingType(type) ?? type) is >= TypeCode.SByte and <= TypeCode.Decimal &&
+            FormattedNumber.TryRead(text, column.DisplayFormat, culture, out decimal number) &&
+            KumikoValueConverter.TryConvert(number, type, culture, source.Strings, out result, out error);
+    }
+
+    private static bool PicksFromList(KumikoColumn column) =>
+        column is { EditorItems: not null, ColumnType: KumikoColumnType.ComboBox or KumikoColumnType.Picker };
 
     /// <summary>
     /// For a column that picks from a list, the value the text stands for: the entry it is the label of, else the one whose
@@ -182,7 +257,7 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
     private bool TryMapChoice(KumikoColumn column, string text, out object? value)
     {
         value = text;
-        if (column.EditorItems == null || column.ColumnType is not (KumikoColumnType.ComboBox or KumikoColumnType.Picker)) return true;
+        if (!PicksFromList(column)) return true;
 
         if (!_choices.TryGetValue(column, out var choices))
         {

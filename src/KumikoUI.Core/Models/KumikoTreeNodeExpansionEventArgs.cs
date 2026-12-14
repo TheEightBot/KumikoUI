@@ -7,18 +7,18 @@ namespace KumikoUI.Core.Models;
 public class KumikoTreeNodeEventArgs : EventArgs
 {
     /// <summary>Creates the event data.</summary>
-    /// <param name="item">The data item of the row.</param>
+    /// <param name="dataItem">The data item of the row.</param>
     /// <param name="level">The depth of the row: 0 for a root.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="item"/> is null.</exception>
-    public KumikoTreeNodeEventArgs(object item, int level)
+    /// <exception cref="ArgumentNullException"><paramref name="dataItem"/> is null.</exception>
+    public KumikoTreeNodeEventArgs(object dataItem, int level)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        Item = item;
+        ArgumentNullException.ThrowIfNull(dataItem);
+        DataItem = dataItem;
         Level = level;
     }
 
     /// <summary>The data item of the row.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
 
     /// <summary>The depth of the row: 0 for a root, 1 for its children, and so on.</summary>
     public int Level { get; }
@@ -29,10 +29,10 @@ public class KumikoTreeNodeEventArgs : EventArgs
 public sealed class KumikoTreeNodeCancelEventArgs : KumikoTreeNodeEventArgs
 {
     /// <summary>Creates the event data.</summary>
-    /// <param name="item">The data item of the row.</param>
+    /// <param name="dataItem">The data item of the row.</param>
     /// <param name="level">The depth of the row: 0 for a root.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="item"/> is null.</exception>
-    public KumikoTreeNodeCancelEventArgs(object item, int level) : base(item, level)
+    /// <exception cref="ArgumentNullException"><paramref name="dataItem"/> is null.</exception>
+    public KumikoTreeNodeCancelEventArgs(object dataItem, int level) : base(dataItem, level)
     {
     }
 

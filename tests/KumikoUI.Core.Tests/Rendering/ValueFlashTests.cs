@@ -108,7 +108,7 @@ public class ValueFlashTests
     public void TheFlash_FadesOut_AndEndsAfterTheDuration()
     {
         var r = new Rig();
-        r.Style.ValueFlashDurationMs = 600;
+        r.Style.ValueFlashDuration = TimeSpan.FromMilliseconds(600);
         r.Items[2].Note = "changed";
         byte Alpha() => Assert.Single(r.Flashes(r.H.Render(), NoteX)).Color.A;
 
@@ -325,7 +325,7 @@ public class ValueFlashTests
     [Fact]
     public void ADurationOfZero_ShowsNoFlash()
     {
-        var r = new Rig(configure: g => g.Style.ValueFlashDurationMs = 0);
+        var r = new Rig(configure: g => g.Style.ValueFlashDuration = TimeSpan.FromMilliseconds(0));
 
         r.Items[1].Note = "z";
 
@@ -474,7 +474,7 @@ public class ValueFlashTests
             Assert.True(style.ValueFlashColor.A > 0);
             Assert.True(style.ValueFlashUpColor.A > 0);
             Assert.True(style.ValueFlashDownColor.A > 0);
-            Assert.Equal(600f, style.ValueFlashDurationMs);
+            Assert.Equal(TimeSpan.FromMilliseconds(600), style.ValueFlashDuration);
         }
         Assert.NotEqual(new KumikoStyle().ValueFlashUpColor, KumikoTheme.CreateDark().ValueFlashUpColor);
     }

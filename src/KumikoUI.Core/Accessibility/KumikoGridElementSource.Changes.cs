@@ -129,7 +129,7 @@ public sealed partial class KumikoGridElementSource
     }
 
     private void OnTreeNodeChanged(object? sender, KumikoTreeNodeEventArgs e) =>
-        Raise(KumikoSemanticsChangeKind.State, new KumikoSemanticId(KumikoSemanticRole.Row, e.Item));
+        Raise(KumikoSemanticsChangeKind.State, new KumikoSemanticId(KumikoSemanticRole.Row, e.DataItem));
 
     private void OnLayoutChanged(object? sender, EventArgs e) =>
         Raise(KumikoSemanticsChangeKind.Structure | KumikoSemanticsChangeKind.Collection | KumikoSemanticsChangeKind.Bounds, Root);

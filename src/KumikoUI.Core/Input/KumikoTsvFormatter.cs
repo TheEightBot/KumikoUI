@@ -12,6 +12,9 @@ namespace KumikoUI.Core.Input;
 /// double quotes with each embedded quote doubled, so a multi-line or tabbed value stays in its cell.
 /// Cells are written as their display text (the column's format applied), hidden columns are skipped and
 /// the rest keep their display order. A selection column (<see cref="KumikoColumnType.Selection"/>) or row details column is not copied.
+/// The text is not protected against formulas: a cell whose text starts with <c>=</c>, <c>+</c>, <c>-</c> or <c>@</c> can be
+/// run by the spreadsheet it is pasted into. <see cref="KumikoInputController.CopyFormulaInjection"/> guards what the grid
+/// copies.
 /// </remarks>
 public static class KumikoTsvFormatter
 {
@@ -33,10 +36,12 @@ public static class KumikoTsvFormatter
     /// <returns>The tab-separated text, empty when there is nothing to write.</returns>
     public static string Format(KumikoSource source, IEnumerable<int> rows, bool includeHeaders)
     {
-        // Columns in the order the grid shows them: left-frozen pane, scrolling columns, right-frozen pane.
-        var columns = Export.KumikoExportColumns.InPaneOrder(source.Columns.Where(c => c.IsShown && !c.IsChrome));
-        return Format(source, rows, columns, includeHeaders);
+        return Format(source, rows, ColumnsOf(source), includeHeaders);
     }
+
+    /// <summary>The columns in the order the grid shows them: left-frozen pane, scrolling columns, right-frozen pane.</summary>
+    internal static IReadOnlyList<KumikoColumn> ColumnsOf(KumikoSource source) =>
+        Export.KumikoExportColumns.InPaneOrder(source.Columns.Where(c => c.IsShown && !c.IsChrome));
 
     /// <summary>Formats the cells of the given visible rows and columns of <paramref name="source"/>.</summary>
     /// <param name="source">The data source the rows belong to.</param>
@@ -51,8 +56,12 @@ public static class KumikoTsvFormatter
         return FormatAscending(source, ordered, columns, includeHeaders);
     }
 
-    /// <summary>The same for rows that are ascending already, which are read one at a time.</summary>
-    internal static string FormatAscending(KumikoSource source, IEnumerable<int> ordered, IReadOnlyList<KumikoColumn> columns, bool includeHeaders)
+    /// <summary>
+    /// The same for rows that are ascending already, which are read one at a time. The values the text stands for are added
+    /// to <paramref name="values"/>.
+    /// </summary>
+    internal static string FormatAscending(KumikoSource source, IEnumerable<int> ordered, IReadOnlyList<KumikoColumn> columns, bool includeHeaders,
+        OwnCopy? values = null, bool guardFormulas = false)
     {
         if (columns.Count == 0) return string.Empty;
 
@@ -74,11 +83,17 @@ public static class KumikoTsvFormatter
             if (row == last) continue;
             last = row;
             written++;
+            var cells = values?.Values != null ? new object?[columns.Count] : null;
             for (int c = 0; c < columns.Count; c++)
             {
                 if (c > 0) sb.Append('\t');
-                sb.Append(EscapeField(source.GetCellDisplayText(row, columns[c])));
+                object? value = source.GetCellValue(row, columns[c]);
+                if (cells != null) cells[c] = value;
+                string text = source.FormatCellValue(value, columns[c]);
+                if (guardFormulas && Export.KumikoDelimitedText.IsFormula(value, text)) text = "'" + text;
+                sb.Append(EscapeField(text));
             }
+            if (cells != null) values!.Add(row, cells);
             sb.Append(RowSeparator);
         }
 

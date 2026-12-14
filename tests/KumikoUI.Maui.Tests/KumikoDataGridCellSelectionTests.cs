@@ -44,7 +44,7 @@ public class KumikoDataGridCellSelectionTests
         grid.DataSource.SetSort(grid.Columns[0], KumikoSortDirection.Descending);
         Assert.Equal(new KumikoCellRange(3, 4, 0, 0), Assert.Single(grid.CellSelection.Ranges));
 
-        grid.Selection.SelectRows(1, 2, add: false);
+        grid.Selection.SelectRows(1, 2);
         Assert.Equal(2, grid.SelectedItems!.Count);
         Assert.Equal(2, grid.SelectedIndex); // no current cell: the item added last
 

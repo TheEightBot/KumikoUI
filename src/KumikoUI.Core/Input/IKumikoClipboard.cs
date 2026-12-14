@@ -16,6 +16,15 @@ public interface IKumikoClipboard
     /// </returns>
     bool TrySetText(string text);
 
+    /// <summary>
+    /// Replaces the clipboard content and answers once it is certain. Cutting cells uses it: they are emptied only after
+    /// <c>true</c>. The default implementation answers with <see cref="TrySetText"/>.
+    /// </summary>
+    /// <param name="text">The text to place on the clipboard.</param>
+    /// <returns>A task for whether the clipboard holds the text now. Implement this where <see cref="TrySetText"/> can
+    /// only say that the text was handed over, as in a browser; a task that is already complete is used at once.</returns>
+    Task<bool> SetTextAsync(string text) => Task.FromResult(TrySetText(text));
+
     /// <summary>Reads the clipboard's text.</summary>
     /// <returns>A task for the text; <c>null</c> or empty when the clipboard holds no text or cannot be read.</returns>
     /// <remarks>

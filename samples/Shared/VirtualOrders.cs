@@ -77,7 +77,7 @@ public sealed class VirtualOrderService : IKumikoVirtualSource
         IOrderedEnumerable<int>? ordered = null;
         foreach (var sort in query.Sorts)
         {
-            Func<int, object?> key = i => Value(Order(i), sort.PropertyName);
+            Func<int, object?> key = i => Value(Order(i), query.GetPropertyName(sort.ColumnKey));
             bool descending = sort.Direction == KumikoSortDirection.Descending;
             ordered = ordered == null
                 ? descending ? rows.OrderByDescending(key) : rows.OrderBy(key)

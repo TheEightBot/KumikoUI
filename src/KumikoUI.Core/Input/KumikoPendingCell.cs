@@ -11,11 +11,11 @@ public sealed class KumikoPendingCell
 {
     private object? _value;
 
-    internal KumikoPendingCell(int rowIndex, int columnIndex, object item, KumikoColumn column, string? text, object? oldValue)
+    internal KumikoPendingCell(int rowIndex, int columnIndex, object dataItem, KumikoColumn column, string? text, object? oldValue)
     {
         RowIndex = rowIndex;
         ColumnIndex = columnIndex;
-        Item = item;
+        DataItem = dataItem;
         Column = column;
         Text = text;
         OldValue = oldValue;
@@ -28,7 +28,7 @@ public sealed class KumikoPendingCell
     public int ColumnIndex { get; }
 
     /// <summary>The cell's data item.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
 
     /// <summary>The cell's column.</summary>
     public KumikoColumn Column { get; }
@@ -37,7 +37,7 @@ public sealed class KumikoPendingCell
     public string? Text { get; }
 
     /// <summary>The cell's value now.</summary>
-    public object? OldValue { get; }
+    public object? OldValue { get; internal set; }
 
     /// <summary>
     /// The value to write, converted to the property's type; <c>null</c> when <see cref="Error"/> says the conversion

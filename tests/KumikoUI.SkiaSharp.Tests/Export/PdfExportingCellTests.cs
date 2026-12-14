@@ -198,7 +198,7 @@ public class PdfExportingCellTests : IDisposable
             ApplyCellStyles = true,
             ExportingCell = cell =>
             {
-                if (cell.RowKind == KumikoExportRowKind.Data && cell.Column?.PropertyName == "Region" && cell.Item is Order { Id: 1 }) cell.Style = null;
+                if (cell.RowKind == KumikoExportRowKind.Data && cell.Column?.PropertyName == "Region" && cell.DataItem is Order { Id: 1 }) cell.Style = null;
             },
         });
         Assert.Equal(2, cleared.Pages[0].Fills.Count(f => f.Color == "0064C8"));

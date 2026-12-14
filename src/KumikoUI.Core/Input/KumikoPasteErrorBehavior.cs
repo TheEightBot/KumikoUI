@@ -1,7 +1,7 @@
 namespace KumikoUI.Core.Input;
 
 /// <summary>What happens to a change of many cells when some of the new values are not valid.</summary>
-public enum PasteErrorBehavior
+public enum KumikoPasteErrorBehavior
 {
     /// <summary>Nothing is written when any value is refused; the first refused cell shows why. The default.</summary>
     AbortAll,

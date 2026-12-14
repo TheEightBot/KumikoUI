@@ -211,7 +211,7 @@ public class KumikoDataGridLayoutAutoSaveTests
 
         var error = Assert.Single(errors);
         Assert.Equal(KumikoLayoutStateOperation.Save, error.Operation);
-        Assert.IsType<IOException>(error.Exception);
+        Assert.IsType<IOException>(error.Error);
     }
 
     [Fact]

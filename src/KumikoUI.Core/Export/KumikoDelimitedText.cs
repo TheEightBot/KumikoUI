@@ -30,4 +30,12 @@ internal static class KumikoDelimitedText
         if (!NeedsQuoting(field, delimiter)) return field;
         return "\"" + field.Replace("\"", "\"\"") + "\"";
     }
+
+    /// <summary>Whether a spreadsheet would run a cell's text as a formula.</summary>
+    /// <remarks>
+    /// Only a string, or any other reference value (its text comes from ToString and is as untrusted as a string); numbers,
+    /// dates, booleans and other value types never are.
+    /// </remarks>
+    public static bool IsFormula(object? value, string text) =>
+        value is not null && !value.GetType().IsValueType && text.Length > 0 && text[0] is '=' or '+' or '-' or '@' or '\t' or '\r';
 }

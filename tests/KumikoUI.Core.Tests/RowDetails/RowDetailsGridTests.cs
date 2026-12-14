@@ -18,7 +18,7 @@ namespace KumikoUI.Core.Tests.RowDetails;
 public class RowDetailsGridTests
 {
     /// <summary>Draws "panel N01" at the top of the panel, with a button over its left 50 pixels.</summary>
-    internal sealed class ButtonPanel : IInteractiveRowDetailsRenderer
+    internal sealed class ButtonPanel : IKumikoInteractiveRowDetailsRenderer
     {
         private readonly KumikoPaint _paint = new();
         public Func<object, float> HeightOf { get; set; } = _ => 60;
@@ -30,19 +30,19 @@ public class RowDetailsGridTests
         public float Measure(IDrawingContext ctx, in KumikoRowDetailsContext context)
         {
             Measured++;
-            return HeightOf(context.Item);
+            return HeightOf(context.DataItem);
         }
 
-        public void Draw(IDrawingContext ctx, in KumikoRowDetailsContext context)
+        public void Render(IDrawingContext ctx, in KumikoRowDetailsContext context)
         {
             Drawn.Add(context);
-            ctx.DrawTextInRect($"panel {((InputGrid.Item)context.Item).Name}",
+            ctx.DrawTextInRect($"panel {((InputGrid.Item)context.DataItem).Name}",
                 new KumikoRect(context.Bounds.X + 60, context.Bounds.Y, 100, 14), _paint);
         }
 
         public bool OnTap(in KumikoRowDetailsContext context, float x, float y)
         {
-            Taps.Add((context.Item, x - context.Bounds.X, y - context.Bounds.Y));
+            Taps.Add((context.DataItem, x - context.Bounds.X, y - context.Bounds.Y));
             Tapped?.Invoke();
             return true;
         }
@@ -104,7 +104,7 @@ public class RowDetailsGridTests
         Assert.Equal(172 + 18, Middle(ctx.SingleText("N02")));
         var panel = Assert.Single(Panel(g).Drawn.Skip(Panel(g).Drawn.Count - 1));
         Assert.Equal(new KumikoRect(0, 112, 300, 60), panel.Bounds);
-        Assert.Equal((1, (object)g.Items[1]), (panel.Row, panel.Item));
+        Assert.Equal((1, (object)g.Items[1]), (panel.RowIndex, panel.DataItem));
         Assert.Equal(112, ctx.SingleText("panel N01").Rect.Y);
         Assert.Contains(ctx.Fills, o => o.Rect.Equals(new KumikoRect(0, 112, 3, 60))); // the bar at its left edge
 

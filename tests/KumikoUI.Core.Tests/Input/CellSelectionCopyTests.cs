@@ -89,11 +89,11 @@ public class CellSelectionCopyTests
         var (g, _) = Grid(KumikoSelectionUnit.RowOrCell);
         g.Input.AllowDeleting = true;
         g.Input.AllowCellClearing = false; // CellClearingTests
-        g.Selection.SelectRows(1, 1, add: false);
+        g.Selection.SelectRows(1, 1);
         g.Selection.AddRange(new KumikoCellRange(3, 3, 0, 0));
         Assert.False(g.Key(KumikoKey.Delete).Handled);
 
-        g.Selection.SelectRows(1, 2, add: false);
+        g.Selection.SelectRows(1, 2);
         Assert.True(g.Key(KumikoKey.Delete).Handled);
         Assert.Equal(4, g.Items.Count);
 

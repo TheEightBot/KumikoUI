@@ -307,6 +307,8 @@ public sealed partial class EditSession
         _editDataSource = dataSource;
         dataSource.ViewChanged += OnViewChanged;
         dataSource.Paging.PageChanging += OnPageChanging; // EditSession.Paging.cs
+        dataSource.VirtualRowsDropping += OnVirtualRowsDropping; // EditSession.Virtual.cs
+        dataSource.HoldItem(item);
         _focusManager.Register(_activeEditor);
         _focusManager.SetFocus(_activeEditor);
 
@@ -344,10 +346,17 @@ public sealed partial class EditSession
     {
         if (!_isEditing || _activeEditor == null || _editColumn == null || _editItem == null) return false;
 
+        // A virtual source loads the row again only after the handlers, which save the value, have run (#360)
+        var item = _editItem;
+        dataSource.HoldItem(item);
+        try { return CommitEditCore(dataSource, item, _editColumn); }
+        finally { dataSource.LetItem(item); }
+    }
+
+    private bool CommitEditCore(KumikoSource dataSource, object item, KumikoColumn column)
+    {
         // Text still being composed by an input method is part of the value
         (_activeEditor as DrawnTextBox)?.CommitComposition();
-        var item = _editItem;
-        var column = _editColumn;
         var editedCell = _editCell;
 
         // Nothing to write: an editor without a value (action buttons, a custom editor that isn't an
@@ -432,7 +441,7 @@ public sealed partial class EditSession
         {
             CellValueChanged?.Invoke(this, new CellValueChangedEventArgs(
                 editedCell.Row, editedCell.Column, column, oldValue, newValue)
-            { Item = item });
+            { DataItem = item });
         }
 
         // A warning (accepted) or an informational message goes with the committed value
@@ -591,7 +600,7 @@ public sealed partial class EditSession
             rowIndex, columnIndex, column, currentValue, newValue, committed: true));
         CellValueChanged?.Invoke(this, new CellValueChangedEventArgs(
             rowIndex, columnIndex, column, currentValue, newValue)
-        { Item = item });
+        { DataItem = item });
         if (result is { ErrorMessage: { Length: > 0 } })
             ValidationFailed?.Invoke(this, new CellValidationEventArgs(
                 rowIndex, columnIndex, column, item, newValue, result, committed: true));
@@ -910,6 +919,8 @@ public sealed partial class EditSession
         {
             _editDataSource.ViewChanged -= OnViewChanged;
             _editDataSource.Paging.PageChanging -= OnPageChanging;
+            _editDataSource.VirtualRowsDropping -= OnVirtualRowsDropping;
+            _editDataSource.LetItem(_editItem!);
         }
         if (_activeEditor != null)
         {

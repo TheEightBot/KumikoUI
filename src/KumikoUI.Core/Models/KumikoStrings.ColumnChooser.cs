@@ -23,7 +23,7 @@ public sealed partial record KumikoStrings
 
     /// <summary>
     /// Why a column's box in the chooser is disabled: it is the last visible column, or its
-    /// <see cref="KumikoColumn.AllowHide"/> is false. Default: "This column cannot be hidden".
+    /// <see cref="KumikoColumn.AllowHiding"/> is false. Default: "This column cannot be hidden".
     /// </summary>
     public string ColumnChooserCannotHide { get; init; } = "This column cannot be hidden";
 

@@ -549,8 +549,8 @@ public sealed partial class KumikoStyle
     /// <summary>Color a number's cell flashes with when it fell (<see cref="KumikoValueFlashMode.UpDown"/>). Default: a translucent red.</summary>
     public KumikoColor ValueFlashDownColor { get; set => Set(ref field, value); } = new(214, 50, 50, 100);
 
-    /// <summary>How long a value flash takes to fade out, in milliseconds. Zero or less shows no flash. Default: 600.</summary>
-    public float ValueFlashDurationMs { get; set => Set(ref field, value); } = 600f;
+    /// <summary>How long a value flash takes to fade out. Zero or less shows no flash. Default: 600 ms.</summary>
+    public TimeSpan ValueFlashDuration { get; set => Set(ref field, value); } = TimeSpan.FromMilliseconds(600);
 
     // ── Conditional formatting (#369) ────────────────────────────
     /// <summary>

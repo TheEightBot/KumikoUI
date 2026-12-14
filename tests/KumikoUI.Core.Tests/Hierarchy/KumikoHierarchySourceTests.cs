@@ -75,7 +75,7 @@ public sealed class KumikoHierarchySourceTests
         string.Join(" ", source.Rows.Select((r, i) =>
         {
             Assert.Equal(i, r.Node!.RowIndex);
-            return $"{r.Level}:{r.Item}{(r.HasChildren ? r.IsExpanded ? "+" : "-" : "")}";
+            return $"{r.Level}:{r.DataItem}{(r.HasChildren ? r.IsExpanded ? "+" : "-" : "")}";
         }));
 
     private static ObservableCollection<TreeItem> SampleTree() => new()
@@ -147,7 +147,7 @@ public sealed class KumikoHierarchySourceTests
         Assert.Equal("0:a+ 1:b", Describe(source));
         var issue = Assert.Single(source.Issues);
         Assert.Equal(KumikoHierarchyIssueKind.Cycle, issue.Kind);
-        Assert.Same(a, issue.Item);
+        Assert.Same(a, issue.DataItem);
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public sealed class KumikoHierarchySourceTests
         Assert.Equal("0:b+ 1:b1+ 2:b1x 0:a+ 1:a1 0:lost", Describe(source));
         var issue = Assert.Single(source.Issues);
         Assert.Equal(KumikoHierarchyIssueKind.Orphan, issue.Kind);
-        Assert.Equal("lost", issue.Item.ToString());
+        Assert.Equal("lost", issue.DataItem.ToString());
     }
 
     [Fact]
@@ -358,8 +358,8 @@ public sealed class KumikoHierarchySourceTests
             Filter = updated.Filter,
         };
         fresh.ExpandAll();
-        foreach (var node in AllNodes(updated.Roots).Where(n => !updated.IsExpanded(n.Item)))
-            fresh.SetExpanded(node.Item, false);
+        foreach (var node in AllNodes(updated.Roots).Where(n => !updated.IsExpanded(n.DataItem)))
+            fresh.SetExpanded(node.DataItem, false);
 
         fresh.ItemsSource = roots;
         return Describe(fresh);
@@ -538,7 +538,7 @@ public sealed class KumikoHierarchySourceTests
             if (random.Next(6) == 0 && source.Rows.Count > 0)
             {
                 var row = source.Rows[random.Next(source.Rows.Count)];
-                source.SetExpanded(row.Item!, !row.IsExpanded);
+                source.SetExpanded(row.DataItem!, !row.IsExpanded);
             }
 
             Assert.Equal(Rebuilt(source, roots), Describe(source));
@@ -718,7 +718,7 @@ public sealed class KumikoHierarchySourceTests
         Assert.True(source.Rows[0] != source.Rows[1]);
         Assert.False(source.Rows[0].Equals((object)"x"));
         Assert.Equal(0, default(KumikoHierarchyRow).GetHashCode());
-        Assert.Null(default(KumikoHierarchyRow).Item);
+        Assert.Null(default(KumikoHierarchyRow).DataItem);
     }
 }
 
@@ -742,7 +742,7 @@ public sealed class KumikoHierarchyGeneratedAccessorTests : IDisposable
         source.ExpandAll();
         source.ItemsSource = new[] { new TreeItem("r", new TreeItem("r1", new TreeItem("r11"))) };
 
-        Assert.Equal(new[] { "r", "r1", "r11" }, source.Rows.Select(r => r.Item!.ToString()));
+        Assert.Equal(new[] { "r", "r1", "r11" }, source.Rows.Select(r => r.DataItem!.ToString()));
         Assert.Equal(new[] { 0, 1, 2 }, source.Rows.Select(r => r.Level));
     }
 
@@ -753,7 +753,7 @@ public sealed class KumikoHierarchyGeneratedAccessorTests : IDisposable
         source.ExpandAll();
         source.ItemsSource = new[] { new FlatItem(2, 1, "child"), new FlatItem(1, null, "parent") };
 
-        Assert.Equal(new[] { "parent", "child" }, source.Rows.Select(r => r.Item!.ToString()));
+        Assert.Equal(new[] { "parent", "child" }, source.Rows.Select(r => r.DataItem!.ToString()));
         Assert.Empty(source.Issues);
     }
 }

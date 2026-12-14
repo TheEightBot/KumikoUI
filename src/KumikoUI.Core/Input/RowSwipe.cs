@@ -52,6 +52,9 @@ internal sealed class RowSwipe
     /// <summary>The swiped row's item: the row is found by it, and lost when the view changes.</summary>
     public object? Item { get; set; }
 
+    /// <summary>The source <see cref="Item"/> is a row of.</summary>
+    public KumikoSource? Source { get; set; }
+
     /// <summary>The swiped row's index in the view of <see cref="ViewVersion"/>.</summary>
     public int Row { get; set; } = -1;
 
@@ -113,6 +116,7 @@ internal sealed class RowSwipe
     {
         Phase = SwipePhase.None;
         Item = null;
+        Source = null;
         Row = -1;
         Offset = SnapFrom = 0;
         FullSwipeArmed = false;

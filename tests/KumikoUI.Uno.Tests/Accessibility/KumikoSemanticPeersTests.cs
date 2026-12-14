@@ -520,4 +520,20 @@ public sealed class KumikoSemanticPeersTests : IDisposable
         cell = KumikoPeerGeometry.FromReported(new(60, 50, 100, 30), whole, reported, 2, new(800, 600));
         Assert.Equal(new Windows.Foundation.Rect(x + 60 * scale, y + 30 * scale, 100 * scale, 30 * scale), cell);
     }
+
+    [Fact]
+    public void AnEmptyGrid_HasTheEmptyViewsTextInItsTree_UnlessItHasAHintOfItsOwn()
+    {
+        _ = Children(Root);
+        var source = (KumikoGridElementSource)Peers.Tree.Source;
+        Assert.Null(source.Description);
+
+        _people.Clear();
+        Draw();
+        Assert.Equal(_grid.DataSource.Strings.EmptyViewNoItems, source.Description);
+        _grid.EmptyViewText = "Nothing yet";
+        Assert.Equal("Nothing yet", source.Description);
+        _grid.GridHint = "A list";
+        Assert.Equal("A list", source.Description);
+    }
 }

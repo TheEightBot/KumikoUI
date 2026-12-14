@@ -250,7 +250,7 @@ KumikoUI.Core.Components.KumikoSummaryMenu
 KumikoUI.Core.Data.IKumikoColumnMetadataProvider
 KumikoUI.Core.Data.IKumikoColumnMetadataProvider.GetColumns(System.Type! itemType) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoColumnMetadata!>?
 KumikoUI.Core.Data.IKumikoDistinctValuesSource
-KumikoUI.Core.Data.IKumikoDistinctValuesSource.GetDistinctValuesAsync(string! propertyName, KumikoUI.Core.Data.KumikoQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+KumikoUI.Core.Data.IKumikoDistinctValuesSource.GetDistinctValuesAsync(string! propertyName, KumikoUI.Core.Data.KumikoQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<KumikoUI.Core.Data.KumikoDistinctValuesResult!>!
 KumikoUI.Core.Data.IKumikoIncrementalSource
 KumikoUI.Core.Data.IKumikoIncrementalSource.HasMoreItems.get -> bool
 KumikoUI.Core.Data.IKumikoIncrementalSource.LoadMoreItemsAsync(int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
@@ -295,6 +295,20 @@ KumikoUI.Core.Data.KumikoColumnMetadata.ShortName.init -> void
 KumikoUI.Core.Data.KumikoColumnMetadataRegistry
 KumikoUI.Core.Data.KumikoDictionaryAccessorProvider
 KumikoUI.Core.Data.KumikoDictionaryAccessorProvider.GetAccessor(System.Type! itemType, string! propertyName) -> KumikoUI.Core.Data.KumikoPropertyAccessor?
+KumikoUI.Core.Data.KumikoDistinctValue
+KumikoUI.Core.Data.KumikoDistinctValue.Deconstruct(out object? Value, out string? Text) -> void
+KumikoUI.Core.Data.KumikoDistinctValue.Equals(KumikoUI.Core.Data.KumikoDistinctValue other) -> bool
+KumikoUI.Core.Data.KumikoDistinctValue.KumikoDistinctValue() -> void
+KumikoUI.Core.Data.KumikoDistinctValue.KumikoDistinctValue(object? Value, string? Text = null) -> void
+KumikoUI.Core.Data.KumikoDistinctValue.Text.get -> string?
+KumikoUI.Core.Data.KumikoDistinctValue.Text.init -> void
+KumikoUI.Core.Data.KumikoDistinctValue.Value.get -> object?
+KumikoUI.Core.Data.KumikoDistinctValue.Value.init -> void
+KumikoUI.Core.Data.KumikoDistinctValuesResult
+KumikoUI.Core.Data.KumikoDistinctValuesResult.IsTruncated.get -> bool
+KumikoUI.Core.Data.KumikoDistinctValuesResult.IsTruncated.init -> void
+KumikoUI.Core.Data.KumikoDistinctValuesResult.KumikoDistinctValuesResult(System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoDistinctValue>! values) -> void
+KumikoUI.Core.Data.KumikoDistinctValuesResult.Values.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoDistinctValue>!
 KumikoUI.Core.Data.KumikoDynamicObjectAccessorProvider
 KumikoUI.Core.Data.KumikoDynamicObjectAccessorProvider.GetAccessor(System.Type! itemType, string! propertyName) -> KumikoUI.Core.Data.KumikoPropertyAccessor?
 KumikoUI.Core.Data.KumikoExpressionException
@@ -360,11 +374,14 @@ KumikoUI.Core.Data.KumikoPageChangeReason
 KumikoUI.Core.Data.KumikoPageChangeReason.PageSizeChanged = 3 -> KumikoUI.Core.Data.KumikoPageChangeReason
 KumikoUI.Core.Data.KumikoPageChangeReason.Programmatic = 1 -> KumikoUI.Core.Data.KumikoPageChangeReason
 KumikoUI.Core.Data.KumikoPageChangeReason.QueryChanged = 2 -> KumikoUI.Core.Data.KumikoPageChangeReason
+KumikoUI.Core.Data.KumikoPageChangeReason.RowsChanged = 4 -> KumikoUI.Core.Data.KumikoPageChangeReason
 KumikoUI.Core.Data.KumikoPageChangeReason.User = 0 -> KumikoUI.Core.Data.KumikoPageChangeReason
 KumikoUI.Core.Data.KumikoPageChangedEventArgs
-KumikoUI.Core.Data.KumikoPageChangedEventArgs.KumikoPageChangedEventArgs(int pageIndex, int pageCount, int rowsOnPage) -> void
+KumikoUI.Core.Data.KumikoPageChangedEventArgs.KumikoPageChangedEventArgs(int pageIndex, int pageCount, int rowsOnPage, int oldPageIndex, KumikoUI.Core.Data.KumikoPageChangeReason reason) -> void
+KumikoUI.Core.Data.KumikoPageChangedEventArgs.OldPageIndex.get -> int
 KumikoUI.Core.Data.KumikoPageChangedEventArgs.PageCount.get -> int
 KumikoUI.Core.Data.KumikoPageChangedEventArgs.PageIndex.get -> int
+KumikoUI.Core.Data.KumikoPageChangedEventArgs.Reason.get -> KumikoUI.Core.Data.KumikoPageChangeReason
 KumikoUI.Core.Data.KumikoPageChangedEventArgs.RowsOnPage.get -> int
 KumikoUI.Core.Data.KumikoPageChangingEventArgs
 KumikoUI.Core.Data.KumikoPageChangingEventArgs.Cancel.get -> bool
@@ -428,20 +445,27 @@ KumikoUI.Core.Data.KumikoPagingMode.Server = 2 -> KumikoUI.Core.Data.KumikoPagin
 KumikoUI.Core.Data.KumikoPropertyAccessor.KumikoPropertyAccessor(string! name, System.Type! propertyType, System.Func<object!, object?>? getter, System.Action<object!, object?>? setter, KumikoUI.Core.Data.IKumikoPropertyValidator? validator) -> void
 KumikoUI.Core.Data.KumikoPropertyAccessor.Validator.get -> KumikoUI.Core.Data.IKumikoPropertyValidator?
 KumikoUI.Core.Data.KumikoQuery
+KumikoUI.Core.Data.KumikoQuery.FilterExpression.get -> KumikoUI.Core.Models.KumikoFilterExpression?
+KumikoUI.Core.Data.KumikoQuery.FilterExpression.init -> void
 KumikoUI.Core.Data.KumikoQuery.Filters.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.FilterDescription!>!
 KumikoUI.Core.Data.KumikoQuery.FindFilter(string! propertyName) -> KumikoUI.Core.Models.FilterDescription?
+KumikoUI.Core.Data.KumikoQuery.GetPropertyName(string! columnKey) -> string!
 KumikoUI.Core.Data.KumikoQuery.Groups.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.GroupDescription!>!
 KumikoUI.Core.Data.KumikoQuery.IsEmpty.get -> bool
-KumikoUI.Core.Data.KumikoQuery.KumikoQuery(System.Collections.Generic.IEnumerable<KumikoUI.Core.Data.KumikoSortDescriptor>? sorts, System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.FilterDescription!>? filters, System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.GroupDescription!>? groups) -> void
-KumikoUI.Core.Data.KumikoQuery.Sorts.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoSortDescriptor>!
+KumikoUI.Core.Data.KumikoQuery.KumikoQuery(System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.KumikoSortState!>? sorts, System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.FilterDescription!>? filters, System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.GroupDescription!>? groups) -> void
+KumikoUI.Core.Data.KumikoQuery.SearchText.get -> string?
+KumikoUI.Core.Data.KumikoQuery.SearchText.init -> void
+KumikoUI.Core.Data.KumikoQuery.Sorts.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoSortState!>!
 KumikoUI.Core.Data.KumikoQueryChangedEventArgs
 KumikoUI.Core.Data.KumikoQueryChangedEventArgs.Changes.get -> KumikoUI.Core.Data.KumikoQueryChanges
 KumikoUI.Core.Data.KumikoQueryChangedEventArgs.KumikoQueryChangedEventArgs(KumikoUI.Core.Data.KumikoQuery! query, KumikoUI.Core.Data.KumikoQueryChanges changes) -> void
 KumikoUI.Core.Data.KumikoQueryChangedEventArgs.Query.get -> KumikoUI.Core.Data.KumikoQuery!
 KumikoUI.Core.Data.KumikoQueryChanges
 KumikoUI.Core.Data.KumikoQueryChanges.Filter = 2 -> KumikoUI.Core.Data.KumikoQueryChanges
+KumikoUI.Core.Data.KumikoQueryChanges.FilterExpression = 8 -> KumikoUI.Core.Data.KumikoQueryChanges
 KumikoUI.Core.Data.KumikoQueryChanges.Group = 4 -> KumikoUI.Core.Data.KumikoQueryChanges
 KumikoUI.Core.Data.KumikoQueryChanges.None = 0 -> KumikoUI.Core.Data.KumikoQueryChanges
+KumikoUI.Core.Data.KumikoQueryChanges.Search = 16 -> KumikoUI.Core.Data.KumikoQueryChanges
 KumikoUI.Core.Data.KumikoQueryChanges.Sort = 1 -> KumikoUI.Core.Data.KumikoQueryChanges
 KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs
 KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs.Count.get -> int
@@ -453,20 +477,22 @@ KumikoUI.Core.Data.KumikoRangeLoadFailedEventArgs.Start.get -> int
 KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.DistinctValues = 32 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.Filter = 2 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteCapabilities.FilterExpression = 64 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.Group = 4 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.None = 0 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
+KumikoUI.Core.Data.KumikoRemoteCapabilities.Search = 128 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.Sort = 1 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.Summaries = 8 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteCapabilities.TotalCount = 16 -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteGroup
 KumikoUI.Core.Data.KumikoRemoteGroup.<Clone>$() -> KumikoUI.Core.Data.KumikoRemoteGroup!
-KumikoUI.Core.Data.KumikoRemoteGroup.Deconstruct(out object? Key, out int ItemCount, out System.Collections.Generic.IReadOnlyDictionary<string!, object?>? Summaries) -> void
+KumikoUI.Core.Data.KumikoRemoteGroup.Deconstruct(out object? Key, out int ItemCount) -> void
 KumikoUI.Core.Data.KumikoRemoteGroup.Equals(KumikoUI.Core.Data.KumikoRemoteGroup? other) -> bool
 KumikoUI.Core.Data.KumikoRemoteGroup.ItemCount.get -> int
 KumikoUI.Core.Data.KumikoRemoteGroup.ItemCount.init -> void
 KumikoUI.Core.Data.KumikoRemoteGroup.Key.get -> object?
 KumikoUI.Core.Data.KumikoRemoteGroup.Key.init -> void
-KumikoUI.Core.Data.KumikoRemoteGroup.KumikoRemoteGroup(object? Key, int ItemCount, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? Summaries = null) -> void
+KumikoUI.Core.Data.KumikoRemoteGroup.KumikoRemoteGroup(object? Key, int ItemCount) -> void
 KumikoUI.Core.Data.KumikoRemoteGroup.Summaries.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>?
 KumikoUI.Core.Data.KumikoRemoteGroup.Summaries.init -> void
 KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs
@@ -478,13 +504,18 @@ KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs.Request.get -> KumikoUI.Core
 KumikoUI.Core.Data.KumikoRemoteRequest
 KumikoUI.Core.Data.KumikoRemoteRequest.GroupLevel.get -> int
 KumikoUI.Core.Data.KumikoRemoteRequest.GroupPath.get -> System.Collections.Generic.IReadOnlyList<object?>?
+KumikoUI.Core.Data.KumikoRemoteRequest.GroupPath.init -> void
 KumikoUI.Core.Data.KumikoRemoteRequest.IncludeTotalCount.get -> bool
-KumikoUI.Core.Data.KumikoRemoteRequest.KumikoRemoteRequest(KumikoUI.Core.Data.KumikoQuery! query, int skip, int take, System.Collections.Generic.IReadOnlyList<object?>? groupPath = null, System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.SummaryColumnDescription!>? summaries = null, bool includeTotalCount = false, KumikoUI.Core.Data.KumikoRemoteRequestReason reason = KumikoUI.Core.Data.KumikoRemoteRequestReason.Load, bool returnsGroups = false) -> void
+KumikoUI.Core.Data.KumikoRemoteRequest.IncludeTotalCount.init -> void
+KumikoUI.Core.Data.KumikoRemoteRequest.KumikoRemoteRequest(KumikoUI.Core.Data.KumikoQuery! query, int skip, int take) -> void
 KumikoUI.Core.Data.KumikoRemoteRequest.Query.get -> KumikoUI.Core.Data.KumikoQuery!
 KumikoUI.Core.Data.KumikoRemoteRequest.Reason.get -> KumikoUI.Core.Data.KumikoRemoteRequestReason
+KumikoUI.Core.Data.KumikoRemoteRequest.Reason.init -> void
 KumikoUI.Core.Data.KumikoRemoteRequest.ReturnsGroups.get -> bool
+KumikoUI.Core.Data.KumikoRemoteRequest.ReturnsGroups.init -> void
 KumikoUI.Core.Data.KumikoRemoteRequest.Skip.get -> int
 KumikoUI.Core.Data.KumikoRemoteRequest.Summaries.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.SummaryColumnDescription!>!
+KumikoUI.Core.Data.KumikoRemoteRequest.Summaries.init -> void
 KumikoUI.Core.Data.KumikoRemoteRequest.Take.get -> int
 KumikoUI.Core.Data.KumikoRemoteRequestReason
 KumikoUI.Core.Data.KumikoRemoteRequestReason.GroupExpanded = 3 -> KumikoUI.Core.Data.KumikoRemoteRequestReason
@@ -503,8 +534,8 @@ KumikoUI.Core.Data.KumikoRemoteResult.TotalCount.get -> int?
 KumikoUI.Core.Data.KumikoRemoteResult.TotalCount.init -> void
 KumikoUI.Core.Data.KumikoRemoteSource
 KumikoUI.Core.Data.KumikoRemoteSource.Capabilities.get -> KumikoUI.Core.Data.KumikoRemoteCapabilities
-KumikoUI.Core.Data.KumikoRemoteSource.GetDistinctValuesAsync(string! propertyName, KumikoUI.Core.Data.KumikoQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
-KumikoUI.Core.Data.KumikoRemoteSource.KumikoRemoteSource(KumikoUI.Core.Data.KumikoRemoteCapabilities capabilities, System.Func<KumikoUI.Core.Data.KumikoRemoteRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<KumikoUI.Core.Data.KumikoRemoteResult!>!>! query, System.Func<string!, KumikoUI.Core.Data.KumikoQuery!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!>? distinctValues = null) -> void
+KumikoUI.Core.Data.KumikoRemoteSource.GetDistinctValuesAsync(string! propertyName, KumikoUI.Core.Data.KumikoQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<KumikoUI.Core.Data.KumikoDistinctValuesResult!>!
+KumikoUI.Core.Data.KumikoRemoteSource.KumikoRemoteSource(KumikoUI.Core.Data.KumikoRemoteCapabilities capabilities, System.Func<KumikoUI.Core.Data.KumikoRemoteRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<KumikoUI.Core.Data.KumikoRemoteResult!>!>! query, System.Func<string!, KumikoUI.Core.Data.KumikoQuery!, System.Threading.CancellationToken, System.Threading.Tasks.Task<KumikoUI.Core.Data.KumikoDistinctValuesResult!>!>? distinctValues = null) -> void
 KumikoUI.Core.Data.KumikoRemoteSource.QueryAsync(KumikoUI.Core.Data.KumikoRemoteRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<KumikoUI.Core.Data.KumikoRemoteResult!>!
 KumikoUI.Core.Data.KumikoRemoteState
 KumikoUI.Core.Data.KumikoRemoteState.Failed = 2 -> KumikoUI.Core.Data.KumikoRemoteState
@@ -513,13 +544,13 @@ KumikoUI.Core.Data.KumikoRemoteState.Loading = 1 -> KumikoUI.Core.Data.KumikoRem
 KumikoUI.Core.Data.KumikoRemoteView
 KumikoUI.Core.Data.KumikoRemoteView.Capabilities.get -> KumikoUI.Core.Data.KumikoRemoteCapabilities
 KumikoUI.Core.Data.KumikoRemoteView.ErrorText.get -> string?
-KumikoUI.Core.Data.KumikoRemoteView.GetDistinctValuesAsync(KumikoUI.Core.Models.KumikoColumn! column, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+KumikoUI.Core.Data.KumikoRemoteView.GetDistinctValuesAsync(KumikoUI.Core.Models.KumikoColumn! column, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<KumikoUI.Core.Data.KumikoDistinctValuesResult!>!
 KumikoUI.Core.Data.KumikoRemoteView.IsActive.get -> bool
 KumikoUI.Core.Data.KumikoRemoteView.IsLoading.get -> bool
 KumikoUI.Core.Data.KumikoRemoteView.LastError.get -> System.Exception?
 KumikoUI.Core.Data.KumikoRemoteView.LastRequest.get -> KumikoUI.Core.Data.KumikoRemoteRequest?
 KumikoUI.Core.Data.KumikoRemoteView.QueryFailed -> System.EventHandler<KumikoUI.Core.Data.KumikoRemoteQueryFailedEventArgs!>?
-KumikoUI.Core.Data.KumikoRemoteView.ReloadAsync() -> System.Threading.Tasks.Task!
+KumikoUI.Core.Data.KumikoRemoteView.ReloadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 KumikoUI.Core.Data.KumikoRemoteView.ResultApplied -> System.EventHandler?
 KumikoUI.Core.Data.KumikoRemoteView.SetWindow(int start, int size) -> void
 KumikoUI.Core.Data.KumikoRemoteView.Source.get -> KumikoUI.Core.Data.IKumikoRemoteSource?
@@ -527,7 +558,7 @@ KumikoUI.Core.Data.KumikoRemoteView.State.get -> KumikoUI.Core.Data.KumikoRemote
 KumikoUI.Core.Data.KumikoRemoteView.StateChanged -> System.EventHandler?
 KumikoUI.Core.Data.KumikoRemoteView.Summaries.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>?
 KumikoUI.Core.Data.KumikoRemoteView.TotalCount.get -> int?
-KumikoUI.Core.Data.KumikoRemoteView.WhenIdleAsync() -> System.Threading.Tasks.Task!
+KumikoUI.Core.Data.KumikoRemoteView.WhenIdleAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 KumikoUI.Core.Data.KumikoRemoteView.WindowSize.get -> int
 KumikoUI.Core.Data.KumikoRemoteView.WindowSize.set -> void
 KumikoUI.Core.Data.KumikoRemoteView.WindowStart.get -> int
@@ -536,15 +567,6 @@ KumikoUI.Core.Data.KumikoRemoteVirtualSource.GetCountAsync(KumikoUI.Core.Data.Ku
 KumikoUI.Core.Data.KumikoRemoteVirtualSource.GetRangeAsync(int start, int count, KumikoUI.Core.Data.KumikoQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<object!>!>!
 KumikoUI.Core.Data.KumikoRemoteVirtualSource.KumikoRemoteVirtualSource(KumikoUI.Core.Data.IKumikoRemoteSource! source) -> void
 KumikoUI.Core.Data.KumikoRemoteVirtualSource.Source.get -> KumikoUI.Core.Data.IKumikoRemoteSource!
-KumikoUI.Core.Data.KumikoSortDescriptor
-KumikoUI.Core.Data.KumikoSortDescriptor.Deconstruct(out string! PropertyName, out KumikoUI.Core.Models.KumikoSortDirection Direction) -> void
-KumikoUI.Core.Data.KumikoSortDescriptor.Direction.get -> KumikoUI.Core.Models.KumikoSortDirection
-KumikoUI.Core.Data.KumikoSortDescriptor.Direction.init -> void
-KumikoUI.Core.Data.KumikoSortDescriptor.Equals(KumikoUI.Core.Data.KumikoSortDescriptor other) -> bool
-KumikoUI.Core.Data.KumikoSortDescriptor.KumikoSortDescriptor() -> void
-KumikoUI.Core.Data.KumikoSortDescriptor.KumikoSortDescriptor(string! PropertyName, KumikoUI.Core.Models.KumikoSortDirection Direction) -> void
-KumikoUI.Core.Data.KumikoSortDescriptor.PropertyName.get -> string!
-KumikoUI.Core.Data.KumikoSortDescriptor.PropertyName.init -> void
 KumikoUI.Core.Data.KumikoVirtualizationOptions
 KumikoUI.Core.Data.KumikoVirtualizationOptions.KumikoVirtualizationOptions() -> void
 KumikoUI.Core.Data.KumikoVirtualizationOptions.MaxCachedPages.get -> int
@@ -555,10 +577,10 @@ KumikoUI.Core.Data.KumikoVirtualizationOptions.PrefetchPages.get -> int
 KumikoUI.Core.Data.KumikoVirtualizationOptions.PrefetchPages.set -> void
 KumikoUI.Core.Data.KumikoVirtualizationOptions.ScrollDebounce.get -> System.TimeSpan
 KumikoUI.Core.Data.KumikoVirtualizationOptions.ScrollDebounce.set -> void
-KumikoUI.Core.Editing.CellBeginEditEventArgs.CellBeginEditEventArgs(int rowIndex, int columnIndex, KumikoUI.Core.Models.KumikoColumn! column, object? value, object? item) -> void
-KumikoUI.Core.Editing.CellBeginEditEventArgs.Item.get -> object?
-KumikoUI.Core.Editing.CellValueChangedEventArgs.Item.get -> object?
-KumikoUI.Core.Editing.CellValueChangedEventArgs.Item.init -> void
+KumikoUI.Core.Editing.CellBeginEditEventArgs.CellBeginEditEventArgs(int rowIndex, int columnIndex, KumikoUI.Core.Models.KumikoColumn! column, object? value, object? dataItem) -> void
+KumikoUI.Core.Editing.CellBeginEditEventArgs.DataItem.get -> object?
+KumikoUI.Core.Editing.CellValueChangedEventArgs.DataItem.get -> object?
+KumikoUI.Core.Editing.CellValueChangedEventArgs.DataItem.init -> void
 KumikoUI.Core.Editing.EditSession.AddingNewItem -> System.EventHandler<KumikoUI.Core.Editing.KumikoAddingNewItemEventArgs!>?
 KumikoUI.Core.Editing.EditSession.AnnotationValidation.get -> KumikoUI.Core.Editing.KumikoAnnotationValidation
 KumikoUI.Core.Editing.EditSession.AnnotationValidation.set -> void
@@ -568,6 +590,8 @@ KumikoUI.Core.Editing.EditSession.CellReadOnlyResolver.get -> System.Func<object
 KumikoUI.Core.Editing.EditSession.CellReadOnlyResolver.set -> void
 KumikoUI.Core.Editing.EditSession.CommitRowEdit(KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Editing.EditSession.CreateEditForm(KumikoUI.Core.Models.KumikoSource! dataSource, object! item, bool isNewItem = false) -> KumikoUI.Core.Editing.KumikoEditForm!
+KumikoUI.Core.Editing.EditSession.EditCommitUnit.get -> KumikoUI.Core.Editing.KumikoEditCommitUnit
+KumikoUI.Core.Editing.EditSession.EditCommitUnit.set -> void
 KumikoUI.Core.Editing.EditSession.EditFormRequested -> System.EventHandler<KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs!>?
 KumikoUI.Core.Editing.EditSession.EditMode.get -> KumikoUI.Core.Editing.KumikoEditMode
 KumikoUI.Core.Editing.EditSession.EditMode.set -> void
@@ -578,8 +602,6 @@ KumikoUI.Core.Editing.EditSession.NewItemCommitted -> System.EventHandler<Kumiko
 KumikoUI.Core.Editing.EditSession.PendingNewItem.get -> object?
 KumikoUI.Core.Editing.EditSession.RowEditEnded -> System.EventHandler<KumikoUI.Core.Editing.KumikoRowEditEndedEventArgs!>?
 KumikoUI.Core.Editing.EditSession.RowEditItem.get -> object?
-KumikoUI.Core.Editing.EditSession.RowEditMode.get -> KumikoUI.Core.Editing.KumikoRowEditMode
-KumikoUI.Core.Editing.EditSession.RowEditMode.set -> void
 KumikoUI.Core.Editing.EditSession.RowValidating -> System.EventHandler<KumikoUI.Core.Editing.KumikoRowValidatingEventArgs!>?
 KumikoUI.Core.Editing.EditSession.UndoStack.get -> KumikoUI.Core.Editing.KumikoUndoStack!
 KumikoUI.Core.Editing.KumikoAddingNewItemEventArgs
@@ -594,20 +616,23 @@ KumikoUI.Core.Editing.KumikoAnnotationValidation.On = 1 -> KumikoUI.Core.Editing
 KumikoUI.Core.Editing.KumikoCellChange
 KumikoUI.Core.Editing.KumikoCellChange.Column.get -> KumikoUI.Core.Models.KumikoColumn!
 KumikoUI.Core.Editing.KumikoCellChange.Column.init -> void
-KumikoUI.Core.Editing.KumikoCellChange.Deconstruct(out object! Item, out KumikoUI.Core.Models.KumikoColumn! Column, out object? OldValue, out object? NewValue) -> void
+KumikoUI.Core.Editing.KumikoCellChange.DataItem.get -> object!
+KumikoUI.Core.Editing.KumikoCellChange.DataItem.init -> void
 KumikoUI.Core.Editing.KumikoCellChange.Equals(KumikoUI.Core.Editing.KumikoCellChange other) -> bool
-KumikoUI.Core.Editing.KumikoCellChange.Item.get -> object!
-KumikoUI.Core.Editing.KumikoCellChange.Item.init -> void
 KumikoUI.Core.Editing.KumikoCellChange.KumikoCellChange() -> void
-KumikoUI.Core.Editing.KumikoCellChange.KumikoCellChange(object! Item, KumikoUI.Core.Models.KumikoColumn! Column, object? OldValue, object? NewValue) -> void
+KumikoUI.Core.Editing.KumikoCellChange.KumikoCellChange(object! dataItem, KumikoUI.Core.Models.KumikoColumn! column) -> void
 KumikoUI.Core.Editing.KumikoCellChange.NewValue.get -> object?
 KumikoUI.Core.Editing.KumikoCellChange.NewValue.init -> void
 KumikoUI.Core.Editing.KumikoCellChange.OldValue.get -> object?
 KumikoUI.Core.Editing.KumikoCellChange.OldValue.init -> void
+KumikoUI.Core.Editing.KumikoEditCommitUnit
+KumikoUI.Core.Editing.KumikoEditCommitUnit.Cell = 0 -> KumikoUI.Core.Editing.KumikoEditCommitUnit
+KumikoUI.Core.Editing.KumikoEditCommitUnit.Row = 1 -> KumikoUI.Core.Editing.KumikoEditCommitUnit
 KumikoUI.Core.Editing.KumikoEditForm
 KumikoUI.Core.Editing.KumikoEditForm.Cancel() -> void
 KumikoUI.Core.Editing.KumikoEditForm.CancelCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Core.Editing.KumikoEditForm.Closed -> System.EventHandler<KumikoUI.Core.Editing.KumikoEditFormClosedEventArgs!>?
+KumikoUI.Core.Editing.KumikoEditForm.DataItem.get -> object!
 KumikoUI.Core.Editing.KumikoEditForm.DataSource.get -> KumikoUI.Core.Models.KumikoSource!
 KumikoUI.Core.Editing.KumikoEditForm.Error.get -> string?
 KumikoUI.Core.Editing.KumikoEditForm.Fields.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Editing.KumikoEditFormField!>!
@@ -616,7 +641,6 @@ KumikoUI.Core.Editing.KumikoEditForm.GetField(string! propertyName) -> KumikoUI.
 KumikoUI.Core.Editing.KumikoEditForm.HasErrors.get -> bool
 KumikoUI.Core.Editing.KumikoEditForm.IsNewItem.get -> bool
 KumikoUI.Core.Editing.KumikoEditForm.IsOpen.get -> bool
-KumikoUI.Core.Editing.KumikoEditForm.Item.get -> object!
 KumikoUI.Core.Editing.KumikoEditForm.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
 KumikoUI.Core.Editing.KumikoEditForm.SaveCommand.get -> System.Windows.Input.ICommand!
 KumikoUI.Core.Editing.KumikoEditForm.Title.get -> string!
@@ -670,32 +694,29 @@ KumikoUI.Core.Editing.KumikoEditFormOpeningEventArgs.KumikoEditFormOpeningEventA
 KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs
 KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
 KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.ColumnIndex.get -> int
+KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.DataItem.get -> object!
 KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.DataSource.get -> KumikoUI.Core.Models.KumikoSource!
 KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.IsNewItem.get -> bool
 KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.IsNewItem.init -> void
-KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.Item.get -> object!
-KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.KumikoEditFormRequestedEventArgs(int rowIndex, int columnIndex, KumikoUI.Core.Models.KumikoColumn! column, object! item, KumikoUI.Core.Models.KumikoSource! dataSource) -> void
+KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.KumikoEditFormRequestedEventArgs(int rowIndex, int columnIndex, KumikoUI.Core.Models.KumikoColumn! column, object! dataItem, KumikoUI.Core.Models.KumikoSource! dataSource) -> void
 KumikoUI.Core.Editing.KumikoEditFormRequestedEventArgs.RowIndex.get -> int
 KumikoUI.Core.Editing.KumikoEditMode
 KumikoUI.Core.Editing.KumikoEditMode.Form = 1 -> KumikoUI.Core.Editing.KumikoEditMode
 KumikoUI.Core.Editing.KumikoEditMode.InCell = 0 -> KumikoUI.Core.Editing.KumikoEditMode
 KumikoUI.Core.Editing.KumikoNewItemCommittedEventArgs
-KumikoUI.Core.Editing.KumikoNewItemCommittedEventArgs.Item.get -> object!
-KumikoUI.Core.Editing.KumikoNewItemCommittedEventArgs.KumikoNewItemCommittedEventArgs(object! item, int sourceIndex) -> void
+KumikoUI.Core.Editing.KumikoNewItemCommittedEventArgs.DataItem.get -> object!
+KumikoUI.Core.Editing.KumikoNewItemCommittedEventArgs.KumikoNewItemCommittedEventArgs(object! dataItem, int sourceIndex) -> void
 KumikoUI.Core.Editing.KumikoNewItemCommittedEventArgs.SourceIndex.get -> int
 KumikoUI.Core.Editing.KumikoRowEditEndedEventArgs
 KumikoUI.Core.Editing.KumikoRowEditEndedEventArgs.Changes.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Editing.KumikoCellChange>!
 KumikoUI.Core.Editing.KumikoRowEditEndedEventArgs.Committed.get -> bool
-KumikoUI.Core.Editing.KumikoRowEditEndedEventArgs.Item.get -> object!
-KumikoUI.Core.Editing.KumikoRowEditEndedEventArgs.KumikoRowEditEndedEventArgs(object! item, bool committed, System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Editing.KumikoCellChange>! changes) -> void
-KumikoUI.Core.Editing.KumikoRowEditMode
-KumikoUI.Core.Editing.KumikoRowEditMode.Cell = 0 -> KumikoUI.Core.Editing.KumikoRowEditMode
-KumikoUI.Core.Editing.KumikoRowEditMode.Row = 1 -> KumikoUI.Core.Editing.KumikoRowEditMode
+KumikoUI.Core.Editing.KumikoRowEditEndedEventArgs.DataItem.get -> object!
+KumikoUI.Core.Editing.KumikoRowEditEndedEventArgs.KumikoRowEditEndedEventArgs(object! dataItem, bool committed, System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Editing.KumikoCellChange>! changes) -> void
 KumikoUI.Core.Editing.KumikoRowValidatingEventArgs
+KumikoUI.Core.Editing.KumikoRowValidatingEventArgs.DataItem.get -> object!
 KumikoUI.Core.Editing.KumikoRowValidatingEventArgs.ErrorColumn.get -> KumikoUI.Core.Models.KumikoColumn?
 KumikoUI.Core.Editing.KumikoRowValidatingEventArgs.ErrorColumn.set -> void
-KumikoUI.Core.Editing.KumikoRowValidatingEventArgs.Item.get -> object!
-KumikoUI.Core.Editing.KumikoRowValidatingEventArgs.KumikoRowValidatingEventArgs(object! item, int rowIndex, System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Editing.KumikoCellChange>! pendingChanges) -> void
+KumikoUI.Core.Editing.KumikoRowValidatingEventArgs.KumikoRowValidatingEventArgs(object! dataItem, int rowIndex, System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Editing.KumikoCellChange>! pendingChanges) -> void
 KumikoUI.Core.Editing.KumikoRowValidatingEventArgs.PendingChanges.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Editing.KumikoCellChange>!
 KumikoUI.Core.Editing.KumikoRowValidatingEventArgs.Result.get -> KumikoUI.Core.Editing.CellValidationResult?
 KumikoUI.Core.Editing.KumikoRowValidatingEventArgs.Result.set -> void
@@ -835,10 +856,9 @@ KumikoUI.Core.Export.KumikoExportOptions.Selection.init -> void
 KumikoUI.Core.Export.KumikoExportOptions.ValueMode.get -> KumikoUI.Core.Export.KumikoExportValueMode
 KumikoUI.Core.Export.KumikoExportOptions.ValueMode.init -> void
 KumikoUI.Core.Export.KumikoExportProgress
-KumikoUI.Core.Export.KumikoExportProgress.Deconstruct(out int RowsWritten, out int TotalRows) -> void
 KumikoUI.Core.Export.KumikoExportProgress.Equals(KumikoUI.Core.Export.KumikoExportProgress other) -> bool
 KumikoUI.Core.Export.KumikoExportProgress.KumikoExportProgress() -> void
-KumikoUI.Core.Export.KumikoExportProgress.KumikoExportProgress(int RowsWritten, int TotalRows) -> void
+KumikoUI.Core.Export.KumikoExportProgress.KumikoExportProgress(int rowsWritten, int totalRows) -> void
 KumikoUI.Core.Export.KumikoExportProgress.RowsWritten.get -> int
 KumikoUI.Core.Export.KumikoExportProgress.RowsWritten.init -> void
 KumikoUI.Core.Export.KumikoExportProgress.TotalRows.get -> int
@@ -883,8 +903,8 @@ KumikoUI.Core.Export.KumikoExportValueMode.RawValue = 2 -> KumikoUI.Core.Export.
 KumikoUI.Core.Export.KumikoExportingCell
 KumikoUI.Core.Export.KumikoExportingCell.Column.get -> KumikoUI.Core.Models.KumikoColumn?
 KumikoUI.Core.Export.KumikoExportingCell.ColumnIndex.get -> int
+KumikoUI.Core.Export.KumikoExportingCell.DataItem.get -> object?
 KumikoUI.Core.Export.KumikoExportingCell.FormatName.get -> string!
-KumikoUI.Core.Export.KumikoExportingCell.Item.get -> object?
 KumikoUI.Core.Export.KumikoExportingCell.RowKind.get -> KumikoUI.Core.Export.KumikoExportRowKind
 KumikoUI.Core.Export.KumikoExportingCell.Skip.get -> bool
 KumikoUI.Core.Export.KumikoExportingCell.Skip.set -> void
@@ -927,6 +947,7 @@ KumikoUI.Core.Input.HitRegion.SwipeItem = 19 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.TreeExpander = 28 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarThumb = 13 -> KumikoUI.Core.Input.HitRegion
 KumikoUI.Core.Input.HitRegion.VerticalScrollBarTrack = 14 -> KumikoUI.Core.Input.HitRegion
+KumikoUI.Core.Input.IKumikoClipboard.SetTextAsync(string! text) -> System.Threading.Tasks.Task<bool>!
 KumikoUI.Core.Input.IKumikoUriLauncher
 KumikoUI.Core.Input.IKumikoUriLauncher.LaunchAsync(System.Uri! uri) -> System.Threading.Tasks.Task<bool>!
 KumikoUI.Core.Input.KumikoAutoFitRowEventArgs
@@ -967,6 +988,9 @@ KumikoUI.Core.Input.KumikoCellsPastingEventArgs.Cells.get -> System.Collections.
 KumikoUI.Core.Input.KumikoCellsPastingEventArgs.ClippedColumns.get -> int
 KumikoUI.Core.Input.KumikoCellsPastingEventArgs.ClippedRows.get -> int
 KumikoUI.Core.Input.KumikoCellsPastingEventArgs.SkippedCells.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoCellInfo>!
+KumikoUI.Core.Input.KumikoCheckAllToggledEventArgs
+KumikoUI.Core.Input.KumikoCheckAllToggledEventArgs.IsAllSelected.get -> bool
+KumikoUI.Core.Input.KumikoCheckAllToggledEventArgs.KumikoCheckAllToggledEventArgs(bool isAllSelected) -> void
 KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs
 KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
 KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs.KumikoColumnFreezeChangedEventArgs(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.ColumnFreezeMode oldMode, KumikoUI.Core.Models.ColumnFreezeMode newMode) -> void
@@ -990,13 +1014,13 @@ KumikoUI.Core.Input.KumikoFullSwipeMode.Both = 3 -> KumikoUI.Core.Input.KumikoFu
 KumikoUI.Core.Input.KumikoFullSwipeMode.Leading = 1 -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoFullSwipeMode.None = 0 -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoFullSwipeMode.Trailing = 2 -> KumikoUI.Core.Input.KumikoFullSwipeMode
-KumikoUI.Core.Input.KumikoGroupingDropEventArgs
-KumikoUI.Core.Input.KumikoGroupingDropEventArgs.Cancel.get -> bool
-KumikoUI.Core.Input.KumikoGroupingDropEventArgs.Cancel.set -> void
-KumikoUI.Core.Input.KumikoGroupingDropEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
-KumikoUI.Core.Input.KumikoGroupingDropEventArgs.Group.get -> KumikoUI.Core.Models.GroupDescription!
-KumikoUI.Core.Input.KumikoGroupingDropEventArgs.InsertIndex.get -> int
-KumikoUI.Core.Input.KumikoGroupingDropEventArgs.KumikoGroupingDropEventArgs(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.GroupDescription! group, int insertIndex) -> void
+KumikoUI.Core.Input.KumikoGroupDroppingEventArgs
+KumikoUI.Core.Input.KumikoGroupDroppingEventArgs.Cancel.get -> bool
+KumikoUI.Core.Input.KumikoGroupDroppingEventArgs.Cancel.set -> void
+KumikoUI.Core.Input.KumikoGroupDroppingEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
+KumikoUI.Core.Input.KumikoGroupDroppingEventArgs.Group.get -> KumikoUI.Core.Models.GroupDescription!
+KumikoUI.Core.Input.KumikoGroupDroppingEventArgs.InsertIndex.get -> int
+KumikoUI.Core.Input.KumikoGroupDroppingEventArgs.KumikoGroupDroppingEventArgs(KumikoUI.Core.Models.KumikoColumn! column, KumikoUI.Core.Models.GroupDescription! group, int insertIndex) -> void
 KumikoUI.Core.Input.KumikoHapticKind.RefreshThreshold = 3 -> KumikoUI.Core.Input.KumikoHapticKind
 KumikoUI.Core.Input.KumikoHapticKind.SwipeThreshold = 4 -> KumikoUI.Core.Input.KumikoHapticKind
 KumikoUI.Core.Input.KumikoHitTestResult.Band.get -> KumikoUI.Core.Models.KumikoColumnBand?
@@ -1042,7 +1066,7 @@ KumikoUI.Core.Input.KumikoInputController.CellsCleared -> System.EventHandler<Ku
 KumikoUI.Core.Input.KumikoInputController.CellsClearing -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsClearingEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.CellsPasted -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsPastedEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.CellsPasting -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsPastingEventArgs!>?
-KumikoUI.Core.Input.KumikoInputController.CheckAllToggled -> System.EventHandler<bool>?
+KumikoUI.Core.Input.KumikoInputController.CheckAllToggled -> System.EventHandler<KumikoUI.Core.Input.KumikoCheckAllToggledEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.ClearSelectedCells(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.CloseColumnChooser() -> void
 KumikoUI.Core.Input.KumikoInputController.CloseSearchPanel() -> void
@@ -1055,12 +1079,14 @@ KumikoUI.Core.Input.KumikoInputController.ColumnChooserShortcut.get -> KumikoUI.
 KumikoUI.Core.Input.KumikoInputController.ColumnChooserShortcut.set -> void
 KumikoUI.Core.Input.KumikoInputController.ColumnFreezeChanged -> System.EventHandler<KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.ColumnMenuOpening -> System.EventHandler<KumikoUI.Core.Components.KumikoColumnMenuOpeningEventArgs!>?
+KumikoUI.Core.Input.KumikoInputController.CopyFormulaInjection.get -> KumikoUI.Core.Export.KumikoFormulaInjection
+KumikoUI.Core.Input.KumikoInputController.CopyFormulaInjection.set -> void
 KumikoUI.Core.Input.KumikoInputController.CutSelection(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.DeleteRows(System.Collections.Generic.IEnumerable<object!>! items, KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.DeleteSelectedRows(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.FilterPanelClearRequested -> System.EventHandler<System.ComponentModel.CancelEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.FilterPopupShown -> System.EventHandler<KumikoUI.Core.Components.KumikoFilterPopupEventArgs!>?
-KumikoUI.Core.Input.KumikoInputController.FilterRowDelay.get -> int
+KumikoUI.Core.Input.KumikoInputController.FilterRowDelay.get -> System.TimeSpan
 KumikoUI.Core.Input.KumikoInputController.FilterRowDelay.set -> void
 KumikoUI.Core.Input.KumikoInputController.FindNext(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.FindPrevious(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
@@ -1070,7 +1096,7 @@ KumikoUI.Core.Input.KumikoInputController.FocusColumnHeader(KumikoUI.Core.Models
 KumikoUI.Core.Input.KumikoInputController.FocusedHeader.get -> KumikoUI.Core.Models.KumikoColumn?
 KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.get -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.set -> void
-KumikoUI.Core.Input.KumikoInputController.GroupingDrop -> System.EventHandler<KumikoUI.Core.Input.KumikoGroupingDropEventArgs!>?
+KumikoUI.Core.Input.KumikoInputController.GroupDropping -> System.EventHandler<KumikoUI.Core.Input.KumikoGroupDroppingEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.HeaderTooltipMode.get -> KumikoUI.Core.Input.KumikoTooltipMode
 KumikoUI.Core.Input.KumikoInputController.HeaderTooltipMode.set -> void
 KumikoUI.Core.Input.KumikoInputController.HoveredHit.get -> KumikoUI.Core.Input.KumikoHitTestResult
@@ -1093,15 +1119,14 @@ KumikoUI.Core.Input.KumikoInputController.MaxZoom.get -> float
 KumikoUI.Core.Input.KumikoInputController.MaxZoom.set -> void
 KumikoUI.Core.Input.KumikoInputController.MinZoom.get -> float
 KumikoUI.Core.Input.KumikoInputController.MinZoom.set -> void
-KumikoUI.Core.Input.KumikoInputController.PasteAsync(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> System.Threading.Tasks.Task<bool>!
-KumikoUI.Core.Input.KumikoInputController.PasteErrorBehavior.get -> KumikoUI.Core.Input.PasteErrorBehavior
+KumikoUI.Core.Input.KumikoInputController.PasteAsync(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+KumikoUI.Core.Input.KumikoInputController.PasteErrorBehavior.get -> KumikoUI.Core.Input.KumikoPasteErrorBehavior
 KumikoUI.Core.Input.KumikoInputController.PasteErrorBehavior.set -> void
 KumikoUI.Core.Input.KumikoInputController.PreviewKeyDown -> System.EventHandler<KumikoUI.Core.Input.KumikoPreviewKeyEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.PullToRefreshThreshold.get -> float
 KumikoUI.Core.Input.KumikoInputController.PullToRefreshThreshold.set -> void
 KumikoUI.Core.Input.KumikoInputController.Redo(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.RefreshRequested -> System.EventHandler?
-KumikoUI.Core.Input.KumikoInputController.RowDetailsToggled -> System.EventHandler<KumikoUI.Core.Models.KumikoRowDetailsChangedEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.RowMenuItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Components.DrawnMenuItem!>!
 KumikoUI.Core.Input.KumikoInputController.RowMenuOpening -> System.EventHandler<KumikoUI.Core.Components.KumikoRowMenuOpeningEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.RowResized -> System.EventHandler<KumikoUI.Core.Input.KumikoRowResizedEventArgs!>?
@@ -1118,7 +1143,7 @@ KumikoUI.Core.Input.KumikoInputController.SwipeEnded -> System.EventHandler<Kumi
 KumikoUI.Core.Input.KumikoInputController.SwipeItemWidth.get -> float
 KumikoUI.Core.Input.KumikoInputController.SwipeItemWidth.set -> void
 KumikoUI.Core.Input.KumikoInputController.SwipeStarting -> System.EventHandler<KumikoUI.Core.Input.KumikoSwipeStartingEventArgs!>?
-KumikoUI.Core.Input.KumikoInputController.TooltipDelay.get -> int
+KumikoUI.Core.Input.KumikoInputController.TooltipDelay.get -> System.TimeSpan
 KumikoUI.Core.Input.KumikoInputController.TooltipDelay.set -> void
 KumikoUI.Core.Input.KumikoInputController.TooltipOpening -> System.EventHandler<KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.TrailingSwipeItems.get -> System.Collections.Generic.IList<KumikoUI.Core.Rendering.IActionButtonDefinition!>!
@@ -1237,11 +1262,14 @@ KumikoUI.Core.Input.KumikoKeyCommand.SelectColumns = 46 -> KumikoUI.Core.Input.K
 KumikoUI.Core.Input.KumikoKeyCommand.SelectRows = 47 -> KumikoUI.Core.Input.KumikoKeyCommand
 KumikoUI.Core.Input.KumikoKeyCommand.ToggleSelection = 23 -> KumikoUI.Core.Input.KumikoKeyCommand
 KumikoUI.Core.Input.KumikoKeyCommand.Undo = 33 -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoPasteErrorBehavior
+KumikoUI.Core.Input.KumikoPasteErrorBehavior.AbortAll = 0 -> KumikoUI.Core.Input.KumikoPasteErrorBehavior
+KumikoUI.Core.Input.KumikoPasteErrorBehavior.SkipInvalid = 1 -> KumikoUI.Core.Input.KumikoPasteErrorBehavior
 KumikoUI.Core.Input.KumikoPendingCell
 KumikoUI.Core.Input.KumikoPendingCell.Column.get -> KumikoUI.Core.Models.KumikoColumn!
 KumikoUI.Core.Input.KumikoPendingCell.ColumnIndex.get -> int
+KumikoUI.Core.Input.KumikoPendingCell.DataItem.get -> object!
 KumikoUI.Core.Input.KumikoPendingCell.Error.get -> string?
-KumikoUI.Core.Input.KumikoPendingCell.Item.get -> object!
 KumikoUI.Core.Input.KumikoPendingCell.OldValue.get -> object?
 KumikoUI.Core.Input.KumikoPendingCell.RowIndex.get -> int
 KumikoUI.Core.Input.KumikoPendingCell.Skip.get -> bool
@@ -1297,7 +1325,8 @@ KumikoUI.Core.Input.KumikoSwipeEndedEventArgs
 KumikoUI.Core.Input.KumikoSwipeEndedEventArgs.DataItem.get -> object!
 KumikoUI.Core.Input.KumikoSwipeEndedEventArgs.Direction.get -> KumikoUI.Core.Input.KumikoSwipeDirection
 KumikoUI.Core.Input.KumikoSwipeEndedEventArgs.InvokedItem.get -> KumikoUI.Core.Rendering.IActionButtonDefinition?
-KumikoUI.Core.Input.KumikoSwipeEndedEventArgs.KumikoSwipeEndedEventArgs(object! dataItem, KumikoUI.Core.Input.KumikoSwipeDirection direction, KumikoUI.Core.Rendering.IActionButtonDefinition? invokedItem) -> void
+KumikoUI.Core.Input.KumikoSwipeEndedEventArgs.KumikoSwipeEndedEventArgs(object! dataItem, int rowIndex, KumikoUI.Core.Input.KumikoSwipeDirection direction, KumikoUI.Core.Rendering.IActionButtonDefinition? invokedItem) -> void
+KumikoUI.Core.Input.KumikoSwipeEndedEventArgs.RowIndex.get -> int
 KumikoUI.Core.Input.KumikoSwipeStartingEventArgs
 KumikoUI.Core.Input.KumikoSwipeStartingEventArgs.Cancel.get -> bool
 KumikoUI.Core.Input.KumikoSwipeStartingEventArgs.Cancel.set -> void
@@ -1319,9 +1348,6 @@ KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs.RowIndex.get -> int
 KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs.Text.get -> string?
 KumikoUI.Core.Input.KumikoTooltipOpeningEventArgs.Text.set -> void
 KumikoUI.Core.Input.KumikoTsvParser
-KumikoUI.Core.Input.PasteErrorBehavior
-KumikoUI.Core.Input.PasteErrorBehavior.AbortAll = 0 -> KumikoUI.Core.Input.PasteErrorBehavior
-KumikoUI.Core.Input.PasteErrorBehavior.SkipInvalid = 1 -> KumikoUI.Core.Input.PasteErrorBehavior
 KumikoUI.Core.KumikoRenderer.AutoFitColumns(System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>! columns, KumikoUI.Core.Models.KumikoSource! dataSource, KumikoUI.Core.Rendering.IDrawingContext! measuringContext, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoAutoFitScope scope) -> int
 KumikoUI.Core.KumikoRenderer.AutoFitColumnsAsync(System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>! columns, KumikoUI.Core.Models.KumikoSource! dataSource, KumikoUI.Core.Rendering.IDrawingContext! measuringContext, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoAutoFitScope scope, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 KumikoUI.Core.KumikoRenderer.EmptyViewRenderer.get -> KumikoUI.Core.Rendering.IKumikoEmptyViewRenderer?
@@ -1382,16 +1408,16 @@ KumikoUI.Core.Models.KumikoBusyIndicatorKind.Overlay = 1 -> KumikoUI.Core.Models
 KumikoUI.Core.Models.KumikoCellInfo
 KumikoUI.Core.Models.KumikoCellInfo.Column.get -> KumikoUI.Core.Models.KumikoColumn!
 KumikoUI.Core.Models.KumikoCellInfo.Column.init -> void
-KumikoUI.Core.Models.KumikoCellInfo.Deconstruct(out object! Item, out KumikoUI.Core.Models.KumikoColumn! Column) -> void
+KumikoUI.Core.Models.KumikoCellInfo.DataItem.get -> object!
+KumikoUI.Core.Models.KumikoCellInfo.DataItem.init -> void
+KumikoUI.Core.Models.KumikoCellInfo.Deconstruct(out object! DataItem, out KumikoUI.Core.Models.KumikoColumn! Column) -> void
 KumikoUI.Core.Models.KumikoCellInfo.Equals(KumikoUI.Core.Models.KumikoCellInfo other) -> bool
-KumikoUI.Core.Models.KumikoCellInfo.Item.get -> object!
-KumikoUI.Core.Models.KumikoCellInfo.Item.init -> void
 KumikoUI.Core.Models.KumikoCellInfo.KumikoCellInfo() -> void
-KumikoUI.Core.Models.KumikoCellInfo.KumikoCellInfo(object! Item, KumikoUI.Core.Models.KumikoColumn! Column) -> void
+KumikoUI.Core.Models.KumikoCellInfo.KumikoCellInfo(object! DataItem, KumikoUI.Core.Models.KumikoColumn! Column) -> void
 KumikoUI.Core.Models.KumikoCellRange
 KumikoUI.Core.Models.KumikoCellRange.BottomRow.get -> int
 KumikoUI.Core.Models.KumikoCellRange.ColumnCount.get -> int
-KumikoUI.Core.Models.KumikoCellRange.Contains(int row, int displayColumn) -> bool
+KumikoUI.Core.Models.KumikoCellRange.ContainsDisplayCell(int row, int displayColumn) -> bool
 KumikoUI.Core.Models.KumikoCellRange.Equals(KumikoUI.Core.Models.KumikoCellRange other) -> bool
 KumikoUI.Core.Models.KumikoCellRange.FirstDisplayColumn.get -> int
 KumikoUI.Core.Models.KumikoCellRange.KumikoCellRange() -> void
@@ -1404,8 +1430,8 @@ KumikoUI.Core.Models.KumikoCellRange.TopRow.get -> int
 KumikoUI.Core.Models.KumikoCellSelection
 KumikoUI.Core.Models.KumikoCellSelection.ActiveRange.get -> KumikoUI.Core.Models.KumikoCellRange?
 KumikoUI.Core.Models.KumikoCellSelection.CellCount.get -> long
-KumikoUI.Core.Models.KumikoCellSelection.Contains(int row, int displayColumn) -> bool
 KumikoUI.Core.Models.KumikoCellSelection.Contains(object! item, KumikoUI.Core.Models.KumikoColumn! column) -> bool
+KumikoUI.Core.Models.KumikoCellSelection.ContainsDisplayCell(int row, int displayColumn) -> bool
 KumikoUI.Core.Models.KumikoCellSelection.EnumerateCells() -> System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.KumikoCellInfo>!
 KumikoUI.Core.Models.KumikoCellSelection.EnumerateRows() -> System.Collections.Generic.IEnumerable<int>!
 KumikoUI.Core.Models.KumikoCellSelection.IsCurrent.get -> bool
@@ -1435,8 +1461,8 @@ KumikoUI.Core.Models.KumikoColumn.AllowFreezing.get -> bool
 KumikoUI.Core.Models.KumikoColumn.AllowFreezing.set -> void
 KumikoUI.Core.Models.KumikoColumn.AllowGrouping.get -> bool
 KumikoUI.Core.Models.KumikoColumn.AllowGrouping.set -> void
-KumikoUI.Core.Models.KumikoColumn.AllowHide.get -> bool
-KumikoUI.Core.Models.KumikoColumn.AllowHide.set -> void
+KumikoUI.Core.Models.KumikoColumn.AllowHiding.get -> bool
+KumikoUI.Core.Models.KumikoColumn.AllowHiding.set -> void
 KumikoUI.Core.Models.KumikoColumn.AllowSearching.get -> bool
 KumikoUI.Core.Models.KumikoColumn.AllowSearching.set -> void
 KumikoUI.Core.Models.KumikoColumn.AllowedDateFilterOperators.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.DateFilterOperator>?
@@ -1710,9 +1736,9 @@ KumikoUI.Core.Models.KumikoLayoutState.Selection.set -> void
 KumikoUI.Core.Models.KumikoLayoutState.TableSummaryRows.get -> System.Collections.Generic.List<KumikoUI.Core.Models.KumikoSummaryRowLayoutState!>?
 KumikoUI.Core.Models.KumikoLayoutState.TableSummaryRows.set -> void
 KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs
-KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs.Exception.get -> System.Exception!
+KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs.Error.get -> System.Exception!
 KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs.Key.get -> string!
-KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs.KumikoLayoutStateErrorEventArgs(KumikoUI.Core.Models.KumikoLayoutStateOperation operation, string! key, System.Exception! exception) -> void
+KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs.KumikoLayoutStateErrorEventArgs(KumikoUI.Core.Models.KumikoLayoutStateOperation operation, string! key, System.Exception! error) -> void
 KumikoUI.Core.Models.KumikoLayoutStateErrorEventArgs.Operation.get -> KumikoUI.Core.Models.KumikoLayoutStateOperation
 KumikoUI.Core.Models.KumikoLayoutStateOperation
 KumikoUI.Core.Models.KumikoLayoutStateOperation.Load = 0 -> KumikoUI.Core.Models.KumikoLayoutStateOperation
@@ -1781,14 +1807,14 @@ KumikoUI.Core.Models.KumikoRowDetails.Toggle(int visibleRow) -> bool
 KumikoUI.Core.Models.KumikoRowDetails.Triggers.get -> KumikoUI.Core.Models.KumikoRowDetailsTriggers
 KumikoUI.Core.Models.KumikoRowDetails.Triggers.set -> void
 KumikoUI.Core.Models.KumikoRowDetailsChangedEventArgs
+KumikoUI.Core.Models.KumikoRowDetailsChangedEventArgs.DataItem.get -> object!
 KumikoUI.Core.Models.KumikoRowDetailsChangedEventArgs.IsExpanded.get -> bool
-KumikoUI.Core.Models.KumikoRowDetailsChangedEventArgs.Item.get -> object!
 KumikoUI.Core.Models.KumikoRowDetailsColumn
 KumikoUI.Core.Models.KumikoRowDetailsColumn.KumikoRowDetailsColumn() -> void
 KumikoUI.Core.Models.KumikoRowDetailsExpandingEventArgs
+KumikoUI.Core.Models.KumikoRowDetailsExpandingEventArgs.DataItem.get -> object!
 KumikoUI.Core.Models.KumikoRowDetailsExpandingEventArgs.IsExpanding.get -> bool
-KumikoUI.Core.Models.KumikoRowDetailsExpandingEventArgs.Item.get -> object!
-KumikoUI.Core.Models.KumikoRowDetailsExpandingEventArgs.Row.get -> int
+KumikoUI.Core.Models.KumikoRowDetailsExpandingEventArgs.RowIndex.get -> int
 KumikoUI.Core.Models.KumikoRowDetailsHeightMode
 KumikoUI.Core.Models.KumikoRowDetailsHeightMode.Auto = 1 -> KumikoUI.Core.Models.KumikoRowDetailsHeightMode
 KumikoUI.Core.Models.KumikoRowDetailsHeightMode.Fixed = 0 -> KumikoUI.Core.Models.KumikoRowDetailsHeightMode
@@ -1798,12 +1824,12 @@ KumikoUI.Core.Models.KumikoRowDetailsTriggers.RowTap = 2 -> KumikoUI.Core.Models
 KumikoUI.Core.Models.KumikoRowDetailsTriggers.Selection = 4 -> KumikoUI.Core.Models.KumikoRowDetailsTriggers
 KumikoUI.Core.Models.KumikoRowDetailsTriggers.Toggle = 1 -> KumikoUI.Core.Models.KumikoRowDetailsTriggers
 KumikoUI.Core.Models.KumikoRowHeightContext
+KumikoUI.Core.Models.KumikoRowHeightContext.DataItem.get -> object!
 KumikoUI.Core.Models.KumikoRowHeightContext.DefaultHeight.get -> float
-KumikoUI.Core.Models.KumikoRowHeightContext.Item.get -> object!
 KumikoUI.Core.Models.KumikoRowHeightContext.KumikoRowHeightContext() -> void
 KumikoUI.Core.Models.KumikoRowHeightContext.MeasureContentHeight() -> float
 KumikoUI.Core.Models.KumikoRowHeightContext.Mode.get -> KumikoUI.Core.Models.KumikoRowHeightMode
-KumikoUI.Core.Models.KumikoRowHeightContext.Row.get -> int
+KumikoUI.Core.Models.KumikoRowHeightContext.RowIndex.get -> int
 KumikoUI.Core.Models.KumikoRowHeightMode
 KumikoUI.Core.Models.KumikoRowHeightMode.Auto = 1 -> KumikoUI.Core.Models.KumikoRowHeightMode
 KumikoUI.Core.Models.KumikoRowHeightMode.Fixed = 0 -> KumikoUI.Core.Models.KumikoRowHeightMode
@@ -1847,7 +1873,9 @@ KumikoUI.Core.Models.KumikoSelectionChangeReason.Keyboard = 2 -> KumikoUI.Core.M
 KumikoUI.Core.Models.KumikoSelectionChangeReason.Pointer = 1 -> KumikoUI.Core.Models.KumikoSelectionChangeReason
 KumikoUI.Core.Models.KumikoSelectionChangeReason.Programmatic = 0 -> KumikoUI.Core.Models.KumikoSelectionChangeReason
 KumikoUI.Core.Models.KumikoSelectionChangeReason.SelectAll = 3 -> KumikoUI.Core.Models.KumikoSelectionChangeReason
+KumikoUI.Core.Models.KumikoSelectionChangeReason.ViewChanged = 5 -> KumikoUI.Core.Models.KumikoSelectionChangeReason
 KumikoUI.Core.Models.KumikoSelectionChangedEventArgs.CellSelection.get -> KumikoUI.Core.Models.KumikoCellSelection!
+KumikoUI.Core.Models.KumikoSelectionChangedEventArgs.Reason.get -> KumikoUI.Core.Models.KumikoSelectionChangeReason
 KumikoUI.Core.Models.KumikoSelectionChangedEventArgs.Unit.get -> KumikoUI.Core.Models.KumikoSelectionUnit
 KumikoUI.Core.Models.KumikoSelectionChangingEventArgs
 KumikoUI.Core.Models.KumikoSelectionChangingEventArgs.AddedItems.get -> System.Collections.Generic.IReadOnlyList<object!>!
@@ -1876,27 +1904,27 @@ KumikoUI.Core.Models.KumikoSelectionModel.CellSelection.get -> KumikoUI.Core.Mod
 KumikoUI.Core.Models.KumikoSelectionModel.CheckAllState.get -> bool?
 KumikoUI.Core.Models.KumikoSelectionModel.DeselectRange(KumikoUI.Core.Models.KumikoCellRange range) -> void
 KumikoUI.Core.Models.KumikoSelectionModel.ExtendActiveRange(int row, int column) -> void
-KumikoUI.Core.Models.KumikoSelectionModel.HandleCellSelection(int row, int column, bool shift, bool command) -> void
-KumikoUI.Core.Models.KumikoSelectionModel.HandleCheckBoxToggle(int row, bool shift) -> void
 KumikoUI.Core.Models.KumikoSelectionModel.HeaderClickAction.get -> KumikoUI.Core.Models.KumikoHeaderClickAction
 KumikoUI.Core.Models.KumikoSelectionModel.HeaderClickAction.set -> void
 KumikoUI.Core.Models.KumikoSelectionModel.IsCellSelected(int row, int column) -> bool
 KumikoUI.Core.Models.KumikoSelectionModel.IsCellSelected(object! item, KumikoUI.Core.Models.KumikoColumn! column) -> bool
-KumikoUI.Core.Models.KumikoSelectionModel.NavigateToEdgeColumn(bool last, bool shift) -> void
-KumikoUI.Core.Models.KumikoSelectionModel.NavigateToEdgeRow(bool last, bool shift) -> void
 KumikoUI.Core.Models.KumikoSelectionModel.RefreshSelectability() -> void
 KumikoUI.Core.Models.KumikoSelectionModel.SelectCell(int row, int column) -> void
-KumikoUI.Core.Models.KumikoSelectionModel.SelectColumns(int firstDisplayColumn, int lastDisplayColumn, bool add) -> void
+KumikoUI.Core.Models.KumikoSelectionModel.SelectColumns(KumikoUI.Core.Models.KumikoColumn! first, KumikoUI.Core.Models.KumikoColumn! last, KumikoUI.Core.Models.KumikoSelectionOperation operation = KumikoUI.Core.Models.KumikoSelectionOperation.Replace) -> void
+KumikoUI.Core.Models.KumikoSelectionModel.SelectDisplayColumns(int firstDisplayColumn, int lastDisplayColumn, KumikoUI.Core.Models.KumikoSelectionOperation operation = KumikoUI.Core.Models.KumikoSelectionOperation.Replace) -> void
 KumikoUI.Core.Models.KumikoSelectionModel.SelectOnRowClick.get -> bool
 KumikoUI.Core.Models.KumikoSelectionModel.SelectOnRowClick.set -> void
 KumikoUI.Core.Models.KumikoSelectionModel.SelectRange(KumikoUI.Core.Models.CellPosition anchor, KumikoUI.Core.Models.CellPosition end) -> void
-KumikoUI.Core.Models.KumikoSelectionModel.SelectRows(int fromRow, int toRow, bool add) -> void
+KumikoUI.Core.Models.KumikoSelectionModel.SelectRows(int fromRow, int toRow, KumikoUI.Core.Models.KumikoSelectionOperation operation = KumikoUI.Core.Models.KumikoSelectionOperation.Replace) -> void
 KumikoUI.Core.Models.KumikoSelectionModel.SelectedRanges.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoCellRange>!
 KumikoUI.Core.Models.KumikoSelectionModel.SelectionChanging -> System.EventHandler<KumikoUI.Core.Models.KumikoSelectionChangingEventArgs!>?
 KumikoUI.Core.Models.KumikoSelectionModel.SetRangeSelected(int fromRow, int toRow, bool selected) -> void
 KumikoUI.Core.Models.KumikoSelectionModel.SetSelectedRanges(System.Collections.Generic.IEnumerable<KumikoUI.Core.Models.KumikoCellRange>! ranges) -> void
 KumikoUI.Core.Models.KumikoSelectionModel.Unit.get -> KumikoUI.Core.Models.KumikoSelectionUnit
 KumikoUI.Core.Models.KumikoSelectionModel.Unit.set -> void
+KumikoUI.Core.Models.KumikoSelectionOperation
+KumikoUI.Core.Models.KumikoSelectionOperation.Add = 1 -> KumikoUI.Core.Models.KumikoSelectionOperation
+KumikoUI.Core.Models.KumikoSelectionOperation.Replace = 0 -> KumikoUI.Core.Models.KumikoSelectionOperation
 KumikoUI.Core.Models.KumikoSelectionUnit
 KumikoUI.Core.Models.KumikoSelectionUnit.Cell = 1 -> KumikoUI.Core.Models.KumikoSelectionUnit
 KumikoUI.Core.Models.KumikoSelectionUnit.Row = 0 -> KumikoUI.Core.Models.KumikoSelectionUnit
@@ -2264,6 +2292,8 @@ KumikoUI.Core.Models.KumikoStrings.EditFormNewTitle.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormNewTitle.init -> void
 KumikoUI.Core.Models.KumikoStrings.EditFormNoValue.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormNoValue.init -> void
+KumikoUI.Core.Models.KumikoStrings.EditFormRowGone.get -> string!
+KumikoUI.Core.Models.KumikoStrings.EditFormRowGone.init -> void
 KumikoUI.Core.Models.KumikoStrings.EditFormSave.get -> string!
 KumikoUI.Core.Models.KumikoStrings.EditFormSave.init -> void
 KumikoUI.Core.Models.KumikoStrings.EditFormTitle.get -> string!
@@ -2374,6 +2404,8 @@ KumikoUI.Core.Models.KumikoStrings.FilterValuePlaceholder.get -> string!
 KumikoUI.Core.Models.KumikoStrings.FilterValuePlaceholder.init -> void
 KumikoUI.Core.Models.KumikoStrings.FilterValuesTab.get -> string!
 KumikoUI.Core.Models.KumikoStrings.FilterValuesTab.init -> void
+KumikoUI.Core.Models.KumikoStrings.FilterValuesTruncated.get -> string!
+KumikoUI.Core.Models.KumikoStrings.FilterValuesTruncated.init -> void
 KumikoUI.Core.Models.KumikoStrings.GroupPanelHint.get -> string!
 KumikoUI.Core.Models.KumikoStrings.GroupPanelHint.init -> void
 KumikoUI.Core.Models.KumikoStrings.IconSetHigh.get -> string!
@@ -2649,8 +2681,8 @@ KumikoUI.Core.Models.KumikoStyle.ValueFlashColor.get -> KumikoUI.Core.Rendering.
 KumikoUI.Core.Models.KumikoStyle.ValueFlashColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.ValueFlashDownColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Models.KumikoStyle.ValueFlashDownColor.set -> void
-KumikoUI.Core.Models.KumikoStyle.ValueFlashDurationMs.get -> float
-KumikoUI.Core.Models.KumikoStyle.ValueFlashDurationMs.set -> void
+KumikoUI.Core.Models.KumikoStyle.ValueFlashDuration.get -> System.TimeSpan
+KumikoUI.Core.Models.KumikoStyle.ValueFlashDuration.set -> void
 KumikoUI.Core.Models.KumikoStyle.ValueFlashUpColor.get -> KumikoUI.Core.Rendering.KumikoColor
 KumikoUI.Core.Models.KumikoStyle.ValueFlashUpColor.set -> void
 KumikoUI.Core.Models.KumikoStyle.VerticalScrollBarVisibility.get -> KumikoUI.Core.Models.KumikoScrollBarVisibility
@@ -2725,10 +2757,10 @@ KumikoUI.Core.Models.KumikoTextScaling.FollowSystem = 1 -> KumikoUI.Core.Models.
 KumikoUI.Core.Models.KumikoTextScaling.None = 0 -> KumikoUI.Core.Models.KumikoTextScaling
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Column.get -> KumikoUI.Core.Models.KumikoColumn!
+KumikoUI.Core.Models.KumikoUnboundValueEventArgs.DataItem.get -> object!
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Error.get -> string?
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.HasValue.get -> bool
-KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Item.get -> object!
-KumikoUI.Core.Models.KumikoUnboundValueEventArgs.KumikoUnboundValueEventArgs(KumikoUI.Core.Models.KumikoColumn! column, object! item, string? error) -> void
+KumikoUI.Core.Models.KumikoUnboundValueEventArgs.KumikoUnboundValueEventArgs(KumikoUI.Core.Models.KumikoColumn! column, object! dataItem, string? error) -> void
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Value.get -> object?
 KumikoUI.Core.Models.KumikoUnboundValueEventArgs.Value.set -> void
 KumikoUI.Core.Models.KumikoValueFlashMode
@@ -2785,11 +2817,11 @@ KumikoUI.Core.Rendering.GroupHeaderRenderContext.CountText.get -> string!
 KumikoUI.Core.Rendering.GroupHeaderRenderContext.Description.get -> KumikoUI.Core.Models.GroupDescription!
 KumikoUI.Core.Rendering.GroupHeaderRenderContext.Group.get -> KumikoUI.Core.Models.GroupHeaderInfo!
 KumikoUI.Core.Rendering.GroupHeaderRenderContext.GroupHeaderRenderContext() -> void
-KumikoUI.Core.Rendering.GroupHeaderRenderContext.GroupHeaderRenderContext(KumikoUI.Core.Rendering.KumikoRect bounds, KumikoUI.Core.Rendering.KumikoRect rowBounds, int row, bool isPinned, KumikoUI.Core.Models.GroupHeaderInfo! group, KumikoUI.Core.Models.GroupDescription! description, string! title, string! countText, string? captionText, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Rendering.PaintCache! paints) -> void
+KumikoUI.Core.Rendering.GroupHeaderRenderContext.GroupHeaderRenderContext(KumikoUI.Core.Rendering.KumikoRect bounds, KumikoUI.Core.Rendering.KumikoRect rowBounds, int rowIndex, bool isPinned, KumikoUI.Core.Models.GroupHeaderInfo! group, KumikoUI.Core.Models.GroupDescription! description, string! title, string! countText, string? captionText, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Rendering.PaintCache! paints) -> void
 KumikoUI.Core.Rendering.GroupHeaderRenderContext.IsPinned.get -> bool
 KumikoUI.Core.Rendering.GroupHeaderRenderContext.Paints.get -> KumikoUI.Core.Rendering.PaintCache!
-KumikoUI.Core.Rendering.GroupHeaderRenderContext.Row.get -> int
 KumikoUI.Core.Rendering.GroupHeaderRenderContext.RowBounds.get -> KumikoUI.Core.Rendering.KumikoRect
+KumikoUI.Core.Rendering.GroupHeaderRenderContext.RowIndex.get -> int
 KumikoUI.Core.Rendering.GroupHeaderRenderContext.Style.get -> KumikoUI.Core.Models.KumikoStyle!
 KumikoUI.Core.Rendering.GroupHeaderRenderContext.Title.get -> string!
 KumikoUI.Core.Rendering.HeaderCellRenderContext
@@ -2819,25 +2851,33 @@ KumikoUI.Core.Rendering.IHeaderCellRenderer
 KumikoUI.Core.Rendering.IHeaderCellRenderer.GetAccessibleText(in KumikoUI.Core.Rendering.HeaderCellRenderContext context) -> string?
 KumikoUI.Core.Rendering.IHeaderCellRenderer.MeasureWidth(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.HeaderCellRenderContext context) -> float?
 KumikoUI.Core.Rendering.IHeaderCellRenderer.Render(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.HeaderCellRenderContext context) -> void
-KumikoUI.Core.Rendering.IInteractiveRowDetailsRenderer
-KumikoUI.Core.Rendering.IInteractiveRowDetailsRenderer.HasControlAt(in KumikoUI.Core.Rendering.KumikoRowDetailsContext context, float x, float y) -> bool
-KumikoUI.Core.Rendering.IInteractiveRowDetailsRenderer.OnTap(in KumikoUI.Core.Rendering.KumikoRowDetailsContext context, float x, float y) -> bool
-KumikoUI.Core.Rendering.IInteractiveRowDetailsRenderer.RedrawRequested -> System.EventHandler?
 KumikoUI.Core.Rendering.IKumikoEmptyViewRenderer
-KumikoUI.Core.Rendering.IKumikoEmptyViewRenderer.Render(KumikoUI.Core.Rendering.IDrawingContext! ctx, KumikoUI.Core.Rendering.KumikoRect bounds, KumikoUI.Core.Models.KumikoEmptyViewKind kind, string! text, KumikoUI.Core.Models.KumikoStyle! style) -> void
+KumikoUI.Core.Rendering.IKumikoEmptyViewRenderer.GetAccessibleText(in KumikoUI.Core.Rendering.KumikoEmptyViewContext context) -> string?
+KumikoUI.Core.Rendering.IKumikoEmptyViewRenderer.Render(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.KumikoEmptyViewContext context) -> void
+KumikoUI.Core.Rendering.IKumikoInteractiveRowDetailsRenderer
+KumikoUI.Core.Rendering.IKumikoInteractiveRowDetailsRenderer.HasControlAt(in KumikoUI.Core.Rendering.KumikoRowDetailsContext context, float x, float y) -> bool
+KumikoUI.Core.Rendering.IKumikoInteractiveRowDetailsRenderer.OnTap(in KumikoUI.Core.Rendering.KumikoRowDetailsContext context, float x, float y) -> bool
+KumikoUI.Core.Rendering.IKumikoInteractiveRowDetailsRenderer.RedrawRequested -> System.EventHandler?
 KumikoUI.Core.Rendering.IKumikoRowDetailsRenderer
-KumikoUI.Core.Rendering.IKumikoRowDetailsRenderer.Draw(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.KumikoRowDetailsContext context) -> void
 KumikoUI.Core.Rendering.IKumikoRowDetailsRenderer.GetAccessibleText(in KumikoUI.Core.Rendering.KumikoRowDetailsContext context) -> string?
 KumikoUI.Core.Rendering.IKumikoRowDetailsRenderer.Measure(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.KumikoRowDetailsContext context) -> float
+KumikoUI.Core.Rendering.IKumikoRowDetailsRenderer.Render(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.KumikoRowDetailsContext context) -> void
 KumikoUI.Core.Rendering.IMeasurableCellRenderer
 KumikoUI.Core.Rendering.IMeasurableCellRenderer.MeasureHeight(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) -> float?
 KumikoUI.Core.Rendering.ISummaryCellRenderer
 KumikoUI.Core.Rendering.ISummaryCellRenderer.GetAccessibleText(in KumikoUI.Core.Rendering.SummaryCellRenderContext context) -> string?
 KumikoUI.Core.Rendering.ISummaryCellRenderer.Render(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.SummaryCellRenderContext context) -> void
+KumikoUI.Core.Rendering.KumikoEmptyViewContext
+KumikoUI.Core.Rendering.KumikoEmptyViewContext.Bounds.get -> KumikoUI.Core.Rendering.KumikoRect
+KumikoUI.Core.Rendering.KumikoEmptyViewContext.Kind.get -> KumikoUI.Core.Models.KumikoEmptyViewKind
+KumikoUI.Core.Rendering.KumikoEmptyViewContext.KumikoEmptyViewContext() -> void
+KumikoUI.Core.Rendering.KumikoEmptyViewContext.KumikoEmptyViewContext(KumikoUI.Core.Rendering.KumikoRect bounds, KumikoUI.Core.Models.KumikoEmptyViewKind kind, string! text, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! source) -> void
+KumikoUI.Core.Rendering.KumikoEmptyViewContext.Source.get -> KumikoUI.Core.Models.KumikoSource!
+KumikoUI.Core.Rendering.KumikoEmptyViewContext.Style.get -> KumikoUI.Core.Models.KumikoStyle!
+KumikoUI.Core.Rendering.KumikoEmptyViewContext.Text.get -> string!
 KumikoUI.Core.Rendering.KumikoFieldListRowDetails
 KumikoUI.Core.Rendering.KumikoFieldListRowDetails.Columns.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Models.KumikoColumn!>?
 KumikoUI.Core.Rendering.KumikoFieldListRowDetails.Columns.set -> void
-KumikoUI.Core.Rendering.KumikoFieldListRowDetails.Draw(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.KumikoRowDetailsContext context) -> void
 KumikoUI.Core.Rendering.KumikoFieldListRowDetails.FieldColumns.get -> int
 KumikoUI.Core.Rendering.KumikoFieldListRowDetails.FieldColumns.set -> void
 KumikoUI.Core.Rendering.KumikoFieldListRowDetails.GetAccessibleText(in KumikoUI.Core.Rendering.KumikoRowDetailsContext context) -> string?
@@ -2851,14 +2891,15 @@ KumikoUI.Core.Rendering.KumikoFieldListRowDetails.LineSpacing.set -> void
 KumikoUI.Core.Rendering.KumikoFieldListRowDetails.Measure(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.KumikoRowDetailsContext context) -> float
 KumikoUI.Core.Rendering.KumikoFieldListRowDetails.Padding.get -> float
 KumikoUI.Core.Rendering.KumikoFieldListRowDetails.Padding.set -> void
+KumikoUI.Core.Rendering.KumikoFieldListRowDetails.Render(KumikoUI.Core.Rendering.IDrawingContext! ctx, in KumikoUI.Core.Rendering.KumikoRowDetailsContext context) -> void
 KumikoUI.Core.Rendering.KumikoIcon.ColumnMenu = 20 -> KumikoUI.Core.Rendering.KumikoIcon
 KumikoUI.Core.Rendering.KumikoRowDetailsContext
 KumikoUI.Core.Rendering.KumikoRowDetailsContext.Bounds.get -> KumikoUI.Core.Rendering.KumikoRect
+KumikoUI.Core.Rendering.KumikoRowDetailsContext.DataItem.get -> object!
 KumikoUI.Core.Rendering.KumikoRowDetailsContext.IsSelected.get -> bool
-KumikoUI.Core.Rendering.KumikoRowDetailsContext.Item.get -> object!
 KumikoUI.Core.Rendering.KumikoRowDetailsContext.KumikoRowDetailsContext() -> void
-KumikoUI.Core.Rendering.KumikoRowDetailsContext.KumikoRowDetailsContext(object! item, int row, KumikoUI.Core.Rendering.KumikoRect bounds, bool isSelected, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! source) -> void
-KumikoUI.Core.Rendering.KumikoRowDetailsContext.Row.get -> int
+KumikoUI.Core.Rendering.KumikoRowDetailsContext.KumikoRowDetailsContext(object! dataItem, int rowIndex, KumikoUI.Core.Rendering.KumikoRect bounds, bool isSelected, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! source) -> void
+KumikoUI.Core.Rendering.KumikoRowDetailsContext.RowIndex.get -> int
 KumikoUI.Core.Rendering.KumikoRowDetailsContext.Source.get -> KumikoUI.Core.Models.KumikoSource!
 KumikoUI.Core.Rendering.KumikoRowDetailsContext.Style.get -> KumikoUI.Core.Models.KumikoStyle!
 KumikoUI.Core.Rendering.KumikoSummaryRowKind
@@ -3300,7 +3341,7 @@ KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> voi
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.RemovedCount.get -> int
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyChangedEventArgs.StartIndex.get -> int
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssue
-[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.Item.get -> object!
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.DataItem.get -> object!
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssue.Kind.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.Cycle = 1 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
@@ -3309,18 +3350,18 @@ KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> voi
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind.Orphan = 0 -> KumikoUI.Core.Hierarchy.KumikoHierarchyIssueKind
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Children.get -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Hierarchy.KumikoHierarchyNode!>!
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.DataItem.get -> object!
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.HasChildren.get -> bool
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.IsExpanded.get -> bool
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.IsMatch.get -> bool
-[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Item.get -> object!
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Level.get -> int
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.Parent.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyNode?
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyNode.RowIndex.get -> int
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow
+[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.DataItem.get -> object?
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Equals(KumikoUI.Core.Hierarchy.KumikoHierarchyRow other) -> bool
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.HasChildren.get -> bool
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.IsExpanded.get -> bool
-[KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Item.get -> object?
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.KumikoHierarchyRow() -> void
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Level.get -> int
 [KUMIKOEXP001]KumikoUI.Core.Hierarchy.KumikoHierarchyRow.Node.get -> KumikoUI.Core.Hierarchy.KumikoHierarchyNode?
@@ -3411,9 +3452,9 @@ KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> voi
 [KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.SetHover(TTarget target, float x, float y) -> bool
 [KUMIKOEXP001]KumikoUI.Core.Input.KumikoPointerFeedback<TTarget>.TrackPress(TTarget under, float x, float y) -> bool
 [KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition
-[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.DurationMs.get -> float
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.Duration.get -> System.TimeSpan
 [KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.IsRunning.get -> bool
-[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.KumikoTransition(float durationMs) -> void
+[KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.KumikoTransition(System.TimeSpan duration) -> void
 [KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.Progress.get -> float
 [KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.Start() -> void
 [KUMIKOEXP001]KumikoUI.Core.Input.KumikoTransition.Stop() -> void
@@ -3691,10 +3732,10 @@ KumikoUI.Core.Rendering.TextSummaryCellRenderer.TextSummaryCellRenderer() -> voi
 [KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs
 [KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.Cancel.get -> bool
 [KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.Cancel.set -> void
-[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.KumikoTreeNodeCancelEventArgs(object! item, int level) -> void
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeCancelEventArgs.KumikoTreeNodeCancelEventArgs(object! dataItem, int level) -> void
 [KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs
-[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs.Item.get -> object!
-[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs.KumikoTreeNodeEventArgs(object! item, int level) -> void
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs.DataItem.get -> object!
+[KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs.KumikoTreeNodeEventArgs(object! dataItem, int level) -> void
 [KUMIKOEXP002]KumikoUI.Core.Models.KumikoTreeNodeEventArgs.Level.get -> int
 const KumikoUI.Core.Components.DrawnColumnChooser.DefaultMaxHeight = 340 -> float
 const KumikoUI.Core.Components.DrawnColumnChooser.DefaultWidth = 260 -> float
@@ -3758,10 +3799,10 @@ override KumikoUI.Core.Components.DrawnTimePicker.OnDraw(KumikoUI.Core.Rendering
 override KumikoUI.Core.Components.DrawnTimePicker.OnKeyDown(KumikoUI.Core.Input.KumikoKeyEventArgs! e) -> bool
 override KumikoUI.Core.Components.DrawnTimePicker.OnPointerDown(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
 override KumikoUI.Core.Components.DrawnTimePicker.OnPointerUp(KumikoUI.Core.Input.KumikoPointerEventArgs! e) -> bool
+override KumikoUI.Core.Data.KumikoDistinctValue.GetHashCode() -> int
 override KumikoUI.Core.Data.KumikoRemoteGroup.Equals(object? obj) -> bool
 override KumikoUI.Core.Data.KumikoRemoteGroup.GetHashCode() -> int
 override KumikoUI.Core.Data.KumikoRemoteGroup.ToString() -> string!
-override KumikoUI.Core.Data.KumikoSortDescriptor.GetHashCode() -> int
 override KumikoUI.Core.Editing.KumikoCellChange.GetHashCode() -> int
 override KumikoUI.Core.Editing.KumikoEditFormChoice.ToString() -> string!
 override KumikoUI.Core.Editing.KumikoUndoSkippedChange.GetHashCode() -> int
@@ -3788,14 +3829,15 @@ static KumikoUI.Core.Data.KumikoAccessorRegistry.IsDictionaryRowAccessSupported.
 static KumikoUI.Core.Data.KumikoColumnMetadataRegistry.GetColumns(System.Type! itemType) -> System.Collections.Generic.IReadOnlyList<KumikoUI.Core.Data.KumikoColumnMetadata!>!
 static KumikoUI.Core.Data.KumikoColumnMetadataRegistry.Register(System.Type! itemType, KumikoUI.Core.Data.IKumikoColumnMetadataProvider! provider) -> void
 static KumikoUI.Core.Data.KumikoDictionaryAccessorProvider.Instance.get -> KumikoUI.Core.Data.KumikoDictionaryAccessorProvider!
+static KumikoUI.Core.Data.KumikoDistinctValue.operator !=(KumikoUI.Core.Data.KumikoDistinctValue left, KumikoUI.Core.Data.KumikoDistinctValue right) -> bool
+static KumikoUI.Core.Data.KumikoDistinctValue.operator ==(KumikoUI.Core.Data.KumikoDistinctValue left, KumikoUI.Core.Data.KumikoDistinctValue right) -> bool
+static KumikoUI.Core.Data.KumikoDistinctValuesResult.FromValues(System.Collections.Generic.IEnumerable<object?>! values) -> KumikoUI.Core.Data.KumikoDistinctValuesResult!
 static KumikoUI.Core.Data.KumikoDynamicObjectAccessorProvider.Instance.get -> KumikoUI.Core.Data.KumikoDynamicObjectAccessorProvider!
 static KumikoUI.Core.Data.KumikoQuery.Empty.get -> KumikoUI.Core.Data.KumikoQuery!
 static KumikoUI.Core.Data.KumikoRemoteGroup.operator !=(KumikoUI.Core.Data.KumikoRemoteGroup? left, KumikoUI.Core.Data.KumikoRemoteGroup? right) -> bool
 static KumikoUI.Core.Data.KumikoRemoteGroup.operator ==(KumikoUI.Core.Data.KumikoRemoteGroup? left, KumikoUI.Core.Data.KumikoRemoteGroup? right) -> bool
 static KumikoUI.Core.Data.KumikoRemoteResult.SummaryKey(KumikoUI.Core.Models.SummaryColumnDescription! description) -> string!
 static KumikoUI.Core.Data.KumikoRemoteResult.SummaryKey(string! propertyName, KumikoUI.Core.Models.SummaryType type) -> string!
-static KumikoUI.Core.Data.KumikoSortDescriptor.operator !=(KumikoUI.Core.Data.KumikoSortDescriptor left, KumikoUI.Core.Data.KumikoSortDescriptor right) -> bool
-static KumikoUI.Core.Data.KumikoSortDescriptor.operator ==(KumikoUI.Core.Data.KumikoSortDescriptor left, KumikoUI.Core.Data.KumikoSortDescriptor right) -> bool
 static KumikoUI.Core.Editing.KumikoCellChange.operator !=(KumikoUI.Core.Editing.KumikoCellChange left, KumikoUI.Core.Editing.KumikoCellChange right) -> bool
 static KumikoUI.Core.Editing.KumikoCellChange.operator ==(KumikoUI.Core.Editing.KumikoCellChange left, KumikoUI.Core.Editing.KumikoCellChange right) -> bool
 static KumikoUI.Core.Editing.KumikoUndoSkippedChange.operator !=(KumikoUI.Core.Editing.KumikoUndoSkippedChange left, KumikoUI.Core.Editing.KumikoUndoSkippedChange right) -> bool
@@ -3854,7 +3896,7 @@ static KumikoUI.Core.Models.KumikoAnnouncements.WithRowDetailsHint(string! gridH
 static KumikoUI.Core.Models.KumikoCellInfo.operator !=(KumikoUI.Core.Models.KumikoCellInfo left, KumikoUI.Core.Models.KumikoCellInfo right) -> bool
 static KumikoUI.Core.Models.KumikoCellInfo.operator ==(KumikoUI.Core.Models.KumikoCellInfo left, KumikoUI.Core.Models.KumikoCellInfo right) -> bool
 static KumikoUI.Core.Models.KumikoCellRange.AllCells.get -> KumikoUI.Core.Models.KumikoCellRange
-static KumikoUI.Core.Models.KumikoCellRange.EntireColumns(int firstDisplayColumn, int lastDisplayColumn) -> KumikoUI.Core.Models.KumikoCellRange
+static KumikoUI.Core.Models.KumikoCellRange.EntireDisplayColumns(int firstDisplayColumn, int lastDisplayColumn) -> KumikoUI.Core.Models.KumikoCellRange
 static KumikoUI.Core.Models.KumikoCellRange.EntireRows(int topRow, int bottomRow) -> KumikoUI.Core.Models.KumikoCellRange
 static KumikoUI.Core.Models.KumikoCellRange.operator !=(KumikoUI.Core.Models.KumikoCellRange left, KumikoUI.Core.Models.KumikoCellRange right) -> bool
 static KumikoUI.Core.Models.KumikoCellRange.operator ==(KumikoUI.Core.Models.KumikoCellRange left, KumikoUI.Core.Models.KumikoCellRange right) -> bool
@@ -3885,8 +3927,8 @@ virtual KumikoUI.Core.Rendering.TextSummaryCellRenderer.Render(KumikoUI.Core.Ren
 ~[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoCustomAction.ToString() -> string
 ~[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoSemanticRange.Equals(object obj) -> bool
 ~[KUMIKOEXP001]override KumikoUI.Core.Accessibility.KumikoSemanticRange.ToString() -> string
-~override KumikoUI.Core.Data.KumikoSortDescriptor.Equals(object obj) -> bool
-~override KumikoUI.Core.Data.KumikoSortDescriptor.ToString() -> string
+~override KumikoUI.Core.Data.KumikoDistinctValue.Equals(object obj) -> bool
+~override KumikoUI.Core.Data.KumikoDistinctValue.ToString() -> string
 ~override KumikoUI.Core.Editing.KumikoCellChange.Equals(object obj) -> bool
 ~override KumikoUI.Core.Editing.KumikoCellChange.ToString() -> string
 ~override KumikoUI.Core.Editing.KumikoUndoSkippedChange.Equals(object obj) -> bool

@@ -525,4 +525,45 @@ public class KumikoViewStateTests
         Assert.Equal(version + 1, ui.Invoke(() => state.Version));
         Assert.Equal(new[] { new KumikoSortState("Name", KumikoSortDirection.Ascending) }, ui.Invoke(() => state.Sorts.ToArray()));
     }
+
+    [Fact]
+    public void PredefinedFilters_AreAFilterChange_AndSurviveTheLayoutRoundTrip()
+    {
+        var source = NewSource();
+        var city = Col(source, "City");
+        city.PredefinedFilters.Add(new KumikoPredefinedFilter { Name = "north", Predicate = v => Equals(v, "Oslo") });
+        city.PredefinedFilters.Add(new KumikoPredefinedFilter { Name = "south", Predicate = v => Equals(v, "Rome") });
+        var state = new KumikoViewState();
+        var binder = new KumikoViewStateBinder(source);
+        binder.SetState(state);
+
+        source.SetColumnFilter(city, new FilterDescription(city) { PredefinedFilterNames = new HashSet<string> { "north" } });
+        Assert.Equal(new[] { "north" }, Assert.Single(state.Filters).Filter.PredefinedFilters);
+
+        // Only the checked predefined filter differs: both directions must see it.
+        source.SetColumnFilter(city, new FilterDescription(city) { PredefinedFilterNames = new HashSet<string> { "south" } });
+        Assert.Equal(new[] { "south" }, Assert.Single(state.Filters).Filter.PredefinedFilters);
+        state.Filters[0] = new KumikoColumnFilterState("City", new KumikoFilterLayoutState { PredefinedFilters = new() { "north" } });
+        Assert.Equal(new[] { "north" }, city.ActiveFilter!.PredefinedFilterNames);
+        Assert.All(Data(source), r => Assert.Equal("Oslo", r.City));
+
+        var layout = KumikoLayoutState.FromJson(state.ToLayoutState().ToJson());
+        var loaded = KumikoViewState.FromLayoutState(layout);
+        Assert.Equal(new[] { "north" }, Assert.Single(loaded.Filters).Filter.PredefinedFilters);
+    }
+
+    [Fact]
+    public void LoadLayoutState_Version1_KeepsTheGroupOrderSetInCode()
+    {
+        var state = new KumikoViewState();
+        state.Groups.Add(new GroupDescription("City") { SortBySummary = new SummaryColumnDescription("Age", SummaryType.Sum) });
+        var old = new KumikoLayoutState { Version = 1, Columns = null, Groups = new() { new() { PropertyName = "City" } } };
+
+        state.LoadLayoutState(old);
+        Assert.Equal(SummaryType.Sum, state.Groups[0].SortBySummary?.SummaryType);
+
+        old.Version = 2;
+        state.LoadLayoutState(old);
+        Assert.Null(state.Groups[0].SortBySummary);
+    }
 }

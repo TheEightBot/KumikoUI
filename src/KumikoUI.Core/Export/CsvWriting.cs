@@ -65,7 +65,7 @@ internal sealed class CsvRowFormatter(KumikoCsvOptions options, char delimiter)
             text = options.NullText;
         }
         else if (options.FormulaInjection == KumikoFormulaInjection.Prefix && row.Kind != KumikoExportRowKind.Header
-                 && text.Length > 0 && IsTextValue(cell.Value) && IsFormulaStart(text[0]))
+                 && KumikoDelimitedText.IsFormula(cell.Value, text))
         {
             prefix = true;
         }
@@ -92,12 +92,6 @@ internal sealed class CsvRowFormatter(KumikoCsvOptions options, char delimiter)
         buffer.Append(rest);
         buffer.Append('"');
     }
-
-    // A string, or any other reference value (its text comes from ToString and is as untrusted as a string);
-    // numbers, dates, booleans and other value types are never altered.
-    private static bool IsTextValue(object? value) => value is string || value is not null && !value.GetType().IsValueType;
-
-    private static bool IsFormulaStart(char c) => c is '=' or '+' or '-' or '@' or '\t' or '\r';
 }
 
 /// <summary>

@@ -25,14 +25,14 @@ public class FeatureKeyBindingsGoldenTests
         ("redo", () => Edited(redo: true)),
         ("rowEdit", () =>
         {
-            var g = New(x => x.Edit.RowEditMode = KumikoRowEditMode.Row);
+            var g = New(x => x.Edit.EditCommitUnit = KumikoEditCommitUnit.Row);
             g.Select(5, 0);
             EditCell(g, "changed");
             return g;
         }),
         ("rowEditing", () =>
         {
-            var g = New(x => x.Edit.RowEditMode = KumikoRowEditMode.Row);
+            var g = New(x => x.Edit.EditCommitUnit = KumikoEditCommitUnit.Row);
             g.Select(5, 0);
             g.Key(KumikoKey.F2);
             return g;

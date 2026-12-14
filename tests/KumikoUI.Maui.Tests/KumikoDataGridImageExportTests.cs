@@ -84,4 +84,23 @@ public class KumikoDataGridImageExportTests
 
         Assert.Equal(0, stream.Length);
     }
+
+    [Fact]
+    public async Task TheGridsOwnRenderers_DrawTheImage()
+    {
+        var grid = Grid(rows: 2);
+        var renderer = new CountingRenderer();
+        grid.SetCellRenderer(KumikoColumnType.Text, renderer);
+        using var stream = new MemoryStream();
+
+        await grid.ExportToImageAsync(stream, new KumikoImageExportOptions { Scope = KumikoImageExportScope.AllRows });
+
+        Assert.True(renderer.Calls > 0);
+    }
+
+    private sealed class CountingRenderer : KumikoUI.Core.Rendering.ICellRenderer
+    {
+        public int Calls { get; private set; }
+        public void Render(KumikoUI.Core.Rendering.IDrawingContext ctx, in KumikoUI.Core.Rendering.CellRenderContext cell) => Calls++;
+    }
 }

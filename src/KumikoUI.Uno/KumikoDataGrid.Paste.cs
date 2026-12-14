@@ -30,17 +30,17 @@ public partial class KumikoDataGrid
     /// <summary>Identifies the <see cref="PasteErrorBehavior"/> dependency property.</summary>
     public static readonly DependencyProperty PasteErrorBehaviorProperty =
         DependencyProperty.Register(
-            nameof(PasteErrorBehavior), typeof(PasteErrorBehavior), typeof(KumikoDataGrid),
-            new PropertyMetadata(PasteErrorBehavior.AbortAll, (d, e) =>
-                ((KumikoDataGrid)d)._inputController.PasteErrorBehavior = (PasteErrorBehavior)e.NewValue));
+            nameof(PasteErrorBehavior), typeof(KumikoPasteErrorBehavior), typeof(KumikoDataGrid),
+            new PropertyMetadata(KumikoPasteErrorBehavior.AbortAll, (d, e) =>
+                ((KumikoDataGrid)d)._inputController.PasteErrorBehavior = (KumikoPasteErrorBehavior)e.NewValue));
 
     /// <summary>
     /// What a change of many cells does when some of the new values are refused: write nothing and show the first one in
-    /// its editor (<see cref="KumikoUI.Core.Input.PasteErrorBehavior.AbortAll"/>, the default), or write the others.
+    /// its editor (<see cref="KumikoUI.Core.Input.KumikoPasteErrorBehavior.AbortAll"/>, the default), or write the others.
     /// </summary>
-    public PasteErrorBehavior PasteErrorBehavior
+    public KumikoPasteErrorBehavior PasteErrorBehavior
     {
-        get => (PasteErrorBehavior)GetValue(PasteErrorBehaviorProperty);
+        get => (KumikoPasteErrorBehavior)GetValue(PasteErrorBehaviorProperty);
         set => SetValue(PasteErrorBehaviorProperty, value);
     }
 
@@ -70,11 +70,13 @@ public partial class KumikoDataGrid
     /// button or a menu. An open edit is committed first. See <see cref="KumikoInputController.PasteAsync"/> for the
     /// rules.
     /// </summary>
+    /// <param name="cancellationToken">Ends the wait for the clipboard: nothing is pasted, whatever it answers.</param>
     /// <returns>Whether cells were pasted: false without text or a target, in a read-only grid, or when the paste was
     /// canceled or refused.</returns>
-    public async Task<bool> PasteAsync()
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public async Task<bool> PasteAsync(CancellationToken cancellationToken = default)
     {
-        bool pasted = await _inputController.PasteAsync(_scroll, _selection, _style, _dataSource);
+        bool pasted = await _inputController.PasteAsync(_scroll, _selection, _style, _dataSource, cancellationToken);
         Invalidate();
         return pasted;
     }

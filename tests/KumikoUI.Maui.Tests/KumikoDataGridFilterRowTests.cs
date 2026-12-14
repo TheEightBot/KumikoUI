@@ -12,7 +12,7 @@ public class KumikoDataGridFilterRowTests
 
         Assert.Null(grid.ShowFilterRow);
         Assert.False(grid.GridStyle.ShowFilterRow);
-        Assert.Equal(300, grid.FilterRowDelay);
+        Assert.Equal(TimeSpan.FromMilliseconds(300), grid.FilterRowDelay);
     }
 
     [Fact]

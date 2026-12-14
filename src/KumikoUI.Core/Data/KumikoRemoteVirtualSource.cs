@@ -11,7 +11,8 @@ namespace KumikoUI.Core.Data;
 /// <remarks>
 /// The server must sort and filter for the grid to do so: a source without <see cref="KumikoRemoteCapabilities.Sort"/> or
 /// <see cref="KumikoRemoteCapabilities.Filter"/> shows its rows unsorted or unfiltered, because the grid has only part of
-/// them. Turn off <see cref="KumikoColumn.AllowSorting"/> and <see cref="KumikoColumn.AllowFiltering"/> then.
+/// them. A filter expression is refused without <see cref="KumikoRemoteCapabilities.FilterExpression"/>, and a search hides
+/// no rows without <see cref="KumikoRemoteCapabilities.Search"/>. Turn off <see cref="KumikoColumn.AllowSorting"/> and <see cref="KumikoColumn.AllowFiltering"/> then.
 /// </remarks>
 public sealed class KumikoRemoteVirtualSource : IKumikoVirtualSource
 {
@@ -43,7 +44,7 @@ public sealed class KumikoRemoteVirtualSource : IKumikoVirtualSource
     internal async Task<KumikoRemoteResult> FetchAsync(KumikoQuery query, int start, int count,
         IReadOnlyList<SummaryColumnDescription>? summaries, bool includeTotal, KumikoRemoteRequestReason reason,
         CancellationToken cancellationToken) =>
-        await Source.QueryAsync(new KumikoRemoteRequest(query, start, count, null, summaries, includeTotal, reason),
+        await Source.QueryAsync(new KumikoRemoteRequest(query, start, count) { Summaries = summaries, IncludeTotalCount = includeTotal, Reason = reason },
             cancellationToken).ConfigureAwait(false)
         ?? throw new InvalidOperationException("The remote source returned no result.");
 

@@ -178,8 +178,8 @@ public class GroupPanelDragTests
     public void GroupingDrop_SaysWhatAndWhere_AndCanCancel()
     {
         var grid = NewGrid("City");
-        KumikoGroupingDropEventArgs? args = null;
-        grid.Input.GroupingDrop += (_, e) => (args = e).Cancel = true;
+        KumikoGroupDroppingEventArgs? args = null;
+        grid.Input.GroupDropping += (_, e) => (args = e).Cancel = true;
         Drag(grid, 40, HeaderY, 560, PanelY);
         Assert.NotNull(args);
         Assert.Same(grid.Name, args.Column);
@@ -192,7 +192,7 @@ public class GroupPanelDragTests
     public void AGroupingDropHandler_CanCompleteTheLevel()
     {
         var grid = NewGrid();
-        grid.Input.GroupingDrop += (_, e) => e.Group.KeySelector = v => (v as string)?[..1];
+        grid.Input.GroupDropping += (_, e) => e.Group.KeySelector = v => (v as string)?[..1];
         Drag(grid, 40, HeaderY, 300, PanelY);
         Assert.NotNull(grid.Source.GroupDescriptions[0].KeySelector);
     }
@@ -201,7 +201,7 @@ public class GroupPanelDragTests
     public void AGroupingDropHandler_ThatGroupsItself_DoesNotGetTheLevelTwice()
     {
         var grid = NewGrid("City");
-        grid.Input.GroupingDrop += (_, _) => grid.Source.SetGroupDescriptions([new GroupDescription("Name")]);
+        grid.Input.GroupDropping += (_, _) => grid.Source.SetGroupDescriptions([new GroupDescription("Name")]);
         Drag(grid, 40, HeaderY, 560, PanelY);
         Assert.Equal(["Name"], Groups(grid));
     }

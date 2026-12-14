@@ -425,27 +425,36 @@ public class PagerBarTests
     [Fact]
     public void TheFilterPopup_ListsTheServersValues_WhenItHasThem()
     {
-        var values = new TaskCompletionSource<IReadOnlyList<string>>();
+        // The test framework's context would resume the popup on another thread, at any time
+        SynchronizationContext.SetSynchronizationContext(null);
+        var values = new TaskCompletionSource<KumikoDistinctValuesResult>();
+        var amounts = new TaskCompletionSource<KumikoDistinctValuesResult>();
         var source = new KumikoSource();
         source.Remote.Scheduler = static (callback, state) => callback(state);
         var id = new KumikoColumn { PropertyName = nameof(Order.Region), Header = "Region" };
-        source.SetColumns(new[] { id });
+        var amount = new KumikoColumn { PropertyName = nameof(Order.Amount), Header = "Amount", ColumnType = KumikoColumnType.Numeric, Format = "N1" };
+        source.Culture = System.Globalization.CultureInfo.InvariantCulture;
+        source.SetColumns(new[] { id, amount });
         source.Paging.PageSize = 10;
         source.RemoteSource = new KumikoRemoteSource(KumikoRemoteCapabilities.Filter,
             (_, _) => Task.FromResult(new KumikoRemoteResult { Items = new List<object> { new Order(1, "East", 1) } }),
-            (_, _, _) => values.Task);
+            (property, _, _) => property == nameof(Order.Region) ? values.Task : amounts.Task);
 
         var popup = new DrawnFilterPopup(id, source);
         Assert.Equal(0, popup.ValueCount);
         Assert.NotNull(popup.ValuesNote);
 
-        var previous = SynchronizationContext.Current;
-        SynchronizationContext.SetSynchronizationContext(null);
-        try { values.SetResult(new[] { "East", "North", "West" }); }
-        finally { SynchronizationContext.SetSynchronizationContext(previous); }
-        SpinWait.SpinUntil(() => popup.ValueCount == 3, 5000);
-
+        // Another popup opened meanwhile has a list of its own: the late result does not reach it
+        source.SetColumnFilter(amount, new FilterDescription(amount) { SelectedValues = new HashSet<string> { "9.0" } });
+        var other = new DrawnFilterPopup(amount, source);
+        values.SetResult(KumikoDistinctValuesResult.FromValues(new object?[] { "East", "North", "West" }));
         Assert.Equal(new[] { "East", "North", "West" }, popup.VisibleValues);
         Assert.Null(popup.ValuesNote);
+        Assert.Equal(0, other.ValueCount);
+
+        // Raw values are shown as the column formats them; a list that is cut off says so and keeps the chosen value
+        amounts.SetResult(new KumikoDistinctValuesResult(new KumikoDistinctValue[] { new(1m), new(2.25m, "2.3") }) { IsTruncated = true });
+        Assert.Equal(new[] { "1.0", "2.3", "9.0" }, other.VisibleValues);
+        Assert.Equal(source.Strings.FilterValuesTruncated, other.ValuesNote);
     }
 }

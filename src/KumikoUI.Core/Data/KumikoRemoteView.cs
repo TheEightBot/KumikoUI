@@ -19,7 +19,8 @@ namespace KumikoUI.Core.Data;
 /// <para>
 /// <b>What runs where.</b> The query parts the source handles (<see cref="Capabilities"/>) are not applied again locally;
 /// the others are applied to the loaded rows, so a source with no capability still gets sorted, filtered and grouped
-/// rows, of the window only. With <see cref="KumikoRemoteCapabilities.Summaries"/> the table, group and caption summaries
+/// rows, of the window only; a filter expression and a search that hides rows are never applied locally
+/// (<see cref="KumikoRemoteCapabilities.FilterExpression"/>, <see cref="KumikoRemoteCapabilities.Search"/>). With <see cref="KumikoRemoteCapabilities.Summaries"/> the table, group and caption summaries
 /// show the server's values; otherwise they aggregate the loaded rows. With <see cref="KumikoRemoteCapabilities.Group"/>
 /// the group headers come from the server, and a group's rows (or child groups) are requested when it is first
 /// expanded; a collapsed group loads nothing, so set <see cref="KumikoSource.DefaultGroupExpanded"/> to false for many
@@ -58,12 +59,14 @@ public sealed class KumikoRemoteView
     private bool _scheduled;
     private KumikoRemoteRequestReason _scheduledReason;
     private bool _failed;
+    private int _topInFlight = -1; // the generation of a top-level request without an answer
     private TaskCompletionSource? _idle;
     private KumikoRemoteState _reportedState;
 
     // The result on screen: the flat rows, or (server grouping) the group tree with the rows of the groups loaded so far.
     private IReadOnlyList<object> _items = Array.Empty<object>();
     private RemoteGroupTree? _groups;
+    private bool _holdsAllRows; // the flat result on screen is the whole query, not a window of it
     private bool _loadingGroups;
     private bool _recheckGroups;
     private bool _disposed;
@@ -160,44 +163,76 @@ public sealed class KumikoRemoteView
     /// Sends the current query again (after a failure, or after the data changed on the server) and returns when its
     /// result is applied or it failed. Expanded server groups reload after it. Completes at once without a source.
     /// </summary>
+    /// <param name="cancellationToken">
+    /// Ends the wait and cancels the request; the rows on screen stay. A request that also brings a change of the query or
+    /// the window is not canceled, because the grid needs its answer: then only the wait ends.
+    /// </param>
     /// <returns>A task that completes when no request is in flight.</returns>
-    public Task ReloadAsync()
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public Task ReloadAsync(CancellationToken cancellationToken = default)
     {
+        if (cancellationToken.IsCancellationRequested) return Task.FromCanceled(cancellationToken);
         if (!IsActive || _disposed) return Task.CompletedTask;
+        bool needed = IsLoading; // a request this one replaces
         StartTop(KumikoRemoteRequestReason.Load);
-        return WhenIdleAsync();
+        var idle = WhenIdleAsync();
+        return needed || idle.IsCompleted || !cancellationToken.CanBeCanceled
+            ? idle.WaitAsync(cancellationToken)
+            : WaitForReloadAsync(idle, _generation, cancellationToken);
+    }
+
+    private async Task WaitForReloadAsync(Task idle, int generation, CancellationToken cancellationToken)
+    {
+        try { await idle.WaitAsync(cancellationToken); }
+        catch (OperationCanceledException)
+        {
+            Complete(() =>
+            {
+                if (generation != _topInFlight || generation != _generation || _disposed) return;
+                CancelRequests();
+                NotifyIfSettled();
+            });
+            throw;
+        }
     }
 
     /// <summary>
     /// A task that completes when no request is scheduled or in flight: at once when none is, otherwise when the last one
     /// was applied, failed or was abandoned (the source cleared or the grid disposed). It never faults.
     /// </summary>
+    /// <param name="cancellationToken">Ends the wait; the requests go on.</param>
     /// <returns>The task; its continuations run asynchronously.</returns>
-    public Task WhenIdleAsync()
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public Task WhenIdleAsync(CancellationToken cancellationToken = default)
     {
+        if (cancellationToken.IsCancellationRequested) return Task.FromCanceled(cancellationToken);
         if (!IsLoading) return Task.CompletedTask;
-        return (_idle ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).Task;
+        return (_idle ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).Task
+            .WaitAsync(cancellationToken);
     }
 
     /// <summary>
-    /// The distinct display values of <paramref name="column"/> for a filter's value list: the server's, under the current
+    /// The distinct values of <paramref name="column"/> for a filter's value list: the server's, under the current
     /// query without the column's own filter, when the source implements <see cref="IKumikoDistinctValuesSource"/> and
     /// says <see cref="KumikoRemoteCapabilities.DistinctValues"/>; otherwise the values of the loaded rows
     /// (<see cref="KumikoSource.GetUniqueColumnValues"/>).
     /// </summary>
     /// <param name="column">The column.</param>
     /// <param name="cancellationToken">Cancels the server call.</param>
-    /// <returns>The values.</returns>
+    /// <returns>The values, each with the text the grid shows for it.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="column"/> is null.</exception>
-    public async Task<IReadOnlyList<string>> GetDistinctValuesAsync(KumikoColumn column, CancellationToken cancellationToken = default)
+    public async Task<KumikoDistinctValuesResult> GetDistinctValuesAsync(KumikoColumn column, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(column);
         if (_source is IKumikoDistinctValuesSource values && Capabilities.HasFlag(KumikoRemoteCapabilities.DistinctValues))
         {
-            return await values.GetDistinctValuesAsync(KumikoQuery.PropertyNameOf(column),
-                _owner.GetQuery().WithoutFilterOf(column), cancellationToken);
+            return _owner.WithTexts(column, await values.GetDistinctValuesAsync(KumikoQuery.PropertyNameOf(column),
+                _owner.GetServerQuery().WithoutFilterOf(column), cancellationToken));
         }
-        return _owner.GetUniqueColumnValues(column);
+        return new KumikoDistinctValuesResult(_owner.GetDistinctColumnValues(column))
+        {
+            IsTruncated = IsActive && !HasAllRows,
+        };
     }
 
     /// <summary>
@@ -212,6 +247,9 @@ public sealed class KumikoRemoteView
 
     /// <summary>Whether the server filters (so the view shows every row it returns).</summary>
     internal bool ServerFilters => IsActive && Capabilities.HasFlag(KumikoRemoteCapabilities.Filter);
+
+    /// <summary>Whether the result on screen holds every row the query matches, so a count over the loaded rows is the whole count.</summary>
+    internal bool HasAllRows => _groups == null && _holdsAllRows;
 
     /// <summary>Whether the server groups (so the group headers come from it).</summary>
     internal bool ServerGroups => CanGroupOnServer && !_owner.IsPagingActive;
@@ -240,6 +278,7 @@ public sealed class KumikoRemoteView
         Summaries = null;
         LastRequest = null;
         _items = Array.Empty<object>();
+        _holdsAllRows = false;
         _groups = null;
         _windowStart = 0;
         bool wasActive = _source != null;
@@ -370,30 +409,32 @@ public sealed class KumikoRemoteView
         _scheduled = false;
         CancelRequests();
         var caps = source.Capabilities;
-        var query = _owner.GetQuery();
+        var query = _owner.GetServerQuery();
         var pager = _owner.IsPagingActive ? _owner.Paging : null; // the pager decides the window (#345)
         bool grouped = ServerGroups && query.Groups.Count > 0;
         var request = new KumikoRemoteRequest(
             query,
             grouped ? 0 : pager != null ? PageStart(pager) : _windowStart,
-            pager?.PageSize ?? _windowSize,
-            groupPath: null,
-            summaries: caps.HasFlag(KumikoRemoteCapabilities.Summaries)
+            pager?.PageSize ?? _windowSize)
+        {
+            Summaries = caps.HasFlag(KumikoRemoteCapabilities.Summaries)
                 ? _owner.RemoteSummaryDescriptions(table: true, groups: grouped)
-                : null,
-            includeTotalCount: caps.HasFlag(KumikoRemoteCapabilities.TotalCount),
-            reason: reason,
-            returnsGroups: grouped);
+                : Array.Empty<SummaryColumnDescription>(),
+            IncludeTotalCount = caps.HasFlag(KumikoRemoteCapabilities.TotalCount),
+            Reason = reason,
+            ReturnsGroups = grouped,
+        };
         LastRequest = request;
+        _topInFlight = _generation;
         _ = RunAsync(source, request, _generation, node: null);
         ReportState();
     }
 
-    /// <summary>Send the request for one expanded server group's rows or child groups.</summary>
     /// <summary>The first row of the pager's page (a page number past the range of rows asks for the last possible row).</summary>
     private static int PageStart(KumikoPager pager) =>
         (int)Math.Min(int.MaxValue - pager.PageSize, (long)pager.PageIndex * pager.PageSize);
 
+    /// <summary>Send the request for one expanded server group's rows or child groups.</summary>
     private void StartGroup(RemoteGroupNode node)
     {
         if (_source is not { } source || node.State is RemoteLoadState.Loading or RemoteLoadState.Loaded) return;
@@ -403,14 +444,16 @@ public sealed class KumikoRemoteView
         var request = new KumikoRemoteRequest(
             tree.Query,
             0,
-            _windowSize,
-            groupPath: node.KeyChain(),
-            summaries: caps.HasFlag(KumikoRemoteCapabilities.Summaries) && returnsGroups
+            _windowSize)
+        {
+            GroupPath = node.KeyChain(),
+            Summaries = caps.HasFlag(KumikoRemoteCapabilities.Summaries) && returnsGroups
                 ? _owner.RemoteSummaryDescriptions(table: false, groups: true)
-                : null,
-            includeTotalCount: caps.HasFlag(KumikoRemoteCapabilities.TotalCount),
-            reason: KumikoRemoteRequestReason.GroupExpanded,
-            returnsGroups: returnsGroups);
+                : Array.Empty<SummaryColumnDescription>(),
+            IncludeTotalCount = caps.HasFlag(KumikoRemoteCapabilities.TotalCount),
+            Reason = KumikoRemoteRequestReason.GroupExpanded,
+            ReturnsGroups = returnsGroups,
+        };
         node.State = RemoteLoadState.Loading;
         _ = RunAsync(source, request, _generation, node);
         ReportState();
@@ -447,6 +490,7 @@ public sealed class KumikoRemoteView
     {
         if (generation != _generation || _disposed || !IsActive) return; // superseded: ignored
         _inflight--;
+        if (node == null) _topInFlight = -1;
         _failed = false;
         LastError = null;
         ErrorText = null;
@@ -475,6 +519,8 @@ public sealed class KumikoRemoteView
             {
                 _groups = null;
                 _items = result.Items;
+                _holdsAllRows = request.Skip == 0 &&
+                                (result.TotalCount is { } total ? total <= _items.Count : _items.Count < request.Take);
             }
         }
         else
@@ -502,6 +548,7 @@ public sealed class KumikoRemoteView
         if (generation != _generation || _disposed || !IsActive) return; // canceled by a newer request: ignored
         _inflight--;
         if (node != null) node.State = RemoteLoadState.Failed; // expanding it again retries
+        else _topInFlight = -1;
         _failed = true;
         LastError = error;
         var args = new KumikoRemoteQueryFailedEventArgs(request, error);

@@ -27,6 +27,10 @@ public partial class KumikoDataGrid
     /// applied with <see cref="ApplyLayoutState(KumikoLayoutState)"/>). Bind it with <c>Mode=TwoWay</c> to follow those changes. To
     /// change the expression, assign a new tree (or a changed <see cref="KumikoFilterExpression.Clone"/>).
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// A <see cref="RemoteSource"/> or <see cref="VirtualSource"/> is set that does not take an expression
+    /// (<see cref="KumikoUI.Core.Data.KumikoRemoteCapabilities.FilterExpression"/>).
+    /// </exception>
     public KumikoFilterExpression? FilterExpression
     {
         get => (KumikoFilterExpression?)GetValue(FilterExpressionProperty);
@@ -43,17 +47,28 @@ public partial class KumikoDataGrid
     private void OnFilterExpressionPropertyChanged(KumikoFilterExpression? expression)
     {
         if (_syncingFilterExpression || ReferenceEquals(expression, _dataSource.FilterExpression)) return;
-        _dataSource.SetFilterExpression(expression);
+        try
+        {
+            _dataSource.SetFilterExpression(expression);
+        }
+        catch
+        {
+            SyncFilterExpression(); // refused (a server that takes no expression): keep showing the one in force
+            throw;
+        }
+    }
+
+    private void SyncFilterExpression()
+    {
+        if (ReferenceEquals(FilterExpression, _dataSource.FilterExpression)) return;
+        _syncingFilterExpression = true;
+        try { FilterExpression = _dataSource.FilterExpression; }
+        finally { _syncingFilterExpression = false; }
     }
 
     private void OnDataSourceFilterExpressionChanged(object? sender, KumikoFilterExpressionChangedEventArgs e)
     {
-        if (!ReferenceEquals(FilterExpression, _dataSource.FilterExpression))
-        {
-            _syncingFilterExpression = true;
-            try { FilterExpression = _dataSource.FilterExpression; }
-            finally { _syncingFilterExpression = false; }
-        }
+        SyncFilterExpression();
         FilterExpressionChanged?.Invoke(this, e);
     }
 }

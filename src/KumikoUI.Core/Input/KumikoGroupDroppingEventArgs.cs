@@ -3,17 +3,17 @@ using KumikoUI.Core.Models;
 namespace KumikoUI.Core.Input;
 
 /// <summary>
-/// Event data for <see cref="KumikoInputController.GroupingDrop"/>: a column header dropped on the grouping panel. Set
+/// Event data for <see cref="KumikoInputController.GroupDropping"/>: a column header dropped on the grouping panel. Set
 /// <see cref="Cancel"/> to keep the grouping as it is.
 /// </summary>
-public sealed class KumikoGroupingDropEventArgs : EventArgs
+public sealed class KumikoGroupDroppingEventArgs : EventArgs
 {
     /// <summary>Creates the event data.</summary>
     /// <param name="column">The column whose header was dropped.</param>
     /// <param name="group">The grouping level the drop adds or moves.</param>
     /// <param name="insertIndex">The level's index after the drop.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
-    public KumikoGroupingDropEventArgs(KumikoColumn column, GroupDescription group, int insertIndex)
+    public KumikoGroupDroppingEventArgs(KumikoColumn column, GroupDescription group, int insertIndex)
     {
         ArgumentNullException.ThrowIfNull(column);
         ArgumentNullException.ThrowIfNull(group);

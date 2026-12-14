@@ -76,8 +76,8 @@ internal sealed class PdfLayout
 
     public float PageWidth { get; private init; }
     public float PageHeight { get; private init; }
-    public float Margin { get; private init; }
-    public float ContentWidth => PageWidth - 2 * Margin;
+    public KumikoPageMargins Margins { get; private init; }
+    public float ContentWidth => PageWidth - Margins.Left - Margins.Right;
 
     /// <summary>Whether the page is used with its longer side as the width.</summary>
     public bool IsLandscape { get; private init; }
@@ -127,7 +127,8 @@ internal sealed class PdfLayout
         IDrawingContext measure, bool hasPageHeader, bool hasPageFooter, int groupLevels)
     {
         var style = pdf.Style;
-        float margin = pdf.Margins;
+        var margins = pdf.Margins;
+        float across = margins.Left + margins.Right, down = margins.Top + margins.Bottom;
         var size = pdf.PageSize;
         float natural = 0;
         foreach (var c in columns) natural += c.NaturalWidth;
@@ -136,12 +137,12 @@ internal sealed class PdfLayout
         {
             KumikoPageOrientation.Landscape => true,
             KumikoPageOrientation.Portrait => false,
-            _ => natural > size.ShortSide - 2 * margin,
+            _ => natural > size.ShortSide - across,
         };
         float pageWidth = landscape ? size.LongSide : size.ShortSide;
         float pageHeight = landscape ? size.ShortSide : size.LongSide;
-        float content = pageWidth - 2 * margin;
-        if (content < 36f || pageHeight - 2 * margin < 36f)
+        float content = pageWidth - across;
+        if (content < 36f || pageHeight - down < 36f)
             throw new ArgumentException("The margins leave less than half an inch of the page to print on.", nameof(pdf));
 
         var fitting = pdf.ColumnFitting;
@@ -198,8 +199,8 @@ internal sealed class PdfLayout
         }
 
         float pageTextHeight = LineHeight(style.PageTextFont);
-        float bodyTop = margin + (hasPageHeader ? pageTextHeight + PageTextGap : 0);
-        float bodyBottom = pageHeight - margin - (hasPageFooter ? pageTextHeight + PageTextGap : 0);
+        float bodyTop = margins.Top + (hasPageHeader ? pageTextHeight + PageTextGap : 0);
+        float bodyBottom = pageHeight - margins.Bottom - (hasPageFooter ? pageTextHeight + PageTextGap : 0);
         // Room for the header row, the repeated headers of every open group and one row.
         if (bodyBottom - bodyTop < headerHeight + rowHeight * (groupLevels + 1))
             throw new ArgumentException("The page is too small for the header row and one row of the table.", nameof(pdf));
@@ -208,7 +209,7 @@ internal sealed class PdfLayout
         {
             PageWidth = pageWidth,
             PageHeight = pageHeight,
-            Margin = margin,
+            Margins = margins,
             IsLandscape = landscape,
             Fitting = fitting,
             FontScale = fontScale,
@@ -223,8 +224,8 @@ internal sealed class PdfLayout
             HeaderRowHeight = headerHeight,
             BodyTop = bodyTop,
             BodyBottom = bodyBottom,
-            PageHeaderTop = margin,
-            PageFooterTop = pageHeight - margin - pageTextHeight,
+            PageHeaderTop = margins.Top,
+            PageFooterTop = pageHeight - margins.Bottom - pageTextHeight,
             PageTextHeight = pageTextHeight,
             Style = style,
             GroupLevels = groupLevels,
