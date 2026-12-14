@@ -28,10 +28,11 @@ public partial class KumikoDataGrid : IKumikoControlHostOwner
     // The frame-time overlay must stay current, so a blink redraws everything
     bool IKumikoControlHostOwner.CaretRedrawsWholeFrame => _renderer.ShowFrameStats;
 
-    // A long press starts a row drag on touch; the release that follows drops it rather than canceling the press
+    // A long press starts a row drag on touch, or holds a header or a cell; the release that follows drops the row or asks
+    // for the menu rather than canceling the press
     bool IKumikoControlHostOwner.IsDragging => _inputController.DragRowIndex >= 0 ||
         _inputController.DragColumnIndex >= 0 || _inputController.DragChip != null ||
-        _inputController.FrozenDividerDrag != ColumnFreezeMode.None;
+        _inputController.FrozenDividerDrag != ColumnFreezeMode.None || _inputController.HoldsLongPress;
 
     bool IKumikoControlHostOwner.TryGetCaretArea(out KumikoRect area) => TryGetCaretArea(out area);
 
