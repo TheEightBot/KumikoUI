@@ -17,7 +17,7 @@ public sealed partial class KumikoSelectionModel
     {
         get
         {
-            int selected = _items.Count;
+            int selected = SelectsCells ? CellState.FullRowCount : _items.Count;
             if (selected == 0) return false;
             return selected >= SelectableRowCount ? true : null;
         }
@@ -42,6 +42,15 @@ public sealed partial class KumikoSelectionModel
     public void SetRangeSelected(int fromRow, int toRow, bool selected)
     {
         if (Mode == KumikoSelectionMode.None) return;
+        if (SelectsCells)
+        {
+            int last = Source.RowCount - 1, end = Math.Clamp(toRow, 0, Math.Max(0, last));
+            if (last < 0) return;
+            int start = selected && Mode == KumikoSelectionMode.Single ? end : Math.Clamp(fromRow, 0, last);
+            if (selected) SelectRows(start, end, add: true);
+            else DeselectRange(KumikoCellRange.EntireRows(start, end));
+            return;
+        }
         if (selected && Mode == KumikoSelectionMode.Single)
         {
             if (IsSelectableRow(toRow)) Change(KumikoSelectionChangeReason.Programmatic, () => { ClearItems(); AddRow(toRow); });
@@ -81,7 +90,16 @@ public sealed partial class KumikoSelectionModel
         bool selected = !IsRowSelected(row);
         if (selected && !IsSelectableRow(row)) return; // its box is drawn disabled
         bool applied;
-        if (Mode == KumikoSelectionMode.Single)
+        if (SelectsCells)
+        {
+            var rows = KumikoCellRange.EntireRows(shift && Mode != KumikoSelectionMode.Single && _anchorRow >= 0 ? _anchorRow : row, row);
+            applied = ChangeRanges(reason,
+                !selected ? Subtract(CurrentRanges, rows)
+                : Mode == KumikoSelectionMode.Single ? new[] { rows }
+                : Append(CurrentRanges, rows), selected ? ExtendTarget.ActiveRange : ExtendTarget.NewRange);
+            _anchorColumn ??= _currentColumn;
+        }
+        else if (Mode == KumikoSelectionMode.Single)
         {
             applied = Change(reason, () =>
             {
@@ -116,7 +134,11 @@ public sealed partial class KumikoSelectionModel
     internal bool ToggleCheckAll()
     {
         if (Mode is KumikoSelectionMode.None or KumikoSelectionMode.Single) return false;
-        if (CheckAllState == true) SetSelectedItems(Array.Empty<object>(), KumikoSelectionChangeReason.SelectAll);
+        if (CheckAllState == true)
+        {
+            if (SelectsCells) ChangeRanges(KumikoSelectionChangeReason.SelectAll, Array.Empty<KumikoCellRange>(), ExtendTarget.ActiveRange);
+            else SetSelectedItems(Array.Empty<object>(), KumikoSelectionChangeReason.SelectAll);
+        }
         else SelectAll();
         return true;
     }

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 
 namespace KumikoUI.Core.Models;
 
@@ -30,7 +31,10 @@ namespace KumikoUI.Core.Models;
 public sealed class KumikoSelectionBinder
 {
     private readonly KumikoSelectionModel _model;
-    private readonly ObservableCollection<object> _owned = new();
+    // Above this many items a cell selection replaces a list as a whole instead of item by item (#336)
+    private const int BulkThreshold = 1000;
+
+    private readonly BulkCollection _owned = new();
     private IList _list;
     private INotifyCollectionChanged? _listNotify;
     private object? _primary;
@@ -46,6 +50,7 @@ public sealed class KumikoSelectionBinder
     private object? _publishedItem;
     private int _publishedIndex = -1;
     private CellPosition _publishedCell = CellPosition.Invalid;
+    private KumikoCellSelection _publishedCells = KumikoCellSelection.Empty;
 
     /// <summary>Creates the binder over <paramref name="model"/> and follows its changes.</summary>
     public KumikoSelectionBinder(KumikoSelectionModel model)
@@ -59,7 +64,10 @@ public sealed class KumikoSelectionBinder
         _model.Source.ViewChanged += OnViewChanged;
     }
 
-    /// <summary>Raised after <see cref="SelectedItem"/>, <see cref="SelectedIndex"/> or <see cref="CurrentCell"/> changed.</summary>
+    /// <summary>
+    /// Raised after <see cref="SelectedItem"/>, <see cref="SelectedIndex"/>, <see cref="CurrentCell"/> or
+    /// <see cref="CellSelection"/> changed.
+    /// </summary>
     public event EventHandler? Changed;
 
     /// <summary>
@@ -76,6 +84,12 @@ public sealed class KumikoSelectionBinder
 
     /// <summary>The list of selected items (the owned collection, or the attached one).</summary>
     public IList SelectedItems => _list;
+
+    /// <summary>
+    /// The selected cells (<see cref="KumikoSelectionModel.CellSelection"/>): a new snapshot whenever they change or move
+    /// with the view. Empty while the grid selects rows.
+    /// </summary>
+    public KumikoCellSelection CellSelection => _model.CellSelection;
 
     /// <summary>The current cell, as visible row and column.</summary>
     public CellPosition CurrentCell
@@ -184,7 +198,11 @@ public sealed class KumikoSelectionBinder
             _syncing = true;
             try
             {
-                if (!_list.IsReadOnly && !_list.IsFixedSize)
+                if (_model.SelectsCells && e.AddedItems.Count + e.RemovedItems.Count > BulkThreshold)
+                {
+                    ReplaceList();
+                }
+                else if (!_list.IsReadOnly && !_list.IsFixedSize)
                 {
                     foreach (var item in e.RemovedItems) _list.Remove(item);
                     foreach (var item in e.AddedItems.Where(added => !_list.Contains(added)))
@@ -202,6 +220,20 @@ public sealed class KumikoSelectionBinder
 
         SelectionChanged?.Invoke(this, e);
         Publish();
+    }
+
+    /// <summary>Makes the list hold the selected items in one step: one Reset in the owned collection.</summary>
+    private void ReplaceList()
+    {
+        if (ReferenceEquals(_list, _owned))
+        {
+            _owned.Replace(_model.SelectedItems);
+        }
+        else if (!_list.IsReadOnly && !_list.IsFixedSize)
+        {
+            _list.Clear();
+            foreach (var item in _model.SelectedItems) _list.Add(item);
+        }
     }
 
     private void RaiseDeferredSelectionChanges()
@@ -227,8 +259,8 @@ public sealed class KumikoSelectionBinder
 
     private object? TopmostSelectedItem()
     {
-        if (_model.SelectedRows.Count == 0) return null;
-        return _model.Source.GetItem(_model.SelectedRows.Min());
+        int row = _model.FirstSelectedRow;
+        return row < 0 ? null : _model.Source.GetItem(row);
     }
 
     private void OnViewChanged(object? sender, KumikoViewChangedEventArgs e)
@@ -241,8 +273,11 @@ public sealed class KumikoSelectionBinder
         if (_applyingItem) return; // SetSelectedItem publishes once it is done
         int index = SelectedIndex;
         var cell = _model.CurrentCell;
-        if (ReferenceEquals(_publishedItem, _primary) && _publishedIndex == index && _publishedCell.Equals(cell))
+        var cells = _model.CellSelection;
+        if (ReferenceEquals(_publishedItem, _primary) && _publishedIndex == index && _publishedCell.Equals(cell) &&
+            ReferenceEquals(_publishedCells, cells))
             return;
+        _publishedCells = cells;
         _publishedItem = _primary;
         _publishedIndex = index;
         _publishedCell = cell;
@@ -322,5 +357,20 @@ public sealed class KumikoSelectionBinder
             foreach (var item in items) _list.Add(item);
         }
         finally { _syncing = false; }
+    }
+
+    /// <summary>The grid's own collection, which can be refilled with one notification.</summary>
+    private sealed class BulkCollection : ObservableCollection<object>
+    {
+        public void Replace(IEnumerable<object> items)
+        {
+            CheckReentrancy();
+            var list = (List<object>)Items;
+            list.Clear();
+            list.AddRange(items);
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+            OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+            OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        }
     }
 }

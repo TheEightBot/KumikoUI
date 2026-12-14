@@ -13,6 +13,8 @@ public sealed partial class KumikoSelectionModel
     private readonly HashSet<object> _items = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<object, int> _rowOfItem = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<int> _rows = new();
+    private readonly ReadOnlySet<object> _selectedItems;
+    private readonly ReadOnlySet<int> _selectedRows;
 
     // The current cell and the shift-range anchor are tracked by row key (an item, or a group row) and column.
     private object? _currentKey;
@@ -25,8 +27,8 @@ public sealed partial class KumikoSelectionModel
     public KumikoSelectionModel(KumikoSource source)
     {
         Source = source ?? throw new ArgumentNullException(nameof(source));
-        SelectedItems = new ReadOnlySet<object>(_items);
-        SelectedRows = new ReadOnlySet<int>(_rows);
+        _selectedItems = new ReadOnlySet<object>(_items);
+        _selectedRows = new ReadOnlySet<int>(_rows);
         source.ViewChanged += OnViewChanged;
     }
 
@@ -43,11 +45,13 @@ public sealed partial class KumikoSelectionModel
     /// </summary>
     public bool ClearSelectionOnEmptyAreaTap { get; set; } = true;
 
-    /// <summary>The selected data items.</summary>
-    public IReadOnlySet<object> SelectedItems { get; }
+    /// <summary>
+    /// The selected data items. When <see cref="Unit"/> selects cells: the items of the rows with every cell selected.
+    /// </summary>
+    public IReadOnlySet<object> SelectedItems => SelectsCells ? _cellRowItems ??= new CellRowItemSet(this) : _selectedItems;
 
-    /// <summary>The visible rows of the selected items, in the current view.</summary>
-    public IReadOnlySet<int> SelectedRows { get; }
+    /// <summary>The visible rows of the selected items (<see cref="SelectedItems"/>), in the current view.</summary>
+    public IReadOnlySet<int> SelectedRows => SelectsCells ? _cellRows ??= new CellRowSet(this) : _selectedRows;
 
     /// <summary>
     /// The current (keyboard focus) cell, as visible row and column index. It follows its item and column
@@ -79,7 +83,10 @@ public sealed partial class KumikoSelectionModel
     /// </summary>
     public event EventHandler? CurrentCellChanged;
 
-    /// <summary>Raised when items are added to or removed from the selection.</summary>
+    /// <summary>
+    /// Raised when items are added to or removed from the selection. When <see cref="Unit"/> selects cells, raised when
+    /// the selected cells change; its item lists then hold the rows that became, or no longer are, fully selected.
+    /// </summary>
     public event EventHandler<KumikoSelectionChangedEventArgs>? SelectionChanged;
 
     // ── Current cell ──
@@ -109,10 +116,11 @@ public sealed partial class KumikoSelectionModel
     // ── Selection ──
 
     /// <summary>Whether the specified visible row is selected.</summary>
-    public bool IsRowSelected(int row) => _rows.Contains(row);
+    public bool IsRowSelected(int row) => SelectsCells ? CellState.IsFullRow(row) : _rows.Contains(row);
 
     /// <summary>Whether <paramref name="item"/> is selected.</summary>
-    public bool IsSelected(object item) => item != null && _items.Contains(item);
+    public bool IsSelected(object item) =>
+        item != null && (SelectsCells ? CellState.IsFullRow(Source.IndexOfRowKey(item)) : _items.Contains(item));
 
     /// <summary>
     /// Select a visible item (in <see cref="KumikoSelectionMode.Single"/> mode, instead of the current
@@ -125,6 +133,11 @@ public sealed partial class KumikoSelectionModel
         if (Mode == KumikoSelectionMode.None) return;
         int row = Source.IndexOfRowKey(item);
         if (!IsSelectableRow(row)) return;
+        if (SelectsCells)
+        {
+            if (!IsRowSelected(row)) SelectWholeRows(new[] { row }, add: Mode != KumikoSelectionMode.Single, KumikoSelectionChangeReason.Programmatic);
+            return;
+        }
 
         Change(KumikoSelectionChangeReason.Programmatic, () =>
         {
@@ -137,7 +150,9 @@ public sealed partial class KumikoSelectionModel
     /// Replace the selection with <paramref name="items"/> in one change, raising one
     /// <see cref="SelectionChanged"/> with the delta. Items that are not visible data rows are ignored; in
     /// <see cref="KumikoSelectionMode.Single"/> mode only the last visible item is kept, and in
-    /// <see cref="KumikoSelectionMode.None"/> mode the selection is emptied. The current cell does not move.
+    /// <see cref="KumikoSelectionMode.None"/> mode the selection is emptied. The current cell does not move. When
+    /// <see cref="Unit"/> selects cells, the items' rows replace every selected cell, unless exactly those rows are
+    /// <see cref="SelectedItems"/> already.
     /// </summary>
     public void SetSelectedItems(IEnumerable<object> items) =>
         SetSelectedItems(items, KumikoSelectionChangeReason.Programmatic);
@@ -156,6 +171,9 @@ public sealed partial class KumikoSelectionModel
             if (Mode == KumikoSelectionMode.Single && rows.Count > 1) rows.RemoveRange(0, rows.Count - 1);
         }
 
+        // The rows that are selected already: nothing to do, so a bound list that echoes them keeps selected cells
+        if (SelectsCells) return IsSelectedRowSet(rows) || SelectWholeRows(rows, add: false, reason);
+
         return Change(reason, () =>
         {
             ClearItems();
@@ -167,6 +185,12 @@ public sealed partial class KumikoSelectionModel
     public void Deselect(object item)
     {
         ArgumentNullException.ThrowIfNull(item);
+        if (SelectsCells)
+        {
+            int row = Source.IndexOfRowKey(item);
+            if (row >= 0) DeselectRange(KumikoCellRange.EntireRows(row, row));
+            return;
+        }
         Change(KumikoSelectionChangeReason.Programmatic, () => RemoveItem(item));
     }
 
@@ -178,6 +202,13 @@ public sealed partial class KumikoSelectionModel
     public void SelectRange(int fromRow, int toRow)
     {
         if (Mode == KumikoSelectionMode.None) return;
+        if (SelectsCells)
+        {
+            int last = Source.RowCount - 1, top = Math.Clamp(Math.Min(fromRow, toRow), 0, Math.Max(0, last));
+            if (Mode == KumikoSelectionMode.Single) top = Math.Clamp(toRow, 0, Math.Max(0, last));
+            if (last >= 0) SelectRows(top, Mode == KumikoSelectionMode.Single ? top : Math.Clamp(Math.Max(fromRow, toRow), 0, last), add: true);
+            return;
+        }
         if (Mode == KumikoSelectionMode.Single)
         {
             if (IsSelectableRow(toRow)) Change(KumikoSelectionChangeReason.Programmatic, () => { ClearItems(); AddRow(toRow); });
@@ -189,11 +220,18 @@ public sealed partial class KumikoSelectionModel
 
     /// <summary>
     /// Select every visible data row (group rows are skipped). Has no effect in
-    /// <see cref="KumikoSelectionMode.None"/> or <see cref="KumikoSelectionMode.Single"/> mode.
+    /// <see cref="KumikoSelectionMode.None"/> or <see cref="KumikoSelectionMode.Single"/> mode. When
+    /// <see cref="Unit"/> selects cells, everything is selected as one range, whatever the size of the grid, which also
+    /// covers the rows and columns that appear later.
     /// </summary>
     public void SelectAll()
     {
         if (Mode is KumikoSelectionMode.None or KumikoSelectionMode.Single) return;
+        if (SelectsCells)
+        {
+            ChangeRanges(KumikoSelectionChangeReason.SelectAll, new[] { KumikoCellRange.AllCells }, ExtendTarget.ActiveRange);
+            return;
+        }
         Change(KumikoSelectionChangeReason.SelectAll, () => AddRange(0, Source.RowCount - 1));
     }
 
@@ -206,10 +244,12 @@ public sealed partial class KumikoSelectionModel
     /// <summary><see cref="Clear()"/> for a caller that knows why.</summary>
     internal void Clear(KumikoSelectionChangeReason reason)
     {
-        if (!Change(reason, ClearItems)) return;
+        if (!(SelectsCells ? ChangeRanges(reason, Array.Empty<KumikoCellRange>(), ExtendTarget.ActiveRange) : Change(reason, ClearItems)))
+            return;
         SetCurrentCell(-1, -1);
         _anchorKey = null;
         _anchorRow = -1;
+        _anchorColumn = null;
         IsEditing = false;
     }
 
@@ -217,7 +257,8 @@ public sealed partial class KumikoSelectionModel
     /// Processes a row click, applying the selection logic for the current <see cref="Mode"/>: single-select,
     /// toggle (Multiple), or Shift/Ctrl range and toggle selection (Extended). The current cell moves to the row.
     /// Group rows take the current cell but never join the selection. With <see cref="SelectOnRowClick"/> off
-    /// only the current cell moves.
+    /// only the current cell moves. When <see cref="Unit"/> selects cells this is the click on a row's drag handle: it
+    /// selects, extends and toggles all the cells of rows.
     /// </summary>
     /// <param name="row">Zero-based visible row index that was clicked.</param>
     /// <param name="shift">Whether the Shift modifier is held (range select in Extended mode).</param>
@@ -235,6 +276,13 @@ public sealed partial class KumikoSelectionModel
     private void ApplyRowSelection(int row, bool shift, bool control, bool tap, KumikoSelectionChangeReason reason)
     {
         if (row < 0 || row >= Source.RowCount) return;
+        if (SelectsCells)
+        {
+            // A key acts on the current cell, unless rows are toggled (Space in the row-or-cell unit)
+            if (tap || (control && _unit == KumikoSelectionUnit.RowOrCell)) ApplyWholeRowSelection(row, shift, control, reason);
+            else ApplyCellSelection(row, CurrentOrFirstColumn, shift, control, reason);
+            return;
+        }
 
         // The current cell moves first, so SelectionChanged reports where it now is.
         SetCurrentCell(row, _currentCell.IsValid ? _currentCell.Column : 0);
@@ -369,6 +417,12 @@ public sealed partial class KumikoSelectionModel
 
     private void MoveTo(int row, int col, bool shift, int totalRows)
     {
+        if (SelectsCells)
+        {
+            MoveToCell(row, col, shift);
+            return;
+        }
+
         // In Multiple mode the keyboard moves focus only: Space toggles the row (Windows list convention).
         if (Mode == KumikoSelectionMode.Multiple)
         {
@@ -392,7 +446,7 @@ public sealed partial class KumikoSelectionModel
         if (e.IsStructural)
         {
             _selectableCount = -1;
-            Change(reason: null, () =>
+            if (!SelectsCells) Change(reason: null, () =>
             {
                 _rows.Clear();
                 foreach (var item in _items.ToArray())
@@ -414,7 +468,13 @@ public sealed partial class KumikoSelectionModel
             _anchorRow = _anchorKey != null ? e.GetViewRow(_anchorKey) : -1;
             if (_anchorRow < 0) _anchorKey = null;
         }
+        if (SelectsCells) FollowCells(e);
+        FollowCurrentCell(e);
+        if (SelectsCells) ReportCellChange(e);
+    }
 
+    private void FollowCurrentCell(KumikoViewChangedEventArgs e)
+    {
         if (_currentKey == null) return;
         var previousCell = _currentCell;
         int currentRow = e.IsStructural ? e.GetViewRow(_currentKey) : _currentCell.Row;

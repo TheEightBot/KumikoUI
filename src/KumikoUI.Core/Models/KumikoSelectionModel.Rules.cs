@@ -59,9 +59,20 @@ public sealed partial class KumikoSelectionModel
     /// <see cref="SelectionChanged"/> when any was dropped. Call it after the state the function reads changed. Nothing
     /// is added to the selection, and <see cref="SelectionChanging"/> is not raised.
     /// </summary>
+    /// <remarks>
+    /// When <see cref="Unit"/> selects cells, a range keeps covering the rows the function rejects, as it covers group
+    /// rows: their cells are not selected, and are again once the function accepts them.
+    /// </remarks>
     public void RefreshSelectability()
     {
         _selectableCount = -1;
+        if (SelectsCells)
+        {
+            _cellView = null;
+            _cellState = null;
+            ReportCellChange();
+            return;
+        }
         if (_canSelectItem == null || _items.Count == 0) return;
 
         var rejected = _items.Where(item => !IsSelectable(item)).ToArray();
@@ -103,8 +114,15 @@ public sealed partial class KumikoSelectionModel
     /// What a context menu does to the selection on a data row that is not selected: the row becomes the selection, or,
     /// when it cannot be selected, nothing stays selected, so the menu's commands never act on rows elsewhere.
     /// </summary>
-    internal void SelectForContextMenu(int row, KumikoSelectionChangeReason reason)
+    internal void SelectForContextMenu(int row, int column, KumikoSelectionChangeReason reason)
     {
+        if (SelectsCells)
+        {
+            if (IsCellSelected(row, column)) return;
+            if (!IsSelectableRow(row)) ChangeRanges(reason, Array.Empty<KumikoCellRange>(), ExtendTarget.ActiveRange);
+            else if (IsVisibleCell(new CellPosition(row, column))) ApplyCellSelection(row, column, false, false, reason);
+            return;
+        }
         if (IsRowSelected(row)) return;
         if (_canSelectItem != null && !IsSelectableRow(row))
             SetSelectedItems(Array.Empty<object>(), reason);

@@ -19,6 +19,25 @@ public sealed class KumikoSelectionChangingEventArgs : EventArgs
         Reason = reason;
     }
 
+    /// <summary>The args of a cell selection change.</summary>
+    internal KumikoSelectionChangingEventArgs(IReadOnlyList<object> addedItems, IReadOnlyList<object> removedItems,
+        KumikoSelectionChangeReason reason, KumikoSelectionUnit unit, KumikoCellSelection cellSelection)
+        : this(addedItems, removedItems, reason)
+    {
+        Unit = unit;
+        CellSelection = cellSelection;
+    }
+
+    /// <summary>What the grid selects: rows, or ranges of cells.</summary>
+    public KumikoSelectionUnit Unit { get; }
+
+    /// <summary>
+    /// With a cell unit, the cells that would be selected after the change; empty with
+    /// <see cref="KumikoSelectionUnit.Row"/>. The item lists then hold the rows that would become, or stop being, fully
+    /// selected.
+    /// </summary>
+    public KumikoCellSelection CellSelection { get; } = KumikoCellSelection.Empty;
+
     /// <summary>
     /// The items that would join the selection. Items <see cref="KumikoSelectionModel.CanSelectItem"/> rejects are
     /// already left out.
