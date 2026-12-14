@@ -112,7 +112,7 @@ public sealed partial class KumikoRenderer
         NeedsLoadMoreAnimationFrame = animate;
     }
 
-    /// <summary>The error text and a retry pill, centered; the error is shortened first when they do not fit.</summary>
+    /// <summary>The error text and a retry pill, centered; the error wraps, then is shortened, when they do not fit.</summary>
     private void DrawLoadMoreFailed(IDrawingContext ctx, string error, string retry, KumikoStyle style, KumikoColor accent,
         KumikoColor background, KumikoFont font, float left, float right, float centerX, float centerY, float top, float height)
     {
@@ -125,12 +125,14 @@ public sealed partial class KumikoRenderer
         float spacing = style.CellPadding;
         float pillWidth = ctx.MeasureText(retry, _loadMorePillText).Width + 3 * style.CellPadding;
         float pillHeight = Math.Max(0, Math.Min(height - 8, Math.Max(20, height * 0.66f)));
-        float errorWidth = Math.Min(ctx.MeasureText(error, _loadMoreErrorText).Width,
-            Math.Max(0, right - left - pillWidth - spacing));
+        float errorRoom = Math.Max(0, right - left - pillWidth - spacing);
+        float errorWidth = ctx.MeasureText(error, _loadMoreErrorText).Width;
+        var wrap = errorWidth > errorRoom ? KumikoTextWrap.Word : KumikoTextWrap.None; // as many lines as the row holds
+        errorWidth = Math.Min(errorWidth, errorRoom);
         float x = Math.Max(left, centerX - (errorWidth + spacing + pillWidth) / 2);
 
         ctx.DrawTextInRect(error, new KumikoRect(x, top, errorWidth, height), _loadMoreErrorText,
-            KumikoTextAlignment.Left, KumikoVerticalAlignment.Center, true);
+            KumikoTextAlignment.Left, KumikoVerticalAlignment.Center, true, wrap);
 
         var pill = new KumikoRect(x + errorWidth + spacing, centerY - pillHeight / 2, pillWidth, pillHeight);
         ctx.FillRoundRect(pill, pillHeight / 2, _loadMorePill);

@@ -77,17 +77,19 @@ public sealed partial class DrawnFilterPopup
         {
             ShowValues(values);
             _searchDirty = _search.Text.Length > 0;
-            Bounds = new KumikoRect(Bounds.X, Bounds.Y, PopupWidth, ComputePopupHeight());
+            Resize();
             InvalidateVisual();
         }
     }
 
     private bool _valuesShown; // the constructor's list is in place
 
+    private static KumikoRect NoteBounds(KumikoRect list) => new(list.X + 4, list.Bottom, list.Width - 8, NoteHeight);
+
     private void DrawValuesNote(IDrawingContext ctx, KumikoRect list)
     {
         if (ValuesNote is not { } note) return;
-        ctx.DrawTextInRect(note, new KumikoRect(list.X + 4, list.Bottom, list.Width - 8, NoteHeight),
+        ctx.DrawTextInRect(note, NoteBounds(list),
             Paints.Get(color: PlaceholderColor, font: SmallFont, isAntiAlias: true), KumikoTextAlignment.Left,
             KumikoVerticalAlignment.Center);
     }

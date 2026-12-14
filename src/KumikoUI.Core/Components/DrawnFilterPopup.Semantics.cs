@@ -12,7 +12,7 @@ public sealed partial class DrawnFilterPopup : IDrawnSemantics
     // The numbers of the popup's parts. A predefined filter is QuickPart + its index, a value ValuePart + its index.
     private const int FirstSortPart = 0, SecondSortPart = 1, ValuesTabPart = 2, ConditionsTabPart = 3, SearchPart = 4,
         SelectAllPart = 5, DeselectAllPart = 6, Operator1Part = 7, Value1Part = 8, AndPart = 9, OrPart = 10,
-        Operator2Part = 11, Value2Part = 12, OkPart = 13, CancelPart = 14, ClearPart = 15;
+        Operator2Part = 11, Value2Part = 12, OkPart = 13, CancelPart = 14, ClearPart = 15, NotePart = 16;
     private const int QuickPart = 1000;
     private const int ValuePart = 1_000_000;
 
@@ -56,6 +56,7 @@ public sealed partial class DrawnFilterPopup : IDrawnSemantics
             int first = Math.Max(0, (int)(_scrollOffset / CheckboxItemHeight));
             int last = Math.Min(_visible.Count - 1, (int)((_scrollOffset + ListViewHeight - 0.5f) / CheckboxItemHeight));
             for (int i = first; i <= last; i++) buffer.Add(ValuePart + _visible[i]);
+            if (ValuesNote != null) buffer.Add(NotePart);
         }
         else
         {
@@ -133,6 +134,9 @@ public sealed partial class DrawnFilterPopup : IDrawnSemantics
                 return true;
             case OrPart when !values:
                 info = Choice(KumikoSemanticRole.RadioButton, strings.FilterOr, _combination == FilterCombination.Or, layout.Conditions.Or, 2);
+                return true;
+            case NotePart when values && ValuesNote is { } note:
+                info = new DrawnSemanticItem { Role = KumikoSemanticRole.Text, Name = note, Bounds = NoteBounds(layout.List) };
                 return true;
             case OkPart:
                 info = DrawnSemanticItem.Button(strings.FilterOk, layout.Ok);

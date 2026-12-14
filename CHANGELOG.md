@@ -104,6 +104,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - MAUI on Android: after switching to another keyboard while a cell is edited, for example to type Japanese, the new keyboard's text reaches the cell. The grid ignored it until the edit was closed and opened again (#41).
 - A long press with a finger on a column header opens the column menu and raises `ContextMenuRequested` again, on both hosts. Since the long press holds the header for a drag (#288), the hosts canceled the press when the finger was lifted, so nothing opened. The same release now asks for the menu of a held cell with the cell selection units, and announces a range selected by a held finger (#336).
 - The filter popup opens under the column header while the grid is grouped. It ignored the height of the grouping panel and covered the header.
+- The filter popup cut off its labels in most shipped languages, and the sort rows of a number, date, time or Boolean column in English too. It is now as wide as its labels, buttons and operator names need in the language, font and text scale in use: never narrower than before, never wider than the grid. On a narrow grid the two sort rows, and Select All and Deselect All, go below each other. Long values in the list do not widen it. The note below the value list is in the accessibility tree.
+- The search panel cut off its placeholder and the match count in most shipped languages, and large counts in English. It widens for them within the grid.
+- The message of a refused value ran off the right edge of the grid in a column near it. It now stays inside the grid and wraps where it is wider than the grid.
+- On a narrow grid the message of a failed page in the pager and of a failed load in the load-more row wraps instead of being cut off; the pager hides First and Last while it needs their room.
 
 ## [1.1.0-preview.1] - 2026-12-14
 
