@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dg="clr-namespace:KumikoUI.Maui;assembly=KumikoUI.Maui"
+             xmlns:core="clr-namespace:KumikoUI.Core.Models;assembly=KumikoUI.Core"
+             x:Class="SampleApp.Maui.VirtualDataPage"
+             Title="Data Virtualization">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Label Text="Data virtualization — two million rows, loaded as you scroll"
+               FontSize="20"
+               FontAttributes="Bold"
+               Padding="16,12"
+               Grid.Row="0" />
+
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Padding="16,4" Spacing="8">
+                <Button Text="Top" Clicked="OnTopClicked" />
+                <Button Text="Row 1,500,000" Clicked="OnMiddleClicked" />
+                <Button Text="End" Clicked="OnEndClicked" />
+                <Button Text="Reload shown rows" Clicked="OnReloadClicked" />
+                <HorizontalStackLayout VerticalOptions="Center">
+                    <CheckBox IsChecked="{Binding ShowSkeletonRows, Source={x:Reference kumiko}}" />
+                    <Label Text="Skeleton rows" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout VerticalOptions="Center">
+                    <CheckBox x:Name="failCheck" CheckedChanged="OnFailChanged" />
+                    <Label Text="Fail next range" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Label x:Name="statusLabel" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- VirtualSource (set in the code-behind): the grid asks for the row count, then only for the rows on and next to
+             the screen. Rows still to come show a placeholder bar per cell; with
+             ShowSkeletonRows the bars pulse, and fill the grid until the row count is there (#390). -->
+        <dg:KumikoDataGrid x:Name="kumiko"
+                           Grid.Row="2"
+                           AllowSorting="True"
+                           AllowFiltering="True"
+                           VirtualPageSize="100"
+                           ShowSkeletonRows="True"
+                           VirtualMaxCachedPages="50"
+                           RangeLoadFailed="OnRangeLoadFailed"
+                           GridDescription="Two million orders">
+            <dg:KumikoDataGrid.Columns>
+                <core:KumikoColumn Header="Order" PropertyName="Id" Width="110" ColumnType="Numeric" Format="N0" IsReadOnly="True" />
+                <core:KumikoColumn Header="Customer" PropertyName="Customer" Width="140" />
+                <core:KumikoColumn Header="Region" PropertyName="Region" Width="110" />
+                <core:KumikoColumn Header="Total" PropertyName="Total" Width="110" ColumnType="Numeric" Format="C2" TextAlignment="Right" />
+                <core:KumikoColumn Header="Placed" PropertyName="Placed" Width="150" ColumnType="Date" Format="g" />
+            </dg:KumikoDataGrid.Columns>
+        </dg:KumikoDataGrid>
+    </Grid>
+</ContentPage>

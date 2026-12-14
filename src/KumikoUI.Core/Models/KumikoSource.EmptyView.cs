@@ -17,6 +17,7 @@ public partial class KumikoSource
     {
         get
         {
+            if (IsVirtualActive) return RowCount; // #360
             var items = ReadItems; // the view's copy while other threads may change the collection (#410)
             if (_itemCountCollectionVersion == _collectionVersion && _itemCountViewVersion == ViewVersion &&
                 _itemCountSourceCount == items.Count)
@@ -57,5 +58,5 @@ public partial class KumikoSource
 
     /// <summary>Why the view has no rows: <see cref="KumikoEmptyViewKind.NoMatches"/> when items exist and a filter is active, else <see cref="KumikoEmptyViewKind.NoItems"/>.</summary>
     internal KumikoEmptyViewKind EmptyViewKind =>
-        IsFiltered && ItemCount > 0 ? KumikoEmptyViewKind.NoMatches : KumikoEmptyViewKind.NoItems;
+        IsFiltered && (ItemCount > 0 || IsVirtualActive) ? KumikoEmptyViewKind.NoMatches : KumikoEmptyViewKind.NoItems;
 }

@@ -42,4 +42,10 @@ public enum KumikoReorderResult
     /// or <see cref="KumikoSource.Unpin"/> to move a row in or out.
     /// </summary>
     NotSupportedAcrossPinnedRows,
+
+    /// <summary>
+    /// Paging is on (<see cref="KumikoSource.Paging"/>): the rows next to each other on a page are a slice of a longer
+    /// list. Nothing changed.
+    /// </summary>
+    NotSupportedPaged,
 }

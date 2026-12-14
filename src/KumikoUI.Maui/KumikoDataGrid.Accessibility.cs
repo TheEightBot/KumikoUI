@@ -147,9 +147,10 @@ public partial class KumikoDataGrid
                 Announce(KumikoAnnouncements.RowDetailsToggle(_dataSource.Strings, _dataSource.RowDetails.IsExpanded(item)));
             return;
         }
+        _announcedRowLoading = !_dataSource.IsRowLoaded(cell.Row); // #360
         Announce(KumikoAnnouncements.WithSelectedCells(
             KumikoAnnouncements.CurrentCell(_dataSource.Strings, column, DisplayColumnIndex(cell.Column), cell.Row,
-                _dataSource.GetCellAnnouncementText(cell.Row, column),
+                KumikoAnnouncements.CellText(_dataSource, cell.Row, column),
                 _editSession.IsLockedByResolver(_dataSource, cell.Row, column)),
             _selection));
     }

@@ -18,25 +18,26 @@ public partial class KumikoSource
         VerifyAccess();
         EnsureView();
         allItems = null;
-        if (rows == KumikoExportRows.All)
+        if (rows == KumikoExportRows.All || IsVirtualActive) // with a virtual source, the rows loaded so far (#360)
         {
             allItems = ReadItems; // the view's copy while other threads may change the collection (#410)
             return null;
         }
 
         var live = _view;
-        if (rows == KumikoExportRows.Visible || live.FlatView == null) return live;
+        if (rows == KumikoExportRows.Visible || live.FlatView == null && live.AllIndices == null) return live;
 
         if (live.Tree != null) return CaptureTreeExportView(live);
 
+        // Under client paging (#345) the live view holds one page, and an export of the filtered rows covers all pages.
         // Grouping is active. The flat view hides the rows of collapsed groups, so use it only when nothing is
         // collapsed and the layout keeps the groups.
-        if (layout != KumikoExportGroupLayout.None && live.Groups.All(g => g.IsExpanded)) return live;
+        if (live.AllIndices == null && layout != KumikoExportGroupLayout.None && live.Groups.All(g => g.IsExpanded)) return live;
 
         var items = ReadItems; // the view's copy while other threads may change the collection (#410)
         return ViewBuilder.Build(
             CaptureBuildSettings(items, itemsAreCopy: !ReferenceEquals(items, _sourceItems), forWorker: false,
-                forceExpanded: true, noGroups: layout == KumikoExportGroupLayout.None),
+                forceExpanded: true, noGroups: layout == KumikoExportGroupLayout.None, noPaging: true),
             reuse: null, CancellationToken.None);
     }
 }

@@ -133,7 +133,7 @@ public partial class KumikoSource
     /// <summary>Whether a rebuild requested now runs in the background.</summary>
     private bool UseBackgroundRebuild() =>
         !_forceSyncRebuild && BackgroundRebuildsEnabled && RebuildItemCount >= _backgroundRebuildThreshold &&
-        !IsRemoteActive; // a remote result is a window of rows, built synchronously (#359)
+        !IsVirtualActive && !IsRemoteActive; // a remote result is a window of rows, built synchronously (#359)
 
     /// <summary>Request a background rebuild: one start is posted per turn of the source's thread.</summary>
     private void ScheduleBackgroundRebuild()
@@ -247,6 +247,7 @@ public partial class KumikoSource
 
         ViewUpdated?.Invoke(this, EventArgs.Empty);
         NotifyPendingChanged();
+        if (_updateDepth == 0) _paging?.Notify();
 
         if (_bgRequested)
         {
@@ -345,6 +346,7 @@ public partial class KumikoSource
             var newRowKeys = GetRowKeys();
             RaiseStructural(newRowKeys, KumikoViewChangedEventArgs.Rebuild(_rowKeys!, newRowKeys));
         }
+        _paging?.Notify();
     }
 
     /// <summary>
@@ -395,7 +397,7 @@ public partial class KumikoSource
                 _bgRequested = true;
                 break;
             }
-            if (_view.TableAggregates.Count > 0)
+            if (_view.TableAggregates.Count > 0 || _view.PageAggregates.Count > 0)
                 UpdateTableSummaries(item, property);
         }
         changes.Clear();

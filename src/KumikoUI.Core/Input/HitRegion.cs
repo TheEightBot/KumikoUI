@@ -99,5 +99,7 @@ public enum HitRegion
     /// </summary>
     RowDetails,
     /// <summary>The bottom edge of a data row, where a drag resizes it (<see cref="Models.KumikoStyle.AllowRowResize"/>, #403).</summary>
-    RowResizeGrip
+    RowResizeGrip,
+    /// <summary>The pager, the bar below the rows while paging is on (#345).</summary>
+    Pager
 }

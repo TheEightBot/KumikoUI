@@ -74,6 +74,18 @@
             Route="RemoteDataPage" />
 
         <ShellContent
+            Title="Paging"
+            Icon="icon_data.png"
+            ContentTemplate="{DataTemplate local:PagingPage}"
+            Route="PagingPage" />
+
+        <ShellContent
+            Title="Data Virtualization"
+            Icon="icon_data.png"
+            ContentTemplate="{DataTemplate local:VirtualDataPage}"
+            Route="VirtualDataPage" />
+
+        <ShellContent
             Title="Empty View"
             Icon="icon_grid.png"
             ContentTemplate="{DataTemplate local:EmptyViewPage}"

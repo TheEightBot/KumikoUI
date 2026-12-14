@@ -44,8 +44,9 @@ public sealed partial class KumikoRenderer
 
             // Resolve conditional row style
             object dataItem = dataSource.GetItem(row);
-            KumikoRowStyle? dynamicRowStyle = style.RowStyleResolver?.Invoke(dataItem);
-            dynamicRowStyle = ApplyRowRules(dynamicRowStyle, row, dataItem, dataSource); // #369
+            bool isLoaded = dataSource.IsRowLoaded(row); // #360: a row to be loaded has no item to style or show
+            KumikoRowStyle? dynamicRowStyle = isLoaded ? style.RowStyleResolver?.Invoke(dataItem) : null;
+            if (isLoaded) dynamicRowStyle = ApplyRowRules(dynamicRowStyle, row, dataItem, dataSource); // #369
 
             bool isSelected = selection.DrawsRowSelected(row);
             bool isFocused = hasCurrentRow && row == currentRow;
@@ -75,8 +76,11 @@ public sealed partial class KumikoRenderer
             if (row == _fadeRow && (isSelected || isFocused))
                 FadeInHighlight(ctx, rowRect, unselectedPaint);
 
-            DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rows.GetCellHeight(row, style), dataItem, dynamicRowStyle, scroll, style,
-                isSelected, editSession);
+            if (!isLoaded)
+                DrawPlaceholderCells(ctx, visibleCols, row, rowY, rowHeight, scroll, style);
+            else
+                DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rows.GetCellHeight(row, style), dataItem, dynamicRowStyle, scroll, style,
+                    isSelected, editSession);
             QueueRowBorder(dynamicRowStyle, visibleCols, scroll, freezeMode, rowY, rowHeight); // #400
 
             // The row fill covers the grid lines drawn before it, so a fixed row gets its own

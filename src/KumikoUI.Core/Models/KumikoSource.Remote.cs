@@ -55,7 +55,8 @@ public partial class KumikoSource
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// The source filters on the server and a filter predicate (<see cref="SetFilter"/>) is set, or it groups on the server
-    /// and a group description has a <see cref="GroupDescription.KeySelector"/>: neither can be sent.
+    /// and a group description has a <see cref="GroupDescription.KeySelector"/>: neither can be sent. Or a
+    /// <see cref="VirtualSource"/> is set.
     /// </exception>
     public IKumikoRemoteSource? RemoteSource
     {
@@ -67,6 +68,7 @@ public partial class KumikoSource
             if (value != null)
             {
                 if (_tree != null) throw new InvalidOperationException(TreeRemoteMessage);
+                if (IsVirtualActive) throw new InvalidOperationException(ExclusiveVirtualMessage);
                 var caps = value.Capabilities;
                 if (caps.HasFlag(KumikoRemoteCapabilities.Filter) && _filterPredicate != null)
                     throw new InvalidOperationException(PredicateRemoteMessage);
@@ -159,5 +161,6 @@ public partial class KumikoSource
         if (changes == KumikoQueryChanges.None || _disposed) return;
         QueryChanged?.Invoke(this, new KumikoQueryChangedEventArgs(GetQuery(), changes));
         _remote?.OnQueryChanged();
+        if ((changes & (KumikoQueryChanges.Sort | KumikoQueryChanges.Filter)) != 0) _virtual?.OnQueryChanged(); // #360
     }
 }

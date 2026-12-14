@@ -147,7 +147,13 @@ public sealed class KumikoRemoteView
         if (start == _windowStart && size == _windowSize) return;
         _windowStart = start;
         _windowSize = size;
-        if (IsActive) Schedule(KumikoRemoteRequestReason.WindowChanged);
+        if (IsActive && !_owner.IsPagingActive) Schedule(KumikoRemoteRequestReason.WindowChanged);
+    }
+
+    /// <summary>The pager's page or page size changed (server paging, #345): request that page.</summary>
+    internal void OnPageChanged()
+    {
+        if (IsActive && !_disposed) Schedule(KumikoRemoteRequestReason.WindowChanged);
     }
 
     /// <summary>
@@ -208,7 +214,10 @@ public sealed class KumikoRemoteView
     internal bool ServerFilters => IsActive && Capabilities.HasFlag(KumikoRemoteCapabilities.Filter);
 
     /// <summary>Whether the server groups (so the group headers come from it).</summary>
-    internal bool ServerGroups => IsActive && Capabilities.HasFlag(KumikoRemoteCapabilities.Group);
+    internal bool ServerGroups => CanGroupOnServer && !_owner.IsPagingActive;
+
+    /// <summary>Whether the source groups, also while paging keeps it from doing so (a page is grouped locally, #345).</summary>
+    internal bool CanGroupOnServer => IsActive && Capabilities.HasFlag(KumikoRemoteCapabilities.Group);
 
     /// <summary>Whether the server computes the summaries.</summary>
     internal bool ServerSummaries => IsActive && Capabilities.HasFlag(KumikoRemoteCapabilities.Summaries);
@@ -235,6 +244,7 @@ public sealed class KumikoRemoteView
         _windowStart = 0;
         bool wasActive = _source != null;
         _source = source;
+        _owner.PagingOrNull?.OnItemsReset(); // the first page of the new source (#345)
 
         if (source == null)
         {
@@ -265,7 +275,7 @@ public sealed class KumikoRemoteView
     internal void OnViewRebuilt()
     {
         // A scheduled query replaces the groups anyway; their rows load after its result.
-        if (_groups == null || _disposed || !IsActive || _scheduled) return;
+        if (_groups == null || _disposed || !IsActive || _scheduled || !ServerGroups) return;
         if (_loadingGroups)
         {
             _recheckGroups = true;
@@ -361,11 +371,12 @@ public sealed class KumikoRemoteView
         CancelRequests();
         var caps = source.Capabilities;
         var query = _owner.GetQuery();
-        bool grouped = caps.HasFlag(KumikoRemoteCapabilities.Group) && query.Groups.Count > 0;
+        var pager = _owner.IsPagingActive ? _owner.Paging : null; // the pager decides the window (#345)
+        bool grouped = ServerGroups && query.Groups.Count > 0;
         var request = new KumikoRemoteRequest(
             query,
-            grouped ? 0 : _windowStart,
-            _windowSize,
+            grouped ? 0 : pager != null ? PageStart(pager) : _windowStart,
+            pager?.PageSize ?? _windowSize,
             groupPath: null,
             summaries: caps.HasFlag(KumikoRemoteCapabilities.Summaries)
                 ? _owner.RemoteSummaryDescriptions(table: true, groups: grouped)
@@ -379,6 +390,10 @@ public sealed class KumikoRemoteView
     }
 
     /// <summary>Send the request for one expanded server group's rows or child groups.</summary>
+    /// <summary>The first row of the pager's page (a page number past the range of rows asks for the last possible row).</summary>
+    private static int PageStart(KumikoPager pager) =>
+        (int)Math.Min(int.MaxValue - pager.PageSize, (long)pager.PageIndex * pager.PageSize);
+
     private void StartGroup(RemoteGroupNode node)
     {
         if (_source is not { } source || node.State is RemoteLoadState.Loading or RemoteLoadState.Loaded) return;
@@ -438,6 +453,14 @@ public sealed class KumikoRemoteView
 
         if (node == null)
         {
+            if (_owner.IsPagingActive &&
+                !_owner.Paging.OnPageLoaded(request.Skip, request.Take, result.Items.Count, result.TotalCount))
+            {
+                // The query has fewer rows than when the page was asked for: load its last page instead (#345).
+                TotalCount = result.TotalCount;
+                Schedule(KumikoRemoteRequestReason.WindowChanged);
+                return;
+            }
             TotalCount = result.TotalCount;
             Summaries = ServerSummaries ? result.Summaries : null;
             if (request.ReturnsGroups && result.Groups != null)
@@ -485,6 +508,11 @@ public sealed class KumikoRemoteView
         QueryFailed?.Invoke(this, args);
         if (generation != _generation) return;
         ErrorText = args.ErrorText;
+        if (node == null && _owner.PagingOrNull is { } pager)
+        {
+            ErrorText = pager.OnPageFailed(error, ErrorText);
+            if (generation != _generation) return;
+        }
         NotifyIfSettled();
     }
 
@@ -576,6 +604,7 @@ public sealed class KumikoRemoteView
         if (!force && state == _reportedState) return;
         _reportedState = state;
         StateChanged?.Invoke(this, EventArgs.Empty);
+        _owner.PagingOrNull?.Notify();
     }
 
     private void CompleteIdle()

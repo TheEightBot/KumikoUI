@@ -268,8 +268,12 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
     private void LoadUniqueValues()
     {
         // The distinct values, as the app's FilterValuesLoading handler left them (#353)
-        var values = _dataSource.GetFilterValues(_column);
+        ShowValues(LoadValues()); // DrawnFilterPopup.Remote.cs
+        _valuesShown = true;
+    }
 
+    private void ShowValues(IReadOnlyList<KumikoFilterValue> values)
+    {
         // Determine which values are currently selected
         var currentFilter = _column.ActiveFilter;
         // Under the source's text rules, like the filter itself: "oslo" checks "Oslo" when case is ignored.
@@ -348,6 +352,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
             h += SeparatorMargin;
             h += ButtonRowHeight;         // Select All / Deselect All
             h += ListViewHeight;          // Checkbox list
+            h += ValuesNoteHeight;        // "Showing values on this page" (#345)
         }
         else
         {
@@ -399,7 +404,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
             y += ButtonRowHeight;
 
             list = new KumikoRect(x, y, width, ListViewHeight);
-            y += list.Height + SeparatorMargin;
+            y += list.Height + ValuesNoteHeight + SeparatorMargin;
         }
         else
         {
@@ -448,6 +453,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
             DrawSearchBox(ctx, layout.Search);
             DrawSelectAllRow(ctx, layout);
             DrawCheckboxList(ctx, layout.List);
+            DrawValuesNote(ctx, layout.List);
         }
         else
         {
@@ -1082,6 +1088,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
 
     private void ApplyFilter()
     {
+        if (_loadingValues && _mode == KumikoFilterPopupMode.Values) return; // there is nothing to choose from yet
         _search.CommitComposition();
         _texts[0].CommitComposition();
         _texts[1].CommitComposition();

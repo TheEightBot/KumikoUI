@@ -82,6 +82,8 @@ public sealed partial class KumikoGridEngine : IKumikoControlEngine
         source.IsNewRowLocked = editSession.IsReadOnly; // a read-only grid hides the new-item row (#348)
         editSession.IsReadOnlyChanged += () => source.IsNewRowLocked = editSession.IsReadOnly;
 
+        InitializePaging(); // KumikoGridEngine.Paging.cs
+
         // Cached once, so attaching and detaching allocate no delegates
         _onRedraw = (_, _) => _host?.InvalidateFrame();
         _onKeyboardFocus = (_, _) => _host?.RequestKeyboardFocus();

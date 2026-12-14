@@ -349,6 +349,7 @@ public static class KumikoScroller
     /// <param name="style">Row, header, summary and drag handle sizes.</param>
     public static void RefreshContentExtents(ScrollState scroll, KumikoSource source, KumikoStyle style)
     {
+        PagerLayout.Apply(scroll, source, style);
         scroll.ContentHeight = KumikoGridGeometry.GetContentHeight(style, source);
 
         var (leftHandle, rightHandle) = GetHandleWidths(style);

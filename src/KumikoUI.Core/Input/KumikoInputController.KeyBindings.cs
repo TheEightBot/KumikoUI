@@ -269,6 +269,10 @@ public sealed partial class KumikoInputController
                     Redraw();
                     e.Handled = true;
                 }
+                else if (command == KumikoKeyCommand.NextTabStop)
+                {
+                    TryFocusPager(e, dataSource); // #345
+                }
                 break;
             case KumikoKeyCommand.ToggleSelection:
                 // Toggles the box of a selection column's cell (Shift a range); the current Boolean cell; on any other

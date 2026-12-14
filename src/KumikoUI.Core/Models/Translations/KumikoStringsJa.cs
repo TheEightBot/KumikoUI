@@ -245,5 +245,25 @@ internal static class KumikoStringsJa
         AnnounceCellCleared = "セルをクリアしました",
         RowMenuCut = "切り取り",
         RowMenuClear = "内容をクリア",
+
+        // #345 paging
+        PagerLabel = "ページ移動",
+        PagerFirst = "最初のページ",
+        PagerPrevious = "前のページ",
+        PagerNext = "次のページ",
+        PagerLast = "最後のページ",
+        PagerPage = "{0} ページ",
+        PagerPageOf = "{0} / {1} ページ",
+        PagerRows = "{0}～{1} / {2} 件",
+        PagerRowsUnknownTotal = "{0}～{1}",
+        PagerPageSize = "ページあたりの行数",
+        PagerLoadFailed = "ページを読み込めませんでした。",
+        PagerRetry = "再試行",
+        FilterPageValuesOnly = "このページの値のみ表示",
+        RowLoading = "読み込み中",
+        AnnounceLoading = "読み込み中",
+        FilterLoadedValuesOnly = "読み込み済みの行の値のみ表示",
+        AnnouncePageChanged = "{1} ページ中 {0} ページ目、{2}～{3} 行。",
+        AnnouncePageChangedUnknownTotal = "{0} ページ目、{1}～{2} 行。",
     };
 }

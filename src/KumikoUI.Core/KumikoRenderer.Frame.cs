@@ -199,6 +199,7 @@ public sealed partial class KumikoRenderer
             // the header band is drawn after it with only the pane clip.
             DrawPaneRows(ctx, dataSource, cols, f.FirstRow, f.LastRow, scroll, selection, style, pane, f.FrozenWidth,
                 editSession, f.TopSummaryHeight, f.FrozenRowCount, f.DataClip, rightLeft, rightWidth);
+            DrawFirstLoadSkeleton(ctx, f, dataSource, cols, scroll, style); // in place of the rows (#390)
             PaintHeaderBand(ctx, f, pane, cols, dataSource, scroll, style, rightLeft, rightWidth);
 
             if (f.FrozenRowCount > 0)
@@ -332,6 +333,7 @@ public sealed partial class KumikoRenderer
         DrawEmptyView(ctx, dataSource, style, new KumikoRect(0, f.DataAreaTop + newRow, scroll.ViewportWidth,
             f.DataClipHeight - newRow)); // #326
         DrawBusyIndicator(ctx, style, scroll.ViewportWidth, f.DataAreaTop, f.DataClipBottom); // KumikoRenderer.Busy.cs (#327)
+        DrawPageLoading(ctx, dataSource, style, scroll.ViewportWidth, f.DataAreaTop, f.DataClipBottom); // #345
     }
 
     /// <summary>The drag ghosts: a dragged (or settling) column header and a dragged row.</summary>

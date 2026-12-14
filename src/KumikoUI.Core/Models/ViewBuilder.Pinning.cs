@@ -55,7 +55,7 @@ internal sealed partial class ViewBuilder
     private List<int>? _topSelected, _bottomSelected;
     private List<int>? _pinnedPassing; // the pinned rows that pass the filters: the ones table summaries cover
     private bool _pinnedFailing;       // some pinned row is shown although it fails the filters
-    private bool HasPinnedRows => _topListed != null;
+    private bool HasPinnedRows => _topListed != null || _view.PageTopPins != null;
 
     /// <summary>
     /// Takes the item at source index <paramref name="index"/> out of the body when it is pinned. Returns false for an
@@ -83,6 +83,18 @@ internal sealed partial class ViewBuilder
         return true;
     }
 
+    /// <summary>
+    /// The pinned rows of both ends. While paging (#345) the view keeps them: they are on every page, and another page of
+    /// the same view is shown without filtering again.
+    /// </summary>
+    private (int[] Top, int[] Bottom) PinnedRows()
+    {
+        if (_view.PageTopPins is { } top) return (top, _view.PageBottomPins!);
+        var rows = (Top: PinnedRows(_topListed!, _topSelected!), Bottom: PinnedRows(_bottomListed!, _bottomSelected!));
+        if (_view.AllIndices != null) (_view.PageTopPins, _view.PageBottomPins) = rows;
+        return rows;
+    }
+
     /// <summary>The pinned rows of one end in row order: the listed ones in list order, then the selector's.</summary>
     private int[] PinnedRows(List<(int Order, int Source)> listed, List<int> selected)
     {
@@ -100,7 +112,7 @@ internal sealed partial class ViewBuilder
         if (!HasPinnedRows) return;
         var indices = _view.ViewIndices;
         KeepSummaryRows(grouped: false);
-        int[] top = PinnedRows(_topListed!, _topSelected!), bottom = PinnedRows(_bottomListed!, _bottomSelected!);
+        var (top, bottom) = PinnedRows();
         indices.InsertRange(0, top);
         indices.AddRange(bottom);
         _view.PinnedTopRows = top.Length;
@@ -122,7 +134,7 @@ internal sealed partial class ViewBuilder
         }
 
         var flat = view.FlatViewBuffer;
-        int[] top = PinnedRows(_topListed!, _topSelected!), bottom = PinnedRows(_bottomListed!, _bottomSelected!);
+        var (top, bottom) = PinnedRows();
         foreach (int source in top) flat.Add(FlatViewRow.Data(source));
         emitGroups();
         foreach (int source in bottom) flat.Add(FlatViewRow.Data(source));
@@ -140,13 +152,15 @@ internal sealed partial class ViewBuilder
 
     /// <summary>
     /// Records what the table summaries cover when it is not exactly the view's indices: the body and the pinned rows
-    /// that pass the filters. A pinned row shown only because filters skip it does not count.
+    /// that pass the filters, on every page. A pinned row shown only because filters skip it does not count.
     /// </summary>
     private void KeepSummaryRows(bool grouped)
     {
-        if (!grouped && !_pinnedFailing) return;
-        var rows = new List<int>(_view.ViewIndices.Count + _pinnedPassing!.Count);
-        rows.AddRange(_view.ViewIndices);
+        if (_topListed == null) return; // another page of the same view
+        if (!grouped && !_pinnedFailing && _view.AllIndices == null) return;
+        var body = _view.AllIndices ?? _view.ViewIndices;
+        var rows = new List<int>(body.Count + _pinnedPassing!.Count);
+        rows.AddRange(body);
         rows.AddRange(_pinnedPassing);
         _view.SummaryIndices = rows;
     }

@@ -90,7 +90,11 @@ public partial class KumikoSource
     {
         _searchResults = null;
         InvalidateFilterSummary();
-        if (rebuild) RequestRebuild();
+        if (rebuild)
+        {
+            _paging?.OnQueryChanging(serverQuery: false);
+            RequestRebuild();
+        }
         else NotifyRedraw();
         SearchChanged?.Invoke(this, EventArgs.Empty);
     }

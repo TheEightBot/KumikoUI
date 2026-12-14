@@ -19,7 +19,12 @@ public partial class KumikoSource : IHierarchyHost
         "level of the data, or show the items in a data grid.";
 
     internal const string TreeRemoteMessage =
-        "A remote source cannot supply the rows of a hierarchy: the tree needs its items. Clear RemoteSource, or bind the items.";
+        "A remote or virtual source cannot supply the rows of a hierarchy: the tree needs its items. Clear RemoteSource and " +
+        "VirtualSource, or bind the items.";
+
+    /// <summary>The message of the exception for pages of a hierarchy (#345).</summary>
+    internal const string TreePagingMessage =
+        "The rows of a hierarchy cannot be shown in pages: a page would separate nodes from their parents. Set Paging.PageSize to 0.";
 
     private KumikoHierarchySource? _tree;
     private bool _treeAdopted;          // the published view was built from _tree
@@ -49,7 +54,7 @@ public partial class KumikoSource : IHierarchyHost
     /// How the parent-child relations are read, or null (the default) for flat rows. Setting it shows the items of
     /// <see cref="SetItems"/> again under the new relations, and forgets what was expanded.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The source is grouped, or has a <see cref="RemoteSource"/>.</exception>
+    /// <exception cref="InvalidOperationException">The source is grouped, has a <see cref="RemoteSource"/> or a <see cref="VirtualSource"/>, or shows pages.</exception>
     internal KumikoHierarchyBinding? HierarchyBinding
     {
         get => _tree?.Binding;
@@ -60,7 +65,8 @@ public partial class KumikoSource : IHierarchyHost
             if (value != null)
             {
                 if (_groupDescriptions.Count > 0) throw new InvalidOperationException(TreeGroupMessage);
-                if (IsRemoteActive) throw new InvalidOperationException(TreeRemoteMessage);
+                if (IsRemoteActive || IsVirtualActive) throw new InvalidOperationException(TreeRemoteMessage);
+                if (IsPagingActive) throw new InvalidOperationException(TreePagingMessage);
             }
 
             CancelBackgroundRebuild(); // a build of the old shape must not be published

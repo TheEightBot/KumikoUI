@@ -46,7 +46,8 @@ public sealed partial class KumikoStyle
     /// (<see cref="KumikoThemeTokens.SurfaceVariant"/>), <see cref="CellTextColor"/> (<see cref="KumikoThemeTokens.Text"/>),
     /// <see cref="EmptyViewTextColor"/> (<see cref="KumikoThemeTokens.TextSecondary"/>), <see cref="AccentColor"/>,
     /// <see cref="GridLineColor"/> and <see cref="GridLineWidth"/> (<see cref="KumikoThemeTokens.Border"/>,
-    /// <see cref="KumikoThemeTokens.BorderWidth"/>), <see cref="SelectionColor"/>, <see cref="CurrentCellBorderColor"/>
+    /// <see cref="KumikoThemeTokens.BorderWidth"/>), <see cref="PlaceholderRowColor"/>, <see cref="SkeletonColor"/> and
+    /// <see cref="SkeletonHighlightColor"/> (from the border color), <see cref="SelectionColor"/>, <see cref="CurrentCellBorderColor"/>
     /// and <see cref="CurrentCellBorderWidth"/> (<see cref="KumikoThemeTokens.Focus"/>,
     /// <see cref="KumikoThemeTokens.FocusWidth"/>), <see cref="LoadMoreErrorTextColor"/>
     /// (<see cref="KumikoThemeTokens.Error"/>), <see cref="CellPadding"/>, <see cref="CellFont"/> and
@@ -76,6 +77,8 @@ public sealed partial class KumikoStyle
         CurrentCellBorderColor = tokens.Focus;
         CurrentCellBorderWidth = tokens.FocusWidth;
         LoadMoreErrorTextColor = tokens.Error;
+        PlaceholderRowColor = SkeletonColor = tokens.Border;
+        SkeletonHighlightColor = Mix(tokens.Border, tokens.Surface, 1, 2);
         CellPadding = tokens.Padding;
         CellFont = tokens.Font;
         HeaderFont = tokens.HeadingFont;

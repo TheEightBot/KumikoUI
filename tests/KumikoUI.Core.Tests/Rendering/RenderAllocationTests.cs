@@ -208,6 +208,23 @@ public class RenderAllocationTests
         Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
 
+    [Theory]
+    [InlineData(800f)]
+    [InlineData(400f)]
+    public void SteadyState_Pager_AllocatesNothing(float width)
+    {
+        // The pager below the rows (#345), wide and compact, on a middle page; then with the keyboard on it.
+        var grid = CreateGrid(featured: false);
+        grid.Scroll.ViewportWidth = width;
+        grid.Source.SetItems(Enumerable.Range(0, 1000).Select(i => new Row { Name = $"R{i}" }).ToList());
+        grid.Source.Paging.PageSize = 25;
+        grid.Source.Paging.GoToPage(20);
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+
+        grid.Source.Paging.Component.IsFocused = true;
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
     [Fact]
     public void SteadyState_ResizedRows_AllocateNothing()
     {
@@ -217,6 +234,75 @@ public class RenderAllocationTests
         grid.Source.SetRowHeight(grid.Source.GetItem(3), 25);
 
         Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_LoadingPage_AllocatesNothing()
+    {
+        var grid = CreateGrid(featured: false);
+        grid.Source.Remote.Scheduler = static (callback, state) => callback(state);
+        grid.Source.Paging.PageSize = 25;
+        grid.Source.RemoteSource = new KumikoRemoteSource(KumikoRemoteCapabilities.TotalCount,
+            (_, _) => new TaskCompletionSource<KumikoRemoteResult>().Task);
+        Assert.True(grid.Source.Paging.IsLoading);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    private sealed class SilentVirtualSource : IKumikoVirtualSource
+    {
+        public Task<int> GetCountAsync(KumikoQuery query, CancellationToken cancellationToken) => Task.FromResult(2_000_000);
+
+        // Rows up to 1000 load, the others never do
+        public Task<IReadOnlyList<object>> GetRangeAsync(int start, int count, KumikoQuery query, CancellationToken cancellationToken) =>
+            start >= 1000
+                ? new TaskCompletionSource<IReadOnlyList<object>>().Task
+                : Task.FromResult<IReadOnlyList<object>>(Enumerable.Range(start, count).Select(i => new Row { Name = $"R{i}" }).ToArray());
+    }
+
+    [Fact]
+    public void SteadyState_VirtualRows_AllocateNothing()
+    {
+        // Rows of a virtual source (#360): placeholders on screen, loaded rows, and both.
+        SynchronizationContext.SetSynchronizationContext(null);
+        var grid = CreateGrid(featured: false);
+        grid.Source.VirtualSource = new SilentVirtualSource();
+        grid.Source.FrozenRowCount = 1;
+        MeasureSteadyState(grid.Render);
+        Assert.True(grid.Source.IsRowLoaded(1));
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+
+        foreach (int row in new[] { 997, 50_000 })
+        {
+            grid.Scroll.OffsetY = row * grid.Style.RowHeight;
+            Assert.Equal(0, MeasureSteadyState(grid.Render));
+            Assert.False(grid.Source.IsRowLoaded(row + 5));
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SteadyState_SkeletonRows_AllocateNothing(bool firstLoad)
+    {
+        // Pulsing skeletons (#390): instead of every row during the first load, and of a virtual source's unloaded rows.
+        SynchronizationContext.SetSynchronizationContext(null);
+        var grid = CreateGrid(featured: false);
+        grid.Source.ShowSkeletonRows = true;
+        grid.Source.IsLoading = true;
+        if (firstLoad) grid.Source.SetItems(Array.Empty<object>());
+        else grid.Source.VirtualSource = new SilentVirtualSource();
+        long clock = 0;
+        grid.Renderer.BusyClock = () => clock;
+        void Frame(IDrawingContext ctx)
+        {
+            clock += 100;
+            grid.Render(ctx);
+        }
+        MeasureSteadyState(Frame);
+        if (!firstLoad) grid.Scroll.OffsetY = 50_000 * grid.Style.RowHeight;
+        Assert.Equal(0, MeasureSteadyState(Frame));
+        Assert.True(grid.Renderer.IsSkeletonAnimating);
     }
 
     private sealed class BadgeGroupHeaderRenderer : IGroupHeaderRenderer

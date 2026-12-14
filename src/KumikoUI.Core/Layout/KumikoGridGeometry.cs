@@ -11,7 +11,8 @@ namespace KumikoUI.Core.Layout;
 /// (#356); the last two kinds stay at the bottom of the data area while the scrolling rows reach below them.
 /// After the last row, scrolling with the rows: the load-more row (#318), the new-item row (when it is at the bottom),
 /// the bottom summary rows (unless pinned). Fixed at the bottom of the viewport: the pinned bottom summary rows, then the
-/// filter panel (#374). A value type that reads only counts and style heights: computing it is cheap and allocates nothing.
+/// filter panel (#374). Below the viewport, at the bottom of the surface: the pager (#345), which <see cref="PagerLayout"/>
+/// takes off <see cref="ScrollState.ViewportHeight"/> before anything is laid out. A value type that reads only counts and style heights: computing it is cheap and allocates nothing.
 /// </summary>
 /// <remarks>
 /// The header and summary edges are measured from the bottom of the grouping panel, the coordinate space the renderer
@@ -57,6 +58,10 @@ internal readonly struct KumikoGridGeometry
         KumikoFilterPanelVisibility.WhenFiltered when source is { IsFiltered: true } => Math.Max(0f, style.FilterPanelHeight),
         _ => 0f,
     };
+
+    /// <summary>Height of the pager at the bottom of the surface (#345): 0 while paging is off or the app shows its own pager.</summary>
+    public static float PagerHeight(KumikoStyle style, KumikoSource? source) =>
+        source?.PagingOrNull is { IsActive: true, Position: Data.KumikoPagerPosition.Bottom } ? Math.Max(0f, style.PagerHeight) : 0f;
 
     /// <summary>Height of everything fixed below the rows: the pinned bottom summary rows and, under them, the filter panel.</summary>
     public static float PinnedBottomHeight(KumikoStyle style, KumikoSource? source) =>

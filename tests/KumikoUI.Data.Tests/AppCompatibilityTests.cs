@@ -80,6 +80,7 @@ public class AppCompatibilityTests
         HitRegion.RowDetailsToggle => "RowDetailsToggle",
         HitRegion.RowDetails => "RowDetails",
         HitRegion.RowResizeGrip => "RowResizeGrip",
+        HitRegion.Pager => "Pager",
         _ => throw new ArgumentOutOfRangeException(nameof(region), region, "a new HitRegion: name it here"),
     };
 }

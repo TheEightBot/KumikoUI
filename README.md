@@ -65,6 +65,8 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 - [Incremental Loading](#incremental-loading)
 - [Remote Data](#remote-data)
 - [Tree Grid](#tree-grid-experimental)
+- [Paging](#paging)
+- [Data Virtualization](#data-virtualization)
 - [Empty View](#empty-view)
 - [Performance](#performance)
 - [Live Data](#live-data)
@@ -2290,6 +2292,8 @@ The keys are handled in `KumikoUI.Core`, the same way on every host. Which keys 
 | Right, Left in a `KumikoTreeGrid` | In the expander column, Right expands a collapsed row and Left collapses an expanded one; otherwise they move one cell. Left in the first cell of a row moves to the parent row | As above |
 | Home / End | First / last cell in the row; with Ctrl, first / last cell in the grid | Caret to the start / end |
 | Page Up / Page Down | Move one page of rows | Commit and move |
+| Ctrl+Page Up / Ctrl+Page Down | Previous or next page, with [paging](#paging) | Commit and change the page |
+| Alt+Home / Alt+End | First or last page, with [paging](#paging) | Commit and change the page |
 | Tab / Shift+Tab | Next / previous tab stop, opening its editor when the column's triggers allow; past the last (first) one, the key is left to the page so focus moves on | Commit and move to the next / previous tab stop |
 | Ctrl/Cmd+Enter | Commit the [row edit](#editing-a-row-as-a-whole) that is open (`RowEditMode="Row"`) | Commit the cell and the row, staying on the cell (`RowEditMode="Row"`) |
 | Enter | Run the first action button of an action cell, toggle a Boolean cell, toggle a group header, or open the editor (`F2Key` trigger); otherwise left to the page | Commit and move down (and keep editing when `DismissKeyboardOnEnter` is false) |
@@ -2848,6 +2852,13 @@ Every settable member of `KumikoStyle` (`KumikoUI.Core.Models`), with its value 
 | `BusyIndicatorKind` | `KumikoBusyIndicatorKind` | `Bar` | `Bar`, a thin indeterminate bar under the header, or `Overlay`, a scrim over the rows with a spinner (see [Busy indicator](#busy-indicator)) |
 | `BusyIndicatorColor` | `KumikoColor` | 0, 120, 215 | The bar's sweep and the spinner (lighter blue on Dark, yellow on HighContrast) |
 | `BusyOverlayColor` | `KumikoColor` | 255, 255, 255, 160 | The `Overlay` scrim (dark on Dark and HighContrast); the bar ignores it |
+
+| Skeleton rows | Type | Light | Meaning |
+|---|---|---|---|
+| `SkeletonColor` | `KumikoColor` | 220, 220, 220 | The bars of [skeleton rows](#skeleton-rows) (the theme's border color) |
+| `SkeletonHighlightColor` | `KumikoColor` | 237, 237, 237 | What they pulse to (halfway to the background) |
+| `SkeletonCornerRadius` | `float` | 4 | Their corner radius |
+| `PlaceholderRowColor` | `KumikoColor` | 220, 220, 220 | The plain bars of unloaded [virtual rows](#data-virtualization) while skeleton rows are off |
 
 | Icons | Type | Light | Meaning |
 |---|---|---|---|
@@ -3598,8 +3609,8 @@ How it behaves:
 - **Failures keep the rows.** A failed request leaves the rows on screen, sets `RemoteState` to `Failed` and raises
   `RemoteQueryFailed`; `ReloadRemoteAsync()` sends the query again (a retry, or after the data changed on the server).
 - **The window.** `RemoteWindowSize` (default 200) is how many rows a request asks for. `DataSource.Remote.SetWindow(start, size)`
-  moves it, for a pager of your own; a query change goes back to the first row. `DataSource.Remote.TotalCount` is the
-  server's row count.
+  moves it; a query change goes back to the first row. `DataSource.Remote.TotalCount` is the
+  server's row count. For pages with a pager, set `PageSize` ([Paging](#paging)), which replaces the window.
 - **What runs where.** `Capabilities` says what the server does. The parts it does not do are done by the grid over the
   rows it received: a source with no capability still shows sorted, filtered and grouped rows, of the window only.
   With `Filter`, a filter predicate (`DataSource.SetFilter`) cannot be sent, so setting one throws; with `Group`, so
@@ -3648,10 +3659,10 @@ kumiko.RemoteSource = new KumikoRemoteSource(
 
 A filter's value list shows the values of the loaded rows; a source that also implements
 `IKumikoDistinctValuesSource` (or a `KumikoRemoteSource` given a distinct-values delegate) can list every value on the
-server through `DataSource.Remote.GetDistinctValuesAsync(column)`. The grid announces "Loading rows.", the row count and
+server: the filter popup asks for it, and `DataSource.Remote.GetDistinctValuesAsync(column)` returns it. The grid announces "Loading rows.", the row count and
 failures to screen readers (`KumikoStrings.AnnounceRemoteLoading`, `AnnounceRemoteLoaded`, `RemoteLoadFailed`,
-`AnnounceRemoteLoadFailed`). Rows on demand for very large tables, with placeholder rows while a window loads, build on
-this contract and are not part of it yet.
+`AnnounceRemoteLoadFailed`). To scroll through a very large table with rows on demand, use the same source as a
+[virtual source](#data-virtualization).
 
 | Member | Default | Meaning |
 |---|---|---|
@@ -3741,6 +3752,145 @@ tree.LayoutStateKey = "Folders";
 A tree is never grouped: it has no grouping properties, and adding a group to its `DataSource` throws an `InvalidOperationException`. To group the roots, make the group the root level of the data. Rows are not dragged, deleted or loaded from a remote source through the control; change the collections instead.
 
 The API is experimental and can change in a minor release. Using it reports `KUMIKOEXP002` until the project suppresses it; see [Experimental API](docs/VERSIONING.md#experimental-api).
+
+## Paging
+
+Set `PageSize` to show the rows one page at a time, with a pager drawn below them. It works on local items and on a
+server's:
+
+```csharp
+kumiko.PageSize = 50;
+```
+
+- **Local items.** The filter and the sort run over every item, then the grid keeps one page of the result. Grouping
+  groups the rows of the page, and a group header counts those rows.
+- **A server.** With a [`RemoteSource`](#remote-data) the grid asks for one page per request (`Skip` and `Take` are the
+  page's). While it loads, the old page stays on screen, dimmed under a thin moving bar, and `IsPageLoading` is true; a
+  newer page cancels the older request. When a page fails the rows stay, `PageLoadFailed` is raised, and the pager shows
+  the message with a Retry button. A source that cannot tell a total (`TotalCount`) gets first, previous and next only.
+  The source's own grouping is not used while paging: the page is grouped locally. The filter popup lists the values of
+  the loaded page and says so, unless the source can list every value (`IKumikoDistinctValuesSource`).
+
+The pager shows the first, previous, next and last page, the page numbers around the current one, a page-size menu
+(`PageSizeOptions`) and the rows on screen ("51-100 of 1,234"). Below 480 pixels it shows "Page 3 of 25" in place of the
+numbers. From the keyboard, Ctrl+Page Down and Ctrl+Page Up change the page, Alt+Home and Alt+End go to the first and the
+last, and Tab from the last cell moves to the pager, where the arrow keys pick a button and Enter presses it. A screen
+reader hears the new page and its rows.
+
+A sort or a filter goes back to the first page (`DataSource.Paging.ResetPageOnQueryChange`), and a new page size keeps
+the first row on screen. Another page starts at its top, with the current cell on its first row. A page change commits an
+open edit first; a value that is refused keeps the page, as does a `PageChanging` handler that sets `Cancel`. The
+selection follows items, so rows selected on one page are no longer selected after moving to another.
+
+For a pager of your own, hide the drawn one and bind to the properties:
+
+```csharp
+kumiko.PagerPosition = KumikoPagerPosition.None;
+kumiko.PageChanged += (_, e) =>
+    Console.WriteLine($"Page {e.PageIndex + 1} of {e.PageCount}, {e.RowsOnPage} rows");
+
+kumiko.NextPage();
+kumiko.GoToPage(4);
+```
+
+| Member | Default | Meaning |
+|---|---|---|
+| `PageSize` | 0 | Items per page; 0 turns paging off. Two-way: the page-size menu sets it |
+| `PageIndex` | 0 | The page shown, from 0. Two-way; an index set before the items arrive is kept for them |
+| `PageCount`, `TotalItemCount` | 0 | Read-only; -1 while a server has not told its total |
+| `IsPageLoading` | false | Read-only: a server page is being loaded |
+| `PageSizeOptions` | 10, 25, 50, 100 | The sizes in the pager's menu; fewer than two hide it |
+| `PagerPosition` | `Bottom` | `Bottom` or `None` |
+| `PageChanging`, `PageChanged`, `PageLoadFailed`, `PageChangedCommand` | | Before and after a page change, and a failed server page |
+| `GoToPage(index)`, `NextPage()`, `PreviousPage()` | | Change the page; return whether it changes |
+
+`KumikoStyle.PagerHeight` (40), `PagerBackgroundColor`, `PagerTextColor`, `PagerAccentColor`, `PagerErrorTextColor` and
+`PagerFont` style it; the colors follow the theme when not set.
+
+What else changes while paging is on:
+
+- **Summaries.** Table summaries cover every page. A row with `Scope = KumikoSummaryScope.Page` covers the page shown.
+- **Loading more.** Paging and [incremental loading](#incremental-loading) are exclusive: the grid's load-more sources are
+  inactive while `PageSize` is above 0. On a `KumikoSource` of your own, setting both `Paging.PageSize` and
+  `IncrementalSource` throws.
+- **Export** writes every page of local items; with a server, the loaded page.
+- **Search** finds and highlights matches on the page shown.
+- **Dragging rows** to reorder them is off, and `ReorderRow` returns `NotSupportedPaged`.
+
+In Core it is all `KumikoSource.Paging` (a `KumikoPager`), and `DrawnPager` draws the bar over one, so a custom control
+can show it anywhere.
+
+---
+
+## Data Virtualization
+
+A table with millions of rows behind an API can be scrolled like a local list. Set `VirtualSource` and the grid asks for
+the number of rows, so the scroll extent is right at once, and then only for the rows on and next to the screen. Rows that
+are still to come show a placeholder bar per cell.
+
+<!-- snippet: shared -->
+```csharp
+public sealed class EmployeeTable : IKumikoVirtualSource
+{
+    public Task<int> GetCountAsync(KumikoQuery query, CancellationToken cancellationToken) =>
+        Task.FromResult(2_000_000); // ask the server, with query.Filters
+
+    public Task<IReadOnlyList<object>> GetRangeAsync(
+        int start, int count, KumikoQuery query, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<object>>( // ask the server, with query.Sorts and query.Filters
+            Enumerable.Range(start, count).Select(i => (object)new Employee { Name = $"Employee {i}" }).ToList());
+}
+```
+
+```csharp
+kumiko.VirtualSource = new EmployeeTable();
+kumiko.RangeLoadFailed += (_, e) => Console.WriteLine($"Rows {e.Start} to {e.Start + e.Count - 1}: {e.Error.Message}");
+
+kumiko.ScrollToRow(1_499_999);   // requests the rows there, nothing in between
+kumiko.InvalidateRange(0, 100);  // these rows changed, or failed: load them again
+```
+
+A server written for [`RemoteSource`](#remote-data) works too, when it can tell its `TotalCount`:
+`kumiko.VirtualSource = new KumikoRemoteVirtualSource(server)`. The count, the server's table summaries and the first rows
+then come with one request.
+
+- **Requests** are for whole pages of `VirtualPageSize` rows. They wait until the scroll rests for `VirtualScrollDebounce`,
+  so a fling asks only for where it ends, and a request whose rows have left the screen is canceled. Moving on to the next
+  page asks for the one after it as well (`VirtualPrefetchPages`).
+- **Memory** holds `VirtualMaxCachedPages` pages; the ones not shown for the longest time are dropped and requested again
+  when they come back.
+- **Sorting and filtering** are sent with the query, which drops the rows, the selection and the current cell and reads the
+  count again. Grouping is off. A filter predicate or a filter expression cannot be sent, so setting one throws.
+- **Failures** raise `RangeLoadFailed` and are announced. The rows keep their placeholders until `InvalidateRange` or until
+  the user scrolls back to them. A `Count` of 0 means that the row count could not be read; `DataSource.Refresh()` asks for
+  it again.
+- **Rows that are not loaded** can hold the current cell, so the keyboard moves through them, but they cannot be selected
+  or edited, and a tap on one raises no row event. A screen reader hears "Loading", then the value once it is there.
+  `DataSource.IsRowLoaded(row)` tells; `DataSource.GetItem(row)` returns `KumikoSource.PlaceholderItem` for them. Ctrl+A
+  selects the loaded rows, and a selected row stays selected when it is dropped and loaded again.
+- **Over the loaded rows only**: export, printing and copying, and the values the filter popup lists (it says so), unless
+  the source also implements `IKumikoDistinctValuesSource`. Search does not look into a virtual source. Table summaries
+  come from a `KumikoRemoteVirtualSource` with the `Summaries` capability and are blank otherwise.
+- **Row heights** are all `RowHeight`; automatic heights would need every row.
+- **One way to load at a time.** While a virtual source is set, setting `PageSize`, `IncrementalSource` or `RemoteSource`
+  throws `InvalidOperationException`, and the other way around. `ItemsSource` is kept aside and comes back when
+  `VirtualSource` is cleared.
+
+| Member | Default | Meaning |
+|---|---|---|
+| `VirtualSource` | null | The table (`IKumikoVirtualSource`) |
+| `VirtualPageSize` | 100 | Rows per request |
+| `VirtualMaxCachedPages` | 50 | Pages kept in memory |
+| `VirtualPrefetchPages` | 1 | Pages loaded ahead in the direction of the scroll |
+| `VirtualScrollDebounce` | 80 ms | How long the scroll rests before rows are requested |
+| `RangeLoadFailed` | | A range could not be loaded: `Start`, `Count`, `Error`; a handler can set `ErrorText` |
+| `InvalidateRange(start, count)` | | Loads rows again |
+
+`KumikoStyle.PlaceholderRowColor` colors the placeholder bars; with `ShowSkeletonRows` they are pulsing [skeleton rows](#skeleton-rows). Scroll positions are `float` pixels: beyond about 16 million
+pixels (some 450,000 rows of the default height) the content moves in steps of 2 to 8 pixels instead of 1.
+
+In Core it is `KumikoSource.VirtualSource`, `Virtualization` (the options), `IsRowLoaded`, `InvalidateRange` and
+`RangeLoadFailed`.
 
 ---
 
@@ -3852,7 +4002,7 @@ public sealed class MyGridSurface : IDisposable
 }
 ```
 
-The busy indicator is part of the renderer: set `KumikoRenderer.IsBusy` to draw it (the MAUI and Uno grids drive it from their `IsBusy` and from `KumikoSource.ViewUpdatePendingChanged`; a custom host does the same itself). While `KumikoRenderer.IsBusyIndicatorAnimating` is true after a frame, request another frame about every 33 ms; stop when it is false.
+The busy indicator is part of the renderer: set `KumikoRenderer.IsBusy` to draw it (the MAUI and Uno grids drive it from their `IsBusy` and from `KumikoSource.ViewUpdatePendingChanged`; a custom host does the same itself). While `KumikoRenderer.IsBusyIndicatorAnimating` is true after a frame, request another frame about every 33 ms; stop when it is false. [Skeleton rows](#skeleton-rows) work the same with `KumikoRenderer.IsSkeletonAnimating`, about every 100 ms.
 
 ```csharp
 using KumikoUI.Core;
@@ -4033,6 +4183,19 @@ Set `KumikoColumn.ValueFlash` to `Changed` or `UpDown` to flash a cell briefly w
 
 `Changed` flashes with `KumikoStyle.ValueFlashColor`; `UpDown` flashes a number green (`ValueFlashUpColor`) when it rose and red (`ValueFlashDownColor`) when it fell, and anything else like `Changed`. The flash fades out over `ValueFlashDurationMs` (600), is drawn over the cell's background and under its content, follows the item when the change moves its row (sort, group) and restarts on a repeat change. At most 256 cells flash at once; beyond that the oldest end early. Nothing flashes when animations are off (`KumikoStyle.EnableAnimations` or the host's reduced-motion setting), and a flash is visual only: it adds no screen reader announcement, and color is not the only cue since the new text is read as before. Rendering allocates nothing, with or without flashes running.
 
+### Skeleton rows
+
+During the first load a grid with no rows can show the shape of the rows to come instead: one rounded bar per cell, aligned like the column and pulsing slowly. Turn on `ShowSkeletonRows`, and set `IsLoading` while the app fetches its data:
+
+```csharp
+kumiko.ShowSkeletonRows = true;
+kumiko.IsLoading = true;
+kumiko.ItemsSource = await Task.FromResult(employees); // your own request
+kumiko.IsLoading = false;
+```
+
+They fill the data area only while there are no rows. A [`VirtualSource`](#data-virtualization) or a [`RemoteSource`](#remote-data) that has not answered yet shows them without `IsLoading`, and the rows a virtual source has not loaded are drawn as skeletons too. The empty view waits while the first rows are loading, with or without skeletons. The bars stand still under the platform's reduced-motion setting or with `KumikoStyle.EnableAnimations` false. A screen reader hears "Loading" once (`KumikoStrings.AnnounceLoading`); skeleton rows cannot be tapped or selected.
+
 ---
 
 ## Native AOT and Trimming
@@ -4200,6 +4363,8 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **Events** | `CellTapped`, `HeaderTapped`, `ContextMenuRequested` and the other events in a log, the selection modes, a `CellValidator`, and saving and restoring the layout |
 | **Load More** | Orders loaded in batches from a simulated server (`KumikoIncrementalCollection<T>`), Automatic and Manual modes, a failed request and its retry row, sorting and totals over the loaded rows |
 | **Remote Data** | A simulated server that sorts, filters, groups and totals 5,000 orders (`RemoteSource`, `KumikoRemoteSource`), paging through row windows, server groups that load their rows when expanded, a failed request that keeps the rows, and Reload |
+| **Paging** | 1,234 orders in pages, local or from the simulated server, with the drawn pager or the app's own buttons, page and total summaries, and a failed page with its Retry |
+| **Data Virtualization** | Two million orders behind a slow pretend API (`VirtualSource`): jump anywhere, sort and filter on the server, skeleton rows or plain placeholders, and a failed range loaded again |
 | **Data Table** | A `DataTable` bound through its `DataView` (`KumikoUI.Data`): columns from `ColumnsFor`, rows added and deleted in code, the view's own sort and filter, and edits the table refuses |
 | **Favorites** | Rows pinned to the top and bottom from view model lists and by a rule, over 100,000 rows |
 | **Row Details** | Panels under rows: the hidden columns, or a note drawn by a custom renderer, opened by chevron, tap or keyboard |

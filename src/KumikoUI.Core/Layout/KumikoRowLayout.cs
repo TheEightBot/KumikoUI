@@ -129,11 +129,12 @@ internal sealed partial class KumikoRowLayout
     /// <summary>
     /// Whether every row is <see cref="KumikoStyle.RowHeight"/> tall for <paramref name="style"/>:
     /// <see cref="KumikoRowHeightMode.Fixed"/> with no <see cref="KumikoStyle.RowHeightResolver"/>, no open details
-    /// panel and no row that was given a height (or no source).
+    /// panel and no row that was given a height (or no source, or a virtual one, whose rows are not there to be measured).
     /// </summary>
     public bool IsUniform(KumikoStyle style) =>
-        _source == null || (style.RowHeightMode == KumikoRowHeightMode.Fixed && style.RowHeightResolver == null && !HasPanels &&
-                            !_source.HasRowHeightOverrides);
+        _source == null || _source.IsVirtualActive ||
+        (style.RowHeightMode == KumikoRowHeightMode.Fixed && style.RowHeightResolver == null && !HasPanels &&
+         !_source.HasRowHeightOverrides);
 
     /// <summary>The rows at the top that do not scroll, pinned and frozen (<see cref="KumikoSource.FixedTopRowCount"/>).</summary>
     public int FrozenRowCount => _source?.FixedTopRowCount ?? 0;
@@ -281,7 +282,7 @@ internal sealed partial class KumikoRowLayout
             float rowHeight = style.RowHeight;
             return row < frozen
                 ? dataTop + row * rowHeight
-                : dataTop + frozen * rowHeight + (row - frozen) * rowHeight - offsetY;
+                : dataTop + frozen * rowHeight + (float)((row - frozen) * (double)rowHeight - offsetY);
         }
         EnsureIndex(style);
         return row < frozen

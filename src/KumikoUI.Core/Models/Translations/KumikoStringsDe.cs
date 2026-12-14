@@ -246,5 +246,25 @@ internal static class KumikoStringsDe
         AnnounceCellCleared = "Zelle geleert",
         RowMenuCut = "Ausschneiden",
         RowMenuClear = "Inhalte löschen",
+
+        // #345 paging
+        PagerLabel = "Seitennavigation",
+        PagerFirst = "Erste Seite",
+        PagerPrevious = "Vorherige Seite",
+        PagerNext = "Nächste Seite",
+        PagerLast = "Letzte Seite",
+        PagerPage = "Seite {0}",
+        PagerPageOf = "Seite {0} von {1}",
+        PagerRows = "{0}–{1} von {2}",
+        PagerRowsUnknownTotal = "{0}–{1}",
+        PagerPageSize = "Zeilen pro Seite",
+        PagerLoadFailed = "Die Seite konnte nicht geladen werden.",
+        PagerRetry = "Erneut versuchen",
+        FilterPageValuesOnly = "Nur Werte dieser Seite",
+        RowLoading = "Wird geladen",
+        AnnounceLoading = "Wird geladen",
+        FilterLoadedValuesOnly = "Nur Werte der geladenen Zeilen",
+        AnnouncePageChanged = "Seite {0} von {1}, Zeilen {2} bis {3}.",
+        AnnouncePageChangedUnknownTotal = "Seite {0}, Zeilen {1} bis {2}.",
     };
 }

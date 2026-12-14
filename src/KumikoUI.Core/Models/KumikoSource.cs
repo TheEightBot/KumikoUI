@@ -115,7 +115,11 @@ public sealed partial class KumikoSource : IDisposable
         add
         {
             // The first listener starts the row-key record that maps old rows to new ones.
-            if (_viewChanged == null) _rowKeys = GetRowKeys();
+            if (_viewChanged == null)
+            {
+                _rowKeys = GetRowKeys();
+                NoteVirtualRows();
+            }
             _viewChanged += value;
         }
         remove
@@ -154,12 +158,12 @@ public sealed partial class KumikoSource : IDisposable
         get
         {
             EnsureView();
-            return _view.FlatView?.Count ?? _view.ViewIndices.Count;
+            return _view.RowCount;
         }
     }
 
     /// <summary>Whether grouping is currently active.</summary>
-    public bool IsGroupingActive => _groupDescriptions.Count > 0;
+    public bool IsGroupingActive => _groupDescriptions.Count > 0 && !IsVirtualActive;
 
     /// <summary>
     /// The culture for sorting, grouping, filtering and formatting cell values, or null (the default) for the
@@ -616,14 +620,14 @@ public sealed partial class KumikoSource : IDisposable
     /// must come from it (see the threading remarks on <see cref="KumikoSource"/>).
     /// </para>
     /// <para>
-    /// While a <see cref="RemoteSource"/> is set the items are kept aside, not shown: they become the rows again when the
-    /// remote source is cleared.
+    /// While a <see cref="RemoteSource"/> or a <see cref="VirtualSource"/> is set the items are kept aside, not shown: they become the rows again when the
+    /// source is cleared.
     /// </para>
     /// </summary>
     public void SetItems(IEnumerable items)
     {
         if (_disposed) return;
-        if (IsRemoteActive)
+        if (IsRemoteActive || IsVirtualActive)
         {
             _localItems = items;
             return;
@@ -677,6 +681,7 @@ public sealed partial class KumikoSource : IDisposable
         foreach (var col in _columns.Where(c => ReferenceEquals(c.TextCache?.Owner, this)))
             col.TextCache = null;
 
+        if (!IsRemoteActive) _paging?.OnItemsReset(); // back to the first page (#345)
         RequestRebuild();
         if (_incremental != null || items is Data.IKumikoIncrementalSource)
             IncrementalLoading.OnItemsReplaced(items); // cancels a batch in flight (#318)
@@ -710,6 +715,7 @@ public sealed partial class KumikoSource : IDisposable
         _tree?.SetObserving(false);
         _incremental?.OnDetached(); // cancels a batch in flight (#318)
         _remote?.OnDetached();      // cancels a request in flight (#359)
+        _virtual?.OnDetached();     // and the ones of a virtual source (#360)
     }
 
     /// <summary>
@@ -740,6 +746,7 @@ public sealed partial class KumikoSource : IDisposable
         InvalidateCellText();
         RequestRebuildDroppingPins(); // #356
         _remote?.OnAttached(); // reloads what the detach canceled (#359)
+        _virtual?.OnAttached(); // observes the loaded rows again (#360)
     }
 
     /// <summary>
@@ -754,6 +761,8 @@ public sealed partial class KumikoSource : IDisposable
         ItemsForgotten?.Invoke();
         _incremental?.OnDisposed(); // cancels a batch in flight (#318)
         _remote?.OnDisposed();      // cancels the requests in flight (#359)
+        _paging?.OnDisposed();      // drops the handlers (#345)
+        _virtual?.OnDisposed();     // cancels the requests and drops the rows (#360)
         _localItems = _itemsArgument = null;
         UnsubscribeFromColumns();
         UnsubscribeFromCollection();
@@ -778,6 +787,7 @@ public sealed partial class KumikoSource : IDisposable
         ForgetAllRowState();
         RebuildCore();
         _view.TableAggregates.Clear(); // drop the row values they hold
+        _view.PageAggregates.Clear();
         CompleteViewUpdate();
     }
 
@@ -908,6 +918,7 @@ public sealed partial class KumikoSource : IDisposable
                 SubscribeToItemPropertyChanged();
                 InvalidateCellText(); // the same items may now hold anything
                 _incremental?.OnItemsReset(); // cancels a batch in flight (#318)
+                _paging?.OnItemsReset();      // back to the first page (#345)
                 _rowLayout?.InvalidateAll();
                 break;
         }
@@ -970,6 +981,7 @@ public sealed partial class KumikoSource : IDisposable
                     ? KumikoViewChangedEventArgs.Insert(viewIndex, rowCountChanged, newRowKeys)
                     : KumikoViewChangedEventArgs.Remove(viewIndex, 1, newRowKeys));
         }
+        if (_updateDepth == 0) _paging?.Notify();
     }
 
     // ── Item property change support ─────────────────────────────
@@ -1067,6 +1079,9 @@ public sealed partial class KumikoSource : IDisposable
     /// </summary>
     private PropertyImpact ItemPropertyImpact(string? propName)
     {
+        // Rows of a virtual source (#360) keep their order until the next query, and nothing is aggregated over them
+        if (IsVirtualActive) return PropertyImpact.None;
+
         // All properties changed, or an opaque filter predicate that may read any of them
         if (string.IsNullOrEmpty(propName) || _filterPredicate != null)
             return PropertyImpact.Rows;
@@ -1299,6 +1314,7 @@ public sealed partial class KumikoSource : IDisposable
         // A view over other storage (DataView) removes the row on RemoveAt and then refuses the Insert.
         if (_sourceItemsAreCopy || _sourceItems.IsReadOnly || _sourceItems.IsFixedSize || _sourceItems is IBindingListView)
             return KumikoReorderResult.NotSupportedSource;
+        if (IsClientPaged) return KumikoReorderResult.NotSupportedPaged;
         if (IsColumnSortActive()) return KumikoReorderResult.NotSupportedSorted;
         if (GetRowPinPosition(fromVisibleRow) == KumikoPinPosition.None && !AreInSameGroup(fromVisibleRow, toVisibleRow))
             return KumikoReorderResult.NotSupportedAcrossGroups;
@@ -1376,6 +1392,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         EnsureView();
         var view = _view;
+        if (view.Virtual != null) return GetVirtualItem(view, visibleRow); // #360
         if (view.FlatView is { } flat)
         {
             if (visibleRow < 0 || visibleRow >= flat.Count)
@@ -1414,11 +1431,12 @@ public sealed partial class KumikoSource : IDisposable
     }
 
     /// <summary>
-    /// Check whether a visible row is any non-data row (group header or group summary).
+    /// Check whether a visible row is any non-data row: a group header, a group summary, or a row a
+    /// <see cref="VirtualSource"/> has not loaded yet (<see cref="IsRowLoaded"/>).
     /// </summary>
     public bool IsNonDataRow(int visibleRow)
     {
-        return IsGroupHeaderRow(visibleRow) || IsGroupSummaryRow(visibleRow);
+        return IsGroupHeaderRow(visibleRow) || IsGroupSummaryRow(visibleRow) || !IsRowLoaded(visibleRow);
     }
 
     /// <summary>
@@ -1531,7 +1549,8 @@ public sealed partial class KumikoSource : IDisposable
     /// The visible row of <paramref name="item"/>, first expanding the collapsed groups that contain it, outermost
     /// first, so a row exists for it. Expanding goes through <see cref="ToggleGroupExpansion"/>, so
     /// <see cref="GroupExpanding"/> and <see cref="GroupExpandedChanged"/> are raised as for a tap and a handler can
-    /// cancel it. Returns -1 when the item has no row even so: it is not in the source, a filter hides it, or a
+    /// cancel it. With client paging (<see cref="Paging"/>) it goes to the page the item is on first. Returns -1 when
+    /// the item has no row even so: it is not in the source, a filter hides it, or a
     /// handler canceled an expansion. Nothing is expanded for an item a filter hides.
     /// <para>
     /// The answer needs the current view, so when a background rebuild is pending (<see cref="IsViewUpdatePending"/>)
@@ -1549,6 +1568,7 @@ public sealed partial class KumikoSource : IDisposable
         try
         {
             if (IsViewUpdatePending) RequestRebuild(); // publish the pending view now
+            GoToPageOf(item); // #345
             return ExpandToItemCore(item);
         }
         finally
@@ -1661,7 +1681,7 @@ public sealed partial class KumikoSource : IDisposable
     /// <summary>Refuse a key selector a remote source that groups on the server cannot be sent (#359).</summary>
     private void VerifyRemoteGroup(GroupDescription group)
     {
-        if (group?.KeySelector != null && _remote?.ServerGroups == true)
+        if (group?.KeySelector != null && _remote?.CanGroupOnServer == true)
             throw new InvalidOperationException(KeySelectorRemoteMessage);
     }
 
@@ -1784,7 +1804,7 @@ public sealed partial class KumikoSource : IDisposable
     /// </summary>
     public object? GetCellValue(int visibleRow, KumikoColumn column)
     {
-        if (IsGroupHeaderRow(visibleRow)) return null;
+        if (IsGroupHeaderRow(visibleRow) || !IsRowLoaded(visibleRow)) return null;
         return ReadColumnValue(GetItem(visibleRow), column);
     }
 
@@ -1794,7 +1814,7 @@ public sealed partial class KumikoSource : IDisposable
     /// </summary>
     public string GetCellDisplayText(int visibleRow, KumikoColumn column)
     {
-        if (IsGroupHeaderRow(visibleRow)) return string.Empty;
+        if (IsGroupHeaderRow(visibleRow) || !IsRowLoaded(visibleRow)) return string.Empty;
         return FormatCellValue(GetCellValue(visibleRow, column), column);
     }
 
@@ -1802,16 +1822,19 @@ public sealed partial class KumikoSource : IDisposable
     /// Apply a filter predicate. Pass null to clear.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// A <see cref="RemoteSource"/> filters on the server: a predicate cannot be sent to it.
+    /// A <see cref="RemoteSource"/> filters on the server, or a <see cref="VirtualSource"/> is set: a predicate cannot be
+    /// sent to it.
     /// </exception>
     public void SetFilter(Func<object, bool>? predicate)
     {
         VerifyAccess();
         if (_filterPredicate == null && predicate == null) return;
+        if (predicate != null && IsVirtualActive) throw new InvalidOperationException(PredicateVirtualMessage);
         if (predicate != null && _remote?.ServerFilters == true)
             throw new InvalidOperationException(PredicateRemoteMessage);
         _filterPredicate = predicate;
         InvalidateFilterSummary();
+        _paging?.OnQueryChanging(serverQuery: true);
         RequestRebuild();
         NoteQueryChanged(KumikoQueryChanges.Filter);
     }
@@ -1833,6 +1856,7 @@ public sealed partial class KumikoSource : IDisposable
 
         column.ActiveFilter = filter;
         InvalidateFilterSummary();
+        _paging?.OnQueryChanging(serverQuery: true);
         RequestRebuild();
 
         // Raise changed event
@@ -1856,6 +1880,7 @@ public sealed partial class KumikoSource : IDisposable
             col.ActiveFilter = null;
         _filterPredicate = null;
         var oldExpression = StoreFilterExpression(null);
+        _paging?.OnQueryChanging(serverQuery: true);
         RequestRebuild();
         foreach (var col in cleared)
             FilterChanged?.Invoke(this, new FilterChangedEventArgs(col, ActiveFilters));
@@ -1960,6 +1985,7 @@ public sealed partial class KumikoSource : IDisposable
             c.SortOrder = 0;
         }
         UpdateSortCache();
+        _paging?.OnQueryChanging(serverQuery: true);
         RequestRebuild();
         NoteQueryChanged(KumikoQueryChanges.Sort);
     }
@@ -2015,6 +2041,7 @@ public sealed partial class KumikoSource : IDisposable
             }
         }
         UpdateSortCache();
+        _paging?.OnQueryChanging(serverQuery: true);
         RequestRebuild();
 
         SortColumnsChanged?.Invoke(this, new SortColumnsChangedEventArgs(column, ActiveSortColumns));
@@ -2105,6 +2132,7 @@ public sealed partial class KumikoSource : IDisposable
                 NotifyRedraw();
             }
         }
+        _paging?.Notify();
         RaiseQueryChanged(queryChanges); // once per batch, after the view notification (#359)
     }
 
@@ -2133,6 +2161,7 @@ public sealed partial class KumikoSource : IDisposable
             var newRowKeys = GetRowKeys();
             RaiseStructural(newRowKeys, KumikoViewChangedEventArgs.Rebuild(_rowKeys!, newRowKeys));
         }
+        _paging?.Notify();
     }
 
     /// <summary>Raise <see cref="KumikoViewChangeKind.Redraw"/>, or note it for the end of a batch.</summary>
@@ -2143,14 +2172,14 @@ public sealed partial class KumikoSource : IDisposable
         if (_updateDepth > 0)
             _pendingRedraw = true;
         else if (_viewChanged != null && _rowKeys != null)
-            _viewChanged.Invoke(this, KumikoViewChangedEventArgs.Redraw(_rowKeys));
+            _viewChanged.Invoke(this, RedrawArgs(_rowKeys));
     }
 
     /// <summary>Record the rows as now notified, then raise a structural change.</summary>
     private void RaiseStructural(object?[] newRowKeys, KumikoViewChangedEventArgs args)
     {
         _rowKeys = newRowKeys;
-        _viewChanged?.Invoke(this, args);
+        _viewChanged?.Invoke(this, VirtualArgs(args)); // as is without a virtual source (#360)
     }
 
     /// <summary>
@@ -2176,6 +2205,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         EnsureView();
         var view = _view;
+        if (view.Virtual is { } rows) return rows.IndexOf(key); // #360
         var index = view.RowKeyIndex;
         if (index == null)
         {
@@ -2198,6 +2228,7 @@ public sealed partial class KumikoSource : IDisposable
     {
         EnsureView();
         var view = _view;
+        if (view.Virtual != null) return Array.Empty<object?>(); // told apart by position (KumikoSource.Virtual.cs)
         var keys = new object?[view.FlatView?.Count ?? view.ViewIndices.Count];
         for (int i = 0; i < keys.Length; i++)
             keys[i] = ViewBuilder.RowKeyOf(view, i);
@@ -2208,11 +2239,18 @@ public sealed partial class KumikoSource : IDisposable
     /// Force a full rebuild of the sorted/filtered view, and read every drawn cell again. The grid caches each
     /// drawn cell's display text until the item raises <see cref="INotifyPropertyChanged.PropertyChanged"/> or the
     /// view changes, so call this after changing items that do not raise it. After a change from another thread
-    /// was rejected (see <see cref="KumikoSource"/>), it also re-reads the collection and its items.
+    /// was rejected (see <see cref="KumikoSource"/>), it also re-reads the collection and its items. With a
+    /// <see cref="VirtualSource"/> it asks for the row count and the shown rows again.
     /// </summary>
     public void Refresh()
     {
         VerifyAccess();
+        if (IsVirtualActive)
+        {
+            _virtual!.Reload(); // reads the count and the rows on screen again (#360)
+            OnVirtualRowsChanged();
+            return;
+        }
         if (IsCrossThreadUpdatePending)
         {
             _needsResync = false; // the update re-reads everything
@@ -2505,6 +2543,9 @@ public sealed partial class KumikoSource : IDisposable
             e.Action != NotifyCollectionChangedAction.Remove)
             return false;
 
+        // A page is a slice of the sorted rows: a change before it moves every row of it.
+        if (IsClientPaged) return false;
+
         // A null item is never a row, but it still shifts the source indices of the rows after it:
         // take the full rebuild, which keeps the view correct.
         if ((e.Action == NotifyCollectionChangedAction.Add ? e.NewItems : e.OldItems) is { } changed &&
@@ -2623,6 +2664,11 @@ public sealed partial class KumikoSource : IDisposable
     {
         _viewStale = false;
         CancelBackgroundRebuild();
+        if (IsVirtualActive)
+        {
+            PublishVirtualView(); // #360: nothing to filter, sort or group
+            return;
+        }
         bool copy = _tree == null && (BackgroundRebuildsEnabled || MarshalsCrossThreadChanges); // #410: never read a collection another thread changes
         var oldItems = _view.Items as ItemBuffer;
         var settings = CaptureBuildSettings(copy ? CopyItems() : _sourceItems, copy, forWorker: false);
@@ -2642,6 +2688,7 @@ public sealed partial class KumikoSource : IDisposable
         ViewVersion++;
         InvalidateCellText();
         _rowLayout?.OnViewRebuilt();
+        SyncPage(); // KumikoSource.Paging.cs
     }
 
     /// <summary>
@@ -2651,7 +2698,7 @@ public sealed partial class KumikoSource : IDisposable
     /// culture of another thread.
     /// </summary>
     private ViewBuildSettings CaptureBuildSettings(IList items, bool itemsAreCopy, bool forWorker,
-        bool forceExpanded = false, bool noGroups = false)
+        bool forceExpanded = false, bool noGroups = false, bool noPaging = false)
     {
         var comparer = forWorker ? new KumikoComparer(_comparer.Culture, _comparer.Options) : _comparer;
 
@@ -2711,7 +2758,7 @@ public sealed partial class KumikoSource : IDisposable
             return rows as SummaryRowSpec[] ?? rows.ToArray();
         }
         var tableSummaries = Rows(_tableSummaryRows.Select(r => new SummaryRowSpec(r.Name, r.Title, r.Position,
-            GroupSummaryLevels.All, Describe(r.Columns, forWorker))).ToArray());
+            GroupSummaryLevels.All, Describe(r.Columns, forWorker), r.Scope == KumikoSummaryScope.Page)).ToArray());
         var groupSummaries = Rows(_groupSummaryRows.Select(r => new SummaryRowSpec(r.Name, r.Title,
             SummaryPosition.Bottom, r.Levels, Describe(r.Columns, forWorker))).ToArray());
         CaptionSpec? caption = null;
@@ -2736,10 +2783,13 @@ public sealed partial class KumikoSource : IDisposable
             Pins = Pins, // #356
             // A first background build allocates the buffer the next copy reuses (see CopyItems).
             AllocateSpareItems = forWorker && _tree == null && _spareItems == null && _view.Items is not ItemBuffer,
+            PageSize = noPaging || remote != null ? 0 : _paging?.PageSize ?? 0, // #345
+            PageIndex = _paging?.RequestedIndex ?? 0,
             Sorts = remote?.ServerSorts == true ? Array.Empty<SortSpec>() : sorts,
             Groups = noGroups ? Array.Empty<GroupSpec>() : groups,
             RemoteGroups = noGroups ? null : remoteTree?.Roots,
-            RemoteTableSummaries = remote?.ServerSummaries == true ? remote.Summaries ?? EmptySummaries : null,
+            RemoteTableSummaries = IsVirtualActive ? _virtual!.Summaries ?? EmptySummaries
+                : remote?.ServerSummaries == true ? remote.Summaries ?? EmptySummaries : null,
             RemoteGroupSummaries = remote?.ServerSummaries == true,
             ExpandedState = forceExpanded ? new Dictionary<GroupKeyPath, bool>()
                 : forWorker ? new Dictionary<GroupKeyPath, bool>(_groupExpandedState) : _groupExpandedState,
@@ -2822,6 +2872,7 @@ public sealed partial class KumikoSource : IDisposable
     private void UpdateTableSummaries(object? item, string changed)
     {
         var view = _view;
+        UpdatePageSummaries(changed); // KumikoSource.Paging.cs
         bool affected = false;
         bool inPlace = item != null;
         foreach (var aggregate in view.TableAggregates.Values)
@@ -2878,7 +2929,7 @@ public sealed partial class KumikoSource : IDisposable
         var aggregates = _view.TableAggregates;
         foreach (var slot in _view.TableSummarySlots)
         {
-            if (UsesProperty(slot.Columns, changed))
+            if (!slot.PageScope && UsesProperty(slot.Columns, changed))
                 slot.List[slot.Index] = SummaryText.BuildRow(slot.Name, slot.Title, slot.Columns,
                     p => aggregates.TryGetValue(p, out var a) ? a : null, _comparer.Culture, _strings);
         }

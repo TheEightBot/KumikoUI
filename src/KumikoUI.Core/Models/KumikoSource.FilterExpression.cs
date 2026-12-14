@@ -39,13 +39,17 @@ public partial class KumikoSource
     /// </remarks>
     /// <param name="expression">The root of the tree, or null to clear it.</param>
     /// <exception cref="ArgumentException">The tree is deeper than <see cref="KumikoFilterExpression.MaxDepth"/>, or contains itself.</exception>
-    /// <exception cref="InvalidOperationException">Called from a thread other than the source's.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Called from a thread other than the source's, or a <see cref="VirtualSource"/> is set, which the tree cannot be sent to.
+    /// </exception>
     public void SetFilterExpression(KumikoFilterExpression? expression)
     {
         VerifyAccess();
         if (expression == null && _filterExpression == null) return;
+        if (expression != null && IsVirtualActive) throw new InvalidOperationException(PredicateVirtualMessage); // #360
         var copy = expression?.CloneReadOnly();
         var old = StoreFilterExpression(copy);
+        _paging?.OnQueryChanging(serverQuery: false);
         RequestRebuild();
         FilterExpressionChanged?.Invoke(this, new KumikoFilterExpressionChangedEventArgs(old, copy));
     }

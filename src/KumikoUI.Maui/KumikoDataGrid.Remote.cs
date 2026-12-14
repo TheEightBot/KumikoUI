@@ -78,7 +78,9 @@ public partial class KumikoDataGrid
     {
         var remote = _dataSource.Remote;
         if (!Equals(GetValue(RemoteStateProperty), remote.State)) SetValue(RemoteStatePropertyKey, remote.State);
-        if (KumikoAnnouncements.RemoteStateChanged(_dataSource.Strings, remote, _dataSource.DataRowCount, _dataSource.Culture)
+        if (remote.State == KumikoRemoteState.Idle && _dataSource.Paging.Mode == KumikoPagingMode.Server)
+            AnnouncePage(); // the page and its rows, not the row count (KumikoDataGrid.Paging.cs)
+        else if (KumikoAnnouncements.RemoteStateChanged(_dataSource.Strings, remote, _dataSource.DataRowCount, _dataSource.Culture)
             is { } message)
             Announce(message);
         InvalidateSurface();

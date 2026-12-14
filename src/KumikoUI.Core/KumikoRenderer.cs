@@ -289,6 +289,7 @@ public sealed partial class KumikoRenderer : IDisposable
         BeginReadOnlyFrame(style, editSession); // KumikoRenderer.ReadOnly.cs
 
         var columns = dataSource.Columns;
+        PagerLayout.Apply(scroll, dataSource, style); // from here on the viewport ends above the pager (#345)
 
         // The fixed bands above the rows, read by everything drawn this frame
         _frame.Bands = KumikoGridGeometry.Compute(style, dataSource);
@@ -332,13 +333,14 @@ public sealed partial class KumikoRenderer : IDisposable
         dataSource.RowLayout.RememberAnchor(scroll.OffsetY, style); // for a panel that opens above the rows on screen (#341)
 
         _paintCache.Update(style);
+        BeginPlaceholderFrame(dataSource, style); // KumikoRenderer.Skeleton.cs (#390)
         BeginSelectionColumnFrame(selection);
         BeginCellSelectionFrame(dataSource, selection);
         _detailsToggleRenderer.Source = dataSource;
         _search.BeginFrame(dataSource, selection);
         CaptureFeedback(scroll, style, groupPanelOffset);
 
-        ctx.FillRect(new KumikoRect(0, 0, scroll.ViewportWidth, scroll.ViewportHeight),
+        ctx.FillRect(new KumikoRect(0, 0, scroll.ViewportWidth, scroll.SurfaceHeight),
             _paintCache.Background);
 
         // Draw grouping panel above the header
@@ -408,6 +410,7 @@ public sealed partial class KumikoRenderer : IDisposable
         float scrollClipWidth = f.ScrollClipWidth;
         // Restore from grouping panel offset
         ctx.Restore();
+        DrawPager(ctx, dataSource, scroll, style); // below the rows (#345), KumikoRenderer.Paging.cs
 
         DrawFilterPanel(ctx, dataSource, scroll, style, filterPanelHeight); // #374
 
@@ -448,6 +451,7 @@ public sealed partial class KumikoRenderer : IDisposable
         popupManager?.DrawPopups(ctx);
 
         ObserveLoadMore(dataSource, scroll, style); // after the frame: may schedule the next batch (#318)
+        ObserveVirtualRows(dataSource); // and the rows on screen that are not loaded (#360)
 
         if (stats != null)
         {
@@ -891,8 +895,9 @@ public sealed partial class KumikoRenderer : IDisposable
 
             // Resolve conditional row style
             object dataItem = dataSource.GetItem(row);
-            KumikoRowStyle? dynamicRowStyle = style.RowStyleResolver?.Invoke(dataItem);
-            dynamicRowStyle = ApplyRowRules(dynamicRowStyle, row, dataItem, dataSource); // #369
+            bool isLoaded = dataSource.IsRowLoaded(row); // #360: a row to be loaded has no item to style or show
+            KumikoRowStyle? dynamicRowStyle = isLoaded ? style.RowStyleResolver?.Invoke(dataItem) : null;
+            if (isLoaded) dynamicRowStyle = ApplyRowRules(dynamicRowStyle, row, dataItem, dataSource); // #369
 
             bool isFrozenLeft = freezeMode == ColumnFreezeMode.Left;
             bool isSelected = selection.DrawsRowSelected(row);
@@ -930,6 +935,11 @@ public sealed partial class KumikoRenderer : IDisposable
             if (row == _fadeRow && (isSelected || isFocused))
                 FadeInHighlight(ctx, rowRect, unselectedPaint);
 
+            if (!isLoaded)
+            {
+                DrawPlaceholderCells(ctx, visibleCols, row, rowY, rowHeight, scroll, style);
+                continue;
+            }
             DrawRowCells(ctx, dataSource, visibleCols, row, rowY, rows.GetCellHeight(row, style), dataItem, dynamicRowStyle, scroll, style,
                 isSelected, editSession);
             QueueRowBorder(dynamicRowStyle, visibleCols, scroll, freezeMode, rowY, rowHeight); // #400

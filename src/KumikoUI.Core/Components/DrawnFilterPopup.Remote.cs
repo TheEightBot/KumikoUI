@@ -1,0 +1,84 @@
+using KumikoUI.Core.Data;
+using KumikoUI.Core.Models;
+using KumikoUI.Core.Rendering;
+
+namespace KumikoUI.Core.Components;
+
+// The value list with a remote source (#345): the server's distinct values when it can list them, else the values of
+// the loaded rows, with a note below the list while those are only a page.
+public sealed partial class DrawnFilterPopup
+{
+    private const float NoteHeight = 20f;
+
+    private bool _loadingValues;
+    private bool _pageValuesOnly;
+
+    /// <summary>The note below the value list, or null.</summary>
+    internal string? ValuesNote => _loadingValues ? _dataSource.Strings.ComboBoxSearching
+        : !_pageValuesOnly ? null
+        : _dataSource.IsVirtualActive ? _dataSource.Strings.FilterLoadedValuesOnly : _dataSource.Strings.FilterPageValuesOnly;
+
+    private float ValuesNoteHeight => _loadingValues || _pageValuesOnly ? NoteHeight : 0;
+
+    /// <summary>The distinct values to list now; with a server that lists them, none until they arrive.</summary>
+    private IReadOnlyList<KumikoFilterValue> LoadValues()
+    {
+        if (_dataSource.HasServerDistinctValues)
+        {
+            _loadingValues = true;
+            _ = LoadServerValuesAsync();
+            if (_loadingValues) return Array.Empty<KumikoFilterValue>();
+            return _serverValues!;
+        }
+        return LoadLocalValues();
+    }
+
+    private IReadOnlyList<KumikoFilterValue>? _serverValues;
+
+    private IReadOnlyList<KumikoFilterValue> LoadLocalValues()
+    {
+        _pageValuesOnly = _dataSource.PagingOrNull?.Mode == KumikoPagingMode.Server || _dataSource.IsVirtualActive;
+        var values = _dataSource.GetFilterValues(_column);
+        if (!_pageValuesOnly || _column.ActiveFilter?.SelectedValues is not { Count: > 0 } selected) return values;
+
+        // A chosen value need not be on this page: keep it in the list, so OK does not drop it from the filter.
+        var known = new HashSet<string>(values.Select(v => v.Value), _dataSource.Comparer.TextComparer);
+        var all = values.ToList();
+        foreach (string value in selected)
+            if (known.Add(value)) all.Add(new KumikoFilterValue(value, value));
+        return all;
+    }
+
+    private async Task LoadServerValuesAsync()
+    {
+        IReadOnlyList<KumikoFilterValue> values;
+        try
+        {
+            // Resumes on the UI thread when there is a context.
+            values = _dataSource.GetFilterValues(_column, await _dataSource.GetServerDistinctValuesAsync(_column));
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
+        {
+            values = LoadLocalValues(); // better the loaded values than none; the note says so
+        }
+        _loadingValues = false;
+        _serverValues = values;
+        if (_valuesShown)
+        {
+            ShowValues(values);
+            _searchDirty = _search.Text.Length > 0;
+            Bounds = new KumikoRect(Bounds.X, Bounds.Y, PopupWidth, ComputePopupHeight());
+            InvalidateVisual();
+        }
+    }
+
+    private bool _valuesShown; // the constructor's list is in place
+
+    private void DrawValuesNote(IDrawingContext ctx, KumikoRect list)
+    {
+        if (ValuesNote is not { } note) return;
+        ctx.DrawTextInRect(note, new KumikoRect(list.X + 4, list.Bottom, list.Width - 8, NoteHeight),
+            Paints.Get(color: PlaceholderColor, font: SmallFont, isAntiAlias: true), KumikoTextAlignment.Left,
+            KumikoVerticalAlignment.Center);
+    }
+}
