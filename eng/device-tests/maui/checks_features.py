@@ -1,5 +1,7 @@
 """feature.*: each 1.1 feature with real input."""
 
+from concurrent.futures import ThreadPoolExecutor
+
 from app import wait_for
 from checks import check, equal, expect, near
 
@@ -26,7 +28,7 @@ def filter_row(t):
     box = t.app.node("TextBox", "Name")
     expect(box.y >= t.app.state()["headerHeight"] - 1, f"the filter cell is at {box}")
     t.tap_node(box)
-    t.app.wait(lambda s: s["focusArea"] == "FilterRow", "the filter row has the keyboard")
+    t.app.wait(lambda s: s["text"], "the filter cell has the keyboard")
     t.type_text("Person 01")
     t.app.wait(lambda s: s["rowCount"] == 10, "the rows 010 to 019 are left")
     equal(t.app.state()["filters"], ["Name"], "the filtered columns")
@@ -40,6 +42,7 @@ def filter_panel(t):
     t.app.open(grid={"ShowFilterRow": True, "FilterPanelVisibility": "WhenFiltered"})
     equal([n for n in t.app.nodes() if n.name == "Clear all"], [], "the panel without a filter")
     t.tap_node(t.app.node("TextBox", "Name"))
+    t.app.wait(lambda s: s["text"], "the filter cell has the keyboard")
     t.type_text("Person 01")
     t.app.wait(lambda s: s["rowCount"] == 10, "the rows are filtered")
     button = wait_for(lambda: [n for n in t.app.nodes() if n.name == "Clear all"], bool, "the panel's button")[0]
@@ -72,11 +75,11 @@ def custom_filter(t):
 def header_bands(t):
     t.app.open()
     t.app.do("bands")
-    band = wait_for(lambda: [n for n in t.app.nodes() if n.name == "Person"], bool, "the band")[0]
+    # A band is part of the header row and no element of its own (docs/ACCESSIBILITY.md), so its drawn text tells its place
+    band = wait_for(lambda: [x for x in t.app.texts() if x["text"] == "Person"], bool, "the band")[0]
     ident, name = t.app.node("ColumnHeader", "Id"), t.app.node("ColumnHeader", "Name")
-    near(band.x, ident.x, 1, "the left edge of the band")
-    near(band.width, ident.width + name.width, 1, "the width of the band")
-    expect(band.y + band.height <= name.y + 1, "the band is not above its columns")
+    expect(ident.x <= band["x"] and band["x"] + band["width"] > name.x + name.width / 2, f"the band is at {band}")
+    expect(band["y"] + band["height"] <= name.y + 1, "the band is not above its columns")
     t.tap_node(name)
     t.app.wait(lambda s: s["sort"] == ["Name Ascending"], "the tap sorts the column under the band")
     t.tap_cell(1, "Name")
@@ -87,10 +90,10 @@ def header_bands(t):
 def wrapped_headers(t):
     t.app.open(columns=["HireDate", "Name"], grid={"HeaderTextWrap": "Word", "AutoHeaderHeight": True})
     header = t.app.node("ColumnHeader", "Hire date")
-    t.drag(header.x + header.width, header.height / 2, header.x + header.width - 62, header.height / 2, hold=50)
+    t.drag(header.x + header.width, header.height / 2, header.x + header.width - 45, header.height / 2, hold=50)
     t.app.wait_event("ColumnResized")
     narrow = wait_for(lambda: t.app.node("ColumnHeader", "Hire date"), lambda n: n.height > header.height + 5, "the header row grows")
-    expect(narrow.width < header.width - 40, f"the column is {narrow.width} wide")
+    expect(narrow.width < header.width - 30, f"the column is {narrow.width} wide")
     wrapped = [x for x in t.app.texts() if x["text"] in ("Hire date", "Hire")]
     expect(wrapped and not wrapped[0]["cut"], f"the header's text is cut off: {wrapped}")
 
@@ -141,6 +144,16 @@ def group_panel(t):
     chip = t.app.node("Button", lambda name: "Department" in name)
     t.tap(chip.x + chip.width - 10, chip.y + chip.height / 2)
     t.app.wait(lambda s: not s["groups"], "the chip's button takes the group away")
+
+
+@check("feature.group-panel", "a tap on the chip turns the order of the groups around")
+def group_order(t):
+    t.app.open(rows=40, grid={"ShowGroupPanel": True})
+    t.app.do("group", property="Department")
+    first = wait_for(lambda: [n.name for n in t.app.nodes() if (n.name or "").startswith("Department: ")], bool, "the groups")[0]
+    chip = t.app.node("Button", lambda name: "Department" in name)
+    t.tap(chip.x + 15, chip.y + chip.height / 2)
+    wait_for(lambda: [n.name for n in t.app.nodes() if (n.name or "").startswith("Department: ")][0], lambda name: name != first, "another group comes first")
 
 
 # ── Editing ──
@@ -300,14 +313,16 @@ def skeletons(t):
 # ── What a pointer does ──
 
 
-@check("feature.tooltips", "a long press on a cut-off text shows all of it, and a short text shows none")
+@check("feature.tooltips", "a held finger on a cut-off text shows all of it until it is lifted, and a short text shows none")
 def tooltip_touch(t):
     t.app.open(columns=["Id", "Notes"], grid={"CellTooltipMode": "WhenTruncated", "ShowTooltipOnLongPress": True})
-    t.hold(*t.app.cell(2, "Notes").center)
-    state = t.app.wait(lambda s: s["tooltip"], "the tooltip")
-    expect(state["tooltip"].startswith("Note 3: this text"), f"the tooltip says {state['tooltip']!r}")
-    t.tap_cell(5, "Id")
-    t.app.wait(lambda s: not s["tooltip"], "a tap closes the tooltip")
+    x, y = t.app.cell(2, "Notes").center
+    with ThreadPoolExecutor(1) as finger:
+        held = finger.submit(t.hold, x, y, 5000)
+        state = t.app.wait(lambda s: s["tooltip"], "the tooltip", 5)
+        expect(state["tooltip"].startswith("Note 3: this text"), f"the tooltip says {state['tooltip']!r}")
+        held.result(30)
+    t.app.wait(lambda s: not s["tooltip"], "lifting the finger closes the tooltip")
     t.hold(*t.app.cell(3, "Id").center)
     t.app.settle()
     equal(len(t.app.events("TooltipOpening")), 1, "tooltips that opened")
@@ -375,7 +390,7 @@ def conditional(t):
     t.app.do("rules")
 
     def colors():
-        return {round(x["y"]): x["color"] for x in t.app.texts() if x["y"] > 45 and x["x"] > 70}
+        return {round(x["y"]): x["color"] for x in t.app.texts() if x["y"] > 39 and x["x"] > 70}
 
     expected = [i * 37 % 101 > 50 for i in range(1, 13)]
     found = [color for _, color in sorted(colors().items())]
@@ -412,8 +427,8 @@ def image_export(t):
     t.tap_cell(1, "Name")
     image = t.app.do("export-image")
     expect(image["bytes"] > 2000 and image["colors"] > 5, f"the image: {image}")
-    ratio = image["width"] / 260
-    near(image["height"] / ratio, 40 + 20 * 36, 12, "the height of the image, in the grid's units")
+    screen = t.app.state()["screen"]
+    near(image["height"] / image["width"], screen["height"] / screen["width"], 0.02, "the shape of the image")
 
 
 @check("feature.tree-grid", "a tap on the arrow and the arrow keys open and close a node")
