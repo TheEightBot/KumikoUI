@@ -80,11 +80,13 @@ public partial class KumikoDataGrid
     /// <see cref="FollowSystemTheme"/> off; style-backed properties you set explicitly
     /// (<see cref="RowHeight"/>, <see cref="ShowHorizontalGridLines"/> and the others) are re-applied to the
     /// style you assign (the same object is modified). Assigning null goes back to the preset for
-    /// <see cref="Theme"/> (or the system theme while following it). Reading never returns null.
+    /// <see cref="Theme"/> (or the system theme while following it). Reading returns the style the
+    /// grid shows, never null: the one you assigned, or the preset that replaced it when <see cref="Theme"/> was assigned
+    /// or the system theme was followed since.
     /// </summary>
     public KumikoStyle GridStyle
     {
-        get => (KumikoStyle?)GetValue(GridStyleProperty) ?? _engine.AppStyle;
+        get => _engine.AppStyle;
         set
         {
             var unchanged = ReferenceEquals(GetValue(GridStyleProperty), value);

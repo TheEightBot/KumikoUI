@@ -69,6 +69,8 @@ public partial class KumikoDataGrid : UserControl
         // Layout: the drawing surface fills the grid; the host kit's base control owns it and draws the grid's engine
         // (KumikoDataGrid.Rendering.cs, KumikoDataGrid.Hosting.cs). The grid manages its own clipboard (Clipboard).
         _engine = new KumikoGridEngine(_renderer, _inputController, _dataSource, _scroll, _selection, _editSession, new KumikoStyle());
+        _elementTheme = new ElementThemeSubscription(
+            () => ActualThemeChanged += OnActualThemeChanged, () => ActualThemeChanged -= OnActualThemeChanged);
         _systemAccessibility = new SystemAccessibilityFollower(new SystemAccessibilitySettings(), OnSystemAccessibilityChanged);
         _host = new KumikoControlHost(this, _root, _engine, RenderMode) { Clipboard = null };
         Content = _root;
@@ -357,6 +359,8 @@ public partial class KumikoDataGrid : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        ConnectTheming(loaded: true); // KumikoDataGrid.Theming.cs
+
         // Re-attach the surface's renderer, DPI tracking and any pending frame work (redraws at the
         // current DPI) in case Unloaded detached them on a prior navigation. Idempotent.
         SyncReducedMotion(); // KumikoDataGrid.Motion.cs
@@ -392,6 +396,7 @@ public partial class KumikoDataGrid : UserControl
         // subscriptions target owned objects (this control owns _dataSource/_inputController/
         // _editSession), so they don't leak the page.
         _host.Detach();
+        DisconnectTheming(); // KumikoDataGrid.Theming.cs
         _systemAccessibility.Detach();
 
         // Stop observing the app's collection and its items so they do not keep this grid's source alive;

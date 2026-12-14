@@ -54,6 +54,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The message of a refused value in the last row was cut off at the bottom of the grid; it is now drawn above the cell when there is no room below (#348).
 - A double tap no longer toggles a check box in a read-only grid, and `EditSession.ToggleBooleanCell` honors `EditSession.IsReadOnly` as documented (#358).
 
+### Fixed
+- Uno: a `Theme` or `FollowSystemTheme` that is bound to its default value (`Theme="{Binding ...}"` giving `Light`) takes effect when the grid loads, as the documentation says; under a dark system theme the grid stayed dark. An unloaded grid no longer listens to its element's theme and takes up the current one when it is loaded again. Both calls had been lost in a merge before 1.0.0. `KumikoTreeGrid` does the same.
+- `GridStyle` reads the style the grid shows on both hosts. After `Theme`, or following the system theme, had replaced a style you assigned, it still returned that style, so changing one setting with `var style = grid.GridStyle; ...; grid.GridStyle = style;` brought the old style back. A style you want to return to has to be kept by the app.
+
 ## [1.1.0-preview.1] - 2026-12-14
 
 The first preview of 1.1: new features for the data grid and its engine, two new packages (KumikoUI.Export.Excel and KumikoUI.Data) and the fixes planned for 1.0.1. Nothing in the frozen 1.0.0 API was removed or changed. A preview carries no compatibility promise: API that is new here can still change before 1.1.0 ([docs/VERSIONING.md](docs/VERSIONING.md)). In particular, the control kernel API (#444 to #449, #453, #454) is experimental by that policy but does not carry the `[Experimental]` attribute yet; it will before 1.1.0, and apps that use it directly will then need the `KUMIKOEXP001` suppression.
