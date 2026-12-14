@@ -5,7 +5,7 @@
 
     Versions come from git tags via MinVer (https://github.com/adamralph/minver): a commit tagged
     `v1.2.3` builds 1.2.3; any other commit builds the next version as a prerelease, e.g.
-    0.2.0-alpha.0.5 (5 commits after the last tag). All four packages always share one version.
+    0.2.0-alpha.0.5 (5 commits after the last tag). All six packages always share one version.
   -->
   <PropertyGroup>
     <!-- Product name, used in every package description and the README. -->
@@ -15,9 +15,9 @@
     <!-- Fixed year (not the build date) so package metadata is reproducible; bump when releasing in a new year. -->
     <Copyright>Copyright © Eight-Bot, Inc. 2026</Copyright>
 
-    <!-- Version from git tags (MinVer). An untagged commit after v1.0.0 builds 1.0.1-alpha.0.N; the minimum keeps it at 1.0 or later. -->
+    <!-- Version from git tags (MinVer). An untagged commit after v1.1.0-preview.1 builds 1.1.0-preview.1.N; the minimum keeps it at 1.1 or later. -->
     <MinVerTagPrefix>v</MinVerTagPrefix>
-    <MinVerMinimumMajorMinor>1.0</MinVerMinimumMajorMinor>
+    <MinVerMinimumMajorMinor>1.1</MinVerMinimumMajorMinor>
 
     <!-- Symbol packages (.snupkg) for every packable project, locally and in CI. -->
     <IncludeSymbols>true</IncludeSymbols>

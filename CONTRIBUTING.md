@@ -87,7 +87,7 @@ dotnet run --project samples/SampleApp.Uno -f net10.0-desktop
 Package versions come from git tags through [MinVer](https://github.com/adamralph/minver); no project file contains a version.
 
 - A commit tagged `vX.Y.Z` (or `vX.Y.Z-suffix`) builds exactly that version for all six packages.
-- Any other commit builds the next version as a prerelease, for example `1.0.1-alpha.0.8`: eight commits after the `v1.0.0` tag. After a prerelease tag it is that version with the commit count appended (`1.1.0-preview.1.5`). `MinVerMinimumMajorMinor` in `Directory.Build.props` sets the floor (currently 1.0; it only affects builds whose computed version would be lower).
+- Any other commit builds the next version as a prerelease, for example `1.0.1-alpha.0.8`: eight commits after the `v1.0.0` tag. After a prerelease tag it is that version with the commit count appended (`1.1.0-preview.1.5`). `MinVerMinimumMajorMinor` in `Directory.Build.props` sets the floor (currently 1.1; it only affects builds whose computed version would be lower).
 - Clones need tags and history (`git fetch --tags`, no shallow clone) or MinVer falls back to `0.2.0-alpha.0`.
 
 To release:

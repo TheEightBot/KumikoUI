@@ -316,12 +316,11 @@ nothing. Package images as `Content`. The README's "Images" section covers the c
 
 ## Known limits
 
-These hold in 1.0.0. Open Uno items are in the [1.0.1 milestone](https://github.com/TheEightBot/KumikoUI/milestone/5); the longer-term plan is in [docs/ROADMAP.md](../ROADMAP.md).
+These hold in 1.1.0-preview.1. Open Uno items are the [issues labeled `area:uno`](https://github.com/TheEightBot/KumikoUI/issues?q=is%3Aissue+is%3Aopen+label%3Aarea%3Auno); the longer-term plan is in [docs/ROADMAP.md](../ROADMAP.md).
 
 - **Verification differs per head.** CI compiles and packs all five heads and the unit tests run the
   platform-independent code on the desktop head. What was checked by hand on each head is in
-  [verification.md](verification.md). Still open: IME and DPI change on the desktop heads (#274), and the Windows App
-  SDK head, whose rows were not walked yet (#67).
+  [verification.md](verification.md). Still open: IME composition on the desktop heads with a real keyboard (#546).
 - **One element for screen readers.** Cells, headers, editors and popups are not exposed individually, so a screen reader
   cannot read or navigate cell contents. A per-cell accessibility tree is planned for 1.x.
 - **Screen readers on the desktop head depend on Uno's host.** Windows exposes the grid through UI Automation. On

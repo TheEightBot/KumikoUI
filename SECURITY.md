@@ -7,6 +7,7 @@ The current release line is `1.0.x`. Security fixes ship as a patch release of t
 | Version | Supported |
 |---|---|
 | `1.0.x` | ✅ |
+| `1.1.0-preview.N` prereleases | Fixes ship in the next preview or in `1.1.0` |
 | `1.0.0-preview.N` prereleases | ❌ — please upgrade to `1.0.x` |
 | `0.2.x` and older `0.x` releases | ❌ — please upgrade |
 
