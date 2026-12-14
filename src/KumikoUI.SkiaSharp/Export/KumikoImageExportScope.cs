@@ -18,9 +18,10 @@ public enum KumikoImageExportScope
 
     /// <summary>
     /// The header, top summaries and a range of rows (<see cref="KumikoImageExportOptions.FirstRow"/> and
-    /// <see cref="KumikoImageExportOptions.RowCount"/>) with all columns, then the bottom summaries. Frozen rows stay
-    /// at the top as they do on screen, so a range that starts below them repeats them above its first row, and a range
-    /// that starts inside them starts at the first row.
+    /// <see cref="KumikoImageExportOptions.RowCount"/>) with all columns, then the pinned bottom summaries. Frozen
+    /// and pinned rows stay at the top and the bottom as they do on screen, so a range between them repeats them around
+    /// it, and a range that starts inside those at the top starts at the first row. What scrolls below the last row (a
+    /// new-item row at the bottom, unpinned summaries) is only in an image whose range ends there.
     /// </summary>
     RowRange
 }

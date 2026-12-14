@@ -70,6 +70,9 @@ public sealed class ScrollState
     /// <summary>The whole height <see cref="ViewportHeight"/> was set to, the pager included.</summary>
     internal float SurfaceHeight => _surfaceHeight;
 
+    /// <summary>Whether the pager is left out of what is laid out and drawn with this state (an image export); the grid's own keeps it.</summary>
+    internal bool HidesPager { get; init; }
+
     /// <summary>The height the pager takes from the bottom of the surface (<see cref="Layout.PagerLayout"/>).</summary>
     internal float PagerHeight
     {

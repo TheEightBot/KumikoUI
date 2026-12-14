@@ -36,7 +36,7 @@ public partial class KumikoDataGrid
         options ??= new KumikoImageExportOptions { Scale = ExportDensity() };
         if (_scroll.ViewportWidth > 0 && _scroll.ViewportHeight > 0)
             options = options with { ViewportWidth = _scroll.ViewportWidth, ViewportHeight = _scroll.ViewportHeight };
-        options = options with { OffsetX = _scroll.OffsetX, OffsetY = _scroll.OffsetY, SelectionModel = _selection };
+        options = options with { OffsetX = _scroll.OffsetX, OffsetY = _scroll.OffsetY, SelectionModel = _selection, CellReadOnlyResolver = _editSession.CellReadOnlyResolver };
         return KumikoImageExporter.ExportToImageAsync(_dataSource, _style, destination, options, _imageCache, cancellationToken);
     }
 
