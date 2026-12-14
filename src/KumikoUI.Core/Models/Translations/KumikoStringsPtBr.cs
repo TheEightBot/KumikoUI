@@ -188,5 +188,10 @@ internal static class KumikoStringsPtBr
         AnnounceCellPasted = "Célula colada",
         PasteSeveralRanges = "Não é possível colar várias células em mais de um intervalo",
         TooManyCells = "Células demais para alterar de uma vez",
+        // #387 cut and clear
+        AnnounceCellsCleared = "{0} células limpas",
+        AnnounceCellCleared = "Célula limpa",
+        RowMenuCut = "Recortar",
+        RowMenuClear = "Limpar conteúdo",
     };
 }

@@ -1,5 +1,7 @@
 #nullable enable
 KumikoUI.Maui.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
+KumikoUI.Maui.KumikoDataGrid.AllowCellClearing.get -> bool
+KumikoUI.Maui.KumikoDataGrid.AllowCellClearing.set -> void
 KumikoUI.Maui.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Maui.KumikoDataGrid.AllowDeleting.set -> void
 KumikoUI.Maui.KumikoDataGrid.AllowPasting.get -> bool
@@ -25,8 +27,11 @@ KumikoUI.Maui.KumikoDataGrid.CanSelectItem.set -> void
 KumikoUI.Maui.KumikoDataGrid.CellSelection.get -> KumikoUI.Core.Models.KumikoCellSelection!
 KumikoUI.Maui.KumikoDataGrid.CellVerticalPadding.get -> double
 KumikoUI.Maui.KumikoDataGrid.CellVerticalPadding.set -> void
+KumikoUI.Maui.KumikoDataGrid.CellsCleared -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsClearedEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.CellsClearing -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsClearingEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.CellsPasted -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsPastedEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.CellsPasting -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsPastingEventArgs!>?
+KumikoUI.Maui.KumikoDataGrid.ClearSelectedCells() -> bool
 KumikoUI.Maui.KumikoDataGrid.CloseColumnChooser() -> void
 KumikoUI.Maui.KumikoDataGrid.CloseSearchPanel() -> void
 KumikoUI.Maui.KumikoDataGrid.CloseSwipe() -> void
@@ -44,6 +49,7 @@ KumikoUI.Maui.KumikoDataGrid.CrossThreadChanges.get -> KumikoUI.Core.Models.Kumi
 KumikoUI.Maui.KumikoDataGrid.CrossThreadChanges.set -> void
 KumikoUI.Maui.KumikoDataGrid.CrossThreadUpdateInterval.get -> System.TimeSpan
 KumikoUI.Maui.KumikoDataGrid.CrossThreadUpdateInterval.set -> void
+KumikoUI.Maui.KumikoDataGrid.CutSelection() -> bool
 KumikoUI.Maui.KumikoDataGrid.DeleteRows(System.Collections.Generic.IEnumerable<object!>! items) -> bool
 KumikoUI.Maui.KumikoDataGrid.DeleteSelectedRows() -> bool
 KumikoUI.Maui.KumikoDataGrid.EditFormClosed -> System.EventHandler<KumikoUI.Core.Editing.KumikoEditFormClosedEventArgs!>?
@@ -205,6 +211,7 @@ KumikoUI.Maui.MauiRowMenuItem.Key.set -> void
 KumikoUI.Maui.MauiRowMenuItem.MauiRowMenuItem() -> void
 KumikoUI.Maui.MauiRowMenuItem.Text.get -> string!
 KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
+static readonly KumikoUI.Maui.KumikoDataGrid.AllowCellClearingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowDeletingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowPastingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.Maui.Controls.BindableProperty!

@@ -188,5 +188,10 @@ internal static class KumikoStringsIt
         AnnounceCellPasted = "Cella incollata",
         PasteSeveralRanges = "Non è possibile incollare più celle in più di un intervallo",
         TooManyCells = "Troppe celle da modificare in una volta",
+        // #387 cut and clear
+        AnnounceCellsCleared = "{0} celle cancellate",
+        AnnounceCellCleared = "Cella cancellata",
+        RowMenuCut = "Taglia",
+        RowMenuClear = "Cancella contenuto",
     };
 }

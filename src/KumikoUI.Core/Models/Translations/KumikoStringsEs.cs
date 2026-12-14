@@ -188,5 +188,10 @@ internal static class KumikoStringsEs
         AnnounceCellPasted = "Celda pegada",
         PasteSeveralRanges = "No se pueden pegar varias celdas en más de un rango",
         TooManyCells = "Demasiadas celdas para cambiar a la vez",
+        // #387 cut and clear
+        AnnounceCellsCleared = "{0} celdas borradas",
+        AnnounceCellCleared = "Celda borrada",
+        RowMenuCut = "Cortar",
+        RowMenuClear = "Borrar contenido",
     };
 }

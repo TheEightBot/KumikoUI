@@ -36,7 +36,13 @@ internal sealed class CellChangeBatch(EditSession session, KumikoSource source)
     /// <param name="column">The column.</param>
     /// <param name="value">The new value, before conversion.</param>
     /// <param name="text">The text it comes from, if any.</param>
-    public void Add(int row, int columnIndex, KumikoColumn column, object? value, string? text)
+    public void Add(int row, int columnIndex, KumikoColumn column, object? value, string? text) =>
+        Add(row, columnIndex, column, text, (_, _) => value);
+
+    /// <summary>Adds the cell of a data row with the value that empties it.</summary>
+    public void AddCleared(int row, int columnIndex, KumikoColumn column) => Add(row, columnIndex, column, null, EmptyValue);
+
+    private void Add(int row, int columnIndex, KumikoColumn column, string? text, Func<object, KumikoColumn, object?> value)
     {
         var item = source.GetItem(row);
         if (!session.CanChangeCell(row, columnIndex, column, item, source, out var oldValue))
@@ -45,7 +51,7 @@ internal sealed class CellChangeBatch(EditSession session, KumikoSource source)
             return;
         }
         var cell = new KumikoPendingCell(row, columnIndex, item, column, text, oldValue);
-        Check(cell, value);
+        Check(cell, value(item, column));
         _cells.Add(cell);
     }
 
@@ -109,6 +115,25 @@ internal sealed class CellChangeBatch(EditSession session, KumikoSource source)
             _changes.Add(new KumikoCellChange(cell.Item, cell.Column, cell.OldValue, cell.Value));
         session.RaiseValuesChanged(_changes, source);
         return null;
+    }
+
+    /// <summary>The column's <see cref="KumikoColumn.ClearValue"/>, else null where the type takes it, else the type's default.</summary>
+    private static object? EmptyValue(object item, KumikoColumn column)
+    {
+        if (column.ClearValue != null) return column.ClearValue;
+        var type = EditSession.TargetType(item, column, null);
+        if (type is not { IsValueType: true } || Nullable.GetUnderlyingType(type) != null) return null;
+        if (type.IsEnum) return Enum.ToObject(type, 0);
+        return type == typeof(bool) ? false
+            : type == typeof(char) ? '\0'
+            : type == typeof(DateTime) ? default(DateTime)
+            : type == typeof(DateTimeOffset) ? default(DateTimeOffset)
+            : type == typeof(DateOnly) ? default(DateOnly)
+            : type == typeof(TimeOnly) ? default(TimeOnly)
+            : type == typeof(TimeSpan) ? default(TimeSpan)
+            : type == typeof(Guid) ? default(Guid)
+            : type.IsPrimitive || type == typeof(decimal) ? 0
+            : null; // a struct of the app's: the conversion says that a value is required
     }
 
     /// <summary>The steps of an edit's commit before the write: convert, ask the grid's validator, then the property's attributes.</summary>

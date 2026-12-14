@@ -189,5 +189,10 @@ internal static class KumikoStringsDe
         AnnounceCellPasted = "Zelle eingefügt",
         PasteSeveralRanges = "Mehrere Zellen können nicht in mehr als einen Bereich eingefügt werden",
         TooManyCells = "Zu viele Zellen für eine Änderung",
+        // #387 cut and clear
+        AnnounceCellsCleared = "{0} Zellen geleert",
+        AnnounceCellCleared = "Zelle geleert",
+        RowMenuCut = "Ausschneiden",
+        RowMenuClear = "Inhalte löschen",
     };
 }

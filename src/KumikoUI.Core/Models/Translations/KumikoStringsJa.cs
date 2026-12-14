@@ -188,5 +188,10 @@ internal static class KumikoStringsJa
         AnnounceCellPasted = "セルに貼り付けました",
         PasteSeveralRanges = "複数のセルを複数の範囲に貼り付けることはできません",
         TooManyCells = "一度に変更するセルが多すぎます",
+        // #387 cut and clear
+        AnnounceCellsCleared = "{0} 個のセルをクリアしました",
+        AnnounceCellCleared = "セルをクリアしました",
+        RowMenuCut = "切り取り",
+        RowMenuClear = "内容をクリア",
     };
 }

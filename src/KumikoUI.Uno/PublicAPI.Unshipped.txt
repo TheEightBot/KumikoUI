@@ -1,5 +1,7 @@
 #nullable enable
 KumikoUI.Uno.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
+KumikoUI.Uno.KumikoDataGrid.AllowCellClearing.get -> bool
+KumikoUI.Uno.KumikoDataGrid.AllowCellClearing.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.get -> bool
 KumikoUI.Uno.KumikoDataGrid.AllowDeleting.set -> void
 KumikoUI.Uno.KumikoDataGrid.AllowPasting.get -> bool
@@ -25,8 +27,11 @@ KumikoUI.Uno.KumikoDataGrid.CanSelectItem.set -> void
 KumikoUI.Uno.KumikoDataGrid.CellSelection.get -> KumikoUI.Core.Models.KumikoCellSelection!
 KumikoUI.Uno.KumikoDataGrid.CellVerticalPadding.get -> double
 KumikoUI.Uno.KumikoDataGrid.CellVerticalPadding.set -> void
+KumikoUI.Uno.KumikoDataGrid.CellsCleared -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsClearedEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.CellsClearing -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsClearingEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.CellsPasted -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsPastedEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.CellsPasting -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsPastingEventArgs!>?
+KumikoUI.Uno.KumikoDataGrid.ClearSelectedCells() -> bool
 KumikoUI.Uno.KumikoDataGrid.CloseColumnChooser() -> void
 KumikoUI.Uno.KumikoDataGrid.CloseSearchPanel() -> void
 KumikoUI.Uno.KumikoDataGrid.CloseSwipe() -> void
@@ -44,6 +49,7 @@ KumikoUI.Uno.KumikoDataGrid.CrossThreadChanges.get -> KumikoUI.Core.Models.Kumik
 KumikoUI.Uno.KumikoDataGrid.CrossThreadChanges.set -> void
 KumikoUI.Uno.KumikoDataGrid.CrossThreadUpdateInterval.get -> System.TimeSpan
 KumikoUI.Uno.KumikoDataGrid.CrossThreadUpdateInterval.set -> void
+KumikoUI.Uno.KumikoDataGrid.CutSelection() -> bool
 KumikoUI.Uno.KumikoDataGrid.DeleteRows(System.Collections.Generic.IEnumerable<object!>! items) -> bool
 KumikoUI.Uno.KumikoDataGrid.DeleteSelectedRows() -> bool
 KumikoUI.Uno.KumikoDataGrid.EditFormClosed -> System.EventHandler<KumikoUI.Core.Editing.KumikoEditFormClosedEventArgs!>?
@@ -205,6 +211,7 @@ KumikoUI.Uno.UnoRowMenuItem.Key.set -> void
 KumikoUI.Uno.UnoRowMenuItem.Text.get -> string!
 KumikoUI.Uno.UnoRowMenuItem.Text.set -> void
 KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
+static readonly KumikoUI.Uno.KumikoDataGrid.AllowCellClearingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowDeletingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowPastingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowSearchPanelProperty -> Microsoft.UI.Xaml.DependencyProperty!

@@ -207,6 +207,17 @@ public sealed partial class KumikoInputController
                 IsEnabled = canCopy,
             });
 
+            if (CanClearByKey(selection)) // the items say what the keys do (#387)
+            {
+                items.Add(new DrawnMenuItem(KumikoRowMenuItems.Cut, strings.RowMenuCut,
+                    () => CutSelection(scroll, selection, style, dataSource))
+                {
+                    IsEnabled = canCopy,
+                });
+                items.Add(new DrawnMenuItem(KumikoRowMenuItems.Clear, strings.RowMenuClear,
+                    () => ClearSelectedCells(scroll, selection, style, dataSource)));
+            }
+
             bool canEdit = column != null && columnIndex >= 0 && CanEditFromRowMenu(column);
             bool canDelete = AllowDeleting && !GridReadOnly;
             if (canEdit || canDelete) AddSeparator(items);

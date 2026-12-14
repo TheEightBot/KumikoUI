@@ -188,5 +188,10 @@ internal static class KumikoStringsKo
         AnnounceCellPasted = "셀에 붙여넣음",
         PasteSeveralRanges = "여러 셀을 둘 이상의 범위에 붙여넣을 수 없습니다",
         TooManyCells = "한 번에 변경하기에는 셀이 너무 많습니다",
+        // #387 cut and clear
+        AnnounceCellsCleared = "셀 {0}개가 지워짐",
+        AnnounceCellCleared = "셀이 지워짐",
+        RowMenuCut = "잘라내기",
+        RowMenuClear = "내용 지우기",
     };
 }

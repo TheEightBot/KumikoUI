@@ -813,6 +813,9 @@ public sealed partial class KumikoInputController
                 if (CopySelection(selection, dataSource))
                     e.Handled = true;
                 break;
+            case KumikoKey.X when e.HasCommand:
+                e.Handled = TryHandleCutKey(e, scroll, selection, style, dataSource); // #387
+                break;
             case KumikoKey.V when e.HasCommand:
                 e.Handled = TryHandlePasteKey(e, scroll, selection, style, dataSource); // #350
                 break;

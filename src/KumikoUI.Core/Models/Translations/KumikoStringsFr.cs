@@ -188,5 +188,10 @@ internal static class KumikoStringsFr
         AnnounceCellPasted = "Cellule collée",
         PasteSeveralRanges = "Impossible de coller plusieurs cellules dans plus d'une plage",
         TooManyCells = "Trop de cellules à modifier en une fois",
+        // #387 cut and clear
+        AnnounceCellsCleared = "{0} cellules effacées",
+        AnnounceCellCleared = "Cellule effacée",
+        RowMenuCut = "Couper",
+        RowMenuClear = "Effacer le contenu",
     };
 }

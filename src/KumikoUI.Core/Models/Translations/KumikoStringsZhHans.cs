@@ -188,5 +188,10 @@ internal static class KumikoStringsZhHans
         AnnounceCellPasted = "已粘贴单元格",
         PasteSeveralRanges = "无法将多个单元格粘贴到多个区域",
         TooManyCells = "一次更改的单元格过多",
+        // #387 cut and clear
+        AnnounceCellsCleared = "已清除 {0} 个单元格",
+        AnnounceCellCleared = "已清除单元格",
+        RowMenuCut = "剪切",
+        RowMenuClear = "清除内容",
     };
 }
