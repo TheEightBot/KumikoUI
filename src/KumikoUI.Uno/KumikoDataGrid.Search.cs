@@ -122,6 +122,7 @@ public partial class KumikoDataGrid
     {
         _dataSource.SearchChanged += OnDataSourceSearchChanged;
         _inputController.SearchPanelStateChanged += OnSearchPanelStateChanged;
+        _inputController.FilterRowStateChanged += OnSearchPanelStateChanged; // its editor types the same way (#343)
         _inputController.SearchMatchNavigated += OnSearchMatchNavigated;
     }
 
@@ -144,7 +145,7 @@ public partial class KumikoDataGrid
     /// </summary>
     private void OnSearchPanelStateChanged(object? sender, EventArgs e)
     {
-        _filterPopupActive = _inputController.SearchPanel is { IsFocused: true } ||
+        _filterPopupActive = _inputController.SearchPanel is { IsFocused: true } || _inputController.IsFilterRowEditing ||
                              _inputController.ActivePopup is DrawnFilterPopup;
         if (_filterPopupActive)
             StartCursorBlinkTimer();

@@ -74,6 +74,8 @@ public partial class LargeDataPage : ContentPage
 
     private void OnSearchFilterChanged(object? sender, CheckedChangedEventArgs e) => kumiko.SearchFiltersRows = e.Value;
 
+    private void OnFilterRowChanged(object? sender, CheckedChangedEventArgs e) => kumiko.ShowFilterRow = e.Value;
+
     // The count of a large grid arrives after a moment (it is counted in the background): SearchChanged says when.
     // The text follows the grid too, which changes it when the user types in the drawn search panel.
     private void OnSearchChanged(object? sender, EventArgs e)

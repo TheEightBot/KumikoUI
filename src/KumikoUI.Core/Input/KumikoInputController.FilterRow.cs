@@ -44,6 +44,9 @@ public sealed partial class KumikoInputController
     /// <summary>The editor open in the filter row, or null.</summary>
     internal DrawnComponent? FilterRowEditor => _filterRowEditor;
 
+    /// <summary>Whether an editor is open in the filter row.</summary>
+    internal bool IsFilterRowEditing => _filterRowEditor != null;
+
     /// <summary>Whether the open editor shows an error, and its message.</summary>
     internal string? FilterRowError => _filterRowError;
 
@@ -505,6 +508,13 @@ public sealed partial class KumikoInputController
     private bool HandleFilterRowEditorKey(DrawnComponent editor, KumikoKeyEventArgs e, ScrollState scroll,
         KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
+        if (e.Key == KumikoKey.Space && editor is DrawnTextBox textBox)
+        {
+            textBox.InsertText(" "); // Space arrives as KumikoKey.Space (not Character) on Apple platforms
+            e.Handled = true;
+            return true;
+        }
+
         if (editor.OnKeyDown(e)) // the editor first: an open calendar or list uses Enter, Escape and the arrows
         {
             e.Handled = true;
@@ -606,7 +616,12 @@ public sealed partial class KumikoInputController
                 break; // nowhere to go; the rows do not move either
             default:
                 // Typing replaces the filter: the new editor has its text selected
-                if (e.EnteredText == null) return false;
+                if (e.EnteredText is not { } typed) return true; // not a key of the row, and not one for the rows either
+                if (kind == FilterRowCellKind.Boolean)
+                {
+                    if (typed == " ") ToggleBooleanFilter(column, dataSource);
+                    break;
+                }
                 if (BeginFilterRowEdit(column, scroll, selection, style, dataSource)) _filterRowEditor?.OnKeyDown(e);
                 break;
         }

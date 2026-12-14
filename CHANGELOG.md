@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Filter row (#343): `ShowFilterRow` on the MAUI and Uno grids (or `KumikoStyle.ShowFilterRow`) adds a row of filter cells under the column headers. Typing filters the column after a short pause (`FilterRowDelay`, 300 ms) or with Enter; each cell has an operator menu and a clear button, and takes text, numbers (also `>= 1000`), dates, one of a ComboBox column's values, or a Boolean's checked, unchecked or no filter. It edits the same column filters as the filter popup and summarizes the ones it cannot show. Up on the first row or Ctrl/Cmd+Shift+F moves the keyboard there. New: `KumikoColumn.ShowInFilterRow`, `KumikoStyle.FilterRowHeight` and `FilterRow*Color`, `HitRegion.FilterRowCell`, `FilterRowOperator` and `FilterRowClear`, and strings in every shipped translation. Off by default; a grid without it draws and behaves as before.
+
 ## [1.1.0-preview.1] - 2026-12-14
 
 The first preview of 1.1: new features for the data grid and its engine, two new packages (KumikoUI.Export.Excel and KumikoUI.Data) and the fixes planned for 1.0.1. Nothing in the frozen 1.0.0 API was removed or changed. A preview carries no compatibility promise: API that is new here can still change before 1.1.0 ([docs/VERSIONING.md](docs/VERSIONING.md)). In particular, the control kernel API (#444 to #449, #453, #454) is experimental by that policy but does not carry the `[Experimental]` attribute yet; it will before 1.1.0, and apps that use it directly will then need the `KUMIKOEXP001` suppression.

@@ -47,15 +47,17 @@ public sealed partial class KumikoRenderer
     private void DrawFilterCell(IDrawingContext ctx, KumikoColumn col, int columnIndex, FilterRowCellKind kind,
         KumikoRect cell, KumikoSource dataSource, KumikoStyle style)
     {
-        bool filtered = FilterRowCells.ActiveFilter(col) != null;
+        var filter = FilterRowCells.ActiveFilter(col);
+        bool filtered = filter != null;
         var operatorRect = FilterRowCells.OperatorRect(cell, kind);
         var clearRect = FilterRowCells.ClearRect(cell, filtered);
 
         if (operatorRect.Width > 0)
         {
             if (OverlayFor(HitRegion.FilterRowOperator, -1, columnIndex, -1) is { } overlay) ctx.FillRect(operatorRect, overlay);
-            ctx.DrawTextInRect(FilterRowCells.Symbol(FilterRowCells.CurrentOperator(col)), operatorRect,
-                _paintCache.FilterRowPlaceholder, KumikoTextAlignment.Center);
+            if (filter == null || FilterRowCells.IsEditable(filter)) // a summarized filter has no one operator
+                ctx.DrawTextInRect(FilterRowCells.Symbol(FilterRowCells.CurrentOperator(col)), operatorRect,
+                    _paintCache.FilterRowPlaceholder, KumikoTextAlignment.Center);
         }
 
         float textLeft = operatorRect.Width > 0 ? operatorRect.Right + 2 : cell.X + FilterRowTextPadding;

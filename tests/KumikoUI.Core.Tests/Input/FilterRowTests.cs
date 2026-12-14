@@ -294,6 +294,24 @@ public class FilterRowTests
         Assert.Equal("N1", grid.Name.ActiveFilter!.Condition1!.Value);
     }
 
+    [Fact]
+    public void ASpaceKey_TypesASpace_AndNeverReachesTheRows()
+    {
+        var grid = NewGrid();
+        grid.Tap(60, RowY);
+        TypeText(grid, "a");
+        grid.Key(KumikoKey.Space); // how Apple platforms send it
+        TypeText(grid, "b");
+        Assert.Equal("a b", grid.Name.ActiveFilter!.Condition1!.Value);
+
+        grid.Key(KumikoKey.Escape);
+        grid.Select(0, 0);
+        int selected = grid.Selection.SelectedRows.Count;
+        grid.Key(KumikoKey.Space);
+        Assert.Same(grid.Name, grid.Input.FilterRowColumn);
+        Assert.Equal(selected, grid.Selection.SelectedRows.Count);
+    }
+
     // ── The delay ────────────────────────────────────────────────
 
     [Fact]

@@ -63,6 +63,8 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
 
         // Command+F: the grid-wide search panel (#317), claimed only while the grid wants it (CanHandleFind)
         cmds.Add(UIKeyCommand.Create((NSString)"f", UIKeyModifierFlags.Command, new Selector("handleFindKey:")));
+        // Command+Shift+F: the filter row (#343), claimed only while the grid shows it (CanHandleFilterRow)
+        cmds.Add(UIKeyCommand.Create((NSString)"f", UIKeyModifierFlags.Command | UIKeyModifierFlags.Shift, new Selector("handleFilterRowKey:")));
 
         // Command+Backspace: the key Apple keyboards label Delete deletes the selected rows (#328), claimed only while
         // the grid wants it (CanHandleDelete)
@@ -108,6 +110,9 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
     /// </summary>
     public Func<bool>? CanHandleFind { get; set; }
 
+    /// <summary>Asked before Command+Shift+F is claimed (#343). Returning false (or null) leaves the key to UIKit.</summary>
+    public Func<bool>? CanHandleFilterRow { get; set; }
+
     /// <summary>
     /// Asked before Command+Backspace is claimed (#328). Returning false (or null) leaves the key to UIKit, so a text
     /// editor still deletes to the start of the line.
@@ -121,6 +126,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         _bridge.Detach();
         CanHandleTab = null;
         CanHandleFind = null;
+        CanHandleFilterRow = null;
         CanHandleDelete = null;
     }
 
@@ -137,6 +143,7 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
         if (action.Name == "handleTabKey:") return ClaimsTab(false);
         if (action.Name == "handleShiftTabKey:") return ClaimsTab(true);
         if (action.Name == "handleFindKey:") return !_bridge.HasMarkedText && (CanHandleFind?.Invoke() ?? false);
+        if (action.Name == "handleFilterRowKey:") return !_bridge.HasMarkedText && (CanHandleFilterRow?.Invoke() ?? false);
         if (action.Name == "handleDeleteKey:") return !_bridge.HasMarkedText && (CanHandleDelete?.Invoke() ?? false);
         return base.CanPerform(action, withSender);
     }
@@ -149,6 +156,9 @@ internal sealed class KeyInputResponder : UIView, IUITextInput
 
     [Export("handleFindKey:")]
     private void HandleFindKey(UIKeyCommand cmd) => _sendKey(KumikoKey.F, InputModifiers.Control); // #317
+
+    [Export("handleFilterRowKey:")]
+    private void HandleFilterRowKey(UIKeyCommand cmd) => _sendKey(KumikoKey.F, InputModifiers.Meta | InputModifiers.Shift); // #343
 
     [Export("handleDeleteKey:")]
     private void HandleDeleteKey(UIKeyCommand cmd) => _sendKey(KumikoKey.Backspace, InputModifiers.Meta); // #328
