@@ -3,8 +3,6 @@
 from app import wait_for
 from checks import check, equal, expect, near
 
-NO_WHEEL = {"ios": "iOS has no wheel, and XCUITest sends no pointer scroll on an iPhone"}
-
 
 def row_under(app, y):
     """The data row under a point of the grid, with the part of it above the point: 12.5 is the middle of row 12."""
@@ -60,7 +58,7 @@ def two_finger_pan(t):
     near(t.app.settle()["scroll"]["y"] - before, 150 / 1.5, 25, "the rows moved by one finger")
 
 
-@check("zoom.wheel", "the wheel zooms with the modifier held, and scrolls without it", unavailable=NO_WHEEL)
+@check("zoom.wheel", "the wheel zooms with the modifier held, and scrolls without it")
 def wheel(t):
     t.app.open(grid={"AllowZoomGestures": True})
     before = row_under(t.app, 300)
@@ -112,7 +110,11 @@ def select_touch(t):
     t.tap_cell(2, "Name")
     state = t.app.wait(lambda s: s["selectedRows"], "a row is selected")
     equal(state["selectedRows"], [2], "the selected rows")
-    t.drag(180, 450, 180, 250)
+    if t.platform == "catalyst":
+        t.mouse("wheel", 180, 300, notches=-3)  # dragging selects there
+        t.app.wait(lambda s: s["scroll"]["y"] > 0, "the wheel scrolls")
+    else:
+        t.drag(180, 450, 180, 250)
     state = t.app.settle()
     expect(state["scroll"]["y"] > 100, "the swipe did not scroll")
     equal(state["selectedRows"], [2], "the selected rows after a swipe")
