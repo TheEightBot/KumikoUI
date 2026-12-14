@@ -268,5 +268,38 @@ internal static class KumikoStringsFr
 
         // #401 sparkline columns
         SparklineDescription = "{0} valeurs, première {1}, dernière {2}, minimum {3}, maximum {4}",
+
+        // #456 accessibility tree
+        AccessibleGroupHeader = "{0} : {1}, {2} éléments",
+        AccessibleProgress = "{0} %",
+        AccessibleExpanded = "développé",
+        AccessibleCollapsed = "réduit",
+        AccessibleSortedAscending = "trié par ordre croissant",
+        AccessibleSortedDescending = "trié par ordre décroissant",
+        AccessibleFiltered = "filtré",
+        AccessibleInvalid = "saisie non valide",
+        AccessibleSelected = "sélectionné",
+        AccessibleLevel = "niveau {0}",
+        AccessiblePosition = "{0} sur {1}",
+        AccessibleActionSort = "Trier",
+        AccessibleActionFilter = "Filtrer",
+        AccessibleActionEdit = "Modifier",
+        AccessibleActionExpand = "Développer",
+        AccessibleActionCollapse = "Réduire",
+        AccessibleActionMoveLeft = "Déplacer vers la gauche",
+        AccessibleActionMoveRight = "Déplacer vers la droite",
+        AccessibleActionMoveUp = "Déplacer vers le haut",
+        AccessibleActionMoveDown = "Déplacer vers le bas",
+        AccessibleActionRemoveGroup = "Supprimer le regroupement",
+        AccessibleActionWiden = "Élargir",
+        AccessibleActionNarrow = "Rétrécir",
+        AccessibleActionMenu = "Ouvrir le menu",
+        AccessibleScrollStatus = "Lignes {0} à {1} sur {2}",
+        AccessibleEditHint = "Appuyez deux fois pour modifier.",
+        AccessibleCellRoleName = "cellule",
+        AccessibleSummaryRow = "ligne de synthèse",
+        AccessibleGroupPanel = "Colonnes regroupées",
+        AccessibleSearchPrevious = "Résultat précédent",
+        AccessibleSearchNext = "Résultat suivant",
     };
 }

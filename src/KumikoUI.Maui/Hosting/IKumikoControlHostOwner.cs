@@ -46,6 +46,12 @@ internal interface IKumikoControlHostOwner
     /// <summary>The surface was replaced: <see cref="KumikoControlHost.ActiveRenderMode"/> changed.</summary>
     void OnActiveRenderModeChanged();
 
+    /// <summary>
+    /// The surface has another native view: connected with the control, replaced with the render mode, or taken away (null).
+    /// </summary>
+    /// <param name="platformView">The native view, or null.</param>
+    void OnCanvasPlatformViewChanged(object? platformView);
+
     /// <summary>A frame was drawn or recorded, on the UI thread.</summary>
     void OnFrameRendered();
 }

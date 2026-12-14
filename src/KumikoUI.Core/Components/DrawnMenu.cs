@@ -29,7 +29,7 @@ namespace KumikoUI.Core.Components;
 /// the menu closes. The items are laid out when they change, not on every frame, and drawing allocates nothing.
 /// </para>
 /// </remarks>
-public sealed class DrawnMenu : DrawnComponent, IMeasuredPopup
+public sealed partial class DrawnMenu : DrawnComponent, IMeasuredPopup
 {
     /// <summary>The default height of an item, for a mouse or a keyboard.</summary>
     public const float DefaultItemHeight = 32f;

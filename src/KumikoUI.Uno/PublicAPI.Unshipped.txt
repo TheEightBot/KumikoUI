@@ -3,6 +3,8 @@ KumikoUI.Uno.KumikoColorExtension
 KumikoUI.Uno.KumikoColorExtension.KumikoColorExtension() -> void
 KumikoUI.Uno.KumikoColorExtension.Value.get -> string!
 KumikoUI.Uno.KumikoColorExtension.Value.set -> void
+KumikoUI.Uno.KumikoDataGrid.AccessibilityTreeMode.get -> KumikoUI.Core.Accessibility.KumikoAccessibilityTreeMode
+KumikoUI.Uno.KumikoDataGrid.AccessibilityTreeMode.set -> void
 KumikoUI.Uno.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
 KumikoUI.Uno.KumikoDataGrid.AddingNewItem -> System.EventHandler<KumikoUI.Core.Editing.KumikoAddingNewItemEventArgs!>?
 KumikoUI.Uno.KumikoDataGrid.AllowCellClearing.get -> bool
@@ -374,6 +376,7 @@ KumikoUI.Uno.UnoRowMenuItem.Key.set -> void
 KumikoUI.Uno.UnoRowMenuItem.Text.get -> string!
 KumikoUI.Uno.UnoRowMenuItem.Text.set -> void
 KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
+[KUMIKOEXP001]KumikoUI.Uno.KumikoDataGrid.SemanticTree.get -> KumikoUI.Core.Accessibility.KumikoSemanticTree?
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AllowFiltering.get -> bool
 [KUMIKOEXP002]KumikoUI.Uno.KumikoTreeGrid.AllowFiltering.set -> void
@@ -537,6 +540,7 @@ KumikoUI.Uno.UnoRowMenuItem.UnoRowMenuItem() -> void
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.TextScalingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Uno.KumikoTreeGrid.ThemeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static KumikoUI.Uno.KumikoFonts.RegistrationFailed -> System.EventHandler<KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs!>?
+static readonly KumikoUI.Uno.KumikoDataGrid.AccessibilityTreeModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowCellClearingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowDeletingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly KumikoUI.Uno.KumikoDataGrid.AllowMultipleRowDetailsProperty -> Microsoft.UI.Xaml.DependencyProperty!

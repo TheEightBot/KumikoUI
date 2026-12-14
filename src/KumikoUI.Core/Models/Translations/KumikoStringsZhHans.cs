@@ -268,5 +268,38 @@ internal static class KumikoStringsZhHans
 
         // #401 sparkline columns
         SparklineDescription = "{0} 个值，第一个 {1}，最后一个 {2}，最低 {3}，最高 {4}",
+
+        // #456 accessibility tree
+        AccessibleGroupHeader = "{0}：{1}，{2} 项",
+        AccessibleProgress = "{0}%",
+        AccessibleExpanded = "已展开",
+        AccessibleCollapsed = "已折叠",
+        AccessibleSortedAscending = "已升序排序",
+        AccessibleSortedDescending = "已降序排序",
+        AccessibleFiltered = "已筛选",
+        AccessibleInvalid = "输入无效",
+        AccessibleSelected = "已选择",
+        AccessibleLevel = "第 {0} 级",
+        AccessiblePosition = "第 {0} 项，共 {1} 项",
+        AccessibleActionSort = "排序",
+        AccessibleActionFilter = "筛选",
+        AccessibleActionEdit = "编辑",
+        AccessibleActionExpand = "展开",
+        AccessibleActionCollapse = "折叠",
+        AccessibleActionMoveLeft = "左移",
+        AccessibleActionMoveRight = "右移",
+        AccessibleActionMoveUp = "上移",
+        AccessibleActionMoveDown = "下移",
+        AccessibleActionRemoveGroup = "取消分组",
+        AccessibleActionWiden = "加宽",
+        AccessibleActionNarrow = "变窄",
+        AccessibleActionMenu = "打开菜单",
+        AccessibleScrollStatus = "第 {0} 至 {1} 行，共 {2} 行",
+        AccessibleEditHint = "轻点两下即可编辑。",
+        AccessibleCellRoleName = "单元格",
+        AccessibleSummaryRow = "汇总行",
+        AccessibleGroupPanel = "分组列",
+        AccessibleSearchPrevious = "上一个匹配项",
+        AccessibleSearchNext = "下一个匹配项",
     };
 }

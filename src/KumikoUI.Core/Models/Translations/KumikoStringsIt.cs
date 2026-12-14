@@ -268,5 +268,38 @@ internal static class KumikoStringsIt
 
         // #401 sparkline columns
         SparklineDescription = "{0} valori, primo {1}, ultimo {2}, minimo {3}, massimo {4}",
+
+        // #456 accessibility tree
+        AccessibleGroupHeader = "{0}: {1}, {2} elementi",
+        AccessibleProgress = "{0}%",
+        AccessibleExpanded = "espanso",
+        AccessibleCollapsed = "compresso",
+        AccessibleSortedAscending = "ordinato in senso crescente",
+        AccessibleSortedDescending = "ordinato in senso decrescente",
+        AccessibleFiltered = "filtrato",
+        AccessibleInvalid = "voce non valida",
+        AccessibleSelected = "selezionato",
+        AccessibleLevel = "livello {0}",
+        AccessiblePosition = "{0} di {1}",
+        AccessibleActionSort = "Ordina",
+        AccessibleActionFilter = "Filtra",
+        AccessibleActionEdit = "Modifica",
+        AccessibleActionExpand = "Espandi",
+        AccessibleActionCollapse = "Comprimi",
+        AccessibleActionMoveLeft = "Sposta a sinistra",
+        AccessibleActionMoveRight = "Sposta a destra",
+        AccessibleActionMoveUp = "Sposta in alto",
+        AccessibleActionMoveDown = "Sposta in basso",
+        AccessibleActionRemoveGroup = "Rimuovi raggruppamento",
+        AccessibleActionWiden = "Allarga",
+        AccessibleActionNarrow = "Restringi",
+        AccessibleActionMenu = "Apri menu",
+        AccessibleScrollStatus = "Righe da {0} a {1} di {2}",
+        AccessibleEditHint = "Tocca due volte per modificare.",
+        AccessibleCellRoleName = "cella",
+        AccessibleSummaryRow = "riga di riepilogo",
+        AccessibleGroupPanel = "Colonne raggruppate",
+        AccessibleSearchPrevious = "Corrispondenza precedente",
+        AccessibleSearchNext = "Corrispondenza successiva",
     };
 }

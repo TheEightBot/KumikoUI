@@ -117,6 +117,8 @@ internal sealed partial class KumikoControlHost
         _surface.Touch += OnCanvasTouch;
         // A resize lays the grid out again; the Android GPU surface needs a new recording for it.
         _canvasView.SizeChanged += OnCanvasSizeChanged;
+        _canvasView.HandlerChanged += OnCanvasHandlerChanged;
+        if (_canvasView.Handler is not null) OnCanvasHandlerChanged(null, EventArgs.Empty);
 #if ANDROID
         _canvasView.HandlerChanged += OnCanvasHandlerChanged_Pointer;
         AttachNativePointer();
@@ -131,6 +133,8 @@ internal sealed partial class KumikoControlHost
         _surface.Detach();
         _surface.Touch -= OnCanvasTouch;
         _canvasView.SizeChanged -= OnCanvasSizeChanged;
+        _canvasView.HandlerChanged -= OnCanvasHandlerChanged;
+        _owner.OnCanvasPlatformViewChanged(null);
 #if ANDROID
         _canvasView.HandlerChanged -= OnCanvasHandlerChanged_Pointer;
         DetachNativePointer();
@@ -161,6 +165,9 @@ internal sealed partial class KumikoControlHost
     }
 
     private void OnCanvasSizeChanged(object? sender, EventArgs e) => RequestRedraw();
+
+    private void OnCanvasHandlerChanged(object? sender, EventArgs e) =>
+        _owner.OnCanvasPlatformViewChanged(_canvasView.Handler?.PlatformView);
 
     // ── Drawing ───────────────────────────────────────────────────
 

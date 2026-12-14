@@ -221,6 +221,7 @@ public partial class KumikoDataGrid : ContentView
             SyncReducedMotion(); // KumikoDataGrid.Motion.cs
             ConnectSystemAccessibility(); // KumikoDataGrid.SystemAccessibility.cs
             _host.Attach(); // the engine, surface, frame loop and native pointer hooks
+            UpdateSemanticTreeTexts(); // after MAUI mapped the description (KumikoDataGrid.AccessibilityTree.cs)
         }
 #if WINDOWS
         if (Handler != null)

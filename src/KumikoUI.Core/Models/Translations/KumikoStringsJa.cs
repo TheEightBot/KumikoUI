@@ -268,5 +268,38 @@ internal static class KumikoStringsJa
 
         // #401 sparkline columns
         SparklineDescription = "{0} 個の値、最初 {1}、最後 {2}、最小 {3}、最大 {4}",
+
+        // #456 accessibility tree
+        AccessibleGroupHeader = "{0}: {1}、{2} 件",
+        AccessibleProgress = "{0}%",
+        AccessibleExpanded = "展開済み",
+        AccessibleCollapsed = "折りたたみ済み",
+        AccessibleSortedAscending = "昇順で並べ替え済み",
+        AccessibleSortedDescending = "降順で並べ替え済み",
+        AccessibleFiltered = "フィルター適用済み",
+        AccessibleInvalid = "無効な入力",
+        AccessibleSelected = "選択済み",
+        AccessibleLevel = "レベル {0}",
+        AccessiblePosition = "{0}/{1}",
+        AccessibleActionSort = "並べ替え",
+        AccessibleActionFilter = "フィルター",
+        AccessibleActionEdit = "編集",
+        AccessibleActionExpand = "展開",
+        AccessibleActionCollapse = "折りたたむ",
+        AccessibleActionMoveLeft = "左へ移動",
+        AccessibleActionMoveRight = "右へ移動",
+        AccessibleActionMoveUp = "上へ移動",
+        AccessibleActionMoveDown = "下へ移動",
+        AccessibleActionRemoveGroup = "グループ化を解除",
+        AccessibleActionWiden = "幅を広げる",
+        AccessibleActionNarrow = "幅を狭める",
+        AccessibleActionMenu = "メニューを開く",
+        AccessibleScrollStatus = "{2} 行中 {0}～{1} 行",
+        AccessibleEditHint = "ダブルタップして編集します。",
+        AccessibleCellRoleName = "セル",
+        AccessibleSummaryRow = "集計行",
+        AccessibleGroupPanel = "グループ化された列",
+        AccessibleSearchPrevious = "前の一致",
+        AccessibleSearchNext = "次の一致",
     };
 }

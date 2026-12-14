@@ -29,7 +29,7 @@ namespace KumikoUI.Core.Components;
 /// (<see cref="CloseRequested"/>). Only the rows in view are drawn, and drawing allocates nothing in steady state.
 /// </para>
 /// </remarks>
-public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
+public sealed partial class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
 {
     /// <summary>The panel's width, in device-independent pixels.</summary>
     public const float DefaultWidth = 260f;

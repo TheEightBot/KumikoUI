@@ -1,4 +1,6 @@
 #nullable enable
+KumikoUI.Maui.KumikoDataGrid.AccessibilityTreeMode.get -> KumikoUI.Core.Accessibility.KumikoAccessibilityTreeMode
+KumikoUI.Maui.KumikoDataGrid.AccessibilityTreeMode.set -> void
 KumikoUI.Maui.KumikoDataGrid.ActiveEditForm.get -> KumikoUI.Core.Editing.KumikoEditForm?
 KumikoUI.Maui.KumikoDataGrid.AddingNewItem -> System.EventHandler<KumikoUI.Core.Editing.KumikoAddingNewItemEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.AllowCellClearing.get -> bool
@@ -366,6 +368,7 @@ KumikoUI.Maui.MauiRowMenuItem.Key.set -> void
 KumikoUI.Maui.MauiRowMenuItem.MauiRowMenuItem() -> void
 KumikoUI.Maui.MauiRowMenuItem.Text.get -> string!
 KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
+[KUMIKOEXP001]KumikoUI.Maui.KumikoDataGrid.SemanticTree.get -> KumikoUI.Core.Accessibility.KumikoSemanticTree?
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AllowFiltering.get -> bool
 [KUMIKOEXP002]KumikoUI.Maui.KumikoTreeGrid.AllowFiltering.set -> void
@@ -530,6 +533,7 @@ KumikoUI.Maui.MauiRowMenuItem.Text.set -> void
 [KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.TextScalingProperty -> Microsoft.Maui.Controls.BindableProperty!
 [KUMIKOEXP002]static readonly KumikoUI.Maui.KumikoTreeGrid.ThemeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static KumikoUI.Maui.KumikoFonts.RegistrationFailed -> System.EventHandler<KumikoUI.SkiaSharp.KumikoFontRegistrationFailedEventArgs!>?
+static readonly KumikoUI.Maui.KumikoDataGrid.AccessibilityTreeModeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowCellClearingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowDeletingProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly KumikoUI.Maui.KumikoDataGrid.AllowMultipleRowDetailsProperty -> Microsoft.Maui.Controls.BindableProperty!
