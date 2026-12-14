@@ -2,3 +2,5 @@
 
 import checks_input  # noqa: F401
 import checks_a11y  # noqa: F401
+import checks_system  # noqa: F401
+import checks_features  # noqa: F401

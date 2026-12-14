@@ -1,5 +1,7 @@
 """What every device can do, in terms of the few things that each one implements: gesture, mouse, key and the tree."""
 
+import png
+
 
 class Missing(Exception):
     """A tool or the device that the whole target needs is not there."""
@@ -50,3 +52,11 @@ class Device:
 
     def double_tap_cell(self, row, header):
         self.double_tap(*self.app.cell(row, header).center)
+
+    def colors_in(self, node):
+        """How many different colors the screen shows inside a node."""
+        path = self.out / "colors.png"
+        self.screenshot(path)
+        screen = self.app.state()["screen"]
+        x, y = self.to_screen(node.x + 4, node.y + 4)
+        return len(png.colors(path, x, y, (node.width - 8) * screen["density"], (node.height - 8) * screen["density"]))

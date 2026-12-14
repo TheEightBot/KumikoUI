@@ -393,6 +393,9 @@ class Android(Device):
     def set_text_scale(self, scale):
         self.setting(f"settings put system font_scale {scale}", "settings put system font_scale 1.0")
 
+    def wait_text_scale(self, scale):
+        wait_for(lambda: self.shell("settings get system font_scale"), lambda value: float(value) == scale, "the system's text size")
+
     def set_contrast(self, high):
         raise Unavailable("Android has no high contrast setting that an app can read; "
                           "SystemAccessibilitySettings.HighContrast is always false there")
