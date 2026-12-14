@@ -110,7 +110,11 @@ public sealed partial class KumikoInputController
         if (!AllowPasting || !CanPaste(selection, dataSource)) return false;
         var paste = PasteAsync(scroll, selection, style, dataSource);
         if (paste.IsFaulted) paste.GetAwaiter().GetResult();
+        else if (!paste.IsCompleted) ReportFailure(paste);
         return true;
+
+        // Nobody awaits the key's paste: what a handler throws goes to the UI thread, as from any other event
+        static async void ReportFailure(Task paste) => await paste;
     }
 
     private bool CanPaste(KumikoSelectionModel selection, KumikoSource dataSource) =>

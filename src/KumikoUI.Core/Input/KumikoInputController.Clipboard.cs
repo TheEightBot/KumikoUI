@@ -23,6 +23,15 @@ public sealed partial class KumikoInputController
     public bool CopyIncludesHeaders { get; set; }
 
     /// <summary>
+    /// How copied text that a spreadsheet would run as a formula is written: text starting with <c>=</c>, <c>+</c>,
+    /// <c>-</c>, <c>@</c>, a tab or a carriage return. Default <see cref="Export.KumikoFormulaInjection.None"/>: the text is
+    /// copied as it is shown, and a spreadsheet can run it. With <see cref="Export.KumikoFormulaInjection.Prefix"/> it gets
+    /// a leading apostrophe; numbers, dates and headers are not altered, and a paste into this grid still brings back the
+    /// text without it. Set it where the rows hold text from people you do not trust.
+    /// </summary>
+    public Export.KumikoFormulaInjection CopyFormulaInjection { get; set; } = Export.KumikoFormulaInjection.None;
+
+    /// <summary>
     /// Raised when the selected rows or cells are about to be copied, with their tab-separated text (see
     /// <see cref="KumikoTsvFormatter"/>). A handler that puts the text somewhere itself sets
     /// <see cref="ClipboardTextEventArgs.Handled"/> to keep <see cref="Clipboard"/> from also taking it.
@@ -60,7 +69,8 @@ public sealed partial class KumikoInputController
         var columns = block?.Columns ?? KumikoTsvFormatter.ColumnsOf(dataSource);
         var copy = new OwnCopy(columns, includeHeaders);
         string text = KumikoTsvFormatter.FormatAscending(
-            dataSource, block?.Rows ?? selection.SelectedRows.Order(), columns, includeHeaders, copy);
+            dataSource, block?.Rows ?? selection.SelectedRows.Order(), columns, includeHeaders, copy,
+            guardFormulas: CopyFormulaInjection == Export.KumikoFormulaInjection.Prefix);
         if (text.Length == 0) return false;
         copy.SetText(text);
 

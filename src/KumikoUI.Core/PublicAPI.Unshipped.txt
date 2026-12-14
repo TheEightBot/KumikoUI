@@ -1055,6 +1055,8 @@ KumikoUI.Core.Input.KumikoInputController.ColumnChooserShortcut.get -> KumikoUI.
 KumikoUI.Core.Input.KumikoInputController.ColumnChooserShortcut.set -> void
 KumikoUI.Core.Input.KumikoInputController.ColumnFreezeChanged -> System.EventHandler<KumikoUI.Core.Input.KumikoColumnFreezeChangedEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.ColumnMenuOpening -> System.EventHandler<KumikoUI.Core.Components.KumikoColumnMenuOpeningEventArgs!>?
+KumikoUI.Core.Input.KumikoInputController.CopyFormulaInjection.get -> KumikoUI.Core.Export.KumikoFormulaInjection
+KumikoUI.Core.Input.KumikoInputController.CopyFormulaInjection.set -> void
 KumikoUI.Core.Input.KumikoInputController.CutSelection(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.DeleteRows(System.Collections.Generic.IEnumerable<object!>! items, KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
 KumikoUI.Core.Input.KumikoInputController.DeleteSelectedRows(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool

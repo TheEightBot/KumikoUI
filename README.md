@@ -2573,6 +2573,8 @@ When [cells are selected](#selecting-cells), the selected cells are copied as on
 kumiko.ClipboardCopyIncludesHeaders = true;
 ```
 
+Copied text is what the cells show, so a spreadsheet can run a cell whose text starts with `=`, `+`, `-` or `@` as a formula. Where the rows hold text from people you do not trust, set `ClipboardCopyFormulaInjection` to `Prefix`: such text gets a leading apostrophe, numbers and dates stay as they are, and pasting back into the grid still brings the original.
+
 ### Pasting cells
 
 Set `AllowPasting` and Ctrl/Cmd+V, while no editor is open, writes a block copied from a spreadsheet, another grid or this one into the cells. `PasteAsync()` does the same from a button, whatever `AllowPasting` says.
@@ -3188,6 +3190,7 @@ Everything below exists on both hosts with the same name and default: `KumikoUI.
 | `PasteErrorBehavior` | `PasteErrorBehavior` | `AbortAll` | Whether one refused value stops a paste or a clearing (AbortAll) or only its cell (SkipInvalid). |
 | `AllowCellClearing` | `bool` | true | While cells are selected, the Delete key empties them and Ctrl/Cmd+X cuts them ([Cutting and clearing cells](#cutting-and-clearing-cells)). |
 | `ClipboardCopyIncludesHeaders` | `bool` | false | Ctrl/Cmd+C starts the copied text with the column headers. |
+| `ClipboardCopyFormulaInjection` | `KumikoFormulaInjection` | `None` | Whether copied text that a spreadsheet would run as a formula gets a leading apostrophe (`Prefix`). |
 | `RenderMode` | `KumikoRenderMode` | `Auto` | The drawing surface; `ActiveRenderMode` reports the one in use. MAUI: `Auto` rasterizes on the GPU (`SKGLView`) on Android and Mac Catalyst and on the CPU (`SKCanvasView`) on iOS and Windows; `Hardware` (the GPU view) and `Software` ask for one. Uno: `Auto` draws through Uno's GPU-backed `SKCanvasElement` on the Skia-rendered heads and through `SKXamlCanvas` elsewhere; `Hardware` and `Software` ask for one. |
 | `IsReadOnly` | `bool` | false | True refuses every edit, Boolean toggle and Tab stop; combines with `KumikoColumn.IsReadOnly`. |
 | `CellReadOnlyResolver` | `Func<object, KumikoColumn, bool>?` | null | True for a cell that must not be edited ([Read-only cells](#read-only-cells)); bindable. |

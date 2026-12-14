@@ -110,7 +110,14 @@ internal sealed partial class CellChangeBatch(EditSession session, KumikoSource 
     /// </summary>
     public KumikoPendingCell? Write(PasteErrorBehavior errorBehavior)
     {
-        foreach (var cell in _cells.Where(cell => cell is { Skip: false, IsReplaced: true })) Check(cell, cell.Value);
+        foreach (var cell in _cells.Where(cell => !cell.Skip))
+        {
+            // A handler may have changed the item itself: that value is the one to go back to, and to undo to
+            object? now = KumikoSource.ReadItemValue(cell.Item, cell.Column);
+            bool changed = !Equals(now, cell.OldValue);
+            if (changed) cell.OldValue = now;
+            if (cell.IsReplaced || (changed && cell.Error == null)) Check(cell, cell.Value);
+        }
 
         var writes = new List<KumikoPendingCell>();
         foreach (var cell in _cells.Where(cell => !cell.Skip))

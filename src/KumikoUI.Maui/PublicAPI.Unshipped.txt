@@ -59,6 +59,8 @@ KumikoUI.Maui.KumikoDataGrid.CellsClearing -> System.EventHandler<KumikoUI.Core.
 KumikoUI.Maui.KumikoDataGrid.CellsPasted -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsPastedEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.CellsPasting -> System.EventHandler<KumikoUI.Core.Input.KumikoCellsPastingEventArgs!>?
 KumikoUI.Maui.KumikoDataGrid.ClearSelectedCells() -> bool
+KumikoUI.Maui.KumikoDataGrid.ClipboardCopyFormulaInjection.get -> KumikoUI.Core.Export.KumikoFormulaInjection
+KumikoUI.Maui.KumikoDataGrid.ClipboardCopyFormulaInjection.set -> void
 KumikoUI.Maui.KumikoDataGrid.CloseColumnChooser() -> void
 KumikoUI.Maui.KumikoDataGrid.CloseSearchPanel() -> void
 KumikoUI.Maui.KumikoDataGrid.CloseSwipe() -> void

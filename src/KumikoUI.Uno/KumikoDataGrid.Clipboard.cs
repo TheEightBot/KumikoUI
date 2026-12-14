@@ -34,5 +34,12 @@ public partial class KumikoDataGrid
         set => _inputController.CopyIncludesHeaders = value;
     }
 
+    /// <inheritdoc cref="KumikoInputController.CopyFormulaInjection"/>
+    public KumikoUI.Core.Export.KumikoFormulaInjection ClipboardCopyFormulaInjection
+    {
+        get => _inputController.CopyFormulaInjection;
+        set => _inputController.CopyFormulaInjection = value;
+    }
+
     private void InitializeClipboard() => _inputController.Clipboard = new KumikoControlHost.UnoKumikoClipboard();
 }

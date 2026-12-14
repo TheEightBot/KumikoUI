@@ -12,6 +12,9 @@ namespace KumikoUI.Core.Input;
 /// double quotes with each embedded quote doubled, so a multi-line or tabbed value stays in its cell.
 /// Cells are written as their display text (the column's format applied), hidden columns are skipped and
 /// the rest keep their display order. A selection column (<see cref="KumikoColumnType.Selection"/>) or row details column is not copied.
+/// The text is not protected against formulas: a cell whose text starts with <c>=</c>, <c>+</c>, <c>-</c> or <c>@</c> can be
+/// run by the spreadsheet it is pasted into. <see cref="KumikoInputController.CopyFormulaInjection"/> guards what the grid
+/// copies.
 /// </remarks>
 public static class KumikoTsvFormatter
 {
@@ -58,7 +61,7 @@ public static class KumikoTsvFormatter
     /// to <paramref name="values"/>.
     /// </summary>
     internal static string FormatAscending(KumikoSource source, IEnumerable<int> ordered, IReadOnlyList<KumikoColumn> columns, bool includeHeaders,
-        OwnCopy? values = null)
+        OwnCopy? values = null, bool guardFormulas = false)
     {
         if (columns.Count == 0) return string.Empty;
 
@@ -86,7 +89,9 @@ public static class KumikoTsvFormatter
                 if (c > 0) sb.Append('\t');
                 object? value = source.GetCellValue(row, columns[c]);
                 if (cells != null) cells[c] = value;
-                sb.Append(EscapeField(source.FormatCellValue(value, columns[c])));
+                string text = source.FormatCellValue(value, columns[c]);
+                if (guardFormulas && Export.KumikoDelimitedText.IsFormula(value, text)) text = "'" + text;
+                sb.Append(EscapeField(text));
             }
             if (cells != null) values!.Add(cells);
             sb.Append(RowSeparator);
