@@ -245,6 +245,7 @@ public partial class KumikoSource
 
         ViewUpdated?.Invoke(this, EventArgs.Empty);
         NotifyPendingChanged();
+        if (_updateDepth == 0) _paging?.Notify();
 
         if (_bgRequested)
         {
@@ -342,6 +343,7 @@ public partial class KumikoSource
             var newRowKeys = GetRowKeys();
             RaiseStructural(newRowKeys, KumikoViewChangedEventArgs.Rebuild(_rowKeys!, newRowKeys));
         }
+        _paging?.Notify();
     }
 
     /// <summary>
@@ -392,7 +394,7 @@ public partial class KumikoSource
                 _bgRequested = true;
                 break;
             }
-            if (_view.TableAggregates.Count > 0)
+            if (_view.TableAggregates.Count > 0 || _view.PageAggregates.Count > 0)
                 UpdateTableSummaries(item, property);
         }
         changes.Clear();

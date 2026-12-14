@@ -52,5 +52,7 @@ public enum HitRegion
     /// An item revealed beside a row swiped open (#329, see <see cref="KumikoInputController.AllowSwiping"/>); the hit's
     /// row index is the swiped row.
     /// </summary>
-    SwipeItem
+    SwipeItem,
+    /// <summary>The pager, the bar below the rows while paging is on (#345).</summary>
+    Pager
 }

@@ -82,6 +82,10 @@ public sealed class KumikoHitTester
         KumikoSource? dataSource = null,
         KumikoPointerDeviceType deviceType = KumikoPointerDeviceType.Mouse)
     {
+        PagerLayout.Apply(scroll, dataSource, style);
+        if (scroll.PagerHeight > 0 && viewportY >= scroll.ViewportHeight)
+            return new KumikoHitInfo { Region = HitRegion.Pager, ContentX = viewportX, ContentY = viewportY };
+
         // Pinned bottom summary footer first: it is drawn last, at the bottom of the viewport, over the
         // scrolling rows — and over the header and grouping panel when the viewport is short — so a
         // point inside it must never reach anything underneath.

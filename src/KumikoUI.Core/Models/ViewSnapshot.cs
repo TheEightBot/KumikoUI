@@ -29,6 +29,23 @@ internal sealed class ViewSnapshot
     /// <summary>The filtered and sorted source indices.</summary>
     public List<int> ViewIndices = new();
 
+    // ── Client paging (#345) ─────────────────────────────────────
+
+    /// <summary>
+    /// Every filtered and sorted source index while the view is paged, null otherwise. <see cref="ViewIndices"/> is
+    /// then the page's slice of it, so whatever reads the view's rows needs to know nothing about pages.
+    /// </summary>
+    public List<int>? AllIndices;
+
+    /// <summary>The rows per page the slice was cut with; 0 when the view is not paged.</summary>
+    public int PageSize;
+
+    /// <summary>The page the slice shows (clamped to the rows there are).</summary>
+    public int PageIndex;
+
+    /// <summary>The page that was asked for when the slice was cut.</summary>
+    public int RequestedPageIndex;
+
     /// <summary>Group headers, data rows and group summary rows in view order; null when not grouping.</summary>
     public List<FlatViewRow>? FlatView;
 
@@ -68,6 +85,9 @@ internal sealed class ViewSnapshot
     /// </summary>
     public Dictionary<string, PropertyAggregate> TableAggregates = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The aggregates of the summary rows that cover only the current page (#345); empty without paging.</summary>
+    public readonly Dictionary<string, PropertyAggregate> PageAggregates = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The computed row each table summary definition produced: which list and where, for in-place updates.</summary>
     public readonly List<TableSummarySlot> TableSummarySlots = new();
 
@@ -103,7 +123,18 @@ internal sealed class ViewSnapshot
     /// <summary>Reset the state a synchronous rebuild that reuses this snapshot's buffers recomputes.</summary>
     public void ResetForReuse()
     {
+        if (AllIndices != null) ViewIndices = AllIndices; // the larger buffer, for the next filter pass
+        AllIndices = null;
+        PageSize = PageIndex = RequestedPageIndex = 0;
         ViewIndices.Clear();
+        ResetRows();
+        TableSummarySlots.Clear();
+        SourceIndexByItem = null;
+    }
+
+    /// <summary>Forget the groups and the lookups made from the visible rows, before they are built again.</summary>
+    public void ResetRows()
+    {
         FlatViewBuffer.Clear();
         FlatView = null;
         GroupLevels = 0;
@@ -114,10 +145,8 @@ internal sealed class ViewSnapshot
         GroupHeaderEnds.Clear();
         Groups.Clear();
         GroupsByPath = null;
-        TableSummarySlots.Clear();
         GroupSummaries = null;
         InnermostGroup = null;
-        SourceIndexByItem = null;
         RowKeyIndex = null;
         RowKeys = null;
     }
@@ -125,7 +154,7 @@ internal sealed class ViewSnapshot
 
 /// <summary>The computed row a table summary definition produced: which list and where, for in-place updates.</summary>
 internal readonly record struct TableSummarySlot(string Name, string? Title, IReadOnlyList<SummaryColumnDescription> Columns,
-    List<ComputedSummaryRow> List, int Index);
+    List<ComputedSummaryRow> List, int Index, bool PageScope = false);
 
 /// <summary>
 /// The group summary rows and caption summary a grouped view was built with, and per summarized property the row

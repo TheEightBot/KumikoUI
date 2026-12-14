@@ -275,6 +275,7 @@ public sealed partial class KumikoRenderer
 
         DrawEmptyView(ctx, dataSource, style, new KumikoRect(0, f.DataAreaTop, scroll.ViewportWidth, f.DataClipHeight)); // #326
         DrawBusyIndicator(ctx, style, scroll.ViewportWidth, f.DataAreaTop, f.DataClipBottom); // KumikoRenderer.Busy.cs (#327)
+        DrawPageLoading(ctx, dataSource, style, scroll.ViewportWidth, f.DataAreaTop, f.DataClipBottom); // #345
     }
 
     /// <summary>The drag ghosts: a dragged (or settling) column header and a dragged row.</summary>

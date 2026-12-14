@@ -357,6 +357,7 @@ public sealed partial class KumikoInputController
         if (e.Action == InputAction.Exited)
         {
             SetCursor(_isResizingColumn ? KumikoCursor.ResizeHorizontal : KumikoCursor.Default);
+            _pagerBar?.ClearHover();
             if (_feedback.ClearHover()) Redraw();
             UpdateScrollBarHover(HitRegion.None, e.DeviceType); // KumikoInputController.ScrollBars.cs
             return;
@@ -410,6 +411,7 @@ public sealed partial class KumikoInputController
             return;
         }
 
+        if (HandlePagerPointer(e, action, scroll, selection, style, dataSource)) return; // KumikoInputController.Paging.cs
         if (HandleSwipePointer(e, action, scroll, selection, style, dataSource)) return; // KumikoInputController.Swipe.cs
 
         var columns = dataSource.Columns;
@@ -547,6 +549,9 @@ public sealed partial class KumikoInputController
         if (TryHandleColumnChooserKey(e, scroll, selection, style, dataSource)) // ColumnChooserShortcut (#335)
             return;
 
+        if (HandlePagerKey(e, scroll, selection, style, dataSource)) // the paging shortcuts and the pager's keys (#345)
+            return;
+
         int totalRows = dataSource.RowCount;
         // One page = the number of scrollable rows that fit between the fixed bands (header, grouping
         // panel, top summaries, frozen rows, pinned footer), so PageUp/PageDown never skip unseen rows.
@@ -609,6 +614,10 @@ public sealed partial class KumikoInputController
                     {
                         BeginEditAfterTab(selection, dataSource, scroll, style);
                         e.Handled = true;
+                    }
+                    else
+                    {
+                        TryFocusPager(e, dataSource); // #345
                     }
                     Redraw();
                     return;
@@ -828,6 +837,10 @@ public sealed partial class KumikoInputController
                     Redraw();
                     e.Handled = true;
                 }
+                else
+                {
+                    TryFocusPager(e, dataSource); // #345
+                }
                 break;
             case KumikoKey.Space:
                 // Space toggles the box of a selection column's cell (Shift+Space a range); the current Boolean cell;
@@ -1031,7 +1044,8 @@ public sealed partial class KumikoInputController
         }
 
         // A press on a row's drag handle: the drag starts as soon as it moves, whatever the device or direction.
-        if (hit.Region == HitRegion.RowDragHandle && style.ShowRowDragHandle && IsDataRow(dataSource, hit.RowIndex))
+        if (hit.Region == HitRegion.RowDragHandle && style.ShowRowDragHandle && IsDataRow(dataSource, hit.RowIndex) &&
+            !dataSource.IsPagingActive) // rows of a page are not reordered (#345)
             _armedDragRow = hit.RowIndex;
 
         e.Handled = true;
@@ -1145,7 +1159,7 @@ public sealed partial class KumikoInputController
 
                 // A mouse or pen drag that started on a data cell reorders the row (with AllowRowDragDrop); a touch
                 // drag pans instead, and a touch long press starts the row drag (HandleLongPress).
-                if (startHit.Region == HitRegion.Cell && style.AllowRowDragDrop &&
+                if (startHit.Region == HitRegion.Cell && style.AllowRowDragDrop && !dataSource.IsPagingActive &&
                     _pressDeviceType != KumikoPointerDeviceType.Touch &&
                     Math.Abs(e.Y - _lastPanY) > Math.Abs(e.X - _lastPanX) &&
                     startHit.Column?.ColumnType != KumikoColumnType.Selection &&
@@ -1845,7 +1859,7 @@ public sealed partial class KumikoInputController
         KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
         if (e.DeviceType != KumikoPointerDeviceType.Touch || !IsDataRow(dataSource, hit.RowIndex) ||
-            _isPanning || _isDraggingRow || _isDraggingColumn || _isResizingColumn)
+            _isPanning || _isDraggingRow || _isDraggingColumn || _isResizingColumn || dataSource.IsPagingActive)
             return false;
 
         bool onHandle = hit.Region == HitRegion.RowDragHandle && style.ShowRowDragHandle;
@@ -2330,6 +2344,9 @@ public sealed partial class KumikoInputController
         ArgumentNullException.ThrowIfNull(dataSource);
         if (_editSession != null && _editSession.IsEditing) return true;
         if (_activeFilterPopup != null || _columnChooser != null) return true; // Tab moves through the popup (#325, #335)
+        // Tab goes to the pager after the cells, and Shift+Tab from it back to them (#345)
+        if (IsPagerFocused) return backwards && selection.CurrentCell.IsValid;
+        if (!backwards && CanFocusPager(dataSource)) return true;
         return FindNextTabStop(selection.CurrentCell, dataSource, backwards ? -1 : 1).IsValid;
     }
 

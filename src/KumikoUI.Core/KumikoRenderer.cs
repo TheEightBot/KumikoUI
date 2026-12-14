@@ -255,6 +255,7 @@ public sealed partial class KumikoRenderer : IDisposable
         stats?.BeginFrame();
 
         var columns = dataSource.Columns;
+        PagerLayout.Apply(scroll, dataSource, style); // from here on the viewport ends above the pager (#345)
 
         // Compute grouping panel offset (shifts everything below it)
         float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
@@ -297,7 +298,7 @@ public sealed partial class KumikoRenderer : IDisposable
         _search.BeginFrame(dataSource, selection);
         CaptureFeedback(scroll, style, groupPanelOffset);
 
-        ctx.FillRect(new KumikoRect(0, 0, scroll.ViewportWidth, scroll.ViewportHeight),
+        ctx.FillRect(new KumikoRect(0, 0, scroll.ViewportWidth, scroll.SurfaceHeight),
             _paintCache.Background);
 
         // Draw grouping panel above the header
@@ -364,6 +365,7 @@ public sealed partial class KumikoRenderer : IDisposable
         float scrollClipWidth = f.ScrollClipWidth;
         // Restore from grouping panel offset
         ctx.Restore();
+        DrawPager(ctx, dataSource, scroll, style); // below the rows (#345), KumikoRenderer.Paging.cs
 
         // Scroll bars over the rows (#316), in viewport coordinates
         _scrollBars.Draw(ctx, dataSource, scroll, style, _inputController);

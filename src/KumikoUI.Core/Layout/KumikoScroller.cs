@@ -349,6 +349,7 @@ public static class KumikoScroller
     /// <param name="style">Row, header, summary and drag handle sizes.</param>
     public static void RefreshContentExtents(ScrollState scroll, KumikoSource source, KumikoStyle style)
     {
+        PagerLayout.Apply(scroll, source, style);
         float groupPanel = source.IsGroupingActive ? style.GroupPanelHeight : 0;
         float summaries = (source.TopSummaryCount + source.BottomSummaryCount) * style.SummaryRowHeight;
         var rows = source.RowLayout;

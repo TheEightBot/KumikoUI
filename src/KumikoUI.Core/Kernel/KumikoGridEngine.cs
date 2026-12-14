@@ -18,7 +18,7 @@ namespace KumikoUI.Core.Kernel;
 /// <see cref="KumikoInputController.EditSession"/>, when not already set), and subscribes to their events only while
 /// attached, so a detached engine roots no host.
 /// </remarks>
-public sealed class KumikoGridEngine : IKumikoControlEngine
+public sealed partial class KumikoGridEngine : IKumikoControlEngine
 {
     private readonly EventHandler _onRedraw;
     private readonly EventHandler _onKeyboardFocus;
@@ -75,6 +75,8 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
         renderer.InputController ??= inputController;
         inputController.EditSession ??= editSession;
         editSession.Style ??= style;
+
+        InitializePaging(); // KumikoGridEngine.Paging.cs
 
         // Cached once, so attaching and detaching allocate no delegates
         _onRedraw = (_, _) => _host?.InvalidateFrame();

@@ -35,4 +35,10 @@ public enum KumikoReorderResult
     /// because moving it to another group would mean changing the item's grouped value; nothing changed.
     /// </summary>
     NotSupportedAcrossGroups,
+
+    /// <summary>
+    /// Paging is on (<see cref="KumikoSource.Paging"/>): the rows next to each other on a page are a slice of a longer
+    /// list. Nothing changed.
+    /// </summary>
+    NotSupportedPaged,
 }

@@ -89,7 +89,11 @@ public partial class KumikoSource
     private void ApplySearchChange(bool rebuild)
     {
         _searchResults = null;
-        if (rebuild) RequestRebuild();
+        if (rebuild)
+        {
+            _paging?.OnQueryChanging(serverQuery: false);
+            RequestRebuild();
+        }
         else NotifyRedraw();
         SearchChanged?.Invoke(this, EventArgs.Empty);
     }

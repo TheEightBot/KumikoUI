@@ -179,5 +179,21 @@ internal static class KumikoStringsKo
         // #407 aggregate picker
         SummaryMenu = "요약",
         SummaryNone = "없음",
+        // #345 paging
+        PagerLabel = "페이지 탐색",
+        PagerFirst = "첫 페이지",
+        PagerPrevious = "이전 페이지",
+        PagerNext = "다음 페이지",
+        PagerLast = "마지막 페이지",
+        PagerPage = "{0}페이지",
+        PagerPageOf = "{0}/{1}페이지",
+        PagerRows = "{0}-{1}/{2}",
+        PagerRowsUnknownTotal = "{0}-{1}",
+        PagerPageSize = "페이지당 행 수",
+        PagerLoadFailed = "페이지를 불러올 수 없습니다.",
+        PagerRetry = "다시 시도",
+        FilterPageValuesOnly = "이 페이지의 값만 표시",
+        AnnouncePageChanged = "{1}페이지 중 {0}페이지, {2}~{3}행.",
+        AnnouncePageChangedUnknownTotal = "{0}페이지, {1}~{2}행.",
     };
 }

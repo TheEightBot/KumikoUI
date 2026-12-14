@@ -106,7 +106,7 @@ public static class KumikoKeyboardAvoidance
         // The scrolling rows start below the header, summaries and frozen rows: a tall cell keeps its top there
         float minTop = KumikoScroller.GetRowY(source, style, scroll, frozen) + scroll.OffsetY;
         var bounds = editor.Bounds;
-        float delta = GetScrollDelta(scroll.ViewportHeight, obscuredHeight, bounds.Y, bounds.Bottom,
+        float delta = GetScrollDelta(scroll.SurfaceHeight, obscuredHeight, bounds.Y, bounds.Bottom,
             scroll.OffsetY, scroll.MaxOffsetY, minTop, margin);
         if (delta <= 0) return 0;
 

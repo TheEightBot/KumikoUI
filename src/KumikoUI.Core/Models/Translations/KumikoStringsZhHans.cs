@@ -179,5 +179,21 @@ internal static class KumikoStringsZhHans
         // #407 aggregate picker
         SummaryMenu = "汇总",
         SummaryNone = "无",
+        // #345 paging
+        PagerLabel = "分页",
+        PagerFirst = "第一页",
+        PagerPrevious = "上一页",
+        PagerNext = "下一页",
+        PagerLast = "最后一页",
+        PagerPage = "第 {0} 页",
+        PagerPageOf = "第 {0} 页，共 {1} 页",
+        PagerRows = "{0}-{1}，共 {2} 行",
+        PagerRowsUnknownTotal = "{0}-{1}",
+        PagerPageSize = "每页行数",
+        PagerLoadFailed = "无法加载该页。",
+        PagerRetry = "重试",
+        FilterPageValuesOnly = "仅显示本页的值",
+        AnnouncePageChanged = "第 {0} 页，共 {1} 页，第 {2} 到 {3} 行。",
+        AnnouncePageChangedUnknownTotal = "第 {0} 页，第 {1} 到 {2} 行。",
     };
 }

@@ -179,5 +179,21 @@ internal static class KumikoStringsPtBr
         // #407 aggregate picker
         SummaryMenu = "Resumos",
         SummaryNone = "Nenhum",
+        // #345 paging
+        PagerLabel = "Paginação",
+        PagerFirst = "Primeira página",
+        PagerPrevious = "Página anterior",
+        PagerNext = "Próxima página",
+        PagerLast = "Última página",
+        PagerPage = "Página {0}",
+        PagerPageOf = "Página {0} de {1}",
+        PagerRows = "{0}-{1} de {2}",
+        PagerRowsUnknownTotal = "{0}-{1}",
+        PagerPageSize = "Linhas por página",
+        PagerLoadFailed = "Não foi possível carregar a página.",
+        PagerRetry = "Tentar novamente",
+        FilterPageValuesOnly = "Somente valores desta página",
+        AnnouncePageChanged = "Página {0} de {1}, linhas {2} a {3}.",
+        AnnouncePageChangedUnknownTotal = "Página {0}, linhas {1} a {2}.",
     };
 }

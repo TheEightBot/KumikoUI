@@ -75,6 +75,36 @@ public class RenderAllocationTests
         Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
 
+    [Theory]
+    [InlineData(800f)]
+    [InlineData(400f)]
+    public void SteadyState_Pager_AllocatesNothing(float width)
+    {
+        // The pager below the rows (#345), wide and compact, on a middle page; then with the keyboard on it.
+        var grid = CreateGrid(featured: false);
+        grid.Scroll.ViewportWidth = width;
+        grid.Source.SetItems(Enumerable.Range(0, 1000).Select(i => new Row { Name = $"R{i}" }).ToList());
+        grid.Source.Paging.PageSize = 25;
+        grid.Source.Paging.GoToPage(20);
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+
+        grid.Source.Paging.Component.IsFocused = true;
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_LoadingPage_AllocatesNothing()
+    {
+        var grid = CreateGrid(featured: false);
+        grid.Source.Remote.Scheduler = static (callback, state) => callback(state);
+        grid.Source.Paging.PageSize = 25;
+        grid.Source.RemoteSource = new KumikoRemoteSource(KumikoRemoteCapabilities.TotalCount,
+            (_, _) => new TaskCompletionSource<KumikoRemoteResult>().Task);
+        Assert.True(grid.Source.Paging.IsLoading);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
     private sealed class BadgeGroupHeaderRenderer : IGroupHeaderRenderer
     {
         private readonly KumikoPaint _badge = new() { Color = new KumikoColor(30, 120, 220) };

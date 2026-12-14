@@ -12,12 +12,15 @@ public partial class KumikoSource
     /// <see cref="IKumikoIncrementalSource"/> themselves. Null (the default) uses the items when they implement it.
     /// Replacing it cancels a batch in flight. See <see cref="IncrementalLoading"/>.
     /// </summary>
+    /// <exception cref="InvalidOperationException">Set while paging is on (<see cref="Paging"/>): the two exclude each other.</exception>
     public IKumikoIncrementalSource? IncrementalSource
     {
         get => _incremental?.ExplicitSource;
         set
         {
             if (value == null && _incremental == null) return;
+            if (value != null && IsPagingActive)
+                throw new InvalidOperationException(KumikoPager.ExclusiveIncrementalMessage);
             IncrementalLoading.ExplicitSource = value;
         }
     }

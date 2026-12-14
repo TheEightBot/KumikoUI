@@ -9,6 +9,8 @@ public sealed class ScrollState
     private float _offsetX;
     private float _offsetY;
     private float _bottomInset;
+    private float _surfaceHeight;
+    private float _pagerHeight;
 
     /// <summary>
     /// Raised when <see cref="OffsetX"/> or <see cref="OffsetY"/> changes, once per change: setting a property
@@ -54,8 +56,25 @@ public sealed class ScrollState
     /// <summary>Viewport width.</summary>
     public float ViewportWidth { get; set; }
 
-    /// <summary>Viewport height.</summary>
-    public float ViewportHeight { get; set; }
+    /// <summary>
+    /// Viewport height. Set it to the height of the grid's surface; while the grid draws its pager
+    /// (<see cref="KumikoSource.Paging"/>) it reads as the height above the pager.
+    /// </summary>
+    public float ViewportHeight
+    {
+        get => _pagerHeight > 0 ? Math.Max(0, _surfaceHeight - _pagerHeight) : _surfaceHeight;
+        set => _surfaceHeight = value;
+    }
+
+    /// <summary>The whole height <see cref="ViewportHeight"/> was set to, the pager included.</summary>
+    internal float SurfaceHeight => _surfaceHeight;
+
+    /// <summary>The height the pager takes from the bottom of the surface (<see cref="Layout.PagerLayout"/>).</summary>
+    internal float PagerHeight
+    {
+        get => _pagerHeight;
+        set => _pagerHeight = value;
+    }
 
     /// <summary>Maximum horizontal scroll offset (content width minus viewport width, minimum 0).</summary>
     public float MaxOffsetX => Math.Max(0, ContentWidth - ViewportWidth);

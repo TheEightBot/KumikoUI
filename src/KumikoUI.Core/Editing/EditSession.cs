@@ -296,6 +296,7 @@ public sealed partial class EditSession
         }
         _editDataSource = dataSource;
         dataSource.ViewChanged += OnViewChanged;
+        dataSource.Paging.PageChanging += OnPageChanging; // EditSession.Paging.cs
         _focusManager.Register(_activeEditor);
         _focusManager.SetFocus(_activeEditor);
 
@@ -875,7 +876,10 @@ public sealed partial class EditSession
     private void EndEdit()
     {
         if (_editDataSource != null)
+        {
             _editDataSource.ViewChanged -= OnViewChanged;
+            _editDataSource.Paging.PageChanging -= OnPageChanging;
+        }
         if (_activeEditor != null)
         {
             _activeEditor.RedrawRequested -= OnEditorRedrawRequested;

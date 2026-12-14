@@ -46,6 +46,7 @@ public partial class KumikoSource
         if (expression == null && _filterExpression == null) return;
         var copy = expression?.CloneReadOnly();
         var old = StoreFilterExpression(copy);
+        _paging?.OnQueryChanging(serverQuery: false);
         RequestRebuild();
         FilterExpressionChanged?.Invoke(this, new KumikoFilterExpressionChangedEventArgs(old, copy));
     }

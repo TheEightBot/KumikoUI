@@ -75,7 +75,8 @@ internal sealed record SummaryRowSpec(
     string? Title,
     SummaryPosition Position,
     GroupSummaryLevels Levels,
-    IReadOnlyList<SummaryColumnDescription> Columns);
+    IReadOnlyList<SummaryColumnDescription> Columns,
+    bool PageScope = false);
 
 /// <summary>The caption summary definition, captured for one build.</summary>
 internal sealed record CaptionSpec(IReadOnlyList<SummaryColumnDescription> Columns, string? FormatTemplate);
@@ -101,6 +102,13 @@ internal sealed class ViewBuildSettings
     /// <summary>The cross-column filter expression, when it has an active condition (#408); null otherwise.</summary>
     public FilterExpressionSpec? Expression { get; init; }
     public required SortSpec[] Sorts { get; init; }
+
+    /// <summary>Rows per page for client paging (#345); 0 shows every row.</summary>
+    public int PageSize { get; init; }
+
+    /// <summary>The zero-based page to show; past the end shows the last one.</summary>
+    public int PageIndex { get; init; }
+
     public required GroupSpec[] Groups { get; init; }
     public required IReadOnlyDictionary<GroupKeyPath, bool> ExpandedState { get; init; }
     public bool DefaultExpanded { get; init; }
@@ -186,6 +194,7 @@ internal sealed partial class ViewBuilder
         {
             builder.Filter();
             builder.Sort();
+            if (settings.PageSize > 0) builder.Page(); // #345
             if (settings.Groups.Length > 0)
                 builder.Group();
         }
@@ -676,57 +685,66 @@ internal sealed partial class ViewBuilder
     /// Compute the table-level summaries (top/bottom) of <paramref name="view"/> from all its visible data rows. Its
     /// aggregates are kept between rebuilds of the same snapshot, so their row-value buffers are reused.
     /// </summary>
-    public static void ComputeTableSummaries(ViewSnapshot view, ViewBuildSettings settings, CancellationToken ct)
+    public static void ComputeTableSummaries(ViewSnapshot view, ViewBuildSettings settings, CancellationToken ct,
+        bool pageOnly = false)
     {
         view.TopSummaries.Clear();
         view.BottomSummaries.Clear();
         view.TableSummarySlots.Clear();
 
-        if (settings.RemoteTableSummaries is { } remote)
-        {
-            // The server's values over the whole query (#359): nothing is aggregated, nothing updates in place.
-            view.TableAggregates.Clear();
-            foreach (var row in settings.TableSummaries)
-            {
-                var list = row.Position == SummaryPosition.Top ? view.TopSummaries : view.BottomSummaries;
-                view.TableSummarySlots.Add(new TableSummarySlot(row.Name, row.Title, row.Columns, list, list.Count));
-                list.Add(SummaryText.BuildRowFromValues(row.Name, row.Title, row.Columns,
-                    d => KumikoRemoteResult.Lookup(remote, d), settings.Comparer.Culture, settings.Strings));
-            }
-            return;
-        }
+        // The server's values over the whole query (#359): nothing is aggregated, nothing updates in place, except the
+        // rows that cover only the page (#345).
+        var remote = settings.RemoteTableSummaries;
+        // Without pages a Page row covers the same rows as any other, so it shares their aggregates.
+        bool separatePage = view.AllIndices != null || remote != null;
+        bool IsPage(SummaryRowSpec row) => row.PageScope && separatePage;
 
-        // One aggregate per property for every table summary row: they all cover the visible rows.
-        var aggregates = view.TableAggregates;
+        // One aggregate per property and scope: every table summary row of a scope covers the same rows.
+        RequireAggregates(view.TableAggregates, settings.TableSummaries.Where(row => remote == null && !IsPage(row)));
+        if (!pageOnly)
+        {
+            Accumulate(view.TableAggregates, view.AllIndices ?? view.ViewIndices, settings, ct);
+            view.TableValuesCount = settings.Items.Count;
+        }
+        RequireAggregates(view.PageAggregates, settings.TableSummaries.Where(IsPage));
+        Accumulate(view.PageAggregates, view.ViewIndices, settings, ct, keepValues: false);
+
+        foreach (var row in settings.TableSummaries)
+        {
+            bool page = IsPage(row);
+            var list = row.Position == SummaryPosition.Top ? view.TopSummaries : view.BottomSummaries;
+            view.TableSummarySlots.Add(new TableSummarySlot(row.Name, row.Title, row.Columns, list, list.Count, page));
+            var aggregates = page ? view.PageAggregates : view.TableAggregates;
+            list.Add(remote != null && !page
+                ? SummaryText.BuildRowFromValues(row.Name, row.Title, row.Columns,
+                    d => KumikoRemoteResult.Lookup(remote, d), settings.Comparer.Culture, settings.Strings)
+                : SummaryText.BuildRow(row.Name, row.Title, row.Columns,
+                    p => aggregates.TryGetValue(p, out var a) ? a : null, settings.Comparer.Culture, settings.Strings));
+        }
+    }
+
+    /// <summary>Make <paramref name="aggregates"/> compute exactly what <paramref name="rows"/> show.</summary>
+    private static void RequireAggregates(Dictionary<string, PropertyAggregate> aggregates, IEnumerable<SummaryRowSpec> rows)
+    {
         foreach (var aggregate in aggregates.Values)
             aggregate.ResetRequirements();
-        foreach (var row in settings.TableSummaries)
+        foreach (var row in rows)
             PropertyAggregate.Require(aggregates, row.Columns);
         if (aggregates.Values.Any(a => !a.InUse)) // a summary was removed: rare, so LINQ is fine
         {
             foreach (var unused in aggregates.Values.Where(a => !a.InUse).ToList())
                 aggregates.Remove(unused.PropertyName);
         }
-
-        Accumulate(aggregates, view.ViewIndices, settings, ct);
-        view.TableValuesCount = settings.Items.Count;
-
-        foreach (var row in settings.TableSummaries)
-        {
-            var list = row.Position == SummaryPosition.Top ? view.TopSummaries : view.BottomSummaries;
-            view.TableSummarySlots.Add(new TableSummarySlot(row.Name, row.Title, row.Columns, list, list.Count));
-            list.Add(SummaryText.BuildRow(row.Name, row.Title, row.Columns,
-                p => aggregates.TryGetValue(p, out var a) ? a : null, settings.Comparer.Culture, settings.Strings));
-        }
     }
 
     /// <summary>
     /// One pass per aggregate over the items at <paramref name="sourceIndices"/>. The property need not have a
     /// column; without one it is read from the items directly. An aggregate that can follow a changed value keeps
-    /// each row's value by source index (in a buffer reused across rebuilds).
+    /// each row's value by source index (in a buffer reused across rebuilds), unless <paramref name="keepValues"/> is
+    /// false: a page is cheap to aggregate again.
     /// </summary>
     private static void Accumulate(Dictionary<string, PropertyAggregate> aggregates, List<int> sourceIndices,
-        ViewBuildSettings settings, CancellationToken ct)
+        ViewBuildSettings settings, CancellationToken ct, bool keepValues = true)
     {
         var items = settings.Items;
         int itemCount = items.Count;
@@ -737,7 +755,7 @@ internal sealed partial class ViewBuilder
             aggregate.Begin();
 
             object?[]? values = null;
-            if (aggregate.CanUpdateInPlace && aggregate.DependsOnValues)
+            if (keepValues && aggregate.CanUpdateInPlace && aggregate.DependsOnValues)
             {
                 values = aggregate.Values is { } buffer && buffer.Length >= itemCount && buffer.Length <= 2 * itemCount + 16
                     ? buffer
