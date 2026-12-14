@@ -24,6 +24,7 @@ internal sealed partial class DrawnSearchPanel : DrawnComponent
     private readonly KumikoSource _source;
     private readonly Func<CellPosition> _currentCell;
     private readonly DrawnTextBox _box;
+    private bool _settingText; // the box is taking the source's search, which is not an edit
     private Target _pressTarget;
     private Target _hoverTarget;
 
@@ -50,7 +51,7 @@ internal sealed partial class DrawnSearchPanel : DrawnComponent
             Padding = 6f,
             InitialSelectionMode = Editing.EditTextSelectionMode.CursorAtEnd,
         };
-        _box.ValueChanged += (_, _) => { TextEdited?.Invoke(this, EventArgs.Empty); InvalidateVisual(); };
+        _box.ValueChanged += (_, _) => { if (!_settingText) TextEdited?.Invoke(this, EventArgs.Empty); InvalidateVisual(); };
         _box.RedrawRequested += (_, _) => InvalidateVisual();
         Bounds = new KumikoRect(0, 0, PanelWidth, PanelHeight);
     }
@@ -103,7 +104,7 @@ internal sealed partial class DrawnSearchPanel : DrawnComponent
 
     // ── Events ───────────────────────────────────────────────────
 
-    /// <summary>The text in the box changed (typed, pasted or set).</summary>
+    /// <summary>The user changed the text in the box (typed, pasted, or through an input method or assistive technology).</summary>
     public event EventHandler? TextEdited;
 
     /// <summary>Enter or the next button: move to the next match.</summary>
@@ -137,14 +138,16 @@ internal sealed partial class DrawnSearchPanel : DrawnComponent
     /// <summary>The search box's text-input surface.</summary>
     public ITextInputSession TextInput => _box;
 
-    /// <summary>The text in the box.</summary>
+    /// <summary>The text in the box. Setting it does not raise <see cref="TextEdited"/>.</summary>
     public string Text
     {
         get => _box.Text;
         set
         {
             if (_box.Text == value) return;
-            _box.Text = value;
+            _settingText = true;
+            try { _box.Text = value; }
+            finally { _settingText = false; }
             _box.SetSelection(_box.Text.Length, _box.Text.Length);
         }
     }

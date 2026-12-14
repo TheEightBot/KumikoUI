@@ -200,6 +200,34 @@ public class SearchPanelTests
         Assert.Equal("10 matches", Panel(grid).CountText);
     }
 
+    /// <summary>
+    /// The panel's box follows a search the app sets, without searching for it again after the typing delay: that put the
+    /// older text back when the app had set a newer one in the meantime (a search box of its own, typed in).
+    /// </summary>
+    [Fact]
+    public void SearchesSetElsewhere_InQuickSuccession_KeepTheLatest()
+    {
+        using var ui = new TestUiThread();
+        var grid = ui.Invoke(() => new InputGrid(viewportWidth: Width, configure: g =>
+        {
+            g.Input.AllowSearchPanel = true;
+            g.Input.SearchDebounceMs = 1;
+        }));
+
+        ui.Invoke(() =>
+        {
+            grid.Key(KumikoKey.F, InputModifiers.Control);
+            grid.Source.SearchText = "E";
+            grid.Source.SearchText = "En";
+            Thread.Sleep(50); // a delay that was started runs out, and its search is queued before what follows
+        });
+        Thread.Sleep(50);
+
+        Assert.Equal(("En", "En"), ui.Invoke(() => (grid.Source.SearchText, Panel(grid).Text)));
+        ui.Invoke(() => grid.Source.SearchText = "Eng");
+        Assert.Equal(("Eng", "Eng"), ui.Invoke(() => (grid.Source.SearchText, Panel(grid).Text)));
+    }
+
     [Fact]
     public void ShowSearchPanel_Works_WithoutAllowSearchPanel_AndCloseSearchPanelClears()
     {
