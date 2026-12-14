@@ -1,6 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Rendering;
 
 /// <summary>A color at a position along a <see cref="KumikoGradient"/>.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public readonly struct KumikoGradientStop
 {
     /// <summary>Creates a stop.</summary>
@@ -25,6 +28,7 @@ public readonly struct KumikoGradientStop
 /// draw it again rather than creating an equal one per frame. Coordinates are in the drawing space current when the
 /// gradient is drawn. Beyond the first and last stop the end colors continue.
 /// </summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public abstract class KumikoGradient
 {
     private readonly KumikoGradientStop[] _stops;
@@ -47,6 +51,7 @@ public abstract class KumikoGradient
 }
 
 /// <summary>A gradient that blends along the line from <see cref="Start"/> to <see cref="End"/>.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoLinearGradient : KumikoGradient
 {
     /// <summary>Creates a two-color gradient from <paramref name="startColor"/> at <paramref name="start"/> to <paramref name="endColor"/> at <paramref name="end"/>.</summary>
@@ -80,6 +85,7 @@ public sealed class KumikoLinearGradient : KumikoGradient
 }
 
 /// <summary>A gradient that blends outward from <see cref="Center"/> to a circle of <see cref="Radius"/>.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoRadialGradient : KumikoGradient
 {
     /// <summary>Creates a two-color gradient from <paramref name="centerColor"/> at the center to <paramref name="edgeColor"/> at the radius.</summary>

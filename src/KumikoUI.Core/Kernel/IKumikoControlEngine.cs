@@ -1,5 +1,6 @@
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Kernel;
 
@@ -28,6 +29,7 @@ namespace KumikoUI.Core.Kernel;
 /// pixels) from the top-left of the control.
 /// </para>
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public interface IKumikoControlEngine
 {
     /// <summary>

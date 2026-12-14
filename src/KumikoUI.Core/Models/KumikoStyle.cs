@@ -1,4 +1,5 @@
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Models;
 
@@ -31,6 +32,7 @@ public sealed partial class KumikoStyle
     /// <param name="tokens">The suite's theme tokens.</param>
     /// <returns>A new style.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="tokens"/> is null.</exception>
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public static KumikoStyle FromTokens(KumikoThemeTokens tokens)
     {
         var style = new KumikoStyle();
@@ -53,6 +55,7 @@ public sealed partial class KumikoStyle
     /// </summary>
     /// <param name="tokens">The suite's theme tokens.</param>
     /// <exception cref="ArgumentNullException"><paramref name="tokens"/> is null.</exception>
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void ApplyTokens(KumikoThemeTokens tokens)
     {
         ArgumentNullException.ThrowIfNull(tokens);

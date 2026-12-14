@@ -1,9 +1,12 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Hierarchy;
 
 /// <summary>
 /// A data row in the flattened view of a <see cref="KumikoHierarchySource"/>: the item, its level, and
 /// whether it has children and is expanded. The values are read live from <see cref="Node"/>.
 /// </summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public readonly struct KumikoHierarchyRow : IEquatable<KumikoHierarchyRow>
 {
     internal KumikoHierarchyRow(KumikoHierarchyNode node) => Node = node;

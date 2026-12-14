@@ -21,6 +21,7 @@ namespace KumikoUI.Core.Rendering;
 /// apply as they do to the <see cref="IDrawingContext"/> members.
 /// </para>
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public interface IVectorDrawingContext : IDrawingContext
 {
     /// <summary>Fills <paramref name="path"/> by its <see cref="KumikoPath.FillRule"/>.</summary>
@@ -113,6 +114,7 @@ public interface IVectorDrawingContext : IDrawingContext
 }
 
 /// <summary>Helpers for asking a drawing context what it supports.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public static class KumikoDrawingContextExtensions
 {
     /// <summary>Returns the context as an <see cref="IVectorDrawingContext"/> when it implements one.</summary>

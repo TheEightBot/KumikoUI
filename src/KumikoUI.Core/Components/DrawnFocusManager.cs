@@ -1,4 +1,5 @@
 using KumikoUI.Core.Input;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Components;
 
@@ -7,6 +8,7 @@ namespace KumikoUI.Core.Components;
 /// register its components, and route keys and pointer presses through <see cref="DispatchKey"/> and
 /// <see cref="DispatchPointer"/>.
 /// </summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class DrawnFocusManager
 {
     private readonly List<DrawnComponent> _components = new();

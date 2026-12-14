@@ -1,6 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Hierarchy;
 
 /// <summary>How the flattened rows of a <see cref="KumikoHierarchySource"/> changed.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public enum KumikoHierarchyChangeKind
 {
     /// <summary>All rows may have changed (a full rebuild, a new sort or filter, expand-all or collapse-all).</summary>
@@ -16,6 +19,7 @@ public enum KumikoHierarchyChangeKind
 }
 
 /// <summary>Describes a change to <see cref="KumikoHierarchySource.Rows"/>.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoHierarchyChangedEventArgs : EventArgs
 {
     /// <summary>Creates the arguments.</summary>

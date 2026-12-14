@@ -1,6 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Rendering;
 
 /// <summary>The kind of a <see cref="KumikoPathCommand"/>.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public enum KumikoPathVerb
 {
     /// <summary>Starts a new contour at <see cref="KumikoPathCommand.Point1"/>.</summary>
@@ -30,6 +33,7 @@ public enum KumikoPathVerb
 }
 
 /// <summary>How the inside of a path that crosses itself is decided when it is filled.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public enum KumikoPathFillRule
 {
     /// <summary>A point is inside when the contours wind around it a non-zero number of times (the default).</summary>
@@ -40,6 +44,7 @@ public enum KumikoPathFillRule
 }
 
 /// <summary>One command of a <see cref="KumikoPath"/>. Which members are meaningful depends on <see cref="Verb"/>.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public readonly struct KumikoPathCommand
 {
     private readonly float _a, _b, _c, _d, _e, _f;
@@ -91,6 +96,7 @@ public readonly struct KumikoPathCommand
 /// do not change it while a frame that draws it is being rendered.
 /// </para>
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoPath
 {
     private KumikoPathCommand[] _commands;

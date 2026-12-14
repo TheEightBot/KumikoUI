@@ -2,6 +2,7 @@ using KumikoUI.Core.Editing;
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Kernel;
 
@@ -18,6 +19,7 @@ namespace KumikoUI.Core.Kernel;
 /// <see cref="KumikoInputController.EditSession"/>, when not already set), and subscribes to their events only while
 /// attached, so a detached engine roots no host.
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoGridEngine : IKumikoControlEngine
 {
     private readonly EventHandler _onRedraw;

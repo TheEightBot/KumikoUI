@@ -1,4 +1,5 @@
 using KumikoUI.Core.Models;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Rendering;
 
@@ -14,6 +15,7 @@ namespace KumikoUI.Core.Rendering;
 /// It describes the rows at rest: a transition in progress (a group sliding open) moves the grid's rows for a few
 /// frames, and a sibling pane draws them where they settle. Reading it allocates nothing.
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoRowViewport
 {
     private KumikoSource? _source;

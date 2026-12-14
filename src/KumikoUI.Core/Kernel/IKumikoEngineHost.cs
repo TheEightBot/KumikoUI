@@ -1,4 +1,5 @@
 using KumikoUI.Core.Input;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Kernel;
 
@@ -10,6 +11,7 @@ namespace KumikoUI.Core.Kernel;
 /// Every member except <see cref="InvalidateFrame"/> is called on the UI thread. A host that cannot provide a service
 /// (no haptics on a desktop, no clipboard in a test) implements the member as a no-op.
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public interface IKumikoEngineHost
 {
     /// <summary>

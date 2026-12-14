@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Input;
 
 /// <summary>
@@ -9,6 +11,7 @@ namespace KumikoUI.Core.Input;
 /// <typeparam name="TTarget">
 /// What the control draws feedback on. A small value type with value equality keeps the feedback allocation-free.
 /// </typeparam>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public class KumikoPointerFeedback<TTarget> where TTarget : IEquatable<TTarget>
 {
     /// <summary>Creates the feedback with <paramref name="none"/> as the value that means no target.</summary>
