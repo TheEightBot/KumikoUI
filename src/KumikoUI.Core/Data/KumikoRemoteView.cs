@@ -59,6 +59,7 @@ public sealed class KumikoRemoteView
     private bool _scheduled;
     private KumikoRemoteRequestReason _scheduledReason;
     private bool _failed;
+    private int _topInFlight = -1; // the generation of a top-level request without an answer
     private TaskCompletionSource? _idle;
     private KumikoRemoteState _reportedState;
 
@@ -162,23 +163,52 @@ public sealed class KumikoRemoteView
     /// Sends the current query again (after a failure, or after the data changed on the server) and returns when its
     /// result is applied or it failed. Expanded server groups reload after it. Completes at once without a source.
     /// </summary>
+    /// <param name="cancellationToken">
+    /// Ends the wait and cancels the request; the rows on screen stay. A request that also brings a change of the query or
+    /// the window is not canceled, because the grid needs its answer: then only the wait ends.
+    /// </param>
     /// <returns>A task that completes when no request is in flight.</returns>
-    public Task ReloadAsync()
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public Task ReloadAsync(CancellationToken cancellationToken = default)
     {
+        if (cancellationToken.IsCancellationRequested) return Task.FromCanceled(cancellationToken);
         if (!IsActive || _disposed) return Task.CompletedTask;
+        bool needed = IsLoading; // a request this one replaces
         StartTop(KumikoRemoteRequestReason.Load);
-        return WhenIdleAsync();
+        var idle = WhenIdleAsync();
+        return needed || idle.IsCompleted || !cancellationToken.CanBeCanceled
+            ? idle.WaitAsync(cancellationToken)
+            : WaitForReloadAsync(idle, _generation, cancellationToken);
+    }
+
+    private async Task WaitForReloadAsync(Task idle, int generation, CancellationToken cancellationToken)
+    {
+        try { await idle.WaitAsync(cancellationToken); }
+        catch (OperationCanceledException)
+        {
+            Complete(() =>
+            {
+                if (generation != _topInFlight || generation != _generation || _disposed) return;
+                CancelRequests();
+                NotifyIfSettled();
+            });
+            throw;
+        }
     }
 
     /// <summary>
     /// A task that completes when no request is scheduled or in flight: at once when none is, otherwise when the last one
     /// was applied, failed or was abandoned (the source cleared or the grid disposed). It never faults.
     /// </summary>
+    /// <param name="cancellationToken">Ends the wait; the requests go on.</param>
     /// <returns>The task; its continuations run asynchronously.</returns>
-    public Task WhenIdleAsync()
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public Task WhenIdleAsync(CancellationToken cancellationToken = default)
     {
+        if (cancellationToken.IsCancellationRequested) return Task.FromCanceled(cancellationToken);
         if (!IsLoading) return Task.CompletedTask;
-        return (_idle ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).Task;
+        return (_idle ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).Task
+            .WaitAsync(cancellationToken);
     }
 
     /// <summary>
@@ -395,6 +425,7 @@ public sealed class KumikoRemoteView
             ReturnsGroups = grouped,
         };
         LastRequest = request;
+        _topInFlight = _generation;
         _ = RunAsync(source, request, _generation, node: null);
         ReportState();
     }
@@ -459,6 +490,7 @@ public sealed class KumikoRemoteView
     {
         if (generation != _generation || _disposed || !IsActive) return; // superseded: ignored
         _inflight--;
+        if (node == null) _topInFlight = -1;
         _failed = false;
         LastError = null;
         ErrorText = null;
@@ -516,6 +548,7 @@ public sealed class KumikoRemoteView
         if (generation != _generation || _disposed || !IsActive) return; // canceled by a newer request: ignored
         _inflight--;
         if (node != null) node.State = RemoteLoadState.Failed; // expanding it again retries
+        else _topInFlight = -1;
         _failed = true;
         LastError = error;
         var args = new KumikoRemoteQueryFailedEventArgs(request, error);

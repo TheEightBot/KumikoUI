@@ -5,31 +5,31 @@ using KumikoUI.Core.Models;
 namespace KumikoUI.Maui;
 
 /// <summary>
-/// Row edits (#351): <see cref="RowEditMode"/> keeps or discards the edited cells of a row together, with
+/// Row edits (#351): <see cref="EditCommitUnit"/> keeps or discards the edited cells of a row together, with
 /// <see cref="RowValidating"/> for rules over several cells. The flow lives in Core
-/// (<see cref="EditSession.RowEditMode"/>); this file is the bindable surface.
+/// (<see cref="EditSession.EditCommitUnit"/>); this file is the bindable surface.
 /// </summary>
 public partial class KumikoDataGrid
 {
     private void InitializeRowEdit() =>
         _editSession.RowEditEnded += (_, e) => KumikoCommands.TryExecute(RowEditEndedCommand, e);
 
-    /// <summary>Identifies the <see cref="RowEditMode"/> bindable property.</summary>
-    public static readonly BindableProperty RowEditModeProperty = BindableProperty.Create(
-        nameof(RowEditMode), typeof(KumikoRowEditMode), typeof(KumikoDataGrid), KumikoRowEditMode.Cell,
-        propertyChanged: (b, _, n) => ((KumikoDataGrid)b)._editSession.RowEditMode = (KumikoRowEditMode)n);
+    /// <summary>Identifies the <see cref="EditCommitUnit"/> bindable property.</summary>
+    public static readonly BindableProperty EditCommitUnitProperty = BindableProperty.Create(
+        nameof(EditCommitUnit), typeof(KumikoEditCommitUnit), typeof(KumikoDataGrid), KumikoEditCommitUnit.Cell,
+        propertyChanged: (b, _, n) => ((KumikoDataGrid)b)._editSession.EditCommitUnit = (KumikoEditCommitUnit)n);
 
     /// <summary>
-    /// Whether every cell commits on its own (<see cref="KumikoRowEditMode.Cell"/>, the default) or the edited
-    /// cells of a row are kept or discarded together (<see cref="KumikoRowEditMode.Row"/>): leaving the row commits
+    /// Whether every cell commits on its own (<see cref="KumikoEditCommitUnit.Cell"/>, the default) or the edited
+    /// cells of a row are kept or discarded together (<see cref="KumikoEditCommitUnit.Row"/>): leaving the row commits
     /// it after <see cref="RowValidating"/>, Ctrl/Cmd+Enter commits it in place, and Escape takes all its changes
     /// back. Items that implement <see cref="System.ComponentModel.IEditableObject"/> get one <c>BeginEdit</c> and
-    /// one <c>EndEdit</c> or <c>CancelEdit</c> per row. See <see cref="EditSession.RowEditMode"/>.
+    /// one <c>EndEdit</c> or <c>CancelEdit</c> per row. See <see cref="EditSession.EditCommitUnit"/>.
     /// </summary>
-    public KumikoRowEditMode RowEditMode
+    public KumikoEditCommitUnit EditCommitUnit
     {
-        get => (KumikoRowEditMode)GetValue(RowEditModeProperty);
-        set => SetValue(RowEditModeProperty, value);
+        get => (KumikoEditCommitUnit)GetValue(EditCommitUnitProperty);
+        set => SetValue(EditCommitUnitProperty, value);
     }
 
     /// <summary>Identifies the <see cref="CommitRowEditOnFocusLoss"/> bindable property.</summary>
@@ -38,7 +38,7 @@ public partial class KumikoDataGrid
 
     /// <summary>
     /// Whether an open row edit commits when the keyboard focus leaves the grid (on Windows and Android; iOS and Mac Catalyst report no focus change to the grid). A refused row stays in
-    /// edit. Used in <see cref="KumikoRowEditMode.Row"/> and, in either mode, for an item being added
+    /// edit. Used in <see cref="KumikoEditCommitUnit.Row"/> and, in either mode, for an item being added
     /// (<see cref="NewRowPosition"/>). Default: true.
     /// </summary>
     public bool CommitRowEditOnFocusLoss
@@ -111,7 +111,7 @@ public partial class KumikoDataGrid
             _editSession.LeaveRow();
             _selection.IsEditing = _editSession.IsEditing;
         }
-        else if (RowEditMode == KumikoRowEditMode.Row)
+        else if (EditCommitUnit == KumikoEditCommitUnit.Row)
         {
             CommitRowEdit();
         }

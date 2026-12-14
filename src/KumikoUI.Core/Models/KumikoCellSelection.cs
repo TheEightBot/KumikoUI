@@ -57,7 +57,7 @@ public sealed class KumikoCellSelection
     /// <summary>Whether the cell at a visible row and display column (of the snapshot's view) is selected.</summary>
     /// <param name="row">The visible row.</param>
     /// <param name="displayColumn">The position in <see cref="KumikoSource.DisplayColumns"/>.</param>
-    public bool Contains(int row, int displayColumn) => _state?.Contains(row, displayColumn) == true;
+    public bool ContainsDisplayCell(int row, int displayColumn) => _state?.Contains(row, displayColumn) == true;
 
     /// <summary>Whether the cell of <paramref name="item"/> in <paramref name="column"/> is selected.</summary>
     /// <param name="item">The data item.</param>

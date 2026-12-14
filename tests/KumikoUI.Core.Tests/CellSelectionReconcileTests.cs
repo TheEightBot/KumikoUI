@@ -72,7 +72,7 @@ public class CellSelectionReconcileTests
     public void Group_SpansTheHeaders_AndCollapseDropsTheRowsInside()
     {
         var (source, s, _, _) = Grid(6);
-        s.SelectColumns(0, 0, add: false);
+        s.SelectDisplayColumns(0, 0);
         s.SetSelectedRanges(new[] { new KumikoCellRange(0, 5, 0, 0) });
 
         source.AddGroupDescription(new GroupDescription("Group")); // x: 0 2 4, y: 1 3 5
@@ -112,7 +112,7 @@ public class CellSelectionReconcileTests
     public void WholeAxes_FollowTheView()
     {
         var (source, s, items, columns) = Grid(3);
-        s.SelectColumns(1, 1, add: false);
+        s.SelectDisplayColumns(1, 1);
         items.Add(new Row(50, "x"));
         Assert.Equal(4, s.CellSelection.CellCount);
         Assert.True(s.IsCellSelected(items[3], columns[1]));
@@ -121,7 +121,7 @@ public class CellSelectionReconcileTests
         source.SetFilter(null);
         Assert.Equal(4, s.CellSelection.CellCount);
 
-        s.SelectRows(1, 1, add: false);
+        s.SelectRows(1, 1);
         columns[3].IsVisible = false;
         Assert.Equal(3, s.CellSelection.CellCount);
         columns[3].IsVisible = true;

@@ -61,15 +61,19 @@ public sealed partial class KumikoInputController
     /// <param name="selection">The grid's selection: the target, and afterwards the pasted range when cells are selected.</param>
     /// <param name="style">The grid's style.</param>
     /// <param name="dataSource">The data source to write to.</param>
+    /// <param name="cancellationToken">Ends the wait for the clipboard: nothing is pasted, whatever it answers.</param>
     /// <returns>Whether the text was pasted: <c>false</c> in a read-only grid, without text or a target, or when the paste
     /// was canceled or refused.</returns>
     /// <exception cref="ArgumentNullException">An argument is <c>null</c>.</exception>
-    public Task<bool> PasteAsync(ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public Task<bool> PasteAsync(ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(scroll);
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(dataSource);
+        if (cancellationToken.IsCancellationRequested) return Task.FromCanceled<bool>(cancellationToken);
         if (!CanPaste(selection, dataSource) || !CommitEditBeforeViewChange(dataSource, selection) || !CanPaste(selection, dataSource))
             return Task.FromResult(false);
 
@@ -77,13 +81,16 @@ public sealed partial class KumikoInputController
         if (StartClipboardRead(Clipboard!) is not { } read) return Task.FromResult(false);
         return read.IsCompletedSuccessfully
             ? Task.FromResult(Paste(read.Result, scroll, selection, style, dataSource))
-            : PasteWhenReadAsync(read, request, scroll, selection, style, dataSource);
+            : PasteWhenReadAsync(read, request, scroll, selection, style, dataSource, cancellationToken);
     }
 
     private async Task<bool> PasteWhenReadAsync(
-        Task<string?> read, int request, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
+        Task<string?> read, int request, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource,
+        CancellationToken cancellationToken)
     {
-        return await StaysAsync(read, selection, dataSource) && request == _pasteRequest && CanPaste(selection, dataSource) &&
+        bool stays = await StaysAsync(read, selection, dataSource, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return stays && request == _pasteRequest && CanPaste(selection, dataSource) &&
             Paste(await read, scroll, selection, style, dataSource);
     }
 
@@ -91,7 +98,8 @@ public sealed partial class KumikoInputController
     /// Waits for the clipboard. False when it failed, or when the selection, the view or an edit changed in the meantime, so
     /// the answer no longer belongs to what the user sees.
     /// </summary>
-    private async Task<bool> StaysAsync(Task clipboard, KumikoSelectionModel selection, KumikoSource dataSource)
+    private async Task<bool> StaysAsync(Task clipboard, KumikoSelectionModel selection, KumikoSource dataSource,
+        CancellationToken cancellationToken = default)
     {
         bool stale = false;
         void OnSelectionChanged(object? sender, EventArgs e) => stale = true;
@@ -100,8 +108,8 @@ public sealed partial class KumikoInputController
         selection.SelectionChanged += OnSelectionChanged;
         selection.CurrentCellChanged += OnSelectionChanged;
         dataSource.ViewChanged += OnViewChanged;
-        try { await clipboard; }
-        catch (Exception ex) when (IsClipboardFailure(ex)) { return false; }
+        try { await clipboard.WaitAsync(cancellationToken); }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && IsClipboardFailure(ex)) { return false; }
         finally
         {
             selection.SelectionChanged -= OnSelectionChanged;

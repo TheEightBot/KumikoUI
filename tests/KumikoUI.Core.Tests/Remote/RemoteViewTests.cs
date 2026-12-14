@@ -331,6 +331,51 @@ public class RemoteViewTests
     }
 
     [Fact]
+    public async Task ACanceledReload_CancelsItsRequest_AndKeepsTheRows()
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        var (source, _, _, _) = CreateSource();
+        var server = new FakeRemoteSource(ServerQuery);
+        source.RemoteSource = server;
+        server.Last.Return(Orders(1, 2));
+        using var cancellation = new CancellationTokenSource();
+
+        var reload = source.Remote.ReloadAsync(cancellation.Token);
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reload);
+        Assert.True(server.Last.Token.IsCancellationRequested);
+        Assert.Equal(KumikoRemoteState.Idle, source.Remote.State);
+        server.Last.Return(Orders(3)); // ignored
+        Assert.Equal(new[] { 1, 2 }, RowIds(source));
+        int sent = server.Calls.Count;
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => source.Remote.ReloadAsync(cancellation.Token));
+        Assert.Equal(sent, server.Calls.Count);
+    }
+
+    [Fact]
+    public async Task ACanceledReload_KeepsARequestTheGridNeeds()
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        var (source, id, _, _) = CreateSource();
+        var server = new FakeRemoteSource(ServerQuery);
+        source.RemoteSource = server;
+        server.Last.Return(Orders(1, 2));
+        source.ToggleSort(id); // in flight: the rows on screen do not answer it
+        using var cancellation = new CancellationTokenSource();
+
+        var reload = source.Remote.ReloadAsync(cancellation.Token);
+        var idle = source.Remote.WhenIdleAsync(cancellation.Token);
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reload);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => idle);
+        Assert.False(server.Last.Token.IsCancellationRequested);
+        server.Last.Return(Orders(2, 1));
+        Assert.Equal(new[] { 2, 1 }, RowIds(source));
+    }
+
+    [Fact]
     public void ACancellationTheSourceThrowsForAStaleRequest_RaisesNothing()
     {
         var (source, id, _, _) = CreateSource();

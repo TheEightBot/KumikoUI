@@ -268,7 +268,7 @@ no scrolling):
 |---|---|---|
 | `PageSize` | `A4` | `KumikoPageSize.A4`, `Letter`, `Legal` or `Custom(width, height)`, in points (1/72 inch). |
 | `Orientation` | `Auto` | `Auto`: portrait unless the columns at their grid widths are wider than a portrait page, then landscape. `Portrait`, `Landscape`. |
-| `Margins` | 36 | Every side, in points. |
+| `Margins` | 36 | In points: one number for every side, or `new KumikoPageMargins(left, top, right, bottom)`. |
 | `ColumnFitting` | `ShrinkToFit` | `ShrinkToFit`: the widths are scaled down (no column below its `MinWidth`) and the text with them, down to `MinFontScale` (0.7); a table that needs more is split as with `SplitColumns`. `SplitColumns`: the columns keep their widths and are split into bands that each fit the page, the first `RepeatColumns` (1) repeated on every band; each slice of rows is printed band by band. `Fixed`: the widths are kept and the table is cut off at the right margin. |
 | `WrapText`, `MeasurePageCount` | `false`, `false` | Wrap cell text and grow rows. The page count is then not known before the pages are written, so `{pages}` is empty and the default footer is "Page n"; `MeasurePageCount` measures every row in a first pass (reading every value twice) so it is known. |
 | `RepeatHeader`, `RepeatGroupHeader` | `true`, `true` | See above. |

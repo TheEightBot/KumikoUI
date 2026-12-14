@@ -36,6 +36,19 @@ KumikoUI.SkiaSharp.Export.KumikoImageExportScope.AllRows = 1 -> KumikoUI.SkiaSha
 KumikoUI.SkiaSharp.Export.KumikoImageExportScope.RowRange = 2 -> KumikoUI.SkiaSharp.Export.KumikoImageExportScope
 KumikoUI.SkiaSharp.Export.KumikoImageExportScope.Viewport = 0 -> KumikoUI.SkiaSharp.Export.KumikoImageExportScope
 KumikoUI.SkiaSharp.Export.KumikoImageExporter
+KumikoUI.SkiaSharp.Export.KumikoPageMargins
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.Bottom.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.Bottom.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.Equals(KumikoUI.SkiaSharp.Export.KumikoPageMargins other) -> bool
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.KumikoPageMargins() -> void
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.KumikoPageMargins(float all) -> void
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.KumikoPageMargins(float left, float top, float right, float bottom) -> void
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.Left.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.Left.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.Right.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.Right.init -> void
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.Top.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPageMargins.Top.init -> void
 KumikoUI.SkiaSharp.Export.KumikoPageOrientation
 KumikoUI.SkiaSharp.Export.KumikoPageOrientation.Auto = 0 -> KumikoUI.SkiaSharp.Export.KumikoPageOrientation
 KumikoUI.SkiaSharp.Export.KumikoPageOrientation.Landscape = 2 -> KumikoUI.SkiaSharp.Export.KumikoPageOrientation
@@ -84,7 +97,7 @@ KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Footer.init -> void
 KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Header.get -> string?
 KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Header.init -> void
 KumikoUI.SkiaSharp.Export.KumikoPdfOptions.KumikoPdfOptions() -> void
-KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Margins.get -> float
+KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Margins.get -> KumikoUI.SkiaSharp.Export.KumikoPageMargins
 KumikoUI.SkiaSharp.Export.KumikoPdfOptions.Margins.init -> void
 KumikoUI.SkiaSharp.Export.KumikoPdfOptions.MaxPages.get -> int
 KumikoUI.SkiaSharp.Export.KumikoPdfOptions.MaxPages.init -> void
@@ -178,6 +191,7 @@ KumikoUI.SkiaSharp.SkiaDrawingContext.MeasureText(string! text, int start, int l
 override KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.Equals(object? obj) -> bool
 override KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.GetHashCode() -> int
 override KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.ToString() -> string!
+override KumikoUI.SkiaSharp.Export.KumikoPageMargins.GetHashCode() -> int
 override KumikoUI.SkiaSharp.Export.KumikoPageSize.GetHashCode() -> int
 override KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.Equals(object? obj) -> bool
 override KumikoUI.SkiaSharp.Export.KumikoPdfMetadata.GetHashCode() -> int
@@ -191,6 +205,9 @@ override KumikoUI.SkiaSharp.Export.KumikoPdfStyle.ToString() -> string!
 static KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.operator !=(KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? left, KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? right) -> bool
 static KumikoUI.SkiaSharp.Export.KumikoImageExportOptions.operator ==(KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? left, KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? right) -> bool
 static KumikoUI.SkiaSharp.Export.KumikoImageExporter.ExportToImageAsync(KumikoUI.Core.Models.KumikoSource! source, KumikoUI.Core.Models.KumikoStyle! style, System.IO.Stream! destination, KumikoUI.SkiaSharp.Export.KumikoImageExportOptions? options = null, KumikoUI.Core.Rendering.IKumikoImageResolver? images = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static KumikoUI.SkiaSharp.Export.KumikoPageMargins.implicit operator KumikoUI.SkiaSharp.Export.KumikoPageMargins(float all) -> KumikoUI.SkiaSharp.Export.KumikoPageMargins
+static KumikoUI.SkiaSharp.Export.KumikoPageMargins.operator !=(KumikoUI.SkiaSharp.Export.KumikoPageMargins left, KumikoUI.SkiaSharp.Export.KumikoPageMargins right) -> bool
+static KumikoUI.SkiaSharp.Export.KumikoPageMargins.operator ==(KumikoUI.SkiaSharp.Export.KumikoPageMargins left, KumikoUI.SkiaSharp.Export.KumikoPageMargins right) -> bool
 static KumikoUI.SkiaSharp.Export.KumikoPageSize.A4.get -> KumikoUI.SkiaSharp.Export.KumikoPageSize
 static KumikoUI.SkiaSharp.Export.KumikoPageSize.Custom(float width, float height) -> KumikoUI.SkiaSharp.Export.KumikoPageSize
 static KumikoUI.SkiaSharp.Export.KumikoPageSize.Legal.get -> KumikoUI.SkiaSharp.Export.KumikoPageSize
@@ -206,5 +223,7 @@ static KumikoUI.SkiaSharp.Export.KumikoPdfStyle.FromGridStyle(KumikoUI.Core.Mode
 static KumikoUI.SkiaSharp.Export.KumikoPdfStyle.Print.get -> KumikoUI.SkiaSharp.Export.KumikoPdfStyle!
 static KumikoUI.SkiaSharp.Export.KumikoPdfStyle.operator !=(KumikoUI.SkiaSharp.Export.KumikoPdfStyle? left, KumikoUI.SkiaSharp.Export.KumikoPdfStyle? right) -> bool
 static KumikoUI.SkiaSharp.Export.KumikoPdfStyle.operator ==(KumikoUI.SkiaSharp.Export.KumikoPdfStyle? left, KumikoUI.SkiaSharp.Export.KumikoPdfStyle? right) -> bool
+~override KumikoUI.SkiaSharp.Export.KumikoPageMargins.Equals(object obj) -> bool
+~override KumikoUI.SkiaSharp.Export.KumikoPageMargins.ToString() -> string
 ~override KumikoUI.SkiaSharp.Export.KumikoPageSize.Equals(object obj) -> bool
 ~override KumikoUI.SkiaSharp.Export.KumikoPageSize.ToString() -> string

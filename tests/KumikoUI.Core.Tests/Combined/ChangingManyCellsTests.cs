@@ -44,11 +44,11 @@ public class ChangingManyCellsTests
     // ── Undo ──
 
     [Theory]
-    [InlineData(KumikoRowEditMode.Cell)]
-    [InlineData(KumikoRowEditMode.Row)]
-    public void APaste_IsOneStepToUndo(KumikoRowEditMode mode)
+    [InlineData(KumikoEditCommitUnit.Cell)]
+    [InlineData(KumikoEditCommitUnit.Row)]
+    public void APaste_IsOneStepToUndo(KumikoEditCommitUnit mode)
     {
-        var g = Grid(g => g.Edit.RowEditMode = mode);
+        var g = Grid(g => g.Edit.EditCommitUnit = mode);
         g.Edit.UndoStack.IsEnabled = true;
         string before = Show(g);
         SelectCells(g, 0, 1, 0, 1);
@@ -156,7 +156,7 @@ public class ChangingManyCellsTests
     [Fact]
     public void InRowMode_EachRowIsValidated_AndEndsOnce()
     {
-        var g = Grid(g => g.Edit.RowEditMode = KumikoRowEditMode.Row);
+        var g = Grid(g => g.Edit.EditCommitUnit = KumikoEditCommitUnit.Row);
         var validated = new List<(object Item, int Cells)>();
         var ended = new List<(object Item, bool Committed)>();
         g.Edit.RowValidating += (_, e) => validated.Add((e.DataItem, e.PendingChanges.Count));
@@ -173,7 +173,7 @@ public class ChangingManyCellsTests
     [InlineData(KumikoPasteErrorBehavior.SkipInvalid, "a/1/Oslo N01/21/Rome N02/22/Oslo")]
     public void InRowMode_ARefusedRowIsNotChanged(KumikoPasteErrorBehavior behavior, string expected)
     {
-        var g = Grid(g => g.Edit.RowEditMode = KumikoRowEditMode.Row);
+        var g = Grid(g => g.Edit.EditCommitUnit = KumikoEditCommitUnit.Row);
         g.Input.PasteErrorBehavior = behavior;
         g.Edit.UndoStack.IsEnabled = true;
         KumikoCellsPastedEventArgs? pasted = null;
@@ -226,7 +226,7 @@ public class ChangingManyCellsTests
         var records = new[] { new Record { Name = "A" }, new Record { Name = "B", Throws = true } };
         var g = Grid(g =>
         {
-            g.Edit.RowEditMode = KumikoRowEditMode.Row;
+            g.Edit.EditCommitUnit = KumikoEditCommitUnit.Row;
             g.Source.SetItems(records);
         });
         g.Input.PasteErrorBehavior = behavior;
@@ -245,7 +245,7 @@ public class ChangingManyCellsTests
     [Fact]
     public void AnOpenRowEdit_IsCommittedFirst_AndARefusedOneStopsEverything()
     {
-        var g = Grid(g => g.Edit.RowEditMode = KumikoRowEditMode.Row);
+        var g = Grid(g => g.Edit.EditCommitUnit = KumikoEditCommitUnit.Row);
         SelectCells(g, 1, 1, 0, 0);
         g.Type('Z');
         g.Key(KumikoKey.Tab);

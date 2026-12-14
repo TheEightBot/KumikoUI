@@ -173,6 +173,6 @@ TouchColumnResizeGripWidth = 24
 TouchRowResizeGripHeight = 20
 ValueFlashColor = KumikoColor(75, 166, 251, 110)
 ValueFlashDownColor = KumikoColor(240, 100, 100, 120)
-ValueFlashDurationMs = 600
+ValueFlashDuration = 00:00:00.6000000
 ValueFlashUpColor = KumikoColor(80, 200, 120, 120)
 VerticalScrollBarVisibility = Auto

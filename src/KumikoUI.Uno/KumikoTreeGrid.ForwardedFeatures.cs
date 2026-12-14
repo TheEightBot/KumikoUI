@@ -34,12 +34,12 @@ public partial class KumikoTreeGrid
 
     /// <summary>Identifies the <see cref="FilterRowDelay"/> dependency property.</summary>
     public static readonly DependencyProperty FilterRowDelayProperty =
-        Forward(nameof(FilterRowDelay), typeof(int), KumikoDataGrid.FilterRowDelayProperty, KumikoInputController.DefaultFilterRowDelay);
+        Forward(nameof(FilterRowDelay), typeof(TimeSpan), KumikoDataGrid.FilterRowDelayProperty, KumikoInputController.DefaultFilterRowDelay);
 
     /// <inheritdoc cref="KumikoDataGrid.FilterRowDelay"/>
-    public int FilterRowDelay
+    public TimeSpan FilterRowDelay
     {
-        get => (int)GetValue(FilterRowDelayProperty);
+        get => (TimeSpan)GetValue(FilterRowDelayProperty);
         set => SetValue(FilterRowDelayProperty, value);
     }
 
@@ -181,15 +181,15 @@ public partial class KumikoTreeGrid
         set => SetValue(CellReadOnlyResolverProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="RowEditMode"/> dependency property.</summary>
-    public static readonly DependencyProperty RowEditModeProperty =
-        Forward(nameof(RowEditMode), typeof(KumikoRowEditMode), KumikoDataGrid.RowEditModeProperty, KumikoRowEditMode.Cell);
+    /// <summary>Identifies the <see cref="EditCommitUnit"/> dependency property.</summary>
+    public static readonly DependencyProperty EditCommitUnitProperty =
+        Forward(nameof(EditCommitUnit), typeof(KumikoEditCommitUnit), KumikoDataGrid.EditCommitUnitProperty, KumikoEditCommitUnit.Cell);
 
-    /// <inheritdoc cref="KumikoDataGrid.RowEditMode"/>
-    public KumikoRowEditMode RowEditMode
+    /// <inheritdoc cref="KumikoDataGrid.EditCommitUnit"/>
+    public KumikoEditCommitUnit EditCommitUnit
     {
-        get => (KumikoRowEditMode)GetValue(RowEditModeProperty);
-        set => SetValue(RowEditModeProperty, value);
+        get => (KumikoEditCommitUnit)GetValue(EditCommitUnitProperty);
+        set => SetValue(EditCommitUnitProperty, value);
     }
 
     /// <summary>Identifies the <see cref="CommitRowEditOnFocusLoss"/> dependency property.</summary>
@@ -409,12 +409,12 @@ public partial class KumikoTreeGrid
 
     /// <summary>Identifies the <see cref="TooltipDelay"/> dependency property.</summary>
     public static readonly DependencyProperty TooltipDelayProperty =
-        Forward(nameof(TooltipDelay), typeof(int), KumikoDataGrid.TooltipDelayProperty, 600);
+        Forward(nameof(TooltipDelay), typeof(TimeSpan), KumikoDataGrid.TooltipDelayProperty, KumikoInputController.DefaultTooltipDelay);
 
     /// <inheritdoc cref="KumikoDataGrid.TooltipDelay"/>
-    public int TooltipDelay
+    public TimeSpan TooltipDelay
     {
-        get => (int)GetValue(TooltipDelayProperty);
+        get => (TimeSpan)GetValue(TooltipDelayProperty);
         set => SetValue(TooltipDelayProperty, value);
     }
 

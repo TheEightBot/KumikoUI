@@ -257,7 +257,7 @@ public class UndoStackTests
     public void ARowEdit_IsOneStep_AndACanceledOneIsNone()
     {
         var f = new Fixture();
-        f.Edit.RowEditMode = KumikoRowEditMode.Row;
+        f.Edit.EditCommitUnit = KumikoEditCommitUnit.Row;
         f.Set(f.People[0], f.Name, "Ann");
         f.Edit.CancelRowEdit(f.Grid.Source);
         Assert.False(f.Stack.CanUndo);
@@ -280,7 +280,7 @@ public class UndoStackTests
         Assert.False(f.Edit.IsEditing);
         Assert.Equal(20, f.People[0].Age);
 
-        f.Edit.RowEditMode = KumikoRowEditMode.Row;
+        f.Edit.EditCommitUnit = KumikoEditCommitUnit.Row;
         f.Set(f.People[0], f.Age, "5");
         Assert.True(f.Grid.Key(KumikoKey.Z, InputModifiers.Control).Handled);
         Assert.False(f.Edit.IsRowEditing);

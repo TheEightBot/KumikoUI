@@ -25,10 +25,10 @@ public class KumikoDataGridTooltipTests
 
         Assert.Equal(KumikoTooltipMode.Never, grid.CellTooltipMode);
         Assert.Equal(KumikoTooltipMode.Never, grid.HeaderTooltipMode);
-        Assert.Equal(600, grid.TooltipDelay);
+        Assert.Equal(TimeSpan.FromMilliseconds(600), grid.TooltipDelay);
         Assert.False(grid.ShowTooltipOnLongPress);
         Assert.Equal(KumikoTooltipMode.Never, grid.InputController.CellTooltipMode);
-        Assert.Equal(600, grid.InputController.TooltipDelay);
+        Assert.Equal(TimeSpan.FromMilliseconds(600), grid.InputController.TooltipDelay);
     }
 
     [Fact]
@@ -38,12 +38,12 @@ public class KumikoDataGridTooltipTests
 
         grid.CellTooltipMode = KumikoTooltipMode.WhenTruncated;
         grid.HeaderTooltipMode = KumikoTooltipMode.Always;
-        grid.TooltipDelay = 250;
+        grid.TooltipDelay = TimeSpan.FromMilliseconds(250);
         grid.ShowTooltipOnLongPress = true;
 
         Assert.Equal(KumikoTooltipMode.WhenTruncated, grid.InputController.CellTooltipMode);
         Assert.Equal(KumikoTooltipMode.Always, grid.InputController.HeaderTooltipMode);
-        Assert.Equal(250, grid.InputController.TooltipDelay);
+        Assert.Equal(TimeSpan.FromMilliseconds(250), grid.InputController.TooltipDelay);
         Assert.True(grid.InputController.ShowTooltipOnLongPress);
     }
 
@@ -52,9 +52,9 @@ public class KumikoDataGridTooltipTests
     {
         var grid = Grid();
 
-        grid.TooltipDelay = -1;
+        grid.TooltipDelay = TimeSpan.FromMilliseconds(-1);
 
-        Assert.Equal(0, grid.InputController.TooltipDelay);
+        Assert.Equal(TimeSpan.Zero, grid.InputController.TooltipDelay);
     }
 
     [Fact]

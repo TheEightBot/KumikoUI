@@ -13,7 +13,7 @@ using KumikoUI.Core.Tests.Input;
 namespace KumikoUI.Core.Tests.Editing;
 
 /// <summary>
-/// Row edits (#351): in <see cref="KumikoRowEditMode.Row"/> the committed cells of a row are kept or discarded together,
+/// Row edits (#351): in <see cref="KumikoEditCommitUnit.Row"/> the committed cells of a row are kept or discarded together,
 /// wrapped in <see cref="IEditableObject"/> where the item has it, and a rule over several cells can refuse the row.
 /// </summary>
 public class RowEditTests
@@ -79,7 +79,7 @@ public class RowEditTests
         public List<CellValidationEventArgs> Refused { get; } = new();
         public List<string> Announced { get; } = new();
 
-        public Fixture(Func<Trip>? create = null, KumikoRowEditMode mode = KumikoRowEditMode.Row)
+        public Fixture(Func<Trip>? create = null, KumikoEditCommitUnit mode = KumikoEditCommitUnit.Row)
         {
             create ??= () => new EditableTrip();
             Trips = new ObservableCollection<Trip>(Enumerable.Range(0, 5).Select(i =>
@@ -91,7 +91,7 @@ public class RowEditTests
             Grid = new InputGrid(0);
             Grid.Source.SetColumns(new[] { Name, Start, End, Done });
             Grid.Source.SetItems(Trips);
-            Grid.Edit.RowEditMode = mode;
+            Grid.Edit.EditCommitUnit = mode;
             Grid.Selection.FollowRowEdits(Grid.Edit); // what KumikoGridEngine does
             Grid.Edit.RowEditEnded += (_, e) => Ended.Add(e);
             Grid.Edit.ValidationFailed += (_, e) => Refused.Add(e);
@@ -138,8 +138,8 @@ public class RowEditTests
     [Fact]
     public void CellMode_IsTheDefault_AndOpensNoRowEdit()
     {
-        Assert.Equal(KumikoRowEditMode.Cell, new EditSession().RowEditMode);
-        var f = new Fixture(mode: KumikoRowEditMode.Cell).WithRule();
+        Assert.Equal(KumikoEditCommitUnit.Cell, new EditSession().EditCommitUnit);
+        var f = new Fixture(mode: KumikoEditCommitUnit.Cell).WithRule();
 
         f.Change(0, f.End, "1");
         f.Grid.Key(KumikoKey.Down);
@@ -562,7 +562,7 @@ public class RowEditTests
 
         f.Edit.IsReadOnly = false;
         f.Change(0, f.Start, "5");
-        f.Edit.RowEditMode = KumikoRowEditMode.Cell;
+        f.Edit.EditCommitUnit = KumikoEditCommitUnit.Cell;
         Assert.Equal(5, f.Trips[0].Start);
         Assert.True(f.Ended[1].Committed);
     }
@@ -719,7 +719,7 @@ public class RowEditTests
     [Fact]
     public void TheForm_AsksTheRowRule_AndReportsTheSave()
     {
-        var f = new Fixture(mode: KumikoRowEditMode.Cell).WithRule();
+        var f = new Fixture(mode: KumikoEditCommitUnit.Cell).WithRule();
         var form = f.Edit.CreateEditForm(f.Grid.Source, f.Trips[0]);
         var end = form.Fields.Single(field => field.Column == f.End);
         end.Value = 1;
@@ -739,7 +739,7 @@ public class RowEditTests
     [Fact]
     public void TheForm_ShowsARowLevelError_AndAWarningOnce()
     {
-        var f = new Fixture(mode: KumikoRowEditMode.Cell);
+        var f = new Fixture(mode: KumikoEditCommitUnit.Cell);
         var verdict = CellValidationResult.Error("no");
         f.Edit.RowValidating += (_, e) => e.Result = verdict;
         var added = new EditableTrip { Name = "x" };
@@ -779,7 +779,7 @@ public class RowEditTests
     {
         var f = new Fixture();
         var engine = new KumikoGridEngine(f.Grid.Source);
-        engine.EditSession.RowEditMode = KumikoRowEditMode.Row;
+        engine.EditSession.EditCommitUnit = KumikoEditCommitUnit.Row;
         engine.EditSession.RowValidating += (_, e) => e.Result = CellValidationResult.Error("no");
         engine.Selection.CurrentCell = new CellPosition(0, 1);
         engine.EditSession.ToggleBooleanCell(0, 3, f.Done, engine.Source);

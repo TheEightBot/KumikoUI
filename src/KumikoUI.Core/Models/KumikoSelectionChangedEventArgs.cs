@@ -15,14 +15,29 @@ public sealed class KumikoSelectionChangedEventArgs : EventArgs
         CurrentCell = currentCell;
     }
 
+    /// <summary>The args of a row selection change the grid made.</summary>
+    internal KumikoSelectionChangedEventArgs(IReadOnlyList<object> addedItems, IReadOnlyList<object> removedItems,
+        IReadOnlyList<int> selectedRows, CellPosition currentCell, KumikoSelectionChangeReason reason)
+        : this(addedItems, removedItems, selectedRows, currentCell)
+    {
+        Reason = reason;
+    }
+
     /// <summary>The args of a cell selection change.</summary>
     internal KumikoSelectionChangedEventArgs(IReadOnlyList<object> addedItems, IReadOnlyList<object> removedItems,
-        IReadOnlyList<int> selectedRows, CellPosition currentCell, KumikoSelectionUnit unit, KumikoCellSelection cellSelection)
-        : this(addedItems, removedItems, selectedRows, currentCell)
+        IReadOnlyList<int> selectedRows, CellPosition currentCell, KumikoSelectionChangeReason reason, KumikoSelectionUnit unit,
+        KumikoCellSelection cellSelection)
+        : this(addedItems, removedItems, selectedRows, currentCell, reason)
     {
         Unit = unit;
         CellSelection = cellSelection;
     }
+
+    /// <summary>
+    /// What changed the selection: what <see cref="KumikoSelectionChangingEventArgs.Reason"/> gave, or
+    /// <see cref="KumikoSelectionChangeReason.ViewChanged"/> for a change that follows the rows or columns.
+    /// </summary>
+    public KumikoSelectionChangeReason Reason { get; }
 
     /// <summary>What the grid selects: rows, or ranges of cells.</summary>
     public KumikoSelectionUnit Unit { get; }

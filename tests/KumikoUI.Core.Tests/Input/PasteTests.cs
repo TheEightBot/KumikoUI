@@ -460,6 +460,26 @@ public class PasteTests
     }
 
     [Fact]
+    public async Task ACanceledPaste_PastesNothing_EvenWhenTheClipboardAnswers()
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        var g = Grid();
+        var answer = new TaskCompletionSource<string?>();
+        _clipboard.Read = () => answer.Task;
+        g.Select(0, 0);
+        using var cancellation = new CancellationTokenSource();
+        var paste = g.Input.PasteAsync(g.Scroll, g.Selection, g.Style, g.Source, cancellation.Token);
+
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => paste);
+        answer.SetResult("late");
+
+        Assert.DoesNotContain(g.Items, item => item.Name == "late");
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            g.Input.PasteAsync(g.Scroll, g.Selection, g.Style, g.Source, cancellation.Token));
+    }
+
+    [Fact]
     public void ALateFailure_PastesNothing()
     {
         var g = Grid();

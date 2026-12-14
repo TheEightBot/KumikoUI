@@ -36,6 +36,7 @@ public class KumikoLayoutAutoSaveTests
         public bool ThrowSynchronously;
         public readonly List<TaskCompletionSource<string?>> PendingLoadSources = new();
         public readonly List<TaskCompletionSource> PendingSaveSources = new();
+        public CancellationToken LastSaveToken;
 
         public ValueTask<string?> LoadAsync(string key, CancellationToken cancellationToken)
         {
@@ -55,6 +56,7 @@ public class KumikoLayoutAutoSaveTests
         {
             if (ThrowSynchronously && SaveException != null) throw SaveException;
             Saves.Add((key, json));
+            LastSaveToken = cancellationToken;
             if (PendingSaves)
             {
                 var source = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -647,6 +649,32 @@ public class KumikoLayoutAutoSaveTests
         h.Store.PendingSaveSources[0].SetResult();
         h.PumpUntil(() => flush.IsCompleted);
         await flush;
+    }
+
+    [Fact]
+    public async Task ACanceledFlush_StopsTheWrite_AndLeavesTheLayoutToTheNextSave()
+    {
+        using var h = new Harness();
+        h.AutoSave.Key = "grid";
+        h.AutoSave.Attach();
+        h.Store.PendingSaves = true;
+        using var cancellation = new CancellationTokenSource();
+
+        var flush = h.AutoSave.FlushAsync(cancellation.Token);
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => flush);
+        Assert.Equal(cancellation.Token, h.Store.LastSaveToken);
+        h.Store.PendingSaveSources[0].SetCanceled(cancellation.Token); // a store that honors it
+        h.PumpUntil(() => h.AutoSave.IsDirty);
+
+        Assert.Empty(h.Errors);
+        h.Store.PendingSaves = false;
+        h.Advance(5000);
+        Assert.Equal(2, h.Store.Saves.Count);
+        Assert.True(h.Store.Data.ContainsKey("grid"));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => h.AutoSave.FlushAsync(cancellation.Token));
+        Assert.Equal(2, h.Store.Saves.Count);
     }
 
     [Fact]

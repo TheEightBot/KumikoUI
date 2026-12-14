@@ -34,9 +34,9 @@ public partial class KumikoTreeGrid
     public static readonly BindableProperty FilterRowDelayProperty = Forward(nameof(FilterRowDelay), KumikoDataGrid.FilterRowDelayProperty);
 
     /// <inheritdoc cref="KumikoDataGrid.FilterRowDelay"/>
-    public int FilterRowDelay
+    public TimeSpan FilterRowDelay
     {
-        get => (int)GetValue(FilterRowDelayProperty);
+        get => (TimeSpan)GetValue(FilterRowDelayProperty);
         set => SetValue(FilterRowDelayProperty, value);
     }
 
@@ -166,14 +166,14 @@ public partial class KumikoTreeGrid
         set => SetValue(CellReadOnlyResolverProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="RowEditMode"/> bindable property.</summary>
-    public static readonly BindableProperty RowEditModeProperty = Forward(nameof(RowEditMode), KumikoDataGrid.RowEditModeProperty);
+    /// <summary>Identifies the <see cref="EditCommitUnit"/> bindable property.</summary>
+    public static readonly BindableProperty EditCommitUnitProperty = Forward(nameof(EditCommitUnit), KumikoDataGrid.EditCommitUnitProperty);
 
-    /// <inheritdoc cref="KumikoDataGrid.RowEditMode"/>
-    public KumikoRowEditMode RowEditMode
+    /// <inheritdoc cref="KumikoDataGrid.EditCommitUnit"/>
+    public KumikoEditCommitUnit EditCommitUnit
     {
-        get => (KumikoRowEditMode)GetValue(RowEditModeProperty);
-        set => SetValue(RowEditModeProperty, value);
+        get => (KumikoEditCommitUnit)GetValue(EditCommitUnitProperty);
+        set => SetValue(EditCommitUnitProperty, value);
     }
 
     /// <summary>Identifies the <see cref="CommitRowEditOnFocusLoss"/> bindable property.</summary>
@@ -376,9 +376,9 @@ public partial class KumikoTreeGrid
     public static readonly BindableProperty TooltipDelayProperty = Forward(nameof(TooltipDelay), KumikoDataGrid.TooltipDelayProperty);
 
     /// <inheritdoc cref="KumikoDataGrid.TooltipDelay"/>
-    public int TooltipDelay
+    public TimeSpan TooltipDelay
     {
-        get => (int)GetValue(TooltipDelayProperty);
+        get => (TimeSpan)GetValue(TooltipDelayProperty);
         set => SetValue(TooltipDelayProperty, value);
     }
 

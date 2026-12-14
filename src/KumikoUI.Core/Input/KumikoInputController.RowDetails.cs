@@ -12,7 +12,7 @@ public sealed partial class KumikoInputController
     /// (<see cref="KumikoRowDetails.ExpandedChanged"/> has both). The MAUI and Uno grids use it to announce the change to a
     /// screen reader.
     /// </summary>
-    public event EventHandler<KumikoRowDetailsChangedEventArgs>? RowDetailsToggled;
+    internal event EventHandler<KumikoRowDetailsChangedEventArgs>? RowDetailsToggled;
 
     /// <summary>
     /// A release on a chevron toggles the row's details when the press was on it too; one on a panel goes to its renderer

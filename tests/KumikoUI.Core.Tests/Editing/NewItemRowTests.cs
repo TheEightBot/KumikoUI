@@ -644,7 +644,7 @@ public class NewItemRowTests
     [Fact]
     public void StartingAnItem_CommitsTheOpenRowEdit_OrIsSkippedWhenItIsRefused()
     {
-        var f = new Fixture(configure: x => x.Edit.RowEditMode = KumikoRowEditMode.Row);
+        var f = new Fixture(configure: x => x.Edit.EditCommitUnit = KumikoEditCommitUnit.Row);
         bool refuse = true;
         f.Edit.RowValidating += (_, e) => { if (refuse) e.Result = CellValidationResult.Error("no"); };
         f.Grid.Select(0, 1);

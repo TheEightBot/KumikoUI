@@ -11,7 +11,8 @@ public sealed partial class KumikoInputController
 {
     private KumikoTooltipMode _cellTooltipMode;
     private KumikoTooltipMode _headerTooltipMode;
-    private int _tooltipDelay = 600;
+    internal static readonly TimeSpan DefaultTooltipDelay = TimeSpan.FromMilliseconds(600);
+    private TimeSpan _tooltipDelay = DefaultTooltipDelay;
 
     internal KumikoTooltip Tooltip { get; } = new();
 
@@ -49,13 +50,14 @@ public sealed partial class KumikoInputController
     }
 
     /// <summary>
-    /// Milliseconds the pointer must rest on a cell or header before its tooltip shows; moving within the same cell does
-    /// not restart it. Zero shows it as soon as the next frame is drawn. Default 600; negative values are treated as 0.
+    /// How long the pointer must rest on a cell or header before its tooltip shows; moving within the same cell does not
+    /// restart it. <see cref="TimeSpan.Zero"/> shows it as soon as the next frame is drawn. Default 600 ms; a negative value
+    /// is treated as zero.
     /// </summary>
-    public int TooltipDelay
+    public TimeSpan TooltipDelay
     {
         get => _tooltipDelay;
-        set => _tooltipDelay = Math.Max(0, value);
+        set => _tooltipDelay = value < TimeSpan.Zero ? TimeSpan.Zero : value;
     }
 
     /// <summary>
@@ -135,16 +137,19 @@ public sealed partial class KumikoInputController
         t.PointerX = x;
         t.PointerY = y;
         if (wasVisible) Redraw();
-        if (_tooltipDelay <= 0)
+        if (_tooltipDelay == TimeSpan.Zero)
         {
             if (hadTarget) TooltipTimerRequested?.Invoke(-1);
             TooltipTimerElapsed();
         }
         else
         {
-            TooltipTimerRequested?.Invoke(_tooltipDelay);
+            TooltipTimerRequested?.Invoke(ToMilliseconds(_tooltipDelay));
         }
     }
+
+    /// <summary>Whole milliseconds for a timer, at least 1 for a delay that is not zero.</summary>
+    private static int ToMilliseconds(TimeSpan delay) => (int)Math.Min(Math.Ceiling(delay.TotalMilliseconds), int.MaxValue - 1);
 
     /// <summary>The host's tooltip timer fired: the next frame decides whether the armed target shows a tooltip.</summary>
     internal void TooltipTimerElapsed()

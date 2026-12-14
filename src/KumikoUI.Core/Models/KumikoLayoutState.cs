@@ -34,6 +34,7 @@ public sealed class KumikoLayoutState
     /// The first format version, 1. It stays 1, because the value of a shipped constant cannot change; the version
     /// <see cref="Capture(KumikoSource)"/> writes is <see cref="LatestVersion"/>.
     /// </summary>
+    [Obsolete("The version that is written is LatestVersion; this constant keeps its 1.0 value, 1.")]
     public const int CurrentVersion = 1;
 
     /// <summary>

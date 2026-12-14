@@ -229,7 +229,7 @@ public sealed class KumikoPdfExporter : IKumikoExporter
         if (!pdf.PageSize.IsValid) throw new ArgumentException("The page size is not set.", nameof(pdf));
         if (!Enum.IsDefined(pdf.Orientation)) throw new ArgumentException("Unknown page orientation.", nameof(pdf));
         if (!Enum.IsDefined(pdf.ColumnFitting)) throw new ArgumentException("Unknown column fitting.", nameof(pdf));
-        if (!float.IsFinite(pdf.Margins) || pdf.Margins < 0) throw new ArgumentException("The margins must be 0 or more.", nameof(pdf));
+        if (!pdf.Margins.IsValid) throw new ArgumentException("The margins must be 0 or more.", nameof(pdf));
         if (!(pdf.MinFontScale > 0 && pdf.MinFontScale <= 1)) throw new ArgumentException("MinFontScale must be more than 0 and at most 1.", nameof(pdf));
         if (pdf.RepeatColumns < 0) throw new ArgumentException("RepeatColumns must be 0 or more.", nameof(pdf));
         if (pdf.MaxPages < 1) throw new ArgumentException("MaxPages must be at least 1.", nameof(pdf));

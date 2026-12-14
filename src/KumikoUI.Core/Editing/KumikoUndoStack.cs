@@ -8,7 +8,7 @@ namespace KumikoUI.Core.Editing;
 /// </summary>
 /// <remarks>
 /// <para>
-/// One step is one committed cell, Boolean toggle, saved edit form or, in <see cref="KumikoRowEditMode.Row"/> mode, one
+/// One step is one committed cell, Boolean toggle, saved edit form or, in <see cref="KumikoEditCommitUnit.Row"/> mode, one
 /// committed row; <see cref="BeginGroup"/> joins several, and <see cref="Record"/> adds changes the app made. Cells are
 /// remembered by item and column, so sorting, filtering and grouping do not matter. Adding and deleting rows is not
 /// recorded, and neither is the content of an item added by the new-item row or by a form for a new record.

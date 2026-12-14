@@ -22,7 +22,7 @@ public class FilterRowTests
         {
             g.Source.Culture = CultureInfo.InvariantCulture;
             g.Style.ShowFilterRow = true;
-            g.Input.FilterRowDelay = 0;
+            g.Input.FilterRowDelay = TimeSpan.Zero;
             configure?.Invoke(g);
         });
 
@@ -321,7 +321,7 @@ public class FilterRowTests
         var grid = ui.Invoke(() =>
         {
             var g = NewGrid(rows: 20_000);
-            g.Input.FilterRowDelay = 60;
+            g.Input.FilterRowDelay = TimeSpan.FromMilliseconds(60);
             g.Source.BackgroundRebuildThreshold = 1000;
             g.Tap(60, RowY);
             return g;
@@ -344,7 +344,7 @@ public class FilterRowTests
         ui.Invoke(() =>
         {
             var grid = NewGrid();
-            grid.Input.FilterRowDelay = 30;
+            grid.Input.FilterRowDelay = TimeSpan.FromMilliseconds(30);
             grid.Source.FilterChanged += (_, _) => changes++;
             grid.Tap(60, RowY);
             TypeText(grid, "N2");
@@ -363,7 +363,7 @@ public class FilterRowTests
         var grid = ui.Invoke(() =>
         {
             var g = NewGrid();
-            g.Input.FilterRowDelay = 30;
+            g.Input.FilterRowDelay = TimeSpan.FromMilliseconds(30);
             g.Tap(60, RowY);
             TypeText(g, "N2");
             g.Key(KumikoKey.Escape);
@@ -732,7 +732,7 @@ public class FilterRowTests
         ui.Invoke(() =>
         {
             var grid = NewGrid();
-            grid.Input.FilterRowDelay = 60_000;
+            grid.Input.FilterRowDelay = TimeSpan.FromMilliseconds(60_000);
             grid.Tap(60, RowY);
             TypeText(grid, "N2");
             grid.Tap(60, 76 + 36 * 2 + 10);

@@ -66,11 +66,13 @@ public partial class KumikoDataGrid
     /// button or a menu. An open edit is committed first. See <see cref="KumikoInputController.PasteAsync"/> for the
     /// rules.
     /// </summary>
+    /// <param name="cancellationToken">Ends the wait for the clipboard: nothing is pasted, whatever it answers.</param>
     /// <returns>Whether cells were pasted: false without text or a target, in a read-only grid, or when the paste was
     /// canceled or refused.</returns>
-    public async Task<bool> PasteAsync()
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public async Task<bool> PasteAsync(CancellationToken cancellationToken = default)
     {
-        bool pasted = await _inputController.PasteAsync(_scroll, _selection, _style, _dataSource);
+        bool pasted = await _inputController.PasteAsync(_scroll, _selection, _style, _dataSource, cancellationToken);
         InvalidateSurface();
         return pasted;
     }

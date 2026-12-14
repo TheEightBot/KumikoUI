@@ -11,8 +11,8 @@ namespace KumikoUI.Core.Input;
 // KumikoRenderer.FilterRow.cs.
 public sealed partial class KumikoInputController
 {
-    /// <summary>The default <see cref="FilterRowDelay"/>, in milliseconds.</summary>
-    internal const int DefaultFilterRowDelay = 300;
+    /// <summary>The default <see cref="FilterRowDelay"/>.</summary>
+    internal static readonly TimeSpan DefaultFilterRowDelay = TimeSpan.FromMilliseconds(300);
 
     private readonly PaintMemo _filterRowPaints = new();
 
@@ -30,10 +30,10 @@ public sealed partial class KumikoInputController
 
     /// <summary>
     /// How long the filter row (<see cref="KumikoStyle.ShowFilterRow"/>) waits after the last keystroke before it
-    /// filters the rows, in milliseconds; Enter filters at once. 0 filters on every keystroke. The delay needs a
-    /// <see cref="SynchronizationContext"/> to come back on; without one the row filters at once. Default: 300.
+    /// filters the rows; Enter filters at once. <see cref="TimeSpan.Zero"/> filters on every keystroke. The delay needs a
+    /// <see cref="SynchronizationContext"/> to come back on; without one the row filters at once. Default: 300 ms.
     /// </summary>
-    public int FilterRowDelay { get; set; } = DefaultFilterRowDelay;
+    public TimeSpan FilterRowDelay { get; set; } = DefaultFilterRowDelay;
 
     /// <summary>Raised when a filter row editor opens or closes (hosts resync text input and the caret).</summary>
     internal event EventHandler? FilterRowStateChanged;
@@ -207,12 +207,12 @@ public sealed partial class KumikoInputController
 
         int generation = ++_filterRowGeneration;
         var context = SynchronizationContext.Current;
-        if (FilterRowDelay <= 0 || context == null)
+        if (FilterRowDelay <= TimeSpan.Zero || context == null)
         {
             ApplyFilterRowText(box, dataSource);
             return;
         }
-        Task.Delay(FilterRowDelay).ContinueWith(
+        Task.Delay(ToMilliseconds(FilterRowDelay)).ContinueWith(
             _ => context.Post(_ =>
             {
                 if (generation == _filterRowGeneration && ReferenceEquals(box, _filterRowEditor))

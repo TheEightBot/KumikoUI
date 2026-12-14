@@ -16,7 +16,7 @@ public class KumikoDataGridRowEditTests
     private static (KumikoDataGrid Grid, ObservableCollection<Person> People) Create()
     {
         var people = new ObservableCollection<Person> { new() { Name = "Ann" }, new() { Name = "Bob" } };
-        var grid = new KumikoDataGrid { ItemsSource = people, AnnounceChanges = false, RowEditMode = KumikoRowEditMode.Row };
+        var grid = new KumikoDataGrid { ItemsSource = people, AnnounceChanges = false, EditCommitUnit = KumikoEditCommitUnit.Row };
         grid.Columns.Add(new KumikoColumn { Header = "Active", PropertyName = "Active", ColumnType = KumikoColumnType.Boolean });
         grid.Columns.Add(new KumikoColumn { Header = "Name", PropertyName = "Name" });
         return (grid, people);
@@ -29,7 +29,7 @@ public class KumikoDataGridRowEditTests
     public void TheDefaults()
     {
         var grid = new KumikoDataGrid();
-        Assert.Equal(KumikoRowEditMode.Cell, grid.RowEditMode);
+        Assert.Equal(KumikoEditCommitUnit.Cell, grid.EditCommitUnit);
         Assert.True(grid.CommitRowEditOnFocusLoss);
         Assert.Null(grid.RowEditEndedCommand);
         Assert.True(grid.CommitRowEdit());

@@ -36,8 +36,8 @@ public class EmptyViewRenderingTests
     {
         public List<(KumikoRect Bounds, KumikoEmptyViewKind Kind, string Text)> Calls { get; } = new();
 
-        public void Render(IDrawingContext ctx, KumikoRect bounds, KumikoEmptyViewKind kind, string text, KumikoStyle style) =>
-            Calls.Add((bounds, kind, text));
+        public void Render(IDrawingContext ctx, in KumikoEmptyViewContext context) =>
+            Calls.Add((context.Bounds, context.Kind, context.Text));
     }
 
     [Fact]

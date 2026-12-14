@@ -44,7 +44,7 @@ public sealed partial class KumikoRenderer
         string text = EmptyViewState.TextFor(source.Strings, kind, EmptyViewText);
         if (EmptyViewRenderer is { } custom)
         {
-            custom.Render(ctx, bounds, kind, text, style);
+            custom.Render(ctx, new KumikoEmptyViewContext(bounds, kind, text, style, source));
             return;
         }
 

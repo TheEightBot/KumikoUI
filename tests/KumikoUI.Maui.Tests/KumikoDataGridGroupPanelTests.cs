@@ -37,7 +37,7 @@ public class KumikoDataGridGroupPanelTests
         grid.Columns.Add(new KumikoColumn { Header = "Dept", PropertyName = "Dept", Width = 100 });
         grid.GroupDescriptions.Add(new GroupDescription("Dept"));
         var asked = new List<string>();
-        grid.GroupingDrop += (_, e) => asked.Add(e.Column.Header + e.InsertIndex);
+        grid.GroupDropping += (_, e) => asked.Add(e.Column.Header + e.InsertIndex);
 
         var scroll = new ScrollState { ViewportWidth = 600, ViewportHeight = 300 };
         var selection = new KumikoSelectionModel(grid.DataSource);

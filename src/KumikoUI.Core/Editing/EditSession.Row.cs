@@ -24,28 +24,28 @@ public sealed partial class EditSession
     internal KumikoSelectionModel? RowSelection { get; set; }
 
     /// <summary>
-    /// What one edit transaction covers: each cell on its own (<see cref="KumikoRowEditMode.Cell"/>, the default), or the
-    /// cells of a row together (<see cref="KumikoRowEditMode.Row"/>).
+    /// What one edit transaction covers: each cell on its own (<see cref="KumikoEditCommitUnit.Cell"/>, the default), or the
+    /// cells of a row together (<see cref="KumikoEditCommitUnit.Row"/>).
     /// </summary>
     /// <remarks>
-    /// In <see cref="KumikoRowEditMode.Row"/> mode cells are still converted, validated, written and reported one by one
+    /// In <see cref="KumikoEditCommitUnit.Row"/> mode cells are still converted, validated, written and reported one by one
     /// (<see cref="CellValueChanged"/>). The first value written to an item opens a row edit:
     /// <see cref="IEditableObject.BeginEdit"/> is called once on an item that has it. The row commits
     /// (<see cref="CommitRowEdit"/>) when the current cell leaves it, before the grid sorts, filters, groups or gets other
     /// items, and on Ctrl/Cmd+Enter. Escape with no open editor cancels it (<see cref="CancelRowEdit"/>). Switching back to
-    /// <see cref="KumikoRowEditMode.Cell"/> commits an open row edit, or cancels it when the commit is refused.
+    /// <see cref="KumikoEditCommitUnit.Cell"/> commits an open row edit, or cancels it when the commit is refused.
     /// </remarks>
-    public KumikoRowEditMode RowEditMode
+    public KumikoEditCommitUnit EditCommitUnit
     {
         get => _rowEditMode;
         set
         {
             if (_rowEditMode == value) return;
-            if (value == KumikoRowEditMode.Cell) EndRowEditNow();
+            if (value == KumikoEditCommitUnit.Cell) EndRowEditNow();
             _rowEditMode = value;
         }
     }
-    private KumikoRowEditMode _rowEditMode;
+    private KumikoEditCommitUnit _rowEditMode;
 
     /// <summary>Whether a row edit is open: a value of <see cref="RowEditItem"/> was changed and not committed with its row yet.</summary>
     public bool IsRowEditing => _rowItem != null;
@@ -66,7 +66,7 @@ public sealed partial class EditSession
     /// Raised before a row edit commits, with the new values in the item: set
     /// <see cref="KumikoRowValidatingEventArgs.Result"/> to an error to keep the row in edit, for rules over several
     /// cells. An edit form (<see cref="KumikoEditForm"/>) raises it too when it saves, in either
-    /// <see cref="RowEditMode"/>.
+    /// <see cref="EditCommitUnit"/>.
     /// </summary>
     public event EventHandler<KumikoRowValidatingEventArgs>? RowValidating;
 

@@ -67,7 +67,7 @@ public class CellChangeHandlersTests
         g.Input.CellsClearing += (_, _) => Touch();
         // The items are checked after the write: the second row is refused then, so everything is taken back
         bool refuse = true;
-        g.Edit.RowEditMode = KumikoRowEditMode.Row;
+        g.Edit.EditCommitUnit = KumikoEditCommitUnit.Row;
         g.Edit.RowValidating += (_, e) =>
         {
             if (refuse && ReferenceEquals(e.DataItem, g.Items[1])) e.Result = CellValidationResult.Error("no");

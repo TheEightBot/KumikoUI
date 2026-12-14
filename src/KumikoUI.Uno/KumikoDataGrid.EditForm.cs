@@ -127,7 +127,7 @@ public partial class KumikoDataGrid
         return ShowForm(newItem, isNewItem: true);
     }
 
-    private void OnEditFormRequested(object? sender, KumikoEditFormRequestedEventArgs e) => ShowForm(e.Item, e.IsNewItem);
+    private void OnEditFormRequested(object? sender, KumikoEditFormRequestedEventArgs e) => ShowForm(e.DataItem, e.IsNewItem);
 
     private bool ShowForm(object item, bool isNewItem)
     {

@@ -98,12 +98,12 @@ public class CellClearingTests
         g.Selection.SelectCell(0, 0);
         Delete(g);
         Assert.Equal((4, (string?)null), (g.Items.Count, g.Items[0].Name));
-        g.Selection.SelectRows(0, 0, add: false);
+        g.Selection.SelectRows(0, 0);
         Delete(g);
         Assert.Equal((3, "N01"), (g.Items.Count, g.Items[0].Name));
 
         g.Input.AllowDeleting = false;
-        g.Selection.SelectRows(0, 0, add: false);
+        g.Selection.SelectRows(0, 0);
         Delete(g);
         Assert.Equal((3, (string?)null, 0), (g.Items.Count, g.Items[0].Name, g.Items[0].Age));
     }

@@ -122,6 +122,25 @@ public class ClientPagingTests
     }
 
     [Fact]
+    public void PageChanged_TellsTheOldPage_AndWhy()
+    {
+        var (source, items) = Create(120, 50);
+        var log = new List<string>();
+        source.Paging.PageChanged += (_, e) => log.Add($"{e.OldPageIndex}>{e.PageIndex} {e.Reason}");
+
+        source.Paging.GoToPage(2);
+        source.SetSort(source.Columns[0], KumikoSortDirection.Descending, 1);
+        source.Paging.GoTo(2, KumikoPageChangeReason.User);
+        source.Paging.PageSize = 25;
+        source.SetItems(items.Take(30).ToList());
+
+        Assert.Equal(new[]
+        {
+            "0>2 Programmatic", "2>0 QueryChanged", "0>2 User", "2>4 PageSizeChanged", "4>0 RowsChanged",
+        }, log);
+    }
+
+    [Fact]
     public void PageChanging_CanKeepThePage()
     {
         var (source, _) = Create(120, 50);
