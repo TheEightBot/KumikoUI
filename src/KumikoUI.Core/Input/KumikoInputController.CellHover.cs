@@ -60,7 +60,7 @@ public partial class KumikoInputController
         object? item = null;
         switch (region)
         {
-            case HitRegion.Cell or HitRegion.RowDragHandle:
+            case HitRegion.Cell or HitRegion.RowDragHandle or HitRegion.TreeExpander or HitRegion.RowDetailsToggle:
                 target = HitRegion.Cell;
                 if (rowIndex >= 0 && rowIndex < dataSource.RowCount && !dataSource.IsNonDataRow(rowIndex))
                     item = dataSource.GetItem(rowIndex);
@@ -94,7 +94,7 @@ public partial class KumikoInputController
         _hoverColumn = column;
         _hoverItem = item;
         if (left != null) CellPointerExited?.Invoke(this, left);
-        CellPointerEntered?.Invoke(this, new KumikoCellPointerEventArgs(target, row, columnIndex, column, item, x, y, deviceType));
+        CellPointerEntered?.Invoke(this, new KumikoCellPointerEventArgs(target, row, columnIndex, column, item, ToControl(x), ToControl(y), deviceType));
     }
 
     /// <summary>The pointer left the grid, a popup took it, the grid was disabled or a touch began: exit what was hovered.</summary>
@@ -112,5 +112,5 @@ public partial class KumikoInputController
     private KumikoCellPointerEventArgs? TakeCellHover(float x, float y, KumikoPointerDeviceType deviceType) =>
         CellPointerExited == null
             ? null
-            : new KumikoCellPointerEventArgs(_hoverRegion, _hoverRow, _hoverColumnIndex, _hoverColumn, _hoverItem, x, y, deviceType);
+            : new KumikoCellPointerEventArgs(_hoverRegion, _hoverRow, _hoverColumnIndex, _hoverColumn, _hoverItem, ToControl(x), ToControl(y), deviceType);
 }

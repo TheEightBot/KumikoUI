@@ -103,6 +103,8 @@ public sealed partial class KumikoInputController
                 SetCursor(bar.IsActionAt(e.X, e.Y) ? KumikoCursor.Hand : KumikoCursor.Default);
                 if (_feedback.ClearHover()) Redraw();
                 UpdateScrollBarHover(HitRegion.None, e.DeviceType);
+                EndTooltipTarget(); // #344
+                EndCellHover(e.X, e.Y, e.DeviceType); // #397
                 break;
             case InputAction.Hover:
                 bar.ClearHover();
