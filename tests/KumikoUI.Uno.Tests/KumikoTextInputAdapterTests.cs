@@ -238,6 +238,31 @@ public class KumikoTextInputAdapterTests
     }
 
     [Fact]
+    public void Composition_WhoseCaretFollowsTheEvents_KeepsTheCaretBehindTheText()
+    {
+        var (box, proxy, _, _) = Editor("");
+        proxy.CompositionCaretLags = true;
+
+        proxy.StartComposition();
+        proxy.UpdateComposition("に", 1);
+        Assert.Equal(1, box.CursorPosition);
+        proxy.UpdateComposition("にほん", 3);
+        Assert.Equal(3, box.CursorPosition);
+        proxy.UpdateComposition("日本", 2);
+        proxy.CompleteComposition("日本");
+        Assert.Equal(2, box.CursorPosition);
+
+        proxy.StartComposition();
+        proxy.UpdateComposition("ご", 1);
+        proxy.CompleteComposition("語");
+
+        Assert.Equal("日本語", box.Text);
+        Assert.Equal(3, box.CursorPosition);
+        Assert.Equal("日本語", proxy.Text);
+        Assert.Equal(3, proxy.SelectionStart);
+    }
+
+    [Fact]
     public void Japanese_KanjiConversion_CommitsTheConvertedText()
     {
         var (box, proxy, _, _) = Editor("");

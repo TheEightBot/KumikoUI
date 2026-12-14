@@ -32,6 +32,12 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
     /// </summary>
     public bool RaisesChangesLikeUno { get; set; }
 
+    /// <summary>
+    /// Move the caret only after a composition event, as Uno's text box does on Android, where the platform has applied the
+    /// text. The host syncs the adapter once the event is done.
+    /// </summary>
+    public bool CompositionCaretLags { get; set; }
+
     public bool IsChangingText { get; private set; }
 
     public void SetTextAndSelection(string text, int selectionStart, int selectionLength)
@@ -106,6 +112,7 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
         SetCompositionText(marked, cursor);
         _compositionLength = marked.Length;
         Adapter.OnCompositionChanged(_compositionStart, _compositionLength);
+        FinishEvent(cursor);
     }
 
     /// <summary>The input method commits <paramref name="committed"/> and keeps composing <paramref name="marked"/>.</summary>
@@ -121,6 +128,15 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
     {
         SetCompositionText(committed, committed.Length);
         Adapter.OnCompositionEnded();
+        FinishEvent(committed.Length);
+    }
+
+    private void FinishEvent(int cursor)
+    {
+        if (!CompositionCaretLags) return;
+        SelectionStart = _compositionStart + cursor;
+        SelectionLength = 0;
+        Adapter.Sync();
     }
 
     public void CancelComposition()
@@ -132,8 +148,11 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
     private void SetCompositionText(string text, int cursor)
     {
         string newText = Text.Remove(_compositionStart, _compositionLength).Insert(_compositionStart, text);
-        SelectionStart = _compositionStart + cursor;
-        SelectionLength = 0;
+        if (!CompositionCaretLags)
+        {
+            SelectionStart = _compositionStart + cursor;
+            SelectionLength = 0;
+        }
         if (newText == Text) return;
         Text = newText;
         Adapter.OnProxyTextChanged();
