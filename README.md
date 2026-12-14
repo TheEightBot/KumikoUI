@@ -1937,12 +1937,12 @@ selection.SelectionChanged += (_, e) =>
 
 ### Choosing what can be selected
 
-`CanSelectItem` gets a row's item and returns false for one that must never be selected, such as a locked record:
+`CanSelectItem` gets a row's item and returns false for one that must never be selected, such as an inactive record:
 
 ```csharp
-kumiko.CanSelectItem = item => !((Order)item).IsLocked;
+kumiko.CanSelectItem = item => ((Employee)item).IsActive;
 
-order.IsLocked = true;
+employee.IsActive = false;
 kumiko.RefreshSelectability(); // the rule's answer changed: drop the rows it rejects now
 ```
 
