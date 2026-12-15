@@ -150,7 +150,9 @@ class Android {
     })();
     await this.socket.open(600_000, () => ended).catch(async error => { await this.saveLog('start.log'); throw error; }).finally(() => { starting = false; });
     await watch;
-    this.density = Number((await this.shell('wm density')).match(/(\d+)\s*$/)[1]) / 160;
+    // On a very busy machine one adb call can take longer than its limit: asked again until it answers
+    const density = await until('the emulator tells its density', async () => (await this.quietly('wm density')).match(/(\d+)\s*$/)?.[1], 300_000);
+    this.density = Number(density) / 160;
   }
 
   async restart() {
