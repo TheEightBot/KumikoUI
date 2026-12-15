@@ -251,8 +251,9 @@ class Ios {
 
   /** The simulator's own VoiceOver: read(test) moves on until it comes to an element, and returns what it says. */
   async screenReader(use) {
-    await this.driver('voiceover-on');
     try {
+      // Inside: an enabling that times out may still turn VoiceOver on, and every later tap would be one of its gestures
+      await this.driver('voiceover-on');
       await use(async test => {
         const said = [(await this.driver('voiceover-speech')).said];
         for (let i = 0; i < 60 && !test({ name: said.at(-1) }); i++) said.push((await this.driver('voiceover-next')).said);
