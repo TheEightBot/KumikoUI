@@ -80,6 +80,10 @@ class Android {
     if (!(await this.shell(`pm list packages ${PACKAGE}`)).includes(PACKAGE)) throw new Unavailable('the sample is not installed on the emulator: run with --build');
     await this.shell('settings put global stay_on_while_plugged_in 7; svc power stayon true; input keyevent WAKEUP; wm dismiss-keyguard');
     await this.quietly('ime reset; cmd uimode night no; settings put system font_scale 1.0; settings delete secure enabled_accessibility_services');
+    // On a busy machine the system says that one of its own apps is not responding, in a dialog over the sample that takes
+    // the touches meant for it: the emulator shows none, and closes one that is open
+    await this.setting('settings put global hide_error_dialogs 1', 'settings put global hide_error_dialogs 0');
+    await this.quietly('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS');
     await this.startDriver();
     this.touchscreen = new EmulatorTouch(Number(this.serial.split('-')[1]) + 3000);
     await this.launch();
