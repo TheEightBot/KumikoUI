@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- Uno: a Tab, Shift+Tab or Enter that reaches the grid as typed text (a hardware keyboard on iOS, a soft keyboard's Return everywhere) acts after the platform text box has finished its change. Ending the edit inside that change hid the soft keyboard, and on iOS the app ended with an `ArgumentOutOfRangeException` from the text box. Showing or hiding the soft keyboard from inside a text or composition event of the text box also waits until the event is done.
+
 ## [1.0.1] - 2026-12-14
 
 Fixes only: no API, dependency or default changes since 1.0.0. Uno apps should update, because a mouse or finger did not reach the grid in 1.0.0. Two of the fixes are for text that went into a cell without the user typing it there. The release notes list what an upgraded app can notice ([docs/release/1.0.1-release-notes.md](docs/release/1.0.1-release-notes.md)).

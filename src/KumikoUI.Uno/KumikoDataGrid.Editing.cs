@@ -175,7 +175,24 @@ public partial class KumikoDataGrid
             HideSoftKeyboard();
     }
 
-    private static void ShowSoftKeyboard()
+    // >0 while the proxy raises a text event (TextChanging, a composition event) that reached Core. Showing or hiding the soft
+    // keyboard makes the iOS text box take its text again at once, while Uno still displays the text from before the event:
+    // its selection then lies past that text's end and Uno throws. Inside such an event both wait until it is done.
+    private int _proxyTextEvent;
+
+    private void ShowSoftKeyboard()
+    {
+        if (_proxyTextEvent > 0) DispatcherQueue?.TryEnqueue(ShowSoftKeyboardNow);
+        else ShowSoftKeyboardNow();
+    }
+
+    private void HideSoftKeyboard()
+    {
+        if (_proxyTextEvent > 0) DispatcherQueue?.TryEnqueue(HideSoftKeyboardNow);
+        else HideSoftKeyboardNow();
+    }
+
+    private static void ShowSoftKeyboardNow()
     {
 #if HAS_UNO
         try
@@ -191,7 +208,7 @@ public partial class KumikoDataGrid
 #endif
     }
 
-    private static void HideSoftKeyboard()
+    private static void HideSoftKeyboardNow()
     {
 #if HAS_UNO
         try
@@ -214,6 +231,7 @@ public partial class KumikoDataGrid
         // The adapter leaves the proxy alone meanwhile; the queued sync puts the editor's text and selection back.
         bool outer = _proxyChangingText;
         _proxyChangingText = true;
+        _proxyTextEvent++;
         try
         {
             _textInput.OnProxyTextChanged();
@@ -221,23 +239,37 @@ public partial class KumikoDataGrid
         finally
         {
             _proxyChangingText = outer;
+            _proxyTextEvent--;
         }
         QueueTextInputSync();
     }
 
     private void OnProxyTextCompositionStarted(TextBox sender, TextCompositionStartedEventArgs e) =>
-        _textInput.OnCompositionStarted(e.StartIndex, e.Length);
+        InProxyTextEvent(() => _textInput.OnCompositionStarted(e.StartIndex, e.Length));
 
     private void OnProxyTextCompositionChanged(TextBox sender, TextCompositionChangedEventArgs e)
     {
-        _textInput.OnCompositionChanged(e.StartIndex, e.Length);
+        InProxyTextEvent(() => _textInput.OnCompositionChanged(e.StartIndex, e.Length));
         QueueTextInputSync(); // the text box may move its caret after the event
     }
 
     private void OnProxyTextCompositionEnded(TextBox sender, TextCompositionEndedEventArgs e)
     {
-        _textInput.OnCompositionEnded();
+        InProxyTextEvent(_textInput.OnCompositionEnded); // composed text can start an edit (type-to-edit)
         QueueTextInputSync();
+    }
+
+    private void InProxyTextEvent(Action handle)
+    {
+        _proxyTextEvent++;
+        try
+        {
+            handle();
+        }
+        finally
+        {
+            _proxyTextEvent--;
+        }
     }
 
     /// <summary>
@@ -350,6 +382,11 @@ public partial class KumikoDataGrid
             if (grid._editSession.IsAnimating)
                 grid.StartInertialScroll(); // a held arrow key repeats a spin button from the frame loop
             return e.Handled;
+        }
+
+        public void Post(Action action)
+        {
+            if (grid.DispatcherQueue is not { } queue || !queue.TryEnqueue(() => action())) action();
         }
     }
 }

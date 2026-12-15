@@ -1,3 +1,4 @@
+using KumikoUI.Core.Models;
 using KumikoUI.Core.Components;
 using KumikoUI.Core.Editing;
 using KumikoUI.Core.Input;
@@ -616,5 +617,95 @@ public class KumikoTextInputAdapterTests
         adapter.Sync();
 
         Assert.Equal("", proxy.Text);
+    }
+
+    // ── Tab and Enter typed as text (#44): iOS hands a hardware keyboard's keys to the text box only ──
+
+    /// <summary>A grid whose text box raises its changes as Uno's does, and whose host hides the soft keyboard when an edit ends.</summary>
+    private static (CoreGridTarget Grid, FakeTextInputProxy Proxy, KumikoTextInputAdapter Adapter) TypedKeysGrid(int column)
+    {
+        var (grid, proxy, adapter) = Grid();
+        grid.Select(0, column);
+        proxy.Type(column == 0 ? "Q" : "7"); // type-to-edit
+        proxy.RaisesChangesLikeUno = true;
+        grid.Edit.CellEndEdit += (_, _) => proxy.HideSoftKeyboard();
+        return (grid, proxy, adapter);
+    }
+
+    [Fact]
+    public void ATypedTab_MovesToTheNextCell_AfterTheTextBoxsChange()
+    {
+        var (grid, proxy, _) = TypedKeysGrid(0);
+        int keys = grid.Keys.Count;
+
+        proxy.Type("\t"); // threw inside the change before: the host hid the keyboard while Uno was still raising it
+
+        Assert.True(grid.Edit.IsEditing && grid.Edit.EditCell.Column == 0, "the key waits for the change to be done");
+        grid.RunPosted();
+        Assert.Equal("Q", grid.Items[0].Name);
+        Assert.True(grid.Edit.IsEditing);
+        Assert.Equal(new CellPosition(0, 1), grid.Edit.EditCell);
+        Assert.Single(grid.Keys.Skip(keys), k => k.Key == KumikoKey.Tab);
+        Assert.Equal("30", proxy.Text); // the next cell's text, without the tab
+    }
+
+    [Fact]
+    public void ATypedShiftTab_MovesBack_WithTheModifiersItWasTypedWith()
+    {
+        var (grid, proxy, _) = TypedKeysGrid(1);
+
+        grid.Modifiers = InputModifiers.Shift;
+        proxy.Type("\t");
+        grid.Modifiers = InputModifiers.None; // released before the queue runs
+        grid.RunPosted();
+
+        Assert.Equal(7, grid.Items[0].Age);
+        Assert.Equal(new CellPosition(0, 0), grid.Edit.EditCell);
+        Assert.Equal("Ann", proxy.Text);
+    }
+
+    [Fact]
+    public void ATypedReturn_CommitsOnce_AfterTheTextBoxsChange()
+    {
+        var (grid, proxy, _) = TypedKeysGrid(0);
+        int keys = grid.Keys.Count;
+
+        proxy.Type("\n");
+        grid.RunPosted();
+
+        Assert.False(grid.Edit.IsEditing);
+        Assert.Equal("Q", grid.Items[0].Name);
+        Assert.Single(grid.Keys.Skip(keys), k => k.Key == KumikoKey.Enter);
+        Assert.Equal("", proxy.Text);
+    }
+
+    [Fact]
+    public void TextTypedAfterAQueuedTab_GoesIntoTheNextCell()
+    {
+        var (grid, proxy, _) = TypedKeysGrid(0);
+
+        proxy.Type("\t");
+        proxy.Type("9"); // before the queue ran
+        grid.RunPosted();
+
+        Assert.Equal("Q", grid.Items[0].Name);
+        Assert.Equal(new CellPosition(0, 1), grid.Edit.EditCell);
+        Assert.Contains("9", grid.Input.ActiveTextInput!.Text);
+        Assert.DoesNotContain("\t", proxy.Text);
+    }
+
+    [Fact]
+    public void ATabThatCameAsAKey_IsNotQueued_AndItsEchoIsDropped()
+    {
+        // Desktop, browser and Android: KeyDown sends the key, and the text box's "\t" is its echo
+        var (grid, proxy, adapter) = TypedKeysGrid(0);
+        int keys = grid.Keys.Count;
+
+        adapter.OnKeyDown(KumikoKey.Tab);
+        Assert.Equal(new CellPosition(0, 1), grid.Edit.EditCell); // at once
+        proxy.Type("\t");
+
+        Assert.Empty(grid.Posted);
+        Assert.Single(grid.Keys.Skip(keys));
     }
 }
