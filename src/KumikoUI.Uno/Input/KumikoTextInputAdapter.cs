@@ -62,6 +62,9 @@ internal sealed class KumikoTextInputAdapter
     // composed text is mirrored, and the proxy is synced when the composition ends.
     private bool _compositionDetached;
     private bool _typeToEditTried;
+    // A composition event came: on Android the text box moves its caret only after it, so the caret read during the event
+    // is the one before. Sync, which the host calls when the event is done, takes the new one.
+    private bool _caretPending;
 
     /// <summary>Creates an adapter between <paramref name="proxy"/> and <paramref name="target"/>.</summary>
     public KumikoTextInputAdapter(IKumikoTextInputProxy proxy, IKumikoTextInputTarget target)
@@ -86,10 +89,39 @@ internal sealed class KumikoTextInputAdapter
         var session = AttachSession();
         if (_composing)
         {
-            if (session is not null) return;
+            if (session is not null)
+            {
+                FollowCaret(session);
+                return;
+            }
             EndCompositionState();
         }
+        else if (session is not null)
+        {
+            FollowCaret(session);
+        }
         WriteProxy(session);
+    }
+
+    /// <summary>After a composition event: the editor's caret goes where the text box has put its own since.</summary>
+    private void FollowCaret(ITextInputSession session)
+    {
+        bool pending = _caretPending;
+        _caretPending = false;
+        if (!pending || _compositionDetached || !string.Equals(_proxy.Text, session.Text, StringComparison.Ordinal)) return;
+        int caret = Math.Clamp(_proxy.SelectionStart, 0, session.Text.Length);
+        _dispatching++;
+        try
+        {
+            if (!_composing)
+                Select(session, caret, Math.Min(caret + _proxy.SelectionLength, session.Text.Length));
+            else if (session.Composition is { } marked && session.CursorPosition != caret && caret >= marked.Start && caret <= marked.End)
+                session.SetComposition(session.Text.Substring(marked.Start, marked.Length), caret - marked.Start);
+        }
+        finally
+        {
+            _dispatching--;
+        }
     }
 
     /// <summary>Stops listening to the active session (the host is unloaded).</summary>
@@ -248,6 +280,7 @@ internal sealed class KumikoTextInputAdapter
         bool detached = _compositionDetached, typeToEditTried = _typeToEditTried;
         EndCompositionState();
         _mirror = text;
+        _caretPending = false;
 
         _dispatching++;
         try
@@ -262,6 +295,9 @@ internal sealed class KumikoTextInputAdapter
             else if (detached || (session.Composition is not null && string.Equals(session.Text, text, StringComparison.Ordinal)))
             {
                 session.CommitComposition();
+                // The proxy holds this text already, and may still move its caret: Sync takes it (writing the proxy now
+                // would put the caret back)
+                _caretPending = !detached && string.Equals(session.Text, text, StringComparison.Ordinal);
             }
             else
             {
@@ -276,7 +312,7 @@ internal sealed class KumikoTextInputAdapter
         {
             _dispatching--;
         }
-        Finish();
+        if (!_caretPending) Finish();
     }
 
     /// <summary>
@@ -287,6 +323,7 @@ internal sealed class KumikoTextInputAdapter
     {
         string marked = text.Substring(start, end - start);
         int caret = Math.Clamp(_proxy.SelectionStart - start, 0, marked.Length);
+        _caretPending = true;
 
         _dispatching++;
         try
@@ -438,6 +475,7 @@ internal sealed class KumikoTextInputAdapter
         }
 
         _mirror = text;
+        _caretPending = false;
         if (string.Equals(_proxy.Text, text, StringComparison.Ordinal) &&
             _proxy.SelectionStart == start && _proxy.SelectionLength == length)
             return;
