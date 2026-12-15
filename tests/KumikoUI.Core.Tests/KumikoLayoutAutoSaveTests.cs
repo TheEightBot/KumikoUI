@@ -160,6 +160,20 @@ public class KumikoLayoutAutoSaveTests
             }
         }
 
+        /// <summary>
+        /// Waits for <paramref name="done"/> without running posted work: a wait for work to be posted would run it
+        /// as soon as it arrives and never see it.
+        /// </summary>
+        public void WaitUntil(Func<bool> done)
+        {
+            var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(60);
+            while (!done())
+            {
+                Thread.Yield();
+                Assert.True(DateTime.UtcNow < deadline, "timed out waiting for the store");
+            }
+        }
+
         public void Dispose() => AutoSave.Dispose();
     }
 
@@ -404,7 +418,7 @@ public class KumikoLayoutAutoSaveTests
         h.AutoSave.Key = "b";
 
         h.Store.PendingLoadSources[0].SetResult(LayoutWith(o => o.Age.Width = 111)); // "a" answers late
-        h.PumpUntil(() => h.PostedCount > 0);   // the late answer is posted, and ignored when it runs
+        h.WaitUntil(() => h.PostedCount > 0);   // the late answer is posted, and ignored when it runs
         h.PumpUi();
 
         Assert.Equal(KumikoColumn.DefaultWidth, h.Age.Width);
