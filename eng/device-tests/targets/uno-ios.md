@@ -15,6 +15,11 @@ Notes:
 - The clipboard checks are unavailable while the Simulator app is open and syncs its pasteboard with the Mac's, which no test may
   touch.
 
+- A hardware Tab reaches the app only as a typed tab, which `text.typed-keys` checks. Shift with a hardware key and a hardware
+  Return are unavailable: on a page with a plain `TextBox` and no grid, Shift+A types "a" and Shift+Tab a tab (neither Uno nor
+  `GCKeyboard` sees Shift down), and a hardware Return raises neither text nor `KeyDown`, while the soft keyboard's Return raises
+  `KeyDown` Enter. Whether the simulator's injection or Uno loses them is not known without a device.
+
 Unavailable: hardware keys (Uno 7.0.65 raises no `KeyDown` for them on iOS), everything that needs a pointer, announcements and
 the actions of assistive technology (XCUITest hands over neither).
 
