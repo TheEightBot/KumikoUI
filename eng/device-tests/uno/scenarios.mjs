@@ -847,34 +847,50 @@ check('os.text-size', 'the grid grows with the system\'s text size and shrinks b
 
 // Tab, Shift+Tab and Enter right after typing. On iOS a hardware keyboard's keys reach the text box only as text, and a soft
 // keyboard's Return does so everywhere: the grid took the key inside the text box's change, and on iOS the app ended (#44).
-check('text.typed-keys', 'Tab, Shift+Tab, Enter and the soft keyboard\'s Return after typing move and commit once', ['keyboard'], async t => {
-  const press = (key, modifiers = []) => (t.device.hardwareKey ?? t.device.key).call(t.device, key, modifiers);
-  const changes = async () => (await t.events('CellValueChanged')).map(e => `${e.column} ${e.row}: ${e.new}`);
-  await t.scene({ columns: 'id,name,notes' });
+const typedKeys = t => ({
+  press: (key, modifiers = []) => (t.device.hardwareKey ?? t.device.key).call(t.device, key, modifiers),
+  changes: async () => (await t.events('CellValueChanged')).map(e => `${e.column} ${e.row}: ${e.new}`),
+  editing: (column, row) => t.wait(`${column} of row ${row} is edited`, s => s.editing && s.editColumn === column && s.editRow === row, ['editing', 'editColumn', 'editRow', 'text']),
+});
+
+check('text.typed-keys', 'Tab and Enter after typing move and commit once, into a combo box, a longer and a shorter text', ['keyboard'], async t => {
+  const { press, changes, editing } = typedKeys(t);
+  const note = 'A note that is longer than any of the names';
+  await t.scene({ columns: 'id,name,dept,notes' });
   await t.edit(1, 'Name');
   await t.retype('Kim Lee');
+  await press('Tab'); // to a combo box, which takes no text: the soft keyboard is hidden
+  await editing('Department', 1);
   await press('Tab'); // to a longer text
-  await t.wait('Notes of row 1 is edited', s => s.editing && s.editColumn === 'Notes' && s.editRow === 1, ['editing', 'editColumn', 'editRow', 'text']);
-  await t.retype('A note that is longer than any of the names');
-  await press('Tab', ['Shift']); // back, to a shorter text
-  await t.wait('Name of row 1 is edited again', s => s.editing && s.editColumn === 'Name' && s.editRow === 1, ['editing', 'editColumn', 'editRow', 'text']);
-  t.equal((await t.state()).text, 'Kim Lee', 'the text of the cell Shift+Tab went to');
-  await t.retype('Kim Leigh');
+  await editing('Notes', 1);
+  await t.retype(note);
+  await press('Tab'); // past the last column, to the shorter name of the next row
+  await editing('Name', 2);
+  await t.retype('Zed');
   await press('Enter');
-  await t.wait('the edit is committed', s => !s.editing, ['editing', 'text']);
-  t.equal(await t.values('Name', 1, 1), ['Kim Leigh'], 'the name');
-  t.equal(await t.values('Notes', 1, 1), ['A note that is longer than any of the names'], 'the note');
+  await t.wait('Enter commits', s => !s.editing, ['editing', 'text']);
   if (t.device.can.has('softKeyboard')) {
-    await t.edit(2, 'Name');
-    await t.retype('Zed');
+    await t.edit(3, 'Name');
+    await t.retype('Ann');
     await t.device.type('\n'); // the soft keyboard's Return
     await t.wait('the Return commits', s => !s.editing, ['editing', 'text']);
-    t.equal(await t.values('Name', 2, 1), ['Zed'], 'the name the Return committed');
   }
   await t.still();
-  const expected = ['Name 1: Kim Lee', 'Notes 1: A note that is longer than any of the names', 'Name 1: Kim Leigh'];
-  if (t.device.can.has('softKeyboard')) expected.push('Name 2: Zed');
-  t.equal(await changes(), expected, 'each value is committed once');
+  t.equal(await t.values('Name', 1, 3), ['Kim Lee', 'Zed', t.device.can.has('softKeyboard') ? 'Ann' : personName(3)], 'the names');
+  t.equal(await t.values('Notes', 1, 1), [note], 'the note');
+  t.equal(await changes(), ['Name 1: Kim Lee', `Notes 1: ${note}`, 'Name 2: Zed', ...(t.device.can.has('softKeyboard') ? ['Name 3: Ann'] : [])], 'each value is committed once');
+});
+
+check('text.typed-keys', 'Shift+Tab after typing commits once and goes back to the cell before', ['keyboard'], async t => {
+  const { press, changes, editing } = typedKeys(t);
+  await t.scene({ columns: 'id,name,notes' });
+  await t.edit(1, 'Notes');
+  await t.retype('Short');
+  await press('Tab', ['Shift']);
+  await editing('Name', 1);
+  t.equal((await t.state()).text, personName(1), 'the text of the cell before');
+  await t.still();
+  t.equal(await changes(), ['Notes 1: Short'], 'the value is committed once');
 });
 
 check('text.ime', 'an input method composes Japanese in the editor, and the commit replaces the composition', ['ime'], async t => {
