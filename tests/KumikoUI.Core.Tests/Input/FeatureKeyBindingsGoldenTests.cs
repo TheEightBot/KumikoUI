@@ -110,7 +110,11 @@ public class FeatureKeyBindingsGoldenTests
 
     private static InputGrid WithFilterRow(Action<InputGrid> setup)
     {
-        var g = New(x => x.Style.ShowFilterRow = true);
+        var g = New(x =>
+        {
+            x.Style.ShowFilterRow = true;
+            x.Input.FilterRowDelay = TimeSpan.Zero; // no UI thread here for a typing delay to come back to
+        });
         setup(g);
         return g;
     }

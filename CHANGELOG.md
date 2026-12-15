@@ -96,6 +96,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The filter popup opens under the column header while the grid is grouped. It ignored the height of the grouping panel and covered the header.
 - The filter popup cut off its labels in most shipped languages, and the sort rows of a number, date, time or Boolean column in English too. It is now as wide as its labels, buttons and operator names need in the language, font and text scale in use: never narrower than before, never wider than the grid. On a narrow grid the two sort rows, and Select All and Deselect All, go below each other. Long values in the list do not widen it. The note below the value list is in the accessibility tree.
 - The search panel cut off its placeholder and the match count in most shipped languages, and large counts in English. It widens for them within the grid.
+- While the search panel is open, a `SearchText` set by the app (from a search box of its own, for example) is no longer replaced by the one set just before it. The panel followed the app's text as if the user had typed it, and searched for it again after the typing delay.
 - The message of a refused value ran off the right edge of the grid in a column near it. It now stays inside the grid and wraps where it is wider than the grid.
 - On a narrow grid the message of a failed page in the pager and of a failed load in the load-more row wraps instead of being cut off; the pager hides First and Last while it needs their room.
 
