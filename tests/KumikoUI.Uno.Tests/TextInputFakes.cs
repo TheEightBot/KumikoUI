@@ -32,7 +32,28 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
     /// </summary>
     public bool RaisesChangesLikeUno { get; set; }
 
+    /// <summary>
+    /// Move the caret only after a composition event, as Uno's text box does on Android, where the platform has applied the
+    /// text. The host syncs the adapter once the event is done.
+    /// </summary>
+    public bool CompositionCaretLags { get; set; }
+
     public bool IsChangingText { get; private set; }
+
+    // What Uno's text box still displays while it raises TextChanging: the text from before the change.
+    private string _displayed = string.Empty;
+    private int _pendingCaret;
+
+    /// <summary>
+    /// The host hides the soft keyboard. On iOS the text box then resigns first responder, and UIKit hands it its text
+    /// again: Uno processes it at once and selects the caret it was given, in the text it displays. While the text box
+    /// is still raising its own change that text is the old one, and a caret past its end throws (as Uno 7.0.65 does).
+    /// </summary>
+    public void HideSoftKeyboard()
+    {
+        if (IsChangingText && _pendingCaret > _displayed.Length)
+            throw new ArgumentOutOfRangeException("startIndex", "Uno selected past the end of the text it still displays.");
+    }
 
     public void SetTextAndSelection(string text, int selectionStart, int selectionLength)
     {
@@ -62,6 +83,7 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
     /// <summary>Replaces <paramref name="length"/> units at <paramref name="start"/> and puts the caret after it.</summary>
     public void Replace(int start, int length, string text)
     {
+        string oldText = Text;
         Text = Text.Remove(start, length).Insert(start, text);
         if (!RaisesChangesLikeUno)
         {
@@ -71,7 +93,9 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
             return;
         }
 
-        // Uno raises TextChanging before it moves the caret
+        // Uno raises TextChanging before it moves the caret, and displays the old text meanwhile
+        _displayed = oldText;
+        _pendingCaret = start + text.Length;
         IsChangingText = true;
         try
         {
@@ -106,6 +130,7 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
         SetCompositionText(marked, cursor);
         _compositionLength = marked.Length;
         Adapter.OnCompositionChanged(_compositionStart, _compositionLength);
+        FinishEvent(cursor);
     }
 
     /// <summary>The input method commits <paramref name="committed"/> and keeps composing <paramref name="marked"/>.</summary>
@@ -121,6 +146,15 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
     {
         SetCompositionText(committed, committed.Length);
         Adapter.OnCompositionEnded();
+        FinishEvent(committed.Length);
+    }
+
+    private void FinishEvent(int cursor)
+    {
+        if (!CompositionCaretLags) return;
+        SelectionStart = _compositionStart + cursor;
+        SelectionLength = 0;
+        Adapter.Sync();
     }
 
     public void CancelComposition()
@@ -132,8 +166,11 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
     private void SetCompositionText(string text, int cursor)
     {
         string newText = Text.Remove(_compositionStart, _compositionLength).Insert(_compositionStart, text);
-        SelectionStart = _compositionStart + cursor;
-        SelectionLength = 0;
+        if (!CompositionCaretLags)
+        {
+            SelectionStart = _compositionStart + cursor;
+            SelectionLength = 0;
+        }
         if (newText == Text) return;
         Text = newText;
         Adapter.OnProxyTextChanged();
@@ -164,6 +201,11 @@ internal sealed class TextBoxTarget : IKumikoTextInputTarget
         e.Handled = box.OnKeyDown(e);
         return e.Handled;
     }
+
+    public Queue<Action> Posted { get; } = new();
+    public void Post(Action action) => Posted.Enqueue(action);
+    /// <summary>The platform event is done: what the adapter posted runs.</summary>
+    public void RunPosted() { while (Posted.Count > 0) Posted.Dequeue()(); }
 }
 
 /// <summary>
@@ -214,6 +256,11 @@ internal sealed class CoreGridTarget : IKumikoTextInputTarget
         Input.HandleKey(e, Scroll, Selection, Style, Source);
         return e.Handled;
     }
+
+    public Queue<Action> Posted { get; } = new();
+    public void Post(Action action) => Posted.Enqueue(action);
+    /// <summary>The platform event is done: what the adapter posted runs.</summary>
+    public void RunPosted() { while (Posted.Count > 0) Posted.Dequeue()(); }
 
     public void Select(int row, int column) => Selection.CurrentCell = new CellPosition(row, column);
 }

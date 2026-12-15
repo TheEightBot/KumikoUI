@@ -34,6 +34,11 @@
          code Uno generates for its HierarchyBinding. No other page needs these. -->
     <NoWarn>$(NoWarn);KUMIKOEXP001;KUMIKOEXP002</NoWarn>
 
+    <!-- The app's end of the device tests (DeviceTests/, eng/device-tests). Only the test scripts set this. -->
+    <DefineConstants Condition="'$(KumikoDeviceTests)' == 'true'">$(DefineConstants);KUMIKO_DEVICE_TESTS</DefineConstants>
+    <!-- [JSExport], the way in from the browser, generates unsafe code -->
+    <AllowUnsafeBlocks Condition="'$(KumikoDeviceTests)' == 'true'">true</AllowUnsafeBlocks>
+
     <!-- This is a sample app, not a NuGet package. -->
     <IsPackable>false</IsPackable>
 

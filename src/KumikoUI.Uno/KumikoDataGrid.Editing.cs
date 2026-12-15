@@ -88,7 +88,11 @@ public partial class KumikoDataGrid
     {
         // Raw keeps Narrator/VoiceOver/TalkBack from announcing an empty editable text box; the grid itself is
         // exposed through KumikoDataGridAutomationPeer.
-        AutomationProperties.SetAccessibilityView(_inputProxy, AccessibilityView.Raw);
+        // In the browser a text box outside the tree cannot keep the focus while Uno's accessibility is on: Uno moves the
+        // page's focus to the nearest element in the tree, which takes it from the text box, and no key arrives any more.
+        // It is a text field with the grid's name there (UpdateProxyAccessibility).
+        if (OperatingSystem.IsBrowser()) UpdateProxyAccessibility();
+        else AutomationProperties.SetAccessibilityView(_inputProxy, AccessibilityView.Raw);
         _root.Children.Add(_inputProxy);
         return new KumikoTextInputAdapter(new TextBoxTextInputProxy(this), new GridTextInputTarget(this));
     }
@@ -100,6 +104,8 @@ public partial class KumikoDataGrid
         _inputProxy.TextChanging += OnProxyTextChanging;
         _inputProxy.KeyDown += OnProxyKeyDown;
         _inputProxy.Paste += OnProxyPaste;
+        AttachTextBoxKeys();
+        AttachBrowserClipboardKeys();
         _inputProxy.BringIntoViewRequested += OnProxyBringIntoViewRequested;
 #pragma warning disable Uno0001 // Flagged on the native-renderer reference assemblies; the Skia runtime every Uno head of this library uses raises them.
         _inputProxy.TextCompositionStarted += OnProxyTextCompositionStarted;
@@ -117,6 +123,8 @@ public partial class KumikoDataGrid
         _inputProxy.TextChanging -= OnProxyTextChanging;
         _inputProxy.KeyDown -= OnProxyKeyDown;
         _inputProxy.Paste -= OnProxyPaste;
+        DetachTextBoxKeys();
+        DetachBrowserClipboardKeys();
         _inputProxy.BringIntoViewRequested -= OnProxyBringIntoViewRequested;
 #pragma warning disable Uno0001 // See AttachInputProxy.
         _inputProxy.TextCompositionStarted -= OnProxyTextCompositionStarted;
@@ -175,7 +183,24 @@ public partial class KumikoDataGrid
             HideSoftKeyboard();
     }
 
-    private static void ShowSoftKeyboard()
+    // >0 while the proxy raises a text event (TextChanging, a composition event) that reached Core. Showing or hiding the soft
+    // keyboard makes the iOS text box take its text again at once, while Uno still displays the text from before the event:
+    // its selection then lies past that text's end and Uno throws. Inside such an event both wait until it is done.
+    private int _proxyTextEvent;
+
+    private void ShowSoftKeyboard()
+    {
+        if (_proxyTextEvent > 0) DispatcherQueue?.TryEnqueue(ShowSoftKeyboardNow);
+        else ShowSoftKeyboardNow();
+    }
+
+    private void HideSoftKeyboard()
+    {
+        if (_proxyTextEvent > 0) DispatcherQueue?.TryEnqueue(HideSoftKeyboardNow);
+        else HideSoftKeyboardNow();
+    }
+
+    private static void ShowSoftKeyboardNow()
     {
 #if HAS_UNO
         try
@@ -191,7 +216,7 @@ public partial class KumikoDataGrid
 #endif
     }
 
-    private static void HideSoftKeyboard()
+    private static void HideSoftKeyboardNow()
     {
 #if HAS_UNO
         try
@@ -214,6 +239,7 @@ public partial class KumikoDataGrid
         // The adapter leaves the proxy alone meanwhile; the queued sync puts the editor's text and selection back.
         bool outer = _proxyChangingText;
         _proxyChangingText = true;
+        _proxyTextEvent++;
         try
         {
             _textInput.OnProxyTextChanged();
@@ -221,27 +247,48 @@ public partial class KumikoDataGrid
         finally
         {
             _proxyChangingText = outer;
+            _proxyTextEvent--;
         }
         QueueTextInputSync();
     }
 
     private void OnProxyTextCompositionStarted(TextBox sender, TextCompositionStartedEventArgs e) =>
-        _textInput.OnCompositionStarted(e.StartIndex, e.Length);
+        InProxyTextEvent(() => _textInput.OnCompositionStarted(e.StartIndex, e.Length));
 
-    private void OnProxyTextCompositionChanged(TextBox sender, TextCompositionChangedEventArgs e) =>
-        _textInput.OnCompositionChanged(e.StartIndex, e.Length);
+    private void OnProxyTextCompositionChanged(TextBox sender, TextCompositionChangedEventArgs e)
+    {
+        InProxyTextEvent(() => _textInput.OnCompositionChanged(e.StartIndex, e.Length));
+        QueueTextInputSync(); // the text box may move its caret after the event
+    }
 
     private void OnProxyTextCompositionEnded(TextBox sender, TextCompositionEndedEventArgs e)
     {
-        _textInput.OnCompositionEnded();
+        InProxyTextEvent(_textInput.OnCompositionEnded); // composed text can start an edit (type-to-edit)
         QueueTextInputSync();
+    }
+
+    private void InProxyTextEvent(Action handle)
+    {
+        _proxyTextEvent++;
+        try
+        {
+            handle();
+        }
+        finally
+        {
+            _proxyTextEvent--;
+        }
     }
 
     /// <summary>
     /// Core owns the clipboard (Ctrl/Cmd+V reaches the editor through <c>EditSession.ClipboardPasteRequested</c>):
     /// a paste Core left alone must not reach the proxy, where it would arrive as typing.
     /// </summary>
-    private void OnProxyPaste(object sender, TextControlPasteEventArgs e) => e.Handled = true;
+    private void OnProxyPaste(object sender, TextControlPasteEventArgs e)
+    {
+        e.Handled = true;
+        _textBoxPasteExpected = false;
+    }
 
     /// <summary>Focusing the proxy must not scroll a page that hosts the grid in a <c>ScrollViewer</c>.</summary>
     private void OnProxyBringIntoViewRequested(UIElement sender, BringIntoViewRequestedEventArgs e) => e.Handled = true;
@@ -262,7 +309,8 @@ public partial class KumikoDataGrid
     {
         // Text keys (printable keys, plain letters, Space in an editor, every key during a composition) are left to
         // the text box; the adapter picks the text up from TextChanging.
-        if (_textInput.OnKeyDown(InputMapping.ToGridKey(e.Key, InputMapping.GetLiveModifiers())) is not { } result) return;
+        var key = InputMapping.ToGridKey(e.Key, InputMapping.GetLiveModifiers());
+        if (_textInput.OnKeyDown(key) is not { } result) return;
 
         // A key is marked handled only when Core handled it, so the grid is no keyboard trap: an unhandled Tab
         // (no current cell, or past the last/first tab stop) moves focus out of the grid, and any other unhandled
@@ -271,6 +319,7 @@ public partial class KumikoDataGrid
         {
             case InputMapping.ProxyKeyOutcome.Handled:
                 e.Handled = true;
+                ExpectTextBoxPaste(key);
                 break;
             case InputMapping.ProxyKeyOutcome.MoveFocusOut:
                 MoveFocusOutOfGrid(result.Backwards);
@@ -347,6 +396,11 @@ public partial class KumikoDataGrid
             if (grid._editSession.IsAnimating)
                 grid.StartInertialScroll(); // a held arrow key repeats a spin button from the frame loop
             return e.Handled;
+        }
+
+        public void Post(Action action)
+        {
+            if (grid.DispatcherQueue is not { } queue || !queue.TryEnqueue(() => action())) action();
         }
     }
 }

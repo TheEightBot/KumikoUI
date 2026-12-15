@@ -15,6 +15,11 @@ internal sealed class SystemAccessibilitySettings : ISystemAccessibilitySettings
     private UISettings? _uiSettings;
     private AccessibilitySettings? _accessibility;
     private Action? _changed;
+#if __ANDROID__
+    private AndroidTextSizeListener? _androidTextSize;
+#elif __IOS__
+    private Foundation.NSObject? _iosTextSize;
+#endif
 
     /// <inheritdoc/>
     public bool HighContrast
@@ -56,6 +61,12 @@ internal sealed class SystemAccessibilitySettings : ISystemAccessibilitySettings
         {
             _uiSettings = new UISettings();
             _uiSettings.TextScaleFactorChanged += OnSettingsChanged;
+#if __ANDROID__
+            _androidTextSize = new AndroidTextSizeListener(() => _changed?.Invoke());
+#elif __IOS__
+            // Uno 7.0.65 gives the new TextScaleFactor here but never raises TextScaleFactorChanged
+            _iosTextSize = UIKit.UIApplication.Notifications.ObserveContentSizeCategoryChanged((_, _) => _changed?.Invoke());
+#endif
             _accessibility = new AccessibilitySettings();
 #if WINDOWS
             // A contrast theme changes the system colors. HighContrastChanged is raised only for apps with a CoreWindow,
@@ -75,6 +86,13 @@ internal sealed class SystemAccessibilitySettings : ISystemAccessibilitySettings
     public void Unsubscribe()
     {
         _changed = null;
+#if __ANDROID__
+        _androidTextSize?.Stop();
+        _androidTextSize = null;
+#elif __IOS__
+        _iosTextSize?.Dispose(); // which ends the observation
+        _iosTextSize = null;
+#endif
         if (_uiSettings != null)
         {
             _uiSettings.TextScaleFactorChanged -= OnSettingsChanged;

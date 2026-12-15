@@ -78,6 +78,9 @@ public partial class App : Application
         // Ensure the current window is active
         MainWindow.Activate();
         StartupTrace.Mark("Window.Activate done");
+#if KUMIKO_DEVICE_TESTS
+        DeviceTests.DeviceTestHost.Start(MainWindow, rootFrame);
+#endif
     }
 
     /// <summary>
