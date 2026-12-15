@@ -10,7 +10,7 @@ KumikoUI.Uno is a high-performance data grid control for the Uno Platform. The w
 
 It targets .NET 10 on Windows (WinUI), desktop (Windows, macOS, Linux), WebAssembly, Android and iOS.
 
-> **1.0.1** is a patch of 1.0.0, the first stable release of all four KumikoUI packages: fixes only, no API changes. From 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md). What was run on each head, and the known limitations, are in the [Uno verification notes](https://github.com/TheEightBot/KumikoUI/blob/main/docs/uno/verification.md).
+> **1.0.2** is a patch of 1.0.0, the first stable release of all four KumikoUI packages: fixes only, no API changes. From 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md). What was run on each head, and the known limitations, are in the [Uno verification notes](https://github.com/TheEightBot/KumikoUI/blob/main/docs/uno/verification.md).
 
 ![KumikoUI data grid](https://raw.githubusercontent.com/TheEightBot/KumikoUI/main/images/main.png)
 

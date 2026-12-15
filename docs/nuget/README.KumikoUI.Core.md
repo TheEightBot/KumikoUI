@@ -10,7 +10,7 @@ KumikoUI.Core is the platform-independent engine behind the KumikoUI data grid. 
 
 Most apps do not install this package directly. It comes in transitively with the host package for your UI framework.
 
-> **1.0.1** is a patch of 1.0.0, the first stable release of all four KumikoUI packages: fixes only, no API changes. From 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md).
+> **1.0.2** is a patch of 1.0.0, the first stable release of all four KumikoUI packages: fixes only, no API changes. From 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md).
 
 ![KumikoUI data grid](https://raw.githubusercontent.com/TheEightBot/KumikoUI/main/images/main.png)
 

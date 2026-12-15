@@ -10,7 +10,7 @@ KumikoUI.Maui is a high-performance data grid control for .NET MAUI. The whole g
 
 It targets .NET 10 on Android, iOS, Mac Catalyst and Windows. An automated device suite passes on an Android emulator, iPhone and iPad simulators and Mac Catalyst; the Windows head is built in CI but has not been run on a device yet ([MAUI verification notes](https://github.com/TheEightBot/KumikoUI/blob/main/docs/maui-verification.md)).
 
-> **1.0.1** is a patch of 1.0.0, the first stable release of all four KumikoUI packages: fixes only, no API changes. From 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md).
+> **1.0.2** is a patch of 1.0.0, the first stable release of all four KumikoUI packages: fixes only, no API changes. From 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md).
 
 ![KumikoUI data grid](https://raw.githubusercontent.com/TheEightBot/KumikoUI/main/images/main.png)
 

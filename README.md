@@ -107,7 +107,7 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 | [`KumikoUI.SkiaSharp`](https://www.nuget.org/packages/KumikoUI.SkiaSharp) | `SkiaDrawingContext`, `SkiaResourceCache`, `SkiaFontRegistrar` | you host the engine on your own SkiaSharp surface (the host packages reference it) |
 | [`KumikoUI.Core`](https://www.nuget.org/packages/KumikoUI.Core) | Data, layout, rendering, input and editing engine; models and themes; the `[KumikoGridItem]` source generator | always (the other packages reference it); it has no UI framework or SkiaSharp dependency |
 
-All four packages share one version, and each depends on the exact version of the others. The current version is `1.0.1`, a patch of the first stable release, `1.0.0`. From 1.0.0 on, the public API follows the compatibility rules in [docs/VERSIONING.md](docs/VERSIONING.md): a breaking change waits for the next major. Release notes are in the [CHANGELOG](CHANGELOG.md) and [docs/release/1.0.1-release-notes.md](docs/release/1.0.1-release-notes.md).
+All four packages share one version, and each depends on the exact version of the others. The current version is `1.0.2`, a patch of the first stable release, `1.0.0`. From 1.0.0 on, the public API follows the compatibility rules in [docs/VERSIONING.md](docs/VERSIONING.md): a breaking change waits for the next major. Release notes are in the [CHANGELOG](CHANGELOG.md) and [docs/release/1.0.2-release-notes.md](docs/release/1.0.2-release-notes.md).
 
 ---
 
@@ -130,7 +130,7 @@ All packages target **.NET 10** and **SkiaSharp 4.157.0**.
 
 "App build host" is where an app for that head can be built; the libraries themselves are compiled and packed for every head on Windows in CI. "CI build" means compiled and packed in CI. The device results come from the verification passes of 2026-11-13 (both hosts) and 2026-11-17 (Uno desktop) and are written up, with their known issues, in [docs/maui-verification.md](docs/maui-verification.md) and [docs/uno/verification.md](docs/uno/verification.md). KumikoUI.Uno has no Mac Catalyst head: Uno serves macOS through the desktop head.
 
-These KumikoUI.Uno verification items were open at 1.0.0, and 1.0.1 does not change them: the macOS desktop hands-on pass (#274), touch column reorder on a physical Android phone (#276), the macOS accessibility tree (#277), the Linux AT-SPI table role (#287), the Android head build docs (#292) and the Uno device matrix (#67).
+These KumikoUI.Uno verification items were open at 1.0.0, and 1.0.1 and 1.0.2 do not change them: the macOS desktop hands-on pass (#274), touch column reorder on a physical Android phone (#276), the macOS accessibility tree (#277), the Linux AT-SPI table role (#287), the Android head build docs (#292) and the Uno device matrix (#67).
 
 **Minimum OS versions** are defined once in `Directory.Build.props` (`KumikoMin*Version`) and apply to every library, sample and head. They are re-baselined at each .NET major release, and every change is called out as breaking in the [CHANGELOG](CHANGELOG.md).
 
