@@ -92,6 +92,19 @@ public class DrawnScrollPickerTests
     }
 
     [Fact]
+    public void Drag_Follows1To1_LessTheThreshold_WithoutAJump()
+    {
+        var p = Picker();
+        p.Down(50, 150);
+        p.Move(50, 145); // within the 6 px threshold
+        Assert.Equal(0, p.ScrollOffset);
+        p.Move(50, 90);
+        Assert.Equal(60 - 6, p.ScrollOffset);
+        p.Move(50, 70);
+        Assert.Equal(80 - 6, p.ScrollOffset);
+    }
+
+    [Fact]
     public void Drag_ClampsAtBothEnds()
     {
         var p = Picker(count: 5);
@@ -221,7 +234,7 @@ public class DrawnScrollPickerTests
     public void WhileDragging_TheWheelScrollsContinuously_ButTheSelectionWaits()
     {
         var p = Picker();
-        DragUp(p, 60);
+        DragUp(p, 60 + 6); // 60 px past the 6 px threshold
 
         var ctx = Draw(p);
 

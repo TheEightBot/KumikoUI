@@ -504,6 +504,7 @@ public sealed partial class DrawnMenu : DrawnComponent, IMeasuredPopup
             {
                 _isPanning = true;
                 _pressedIndex = -1;
+                _lastY = PanStart.Origin(_pressY, e.Y, DragThreshold);
                 InvalidateVisual();
             }
             if (_isPanning)

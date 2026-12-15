@@ -881,7 +881,11 @@ public sealed partial class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
 
     private void PanList(float y)
     {
-        if (!_isPanning && Math.Abs(y - _pressY) > DragThreshold) _isPanning = true;
+        if (!_isPanning && Math.Abs(y - _pressY) > DragThreshold)
+        {
+            _isPanning = true;
+            _lastPanY = PanStart.Origin(_pressY, y, DragThreshold);
+        }
         if (!_isPanning) return;
         ScrollTo(_scrollOffset + (_lastPanY - y));
         _lastPanY = y;
