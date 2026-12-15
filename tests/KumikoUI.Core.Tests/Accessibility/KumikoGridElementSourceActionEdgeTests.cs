@@ -22,12 +22,14 @@ public class KumikoGridElementSourceActionEdgeTests
         public DateTime? When { get; set; }
         public TimeSpan At { get; set; }
         public int Count { get; set; }
+        public DateTime Due { get; set; }
     }
 
     private static readonly string[] Cities = ["Oslo", "Rome", "Paris"];
     private static readonly string[] Levels = ["Low", "Mid", "High"];
 
-    // Columns: 0 Name (text), 1 City (combo box), 2 Level (scroll picker), 3 When (date), 4 At (time), 5 Count (number)
+    // Columns: 0 Name (text), 1 City (combo box), 2 Level (scroll picker), 3 When (date), 4 At (time), 5 Count (number),
+    // 6 Due (a date that cannot be null)
     private static SemanticGrid Editors(Action<SemanticGrid>? configure = null) => new(rows: 0, g =>
     {
         g.Source.Culture = CultureInfo.InvariantCulture;
@@ -43,11 +45,12 @@ public class KumikoGridElementSourceActionEdgeTests
             },
             new KumikoColumn { Header = "At", PropertyName = nameof(Item.At), Width = 60, ColumnType = KumikoColumnType.Time },
             new KumikoColumn { Header = "Count", PropertyName = nameof(Item.Count), Width = 60, ColumnType = KumikoColumnType.Numeric },
+            new KumikoColumn { Header = "Due", PropertyName = nameof(Item.Due), Width = 70, ColumnType = KumikoColumnType.Date },
         ]);
         g.Source.SetItems(new List<Item>
         {
-            new() { Name = "A", City = "Oslo", Level = "Low", When = new DateTime(2024, 3, 1), At = TimeSpan.FromHours(9), Count = 1 },
-            new() { Name = "B", City = "Rome", Level = "Mid", When = new DateTime(2024, 6, 1), At = TimeSpan.FromHours(12), Count = 2 },
+            new() { Name = "A", City = "Oslo", Level = "Low", When = new DateTime(2024, 3, 1), At = TimeSpan.FromHours(9), Count = 1, Due = new DateTime(2024, 4, 1) },
+            new() { Name = "B", City = "Rome", Level = "Mid", When = new DateTime(2024, 6, 1), At = TimeSpan.FromHours(12), Count = 2, Due = new DateTime(2024, 7, 1) },
         });
         configure?.Invoke(g);
     }, width: 500);
@@ -241,6 +244,83 @@ public class KumikoGridElementSourceActionEdgeTests
         Assert.False(g.Do(g.At(0, 3), KumikoSemanticActions.SetValue, "2023-12-31"));
         Assert.False(g.Do(g.At(0, 3), KumikoSemanticActions.SetValue, "2025-01-01"));
         Assert.Equal(new DateTime(2024, 5, 1), ItemAt(g, 0).When);
+        Assert.False(g.Engine.EditSession.IsEditing);
+    }
+
+    /// <summary>Opens the cell's editor, presses Delete in it and commits, as a keyboard user clears a cell.</summary>
+    private static bool DeleteAndCommit(SemanticGrid g, int row, int column)
+    {
+        Assert.True(g.Engine.InputController.BeginEditCell(g.Engine, row, column));
+        g.Engine.EditSession.ActiveEditor!.OnKeyDown(new KumikoKeyEventArgs { Key = KumikoKey.Delete });
+        return g.Engine.EditSession.CommitEdit(g.Source);
+    }
+
+    [Fact]
+    public void ABlankDate_ClearsTheCell_AsDeleteDoes()
+    {
+        var g = Editors();
+        Assert.True(DeleteAndCommit(g, 1, 3));
+        Assert.Null(ItemAt(g, 1).When);
+
+        Assert.True(g.Do(g.At(0, 3), KumikoSemanticActions.SetValue, ""));
+        Assert.Null(ItemAt(g, 0).When);
+        Assert.False(g.Engine.EditSession.IsEditing);
+
+        ItemAt(g, 0).When = new DateTime(2024, 3, 1);
+        Assert.True(g.Do(g.At(0, 3), KumikoSemanticActions.SetValue, " "));
+        Assert.Null(ItemAt(g, 0).When);
+    }
+
+    [Fact]
+    public void ABlankDate_ClearsTheCell_AlsoWhileItsEditorIsOpen()
+    {
+        var g = Editors();
+        var editor = OpenEditor(g, 0, 3);
+        Assert.True(g.Do(editor, KumikoSemanticActions.SetValue, "2024-05-01"));
+        Assert.Equal(new DateTime(2024, 5, 1), ItemAt(g, 0).When);
+
+        editor = OpenEditor(g, 0, 3);
+        g.Engine.EditSession.ActiveEditor!.OnKeyDown(new KumikoKeyEventArgs { Key = KumikoKey.Character, Character = '2' }); // typing has begun
+        Assert.True(g.Do(editor, KumikoSemanticActions.SetValue, ""));
+        Assert.Null(ItemAt(g, 0).When);
+    }
+
+    [Fact]
+    public void ABlankDate_ThatCannotBeNull_IsRefused_AsDeleteIs()
+    {
+        var g = Editors();
+        Assert.False(DeleteAndCommit(g, 1, 6));
+        Assert.Equal(new DateTime(2024, 7, 1), ItemAt(g, 1).Due);
+        Assert.True(g.Engine.EditSession.CurrentValidation is { IsValid: false });
+        Assert.True(g.Engine.InputController.CancelCellEdit(g.Engine));
+
+        Assert.False(g.Do(g.At(0, 6), KumikoSemanticActions.SetValue, ""));
+        Assert.Equal(new DateTime(2024, 4, 1), ItemAt(g, 0).Due);
+        Assert.True(g.Engine.EditSession.IsEditing); // open with its message, as after Delete
+        Assert.True(g.Engine.EditSession.CurrentValidation is { IsValid: false });
+        Assert.True(g.Node(g.At(0, 6)).States.HasFlag(KumikoSemanticStates.Invalid));
+    }
+
+    [Fact]
+    public void ATime_IsNotSetAsText_SoABlankChangesNothing()
+    {
+        var g = Editors();
+        Assert.False(g.Do(g.At(0, 4), KumikoSemanticActions.SetValue, ""));
+        Assert.False(g.Do(g.At(0, 4), KumikoSemanticActions.SetValue, "10:30"));
+        Assert.Equal(TimeSpan.FromHours(9), ItemAt(g, 0).At);
+        Assert.False(g.Engine.EditSession.IsEditing);
+    }
+
+    [Fact]
+    public void ABlankNumber_IsRefused_AsTypingNothingIs()
+    {
+        var g = Editors(g =>
+        {
+            g.Source.Columns[5].ColumnType = KumikoColumnType.Template;
+            g.Source.Columns[5].EditorDescriptor = new NumericUpDownEditorDescriptor();
+        });
+        Assert.False(g.Do(g.At(0, 5), KumikoSemanticActions.SetValue, ""));
+        Assert.Equal(1, ItemAt(g, 0).Count);
         Assert.False(g.Engine.EditSession.IsEditing);
     }
 

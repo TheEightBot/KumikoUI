@@ -174,10 +174,7 @@ public sealed partial class KumikoInputController
                 return false;
             case DrawnDatePicker picker when text != null:
                 if (string.IsNullOrWhiteSpace(text))
-                {
-                    picker.SelectedDate = null;
-                    return true;
-                }
+                    return picker.ClearAsTyped();
                 if (!DateTime.TryParse(text, culture, System.Globalization.DateTimeStyles.None, out var date) ||
                     date.Date < picker.MinDate?.Date || date.Date > picker.MaxDate?.Date)
                     return false;

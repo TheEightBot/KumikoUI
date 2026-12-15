@@ -1142,6 +1142,17 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
         return _box.OnKeyDown(e);
     }
 
+    /// <summary>
+    /// Clears the date as a user's Delete key does: through typed entry, so the cell's edit commits the
+    /// blank or refuses it like any typed text. False in range mode, which has no single date to clear.
+    /// </summary>
+    internal bool ClearAsTyped()
+    {
+        if (IsRangeMode) return false;
+        if (_typing) _box.SelectAll();
+        return StartTyping(new KumikoKeyEventArgs { Key = KumikoKey.Delete });
+    }
+
     /// <summary>Move the selection by <paramref name="days"/>, staying inside the allowed dates; with nothing selected, select the starting date first.</summary>
     private void Move(int days)
     {
