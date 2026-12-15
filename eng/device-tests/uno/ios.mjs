@@ -177,6 +177,12 @@ class Ios {
     if (name === 'v' && modifiers.includes('Meta')) await this.driver('press', { label: 'Allow Paste', seconds: 3 });
   }
 
+  /** A key of the hardware keyboard, Enter too, which key() types as the soft keyboard's Return. */
+  async hardwareKey(name, modifiers = []) {
+    if (!(await this.app('state')).gridHasFocus) await this.app('focusGrid');
+    await this.driver('key', { key: KEYS[name] ?? name.toLowerCase(), modifiers: modifiers.reduce((bits, m) => bits | MODIFIERS[m], 0) });
+  }
+
   async escape() { throw new Unavailable('only a hardware keyboard has Escape, and Uno 7.0.65 raises no KeyDown for one on iOS'); }
 
   /** Enter ends the typing. */
