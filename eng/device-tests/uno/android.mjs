@@ -140,12 +140,13 @@ class Android {
     await this.adb(['forward', `tcp:${port}`, `tcp:${APP_PORT}`]);
     this.socket = new AppSocket(port);
     // A slow start is waited for, as a busy machine needs minutes for it; an app that ended is not, so that a crash is told apart.
-    let pid = await this.quietly(`pidof ${PACKAGE}`), ended = null, starting = true;
+    let pid = (await this.quietly(`pidof ${PACKAGE}`)).split(/\s+/)[0], ended = null, starting = true;
     const watch = (async () => {
       for (; starting && !ended; await sleep(2000)) {
         const now = await this.adb(['shell', `pidof ${PACKAGE} || echo none`]).then(text => text.trim(), () => pid);
-        if (!pid) pid = now === 'none' ? '' : now;
-        else if (now !== pid) ended = `the app ended while it started (process ${pid}, now ${now}), see start.log`;
+        // The app may run more than one process: only the one that started it ending counts
+        if (!pid) pid = now === 'none' ? '' : now.split(/\s+/)[0];
+        else if (!now.split(/\s+/).includes(pid)) ended = `the app ended while it started (process ${pid}, now ${now}), see start.log`;
       }
     })();
     await this.socket.open(600_000, () => ended).catch(async error => { await this.saveLog('start.log'); throw error; }).finally(() => { starting = false; });
