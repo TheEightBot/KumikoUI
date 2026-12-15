@@ -238,9 +238,11 @@ public partial class KumikoDataGrid
         _pendingClickCount = 1;
 
         // The release that ends a long press is not a tap: Core is told the press was canceled, which ends it without
-        // acting on it. A row drag the long press started is dropped by the release as usual.
+        // acting on it. A row drag the long press started is dropped by the release as usual, and a held header gets
+        // its release, which asks for the menu (#288).
         bool endsLongPress = _longPress?.ConsumeRelease() ?? false;
-        bool dragging = _inputController.DragRowIndex >= 0 || _inputController.DragColumnIndex >= 0;
+        bool dragging = _inputController.DragRowIndex >= 0 || _inputController.DragColumnIndex >= 0 ||
+            _inputController.HoldsLongPress;
         if (endsLongPress && !dragging)
             DispatchPointer(e, point, InputAction.Cancelled);
         else

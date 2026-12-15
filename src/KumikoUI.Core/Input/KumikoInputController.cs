@@ -327,6 +327,12 @@ public sealed partial class KumikoInputController
     public int DragRowIndex => _dragRowIndex;
 
     /// <summary>
+    /// Whether a touch long press holds a column header: its release asks for the menu, so a host must send that release
+    /// instead of canceling the press.
+    /// </summary>
+    internal bool HoldsLongPress => _headerLongPressColumn >= 0;
+
+    /// <summary>
     /// The top of the dragged row's ghost, in viewport coordinates (from the top of the grid, grouping panel
     /// included): the pointer minus where the row was grabbed, kept so that the ghost's middle stays within the rows
     /// area. The drop target is the row under the ghost's middle.

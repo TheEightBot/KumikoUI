@@ -818,10 +818,11 @@ public partial class KumikoDataGrid : ContentView
 
         // If long press already fired, the release must not also tap: Core is told the press was canceled, which
         // ends it without acting on it. A drag in progress (a long press starts a row drag on touch) is dropped by
-        // the release as usual.
+        // the release as usual, and a held header gets its release, which asks for the menu (#288).
         bool releaseAfterLongPress = _longPressFired && e.ActionType == SKTouchAction.Released;
         if (releaseAfterLongPress) _longPressFired = false;
-        bool dragging = _inputController.DragRowIndex >= 0 || _inputController.DragColumnIndex >= 0;
+        bool dragging = _inputController.DragRowIndex >= 0 || _inputController.DragColumnIndex >= 0 ||
+            _inputController.HoldsLongPress;
         if (releaseAfterLongPress && !dragging)
         {
             var cancel = new KumikoPointerEventArgs
