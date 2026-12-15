@@ -144,6 +144,15 @@ public partial class KumikoDataGrid
     private void FocusKeyboardInput()
     {
         _textInput.Sync();
+        bool isEditing = _editSession.IsEditing || _inputController.IsFilterRowEditing;
+        if (SoftKeyboardPolicy.FocusesGridInstead(isEditing, _inputController.ActiveTextInput != null, _lastPointerWasTouch))
+        {
+            // An editor that takes no typed text, opened by touch: the grid takes the focus, so no text box raises the
+            // soft keyboard, and one already up (a text editor was open) goes down with the text box's focus.
+            Focus(FocusState.Programmatic);
+            HideSoftKeyboard();
+            return;
+        }
         bool hadFocus = _inputProxy.FocusState != FocusState.Unfocused;
         _inputProxy.Focus(FocusState.Programmatic);
         // Taking focus can move the text box's caret (the Android and iOS heads put it at the start), and the
@@ -151,8 +160,7 @@ public partial class KumikoDataGrid
         // insert before it. Put the editor's selection back now and again once the focus change has settled.
         _textInput.Sync();
         QueueTextInputSync();
-        switch (SoftKeyboardPolicy.Decide(
-            _editSession.IsEditing || _inputController.IsFilterRowEditing, _inputController.ActiveTextInput != null, hadFocus, _lastPointerWasTouch))
+        switch (SoftKeyboardPolicy.Decide(isEditing, _inputController.ActiveTextInput != null, hadFocus, _lastPointerWasTouch))
         {
             case SoftKeyboardAction.Hide:
                 // An editor that takes no typed text (a scroll picker, a date picker, a combo box) needs the proxy's

@@ -257,7 +257,16 @@ public partial class KumikoDataGrid : UserControl
         // FocusKeyboardInput mirrors the new editor into the proxy and focuses the TextBox.
         // On iOS/Android this summons the on-screen keyboard; on every head it routes
         // subsequent keys and text to the proxy → OnProxyKeyDown / OnProxyTextChanging.
-        FocusKeyboardInput();
+        // CellBeginEdit is raised before the editor exists, so after a touch the focus waits for it: an editor that
+        // takes no typed text (a picker, a date picker, a combo box) must not focus the text box, which would raise
+        // the soft keyboard. A mouse or hardware keyboard raises none, so it focuses at once.
+        if (_lastPointerWasTouch) DispatcherQueue?.TryEnqueue(FocusKeyboardInputForOpenEditor);
+        else FocusKeyboardInput();
+    }
+
+    private void FocusKeyboardInputForOpenEditor()
+    {
+        if (_editSession.IsEditing) FocusKeyboardInput();
     }
 
     /// <summary>
