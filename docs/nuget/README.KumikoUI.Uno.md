@@ -10,7 +10,7 @@ KumikoUI.Uno is a high-performance data grid control for the Uno Platform. The w
 
 It targets .NET 10 on Windows (WinUI), desktop (Windows, macOS, Linux), WebAssembly, Android and iOS.
 
-> **1.1.0-preview.1** is a prerelease of 1.1: API that is new since 1.0.0 can still change before 1.1.0. The current stable version is **1.0.1**; from 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md). What was run on each head, and the known limitations, are in the [Uno verification notes](https://github.com/TheEightBot/KumikoUI/blob/main/docs/uno/verification.md).
+> **1.1.0-preview.2** is a prerelease of 1.1: API that is new since 1.0.0 can still change before 1.1.0. The current stable version is **1.0.1**; from 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md). What was run on each head, and the known limitations, are in the [Uno verification notes](https://github.com/TheEightBot/KumikoUI/blob/main/docs/uno/verification.md).
 >
 > New controls and hosts can ship in a stable release before their API is final. They are marked experimental: using one needs a one-line suppression of its `KUMIKOEXP` id, and its API can change in any minor release. See [experimental API](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#experimental-api).
 

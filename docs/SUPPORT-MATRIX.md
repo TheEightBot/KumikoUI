@@ -2,7 +2,7 @@
 
 Which control runs on which framework. This file is updated in the same pull request that changes a status.
 
-**Last updated:** 2026-12-14, for release `1.1.0-preview.1`.
+**Last updated:** 2026-12-14, for release `1.1.0-preview.2`.
 
 ## Status values
 
@@ -38,7 +38,7 @@ Notes:
 5. The field list needs a separate phone layout.
 6. Large pivots compute on the UI thread unless WebAssembly threading is enabled.
 7. Phones show one pane at a time.
-8. Not in `1.1.0-preview.1`; in the next release after it. Uses the id [`KUMIKOEXP002`](VERSIONING.md#KUMIKOEXP002).
+8. Since `1.1.0-preview.2`. Uses the id [`KUMIKOEXP002`](VERSIONING.md#KUMIKOEXP002).
 
 ## Scope
 

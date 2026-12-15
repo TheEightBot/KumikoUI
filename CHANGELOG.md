@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.0-preview.2] - 2026-12-14
+
+The second preview of 1.1: the tree grid (experimental, `KUMIKOEXP002`), per-cell accessibility on by default, cell selection and the rest of the grid features planned for 1.1, and fixes found by the new automated device tests. It contains the fixes of 1.0.1. Nothing in the frozen 1.0.0 API was removed or changed. API added in preview.1 was renamed in places (see Changed); a preview carries no compatibility promise ([docs/VERSIONING.md](docs/VERSIONING.md)). Windows was compiled but not run for this preview (#557). Upgrade notes: [docs/release/1.1.0-preview.2-release-notes.md](docs/release/1.1.0-preview.2-release-notes.md).
+
 ### Added
 - Content zoom (#412): `ZoomFactor` (two-way), `MinZoom`, `MaxZoom` and `ZoomChanged` on the MAUI and Uno `KumikoDataGrid` (and on `KumikoInputController` in Core) magnify everything the grid draws, with sharp text. `AllowZoomGestures` (off by default) lets the user zoom about the fingers with a pinch and about the pointer with Ctrl or Command and the wheel. At the default zoom of 1 nothing changes. See [Zoom](README.md#zoom).
 - Hosts give an engine that takes part in multi-pointer gestures every pointer the same way (#448). The engine opts in through the new `IKumikoControlEngine.AcceptsMultiplePointers` (default false, experimental, `KUMIKOEXP001`). Both hosts then capture and claim every pointer, keep its buttons and modifier keys, raise a double tap or a long press only for a pointer pressed alone, and drop the cancel that follows a release, which used to stop a fling on Uno. MAUI reports a trackpad pinch on Mac Catalyst and iPad as a wheel scroll with Control held. An engine that does not opt in, such as the grid while `AllowZoomGestures` is off, gets the same events as before. See [docs/INTERACTION.md](docs/INTERACTION.md#multi-pointer-gestures-for-other-controls).
@@ -620,7 +624,8 @@ First 1.0 prerelease. All four packages (KumikoUI.Core, KumikoUI.SkiaSharp, Kumi
 
 Versions 0.1.1, 0.1.2 and 0.1.5 were tagged but never published to NuGet.org.
 
-[Unreleased]: https://github.com/TheEightBot/KumikoUI/compare/v1.1.0-preview.1...HEAD
+[Unreleased]: https://github.com/TheEightBot/KumikoUI/compare/v1.1.0-preview.2...HEAD
+[1.1.0-preview.2]: https://github.com/TheEightBot/KumikoUI/compare/v1.1.0-preview.1...v1.1.0-preview.2
 [1.1.0-preview.1]: https://github.com/TheEightBot/KumikoUI/compare/v1.0.0...v1.1.0-preview.1
 [1.0.1]: https://github.com/TheEightBot/KumikoUI/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/TheEightBot/KumikoUI/compare/v1.0.0-preview.1...v1.0.0
