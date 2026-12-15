@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 - Uno: a Tab, Shift+Tab or Enter that reaches the grid as typed text (a hardware keyboard on iOS, a soft keyboard's Return everywhere) acts after the platform text box has finished its change. Ending the edit inside that change hid the soft keyboard, and on iOS the app ended with an `ArgumentOutOfRangeException` from the text box. Showing or hiding the soft keyboard from inside a text or composition event of the text box also waits until the event is done.
 - A touch or pen pan scrolls by the finger's travel less the 10 px threshold, as native scrolling does. It dropped all the movement up to its first move event past the threshold, so on a slow device or in a fast flick the rows lagged the finger. The fling velocity is unchanged.
+- A finger or pen drag on the filter popup's value list, a combo box drop-down, the scroll picker or the date picker's year list follows the pointer 1:1 less its threshold. It jumped by the threshold (6 px, 4 px for the year list) when it started to scroll. The threshold, taps and the rule that a drag selects nothing are unchanged.
 
 ## [1.0.1] - 2026-12-14
 

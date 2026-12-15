@@ -523,10 +523,24 @@ public class DrawnComboBoxTests
         combo.Move(100, ItemY(5) - 100);
         combo.Up(100, ItemY(5) - 100);
 
-        Assert.Equal(100, combo.DropdownScrollOffset);
+        Assert.Equal(100 - 6, combo.DropdownScrollOffset); // less the threshold
         Assert.Equal(-1, combo.SelectedIndex);
         Assert.True(combo.IsDropdownOpen);
         Assert.Equal(0, completed);
+    }
+
+    [Fact]
+    public void DraggingTheList_Follows1To1_LessTheThreshold_WithoutAJump()
+    {
+        var combo = Fifty();
+
+        combo.Down(100, ItemY(5));
+        combo.Move(100, ItemY(5) - 60);
+        Assert.Equal(60 - 6, combo.DropdownScrollOffset);
+        combo.Move(100, ItemY(5) - 90);
+        Assert.Equal(90 - 6, combo.DropdownScrollOffset);
+        combo.Up(100, ItemY(5) - 90);
+        Assert.Equal(-1, combo.SelectedIndex);
     }
 
     [Fact]

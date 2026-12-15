@@ -1001,6 +1001,24 @@ public class DrawnDatePickerTests
     }
 
     [Fact]
+    public void TheYearList_FollowsADrag1To1_LessTheThreshold_WithoutAJump()
+    {
+        var p = CulturePicker("en-US");
+        p.Down(150, NavY);
+        float start = p.YearScrollOffset;
+
+        p.Down(120, 150);
+        p.Move(120, 147); // within the 4 px threshold
+        Assert.Equal(start, p.YearScrollOffset);
+        p.Move(120, 110); // 40 px at once
+        Assert.Equal(start + 40 - 4, p.YearScrollOffset);
+        p.Move(120, 90);
+        Assert.Equal(start + 60 - 4, p.YearScrollOffset);
+        p.Up(120, 90);
+        Assert.Contains(Draw(p).Texts, t => t.Text == "2024" && t.Rect.X > 100); // still open, nothing picked
+    }
+
+    [Fact]
     public void TheYearList_FollowsTheRange()
     {
         var p = CulturePicker("en-US", configure: x => { x.MinDate = new DateTime(2020, 1, 1); x.MaxDate = new DateTime(2030, 12, 31); });

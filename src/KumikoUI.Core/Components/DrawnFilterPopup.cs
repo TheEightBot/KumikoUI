@@ -651,7 +651,10 @@ public sealed class DrawnFilterPopup : DrawnComponent
         {
             case Target.List:
                 if (!_isPanning && Math.Abs(e.Y - _pressY) > DragThreshold)
+                {
                     _isPanning = true;
+                    _lastPanY = PanStart.Origin(_pressY, e.Y, DragThreshold);
+                }
                 if (_isPanning)
                 {
                     ScrollTo(_scrollOffset + (_lastPanY - e.Y));

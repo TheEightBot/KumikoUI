@@ -115,7 +115,23 @@ public class DrawnFilterPopupTests
         Assert.True(Pointer(manager, InputAction.Moved, 600, RowY(8) - 400)); // outside: still captured
         Assert.True(Pointer(manager, InputAction.Released, 600, RowY(8) - 400));
 
-        Assert.Equal(400, popup.ListScrollOffset);
+        Assert.Equal(400 - 6, popup.ListScrollOffset); // less the threshold
+        Assert.Equal(1_000, popup.CheckedValues.Count);
+    }
+
+    [Fact]
+    public void Dragging_FollowsThePointer1To1_LessTheThreshold_WithoutAJump()
+    {
+        var (popup, manager, _, _) = Open(1_000);
+
+        Pointer(manager, InputAction.Pressed, ItemX, RowY(8));
+        Pointer(manager, InputAction.Moved, ItemX, RowY(8) - 4); // within the 6 px threshold
+        Assert.Equal(0, popup.ListScrollOffset);
+        Pointer(manager, InputAction.Moved, ItemX, RowY(8) - 60);
+        Assert.Equal(60 - 6, popup.ListScrollOffset);
+        Pointer(manager, InputAction.Moved, ItemX, RowY(8) - 100);
+        Assert.Equal(100 - 6, popup.ListScrollOffset);
+        Pointer(manager, InputAction.Released, ItemX, RowY(8) - 100);
         Assert.Equal(1_000, popup.CheckedValues.Count);
     }
 
@@ -172,7 +188,7 @@ public class DrawnFilterPopupTests
         Pointer(manager, InputAction.Moved, ItemX, RowY(4) - 30);
         Pointer(manager, InputAction.Released, ItemX, RowY(4) - 30);
         Assert.Equal(49, popup.CheckedValues.Count); // a drag scrolls instead
-        Assert.Equal(30, popup.ListScrollOffset);
+        Assert.Equal(30 - 6, popup.ListScrollOffset);
     }
 
     [Fact]
