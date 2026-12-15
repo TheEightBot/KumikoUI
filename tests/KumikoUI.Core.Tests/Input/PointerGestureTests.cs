@@ -633,12 +633,12 @@ public class PointerGestureTests
         var g = new InputGrid();
         g.Pointer(InputAction.Pressed, 100, 200, timestampMs: 100);
 
-        g.Pointer(InputAction.Moved, 100, 180, timestampMs: 116); // starts the pan: no jump
-        Assert.Equal(0, g.Scroll.OffsetY);
+        g.Pointer(InputAction.Moved, 100, 180, timestampMs: 116); // starts the pan: only the 10 px threshold is lost
+        Assert.Equal(10, g.Scroll.OffsetY);
         g.Pointer(InputAction.Moved, 100, 150, timestampMs: 132);
-        Assert.Equal(30, g.Scroll.OffsetY);
-        g.Pointer(InputAction.Moved, 100, 140, timestampMs: 148);
         Assert.Equal(40, g.Scroll.OffsetY);
+        g.Pointer(InputAction.Moved, 100, 140, timestampMs: 148);
+        Assert.Equal(50, g.Scroll.OffsetY);
     }
 
     [Fact]
@@ -650,7 +650,7 @@ public class PointerGestureTests
         g.Pointer(InputAction.Moved, 220, 150, timestampMs: 116);
         g.Pointer(InputAction.Moved, 180, 150, timestampMs: 132);
 
-        Assert.Equal(40, g.Scroll.OffsetX);
+        Assert.Equal(70 - 10, g.Scroll.OffsetX);
     }
 
     [Fact]
