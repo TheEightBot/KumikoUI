@@ -80,7 +80,7 @@ other: same properties, events and defaults.
 
 - **C# 12+**, nullable reference types enabled project-wide.
 - All public API members have `/// <summary>` XML doc comments (`<inheritdoc/>` for overrides, one per enum member). The libraries build with doc warnings as errors (`Directory.Build.targets`), so an undocumented public member or a broken `cref` fails the build.
-- Public type names: no new public type starts with `Grid`, and none shares a simple name with a MAUI, WinUI or Uno type; use the `Kumiko` prefix (or a `Drawn...` name for a drawn component). `eng/TypeNameCheck` enforces it in CI.
+- Public type names: no new public type starts with `Grid`, and none shares a simple name with a MAUI, WinUI or Uno type; use the `Kumiko` prefix (or a `Drawn...` name for a drawn component). No public member has the name of one it inherits from a MAUI, WinUI or Uno type (CONTRIBUTING.md, "Public member names"). `eng/TypeNameCheck` enforces both in CI.
 - Leaf types are `sealed`. Core events are `EventHandler` / `EventHandler<T>`.
 - `readonly struct` for value types (`KumikoRect`, `KumikoSize`, `CellPosition`); `readonly record struct` for `KumikoFont` and cache keys in `SkiaResourceCache`.
 - Prefer `switch` expressions over `if/else` chains for type dispatch.

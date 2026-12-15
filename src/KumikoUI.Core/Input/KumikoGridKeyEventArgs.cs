@@ -3,7 +3,7 @@ using KumikoUI.Core.Models;
 namespace KumikoUI.Core.Input;
 
 /// <summary>
-/// A key about to reach the grid, raised by <see cref="KumikoInputController.PreviewKeyDown"/> before the grid acts on
+/// A key about to reach the grid, raised by <see cref="KumikoInputController.GridKeyDown"/> before the grid acts on
 /// it. Set <see cref="Handled"/> to take the key from the grid.
 /// </summary>
 /// <remarks>
@@ -11,7 +11,7 @@ namespace KumikoUI.Core.Input;
 /// not keep it. Key-up events and keys that an open popup (a filter popup, a menu, the column chooser) takes are not
 /// previewed.
 /// </remarks>
-public sealed class KumikoPreviewKeyEventArgs : EventArgs
+public sealed class KumikoGridKeyEventArgs : EventArgs
 {
     /// <summary>The key.</summary>
     public KumikoKey Key { get; internal set; }

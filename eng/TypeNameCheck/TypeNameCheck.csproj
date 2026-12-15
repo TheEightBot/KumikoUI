@@ -3,7 +3,8 @@
   <!--
     Build-time tool, not a shipped package and not part of KumikoUI.sln. It fails the build when a public
     top-level KumikoUI type shares its simple name with a type in Microsoft.Maui.Controls.*,
-    Microsoft.UI.Xaml.* or System.Windows.Forms.* (see "Public type names" in CONTRIBUTING.md).
+    Microsoft.UI.Xaml.* or System.Windows.Forms.* (see "Public type names" in CONTRIBUTING.md), or when a
+    public member hides one it inherits from a framework type ("Public member names" there).
 
     The platform type lists are read from the real packages, pinned in the repo-root Directory.Packages.props,
     so the check works on any OS (no MAUI, Uno or Windows workloads needed) and cannot go stale.

@@ -6,7 +6,8 @@ namespace KumikoUI.Core.Input;
 [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public enum KumikoGestureKind
 {
-    /// <summary>One pointer moved past the slop: a pan begins (no movement yet).</summary>
+    /// <summary>One pointer moved past the slop: a pan begins (no movement yet). A <see cref="Pan"/> by the distance
+    /// moved past the slop follows at once when there is one.</summary>
     PanStarted,
 
     /// <summary>A pan moved by <see cref="KumikoGesture.DeltaX"/> and <see cref="KumikoGesture.DeltaY"/>: one pointer

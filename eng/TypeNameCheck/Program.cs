@@ -2,10 +2,12 @@
 // type of a UI framework an app may import next to KumikoUI (Microsoft.Maui.*, Microsoft.UI.Xaml.* from
 // WinUI and Uno, System.Windows.* from WPF and Windows Forms, the Windows Community Toolkit DataGrid,
 // CommunityToolkit.Maui, Avalonia and its DataGrid), or as another public type in the given assemblies.
+// Fails too when a public or protected member has the name of one it inherits from a framework's type
+// (HiddenMembers.cs).
 //
 //   dotnet run --project eng/TypeNameCheck -c Release -- <KumikoUI assembly>...
 //
-// Exit codes: 0 no collisions, 1 collisions found, 2 bad usage or an unreadable/unexpected platform package.
+// Exit codes: 0 no collisions, 1 collisions or hidden members found, 2 bad usage or an unreadable/unexpected platform package.
 //
 // The platform names are read straight from the metadata of the pinned packages (see the csproj), with
 // System.Reflection.Metadata, so nothing is loaded or executed and no workload is needed.
@@ -116,13 +118,14 @@ try
         $"Checked {kumikoTypes.Count} public KumikoUI types from {assemblyPaths.Length} assembl{(assemblyPaths.Length == 1 ? "y" : "ies")} " +
         "against " + string.Join(", ", sources.Select(s => $"{platformNames[s.Label].Count} {s.Label} names")) + ".");
 
+    bool github = Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true";
+    bool hidden = ReportHiddenMembers(github);
     if (collisions.Count == 0 && duplicates.Count == 0)
     {
         Console.WriteLine("No public type name collides.");
-        return 0;
+        return hidden ? 1 : 0;
     }
 
-    bool github = Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true";
     foreach (var (name, fullNames) in duplicates)
     {
         string message = $"{name} is defined more than once: {string.Join(", ", fullNames)}";
@@ -148,6 +151,52 @@ catch (Exception ex) when (ex is IOException or InvalidOperationException or Bad
 {
     Console.Error.WriteLine($"TypeNameCheck could not run: {ex.Message}");
     return 2;
+}
+
+// Members that have the name of an inherited framework member (HiddenMembers.cs); true when there are any.
+bool ReportHiddenMembers(bool github)
+{
+    string mauiVersion = Metadata("MauiControlsVersion");
+    string mauiLib = Path.Join(Metadata("NuGetPackageRoot"), "microsoft.maui.controls.core", mauiVersion.ToLowerInvariant(), "lib");
+    string unoVersion = Metadata("UnoWinUIVersion");
+
+    // The base types differ between MAUI's target frameworks and between Uno and WinUI, so compare with each.
+    var maui = new Lazy<List<Framework>>(() => Directory.EnumerateDirectories(mauiLib, "net10.0*")
+        .Select(Path.GetFileName).Order(StringComparer.Ordinal)
+        .Select(tfm => new Framework($"MAUI {tfm}", "Microsoft.Maui.Controls.VisualElement",
+            Package("microsoft.maui.controls.core", mauiVersion, "lib/" + tfm, "Microsoft.Maui.Controls.dll").ToList()))
+        .ToList());
+    var xaml = new Lazy<List<Framework>>(() =>
+    [
+        new("Uno", "Microsoft.UI.Xaml.UIElement", Package("uno.winui", unoVersion, "lib/net10.0", "*.dll").ToList()),
+        // The projection the C# compiler reads on Windows, not the .winmd: it has the C# names of the members.
+        new("WinUI", "Microsoft.UI.Xaml.UIElement",
+            Package("microsoft.windowsappsdk.winui", Metadata("WindowsAppSdkWinUIVersion"), "lib", "Microsoft.WinUI.dll").ToList()),
+    ]);
+
+    using var check = new HiddenMemberCheck();
+    var frameworks = assemblyPaths.Select(HiddenMemberCheck.References).SelectMany(references =>
+            references.Contains("Microsoft.Maui.Controls") ? maui.Value
+            : references.Contains("Uno.UI") || references.Contains("Microsoft.WinUI") ? xaml.Value
+            : [])
+        .Distinct().DefaultIfEmpty().ToList();
+    var found = frameworks.SelectMany(framework => check.Find(assemblyPaths, framework)).ToList();
+    var typeNames = assemblyPaths.SelectMany(PublicTopLevelTypes).Select(t => t.SimpleName).ToHashSet(StringComparer.Ordinal);
+    var unused = check.UnusedExceptions(typeNames).ToList();
+
+    Console.WriteLine($"Compared the members of {check.CheckedTypes} classes with those they inherit from " +
+        $"{string.Join(", ", frameworks.Select(f => f?.Label ?? ".NET"))}.");
+    foreach (var member in found)
+    {
+        Console.Error.WriteLine("  " + member);
+        if (github)
+            Console.Error.WriteLine($"::error title=Member hides a framework member::{member}");
+    }
+    foreach (string exception in unused)
+        Console.Error.WriteLine($"  The exception {exception} in HiddenMembers.cs matches nothing; remove it.");
+    if (found.Count > 0)
+        Console.Error.WriteLine("Rename the KumikoUI member; see CONTRIBUTING.md, \"Public member names\".");
+    return found.Count > 0 || unused.Count > 0;
 }
 
 string Metadata(string key) =>

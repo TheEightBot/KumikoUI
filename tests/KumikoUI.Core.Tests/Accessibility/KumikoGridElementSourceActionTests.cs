@@ -362,6 +362,7 @@ public class KumikoGridElementSourceActionTests
     {
         var grid = new SemanticGrid(rows: 6, width: 600, height: 600);
         var input = grid.Engine.InputController;
+        input.SearchDebounceMs = 0; // no UI thread here for a typing delay to come back to
         input.ShowSearchPanel(grid.Engine.Scroll, grid.Engine.Selection, grid.Engine.Style, grid.Source);
         grid.Draw();
         var search = Popup(grid);

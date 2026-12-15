@@ -308,7 +308,7 @@ public class ScrollBarInputTests
         Finger(g, InputAction.Moved, VBarX, 80, 132);
         Finger(g, InputAction.Released, VBarX, 80, 400);
 
-        Assert.Equal(100, g.Scroll.OffsetY, 1);
+        Assert.Equal(120 - 10, g.Scroll.OffsetY, 1); // less the pan threshold
         Assert.False(g.Input.IsScrollBarExpanded(vertical: true));
     }
 

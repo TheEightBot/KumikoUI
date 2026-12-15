@@ -5,7 +5,7 @@ using KumikoUI.Core.Models;
 
 namespace KumikoUI.Maui.Tests;
 
-/// <summary>The MAUI grid's key surface (#342): <c>KeyBindings</c>, <c>PreviewKeyDown</c> and <c>PreviewKeyDownCommand</c>.</summary>
+/// <summary>The MAUI grid's key surface (#342): <c>KeyBindings</c>, <c>GridKeyDown</c> and <c>GridKeyDownCommand</c>.</summary>
 public class KumikoDataGridKeyBindingsTests
 {
     private sealed record Person(string Name, int Age);
@@ -60,30 +60,30 @@ public class KumikoDataGridKeyBindingsTests
     }
 
     [Fact]
-    public void PreviewKeyDown_ReSurfacesTheControllerEvent_AndCanTakeTheKey()
+    public void GridKeyDown_ReSurfacesTheControllerEvent_AndCanTakeTheKey()
     {
         var grid = Grid();
         grid.Selection.CurrentCell = new CellPosition(1, 0);
         KumikoKey seen = KumikoKey.None;
-        EventHandler<KumikoPreviewKeyEventArgs> handler = (_, e) => { seen = e.Key; e.Handled = true; };
-        grid.PreviewKeyDown += handler;
+        EventHandler<KumikoGridKeyEventArgs> handler = (_, e) => { seen = e.Key; e.Handled = true; };
+        grid.GridKeyDown += handler;
 
         Assert.True(Press(grid, KumikoKey.Down).Handled);
         Assert.Equal(KumikoKey.Down, seen);
         Assert.Equal(new CellPosition(1, 0), grid.Selection.CurrentCell);
 
-        grid.PreviewKeyDown -= handler;
+        grid.GridKeyDown -= handler;
         Press(grid, KumikoKey.Down);
         Assert.Equal(new CellPosition(2, 0), grid.Selection.CurrentCell);
     }
 
     [Fact]
-    public void PreviewKeyDownCommand_RunsWithTheArguments_AndCanTakeTheKey()
+    public void GridKeyDownCommand_RunsWithTheArguments_AndCanTakeTheKey()
     {
         var grid = Grid();
         grid.Selection.CurrentCell = new CellPosition(1, 0);
-        KumikoPreviewKeyEventArgs? args = null;
-        grid.PreviewKeyDownCommand = new RecordingCommand(p => { args = (KumikoPreviewKeyEventArgs)p!; args.Handled = true; });
+        KumikoGridKeyEventArgs? args = null;
+        grid.GridKeyDownCommand = new RecordingCommand(p => { args = (KumikoGridKeyEventArgs)p!; args.Handled = true; });
 
         Press(grid, KumikoKey.Down);
 
@@ -93,20 +93,20 @@ public class KumikoDataGridKeyBindingsTests
     }
 
     [Fact]
-    public void PreviewKeyDownCommand_IsSkippedWhenItCannotExecute_AndWhenCleared()
+    public void GridKeyDownCommand_IsSkippedWhenItCannotExecute_AndWhenCleared()
     {
         var grid = Grid();
         grid.Selection.CurrentCell = new CellPosition(1, 0);
         int runs = 0;
-        grid.PreviewKeyDownCommand = new RecordingCommand(_ => runs++, canExecute: false);
+        grid.GridKeyDownCommand = new RecordingCommand(_ => runs++, canExecute: false);
         Press(grid, KumikoKey.Down);
         Assert.Equal(0, runs);
 
-        grid.PreviewKeyDownCommand = new RecordingCommand(_ => runs++);
+        grid.GridKeyDownCommand = new RecordingCommand(_ => runs++);
         Press(grid, KumikoKey.Down);
         Assert.Equal(1, runs);
 
-        grid.PreviewKeyDownCommand = null;
+        grid.GridKeyDownCommand = null;
         Press(grid, KumikoKey.Down);
         Assert.Equal(1, runs);
     }

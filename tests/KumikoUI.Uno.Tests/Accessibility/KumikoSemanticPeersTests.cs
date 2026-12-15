@@ -283,6 +283,57 @@ public sealed class KumikoSemanticPeersTests : IDisposable
     }
 
     [Fact]
+    public void ARowTheSelectionRuleRejects_HasNoSelectionItemPattern_AndItsBoxIsDisabled()
+    {
+        _grid.Columns.Add(new KumikoColumn { PropertyName = "check", ColumnType = KumikoColumnType.Selection, Width = 40 });
+        _grid.CanSelectItem = item => ((Person)item).City == "Oslo";
+        _ = Children(Root);
+        Draw();
+
+        var accepted = Cell(0, 0).GetParent()!;
+        var rejected = Cell(1, 0).GetParent()!;
+        Assert.NotNull(accepted.GetPattern(PatternInterface.SelectionItem));
+        Assert.True(Cell(0, 4).IsEnabled());
+        Assert.Null(rejected.GetPattern(PatternInterface.SelectionItem));
+        Assert.Null(Cell(1, 0).GetPattern(PatternInterface.SelectionItem));
+        var box = Cell(1, 4);
+        Assert.False(box.IsEnabled());
+        Assert.Null(box.GetPattern(PatternInterface.Invoke));
+        Assert.Throws<ElementNotEnabledException>(() => Pattern<IToggleProvider>(box, PatternInterface.Toggle).Toggle());
+        Assert.True(Cell(1, 0).IsEnabled());
+        Assert.Empty(_grid.Selection.SelectedItems);
+    }
+
+    [Fact]
+    public void AChangeOfTheSelectionRule_IsTold()
+    {
+        bool locked = true;
+        _grid.Columns.Add(new KumikoColumn { PropertyName = "check", ColumnType = KumikoColumnType.Selection, Width = 40 });
+        _grid.CanSelectItem = item => !locked || ((Person)item).City == "Oslo";
+        _ = Children(Root);
+        var row = Cell(1, 0).GetParent()!;
+        var box = Cell(1, 4);
+        Draw();
+        _log.Clear();
+
+        locked = false;
+        _grid.RefreshSelectability();
+        Draw();
+
+        Assert.Contains(_log.Properties, p => p.Peer == box && p.Property == AutomationElementIdentifiers.IsEnabledProperty && Equals(p.New, true));
+        Assert.DoesNotContain(_log.Properties, p => p.Peer == Cell(0, 4));
+        Pattern<ISelectionItemProvider>(row, PatternInterface.SelectionItem).Select();
+        Assert.Same(_people[1], _grid.SelectedItem);
+
+        _grid.CanSelectItem = item => ((Person)item).City == "Oslo";
+        Draw();
+
+        Assert.Null(row.GetPattern(PatternInterface.SelectionItem));
+        Assert.Contains(_log.Properties, p => p.Peer == box && p.Property == AutomationElementIdentifiers.IsEnabledProperty && Equals(p.New, false));
+        Assert.Null(_grid.SelectedItem);
+    }
+
+    [Fact]
     public void ManySelectionChanges_AreOneEvent()
     {
         for (int row = 0; row < 50; row++) _ = Cell(row, 0);

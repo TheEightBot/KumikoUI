@@ -1014,6 +1014,16 @@ KumikoUI.Core.Input.KumikoFullSwipeMode.Both = 3 -> KumikoUI.Core.Input.KumikoFu
 KumikoUI.Core.Input.KumikoFullSwipeMode.Leading = 1 -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoFullSwipeMode.None = 0 -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoFullSwipeMode.Trailing = 2 -> KumikoUI.Core.Input.KumikoFullSwipeMode
+KumikoUI.Core.Input.KumikoGridKeyEventArgs
+KumikoUI.Core.Input.KumikoGridKeyEventArgs.Character.get -> char?
+KumikoUI.Core.Input.KumikoGridKeyEventArgs.Command.get -> KumikoUI.Core.Input.KumikoKeyCommand
+KumikoUI.Core.Input.KumikoGridKeyEventArgs.CurrentCell.get -> KumikoUI.Core.Models.CellPosition
+KumikoUI.Core.Input.KumikoGridKeyEventArgs.Handled.get -> bool
+KumikoUI.Core.Input.KumikoGridKeyEventArgs.Handled.set -> void
+KumikoUI.Core.Input.KumikoGridKeyEventArgs.IsEditing.get -> bool
+KumikoUI.Core.Input.KumikoGridKeyEventArgs.Key.get -> KumikoUI.Core.Input.KumikoKey
+KumikoUI.Core.Input.KumikoGridKeyEventArgs.KumikoGridKeyEventArgs() -> void
+KumikoUI.Core.Input.KumikoGridKeyEventArgs.Modifiers.get -> KumikoUI.Core.Input.InputModifiers
 KumikoUI.Core.Input.KumikoGroupDroppingEventArgs
 KumikoUI.Core.Input.KumikoGroupDroppingEventArgs.Cancel.get -> bool
 KumikoUI.Core.Input.KumikoGroupDroppingEventArgs.Cancel.set -> void
@@ -1096,6 +1106,7 @@ KumikoUI.Core.Input.KumikoInputController.FocusColumnHeader(KumikoUI.Core.Models
 KumikoUI.Core.Input.KumikoInputController.FocusedHeader.get -> KumikoUI.Core.Models.KumikoColumn?
 KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.get -> KumikoUI.Core.Input.KumikoFullSwipeMode
 KumikoUI.Core.Input.KumikoInputController.FullSwipeMode.set -> void
+KumikoUI.Core.Input.KumikoInputController.GridKeyDown -> System.EventHandler<KumikoUI.Core.Input.KumikoGridKeyEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.GroupDropping -> System.EventHandler<KumikoUI.Core.Input.KumikoGroupDroppingEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.HeaderTooltipMode.get -> KumikoUI.Core.Input.KumikoTooltipMode
 KumikoUI.Core.Input.KumikoInputController.HeaderTooltipMode.set -> void
@@ -1122,7 +1133,6 @@ KumikoUI.Core.Input.KumikoInputController.MinZoom.set -> void
 KumikoUI.Core.Input.KumikoInputController.PasteAsync(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 KumikoUI.Core.Input.KumikoInputController.PasteErrorBehavior.get -> KumikoUI.Core.Input.KumikoPasteErrorBehavior
 KumikoUI.Core.Input.KumikoInputController.PasteErrorBehavior.set -> void
-KumikoUI.Core.Input.KumikoInputController.PreviewKeyDown -> System.EventHandler<KumikoUI.Core.Input.KumikoPreviewKeyEventArgs!>?
 KumikoUI.Core.Input.KumikoInputController.PullToRefreshThreshold.get -> float
 KumikoUI.Core.Input.KumikoInputController.PullToRefreshThreshold.set -> void
 KumikoUI.Core.Input.KumikoInputController.Redo(KumikoUI.Core.Models.ScrollState! scroll, KumikoUI.Core.Models.KumikoSelectionModel! selection, KumikoUI.Core.Models.KumikoStyle! style, KumikoUI.Core.Models.KumikoSource! dataSource) -> bool
@@ -1279,16 +1289,6 @@ KumikoUI.Core.Input.KumikoPendingCell.Validation.get -> KumikoUI.Core.Editing.Ce
 KumikoUI.Core.Input.KumikoPendingCell.Value.get -> object?
 KumikoUI.Core.Input.KumikoPendingCell.Value.set -> void
 KumikoUI.Core.Input.KumikoPointerEventArgs.HasCommand.get -> bool
-KumikoUI.Core.Input.KumikoPreviewKeyEventArgs
-KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Character.get -> char?
-KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Command.get -> KumikoUI.Core.Input.KumikoKeyCommand
-KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.CurrentCell.get -> KumikoUI.Core.Models.CellPosition
-KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Handled.get -> bool
-KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Handled.set -> void
-KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.IsEditing.get -> bool
-KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Key.get -> KumikoUI.Core.Input.KumikoKey
-KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.KumikoPreviewKeyEventArgs() -> void
-KumikoUI.Core.Input.KumikoPreviewKeyEventArgs.Modifiers.get -> KumikoUI.Core.Input.InputModifiers
 KumikoUI.Core.Input.KumikoRowResizedEventArgs
 KumikoUI.Core.Input.KumikoRowResizedEventArgs.DataItem.get -> object!
 KumikoUI.Core.Input.KumikoRowResizedEventArgs.KumikoRowResizedEventArgs(int rowIndex, object! dataItem, float oldHeight, float newHeight) -> void

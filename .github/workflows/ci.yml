@@ -210,8 +210,9 @@ jobs:
           --no-restore -c Release
 
       # No public type may share a simple name with another KumikoUI type or a type of MAUI, WinUI/Uno, WPF,
-      # Windows Forms, Avalonia or the community toolkits' grids (eng/TypeNameCheck; see CONTRIBUTING.md).
-      - name: Check public type names — Core + SkiaSharp + Export.Excel + Data
+      # Windows Forms, Avalonia or the community toolkits' grids, and no public member may hide one it inherits
+      # from MAUI, WinUI or Uno (eng/TypeNameCheck; see CONTRIBUTING.md).
+      - name: Check public type and member names — Core + SkiaSharp + Export.Excel + Data
         run: dotnet run --project eng/TypeNameCheck/TypeNameCheck.csproj -c Release
           -- src/KumikoUI.Core/bin/Release/net10.0/KumikoUI.Core.dll
           src/KumikoUI.SkiaSharp/bin/Release/net10.0/KumikoUI.SkiaSharp.dll
@@ -327,7 +328,7 @@ jobs:
         run: dotnet build src/KumikoUI.Maui/KumikoUI.Maui.csproj
           --no-restore -c Release
 
-      - name: Check public type names — Maui
+      - name: Check public type and member names — Maui
         run: dotnet run --project eng/TypeNameCheck/TypeNameCheck.csproj -c Release
           -- src/KumikoUI.Maui/bin/Release/net10.0-windows10.0.19041.0/KumikoUI.Core.dll
           src/KumikoUI.Maui/bin/Release/net10.0-windows10.0.19041.0/KumikoUI.SkiaSharp.dll
@@ -367,7 +368,7 @@ jobs:
         run: dotnet build src/KumikoUI.Uno/KumikoUI.Uno.csproj
           --no-restore -c Release
 
-      - name: Check public type names — Uno
+      - name: Check public type and member names — Uno
         run: dotnet run --project eng/TypeNameCheck/TypeNameCheck.csproj -c Release
           -- src/KumikoUI.Uno/bin/Release/net10.0-desktop/KumikoUI.Core.dll
           src/KumikoUI.Uno/bin/Release/net10.0-desktop/KumikoUI.SkiaSharp.dll
@@ -728,3 +729,38 @@ jobs:
       - name: Publish sample — Uno WebAssembly (trimmed)
         run: dotnet publish samples/SampleApp.Uno/SampleApp.Uno.csproj -f net10.0-browserwasm -c Release
           -p:PublishTrimmed=true -p:TrimMode=full
+
+  # ─── One result for all jobs above ───
+  # Branch protection requires this check. The matrix jobs (test-core-os, aot-smoke) cannot be required by name:
+  # when a documentation-only change skips them, GitHub never reports the per-OS names. A skipped job counts as
+  # passed here; a job that failed or was canceled does not. Add every new job to `needs`.
+  ci-result:
+    name: All CI jobs passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs:
+      - changes
+      - docs-only
+      - docs-snippets
+      - docs-identifiers
+      - experimental-api
+      - build-core
+      - build-maui
+      - build-uno
+      - test-core-os
+      - build-apple-maui
+      - build-apple-uno
+      - build-samples-android
+      - aot-smoke
+      - aot-maui-apple
+      - aot-maui-windows
+      - build-sample-wasm
+      - publish-sample-wasm-trimmed
+    steps:
+      - name: Check the result of every job
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.value.result)  \(.key)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' > /dev/null

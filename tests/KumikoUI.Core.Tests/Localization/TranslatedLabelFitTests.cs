@@ -91,6 +91,9 @@ public sealed class TranslatedLabelFitTests : IDisposable
             Scroll = new ScrollState { ViewportWidth = width, ViewportHeight = Height };
             Selection = new KumikoSelectionModel(Source);
             Input.EditSession = Edit;
+            // No typing delay: there is no UI thread here for it to come back to
+            Input.SearchDebounceMs = 0;
+            Input.FilterRowDelay = TimeSpan.Zero;
             Edit.Style = Style;
             Renderer.InputController = Input;
             Context = new TextFitContext(width);

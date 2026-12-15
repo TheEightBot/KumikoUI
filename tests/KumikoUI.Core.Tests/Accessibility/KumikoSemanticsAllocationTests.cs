@@ -44,13 +44,18 @@ public class KumikoSemanticsAllocationTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void ReadingTheWholeRealizedTree_WhileScrolling_AllocatesNothing(bool grouped)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void ReadingTheWholeRealizedTree_WhileScrolling_AllocatesNothing(bool grouped, bool rule)
     {
         var grid = new SemanticGrid(rows: 500, g =>
         {
             if (grouped) g.Source.AddGroupDescription(new GroupDescription("City"));
+            if (!rule) return;
+            g.AddColumn(new KumikoColumn { PropertyName = "check", ColumnType = KumikoColumnType.Selection, Width = 40 });
+            g.Engine.Selection.CanSelectItem = static item => ((SemanticGrid.Person)item).Age != 22;
+            g.Engine.Selection.Select(g.People[0]);
         });
         grid.Engine.Selection.SetCurrentCell(3, 1);
         grid.Listen();

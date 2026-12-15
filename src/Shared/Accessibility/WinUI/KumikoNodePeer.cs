@@ -348,11 +348,12 @@ internal sealed partial class KumikoNodePeer : AutomationPeer, IInvokeProvider, 
     /// <summary>What a client was last told.</summary>
     private readonly record struct Told(
         string Name, string Help, string Status, string Value, bool ReadOnly, bool Selected, double Range,
-        ToggleState Toggle, ExpandCollapseState Expansion);
+        ToggleState Toggle, ExpandCollapseState Expansion, bool Enabled);
 
     private Told Describe(in KumikoSemanticNode node) => new(
         NameOf(node), node.Description ?? string.Empty, ItemStatusOf(node), node.Value ?? string.Empty,
-        IsReadOnly(node), IsSelected(node) && Has(node, KumikoSemanticStates.Selectable), node.Range.Value, ToggleOf(node), ExpansionOf(node));
+        IsReadOnly(node), IsSelected(node) && Has(node, KumikoSemanticStates.Selectable), node.Range.Value, ToggleOf(node), ExpansionOf(node),
+        !Has(node, KumikoSemanticStates.Disabled));
 
     /// <summary>Raises an event for every property that differs from what clients were told. True when its selection changed.</summary>
     internal bool RaiseChanges()
@@ -365,6 +366,7 @@ internal sealed partial class KumikoNodePeer : AutomationPeer, IInvokeProvider, 
         if (was.Name != now.Name) RaisePropertyChangedEvent(AutomationElementIdentifiers.NameProperty, was.Name, now.Name);
         if (was.Help != now.Help) RaisePropertyChangedEvent(AutomationElementIdentifiers.HelpTextProperty, was.Help, now.Help);
         if (was.Status != now.Status) RaisePropertyChangedEvent(AutomationElementIdentifiers.ItemStatusProperty, was.Status, now.Status);
+        if (was.Enabled != now.Enabled) RaisePropertyChangedEvent(AutomationElementIdentifiers.IsEnabledProperty, was.Enabled, now.Enabled);
         if (was.Value != now.Value && Supports(node, PatternInterface.Value))
             RaisePropertyChangedEvent(ValuePatternIdentifiers.ValueProperty, was.Value, now.Value);
         if (was.ReadOnly != now.ReadOnly && Supports(node, PatternInterface.Value))

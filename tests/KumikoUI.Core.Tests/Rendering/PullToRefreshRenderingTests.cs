@@ -29,8 +29,8 @@ public class PullToRefreshRenderingTests
     private static void PullBy(InputGrid g, float distance, float startY = 100)
     {
         Touch(g, InputAction.Pressed, 150, startY);
-        Touch(g, InputAction.Moved, 150, startY + 11); // the pan threshold
-        Touch(g, InputAction.Moved, 150, startY + 11 + distance / PullToRefreshState.Resistance);
+        Touch(g, InputAction.Moved, 150, startY + 10.001f); // just past the pan threshold, which is all a pan loses
+        Touch(g, InputAction.Moved, 150, startY + 10.001f + distance / PullToRefreshState.Resistance);
     }
 
     private static void Touch(InputGrid g, InputAction action, float x, float y) =>

@@ -106,7 +106,7 @@ public sealed partial class KumikoGridElementSource
         {
             if (Selection.HasCheckAll)
             {
-                states |= DrawnSemanticItem.CheckState(Selection.CheckAllState);
+                states |= DrawnSemanticItem.CheckState(Selection.KnownCheckAllState);
                 actions |= KumikoSemanticActions.Activate | KumikoSemanticActions.Toggle;
             }
         }
@@ -276,11 +276,18 @@ public sealed partial class KumikoGridElementSource
         var actions = KumikoSemanticActions.Focus | KumikoSemanticActions.ScrollIntoView;
         if (Selection.Mode != KumikoSelectionMode.None)
         {
-            bool selected = Selection.IsRowSelected(row);
-            states |= KumikoSemanticStates.Selectable | (selected ? KumikoSemanticStates.Selected : KumikoSemanticStates.None);
-            actions |= KumikoSemanticActions.Select |
-                       (selected ? KumikoSemanticActions.RemoveFromSelection
-                           : IsMultiSelect ? KumikoSemanticActions.AddToSelection : KumikoSemanticActions.None);
+            // A selected row that the rule rejects by now stays selected until RefreshSelectability: it can only be taken out
+            if (Selection.IsRowSelected(row))
+            {
+                states |= KumikoSemanticStates.Selectable | KumikoSemanticStates.Selected;
+                actions |= KumikoSemanticActions.RemoveFromSelection;
+            }
+            if (Selection.IsSelectableRow(row))
+            {
+                states |= KumikoSemanticStates.Selectable;
+                actions |= KumikoSemanticActions.Select;
+                if (IsMultiSelect && (states & KumikoSemanticStates.Selected) == 0) actions |= KumikoSemanticActions.AddToSelection;
+            }
         }
         if (KumikoInputController.CanMoveRow(Source, Style, row, -1)) actions |= KumikoSemanticActions.MoveBackward;
         if (KumikoInputController.CanMoveRow(Source, Style, row, 1)) actions |= KumikoSemanticActions.MoveForward;
@@ -408,7 +415,7 @@ public sealed partial class KumikoGridElementSource
         var position = new CellPosition(row, index);
         var states = KumikoSemanticStates.Focusable;
         var actions = KumikoSemanticActions.Focus | KumikoSemanticActions.ScrollIntoView;
-        if (!selectionColumn || Selection.Mode != KumikoSelectionMode.None) actions |= KumikoSemanticActions.Activate;
+        if (!selectionColumn) actions |= KumikoSemanticActions.Activate;
         if (column.Pane != ColumnFreezeMode.None || Source.IsFixedRow(row)) states |= KumikoSemanticStates.Frozen;
         if (Selection.SelectsCells ? Selection.IsCellSelected(row, index) : Selection.IsRowSelected(row)) states |= KumikoSemanticStates.Selected;
         int level = 0;
@@ -425,8 +432,14 @@ public sealed partial class KumikoGridElementSource
         if (selectionColumn)
         {
             name = Strings.SelectRow;
-            states |= DrawnSemanticItem.CheckState(Selection.IsRowSelected(row));
-            if (Selection.Mode != KumikoSelectionMode.None) actions |= KumikoSemanticActions.Toggle;
+            bool selected = Selection.IsRowSelected(row);
+            states |= DrawnSemanticItem.CheckState(selected);
+            if (Selection.Mode != KumikoSelectionMode.None)
+            {
+                // The box is drawn disabled on a row that cannot be selected
+                if (selected || Selection.IsSelectableRow(row)) actions |= KumikoSemanticActions.Activate | KumikoSemanticActions.Toggle;
+                else states |= KumikoSemanticStates.Disabled;
+            }
         }
         else
         {
