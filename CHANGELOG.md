@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A touch or pen pan scrolls by the finger's travel less the 10 px threshold, as native scrolling does. It dropped all the movement up to its first move event past the threshold, so on a slow device or in a fast flick the rows lagged the finger. The fling velocity is unchanged.
 - A finger or pen drag on the filter popup's value list, a combo box drop-down, the scroll picker or the date picker's year list follows the pointer 1:1 less its threshold. It jumped by the threshold (6 px, 4 px for the year list) when it started to scroll. The threshold, taps and the rule that a drag selects nothing are unchanged.
 - MAUI and Uno: a finger held on a column header that can be reordered and lifted again in place raises `ContextMenuRequested` (`KumikoContextTrigger.LongPress`), as 1.0.0 meant it to. The hosts canceled the press at the end of every long press that dragged nothing, so the release that asks for the header's menu never reached the grid (#288).
+- MAUI on Android: text typed with a keyboard that the user switches to during an edit reaches the cell. Android asks for several input connections while the keyboard changes, and the new input method can get one that is not the last; the grid ignored every connection but the last one, so the new keyboard's text was lost. Each connection now works until Android closes it (#41).
 
 ## [1.0.1] - 2026-12-14
 

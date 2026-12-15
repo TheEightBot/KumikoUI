@@ -52,12 +52,19 @@ public partial class KumikoDataGrid
     internal bool IsAndroidTextInputActive => _androidImeRequested;
 
     /// <summary>
-    /// Whether <paramref name="connection"/> is the input method's live connection and its text surface is still
-    /// the open one (an edit that just ended leaves a stale one until the keyboard catches up).
+    /// Whether the text surface of <paramref name="connection"/>, which Android has not closed, is still the open one (an
+    /// edit that just ended leaves a stale one until the keyboard catches up). The connection that calls is the live one:
+    /// while the user switches keyboards Android asks for several, and the input method may get any of them.
     /// </summary>
-    internal bool IsCurrentAndroidConnection(KumikoInputConnection connection) =>
-        ReferenceEquals(connection, _androidConnection) &&
-        ReferenceEquals(_androidTextInput.Session, _inputController.ActiveTextInput);
+    internal bool IsCurrentAndroidConnection(KumikoInputConnection connection)
+    {
+        if (_androidConnection == null || !ReferenceEquals(_androidTextInput.Session, _inputController.ActiveTextInput)) return false;
+        _androidConnection = connection;
+        return true;
+    }
+
+    /// <summary>Whether <paramref name="connection"/> is the one that was used or created last.</summary>
+    internal bool IsLastAndroidConnection(KumikoInputConnection connection) => ReferenceEquals(connection, _androidConnection);
 
     /// <summary>The open text surface for a key, rebinding first when an edit began or ended since the last update.</summary>
     private ITextInputSession? SyncAndroidSessionForKeys()
