@@ -37,6 +37,29 @@ public class TouchColumnReorderTests
         Assert.Equal(-1, g.Input.DragColumnIndex);
     }
 
+    [Theory]
+    [InlineData(0, 126, false)]  // Age starts at the frozen pane; released 6 from its left edge
+    [InlineData(0, 126, true)]
+    [InlineData(30, 126, false)] // Age lies 30 under the frozen pane, as a phone shows it; released 6 right of the pane
+    [InlineData(30, 126, true)]
+    [InlineData(30, 100, false)] // released over the frozen pane: the near end of the column's own pane
+    public void TouchDrag_ToTheLeftEdgeOfAColumn_BesideTheFrozenPane_DropsBeforeIt(float scroll, float dropX, bool held)
+    {
+        var g = new InputGrid(configure: x => x.Name.IsFrozen = true); // frozen 0..120, then Age 80 and City 100
+        g.Scroll.OffsetX = scroll;
+        g.Render();
+        g.Input.ColumnReordered += (_, e) => g.Source.ReorderColumn(e.OldIndex, e.NewIndex);
+
+        float x = 230 - scroll; // on City
+        g.Pointer(InputAction.Pressed, x, InputGrid.HeaderY, deviceType: Touch);
+        if (held) g.Pointer(InputAction.LongPress, x, InputGrid.HeaderY, deviceType: Touch);
+        for (int step = 1; step <= 16; step++)
+            g.Pointer(InputAction.Moved, x + (dropX - x) * step / 16, InputGrid.HeaderY, timestampMs: step * 25, deviceType: Touch);
+        g.Pointer(InputAction.Released, dropX, InputGrid.HeaderY, timestampMs: 425, deviceType: Touch);
+
+        Assert.Equal(["Name", "City", "Age", "Dept", "Score"], g.Source.Columns.Select(c => c.Header));
+    }
+
     [Fact]
     public void TouchDrag_WithJitterBeforeTheMove_StillStartsAColumnDrag()
     {

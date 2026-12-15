@@ -1,0 +1,94 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		A00000000000000000000001 /* Driver.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Driver.m; sourceTree = "<group>"; };
+		A00000000000000000000002 /* KumikoDriver.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KumikoDriver.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000003 /* Driver.m in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000001 /* Driver.m */; };
+		A00000000000000000000004 = {
+			isa = PBXGroup;
+			children = (A00000000000000000000005, A00000000000000000000006);
+			sourceTree = "<group>";
+		};
+		A00000000000000000000005 /* Tests */ = {
+			isa = PBXGroup;
+			children = (A00000000000000000000001 /* Driver.m */);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000006 /* Products */ = {
+			isa = PBXGroup;
+			children = (A00000000000000000000002 /* KumikoDriver.xctest */);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (A00000000000000000000003 /* Driver.m in Sources */);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000008 /* KumikoDriver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000009;
+			buildPhases = (A00000000000000000000007 /* Sources */);
+			buildRules = ();
+			dependencies = ();
+			name = KumikoDriver;
+			productName = KumikoDriver;
+			productReference = A00000000000000000000002 /* KumikoDriver.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A00000000000000000000009 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A0000000000000000000000A /* Debug */);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A0000000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kumikoui.devicetests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A0000000000000000000000B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {LastUpgradeCheck = 2700; };
+			buildConfigurationList = A0000000000000000000000C;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = A00000000000000000000004;
+			productRefGroup = A00000000000000000000006 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A00000000000000000000008 /* KumikoDriver */);
+		};
+		A0000000000000000000000C = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A0000000000000000000000D /* Debug */);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A0000000000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {ONLY_ACTIVE_ARCH = YES; };
+			name = Debug;
+		};
+	};
+	rootObject = A0000000000000000000000B /* Project object */;
+}

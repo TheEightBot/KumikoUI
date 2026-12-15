@@ -17,6 +17,10 @@ The one skip on the iPad is "a grid follows the app's light/dark theme": DevFlow
 and the running app does not follow it (known, see the README). Mac Catalyst screenshots have the lower half black (a
 DevFlow capture issue, also in the README).
 
+Since 1.1, what the suite cannot do (pinches, text input, the accessibility tree, screen readers and more) runs unattended
+from [eng/device-tests](../eng/device-tests/README.md), which also runs this suite. Render modes and frame times are still
+checked by hand.
+
 ## What the suite checks (all targets)
 
 Navigation to every page; sorting; selection; text, numeric and date editing with commit; check box toggle; column

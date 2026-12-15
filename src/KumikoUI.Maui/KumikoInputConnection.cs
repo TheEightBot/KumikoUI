@@ -22,6 +22,7 @@ internal sealed class KumikoInputConnection : BaseInputConnection
     private readonly AndroidTextInputMapper _mapper;
     private readonly ITextInputSession? _session;
     private int _batchDepth;
+    private bool _isClosed;
 
     public KumikoInputConnection(Android.Views.View view, KumikoDataGrid owner, AndroidTextInputMapper mapper)
         : base(view, true)
@@ -35,7 +36,16 @@ internal sealed class KumikoInputConnection : BaseInputConnection
     public int ExtractedTextToken { get; private set; } = -1;
 
     /// <summary>Whether this connection still edits the grid's current text surface.</summary>
-    private bool IsCurrent => ReferenceEquals(_mapper.Session, _session) && _owner.IsCurrentAndroidConnection(this);
+    private bool IsCurrent => !_isClosed && ReferenceEquals(_mapper.Session, _session) && _owner.IsCurrentAndroidConnection(this);
+
+    /// <inheritdoc/>
+    public override void CloseConnection()
+    {
+        // One that Android created and never used must not end the composition of the one in use
+        if (_owner.IsLastAndroidConnection(this)) FinishComposingText();
+        _isClosed = true;
+        base.CloseConnection();
+    }
 
     private bool Done()
     {

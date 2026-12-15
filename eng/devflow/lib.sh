@@ -22,11 +22,14 @@ dfm() {
 }
 
 free_lease() {
-	local body='"leaseId":"eng-devflow-verify","holderKind":"cli","label":"eng/devflow verify.sh"'
-	curl -s -X POST "http://127.0.0.1:$AGENT_PORT/api/v1/agent/lease" -H 'content-type: application/json' \
-		-d "{\"action\":\"claim\",\"force\":true,$body}" >/dev/null
-	curl -s -X POST "http://127.0.0.1:$AGENT_PORT/api/v1/agent/lease" -H 'content-type: application/json' \
-		-d "{\"action\":\"release\",$body}" >/dev/null
+	lease claim
+	lease release
+}
+
+# lease claim|release: under this suite's own id.
+lease() {
+	curl -s --max-time 30 -X POST "http://127.0.0.1:$AGENT_PORT/api/v1/agent/lease" -H 'content-type: application/json' \
+		-d "{\"action\":\"$1\",\"force\":true,\"leaseId\":\"eng-devflow-verify\",\"holderKind\":\"cli\",\"label\":\"eng/devflow verify.sh\"}" >/dev/null
 }
 
 # ext <tool> [json]: call a read-only (GET) tool of the sample extension and print its JSON.
@@ -115,9 +118,9 @@ tap_at() {
 	dfm ui tap "$(surface_id)" --x "$1" --y "$2" >/dev/null
 }
 
-# double_tap_at <x> <y>: double-tap the grid at a point: two taps from one batch process, 30 ms apart.
-# (DevFlow's own "ui gesture doubletap" did not register on the canvas on Mac Catalyst, and two separate CLI
-# processes are too far apart to count as a double tap.)
+# double_tap_at <x> <y>: double-tap the grid at a point: two taps in one request, which the agent sends right after each
+# other. (DevFlow's own "ui gesture doubletap" did not register on the canvas on Mac Catalyst. The CLI sends a request
+# per tap, also in its batch mode, and on a busy Mac they are further apart than the 400 ms of a double tap.)
 double_tap_at() {
 	if [ "${PLATFORM:-}" = android ]; then
 		local px
@@ -125,11 +128,12 @@ double_tap_at() {
 		adb -s "$ANDROID_SERIAL_ARG" shell "input tap $px; input tap $px"
 		return
 	fi
-	local id
-	id=$(surface_id)
-	free_lease
-	printf 'MAUI tap %s --x %s --y %s\nMAUI tap %s --x %s --y %s\n' "$id" "$1" "$2" "$id" "$1" "$2" \
-		| "$MAUI" devflow batch --delay 30 --agent-port "$AGENT_PORT" >/dev/null
+	local tap
+	tap="{\"action\":\"tap\",\"elementId\":\"$(surface_id)\",\"x\":$1,\"y\":$2}"
+	lease claim
+	curl -s --max-time 30 -X POST "http://127.0.0.1:$AGENT_PORT/api/v1/ui/actions/batch" -H 'content-type: application/json' \
+		-H 'X-DevFlow-Lease: eng-devflow-verify' -d "{\"actions\":[$tap,$tap]}" | jq -r 'select(.success != true)' >&2
+	lease release
 }
 
 # drag <x> <y> <to-x> <to-y> [hold-ms]: press at a grid point, move, release (a real touch drag).

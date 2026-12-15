@@ -36,7 +36,7 @@ internal sealed partial class KumikoControlHost
         if (action == InputAction.Pressed && input.IsFirstPress(e.Id, deviceType, nowMs))
             _owner.OnPointerPressed(x, y);
         else if (action == InputAction.Released && input.Count == 1 && input.IsDown(e.Id))
-            _owner.OnPointerReleased();
+            _owner.OnPointerReleased(x, y);
 
         e.Handled = input.Dispatch(new KumikoPointerEventArgs
         {
@@ -59,6 +59,7 @@ internal sealed partial class KumikoControlHost
     private const float PinchNotchScale = 1.1f; // the recognizer's default zoom of one wheel notch
 
     private UIPinchGestureRecognizer? _nativePinchGesture;
+    private float _nativePinchScale = 1f; // the recognizer's scale at the last step
 
     /// <summary>
     /// Listens for a trackpad pinch (Mac Catalyst, an iPad with a trackpad), which UIKit reports to no touch handler.
@@ -86,9 +87,11 @@ internal sealed partial class KumikoControlHost
     private void HandleNativePinch(UIPinchGestureRecognizer recognizer)
     {
         if (recognizer.State is not (UIGestureRecognizerState.Began or UIGestureRecognizerState.Changed)) return;
-        float scale = (float)recognizer.Scale;
-        recognizer.Scale = 1; // steps, not the cumulative scale
-        if (!(scale > 0) || scale == 1f) return;
+        // A step from the last scale: UIKit counts from the start of a trackpad pinch, whatever Scale is set to meanwhile
+        if (recognizer.State == UIGestureRecognizerState.Began) _nativePinchScale = 1f;
+        float total = (float)recognizer.Scale, scale = total / _nativePinchScale;
+        if (!(total > 0) || scale == 1f) return;
+        _nativePinchScale = total;
 
         var location = recognizer.LocationInView(recognizer.View);
         DispatchScroll((float)location.X, (float)location.Y, 0, MathF.Log(scale) / MathF.Log(PinchNotchScale),

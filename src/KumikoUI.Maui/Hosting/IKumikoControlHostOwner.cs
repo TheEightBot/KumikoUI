@@ -35,7 +35,9 @@ internal interface IKumikoControlHostOwner
     void OnPointerPressed(float x, float y);
 
     /// <summary>The pressed pointer was released, before the release reaches the engine.</summary>
-    void OnPointerReleased();
+    /// <param name="x">The release position's x, in logical units.</param>
+    /// <param name="y">The release position's y, in logical units.</param>
+    void OnPointerReleased(float x, float y);
 
     /// <summary>The engine asked for keyboard focus (a drawn text box took focus).</summary>
     void FocusKeyboardInput();

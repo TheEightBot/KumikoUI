@@ -159,7 +159,7 @@ internal sealed partial class KumikoControlHost
             _owner.OnPointerPressed(x, y); // the owner's keyboard focus (desktop) or hardware-keyboard focus (Android)
         }
         else if (e.ActionType == SKTouchAction.Released)
-            _owner.OnPointerReleased(); // Android: a tap during an edit brings back a dismissed soft keyboard
+            _owner.OnPointerReleased(x, y); // iOS: a tap takes a hardware keyboard; Android: it brings back a dismissed soft keyboard
 
         // Detect double-tap — store on Pressed so Released also gets ClickCount=2
         int clickCount = 1;
@@ -328,6 +328,8 @@ internal sealed partial class KumikoControlHost
     private void HandleNativeSecondaryClick(UITapGestureRecognizer recognizer)
     {
         if (recognizer.State != UIGestureRecognizerState.Ended || !_engine.IsEnabled) return;
+        // UIKit asks for the button of a pointer only: every tap of a finger gets here too, and is no secondary click
+        if ((recognizer.ButtonMask & UIEventButtonMask.Secondary) == 0) return;
 
         var location = recognizer.LocationInView(recognizer.View);
         var modifiers = ToInputModifiers(recognizer.ModifierFlags);

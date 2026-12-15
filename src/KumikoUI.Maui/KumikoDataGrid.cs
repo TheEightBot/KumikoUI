@@ -1008,8 +1008,8 @@ public partial class KumikoDataGrid : ContentView
 #elif MACCATALYST || IOS
         if (_useNativeKeyInput && _nativeKeyInput != null)
         {
-            SyncNativeTextInput();
-            _nativeKeyInput.ResignFirstResponder();
+            SyncNativeTextInput(); // the software keyboard closes, as the responder has none without an editor
+            if (!KeepsKeyboardAfterEdit) _nativeKeyInput.ResignFirstResponder();
         }
 #endif
     }
