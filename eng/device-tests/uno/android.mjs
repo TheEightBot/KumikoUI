@@ -73,7 +73,8 @@ class Android {
     if (!this.adbPath) throw new Unavailable(`adb was not found in ${this.sdk}: set ANDROID_HOME`);
     await this.startEmulator();
     const apk = this.apk();
-    if (apk && process.env.DT_BUILD === '1') {
+    // The last build, also without --build: what is installed may be another checkout's build of the same package
+    if (apk) {
       await this.adb(['install', '-r', '-t', apk], { timeout: 300_000 })
         .catch(async () => { await this.adb(['uninstall', PACKAGE]).catch(() => {}); await this.adb(['install', '-t', apk], { timeout: 300_000 }); });
     }
