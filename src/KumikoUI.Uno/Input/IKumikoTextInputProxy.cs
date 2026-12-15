@@ -47,4 +47,10 @@ internal interface IKumikoTextInputTarget
 
     /// <summary>Sends a key to Core and returns whether Core handled it (<see cref="KumikoKeyEventArgs.Handled"/>).</summary>
     bool HandleKey(KumikoKeyEventArgs e);
+
+    /// <summary>
+    /// Runs <paramref name="action"/> once the platform event in progress is done (the UI thread's queue), in the order
+    /// posted.
+    /// </summary>
+    void Post(Action action);
 }

@@ -40,6 +40,21 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
 
     public bool IsChangingText { get; private set; }
 
+    // What Uno's text box still displays while it raises TextChanging: the text from before the change.
+    private string _displayed = string.Empty;
+    private int _pendingCaret;
+
+    /// <summary>
+    /// The host hides the soft keyboard. On iOS the text box then resigns first responder, and UIKit hands it its text
+    /// again: Uno processes it at once and selects the caret it was given, in the text it displays. While the text box
+    /// is still raising its own change that text is the old one, and a caret past its end throws (as Uno 7.0.65 does).
+    /// </summary>
+    public void HideSoftKeyboard()
+    {
+        if (IsChangingText && _pendingCaret > _displayed.Length)
+            throw new ArgumentOutOfRangeException("startIndex", "Uno selected past the end of the text it still displays.");
+    }
+
     public void SetTextAndSelection(string text, int selectionStart, int selectionLength)
     {
         // Uno's TextBox.Select throws for a selection past the end of the text it still displays (#67)
@@ -68,6 +83,7 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
     /// <summary>Replaces <paramref name="length"/> units at <paramref name="start"/> and puts the caret after it.</summary>
     public void Replace(int start, int length, string text)
     {
+        string oldText = Text;
         Text = Text.Remove(start, length).Insert(start, text);
         if (!RaisesChangesLikeUno)
         {
@@ -77,7 +93,9 @@ internal sealed class FakeTextInputProxy : IKumikoTextInputProxy
             return;
         }
 
-        // Uno raises TextChanging before it moves the caret
+        // Uno raises TextChanging before it moves the caret, and displays the old text meanwhile
+        _displayed = oldText;
+        _pendingCaret = start + text.Length;
         IsChangingText = true;
         try
         {
@@ -183,6 +201,11 @@ internal sealed class TextBoxTarget : IKumikoTextInputTarget
         e.Handled = box.OnKeyDown(e);
         return e.Handled;
     }
+
+    public Queue<Action> Posted { get; } = new();
+    public void Post(Action action) => Posted.Enqueue(action);
+    /// <summary>The platform event is done: what the adapter posted runs.</summary>
+    public void RunPosted() { while (Posted.Count > 0) Posted.Dequeue()(); }
 }
 
 /// <summary>
@@ -233,6 +256,11 @@ internal sealed class CoreGridTarget : IKumikoTextInputTarget
         Input.HandleKey(e, Scroll, Selection, Style, Source);
         return e.Handled;
     }
+
+    public Queue<Action> Posted { get; } = new();
+    public void Post(Action action) => Posted.Enqueue(action);
+    /// <summary>The platform event is done: what the adapter posted runs.</summary>
+    public void RunPosted() { while (Posted.Count > 0) Posted.Dequeue()(); }
 
     public void Select(int row, int column) => Selection.CurrentCell = new CellPosition(row, column);
 }
