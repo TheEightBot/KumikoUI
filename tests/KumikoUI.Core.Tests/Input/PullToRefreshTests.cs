@@ -14,7 +14,7 @@ public class PullToRefreshTests
     private const float StartY = 60f;
 
     // The pan starts once the finger moved past the pan threshold (10 px), and that first stretch never scrolls or pulls.
-    private const float PanStart = 11f;
+    private const float PanStart = 10.001f; // just past the pan threshold, which is all a pan loses
 
     private long _clock = 1;
 
