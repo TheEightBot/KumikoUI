@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
 using SampleApp.Shared;
+using GroupDescription = KumikoUI.Core.Models.GroupDescription; // Windows has one in System.ComponentModel too
 
 namespace SampleApp.Maui;
 
