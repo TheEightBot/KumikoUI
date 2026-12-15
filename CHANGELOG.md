@@ -80,6 +80,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Grouping by a column from the column menu, and removing, moving or adding a level with the grouping panel's chips, are announced to screen readers (`KumikoStrings.AnnounceGroupedBy` and `AnnounceGroupRemoved`), also the chip's remove button that 1.0.0 had (#347). `AnnounceChanges` set to false turns it off with the other announcements.
 
 ### Fixed
+- A touch or pen pan scrolls by the finger's travel less the 10 px threshold, as native scrolling does. It dropped all the movement up to its first move event past the threshold, so on a slow device or in a fast flick the rows lagged the finger. The fling velocity is unchanged. 1.0.0 has the same defect. `KumikoGestureRecognizer` likewise follows its `PanStarted` with a `Pan` by the distance moved past `PanSlop` (#448).
 - Image export draws with the grid's custom cell, header, group header, summary and empty view renderers, its empty view text and its header settings (the new `KumikoImageExportOptions.Renderer`, which the grids fill in), and starts no load of a source that loads rows as they come into view.
 - Uno: a property that overrides the style (`RowHeight`, `HeaderHeight`, `RowHeightMode`, `MinRowHeight`, `MaxRowHeight`, `CellVerticalPadding`, `RowHeightResolver`, the scroll bar visibilities) wins over `GridStyle` and `Theme` also when it is set to its default value, as on MAUI.
 - Uno: the grid element of the accessibility tree has the empty view's text as its description, as on MAUI.

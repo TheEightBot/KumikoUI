@@ -172,6 +172,9 @@ public sealed class KumikoGestureRecognizer
             _lastFocalX = e.X;
             _lastFocalY = e.Y;
             Raise(KumikoGestureKind.PanStarted, e.X, e.Y, 0, 0, 1f, e.TimestampMs);
+            // Only the slop is lost, however far past it the first move is; the catch-up is no sample of the speed
+            float kept = 1f - PanSlop / MathF.Sqrt(mx * mx + my * my);
+            if (kept > 0 && _panning) Raise(KumikoGestureKind.Pan, e.X, e.Y, mx * kept, my * kept, 1f, e.TimestampMs);
             return true;
         }
 

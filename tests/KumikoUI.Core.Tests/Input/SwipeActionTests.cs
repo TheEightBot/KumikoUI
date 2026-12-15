@@ -176,7 +176,7 @@ public class SwipeActionTests
         s.Lift(2, -60);
 
         Assert.Equal(SwipePhase.None, s.Swipe.Phase);
-        Assert.Equal(40, s.Grid.Scroll.OffsetX, 0.01f); // from the move that passed the 10 px threshold
+        Assert.Equal(60 - 10, s.Grid.Scroll.OffsetX, 0.01f); // the travel less the 10 px threshold
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public class SwipeActionTests
         s.Lift(2, 60); // toward the end edge: leading, which has no items
 
         Assert.Equal(SwipePhase.None, s.Swipe.Phase);
-        Assert.Equal(60, s.Grid.Scroll.OffsetX, 0.01f);
+        Assert.Equal(100 - (60 - 10), s.Grid.Scroll.OffsetX, 0.01f); // back by the travel less the threshold
     }
 
     [Fact]

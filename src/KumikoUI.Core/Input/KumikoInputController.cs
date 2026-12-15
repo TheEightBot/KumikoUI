@@ -961,6 +961,7 @@ public sealed partial class KumikoInputController
         float dx = _lastPanX - e.X;
         float dy = _lastPanY - e.Y;
 
+        bool panStarts = false;
         if (!_isPanning && !_isDraggingColumn && !_isDraggingRow)
         {
             float distance = MathF.Sqrt(dx * dx + dy * dy);
@@ -1002,10 +1003,12 @@ public sealed partial class KumikoInputController
             {
                 _isPanning = true;
                 BeginPullGesture(e, scroll, style); // KumikoInputController.PullToRefresh.cs
-                // Reset last-pan to current position to avoid a big jump
-                // on the first frame of panning
-                _lastPanX = e.X;
-                _lastPanY = e.Y;
+                // As native scrolling does, only the threshold is lost: the content follows the finger from the press
+                // point moved the threshold toward it. A slow device or a fast flick reports its first move far past it.
+                float kept = PanThreshold / distance;
+                _lastPanX -= dx * kept;
+                _lastPanY -= dy * kept;
+                panStarts = true;
             }
         }
 
@@ -1014,7 +1017,9 @@ public sealed partial class KumikoInputController
             float panDx = _lastPanX - e.X;
             float panDy = _lastPanY - e.Y;
             ApplyPullToRefresh(ref panDx, ref panDy, scroll); // a pull at the top takes the downward movement
-            _inertialScroller.TrackVelocity(panDx, panDy, e.TimestampMs);
+            // The catch-up of the start is no sample of the finger's speed: the fling is as it was
+            if (panStarts) _inertialScroller.TrackVelocity(0, 0, e.TimestampMs);
+            else _inertialScroller.TrackVelocity(panDx, panDy, e.TimestampMs);
             scroll.ScrollBy(panDx, panDy);
             _lastPanX = e.X;
             _lastPanY = e.Y;
