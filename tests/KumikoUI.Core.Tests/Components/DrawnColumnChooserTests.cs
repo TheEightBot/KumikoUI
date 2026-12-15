@@ -152,6 +152,27 @@ public class DrawnColumnChooserTests
     }
 
     [Fact]
+    public void APan_Follows1To1_LessTheThreshold_WithoutAJump()
+    {
+        var f = new Fixture(x =>
+        {
+            for (int i = 0; i < 20; i++) x.Source.SetColumns(x.Source.Columns.Append(new KumikoColumn { Header = $"Extra {i}" }));
+        });
+        var row = f.Entry(3);
+        float y = row.Y + row.Height / 2;
+
+        f.Chooser.Down(150, y);
+        f.Chooser.Move(150, y - 5); // within the 6 px threshold
+        Assert.Equal(0, f.Chooser.ListScrollOffset);
+        f.Chooser.Move(150, y - 50);
+        Assert.Equal(50 - 6, f.Chooser.ListScrollOffset);
+        f.Chooser.Move(150, y - 70);
+        Assert.Equal(70 - 6, f.Chooser.ListScrollOffset);
+        f.Chooser.Up(150, y - 70);
+        Assert.All(f.Source.Columns, c => Assert.True(c.IsVisible));
+    }
+
+    [Fact]
     public void APressThatMoves_ScrollsInsteadOfToggling()
     {
         var f = new Fixture(x =>

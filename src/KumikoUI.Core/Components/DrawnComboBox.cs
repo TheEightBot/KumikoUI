@@ -711,6 +711,7 @@ public sealed partial class DrawnComboBox : DrawnComponent, IValueEditor
                 {
                     _isPanning = true;
                     _pressedItemIndex = -1; // a drag scrolls; it never picks
+                    _lastPanY = PanStart.Origin(_pressY, e.Y, DragThreshold);
                 }
                 if (_isPanning)
                 {

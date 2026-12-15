@@ -428,7 +428,24 @@ public class DrawnMenuTests
         menu.OnPointerMove(Ptr(InputAction.Moved, 20, 30, touch));
         menu.OnPointerUp(Ptr(InputAction.Released, 20, 30, touch));
 
-        Assert.Equal(50, menu.ScrollOffset);
+        Assert.Equal(50 - 6, menu.ScrollOffset); // less the threshold
+        Assert.Empty(invoked);
+    }
+
+    [Fact]
+    public void Scroll_AFingerFollows1To1_LessTheThreshold_WithoutAJump()
+    {
+        var menu = Tall(out var invoked);
+        var touch = KumikoPointerDeviceType.Touch;
+
+        menu.OnPointerDown(Ptr(InputAction.Pressed, 20, 90, touch));
+        menu.OnPointerMove(Ptr(InputAction.Moved, 20, 88, touch)); // within the 6 px threshold
+        Assert.Equal(0, menu.ScrollOffset);
+        menu.OnPointerMove(Ptr(InputAction.Moved, 20, 50, touch)); // 40 px at once
+        Assert.Equal(40 - 6, menu.ScrollOffset);
+        menu.OnPointerMove(Ptr(InputAction.Moved, 20, 30, touch));
+        Assert.Equal(60 - 6, menu.ScrollOffset);
+        menu.OnPointerUp(Ptr(InputAction.Released, 20, 30, touch));
         Assert.Empty(invoked);
     }
 

@@ -49,6 +49,9 @@ public sealed class DrawnScrollPicker : DrawnComponent, IValueEditor
 
     /// <summary>Height of each item row in the scroll wheel.</summary>
     public float ItemHeight { get; set; } = 40f;
+
+    /// <summary>How far the wheel is scrolled, in pixels from the first item at the center.</summary>
+    internal float ScrollOffset => _scrollOffset;
     /// <summary>Number of items visible at once (odd numbers recommended for center alignment).</summary>
     public int VisibleItemCount { get; set; } = 5; // Odd number recommended
     /// <summary>Font used for non-selected items.</summary>
@@ -278,6 +281,7 @@ public sealed class DrawnScrollPicker : DrawnComponent, IValueEditor
         if (!_isDragging) return false;
         if (!_hasDragged && Math.Abs(e.Y - _pressY) <= DragThreshold) return true;
 
+        if (!_hasDragged) _lastDragY = PanStart.Origin(_pressY, e.Y, DragThreshold);
         _hasDragged = true;
         float dy = _lastDragY - e.Y;
         _scrollOffset = Math.Clamp(_scrollOffset + dy, 0, MaxScrollOffset);
