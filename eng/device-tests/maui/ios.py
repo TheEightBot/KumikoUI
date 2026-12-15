@@ -4,11 +4,12 @@ import json
 import os
 import socket
 import subprocess
+import time
 from contextlib import contextmanager
 
 from app import wait_for
 from apple import BUNDLE, Apple
-from checks import Unavailable
+from checks import Unavailable, results
 from device import Missing
 
 PAD = ("KumikoUI-MAUI-iPad-27", "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB")
@@ -94,6 +95,26 @@ class Ios(Apple):
 
     def restart(self):
         self.start_app()
+
+    def before(self):
+        super().before()
+        # XCUITest ends its runner now and then, for one under VoiceOver: then a new one, rather than failing every check after it
+        try:
+            alive = self.runner.poll() is None and self.driver("ping")
+        except (OSError, RuntimeError, ValueError):
+            alive = False
+        if not alive:
+            results.add("harness", "the XCUITest driver runs through the run", "failed",
+                        f"it ended during the check before; a new one was started (see {self.out / 'driver.log'})")
+            if self.runner.poll() is None:
+                self.runner.terminate()
+                self.runner.wait(60)
+            ended = int(time.time())
+            (self.out / "driver.log").rename(self.out / f"driver-ended-{ended}.log")
+            if (self.out / "driver.xcresult").exists():
+                (self.out / "driver.xcresult").rename(self.out / f"driver-ended-{ended}.xcresult")
+            self.socket = None
+            self.start_runner()
 
     def start_runner(self):
         folder = self.root / "artifacts/device-tests-build/ios-driver"
