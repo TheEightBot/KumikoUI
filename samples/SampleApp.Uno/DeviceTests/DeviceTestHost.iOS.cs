@@ -19,6 +19,12 @@ internal static partial class DeviceTestHost
         result = true;
     }
 
+    static partial void NativeShift(ref string? pressed)
+    {
+        var keyboard = GameController.GCKeyboard.CoalescedKeyboard?.KeyboardInput;
+        pressed = keyboard is null ? "no keyboard" : (keyboard.GetButton(GameController.GCKeyCode.LeftShift)?.IsPressed == true || keyboard.GetButton(GameController.GCKeyCode.RightShift)?.IsPressed == true).ToString();
+    }
+
     private static IUITextInput? FindTextInput(UIView view) =>
         view.IsFirstResponder ? view as IUITextInput : view.Subviews.Select(FindTextInput).FirstOrDefault(v => v is not null);
 }

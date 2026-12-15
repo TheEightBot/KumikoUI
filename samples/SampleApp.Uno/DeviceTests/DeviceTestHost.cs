@@ -166,12 +166,27 @@ internal static partial class DeviceTestHost
     {
         var box = new TextBox { Name = name, Text = "plain", Width = 200 };
         AutomationProperties.SetName(box, name);
+        // What the platform hands a plain text box, without the grid: its keys, its text, and the Shift key as Uno and the OS see it
+        box.KeyDown += (_, e) => Log("PlainKeyDown", ("key", e.Key.ToString()), ("shift", Shift()));
+        box.TextChanged += (_, _) => Log("PlainText", ("text", box.Text), ("shift", Shift()));
         var panel = new StackPanel { Padding = SafeArea() };
         panel.Children.Add(box);
         panel.Children.Add(new Button { Content = "Button of " + name });
         s_frame!.Content = new Page { Content = panel };
         return true;
     }
+
+    private static string Shift()
+    {
+        string uno;
+        try { uno = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(Windows.System.VirtualKey.Shift).ToString(); }
+        catch (NotImplementedException) { uno = "not implemented"; }
+        string? native = null;
+        NativeShift(ref native);
+        return native is null ? $"uno {uno}" : $"uno {uno}, os {native}";
+    }
+
+    static partial void NativeShift(ref string? pressed);
 
     private static Thickness SafeArea()
     {

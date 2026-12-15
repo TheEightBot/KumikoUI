@@ -179,6 +179,9 @@ class Ios {
 
   /** A key of the hardware keyboard, Enter too, which key() types as the soft keyboard's Return. */
   async hardwareKey(name, modifiers = []) {
+    // Seen on a page with a plain TextBox and no grid (Uno 7.0.65, iOS 27 simulator, XCUITest typeKey):
+    if (modifiers.length) throw new Unavailable('a key typed with Shift reaches the app without it: in a plain TextBox Shift+A types "a", Shift+Tab a tab, and neither Uno nor GCKeyboard sees Shift down');
+    if (name === 'Enter') throw new Unavailable('a hardware keyboard\'s Return reaches a plain TextBox neither as text nor as KeyDown (the soft keyboard\'s Return raises KeyDown Enter)');
     if (!(await this.app('state')).gridHasFocus) await this.app('focusGrid');
     await this.driver('key', { key: KEYS[name] ?? name.toLowerCase(), modifiers: modifiers.reduce((bits, m) => bits | MODIFIERS[m], 0) });
   }
