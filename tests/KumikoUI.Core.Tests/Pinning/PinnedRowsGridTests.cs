@@ -376,7 +376,10 @@ public class PinnedRowsGridTests
         {
             x.Style.RowHeightResolver = (in KumikoRowHeightContext c) => ((InputGrid.Item)c.DataItem).Name switch
             {
-                "N05" => 50f, "N02" => 60f, "N00" => 80f, _ => (float?)null,
+                "N05" => 50f,
+                "N02" => 60f,
+                "N00" => 80f,
+                _ => (float?)null,
             };
         });
         g.Render();

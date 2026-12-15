@@ -47,7 +47,7 @@ public sealed partial class EditSession
                 columnIndexes[change.Column] = column = IndexOfColumn(dataSource, change.Column);
             handlers(this, new CellValueChangedEventArgs(
                 dataSource.IndexOfRowKey(change.DataItem), column, change.Column, change.OldValue, change.NewValue)
-                { DataItem = change.DataItem });
+            { DataItem = change.DataItem });
         }
     }
 

@@ -84,7 +84,7 @@ public class KumikoMultiPointerInputTests
         rig.Play(InputAction.Released, 2, 200, 300, 1010);
         Assert.False(rig.Play(InputAction.Cancelled, 2, 200, 300, 1010)); // PointerCaptureLost
         for (int i = 1; i <= 6; i++)
-            rig.Play(InputAction.Moved, 1, 100, 300 - 30 * i, 1010 + 16 * i); // the finger left pans on
+            rig.Play(InputAction.Moved, 1, 100, 300 - 30f * i, 1010 + 16L * i); // the finger left pans on
         rig.Play(InputAction.Released, 1, 100, 120, 1112);
         rig.Play(InputAction.Cancelled, 1, 100, 120, 1112); // PointerCaptureLost
 
@@ -261,7 +261,7 @@ public class KumikoMultiPointerInputTests
     {
         var rig = new Rig();
         for (int i = 0; i < KumikoMultiPointerInput.MaxPointers; i++)
-            rig.Play(InputAction.Pressed, i, 10 * i, 10, 1000 + i);
+            rig.Play(InputAction.Pressed, i, 10f * i, 10, 1000L + i);
 
         Assert.False(rig.Play(InputAction.Pressed, 99, 10, 10, 1100));
         Assert.False(rig.Play(InputAction.Released, 99, 10, 10, 1110));

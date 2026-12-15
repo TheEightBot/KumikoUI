@@ -345,20 +345,20 @@ public sealed partial class KumikoGridElementSource
 
     private KumikoSemanticNode SummaryCell(in KumikoSemanticId id, in KumikoSemanticId parent, KumikoColumn column,
         ComputedSummaryRow? summary, KumikoSummaryRowKind kind, GroupHeaderInfo? group, in KumikoRect bounds, int rowIndex) => new()
-    {
-        Id = id,
-        Parent = parent,
-        Role = KumikoSemanticRole.Cell,
-        // The text holds the aggregate's label ("Sum: 12"), as drawn
-        Value = summary is not null && summary.Values.TryGetValue(column.PropertyName, out string? text)
+        {
+            Id = id,
+            Parent = parent,
+            Role = KumikoSemanticRole.Cell,
+            // The text holds the aggregate's label ("Sum: 12"), as drawn
+            Value = summary is not null && summary.Values.TryGetValue(column.PropertyName, out string? text)
             ? _grid.Renderer.AccessibleSummaryText(summary, group, column, text, kind, Style, bounds) ?? text
             : null,
-        Bounds = bounds,
-        States = Gate(KumikoSemanticStates.ReadOnly | (column.Pane != ColumnFreezeMode.None ? KumikoSemanticStates.Frozen : 0), bounds),
-        Actions = Gate(KumikoSemanticActions.ScrollIntoView),
-        RowIndex = rowIndex,
-        ColumnIndex = Source.GetDisplayIndex(column),
-    };
+            Bounds = bounds,
+            States = Gate(KumikoSemanticStates.ReadOnly | (column.Pane != ColumnFreezeMode.None ? KumikoSemanticStates.Frozen : 0), bounds),
+            Actions = Gate(KumikoSemanticActions.ScrollIntoView),
+            RowIndex = rowIndex,
+            ColumnIndex = Source.GetDisplayIndex(column),
+        };
 
     /// <summary>The one cell of a group header row.</summary>
     private KumikoSemanticNode GroupCellNode(in KumikoSemanticId id, int row)

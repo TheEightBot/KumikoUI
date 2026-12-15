@@ -13,6 +13,6 @@ public class MainActivity : MauiAppCompatActivity
 	// The device tests change the text size while a grid is on the screen; without this Android starts the activity again.
 	private const ConfigChanges TestedChanges = ConfigChanges.FontScale;
 #else
-	private const ConfigChanges TestedChanges = 0;
+    private const ConfigChanges TestedChanges = 0;
 #endif
 }

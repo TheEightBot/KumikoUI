@@ -151,6 +151,7 @@ public class RowDetailsModelTests
         items.Clear();
 
         Assert.Equal(0, source.RowDetails.ExpandedCount);
+        Assert.Equal(items.Count, source.RowCount);
     }
 
     [Fact]

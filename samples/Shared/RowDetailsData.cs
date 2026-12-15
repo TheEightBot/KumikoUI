@@ -48,7 +48,7 @@ public sealed class RowDetailsViewModel : INotifyPropertyChanged
             Title = titles[i % titles.Length],
             Owner = owners[i % owners.Length],
             Address = $"{i % 200 + 1} Harbor Street, Building {(char)('A' + i % 6)}, Springfield",
-            Opened = new DateTime(2026, 1, 1).AddMinutes(i * 7),
+            Opened = new DateTime(2026, 1, 1).AddMinutes(i * 7.0),
             Note = string.Concat(Enumerable.Repeat(Sentence, i % 5)).TrimEnd(),
         }).ToList();
     }

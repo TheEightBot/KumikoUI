@@ -267,6 +267,7 @@ public class PinnedRowsTests
 
         items.Add(late);
         Assert.Equal("Z A B C D E F", Rows(source));
+        Assert.Equal(items.Count, source.RowCount);
     }
 
     [Fact]
@@ -345,6 +346,7 @@ public class PinnedRowsTests
         items.Insert(0, new Item { Name = "z", Favorite = true });
 
         Assert.Equal("A B C D E F z", Rows(source));
+        Assert.Equal(items.Count, source.RowCount);
     }
 
     [Fact]

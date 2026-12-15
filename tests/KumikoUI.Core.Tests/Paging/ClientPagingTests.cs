@@ -245,6 +245,7 @@ public class ClientPagingTests
         items.Add(new PageItem(101)); // another page: the total changes, the rows do not
         Assert.Equal((13, 3), (source.Paging.TotalItemCount, source.Paging.PageCount));
         Assert.Equal(Range(6, 10), Ids(source));
+        Assert.Equal(items.Count, source.Paging.TotalItemCount);
     }
 
     [Fact]
@@ -261,6 +262,7 @@ public class ClientPagingTests
 
         items.Clear();
         Assert.Equal((0, 0, 0), (source.Paging.PageIndex, source.Paging.PageCount, source.RowCount));
+        Assert.Equal(items.Count, source.Paging.TotalItemCount);
     }
 
     [Fact]
@@ -279,6 +281,7 @@ public class ClientPagingTests
         Assert.Equal(1, changes);
         Assert.Equal(4, source.RowCount);
         Assert.Equal(source.Paging.FirstRowNumber + 1, Ids(source)[0]);
+        Assert.Equal(items.Count, source.Paging.TotalItemCount);
     }
 
     [Fact]
@@ -438,5 +441,6 @@ public class ClientPagingTests
         Assert.Equal(2, changes);
         source.Refresh();
         Assert.Equal(2, changes);
+        Assert.Equal(items.Count, source.Paging.TotalItemCount);
     }
 }

@@ -276,7 +276,8 @@ public sealed partial class KumikoHitTester
 
         // The new-item row is one band with the columns of the grid (#348)
         KumikoHitInfo NewRowHit() => HitTestColumn(columnAreaViewportX, effectiveContentX, contentY, NewRowLayout.RowIndex,
-            columns, scroll, frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset) with { Region = HitRegion.NewItemRow };
+            columns, scroll, frozenWidth, rightFrozenWidth, rightFrozenLeft, handleOffset) with
+        { Region = HitRegion.NewItemRow };
 
         // The bottom edge of a data row (#403), which reaches a little into the row below
         if (rowGrips && style.AllowRowResize && dataSource != null &&

@@ -88,7 +88,7 @@ public class CellSelectionReconcileTests
     [Fact]
     public void InsertAndRemove_MoveSplitAndCutRanges()
     {
-        var (_, s, items, _) = Grid();
+        var (source, s, items, _) = Grid();
         s.SelectRange(new CellPosition(3, 1), new CellPosition(6, 1));
 
         items.Insert(0, new Row(100, "x"));
@@ -106,6 +106,7 @@ public class CellSelectionReconcileTests
         Assert.Equal(new[] { "4B", "5B", "6B" }, Cells(s));
         items.Clear();
         Assert.Empty(Cells(s));
+        Assert.Equal(items.Count, source.RowCount);
     }
 
     [Fact]
@@ -206,6 +207,7 @@ public class CellSelectionReconcileTests
 
         Assert.Equal(new[] { "3A" }, Cells(s));
         Assert.Equal(1, changes);
+        Assert.Equal(items.Count, source.RowCount);
     }
 
     /// <summary>Random changes of rows and columns against a set of (item, column) pairs.</summary>

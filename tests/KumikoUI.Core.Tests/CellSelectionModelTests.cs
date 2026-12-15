@@ -444,8 +444,10 @@ public class CellSelectionModelTests
                 }
 
                 Assert.Equal(expected.Count, g.Selection.CellSelection.CellCount);
-                Assert.Equal(expected.Order(), from r in Enumerable.Range(0, 9) from c in Enumerable.Range(0, 5)
-                                               where g.Selection.IsCellSelected(r, c) select (r, c));
+                Assert.Equal(expected.Order(), from r in Enumerable.Range(0, 9)
+                                               from c in Enumerable.Range(0, 5)
+                                               where g.Selection.IsCellSelected(r, c)
+                                               select (r, c));
                 Assert.Equal(Enumerable.Range(0, 9).Where(r => Enumerable.Range(0, 5).All(c => expected.Contains((r, c)))),
                     g.Selection.SelectedRows);
             }

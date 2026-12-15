@@ -149,7 +149,7 @@ public class TreeRenderBenchmarks
     public void Scrolling()
     {
         _step = (_step + 1) % 200;
-        _scroll.OffsetY = 1_800_000 + _step * 43;
+        _scroll.OffsetY = 1_800_000f + _step * 43f;
         Steady();
     }
 }

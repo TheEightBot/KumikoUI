@@ -2239,7 +2239,7 @@ public sealed partial class KumikoSource : IDisposable
         EnsureView();
         var view = _view;
         if (view.Virtual != null) return GC.AllocateUninitializedArray<object?>(0); // told apart by position (KumikoSource.Virtual.cs); a new array
-                                                        // each time, because the cell selection knows a view by it
+                                                                                    // each time, because the cell selection knows a view by it
         var keys = new object?[view.FlatView?.Count ?? view.ViewIndices.Count];
         for (int i = 0; i < keys.Length; i++)
             keys[i] = ViewBuilder.RowKeyOf(view, i);

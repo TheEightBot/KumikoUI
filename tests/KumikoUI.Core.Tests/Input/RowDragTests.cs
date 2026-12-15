@@ -462,7 +462,7 @@ public class RowDragTests
     private static InputGrid GroupedGrid() => RowDragGrid(rows: 6, viewportHeight: 500,
         more: x => x.Source.AddGroupDescription(new GroupDescription("City")));
 
-    private static float GroupedRowY(int row) => 80 + 36 * row + 18;
+    private static float GroupedRowY(int row) => 80f + 36f * row + 18f;
 
     private static string[] Visible(InputGrid g) =>
         Enumerable.Range(0, g.Source.RowCount)

@@ -222,7 +222,7 @@ public class KumikoGestureRecognizerTests
     {
         var (r, log) = Create();
         Feed(r, InputAction.Pressed, 1, 100, 300, 1000);
-        for (int i = 1; i <= 6; i++) Feed(r, InputAction.Moved, 1, 100, 300 - 30 * i, 1000 + 16 * i);
+        for (int i = 1; i <= 6; i++) Feed(r, InputAction.Moved, 1, 100, 300 - 30f * i, 1000 + 16L * i);
         Feed(r, InputAction.Released, 1, 100, 120, 1100);
 
         Assert.False(Feed(r, InputAction.Cancelled, 1, 100, 120, 1100)); // the capture the release gave up

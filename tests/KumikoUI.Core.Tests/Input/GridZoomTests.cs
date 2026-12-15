@@ -408,7 +408,7 @@ public class GridZoomTests
         int taps = 0;
         engine.InputController.RowTapped += (_, _) => taps++;
         host.Pointer(InputAction.Pressed, 150, 300, 1000, Touch, 1);
-        for (int i = 1; i <= 4; i++) host.Pointer(InputAction.Moved, 150, 300 - 30 * i, 1000 + 16 * i, Touch, 1);
+        for (int i = 1; i <= 4; i++) host.Pointer(InputAction.Moved, 150, 300 - 30f * i, 1000 + 16L * i, Touch, 1);
         float panned = engine.Scroll.OffsetY;
         Assert.True(panned > 0);
 
@@ -418,7 +418,7 @@ public class GridZoomTests
         // One finger is left: it moves the content without a jump, and lifting it neither taps nor flings
         host.Pointer(InputAction.Released, 250, 180, 1100, Touch, 2);
         Assert.Equal(panned, engine.Scroll.OffsetY, 2);
-        for (int i = 1; i <= 4; i++) host.Pointer(InputAction.Moved, 150, 180 - 20 * i, 1100 + 16 * i, Touch, 1);
+        for (int i = 1; i <= 4; i++) host.Pointer(InputAction.Moved, 150, 180 - 20f * i, 1100 + 16L * i, Touch, 1);
         Assert.Equal(panned + 80, engine.Scroll.OffsetY, 2);
         host.Pointer(InputAction.Released, 150, 100, 1170, Touch, 1);
 
