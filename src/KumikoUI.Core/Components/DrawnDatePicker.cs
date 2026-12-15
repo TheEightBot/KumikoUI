@@ -40,6 +40,10 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
 
     /// <summary>The first day of the month the calendar shows (for tests).</summary>
     internal DateTime DisplayMonth => _displayMonth;
+
+    /// <summary>How far the open year list is scrolled, in pixels.</summary>
+    internal float YearScrollOffset => _yearScrollOffset;
+
     private bool _isCalendarOpen;
     private bool _isMonthDropdownOpen;
     private bool _isYearDropdownOpen;
@@ -60,6 +64,7 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
     private bool _yearPressed;
     private bool _yearDragged;
     private float _yearPressY;
+    private float _yearDragFrom; // where a drag of the year list is measured from, once past the threshold
     private float _yearPressOffset;
     private int _yearPressedYear;
 
@@ -840,8 +845,10 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
         float moved = e.Y - _yearPressY;
         if (!_yearDragged && Math.Abs(moved) < YearDragThreshold) return true;
 
+        // Only the threshold is lost: the list follows the pointer from the press point moved the threshold toward it
+        if (!_yearDragged) _yearDragFrom = PanStart.Origin(_yearPressY, e.Y, YearDragThreshold);
         _yearDragged = true;
-        _yearScrollOffset = ClampYearScroll(_yearPressOffset - moved);
+        _yearScrollOffset = ClampYearScroll(_yearPressOffset - (e.Y - _yearDragFrom));
         InvalidateVisual();
         return true;
     }
