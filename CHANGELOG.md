@@ -84,6 +84,22 @@ The first preview of 1.1: new features for the data grid and its engine, two new
 - Pressing OK in a column's filter popup no longer drops the conditions of a `FilterDescription` set from code. OK now updates only the value selection and keeps `Condition1`, `Condition2` and `Combination`; with every value checked it removes the value list but keeps the conditions (the filter is removed only when it has none), and a filter that has conditions and no value list opens with every value checked. Clear still removes the whole filter, conditions included.
 - `KumikoDataGrid.GroupDescriptions` (MAUI and Uno) follows a grouping change made in the grid: removing a level with the grouping panel chip's remove button now removes it from the bound collection too, so a view model no longer keeps the removed group and brings it back the next time it changes the collection.
 
+## [1.0.2] - 2026-12-14
+
+Fixes only: no API, dependency or default changes since 1.0.1. Uno apps on iOS should update, because a Tab typed on a hardware keyboard during an edit could end the app, and MAUI apps on iOS should update, because a tap of a finger closed the filter popup it had opened. The release notes list what an upgraded app can notice ([docs/release/1.0.2-release-notes.md](docs/release/1.0.2-release-notes.md)).
+
+### Fixed
+- Uno: a Tab, Shift+Tab or Enter that reaches the grid as typed text (a hardware keyboard on iOS, a soft keyboard's Return everywhere) acts after the platform text box has finished its change. Ending the edit inside that change hid the soft keyboard, and on iOS the app ended with an `ArgumentOutOfRangeException` from the text box. Showing or hiding the soft keyboard from inside a text or composition event of the text box also waits until the event is done.
+- A touch or pen pan scrolls by the finger's travel less the 10 px threshold, as native scrolling does. It dropped all the movement up to its first move event past the threshold, so on a slow device or in a fast flick the rows lagged the finger. The fling velocity is unchanged.
+- A finger or pen drag on the filter popup's value list, a combo box drop-down, the scroll picker or the date picker's year list follows the pointer 1:1 less its threshold. It jumped by the threshold (6 px, 4 px for the year list) when it started to scroll. The threshold, taps and the rule that a drag selects nothing are unchanged.
+- MAUI and Uno: a finger held on a column header that can be reordered and lifted again in place raises `ContextMenuRequested` (`KumikoContextTrigger.LongPress`), as 1.0.0 meant it to. The hosts canceled the press at the end of every long press that dragged nothing, so the release that asks for the header's menu never reached the grid (#288).
+- MAUI on Android: text typed with a keyboard that the user switches to during an edit reaches the cell. Android asks for several input connections while the keyboard changes, and the new input method can get one that is not the last; the grid ignored every connection but the last one, so the new keyboard's text was lost. Each connection now works until Android closes it (#41).
+- MAUI on iOS: a tap of a finger no longer counts as a secondary click as well. The second press closed the filter popup that the tap had opened, and asked for a context menu. Right clicks of a mouse or trackpad are unchanged.
+
+### Known issue
+
+- Uno on the Windows App SDK head: an app crashes at launch if its XAML sets a `float` property of a column, such as `Width="120"` on a `KumikoColumn` (#538). WinUI's XAML parser cannot turn that text into a `float`; the other Uno heads and MAUI are not affected. The fix adds public API, so it ships in 1.1. On 1.0.x, set those values in code, for example `column.Width = 120;`.
+
 ## [1.0.1] - 2026-12-14
 
 Fixes only: no API, dependency or default changes since 1.0.0. Uno apps should update, because a mouse or finger did not reach the grid in 1.0.0. Two of the fixes are for text that went into a cell without the user typing it there. The release notes list what an upgraded app can notice ([docs/release/1.0.1-release-notes.md](docs/release/1.0.1-release-notes.md)).
@@ -514,6 +530,7 @@ Versions 0.1.1, 0.1.2 and 0.1.5 were tagged but never published to NuGet.org.
 
 [Unreleased]: https://github.com/TheEightBot/KumikoUI/compare/v1.1.0-preview.1...HEAD
 [1.1.0-preview.1]: https://github.com/TheEightBot/KumikoUI/compare/v1.0.0...v1.1.0-preview.1
+[1.0.2]: https://github.com/TheEightBot/KumikoUI/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/TheEightBot/KumikoUI/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/TheEightBot/KumikoUI/compare/v1.0.0-preview.1...v1.0.0
 [1.0.0-preview.1]: https://github.com/TheEightBot/KumikoUI/compare/v0.2.0...v1.0.0-preview.1
