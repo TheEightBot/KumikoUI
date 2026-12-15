@@ -257,8 +257,9 @@ internal sealed class AppleTextInputBridge
         finally { _callDepth--; }
     }
 
-    // On a Mac, a function key that no one handles arrives as text: the character AppKit reserves for it (NSF5FunctionKey)
-    private static bool IsFunctionKey(string text) => text.Length == 1 && text[0] is >= '\uF700' and <= '\uF8FF';
+    // On a Mac, a function key that no one handles arrives as text: the character AppKit reserves for it, such as
+    // NSF5FunctionKey. U+F8FF ends that range but is the Apple logo, which Option+Shift+K types.
+    private static bool IsFunctionKey(string text) => text.Length == 1 && text[0] is >= '\uF700' and < '\uF8FF';
 
     /// <summary><c>deleteBackward</c>: deletes in the editor, or is Backspace for the grid.</summary>
     public void DeleteBackward()

@@ -231,20 +231,53 @@ public class AppleTextInputBridgeTests
 
     // ── Committed text ───────────────────────────────────────────
 
-    [Theory]
-    [InlineData("\uF708")] // F5
-    [InlineData("\uF704")] // F1
-    [InlineData("\uF746")] // Help
-    public void InsertText_CharacterOfAFunctionKey_IsNoText(string character)
+    // The characters AppKit reserves for keys without text (NSEvent.h, U+F700 to U+F747 are assigned)
+    public static TheoryData<int> FunctionKeyCharacters()
     {
+        var data = new TheoryData<int>();
+        for (int c = 0xF700; c <= 0xF747; c++) data.Add(c); // arrows, F1 to F35, Insert, Delete, Home, End, Page Up, Page Down, Help...
+        data.Add(0xF8FE);                                   // the last reserved one that no layout types
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(FunctionKeyCharacters))]
+    public void InsertText_CharacterOfAFunctionKey_IsNoText(int character)
+    {
+        string text = ((char)character).ToString();
         var h = new Harness();
         h.Select(0, 0);
-        h.Bridge.InsertText(character);
+        h.Bridge.InsertText(text);
         Assert.False(h.Edit.IsEditing);
 
         h.EditCell(0, 0);
-        h.Bridge.InsertText(character);
+        h.Bridge.InsertText(text);
         Assert.Equal("Alice", h.Bridge.Text);
+    }
+
+    [Fact]
+    public void InsertText_FunctionKeyThenEnter_LeavesTheCellValueAlone()
+    {
+        var h = new Harness();
+        h.Select(0, 0);
+
+        h.Bridge.InsertText("\uF708"); // F5
+        h.Bridge.InsertText("\n");
+
+        Assert.Equal("Alice", h.Rows[0].Name);
+    }
+
+    [Theory]
+    [InlineData("\uF8FF")] // the Apple logo, Option+Shift+K on a US keyboard
+    [InlineData("\uE000")] // private use, outside the range AppKit reserves
+    public void InsertText_OtherPrivateUseCharacter_IsTyped(string text)
+    {
+        var h = new Harness();
+        h.EditCell(0, 0);
+
+        h.Bridge.InsertText(text);
+
+        Assert.Equal("Alice" + text, h.Bridge.Text);
     }
 
     [Fact]
