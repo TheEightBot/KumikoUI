@@ -969,6 +969,8 @@ public partial class KumikoDataGrid : ContentView
 
 #if !WINDOWS // Windows: KumikoDataGrid.TextInput.Windows.cs
     /// <summary>Focus the appropriate keyboard input mechanism for the current platform.</summary>
+    [SuppressMessage("Performance", "CA1822:Mark members as static",
+        Justification = "Uses the platform input on Android, iOS and Mac Catalyst; empty only on plain net10.0.")]
     private void FocusKeyboardInput()
     {
 #if ANDROID
@@ -983,6 +985,8 @@ public partial class KumikoDataGrid : ContentView
     }
 
     /// <summary>Dismiss the software keyboard by removing focus from the keyboard input mechanism.</summary>
+    [SuppressMessage("Performance", "CA1822:Mark members as static",
+        Justification = "Uses the platform input on Android, iOS and Mac Catalyst; empty only on plain net10.0.")]
     private void UnfocusKeyboardInput()
     {
 #if ANDROID
