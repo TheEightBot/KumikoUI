@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- KumikoUI.Maui targets plain `net10.0` too (#563), next to the platform targets, so a MAUI app or library that targets plain `net10.0` (an app on another MAUI backend, a test project) can reference it. No source change: the platform-specific code is already guarded. On that target there is no platform keyboard or text-input bridge.
+
 ### Fixed
 - MAUI on Mac Catalyst: a function key that the grid does not use, such as F5, no longer types an invisible character into the current cell. It replaced the cell's value, and the next key that commits an edit, such as Enter, saved that.
 - Uno on Android: an input method's next word goes behind the last one, and the caret follows what is composed. After a composition that got shorter, as when Japanese kana turn into kanji or a typing error is corrected, the next word landed inside the last one ("日ご本" instead of "日本語").
