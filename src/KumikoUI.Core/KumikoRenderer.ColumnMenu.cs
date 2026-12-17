@@ -41,10 +41,11 @@ public sealed partial class KumikoRenderer
         if (!_showColumnMenuButton) return;
         foreach (var (col, colX, columnIndex) in visibleCols)
         {
-            if (col.ColumnType == KumikoColumnType.Selection) continue; // its header is the check-all box
+            if (col.IsChrome) continue; // its header is the check-all box, or empty
             float screenX = ColumnScreenX(colX, scroll, col.Pane);
             // Left of the filter icon when one is drawn; the hit tester uses the same geometry
-            var rect = InteractionGeometry.MenuButtonRect(screenX, col, style, AllowFiltering && col.AllowFiltering);
+            var rect = InteractionGeometry.MenuButtonRect(screenX, col, style, AllowFiltering && col.AllowFiltering)
+                .Offset(0, HeaderGlyphOffset(style));
             if (OverlayFor(HitRegion.HeaderMenuButton, -1, columnIndex, -1) is { } overlay)
                 ctx.FillRoundRect(rect.Inflate(4, 4), 4, overlay);
             style.IconProvider.DrawIcon(ctx, KumikoIcon.ColumnMenu, rect, _paintCache.FilterIcon);

@@ -111,6 +111,7 @@ public partial class KumikoDataGrid
     {
         _dataSource.SearchChanged += OnDataSourceSearchChanged;
         _inputController.SearchPanelStateChanged += OnSearchPanelStateChanged;
+        _inputController.FilterRowStateChanged += OnSearchPanelStateChanged; // its editor types the same way (#343)
         _inputController.SearchMatchNavigated += OnSearchMatchNavigated;
     }
 
@@ -136,14 +137,15 @@ public partial class KumikoDataGrid
     /// <summary>The panel opened, closed, or took or gave back the keyboard: its caret blinks while it types.</summary>
     private void OnSearchPanelStateChanged(object? sender, EventArgs e)
     {
-        _filterPopupActive = _inputController.SearchPanel is { IsFocused: true } ||
-                             _inputController.ActivePopup is DrawnFilterPopup;
+        _filterPopupActive = _inputController.SearchPanel is { IsFocused: true } || _inputController.IsFilterRowEditing ||
+                             _inputController.IsFilterPopupOpen;
         if (_filterPopupActive)
             StartCursorBlinkTimer();
         else if (!_editSession.IsEditing)
             StopCursorBlinkTimer();
 #if ANDROID
         ScheduleAndroidImeUpdate(); // the soft keyboard follows the search box
+        if (_inputController.IsFilterRowEditing) PlaceAndroidInputView(); // where a panning window shows it (#343)
 #endif
         SyncNativeTextInput();
         InvalidateSurface();

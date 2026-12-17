@@ -97,6 +97,7 @@ internal sealed partial class KumikoControlHost
         // A mouse press that names no button is not a click (Uno's X11 host raises a wheel notch this way, F11): no
         // capture, no click count, no focus change and nothing for Core, so no gesture starts.
         if (IsUnnamedMousePress(e, point, InputAction.Pressed)) return;
+        if (TryPressMultiPointer(e, point)) return;
 
         // A second finger while one is down: Core ignores it (and marks it handled); it must not touch the click
         // count or the focus of the press in progress.
@@ -152,6 +153,7 @@ internal sealed partial class KumikoControlHost
         }
         var props = point.Properties;
         if (props.IsRightButtonPressed || props.IsMiddleButtonPressed) return;
+        if (TryDispatchMultiPointer(e, point, InputAction.Moved)) return;
         if (_pressedPointerId == e.Pointer.PointerId)
         {
             _pressedPointerLastMs = ToMillis(point.Timestamp);
@@ -163,6 +165,11 @@ internal sealed partial class KumikoControlHost
     private void OnPointerReleased(object sender, PointerRoutedEventArgs e)
     {
         var point = e.GetCurrentPoint(PointerOrigin);
+        if (TryDispatchMultiPointer(e, point, InputAction.Released))
+        {
+            _owner.View.ReleasePointerCapture(e.Pointer); // its PointerCaptureLost names a pointer that is up: dropped
+            return;
+        }
 
         // The release of an ignored press (see OnPointerPressed) is ignored too. A pointer whose press is in progress
         // always gets its release, so a gesture never stays half-started.
@@ -195,6 +202,7 @@ internal sealed partial class KumikoControlHost
 
     private void OnPointerCanceled(object sender, PointerRoutedEventArgs e)
     {
+        if (TryDispatchMultiPointer(e, e.GetCurrentPoint(PointerOrigin), InputAction.Cancelled)) return;
         if (_pressedPointerId == e.Pointer.PointerId)
         {
             _pressedPointerId = null;
@@ -207,6 +215,7 @@ internal sealed partial class KumikoControlHost
     {
         // Losing capture mid-drag is equivalent to a cancel — preserve scroll momentum (Core's
         // HandlePointerCancelled starts a fling if we were panning).
+        if (TryDispatchMultiPointer(e, e.GetCurrentPoint(PointerOrigin), InputAction.Cancelled)) return;
         if (_pressedPointerId == e.Pointer.PointerId)
         {
             _pressedPointerId = null;
@@ -227,12 +236,13 @@ internal sealed partial class KumikoControlHost
     // InputSystemCursor instances are cached: the engine reports a cursor only on a change, but a cursor object per
     // change would still be churn. Created lazily on the UI thread, where cursors are set. UIElement.ProtectedCursor is
     // protected, so the owner applies the cursor to itself.
-    private InputCursor? _resizeCursor, _handCursor, _arrowCursor;
+    private InputCursor? _resizeCursor, _resizeVerticalCursor, _handCursor, _arrowCursor;
 
     /// <summary>The platform cursor for <paramref name="cursor"/>, cached.</summary>
     private InputCursor ToInputCursor(KumikoCursor cursor) => cursor switch
     {
         KumikoCursor.ResizeHorizontal => _resizeCursor ??= InputSystemCursor.Create(InputSystemCursorShape.SizeWestEast),
+        KumikoCursor.ResizeVertical => _resizeVerticalCursor ??= InputSystemCursor.Create(InputSystemCursorShape.SizeNorthSouth),
         KumikoCursor.Hand => _handCursor ??= InputSystemCursor.Create(InputSystemCursorShape.Hand),
         _ => _arrowCursor ??= InputSystemCursor.Create(InputSystemCursorShape.Arrow),
     };
@@ -252,6 +262,15 @@ internal sealed partial class KumikoControlHost
     /// </summary>
     private void DispatchPointer(PointerRoutedEventArgs e, PointerPoint point, InputAction action, int clickCount = 1)
     {
+        var evt = ToCorePointer(e, point, action, clickCount);
+        _engine.HandlePointer(evt);
+        e.Handled = evt.Handled;
+        KeepBrowserZoom(evt);
+    }
+
+    /// <summary>The Core event of a WinUI pointer point.</summary>
+    private static KumikoPointerEventArgs ToCorePointer(PointerRoutedEventArgs e, PointerPoint point, InputAction action, int clickCount)
+    {
         var props = point.Properties;
 
         // Wheel: 120ths of a notch on Windows/X11, pixels on macOS and in the browser, one axis per event, the
@@ -261,7 +280,7 @@ internal sealed partial class KumikoControlHost
                 PointerMapping.WheelDeltaIsPixels, PointerMapping.HorizontalWheelPositiveIsLeft)
             : (0f, 0f, KumikoScrollUnit.Notches);
 
-        var evt = new KumikoPointerEventArgs
+        return new KumikoPointerEventArgs
         {
             X = (float)point.Position.X,
             Y = (float)point.Position.Y,
@@ -278,9 +297,6 @@ internal sealed partial class KumikoControlHost
             TimestampMs = ToMillis(point.Timestamp), // WinUI timestamp is microseconds
             ClickCount = clickCount,
         };
-
-        _engine.HandlePointer(evt);
-        e.Handled = evt.Handled;
     }
 
     /// <summary>
@@ -292,6 +308,12 @@ internal sealed partial class KumikoControlHost
     {
         if (e.PointerDeviceType != PointerDeviceType.Touch) return;
         if (e.HoldingState != HoldingState.Started) return;
+        if (_multiPointer is { Count: > 0 })
+        {
+            var held = e.GetPosition(PointerOrigin);
+            e.Handled = _multiPointer.NotifyHolding((float)held.X, (float)held.Y);
+            return;
+        }
         if (_pressedPointerId is not { } pointerId) return; // the press already ended (or was disabled)
 
         var pos = e.GetPosition(PointerOrigin);

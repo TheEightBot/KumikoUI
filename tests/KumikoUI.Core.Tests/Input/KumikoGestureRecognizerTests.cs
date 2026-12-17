@@ -45,16 +45,33 @@ public class KumikoGestureRecognizerTests
         var (r, log) = Create();
 
         Feed(r, InputAction.Pressed, 1, 100, 100, 1000);
-        Feed(r, InputAction.Moved, 1, 100, 112, 1016); // past the 8 px slop: starts, no movement yet
+        Feed(r, InputAction.Moved, 1, 100, 112, 1016); // past the 8 px slop: starts, and moves by what is past it
         Feed(r, InputAction.Moved, 1, 100, 132, 1032);
         Feed(r, InputAction.Moved, 1, 90, 142, 1048);
         Feed(r, InputAction.Released, 1, 90, 142, 2000); // rested: no fling
 
-        Assert.Equal(new[] { KumikoGestureKind.PanStarted, KumikoGestureKind.Pan, KumikoGestureKind.Pan, KumikoGestureKind.Ended },
-            log.Kinds);
-        Assert.Equal(20, log.Gestures[1].DeltaY);
-        Assert.Equal((-10f, 10f), (log.Gestures[2].DeltaX, log.Gestures[2].DeltaY));
+        Assert.Equal(new[] { KumikoGestureKind.PanStarted, KumikoGestureKind.Pan, KumikoGestureKind.Pan, KumikoGestureKind.Pan,
+            KumikoGestureKind.Ended }, log.Kinds);
+        Assert.Equal(4, log.Gestures[1].DeltaY, 3);
+        Assert.Equal(20, log.Gestures[2].DeltaY);
+        Assert.Equal((-10f, 10f), (log.Gestures[3].DeltaX, log.Gestures[3].DeltaY));
         Assert.False(r.IsFlinging);
+    }
+
+    [Fact]
+    public void AFirstMoveFarPastTheSlop_PansByTheTravelLessTheSlop()
+    {
+        var (r, log) = Create();
+
+        Feed(r, InputAction.Pressed, 1, 100, 100, 1000);
+        Feed(r, InputAction.Moved, 1, 136, 148, 1016); // 60 px at once, on both axes
+        Feed(r, InputAction.Moved, 1, 136, 178, 1032);
+
+        Assert.Equal(new[] { KumikoGestureKind.PanStarted, KumikoGestureKind.Pan, KumikoGestureKind.Pan }, log.Kinds);
+        Assert.Equal(0, log.Gestures[0].DeltaY);
+        Assert.Equal(36f * 52 / 60, log.Gestures[1].DeltaX, 3);
+        Assert.Equal(48f * 52 / 60, log.Gestures[1].DeltaY, 3);
+        Assert.Equal((0f, 30f), (log.Gestures[2].DeltaX, log.Gestures[2].DeltaY));
     }
 
     [Fact]
@@ -198,6 +215,20 @@ public class KumikoGestureRecognizerTests
         Assert.Equal(KumikoGestureKind.Cancelled, log.Gestures[^1].Kind);
         Assert.Equal(0, r.PointerCount);
         Assert.False(r.IsActive);
+    }
+
+    [Fact]
+    public void ACancelOfAPointerThatIsUp_DoesNotStopTheFling()
+    {
+        var (r, log) = Create();
+        Feed(r, InputAction.Pressed, 1, 100, 300, 1000);
+        for (int i = 1; i <= 6; i++) Feed(r, InputAction.Moved, 1, 100, 300 - 30f * i, 1000 + 16L * i);
+        Feed(r, InputAction.Released, 1, 100, 120, 1100);
+
+        Assert.False(Feed(r, InputAction.Cancelled, 1, 100, 120, 1100)); // the capture the release gave up
+
+        Assert.True(r.IsFlinging);
+        Assert.DoesNotContain(KumikoGestureKind.Cancelled, log.Kinds);
     }
 
     [Fact]

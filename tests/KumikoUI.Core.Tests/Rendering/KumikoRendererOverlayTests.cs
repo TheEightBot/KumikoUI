@@ -380,7 +380,7 @@ public class KumikoRendererOverlayTests
         h.Source.AddGroupDescription(new GroupDescription("City"));
         int lastRow = h.Source.RowCount - 1; // a row of the second group
 
-        var ctx = h.Render(dragRowIndex: 1, dragRowScreenY: 80 + 36 * lastRow);
+        var ctx = h.Render(dragRowIndex: 1, dragRowScreenY: 80f + 36f * lastRow);
 
         Assert.Single(ctx.Fills, f => f.Color == h.Style.RowDragOverlayColor);
         Assert.DoesNotContain(ctx.Lines, l => l.Color == h.Style.RowDropIndicatorColor);

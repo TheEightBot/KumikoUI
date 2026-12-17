@@ -118,6 +118,7 @@ public partial class KumikoDataGrid
         if (!ReferenceEquals(e.OriginalSource, _keyboardElement)) return;
         _keyboardElementFocused = false;
         SyncTextServices();
+        Dispatcher.Dispatch(() => { if (!_keyboardElementFocused) OnKeyboardFocusLeft(); }); // KumikoDataGrid.RowEdit.cs
     }
 
     // ── Keys ─────────────────────────────────────────────────────
@@ -129,7 +130,7 @@ public partial class KumikoDataGrid
         var modifiers = KumikoControlHost.GetPointerModifiers(); // the live keyboard state
         var key = WindowsKeyInput.ToKumikoKey((int)e.Key, modifiers);
         // Text keys, and a space typed into an editor, arrive as text (text services or CharacterReceived)
-        if (key == KumikoKey.None || (key == KumikoKey.Space && _editSession.IsEditing))
+        if (key == KumikoKey.None || (key == KumikoKey.Space && (_editSession.IsEditing || _inputController.IsFilterRowEditing)))
         {
             _characterInput.KeyDown(KumikoKey.None, handledByCore: false);
             return;
@@ -347,11 +348,11 @@ public partial class KumikoDataGrid
     /// </summary>
     private void OnLayoutRequested(CoreTextEditContext sender, CoreTextLayoutRequestedEventArgs args)
     {
-        if (_editSession.ActiveEditor is not { } editor ||
+        if ((_inputController.FilterRowEditor ?? _editSession.ActiveEditor) is not { } editor ||
             _canvasView.Handler?.PlatformView is not UIElement canvas || canvas.XamlRoot is not { } root)
             return;
 
-        var bounds = editor.Bounds;
+        var bounds = ToControlUnits(editor.Bounds);
         var local = canvas.TransformToVisual(null).TransformBounds(
             new Windows.Foundation.Rect(bounds.X, bounds.Y, Math.Max(0, bounds.Width), Math.Max(0, bounds.Height)));
         var screen = root.CoordinateConverter.ConvertLocalToScreen(local);

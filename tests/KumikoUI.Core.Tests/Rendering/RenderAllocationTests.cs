@@ -59,6 +59,131 @@ public class RenderAllocationTests
     }
 
     [Fact]
+    public void SteadyState_Tree_AllocatesNothing()
+    {
+        // A tree (#470): indentation, chevrons and a filter that keeps ancestors.
+        var grid = CreateGrid(featured: false);
+        var children = new Dictionary<object, Row[]>(ReferenceEqualityComparer.Instance);
+        var roots = Enumerable.Range(0, 50).Select(i => new Row { Name = $"R{i}", Quantity = i }).ToList();
+        foreach (var root in roots)
+            children[root] = Enumerable.Range(0, 5).Select(i => new Row { Name = $"{root.Name}.{i}", Quantity = i }).ToArray();
+        grid.Source.TreeExpandedByDefault = true;
+        grid.Source.HierarchyBinding = KumikoUI.Core.Hierarchy.KumikoHierarchyBinding.FromChildren(i => children.GetValueOrDefault(i));
+        grid.Source.SetItems(roots);
+        grid.Source.SetFilter(i => ((Row)i).Quantity < 3);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_VisibleTooltip_AllocatesNothing()
+    {
+        // A tooltip (#344) is laid out once when it opens; every frame after only draws it.
+        var grid = CreateGrid(featured: false);
+        var input = new KumikoUI.Core.Input.KumikoInputController { CellTooltipMode = KumikoUI.Core.Input.KumikoTooltipMode.Always };
+        grid.Renderer.InputController = input;
+        grid.Render(new NoOpDrawingContext());
+        input.HandlePointer(new KumikoUI.Core.Input.KumikoPointerEventArgs
+        {
+            X = 40, Y = 60, Action = KumikoUI.Core.Input.InputAction.Hover, Button = KumikoUI.Core.Input.PointerButton.None,
+        }, grid.Scroll, grid.Selection, grid.Style, grid.Source);
+        input.TooltipTimerElapsed();
+        grid.Render(new NoOpDrawingContext());
+        Assert.True(input.Tooltip.IsVisible);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+        Assert.True(input.Tooltip.IsVisible);
+    }
+
+    [Fact]
+    public void SteadyState_CellAndRowBorders_AllocateNothing()
+    {
+        // Borders (#400) are queued in a reused buffer and flushed after the grid lines
+        var grid = CreateGrid(featured: false);
+        var cellBorder = new KumikoCellStyle { BorderColor = new KumikoColor(200, 10, 10), BorderWidth = 2 };
+        var rowBorder = new KumikoRowStyle { BorderColor = new KumikoColor(10, 10, 200), BorderSides = KumikoBorderSides.Bottom };
+        grid.Style.CellStyleResolver = (item, col) => col.PropertyName == "Name" ? cellBorder : null;
+        grid.Style.RowStyleResolver = item => ((Row)item).Quantity % 2 == 0 ? rowBorder : null;
+        grid.Source.Columns[1].HeaderCellStyle = new KumikoCellStyle { BorderColor = new KumikoColor(0, 120, 0) };
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_HyperlinkColumn_AllocatesNothing()
+    {
+        // The link renderer remembers where each cell's text is in a reused table (#375)
+        var grid = CreateGrid(featured: false);
+        grid.Source.Columns[0].ColumnType = KumikoColumnType.Hyperlink;
+        grid.Source.Columns[6].ColumnType = KumikoColumnType.Hyperlink;
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_SparklineColumns_AllocateNothing()
+    {
+        // Arrays and lists are read by index into a reused buffer, and the points go into a reused array (#401)
+        var grid = CreateGrid(featured: false);
+        var array = Enumerable.Range(0, 40).Select(i => Math.Sin(i / 3.0)).ToArray();
+        var list = array.ToList();
+        var kinds = new[] { KumikoSparklineKind.Line, KumikoSparklineKind.Column, KumikoSparklineKind.WinLoss };
+        for (int i = 0; i < 3; i++)
+        {
+            var column = grid.Source.Columns[i];
+            column.ColumnType = KumikoColumnType.Sparkline;
+            column.SparklineKind = kinds[i];
+            column.SparklineShowMarkers = true;
+            column.ValueAccessor = i == 1 ? _ => list : _ => array;
+        }
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_EveryConditionalFormattingRule_AllocatesNothing()
+    {
+        // Rules (#369) read the value and text from the display text cache and the range from the column: nothing is
+        // allocated per cell, whatever the kind of rule
+        var grid = CreateGrid(featured: false);
+        var columns = grid.Source.Columns;
+        var quantity = columns.First(c => c.PropertyName == "Quantity");
+        var price = columns.First(c => c.PropertyName == "Price");
+        var ratio = columns.First(c => c.PropertyName == "Ratio");
+        var name = columns.First(c => c.PropertyName == "Name");
+
+        quantity.FormatRules.Add(new KumikoValueRule { Operator = KumikoRuleOperator.Greater, Value = "10", Style = new KumikoCellStyle { TextColor = new KumikoColor(200, 10, 10), BorderColor = new KumikoColor(0, 0, 0) } });
+        quantity.FormatRules.Add(new KumikoValueRule { Operator = KumikoRuleOperator.Between, Value = 2, Value2 = 5, ApplyToRow = true, Style = new KumikoCellStyle { BackgroundColor = new KumikoColor(250, 240, 200) } });
+        name.FormatRules.Add(new KumikoValueRule { Operator = KumikoRuleOperator.StartsWith, Value = "R", Style = new KumikoCellStyle { Font = new KumikoFont("Default", 14, bold: true) } });
+        price.FormatRules.Add(new KumikoColorScaleRule { MidColor = new KumikoColor(255, 235, 132) });
+        ratio.FormatRules.Add(new KumikoDataBarRule());
+        ratio.FormatRules.Add(new KumikoIconSetRule());
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_ValueFlashes_AllocateNothing()
+    {
+        // Flashing cells (#399): a frame with flashes running looks each cell up in a fixed array, and a frame without
+        // any pays one check per cell
+        var grid = CreateGrid(featured: false, notifying: true);
+        foreach (var column in grid.Source.Columns.Where(c => c.PropertyName == nameof(NotifyingRow.Quantity)))
+            column.ValueFlash = KumikoUI.Core.Models.KumikoValueFlashMode.UpDown;
+        var input = new KumikoUI.Core.Input.KumikoInputController { AnimationsEnabled = true };
+        grid.Renderer.InputController = input;
+        Assert.Equal(0, MeasureSteadyState(grid.Render)); // flashing columns, nothing flashing
+
+        for (int row = 0; row < 20; row++)
+            ((NotifyingRow)grid.Source.GetItem(row)).Quantity += row % 2 == 0 ? 1000 : -1000;
+        grid.Render(new NoOpDrawingContext());
+        Assert.True(input.Animations.FlashCount > 0);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+        Assert.True(input.Animations.FlashCount > 0);
+    }
+
+    [Fact]
     public void SteadyState_EmptyView_AllocatesNothing()
     {
         // The empty view (#326): no items, then every row filtered out, then drawn through a custom renderer.
@@ -73,6 +198,142 @@ public class RenderAllocationTests
 
         grid.Renderer.EmptyViewText = "Nothing matches";
         Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SteadyState_PinnedTopAndBottomWithFrozenRows_AllocatesNothing(bool autoHeight)
+    {
+        // Pinned and frozen rows at both ends (#356), a selector, and the current cell in a pinned row.
+        var grid = CreateGrid(featured: false);
+        if (autoHeight) grid.Style.RowHeightMode = KumikoRowHeightMode.Auto;
+        var items = Enumerable.Range(0, 10).Select(grid.Source.GetItem).ToArray();
+        grid.Source.PinnedItemSelector = o => ReferenceEquals(o, items[7]) ? KumikoPinPosition.Bottom : KumikoPinPosition.None;
+        grid.Source.SetPinnedItems(new[] { items[4], items[9] }, new[] { items[2] });
+        grid.Source.FrozenRowCount = 1;
+        grid.Source.FrozenBottomRowCount = 1;
+        grid.Selection.CurrentCell = new CellPosition(0, 0);
+        grid.Scroll.OffsetY = 40;
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+        Assert.Equal((3, 3), (grid.Source.FixedTopRowCount, grid.Source.FixedBottomRowCount));
+    }
+
+    [Theory]
+    [InlineData(KumikoRowDetailsHeightMode.Fixed, false)]
+    [InlineData(KumikoRowDetailsHeightMode.Auto, false)]
+    [InlineData(KumikoRowDetailsHeightMode.Auto, true)]
+    public void SteadyState_OpenRowDetails_AllocateNothing(KumikoRowDetailsHeightMode mode, bool featured)
+    {
+        // The built-in field list and the chevron column (#341), with a frozen and a scrolling row open.
+        var grid = CreateGrid(featured);
+        var columns = grid.Source.Columns.ToList();
+        grid.Source.SetColumns(columns.Prepend(new KumikoRowDetailsColumn()));
+        grid.Source.RowDetails.Renderer = new KumikoFieldListRowDetails { Columns = columns, FieldColumns = 2 };
+        grid.Source.RowDetails.HeightMode = mode;
+        grid.Source.FrozenRowCount = 1;
+        foreach (int row in new[] { 0, 1, 2, 4 }) grid.Source.RowDetails.Toggle(row);
+        Assert.True(grid.Source.RowDetails.ExpandedCount > 0);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Theory]
+    [InlineData(800f)]
+    [InlineData(400f)]
+    public void SteadyState_Pager_AllocatesNothing(float width)
+    {
+        // The pager below the rows (#345), wide and compact, on a middle page; then with the keyboard on it.
+        var grid = CreateGrid(featured: false);
+        grid.Scroll.ViewportWidth = width;
+        grid.Source.SetItems(Enumerable.Range(0, 1000).Select(i => new Row { Name = $"R{i}" }).ToList());
+        grid.Source.Paging.PageSize = 25;
+        grid.Source.Paging.GoToPage(20);
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+
+        grid.Source.Paging.Component.IsFocused = true;
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_ResizedRows_AllocateNothing()
+    {
+        var grid = CreateGrid(featured: false); // #403
+        grid.Style.AllowRowResize = true;
+        grid.Source.SetRowHeight(grid.Source.GetItem(1), 60);
+        grid.Source.SetRowHeight(grid.Source.GetItem(3), 25);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_LoadingPage_AllocatesNothing()
+    {
+        var grid = CreateGrid(featured: false);
+        grid.Source.Remote.Scheduler = static (callback, state) => callback(state);
+        grid.Source.Paging.PageSize = 25;
+        grid.Source.RemoteSource = new KumikoRemoteSource(KumikoRemoteCapabilities.TotalCount,
+            (_, _) => new TaskCompletionSource<KumikoRemoteResult>().Task);
+        Assert.True(grid.Source.Paging.IsLoading);
+
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    private sealed class SilentVirtualSource : IKumikoVirtualSource
+    {
+        public Task<int> GetCountAsync(KumikoQuery query, CancellationToken cancellationToken) => Task.FromResult(2_000_000);
+
+        // Rows up to 1000 load, the others never do
+        public Task<IReadOnlyList<object>> GetRangeAsync(int start, int count, KumikoQuery query, CancellationToken cancellationToken) =>
+            start >= 1000
+                ? new TaskCompletionSource<IReadOnlyList<object>>().Task
+                : Task.FromResult<IReadOnlyList<object>>(Enumerable.Range(start, count).Select(i => new Row { Name = $"R{i}" }).ToArray());
+    }
+
+    [Fact]
+    public void SteadyState_VirtualRows_AllocateNothing()
+    {
+        // Rows of a virtual source (#360): placeholders on screen, loaded rows, and both.
+        SynchronizationContext.SetSynchronizationContext(null);
+        var grid = CreateGrid(featured: false);
+        grid.Source.VirtualSource = new SilentVirtualSource();
+        grid.Source.FrozenRowCount = 1;
+        MeasureSteadyState(grid.Render);
+        Assert.True(grid.Source.IsRowLoaded(1));
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+
+        foreach (int row in new[] { 997, 50_000 })
+        {
+            grid.Scroll.OffsetY = row * grid.Style.RowHeight;
+            Assert.Equal(0, MeasureSteadyState(grid.Render));
+            Assert.False(grid.Source.IsRowLoaded(row + 5));
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SteadyState_SkeletonRows_AllocateNothing(bool firstLoad)
+    {
+        // Pulsing skeletons (#390): instead of every row during the first load, and of a virtual source's unloaded rows.
+        SynchronizationContext.SetSynchronizationContext(null);
+        var grid = CreateGrid(featured: false);
+        grid.Source.ShowSkeletonRows = true;
+        grid.Source.IsLoading = true;
+        if (firstLoad) grid.Source.SetItems(Array.Empty<object>());
+        else grid.Source.VirtualSource = new SilentVirtualSource();
+        long clock = 0;
+        grid.Renderer.BusyClock = () => clock;
+        void Frame(IDrawingContext ctx)
+        {
+            clock += 100;
+            grid.Render(ctx);
+        }
+        MeasureSteadyState(Frame);
+        if (!firstLoad) grid.Scroll.OffsetY = 50_000 * grid.Style.RowHeight;
+        Assert.Equal(0, MeasureSteadyState(Frame));
+        Assert.True(grid.Renderer.IsSkeletonAnimating);
     }
 
     private sealed class BadgeGroupHeaderRenderer : IGroupHeaderRenderer
@@ -112,6 +373,55 @@ public class RenderAllocationTests
         var grid = CreateGrid(featured: true);
 
         Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_ReadOnlyCellStyle_AllocatesNothing()
+    {
+        // Every other row locked by a per-cell rule and drawn in the read-only style (#358).
+        var grid = CreateGrid(featured: true);
+        var edit = new KumikoUI.Core.Editing.EditSession { CellReadOnlyResolver = static (item, _) => ((Row)item).Code % 2 == 0 };
+        grid.Style.ReadOnlyCellStyle = new KumikoCellStyle { TextColor = KumikoColor.Gray };
+
+        Assert.Equal(0, MeasureSteadyState(ctx =>
+            grid.Renderer.Render(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, editSession: edit)));
+    }
+
+    [Fact]
+    public void SteadyState_RowBeingEdited_AllocatesNothing()
+    {
+        // The bar of the edited row, and the message of a refused row at its cell (#351).
+        var grid = CreateGrid(featured: true);
+        var edit = new KumikoUI.Core.Editing.EditSession { EditCommitUnit = KumikoUI.Core.Editing.KumikoEditCommitUnit.Row };
+        edit.RowValidating += (_, e) => e.Result = KumikoUI.Core.Editing.CellValidationResult.Error("no");
+        int column = grid.Source.Columns.ToList().FindIndex(c => c.ColumnType == KumikoColumnType.Boolean);
+        int row = Enumerable.Range(0, 50).First(r => !grid.Source.IsNonDataRow(r));
+        edit.ToggleBooleanCell(row, column, grid.Source.Columns[column], grid.Source);
+        Assert.True(edit.IsRowEditing);
+        Assert.False(edit.CommitRowEdit(grid.Source));
+
+        Assert.Equal(0, MeasureSteadyState(ctx =>
+            grid.Renderer.Render(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, editSession: edit)));
+    }
+
+    [Theory]
+    [InlineData(KumikoNewRowPosition.Top, false)]
+    [InlineData(KumikoNewRowPosition.Top, true)]
+    [InlineData(KumikoNewRowPosition.Bottom, false)]
+    [InlineData(KumikoNewRowPosition.Bottom, true)]
+    public void SteadyState_NewItemRow_AllocatesNothing(KumikoNewRowPosition position, bool pending)
+    {
+        // The placeholder, and the cells of the item being added (#348).
+        var grid = CreateGrid(featured: false);
+        grid.Source.NewRowPosition = position;
+        grid.Source.SetItems(new List<object> { grid.Source.GetItem(0), grid.Source.GetItem(1) });
+        var edit = new KumikoUI.Core.Editing.EditSession();
+        var item = grid.Source.GetItem(0);
+        edit.AddingNewItem += (_, e) => e.NewItem = item;
+        Assert.Equal(pending, pending && edit.BeginAddNew(grid.Source));
+
+        Assert.Equal(0, MeasureSteadyState(ctx =>
+            grid.Renderer.Render(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, editSession: edit)));
     }
 
     private sealed class BarSummaryRenderer : ISummaryCellRenderer
@@ -205,6 +515,32 @@ public class RenderAllocationTests
         Assert.False(input.Feedback.Hover.IsNone);
 
         Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void FrozenDivider_HoveringAndDraggingIt_AllocateNothing()
+    {
+        // The line beside the frozen columns (#381): its hit test on every hover move, and its drag with the landing line
+        var grid = CreateGrid(featured: false);
+        grid.Source.Columns[0].FreezeMode = ColumnFreezeMode.Left;
+        var input = new KumikoUI.Core.Input.KumikoInputController { AllowColumnFreezing = true };
+        grid.Renderer.InputController = input;
+        grid.Render(new NoOpDrawingContext());
+        float line = grid.Source.Columns[0].Width, y = grid.Scroll.ViewportHeight / 2;
+        KumikoUI.Core.Input.KumikoPointerEventArgs At(KumikoUI.Core.Input.InputAction action, float x) => new() { Action = action, X = x, Y = y };
+        void Send(KumikoUI.Core.Input.KumikoPointerEventArgs e) => input.HandlePointer(e, grid.Scroll, grid.Selection, grid.Style, grid.Source);
+
+        var on = At(KumikoUI.Core.Input.InputAction.Hover, line);
+        var near = At(KumikoUI.Core.Input.InputAction.Hover, line + 1);
+        Assert.Equal(0, MeasureSteadyState(_ => { Send(on); Send(near); }));
+        Assert.Equal(KumikoUI.Core.Input.KumikoCursor.ResizeHorizontal, input.Cursor);
+
+        Send(At(KumikoUI.Core.Input.InputAction.Pressed, line));
+        var moved = At(KumikoUI.Core.Input.InputAction.Moved, line + 60);
+        var back = At(KumikoUI.Core.Input.InputAction.Moved, line + 20);
+        Send(moved);
+        Assert.Equal(ColumnFreezeMode.Left, input.FrozenDividerDrag);
+        Assert.Equal(0, MeasureSteadyState(ctx => { Send(moved); Send(back); grid.Render(ctx); }));
     }
 
     [Fact]
@@ -323,6 +659,92 @@ public class RenderAllocationTests
         Assert.Equal(0, MeasureSteadyState(ctx =>
             grid.Renderer.RenderFrame(ctx, grid.Source, grid.Scroll, grid.Selection, grid.Style, -1, 0, -1, 0,
                 null, input.PopupManager)));
+    }
+
+    [Fact]
+    public void SteadyState_TheFilterRow_AllocatesNothing()
+    {
+        // The filter row (#343) in all three panes: cells with and without a filter, a value list, a Boolean cell, a
+        // column with its own operators, and an open editor.
+        var grid = CreateGrid(featured: true);
+        grid.Style.ShowFilterRow = true;
+        var columns = grid.Source.Columns;
+        columns[1].AllowedNumericFilterOperators = new[] { NumericFilterOperator.LessThan, NumericFilterOperator.GreaterThan };
+        grid.Source.SetColumnFilter(columns[2], new FilterDescription(columns[2])
+        {
+            Condition1 = new FilterCondition { NumericOperator = NumericFilterOperator.GreaterThan, Value = 12d },
+        });
+        grid.Source.SetColumnFilter(columns[5], new FilterDescription(columns[5])
+        {
+            SelectedValues = new HashSet<string> { grid.Source.FormatCellValue(true, columns[5]) },
+        });
+        grid.Source.SetColumnFilter(columns[6], new FilterDescription(columns[6]) { SelectedValues = new HashSet<string> { "Oslo", "Rome" } });
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+
+        var input = new KumikoUI.Core.Input.KumikoInputController();
+        grid.Renderer.InputController = input;
+        Assert.True(input.BeginFilterRowEdit(columns[0], grid.Scroll, grid.Selection, grid.Style, grid.Source));
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_TheFilterPanel_AllocatesNothing()
+    {
+        // The filter panel (#374): its summary is built once per change, and the button is measured every frame.
+        var grid = CreateGrid(featured: true);
+        grid.Style.FilterPanelVisibility = KumikoFilterPanelVisibility.WhenFiltered;
+        var column = grid.Source.Columns[6];
+        grid.Source.SetColumnFilter(column, new FilterDescription(column) { SelectedValues = new HashSet<string> { "Oslo", "Rome" } });
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SteadyState_TheAlwaysVisibleGroupPanel_AllocatesNothing(bool grouped)
+    {
+        var grid = CreateGrid(featured: false);
+        grid.Style.ShowGroupPanel = true;
+        if (grouped) grid.Source.SetGroupDescriptions([new GroupDescription(grid.Source.Columns[0].PropertyName), new GroupDescription(grid.Source.Columns[1].PropertyName)]);
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_AFocusedColumnHeader_AllocatesNothing()
+    {
+        var grid = CreateGrid(featured: false);
+        var input = new KumikoUI.Core.Input.KumikoInputController();
+        grid.Renderer.InputController = input;
+        Assert.True(input.FocusColumnHeader(grid.Source.Columns[0], grid.Scroll, grid.Style, grid.Source)); // #370
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_AnAutomaticHeaderHeight_AllocatesNothing()
+    {
+        // The text itself is drawn through the context's layout cache (SkiaResourceCache); measuring is cached per column (#379).
+        var grid = CreateGrid(featured: false);
+        grid.Style.HeaderTextWrap = KumikoUI.Core.Rendering.KumikoTextWrap.Word;
+        grid.Style.AutoHeaderHeight = true;
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
+    }
+
+    [Fact]
+    public void SteadyState_ThreeBandLevelsAcrossPanes_AllocatesNothing()
+    {
+        // Header bands (#346) over all three panes, one with its own style, and columns without a band.
+        var grid = CreateGrid(featured: true);
+        var columns = grid.Source.Columns;
+        grid.Source.SetColumnBands(
+        [
+            new KumikoColumnBand { Key = "a", Header = "Everything" },
+            new KumikoColumnBand { Key = "b", Header = "Some of it", ParentKey = "a", HeaderCellStyle = new KumikoCellStyle { TextColor = KumikoColor.Black, BackgroundColor = KumikoColor.White } },
+            new KumikoColumnBand { Key = "c", Header = "A little", ParentKey = "b" },
+        ]);
+        for (int i = 0; i < columns.Count; i++)
+            columns[i].BandKey = (i % 4) switch { 0 => "c", 1 => "b", 2 => "a", _ => i == 3 ? null : "c" };
+        Assert.Equal(3, grid.Source.BandDepth);
+        Assert.Equal(0, MeasureSteadyState(grid.Render));
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using KumikoUI.Core.Rendering;
 using SkiaSharp;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.SkiaSharp;
 
@@ -9,6 +10,7 @@ public sealed partial class SkiaDrawingContext
 {
     /// <inheritdoc />
     /// <remarks>The native path is built on first use and again only after <paramref name="path"/> changes.</remarks>
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void FillPath(KumikoPath path, KumikoPaint paint)
     {
         ArgumentNullException.ThrowIfNull(path);
@@ -19,6 +21,7 @@ public sealed partial class SkiaDrawingContext
     }
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void FillPath(KumikoPath path, KumikoGradient gradient)
     {
         ArgumentNullException.ThrowIfNull(path);
@@ -29,6 +32,7 @@ public sealed partial class SkiaDrawingContext
     }
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void StrokePath(KumikoPath path, KumikoPaint paint, KumikoStrokeStyle? strokeStyle)
     {
         ArgumentNullException.ThrowIfNull(path);
@@ -39,6 +43,7 @@ public sealed partial class SkiaDrawingContext
     }
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void FillRect(KumikoRect rect, KumikoGradient gradient)
     {
         ArgumentNullException.ThrowIfNull(gradient);
@@ -46,6 +51,7 @@ public sealed partial class SkiaDrawingContext
     }
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void DrawLine(float x1, float y1, float x2, float y2, KumikoPaint paint, KumikoStrokeStyle? strokeStyle)
     {
         ArgumentNullException.ThrowIfNull(paint);
@@ -53,6 +59,7 @@ public sealed partial class SkiaDrawingContext
     }
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void FillCircle(KumikoPoint center, float radius, KumikoPaint paint)
     {
         ArgumentNullException.ThrowIfNull(paint);
@@ -60,6 +67,7 @@ public sealed partial class SkiaDrawingContext
     }
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void DrawCircle(KumikoPoint center, float radius, KumikoPaint paint, KumikoStrokeStyle? strokeStyle)
     {
         ArgumentNullException.ThrowIfNull(paint);
@@ -67,6 +75,7 @@ public sealed partial class SkiaDrawingContext
     }
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void FillArc(KumikoRect oval, float startAngle, float sweepAngle, bool useCenter, KumikoPaint paint)
     {
         ArgumentNullException.ThrowIfNull(paint);
@@ -74,6 +83,7 @@ public sealed partial class SkiaDrawingContext
     }
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void DrawArc(KumikoRect oval, float startAngle, float sweepAngle, KumikoPaint paint, KumikoStrokeStyle? strokeStyle)
     {
         ArgumentNullException.ThrowIfNull(paint);
@@ -81,15 +91,19 @@ public sealed partial class SkiaDrawingContext
     }
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void Rotate(float degrees) => _canvas.RotateDegrees(degrees);
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void Scale(float scaleX, float scaleY) => _canvas.Scale(scaleX, scaleY);
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void SaveLayer(float opacity) => _canvas.SaveLayer(_cache.GetLayerPaint(opacity));
 
     /// <inheritdoc />
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void DrawRotatedText(string text, float x, float y, float degrees, KumikoPaint paint)
     {
         if (string.IsNullOrEmpty(text)) return;

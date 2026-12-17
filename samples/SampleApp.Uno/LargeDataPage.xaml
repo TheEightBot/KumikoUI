@@ -56,6 +56,8 @@
                 <Button Content="Prev" Click="OnFindPreviousClicked" />
                 <Button Content="Next" Click="OnFindNextClicked" />
                 <ToggleSwitch x:Name="searchFilterSwitch" OnContent="Only matching rows" OffContent="Only matching rows" />
+                <!-- Filter row (#343): type under a header to filter its column; Ctrl/Cmd+Shift+F goes there -->
+                <ToggleSwitch x:Name="filterRowSwitch" OnContent="Filter row" OffContent="Filter row" Toggled="OnFilterRowToggled" />
                 <Button Content="Find panel" Click="OnShowSearchPanelClicked" />
                 <TextBlock x:Name="searchLabel" VerticalAlignment="Center" />
             </StackPanel>
@@ -71,9 +73,14 @@
         <kumiko:KumikoDataGrid x:Name="kumiko"
                              Grid.Row="3"
                              ItemsSource="{Binding Items}"
+                             FilterPanelVisibility="WhenFiltered"
                              ShowFrameStats="{Binding IsOn, ElementName=frameStatsSwitch}"
                              SearchFiltersRows="{Binding IsOn, ElementName=searchFilterSwitch}"
                              AllowSearchPanel="True"
+                             AllowZoomGestures="True"
+                             CellTooltipMode="WhenTruncated"
+                             HeaderTooltipMode="WhenTruncated"
+                             ShowTooltipOnLongPress="True"
                              SearchChanged="OnSearchChanged"
                              RowHeight="32"
                              HeaderHeight="40"
@@ -86,7 +93,7 @@
                                      IsReadOnly="True" AllowTabStop="False" IsFrozen="True" />
                 <core:KumikoColumn Header="Full Name" PropertyName="FullName" Width="{kumiko:KumikoFloat Value=170}" IsFrozen="True" />
                 <core:KumikoColumn Header="Category" PropertyName="Category" Width="{kumiko:KumikoFloat Value=110}" />
-                <core:KumikoColumn Header="Value" PropertyName="Value" Width="{kumiko:KumikoFloat Value=110}"
+                <core:KumikoColumn Header="Value" PropertyName="Value" Width="{kumiko:KumikoFloat Value=110}" ValueFlash="UpDown"
                                      Format="N2" ColumnType="Numeric" TextAlignment="Right" />
                 <core:KumikoColumn Header="Amount" PropertyName="Amount" Width="{kumiko:KumikoFloat Value=120}"
                                      Format="C0" ColumnType="Numeric" TextAlignment="Right" />

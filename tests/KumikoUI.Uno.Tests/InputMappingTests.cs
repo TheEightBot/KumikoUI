@@ -70,6 +70,7 @@ public class InputMappingTests
     [InlineData(VirtualKey.Z, KumikoKey.Z)]
     [InlineData(VirtualKey.Y, KumikoKey.Y)]
     [InlineData(VirtualKey.F, KumikoKey.F)] // Ctrl/Cmd+F: the search panel (#317)
+    [InlineData(VirtualKey.L, KumikoKey.L)] // Ctrl/Cmd+Shift+L: clear every filter (#374)
     public void ToGridKey_ShortcutLetters_MapToMatchingGridKey(VirtualKey key, KumikoKey expected)
     {
         Assert.Equal(expected, InputMapping.ToGridKey(key));
@@ -84,12 +85,7 @@ public class InputMappingTests
     /// and unrelated keys are ignored) must collapse to <see cref="KumikoKey.None"/>.
     /// </summary>
     [Theory]
-    [InlineData(VirtualKey.B)]          // a letter with no grid shortcut
-    [InlineData(VirtualKey.Q)]
-    [InlineData(VirtualKey.Number0)]    // digits are not commands
-    [InlineData(VirtualKey.Number9)]
-    [InlineData(VirtualKey.F1)]         // other function keys
-    [InlineData(VirtualKey.F5)]
+    [InlineData(VirtualKey.NumberPad0)] // the number pad types digits
     [InlineData(VirtualKey.Shift)]      // bare modifier keys are not commands
     [InlineData(VirtualKey.Control)]
     [InlineData(VirtualKey.Menu)]
@@ -133,7 +129,15 @@ public class InputMappingTests
             [VirtualKey.Z] = KumikoKey.Z,
             [VirtualKey.Y] = KumikoKey.Y,
             [VirtualKey.F] = KumikoKey.F,
+            [VirtualKey.L] = KumikoKey.L,
         };
+        // Key bindings (#342): the other letters, the digits of the main row and F1 to F12
+        for (int i = 0; i < 26; i++)
+            handled[VirtualKey.A + i] = handled.TryGetValue(VirtualKey.A + i, out var known) ? known : (KumikoKey)Enum.Parse(typeof(KumikoKey), ((char)('A' + i)).ToString());
+        for (int i = 0; i < 10; i++)
+            handled[VirtualKey.Number0 + i] = (KumikoKey)Enum.Parse(typeof(KumikoKey), "Digit" + i);
+        for (int i = 1; i <= 12; i++)
+            handled[VirtualKey.F1 + i - 1] = (KumikoKey)Enum.Parse(typeof(KumikoKey), "F" + i);
 
         foreach (VirtualKey key in Enum.GetValues<VirtualKey>())
         {
@@ -245,4 +249,18 @@ public class InputMappingTests
 
         Assert.Equal(InputModifiers.Control | InputModifiers.Alt, result);
     }
+
+    [Theory]
+    [InlineData(KumikoKey.Delete, InputModifiers.None, true)]
+    [InlineData(KumikoKey.Delete, InputModifiers.Shift, true)]
+    [InlineData(KumikoKey.A, InputModifiers.Control, true)]
+    [InlineData(KumikoKey.Z, InputModifiers.Control, true)]
+    [InlineData(KumikoKey.Z, InputModifiers.Meta | InputModifiers.Control | InputModifiers.Shift, true)]
+    [InlineData(KumikoKey.Y, InputModifiers.Control, true)]
+    [InlineData(KumikoKey.Z, InputModifiers.None, false)] // typed
+    [InlineData(KumikoKey.C, InputModifiers.Control, false)]
+    [InlineData(KumikoKey.V, InputModifiers.Control, false)]
+    [InlineData(KumikoKey.Backspace, InputModifiers.None, false)]
+    public void IsKeptByTextBox_NamesTheKeysATextBoxHandlesBeforeItsKeyDownHandlers(KumikoKey key, InputModifiers modifiers, bool expected) =>
+        Assert.Equal(expected, InputMapping.IsKeptByTextBox(key, modifiers));
 }

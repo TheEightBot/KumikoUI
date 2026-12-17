@@ -23,6 +23,7 @@ public class ZoomSurfaceEngineTests
 
         public KumikoColor BackgroundColor => KumikoColor.White;
         public bool IsEnabled { get; set; } = true;
+        public bool AcceptsMultiplePointers => true;
         public bool NeedsFrames => _gestures.IsFlinging;
         public ITextInputSession? ActiveTextInput => null;
         public KumikoCursor Cursor => KumikoCursor.Default;

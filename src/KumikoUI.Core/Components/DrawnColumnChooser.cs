@@ -18,7 +18,7 @@ namespace KumikoUI.Core.Components;
 /// order within each pane, with hidden columns in their place. A column moves only within its pane, and a column
 /// whose <see cref="KumikoColumn.AllowReorder"/> is false has no grip. While a search is active the grips are dimmed
 /// and the list cannot be reordered. The last visible column's box, and the box of a visible column whose
-/// <see cref="KumikoColumn.AllowHide"/> is false, are disabled. Frozen columns show a pin, and a sorted or filtered
+/// <see cref="KumikoColumn.AllowHiding"/> is false, are disabled. Frozen columns show a pin, and a sorted or filtered
 /// column its sort or filter glyph, so a hidden column that still orders or filters the rows can be told apart.
 /// </para>
 /// <para>
@@ -29,7 +29,7 @@ namespace KumikoUI.Core.Components;
 /// (<see cref="CloseRequested"/>). Only the rows in view are drawn, and drawing allocates nothing in steady state.
 /// </para>
 /// </remarks>
-public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
+public sealed partial class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
 {
     /// <summary>The panel's width, in device-independent pixels.</summary>
     public const float DefaultWidth = 260f;
@@ -41,13 +41,15 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
     public const float MinItemHeight = 28f;
 
     private const float Padding = 6f;
-    private const float TitleHeight = 30f;
-    private const float SearchBoxHeight = 30f;
-    private const float FooterHeight = 34f;
+    private float _textScale = 1f; // of the grid's style (#367)
+    private float PanelWidth => DefaultWidth * _textScale;
+    private float TitleHeight => 30f * _textScale;
+    private float SearchBoxHeight => 30f * _textScale;
+    private float FooterHeight => 34f * _textScale;
     private const float SeparatorMargin = 4f;
     private const float GripWidth = 22f;
-    private const float CheckboxSize = 16f;
-    private const float CloseSize = 26f;
+    private float CheckboxSize => 16f * _textScale;
+    private float CloseSize => 26f * _textScale;
     private const float BadgeSize = 12f;
     private const float ScrollbarHitWidth = 12f;
     private const float MinThumbHeight = 20f;
@@ -56,7 +58,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
     private const int WheelRowsPerNotch = 3;
 
     // The fixed parts of the panel's height: everything but the list.
-    private const float ChromeHeight = Padding + TitleHeight + SearchBoxHeight + SeparatorMargin + 1 + SeparatorMargin +
+    private float ChromeHeight => Padding + TitleHeight + SearchBoxHeight + SeparatorMargin + 1 + SeparatorMargin +
                                        SeparatorMargin + 1 + SeparatorMargin + FooterHeight + Padding;
 
     private readonly KumikoSource _source;
@@ -336,11 +338,13 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
         DisabledColor = PlaceholderColor.WithAlpha(160);
         double accentLuminance = (0.299 * style.AccentColor.R + 0.587 * style.AccentColor.G + 0.114 * style.AccentColor.B) / 255.0;
         CheckmarkColor = accentLuminance > 0.5 ? KumikoColor.Black : KumikoColor.White;
+        _textScale = style.TextScale;
         Font = style.CellFont;
         TitleFont = style.HeaderFont;
-        SmallFont = new KumikoFont(style.CellFont.Family, Math.Max(10f, style.CellFont.Size - 1));
+        SmallFont = new KumikoFont(style.CellFont.Family, Math.Max(10f * _textScale, style.CellFont.Size - _textScale));
         _search.SelectionHighlightColor = style.AccentColor.WithAlpha(80);
         ItemHeight = style.RowHeight;
+        Bounds = new KumikoRect(Bounds.X, Bounds.Y, PanelWidth, ComputeHeight());
         InvalidateVisual();
     }
 
@@ -382,7 +386,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
     }
 
     private static bool IsListed(KumikoColumn column) =>
-        column.ShowInChooser && column.ColumnType != KumikoColumnType.Selection;
+        column.ShowInChooser && !column.IsChrome;
 
     /// <summary>The pane a column belongs to by its freeze mode: 0 left-frozen, 1 scrolling, 2 right-frozen.</summary>
     private static int PaneOf(KumikoColumn column) => column.FreezeMode switch
@@ -431,7 +435,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
     void IMeasuredPopup.Measure(IDrawingContext ctx)
     {
         EnsureEntries();
-        if (Bounds.Width < DefaultWidth - 0.01f) Bounds = new KumikoRect(Bounds.X, Bounds.Y, DefaultWidth, Bounds.Height);
+        if (Bounds.Width < PanelWidth - 0.01f) Bounds = new KumikoRect(Bounds.X, Bounds.Y, PanelWidth, Bounds.Height);
     }
 
     private float ComputeHeight()
@@ -445,7 +449,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
     {
         float height = ComputeHeight();
         if (Math.Abs(Bounds.Height - height) < 0.01f && Bounds.Width > 0) return;
-        Bounds = new KumikoRect(Bounds.X, Bounds.Y, Bounds.Width > 0 ? Bounds.Width : DefaultWidth, height);
+        Bounds = new KumikoRect(Bounds.X, Bounds.Y, Bounds.Width > 0 ? Bounds.Width : PanelWidth, height);
     }
 
     private float ListHeight => Math.Max(0, Bounds.Height - ChromeHeight);
@@ -610,7 +614,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
 
         // The box: checked when the column is visible, disabled when the user may not change it
         bool isChecked = column.IsVisible;
-        bool enabled = !isChecked || (column.AllowHide && visibleData > 1);
+        bool enabled = !isChecked || (column.AllowHiding && visibleData > 1 && !column.HiddenByGrouping); // grouped away: nothing to hide (#382)
         var box = new KumikoRect(row.X + GripWidth, centerY - CheckboxSize / 2, CheckboxSize, CheckboxSize);
         var boxColor = !enabled ? DisabledColor : isChecked ? AccentColor : BorderColor;
         if (isChecked)
@@ -694,7 +698,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
         var columns = _source.Columns;
         for (int i = 0; i < columns.Count; i++)
         {
-            if (columns[i].IsVisible && columns[i].ColumnType != KumikoColumnType.Selection) count++;
+            if (columns[i].IsShown && !columns[i].IsChrome) count++;
         }
         return count;
     }
@@ -877,7 +881,11 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
 
     private void PanList(float y)
     {
-        if (!_isPanning && Math.Abs(y - _pressY) > DragThreshold) _isPanning = true;
+        if (!_isPanning && Math.Abs(y - _pressY) > DragThreshold)
+        {
+            _isPanning = true;
+            _lastPanY = PanStart.Origin(_pressY, y, DragThreshold);
+        }
         if (!_isPanning) return;
         ScrollTo(_scrollOffset + (_lastPanY - y));
         _lastPanY = y;
@@ -1021,7 +1029,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
         int entry = _visible[index];
         var column = _all[entry];
         bool show = !column.IsVisible;
-        if (!show && !_source.CanHideColumn(column))
+        if (!show && (column.HiddenByGrouping || !_source.CanHideColumn(column)))
         {
             Announce(_source.Strings.ColumnChooserCannotHide);
             return;
@@ -1255,7 +1263,7 @@ public sealed class DrawnColumnChooser : DrawnComponent, IMeasuredPopup
         if (_focusIndex < 0 || _focusIndex >= _visible.Count) return;
         int entry = _visible[_focusIndex];
         var column = _all[entry];
-        bool canToggle = !column.IsVisible || _source.CanHideColumn(column);
+        bool canToggle = !column.IsVisible || (!column.HiddenByGrouping && _source.CanHideColumn(column));
         Announce(KumikoAnnouncements.ColumnChooserEntry(_source.Strings, _labels[entry], column.IsVisible, canToggle,
             _focusIndex + 1, _visible.Count));
     }

@@ -74,6 +74,18 @@
             Route="RemoteDataPage" />
 
         <ShellContent
+            Title="Paging"
+            Icon="icon_data.png"
+            ContentTemplate="{DataTemplate local:PagingPage}"
+            Route="PagingPage" />
+
+        <ShellContent
+            Title="Data Virtualization"
+            Icon="icon_data.png"
+            ContentTemplate="{DataTemplate local:VirtualDataPage}"
+            Route="VirtualDataPage" />
+
+        <ShellContent
             Title="Empty View"
             Icon="icon_grid.png"
             ContentTemplate="{DataTemplate local:EmptyViewPage}"
@@ -132,6 +144,30 @@
             Icon="icon_actions.png"
             ContentTemplate="{DataTemplate local:SwipeActionsPage}"
             Route="SwipeActionsPage" />
+
+        <ShellContent
+            Title="Quarterly Sales"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:QuarterlySalesPage}"
+            Route="QuarterlySalesPage" />
+
+        <ShellContent
+            Title="Tree Grid"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:TreeGridPage}"
+            Route="TreeGridPage" />
+
+        <ShellContent
+            Title="Favorites"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:FavoritesPage}"
+            Route="FavoritesPage" />
+
+        <ShellContent
+            Title="Row Details"
+            Icon="icon_grid.png"
+            ContentTemplate="{DataTemplate local:RowDetailsPage}"
+            Route="RowDetailsPage" />
     </TabBar>
 
 </Shell>

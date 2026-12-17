@@ -120,6 +120,16 @@ public class KumikoDataGridMappingTests
     }
 
     [Fact]
+    public void AllowRowResize_Set_ReachesTheStyle_AndSurvivesAnother()
+    {
+        var grid = new KumikoDataGrid { AllowRowResize = true };
+        Assert.True(grid.GridStyle.AllowRowResize);
+
+        grid.GridStyle = new KumikoStyle();
+        Assert.True(grid.GridStyle.AllowRowResize);
+    }
+
+    [Fact]
     public void ShowRowDragHandle_Set_ReachesTheStyle()
     {
         var grid = new KumikoDataGrid { ShowRowDragHandle = true };

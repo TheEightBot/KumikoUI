@@ -13,3 +13,4 @@
 - [110 - API reference site and cookbook](110-api-reference-and-cookbook.md)
 - [#111 HarfBuzz shaping for complex scripts](111-harfbuzz-shaping.md)
 - [#455 Control-neutral semantic tree](455-semantic-tree.md) (supersedes the grid-only Core model of #79)
+- [#469 Grouping and hierarchy together in the tree grid](469-tree-grid-grouping.md) (decision: refused)

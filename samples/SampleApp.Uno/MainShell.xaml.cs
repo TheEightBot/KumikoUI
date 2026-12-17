@@ -79,6 +79,8 @@ public sealed partial class MainShell : Page
             "Events" => typeof(EventsPage),
             "LoadMore" => typeof(LoadMorePage),
             "RemoteData" => typeof(RemoteDataPage),
+            "Paging" => typeof(PagingPage),
+            "VirtualData" => typeof(VirtualDataPage),
             "SelectionColumn" => typeof(SelectionColumnPage),
             "AutoColumns" => typeof(AutoColumnsPage),
             "DictionaryRows" => typeof(DictionaryRowsPage),
@@ -88,6 +90,10 @@ public sealed partial class MainShell : Page
             "Export" => typeof(ExportPage),
             "DataTable" => typeof(DataTablePage),
             "SwipeActions" => typeof(SwipeActionsPage),
+            "QuarterlySales" => typeof(QuarterlySalesPage),
+            "TreeGrid" => typeof(TreeGridPage),
+            "Favorites" => typeof(FavoritesPage),
+            "RowDetails" => typeof(RowDetailsPage),
             _ => null,
         };
 

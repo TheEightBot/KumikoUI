@@ -39,6 +39,13 @@ public class KeyMappingTableTests
         HostKey.X => VirtualKey.X,
         HostKey.Y => VirtualKey.Y,
         HostKey.Z => VirtualKey.Z,
+        HostKey.D => VirtualKey.D,
+        HostKey.W => VirtualKey.W,
+        HostKey.Digit0 => VirtualKey.Number0,
+        HostKey.Digit1 => VirtualKey.Number1,
+        HostKey.F1 => VirtualKey.F1,
+        HostKey.F5 => VirtualKey.F5,
+        HostKey.F12 => VirtualKey.F12,
         _ => throw new ArgumentOutOfRangeException(nameof(key)),
     };
 }

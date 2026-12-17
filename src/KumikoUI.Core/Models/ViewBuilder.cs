@@ -75,7 +75,8 @@ internal sealed record SummaryRowSpec(
     string? Title,
     SummaryPosition Position,
     GroupSummaryLevels Levels,
-    IReadOnlyList<SummaryColumnDescription> Columns);
+    IReadOnlyList<SummaryColumnDescription> Columns,
+    bool PageScope = false);
 
 /// <summary>The caption summary definition, captured for one build.</summary>
 internal sealed record CaptionSpec(IReadOnlyList<SummaryColumnDescription> Columns, string? FormatTemplate);
@@ -100,7 +101,17 @@ internal sealed class ViewBuildSettings
 
     /// <summary>The cross-column filter expression, when it has an active condition (#408); null otherwise.</summary>
     public FilterExpressionSpec? Expression { get; init; }
+
+    /// <summary>The pinned items (#356); null when nothing can be pinned.</summary>
+    public PinSpec? Pins { get; init; }
     public required SortSpec[] Sorts { get; init; }
+
+    /// <summary>Rows per page for client paging (#345); 0 shows every row.</summary>
+    public int PageSize { get; init; }
+
+    /// <summary>The zero-based page to show; past the end shows the last one.</summary>
+    public int PageIndex { get; init; }
+
     public required GroupSpec[] Groups { get; init; }
     public required IReadOnlyDictionary<GroupKeyPath, bool> ExpandedState { get; init; }
     public bool DefaultExpanded { get; init; }
@@ -128,6 +139,12 @@ internal sealed class ViewBuildSettings
     /// costs no pass over the rows (background builds).
     /// </summary>
     public bool BuildLookups { get; init; }
+
+    /// <summary>The hierarchy to show instead of the flat <see cref="Items"/> (#461); null for a flat or grouped view.</summary>
+    public Hierarchy.KumikoHierarchySource.HostedBuild? Tree { get; init; }
+
+    /// <summary>Whether anything can hide a row.</summary>
+    public bool HasFilter => Predicate != null || Filters.Length > 0 || Search != null || Expression != null;
 
     /// <summary>Allocate a spare copy buffer of the items' size for the source's next copy (background builds).</summary>
     public bool AllocateSpareItems { get; init; }
@@ -180,14 +197,22 @@ internal sealed partial class ViewBuilder
         var builder = new ViewBuilder(settings, view, ct);
         if (settings.RemoteGroups is { } remoteGroups && settings.Groups.Length > 0)
         {
+            builder.FindRemotePins();
             builder.BuildRemoteGroups(remoteGroups); // the server grouped, sorted and filtered (#359)
+        }
+        else if (settings.Tree is { } tree)
+        {
+            builder.BuildTree(tree); // replaces the view's items too (#461)
         }
         else
         {
             builder.Filter();
-            builder.Sort();
+            builder.Sort(view.ViewIndices);
+            if (settings.PageSize > 0) builder.Page(); // #345
             if (settings.Groups.Length > 0)
                 builder.Group();
+            else
+                builder.SplicePinnedRows();
         }
         ComputeTableSummaries(view, settings, ct);
         if (settings.BuildLookups)
@@ -211,13 +236,17 @@ internal sealed partial class ViewBuilder
         var predicate = _s.Predicate;
         var search = _s.Search;
         var expression = _s.Expression;
+        var pins = _s.Pins;
         for (int i = 0; i < _items.Count; i++)
         {
             Check(i);
             if (_items[i] is not { } item)
                 continue; // null items never become rows
-            if (predicate == null && filters.Length == 0 && search == null && expression == null ||
-                Passes(item, predicate, filters, _s.Comparer, search, expression))
+            bool passes = predicate == null && filters.Length == 0 && search == null && expression == null ||
+                Passes(item, predicate, filters, _s.Comparer, search, expression);
+            if (pins != null && TryPin(pins, item, i, passes))
+                continue; // a pinned row (#356), spliced in at an end of the view
+            if (passes)
                 indices.Add(i);
         }
     }
@@ -249,10 +278,9 @@ internal sealed partial class ViewBuilder
 
     // ── Sort ─────────────────────────────────────────────────────
 
-    private void Sort()
+    private void Sort(List<int> indices)
     {
         var sorts = _s.Sorts;
-        var indices = _view.ViewIndices;
         int n = indices.Count;
         if (sorts.Length == 0 || n < 2) return;
 
@@ -341,8 +369,8 @@ internal sealed partial class ViewBuilder
         for (int i = 0; i < _levels.Length; i++) _levels[i] = new LevelBuffers(text);
 
         PrepareGroupSummaries();
-        BuildLevel(0, n, 0, null, -1);
-        view.GroupOrder = _segment; // the rows in group order, for the grid-wide search (#317)
+        // The pinned rows go around the groups (#356); the rows in group order are for the grid-wide search (#317)
+        SplicePinnedRows(() => BuildLevel(0, n, 0, null, -1), () => _segment);
     }
 
     /// <summary>
@@ -676,59 +704,70 @@ internal sealed partial class ViewBuilder
     /// Compute the table-level summaries (top/bottom) of <paramref name="view"/> from all its visible data rows. Its
     /// aggregates are kept between rebuilds of the same snapshot, so their row-value buffers are reused.
     /// </summary>
-    public static void ComputeTableSummaries(ViewSnapshot view, ViewBuildSettings settings, CancellationToken ct)
+    public static void ComputeTableSummaries(ViewSnapshot view, ViewBuildSettings settings, CancellationToken ct,
+        bool pageOnly = false)
     {
         view.TopSummaries.Clear();
         view.BottomSummaries.Clear();
         view.TableSummarySlots.Clear();
 
-        if (settings.RemoteTableSummaries is { } remote)
-        {
-            // The server's values over the whole query (#359): nothing is aggregated, nothing updates in place.
-            view.TableAggregates.Clear();
-            foreach (var row in settings.TableSummaries)
-            {
-                var list = row.Position == SummaryPosition.Top ? view.TopSummaries : view.BottomSummaries;
-                view.TableSummarySlots.Add(new TableSummarySlot(row.Name, row.Title, row.Columns, list, list.Count));
-                list.Add(SummaryText.BuildRowFromValues(row.Name, row.Title, row.Columns,
-                    d => KumikoRemoteResult.Lookup(remote, d), settings.Comparer.Culture, settings.Strings));
-            }
-            return;
-        }
+        // The server's values over the whole query (#359): nothing is aggregated, nothing updates in place, except the
+        // rows that cover only the page (#345).
+        var remote = settings.RemoteTableSummaries;
+        // Without pages a Page row covers the same rows as any other, so it shares their aggregates.
+        bool separatePage = view.Virtual == null && (view.AllIndices != null || remote != null);
+        bool IsPage(SummaryRowSpec row) => row.PageScope && separatePage;
 
-        // One aggregate per property for every table summary row: they all cover the visible rows.
-        var aggregates = view.TableAggregates;
+        // One aggregate per property and scope: every table summary row of a scope covers the same rows.
+        RequireAggregates(view.TableAggregates, settings.TableSummaries.Where(row => remote == null && !IsPage(row)));
+        if (!pageOnly)
+        {
+            Accumulate(view.TableAggregates, view.Items, view.SummaryIndices ?? view.AllIndices ?? view.ViewIndices, settings, ct);
+            view.TableValuesCount = view.Items.Count;
+        }
+        RequireAggregates(view.PageAggregates, settings.TableSummaries.Where(IsPage));
+        // The page's own rows: a pinned row (#356) is on every page and belongs to none
+        var pageRows = view.PageTopPins == null ? view.ViewIndices
+            : view.AllIndices!.GetRange(view.PageIndex * view.PageSize, view.PageRowCount);
+        Accumulate(view.PageAggregates, view.Items, pageRows, settings, ct, keepValues: false);
+
+        foreach (var row in settings.TableSummaries)
+        {
+            bool page = IsPage(row);
+            var list = row.Position == SummaryPosition.Top ? view.TopSummaries : view.BottomSummaries;
+            view.TableSummarySlots.Add(new TableSummarySlot(row.Name, row.Title, row.Columns, list, list.Count, page));
+            var aggregates = page ? view.PageAggregates : view.TableAggregates;
+            list.Add(remote != null && !page
+                ? SummaryText.BuildRowFromValues(row.Name, row.Title, row.Columns,
+                    d => KumikoRemoteResult.Lookup(remote, d), settings.Comparer.Culture, settings.Strings)
+                : SummaryText.BuildRow(row.Name, row.Title, row.Columns,
+                    p => aggregates.TryGetValue(p, out var a) ? a : null, settings.Comparer.Culture, settings.Strings));
+        }
+    }
+
+    /// <summary>Make <paramref name="aggregates"/> compute exactly what <paramref name="rows"/> show.</summary>
+    private static void RequireAggregates(Dictionary<string, PropertyAggregate> aggregates, IEnumerable<SummaryRowSpec> rows)
+    {
         foreach (var aggregate in aggregates.Values)
             aggregate.ResetRequirements();
-        foreach (var row in settings.TableSummaries)
+        foreach (var row in rows)
             PropertyAggregate.Require(aggregates, row.Columns);
         if (aggregates.Values.Any(a => !a.InUse)) // a summary was removed: rare, so LINQ is fine
         {
             foreach (var unused in aggregates.Values.Where(a => !a.InUse).ToList())
                 aggregates.Remove(unused.PropertyName);
         }
-
-        Accumulate(aggregates, view.ViewIndices, settings, ct);
-        view.TableValuesCount = settings.Items.Count;
-
-        foreach (var row in settings.TableSummaries)
-        {
-            var list = row.Position == SummaryPosition.Top ? view.TopSummaries : view.BottomSummaries;
-            view.TableSummarySlots.Add(new TableSummarySlot(row.Name, row.Title, row.Columns, list, list.Count));
-            list.Add(SummaryText.BuildRow(row.Name, row.Title, row.Columns,
-                p => aggregates.TryGetValue(p, out var a) ? a : null, settings.Comparer.Culture, settings.Strings));
-        }
     }
 
     /// <summary>
-    /// One pass per aggregate over the items at <paramref name="sourceIndices"/>. The property need not have a
+    /// One pass per aggregate over the <paramref name="items"/> at <paramref name="sourceIndices"/>. The property need not have a
     /// column; without one it is read from the items directly. An aggregate that can follow a changed value keeps
-    /// each row's value by source index (in a buffer reused across rebuilds).
+    /// each row's value by source index (in a buffer reused across rebuilds), unless <paramref name="keepValues"/> is
+    /// false: a page is cheap to aggregate again.
     /// </summary>
-    private static void Accumulate(Dictionary<string, PropertyAggregate> aggregates, List<int> sourceIndices,
-        ViewBuildSettings settings, CancellationToken ct)
+    private static void Accumulate(Dictionary<string, PropertyAggregate> aggregates, IList items, List<int> sourceIndices,
+        ViewBuildSettings settings, CancellationToken ct, bool keepValues = true)
     {
-        var items = settings.Items;
         int itemCount = items.Count;
         foreach (var aggregate in aggregates.Values)
         {
@@ -737,7 +776,7 @@ internal sealed partial class ViewBuilder
             aggregate.Begin();
 
             object?[]? values = null;
-            if (aggregate.CanUpdateInPlace && aggregate.DependsOnValues)
+            if (keepValues && aggregate.CanUpdateInPlace && aggregate.DependsOnValues)
             {
                 values = aggregate.Values is { } buffer && buffer.Length >= itemCount && buffer.Length <= 2 * itemCount + 16
                     ? buffer
@@ -784,7 +823,7 @@ internal sealed partial class ViewBuilder
         if (keepsValues)
         {
             _ct.ThrowIfCancellationRequested();
-            view.SourceIndexByItem = SourceIndexMap(_items);
+            view.SourceIndexByItem = SourceIndexMap(view.Items);
         }
     }
 
@@ -806,6 +845,8 @@ internal sealed partial class ViewBuilder
     /// </summary>
     public static object? RowKeyOf(ViewSnapshot view, int visibleRow)
     {
+        if (view.Virtual is { } rows)
+            return visibleRow >= 0 && visibleRow < view.VirtualCount ? rows.KeyOf(visibleRow) : null; // #360
         var flat = view.FlatView;
         if (flat == null)
             return visibleRow >= 0 && visibleRow < view.ViewIndices.Count ? view.Items[view.ViewIndices[visibleRow]] : null;

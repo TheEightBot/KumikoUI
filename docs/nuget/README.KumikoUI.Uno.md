@@ -10,7 +10,7 @@ KumikoUI.Uno is a high-performance data grid control for the Uno Platform. The w
 
 It targets .NET 10 on Windows (WinUI), desktop (Windows, macOS, Linux), WebAssembly, Android and iOS.
 
-> **1.1.0-preview.1** is a prerelease of 1.1: API that is new since 1.0.0 can still change before 1.1.0. The current stable version is **1.0.2**; from 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md). What was run on each head, and the known limitations, are in the [Uno verification notes](https://github.com/TheEightBot/KumikoUI/blob/main/docs/uno/verification.md).
+> **1.1.0-preview.2** is a prerelease of 1.1: API that is new since 1.0.0 can still change before 1.1.0. The current stable version is **1.0.2**; from 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md). What was run on each head, and the known limitations, are in the [Uno verification notes](https://github.com/TheEightBot/KumikoUI/blob/main/docs/uno/verification.md).
 >
 > New controls and hosts can ship in a stable release before their API is final. They are marked experimental: using one needs a one-line suppression of its `KUMIKOEXP` id, and its API can change in any minor release. See [experimental API](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#experimental-api).
 
@@ -103,6 +103,34 @@ public class Person
 ```
 
 `Columns` is the content property of `KumikoDataGrid`, so columns go directly inside the element. To use a custom font, register it before the first grid renders with `KumikoFonts.RegisterFromAppPackageAsync("Family", "ms-appx:///Assets/Fonts/File.ttf")`.
+
+## Tree grid (experimental)
+
+`KumikoTreeGrid` shows hierarchical items with the data grid's columns, sorting, filtering, selection and editing. Set `ChildrenPath` when each item has a collection of children, or `IdPath` and `ParentIdPath` for a flat list:
+
+```xml
+<Page x:Class="MyApp.FoldersPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:kumiko="using:KumikoUI.Uno"
+      xmlns:core="using:KumikoUI.Core.Models">
+
+    <kumiko:KumikoTreeGrid ItemsSource="{Binding Folders}" ChildrenPath="Children">
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=240}" />
+        <core:KumikoColumn Header="Size" PropertyName="Size" ColumnType="Numeric" Width="{kumiko:KumikoFloat Value=100}" />
+    </kumiko:KumikoTreeGrid>
+</Page>
+```
+
+Its API can change in a minor release; accept that in the project file:
+
+```xml
+<PropertyGroup>
+  <NoWarn>$(NoWarn);KUMIKOEXP002</NoWarn>
+</PropertyGroup>
+```
+
+See [Tree Grid](https://github.com/TheEightBot/KumikoUI/blob/main/README.md#tree-grid-experimental) in the project README.
 
 ## Documentation
 

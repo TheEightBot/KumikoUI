@@ -20,6 +20,34 @@ namespace KumikoUI.Maui;
 /// </remarks>
 public partial class KumikoDataGrid
 {
+    /// <summary>
+    /// Whether the grid stays first responder when an edit ends, so that a hardware keyboard goes on to navigate. A grid that
+    /// cannot be used or edited gives the keyboard up.
+    /// </summary>
+    private bool KeepsKeyboardAfterEdit => _inputController.IsEnabled && !IsReadOnly;
+
+#if IOS
+    private const float KeyboardTapSlop = 10f; // as far as a finger may stray in a tap
+
+    private (float X, float Y, float OffsetX, float OffsetY, float Zoom)? _keyboardTap;
+
+    private void BeginKeyboardTap(float x, float y) =>
+        _keyboardTap = (x, y, _scroll.OffsetX, _scroll.OffsetY, _inputController.ZoomFactor);
+
+    /// <summary>
+    /// A tap, unlike a scroll, a drag or a pinch, makes the grid first responder: a hardware keyboard then reaches it, and a
+    /// text field elsewhere in the app ends its editing. No software keyboard appears (<see cref="KeyInputResponder.InputView"/>).
+    /// </summary>
+    private void EndKeyboardTap(float x, float y)
+    {
+        if (_keyboardTap is not { } tap) return;
+        _keyboardTap = null;
+        bool moved = Math.Abs(x - tap.X) > KeyboardTapSlop || Math.Abs(y - tap.Y) > KeyboardTapSlop ||
+            _scroll.OffsetX != tap.OffsetX || _scroll.OffsetY != tap.OffsetY || _inputController.ZoomFactor != tap.Zoom;
+        if (!moved && KeepsKeyboardAfterEdit) FocusKeyboardInput();
+    }
+#endif
+
     private NSObject? _keyboardFrameObserver;
     private NSObject? _keyboardHideObserver;
     private CGRect _keyboardFrame = CGRect.Empty; // screen coordinates; empty while the keyboard is hidden
@@ -32,8 +60,16 @@ public partial class KumikoDataGrid
     private void ObserveKeyboardFrame()
     {
         if (_keyboardFrameObserver != null) return;
-        _keyboardFrameObserver = UIKeyboard.Notifications.ObserveWillChangeFrame(OnKeyboardWillChangeFrame);
-        _keyboardHideObserver = UIKeyboard.Notifications.ObserveWillHide(OnKeyboardWillHide);
+        // Weakly: the notification center would otherwise keep a grid whose handler is never disconnected (#367)
+        var self = new WeakReference<KumikoDataGrid>(this);
+        _keyboardFrameObserver = UIKeyboard.Notifications.ObserveWillChangeFrame((sender, e) =>
+        {
+            if (self.TryGetTarget(out var grid)) grid.OnKeyboardWillChangeFrame(sender, e);
+        });
+        _keyboardHideObserver = UIKeyboard.Notifications.ObserveWillHide((sender, e) =>
+        {
+            if (self.TryGetTarget(out var grid)) grid.OnKeyboardWillHide(sender, e);
+        });
     }
 
     /// <summary>Stops watching the keyboard and gives the scroll range its inset back.</summary>
@@ -109,7 +145,7 @@ public partial class KumikoDataGrid
     private void ScrollEditedCellAboveKeyboard()
     {
         if (_wasCleanedUp) return;
-        float obscured = _editSession.IsEditing ? GetKeyboardObscuredHeight() : 0;
+        float obscured = _editSession.IsEditing ? ToGridUnits(GetKeyboardObscuredHeight()) : 0;
         float before = _scroll.BottomInset;
         float moved = KumikoKeyboardAvoidance.ScrollEditorIntoView(
             _scroll, _dataSource, _style, _editSession, obscured, applyInset: true);

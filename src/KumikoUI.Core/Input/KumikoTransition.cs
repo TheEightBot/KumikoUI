@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Input;
 
 /// <summary>
@@ -5,27 +7,30 @@ namespace KumikoUI.Core.Input;
 /// frame loop through the control's <see cref="Kernel.IKumikoControlEngine.Tick"/>. It eases out (fast, then
 /// settling), the curve the grid's own transitions use, and allocates nothing.
 /// </summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoTransition
 {
+    private readonly float _durationMs;
     private float _elapsed = float.NaN;
 
-    /// <summary>Creates a transition that lasts <paramref name="durationMs"/>.</summary>
-    /// <param name="durationMs">The duration, in milliseconds; greater than zero.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="durationMs"/> is not greater than zero.</exception>
-    public KumikoTransition(float durationMs)
+    /// <summary>Creates a transition that lasts <paramref name="duration"/>.</summary>
+    /// <param name="duration">The duration; greater than zero.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is not greater than zero.</exception>
+    public KumikoTransition(TimeSpan duration)
     {
-        if (float.IsNaN(durationMs) || durationMs <= 0) throw new ArgumentOutOfRangeException(nameof(durationMs), "The duration must be greater than zero.");
-        DurationMs = durationMs;
+        if (duration <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(duration), "The duration must be greater than zero.");
+        Duration = duration;
+        _durationMs = (float)duration.TotalMilliseconds;
     }
 
-    /// <summary>The duration, in milliseconds.</summary>
-    public float DurationMs { get; }
+    /// <summary>The duration.</summary>
+    public TimeSpan Duration { get; }
 
     /// <summary>Whether the transition is running (started and not yet at its end).</summary>
     public bool IsRunning => !float.IsNaN(_elapsed);
 
     /// <summary>The eased progress: 0 just started, 1 done; 1 when not running.</summary>
-    public float Progress => IsRunning ? EaseOut(_elapsed / DurationMs) : 1f;
+    public float Progress => IsRunning ? EaseOut(_elapsed / _durationMs) : 1f;
 
     /// <summary>Starts (or restarts) the transition from 0.</summary>
     public void Start() => _elapsed = 0f;
@@ -40,7 +45,7 @@ public sealed class KumikoTransition
     {
         if (!IsRunning) return false;
         _elapsed += Math.Max(0f, frameIntervalMs);
-        if (_elapsed < DurationMs) return true;
+        if (_elapsed < _durationMs) return true;
         Stop();
         return false;
     }

@@ -250,7 +250,10 @@ public partial class KumikoColumn : INotifyPropertyChanged
     }
     private float _starWeight = 1f;
 
-    /// <summary>Is the column visible?</summary>
+    /// <summary>
+    /// Is the column visible? The choice of the app and the user; <see cref="IsShown"/> tells whether the grid shows it
+    /// now.
+    /// </summary>
     public bool IsVisible
     {
         get => _isVisible;
@@ -364,7 +367,8 @@ public partial class KumikoColumn : INotifyPropertyChanged
                 KumikoColumnType.Numeric or KumikoColumnType.ProgressBar => KumikoSummaryTypes.All,
                 KumikoColumnType.Date or KumikoColumnType.Time or KumikoColumnType.DateTime =>
                     KumikoSummaryTypes.Count | KumikoSummaryTypes.Min | KumikoSummaryTypes.Max | KumikoSummaryTypes.DistinctCount,
-                KumikoColumnType.Selection or KumikoColumnType.Image => KumikoSummaryTypes.None,
+                KumikoColumnType.Selection or KumikoColumnType.RowDetailsToggle or KumikoColumnType.Image
+                    or KumikoColumnType.Sparkline => KumikoSummaryTypes.None,
                 _ => KumikoSummaryTypes.Count | KumikoSummaryTypes.DistinctCount,
             };
         }
@@ -380,6 +384,7 @@ public partial class KumikoColumn : INotifyPropertyChanged
     public bool AllowSorting
     {
         get => _allowSorting ?? (ColumnType is not (KumikoColumnType.Template or KumikoColumnType.Image)
+                                 && (ColumnType != KumikoColumnType.Sparkline || CustomComparer != null)
                                  && (!string.IsNullOrEmpty(PropertyName) || ValueAccessor != null || HasComputedValue));
         set
         {
@@ -409,7 +414,7 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// <summary>Can this column be filtered?</summary>
     public bool AllowFiltering
     {
-        get => _allowFiltering;
+        get => _allowFiltering && ColumnType != KumikoColumnType.Sparkline; // a series has nothing to list or compare (#401)
         set => SetField(ref _allowFiltering, value);
     }
     private bool _allowFiltering = true;
@@ -430,7 +435,7 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// <see cref="KumikoSource.SetColumnVisible"/> refuses to hide it. Default true. Setting <see cref="IsVisible"/> in
     /// code is not affected.
     /// </summary>
-    public bool AllowHide
+    public bool AllowHiding
     {
         get => _allowHide;
         set => SetField(ref _allowHide, value);
@@ -464,13 +469,20 @@ public partial class KumikoColumn : INotifyPropertyChanged
     private bool _allowSearching = true;
 
     /// <summary>
+    /// Whether the column shows a control of the grid instead of data: a <see cref="KumikoSelectionColumn"/> or a
+    /// <see cref="KumikoRowDetailsColumn"/>. It has no text, menu or editor, and copy, export and the chooser leave it out.
+    /// </summary>
+    internal bool IsChrome => ColumnType is KumikoColumnType.Selection or KumikoColumnType.RowDetailsToggle;
+
+    /// <summary>
     /// Whether the grid-wide search reads this column: <see cref="AllowSearching"/>, visible, and a column type
     /// that shows text.
     /// </summary>
     internal bool IsSearchable =>
-        _allowSearching && IsVisible &&
+        _allowSearching && IsShown &&
         ColumnType is not (KumikoColumnType.Boolean or KumikoColumnType.Image or KumikoColumnType.Template
-            or KumikoColumnType.ProgressBar or KumikoColumnType.Selection) &&
+            or KumikoColumnType.ProgressBar or KumikoColumnType.Selection or KumikoColumnType.RowDetailsToggle
+            or KumikoColumnType.Sparkline) &&
         CustomCellRenderer is not IInteractiveCellRenderer;
 
     /// <summary>
@@ -731,8 +743,8 @@ public partial class KumikoColumn : INotifyPropertyChanged
 
     /// <summary>
     /// The character that stands for an unfilled position of <see cref="EditorMask"/> while editing, written as a
-    /// one-character string so XAML on both hosts can set it (<c>EditorMaskPromptChar="."</c>). Default <c>"_"</c>.
-    /// Only the first character is used; an empty string means the default.
+    /// one-character string so XAML on both hosts can set it (<c>EditorMaskPromptChar="."</c>; Uno cannot convert text to
+    /// a <see cref="char"/>). Default <c>"_"</c>. Only the first character is used; an empty string means the default.
     /// </summary>
     public string EditorMaskPromptChar { get; set; } = "_";
 
@@ -783,6 +795,20 @@ public partial class KumikoColumn : INotifyPropertyChanged
     /// precedence over <see cref="EditorDescriptor"/>.
     /// </summary>
     public Func<Editing.CellEditorContext, Components.DrawnComponent?>? EditorFactory { get; set; }
+
+    /// <summary>
+    /// Replaces the content of the column's filter popup. When set, opening the filter calls it with a
+    /// <see cref="Components.KumikoFilterPopupContext"/>, and the component it returns is shown instead of the built-in
+    /// <see cref="Components.DrawnFilterPopup"/>: below the header, themed if it is one of the drawn editors
+    /// (<see cref="Editing.CellEditorFactory.ApplyThemeToEditor"/>; a component of your own reads
+    /// <see cref="Components.KumikoFilterPopupContext.Style"/>) and with the keyboard. Give it a size
+    /// (<see cref="Components.DrawnComponent.Bounds"/>) before returning it. It sets the filter with
+    /// <see cref="Components.KumikoFilterPopupContext.Apply"/> and closes with
+    /// <see cref="Components.KumikoFilterPopupContext.Close"/>; Escape, when the component doesn't handle it, and a press
+    /// outside close it too. Returning null shows the built-in popup; calling <c>Apply</c> or <c>Close</c> inside the
+    /// factory opens no popup. Null by default. Not part of the saved layout (the filter it sets is).
+    /// </summary>
+    public Func<Components.KumikoFilterPopupContext, Components.DrawnComponent?>? FilterPopupFactory { get; set; }
 
     private List<KumikoPredefinedFilter>? _predefinedFilters;
 

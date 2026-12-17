@@ -26,6 +26,8 @@ public partial class LocalizationTests
         nameof(KumikoStrings.SummaryMin),
         nameof(KumikoStrings.SummaryMax),
         nameof(KumikoStrings.ComboBoxColumnText), // "{0}: {1}" is punctuation only (#377)
+        nameof(KumikoStrings.PagerRowsUnknownTotal), // "{0}-{1}" (#345)
+        nameof(KumikoStrings.AccessibleProgress), // "{0}%" is punctuation only (#456)
     };
 
     /// <summary>Strings that are the same word as English in one language (culture:property).</summary>
@@ -33,6 +35,8 @@ public partial class LocalizationTests
     {
         "fr:" + nameof(KumikoStrings.FilterConditionsTab),
         "fr:" + nameof(KumikoStrings.ExportPageFooterWithoutCount), // "Page {page}" (#340)
+        "fr:" + nameof(KumikoStrings.PagerLabel), // "Pagination" (#345)
+        "fr:" + nameof(KumikoStrings.PagerPage),  // "Page {0}" (#345)
     };
 
     private static readonly Regex Placeholder = new(@"\{(\d+)[^}]*\}", RegexOptions.Compiled);
@@ -155,7 +159,7 @@ public partial class LocalizationTests
                 Assert.True(NamedTokens(english).SequenceEqual(NamedTokens(text)), $"{name}: {p.Name} has other named tokens than English");
                 continue;
             }
-            var args = new object[] { "A", "B", "C", "D" };
+            var args = new object[] { "A", "B", "C", "D", "E" };
             var formatted = string.Format(CultureInfo.InvariantCulture, text, args);
             Assert.False(string.IsNullOrEmpty(formatted), $"{name}: {p.Name}");
         }

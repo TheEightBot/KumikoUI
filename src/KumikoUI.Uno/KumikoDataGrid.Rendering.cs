@@ -56,6 +56,8 @@ public partial class KumikoDataGrid
         OnKeyboardFrameRendered(); // KumikoDataGrid.KeyboardAvoidance.cs
         UpdateLoadMoreIndicator(); // KumikoDataGrid.LoadMore.cs
         UpdateBusyIndicator(); // KumikoDataGrid.Busy.cs
+        AnnounceSkeleton(); // KumikoDataGrid.Skeleton.cs (#390)
+        UpdateSemanticTree(); // KumikoDataGrid.AccessibilityTree.cs
     }
 
     /// <summary>Requests a redraw; requests coalesce into one paint per frame. UI thread only (see <see cref="Invalidate"/>).</summary>

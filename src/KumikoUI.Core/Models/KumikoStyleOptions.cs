@@ -25,6 +25,9 @@ public sealed class KumikoStyleOptions
     /// <summary>Whether a row can be dragged from any cell (<see cref="KumikoStyle.AllowRowDragDrop"/>).</summary>
     public bool? AllowRowDragDrop { get; set; }
 
+    /// <summary>Whether the bottom edge of a row resizes it (<see cref="KumikoStyle.AllowRowResize"/>).</summary>
+    public bool? AllowRowResize { get; set; }
+
     /// <summary>Whether each row shows a drag handle (<see cref="KumikoStyle.ShowRowDragHandle"/>).</summary>
     public bool? ShowRowDragHandle { get; set; }
 
@@ -43,11 +46,28 @@ public sealed class KumikoStyleOptions
     /// <summary>Whether the grid draws an empty view while the view has no rows (<see cref="KumikoStyle.ShowEmptyView"/>).</summary>
     public bool? ShowEmptyView { get; set; }
 
+    /// <summary>Whether the filter row is shown under the column headers (<see cref="KumikoStyle.ShowFilterRow"/>).</summary>
+    public bool? ShowFilterRow { get; set; }
+
+    /// <summary>When the filter panel is shown (<see cref="KumikoStyle.FilterPanelVisibility"/>).</summary>
+    public KumikoFilterPanelVisibility? FilterPanelVisibility { get; set; }
+
+    /// <summary>Whether the grouping panel is always shown (<see cref="KumikoStyle.ShowGroupPanel"/>).</summary>
+    public bool? ShowGroupPanel { get; set; }
+
+    /// <summary>How column header text wraps (<see cref="KumikoStyle.HeaderTextWrap"/>).</summary>
+    public KumikoTextWrap? HeaderTextWrap { get; set; }
+
+    /// <summary>Whether the header row grows to fit its wrapped text (<see cref="KumikoStyle.AutoHeaderHeight"/>).</summary>
+    public bool? AutoHeaderHeight { get; set; }
+
     /// <summary>True when at least one setting is set.</summary>
     public bool HasOverrides =>
         RowHeight.HasValue || HeaderHeight.HasValue || ShowHorizontalGridLines.HasValue || ShowVerticalGridLines.HasValue ||
-        AllowRowDragDrop.HasValue || ShowRowDragHandle.HasValue || AlternateRowBackground.HasValue ||
-        VerticalScrollBarVisibility.HasValue || HorizontalScrollBarVisibility.HasValue || ShowEmptyView.HasValue;
+        AllowRowDragDrop.HasValue || AllowRowResize.HasValue || ShowRowDragHandle.HasValue || AlternateRowBackground.HasValue ||
+        VerticalScrollBarVisibility.HasValue || HorizontalScrollBarVisibility.HasValue || ShowEmptyView.HasValue ||
+        ShowFilterRow.HasValue || FilterPanelVisibility.HasValue || ShowGroupPanel.HasValue ||
+        HeaderTextWrap.HasValue || AutoHeaderHeight.HasValue;
 
     /// <summary>Write every setting that is set into <paramref name="style"/>; unset ones leave it untouched.</summary>
     public void Apply(KumikoStyle style)
@@ -59,6 +79,7 @@ public sealed class KumikoStyleOptions
         if (ShowHorizontalGridLines is { } horizontal) style.ShowHorizontalGridLines = horizontal;
         if (ShowVerticalGridLines is { } vertical) style.ShowVerticalGridLines = vertical;
         if (AllowRowDragDrop is { } allowDrag) style.AllowRowDragDrop = allowDrag;
+        if (AllowRowResize is { } allowResize) style.AllowRowResize = allowResize;
         if (ShowRowDragHandle is { } handle) style.ShowRowDragHandle = handle;
         if (AlternateRowBackground is { } alternate)
         {
@@ -68,5 +89,10 @@ public sealed class KumikoStyleOptions
         if (VerticalScrollBarVisibility is { } verticalBar) style.VerticalScrollBarVisibility = verticalBar;
         if (HorizontalScrollBarVisibility is { } horizontalBar) style.HorizontalScrollBarVisibility = horizontalBar;
         if (ShowEmptyView is { } showEmpty) style.ShowEmptyView = showEmpty;
+        if (ShowFilterRow is { } showFilterRow) style.ShowFilterRow = showFilterRow;
+        if (FilterPanelVisibility is { } filterPanel) style.FilterPanelVisibility = filterPanel;
+        if (ShowGroupPanel is { } showGroupPanel) style.ShowGroupPanel = showGroupPanel;
+        if (HeaderTextWrap is { } headerWrap) style.HeaderTextWrap = headerWrap;
+        if (AutoHeaderHeight is { } autoHeader) style.AutoHeaderHeight = autoHeader;
     }
 }

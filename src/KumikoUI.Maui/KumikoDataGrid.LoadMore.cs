@@ -32,7 +32,7 @@ public partial class KumikoDataGrid
     /// <summary>Identifies the <see cref="IncrementalSource"/> bindable property.</summary>
     public static readonly BindableProperty IncrementalSourceProperty = BindableProperty.Create(
         nameof(IncrementalSource), typeof(IKumikoIncrementalSource), typeof(KumikoDataGrid),
-        propertyChanged: (b, _, n) => ((KumikoDataGrid)b)._dataSource.IncrementalSource = (IKumikoIncrementalSource?)n);
+        propertyChanged: (b, _, n) => ((KumikoDataGrid)b).ApplyIncrementalSource((IKumikoIncrementalSource?)n));
 
     /// <summary>
     /// The object that loads more items on request (see <see cref="IKumikoIncrementalSource"/>). It takes precedence

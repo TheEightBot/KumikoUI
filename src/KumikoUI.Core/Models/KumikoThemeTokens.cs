@@ -1,4 +1,5 @@
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Models;
 
@@ -16,6 +17,7 @@ namespace KumikoUI.Core.Models;
 /// <see cref="HighContrast"/> variant's text, secondary text and error reach 4.5:1 against its surface, and its
 /// accent, border and focus 3:1.
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed record KumikoThemeTokens
 {
     /// <summary>The background controls draw on (the grid's <see cref="KumikoStyle.BackgroundColor"/>).</summary>

@@ -1,5 +1,6 @@
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Kernel;
 
@@ -28,6 +29,7 @@ namespace KumikoUI.Core.Kernel;
 /// pixels) from the top-left of the control.
 /// </para>
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public interface IKumikoControlEngine
 {
     /// <summary>
@@ -71,11 +73,27 @@ public interface IKumikoControlEngine
     /// <remarks>
     /// Hosts forward every pointer, each with a stable <see cref="KumikoPointerEventArgs.PointerId"/> from its press to
     /// its release, and leave it to the engine to choose: an engine with single-pointer input ignores the pointers
-    /// after the first (the grid does), and one that opts in to multi-pointer gestures feeds them all to a
-    /// <see cref="KumikoGestureRecognizer"/>.
+    /// after the first (the grid does), and one that opts in to multi-pointer gestures
+    /// (<c>AcceptsMultiplePointers</c>) feeds them all to a <see cref="KumikoGestureRecognizer"/>.
     /// </remarks>
     /// <param name="e">The pointer event, in logical units.</param>
     void HandlePointer(KumikoPointerEventArgs e);
+
+    /// <summary>
+    /// Whether the engine takes part in multi-pointer gestures, usually through a <see cref="KumikoGestureRecognizer"/>.
+    /// False by default: the host then treats the first pointer down as the press in progress, and the ones after it
+    /// only carry their id and position. Hosts read it on every press, so an engine may change it at any time; a
+    /// gesture that has started ends the way it began.
+    /// </summary>
+    /// <remarks>
+    /// While true, every pointer gets the same treatment: it is captured, keeps its buttons and modifier keys, and
+    /// reaches the engine as one press, its moves, and one release or cancel. The host claims each press from the
+    /// platform even when the engine leaves it unhandled (a recognizer does not know yet whether it starts a gesture),
+    /// raises a long press or a double tap only for a pointer pressed alone, and cancels every pointer when the platform
+    /// cancels one.
+    /// </remarks>
+    [System.Diagnostics.CodeAnalysis.Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
+    bool AcceptsMultiplePointers => false;
 
     /// <summary>
     /// Handles one key event, already normalized to <see cref="KumikoKey"/>. The engine sets

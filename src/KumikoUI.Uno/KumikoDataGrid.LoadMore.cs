@@ -38,7 +38,7 @@ public partial class KumikoDataGrid
     public static readonly DependencyProperty IncrementalSourceProperty =
         DependencyProperty.Register(
             nameof(IncrementalSource), typeof(IKumikoIncrementalSource), typeof(KumikoDataGrid),
-            new PropertyMetadata(null, (d, e) => ((KumikoDataGrid)d)._dataSource.IncrementalSource = (IKumikoIncrementalSource?)e.NewValue));
+            new PropertyMetadata(null, (d, e) => ((KumikoDataGrid)d).ApplyIncrementalSource((IKumikoIncrementalSource?)e.NewValue)));
 
     /// <summary>
     /// The object that loads more items on request (see <see cref="IKumikoIncrementalSource"/>). It takes precedence

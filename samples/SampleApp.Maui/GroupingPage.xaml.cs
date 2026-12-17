@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
 using SampleApp.Shared;
+using GroupDescription = KumikoUI.Core.Models.GroupDescription; // Windows has one in System.ComponentModel too
 
 namespace SampleApp.Maui;
 
@@ -188,6 +189,13 @@ public partial class GroupingPage : ContentPage
     private void OnToggleFilteringClicked(object? sender, EventArgs e)
     {
         kumiko.AllowFiltering = !kumiko.AllowFiltering;
+    }
+
+    // A grouped column repeats what the group headers say (#382): hide it while the rows are grouped by it
+    private void OnToggleGroupedColumnsClicked(object? sender, EventArgs e)
+    {
+        kumiko.ShowGroupedColumns = !kumiko.ShowGroupedColumns;
+        groupedColumnsToggle.Text = kumiko.ShowGroupedColumns ? "Grouped Columns: Shown" : "Grouped Columns: Hidden";
     }
 
     // The group headers' content is drawn by a custom renderer (#332): the item count in a badge. Null draws the text.

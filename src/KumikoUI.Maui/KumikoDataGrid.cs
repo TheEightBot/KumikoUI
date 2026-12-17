@@ -50,7 +50,8 @@ public partial class KumikoDataGrid : ContentView
     private readonly KumikoSelectionModel _selection;
     private readonly KumikoInputController _inputController = new();
     private readonly EditSession _editSession = new();
-    private KumikoStyle _style = new();
+    /// <summary>The style the grid draws with: the app's, at the text scale (<see cref="EffectiveTextScale"/>).</summary>
+    private KumikoStyle _style => _engine.Style;
 
     // A filter popup is open (its search box's caret blinks; KumikoDataGrid.Rendering.cs)
     private bool _filterPopupActive;
@@ -72,7 +73,8 @@ public partial class KumikoDataGrid : ContentView
 
         // Layout: the drawing surface fills the grid; the host kit's base control owns it and draws the grid's engine
         // (KumikoDataGrid.Rendering.cs, KumikoDataGrid.Hosting.cs). The grid manages its own clipboard (Clipboard).
-        _engine = new KumikoGridEngine(_renderer, _inputController, _dataSource, _scroll, _selection, _editSession, _style);
+        _engine = new KumikoGridEngine(_renderer, _inputController, _dataSource, _scroll, _selection, _editSession, new KumikoStyle());
+        _systemAccessibility = new SystemAccessibilityFollower(new SystemAccessibilitySettings(), OnSystemAccessibilityChanged);
         _host = new KumikoControlHost(this, _root, _engine, RenderMode) { Clipboard = null };
         InitializeAccessibility();
         Content = _root;
@@ -83,12 +85,14 @@ public partial class KumikoDataGrid : ContentView
 
         // Auto-init the TableSummaryRows collection so XAML can add items directly
         TableSummaryRows = new ObservableCollection<TableSummaryRow>();
+        ColumnBands = new ObservableCollection<KumikoColumnBand>(); // KumikoDataGrid.ColumnBands.cs (#346)
 
         // Grouping collections, option storage and command wiring (KumikoDataGrid.Options.cs)
         InitializeOptions();
 
         // Scroll offsets and the Scrolled event (KumikoDataGrid.Scrolling.cs)
         InitializeScrolling();
+        InitializeZoom(); // KumikoDataGrid.Zoom.cs (#412)
 
         // Image cells load through the grid's image cache (KumikoDataGrid.Images.cs)
         InitializeImages();
@@ -96,6 +100,8 @@ public partial class KumikoDataGrid : ContentView
         // Incremental "load more" loading (KumikoDataGrid.LoadMore.cs)
         InitializeLoadMore();
         InitializeRemote(); // KumikoDataGrid.Remote.cs (#359)
+        InitializePaging(); // KumikoDataGrid.Paging.cs (#345)
+        InitializeVirtual(); // KumikoDataGrid.Virtual.cs (#360)
         InitializeBusy(); // KumikoDataGrid.Busy.cs (#327)
         InitializeLayoutAutoSave(); // KumikoDataGrid.LayoutAutoSave.cs (#411)
         // Grid-wide search, its panel and its announcements (KumikoDataGrid.Search.cs, #317)
@@ -118,11 +124,15 @@ public partial class KumikoDataGrid : ContentView
         _inputController.NeedsRedraw += OnInputControllerNeedsRedraw;
         _inputController.ColumnReordered += OnColumnReordered;
         _inputController.AutoFitColumnRequested += OnAutoFitColumnRequested;
+        _inputController.AutoFitRowRequested += OnAutoFitRowRequested;
         _inputController.FilterPopupOpened += OnFilterPopupOpened;
         _inputController.FilterPopupClosed += OnFilterPopupClosed;
         InitializeColumnMenu(); // KumikoDataGrid.ColumnMenu.cs
         InitializeColumnChooser(); // KumikoDataGrid.ColumnChooser.cs (#335)
         InitializeDeleting(); // KumikoDataGrid.Deleting.cs
+        InitializeRowEdit(); // KumikoDataGrid.RowEdit.cs
+        InitializeNewRow(); // KumikoDataGrid.NewRow.cs
+        InitializeUndo(); // KumikoDataGrid.Undo.cs
         InitializePullToRefresh(); // KumikoDataGrid.PullToRefresh.cs
         InitializeSwipe(); // KumikoDataGrid.Swipe.cs (#329)
         InitializeRowMenu(); // KumikoDataGrid.RowMenu.cs (#331)
@@ -136,6 +146,7 @@ public partial class KumikoDataGrid : ContentView
         // the controller's hover and pressed feedback (#101).
         _renderer.InputController = _inputController;
         InitializeClipboard(); // KumikoDataGrid.Clipboard.cs
+        InitializeHyperlinks(); // KumikoDataGrid.Hyperlink.cs
         _editSession.Style = _style;
         ConnectTheming();
         _editSession.NeedsRedraw += OnEditSessionNeedsRedraw;
@@ -208,7 +219,9 @@ public partial class KumikoDataGrid : ContentView
         {
             AttachLayoutAutoSave(); // restore before the first frame (KumikoDataGrid.LayoutAutoSave.cs)
             SyncReducedMotion(); // KumikoDataGrid.Motion.cs
+            ConnectSystemAccessibility(); // KumikoDataGrid.SystemAccessibility.cs
             _host.Attach(); // the engine, surface, frame loop and native pointer hooks
+            UpdateSemanticTreeTexts(); // after MAUI mapped the description (KumikoDataGrid.AccessibilityTree.cs)
         }
 #if WINDOWS
         if (Handler != null)
@@ -707,7 +720,7 @@ public partial class KumikoDataGrid : ContentView
 
     private void OnColumnReordered(object? sender, KumikoColumnReorderedEventArgs e)
     {
-        _dataSource.ReorderColumn(e.OldIndex, e.NewIndex); // Columns follows (KumikoDataGrid.Layout.cs)
+        _dataSource.ApplyColumnReorder(e); // one column, or a band with its columns; Columns follows (KumikoDataGrid.Layout.cs)
         ColumnReordered?.Invoke(this, e);
     }
 
@@ -719,7 +732,10 @@ public partial class KumikoDataGrid : ContentView
 
         // Samples the rows on screen plus the first and last rows of the view, never every row (#24); a Star or
         // Auto column becomes Fixed at the fitted width so it keeps it.
-        _renderer.AutoFitColumn(e.Column, _dataSource, measurer.Context, _style);
+        if (e.Band is { } band)
+            _renderer.AutoFitBand(band, e.ColumnIndex, _dataSource, measurer.Context, _style); // its columns (#346)
+        else
+            _renderer.AutoFitColumn(e.Column, _dataSource, measurer.Context, _style);
         InvalidateSurface();
     }
 
@@ -819,6 +835,7 @@ public partial class KumikoDataGrid : ContentView
         _renderer.Dispose();
         _inputController.ColumnReordered -= OnColumnReordered;
         _inputController.AutoFitColumnRequested -= OnAutoFitColumnRequested;
+        _inputController.AutoFitRowRequested -= OnAutoFitRowRequested;
         _inputController.FilterPopupOpened -= OnFilterPopupOpened;
         _inputController.FilterPopupClosed -= OnFilterPopupClosed;
         _editSession.NeedsRedraw -= OnEditSessionNeedsRedraw;
@@ -877,6 +894,7 @@ public partial class KumikoDataGrid : ContentView
         _inputController.NeedsRedraw += OnInputControllerNeedsRedraw;
         _inputController.ColumnReordered += OnColumnReordered;
         _inputController.AutoFitColumnRequested += OnAutoFitColumnRequested;
+        _inputController.AutoFitRowRequested += OnAutoFitRowRequested;
         _inputController.FilterPopupOpened += OnFilterPopupOpened;
         _inputController.FilterPopupClosed += OnFilterPopupClosed;
         _editSession.NeedsRedraw += OnEditSessionNeedsRedraw;
@@ -990,8 +1008,8 @@ public partial class KumikoDataGrid : ContentView
 #elif MACCATALYST || IOS
         if (_useNativeKeyInput && _nativeKeyInput != null)
         {
-            SyncNativeTextInput();
-            _nativeKeyInput.ResignFirstResponder();
+            SyncNativeTextInput(); // the software keyboard closes, as the responder has none without an editor
+            if (!KeepsKeyboardAfterEdit) _nativeKeyInput.ResignFirstResponder();
         }
 #endif
     }

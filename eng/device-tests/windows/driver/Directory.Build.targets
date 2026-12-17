@@ -1,0 +1,2 @@
+<!-- Stops the search for the repository's file: the driver is a test tool, not a part of the product. -->
+<Project />

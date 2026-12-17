@@ -18,6 +18,12 @@ public static class KumikoRowMenuItems
     /// <summary>Copies the selected rows to the clipboard with a first row of the column headers.</summary>
     public const string CopyWithHeaders = "CopyWithHeaders";
 
+    /// <summary>Cuts the selected cells, as Ctrl/Cmd+X does. Only while cells are selected.</summary>
+    public const string Cut = "Cut";
+
+    /// <summary>Empties the selected cells, as the Delete key does. Only while cells are selected.</summary>
+    public const string Clear = "Clear";
+
     /// <summary>Opens the editor of the cell the menu was asked on.</summary>
     public const string Edit = "Edit";
 

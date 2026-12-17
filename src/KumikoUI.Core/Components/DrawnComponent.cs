@@ -1,5 +1,6 @@
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Components;
 
@@ -12,6 +13,7 @@ public abstract class DrawnComponent
     private PaintMemo? _paints;
 
     /// <summary>The paints this component draws with: the same values give the same instance, so drawing allocates nothing once warm.</summary>
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     protected internal PaintMemo Paints => _paints ??= new PaintMemo();
 
     private KumikoRect _bounds;

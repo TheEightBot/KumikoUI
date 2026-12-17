@@ -52,6 +52,13 @@ internal sealed class KumikoTextInputAdapter
     // "\n") into the proxy after KeyDown: that echo is dropped once instead of delivering the key twice.
     private KumikoKey _keyHandledOnKeyDown = KumikoKey.None;
 
+    // Tab or Enter typed as text (iOS hands a hardware keyboard's keys to the text box only, and a soft keyboard's Return
+    // arrives so everywhere), with what was typed after it: sent to Core once the text box's change is done. Core can
+    // end the edit, and the host then hides the soft keyboard, which on iOS makes the text box take its text again
+    // while it is still raising this change: Uno selects in text it does not display yet, and throws.
+    private List<ProxyTextInput.Dispatch>? _postedKeys;
+    private InputModifiers _postedModifiers;
+
     // ── Composition state (proxy coordinates) ──
     private bool _composing;
     private int _compositionStart;
@@ -75,6 +82,9 @@ internal sealed class KumikoTextInputAdapter
 
     /// <summary>Whether an input-method composition is in progress in the proxy.</summary>
     public bool IsComposing => _composing;
+
+    /// <summary>Whether the adapter is writing the proxy: the change it raises is not the user's.</summary>
+    public bool IsWritingProxy => _writing > 0;
 
     // ── Sync ─────────────────────────────────────────────────────
 
@@ -179,6 +189,11 @@ internal sealed class KumikoTextInputAdapter
     {
         var plan = ProxyTextInput.Plan(change.Inserted, _keyHandledOnKeyDown);
         _keyHandledOnKeyDown = KumikoKey.None;
+        if (_postedKeys is not null && plan.Count > 0)
+        {
+            PostRest(plan, 0); // typed after a key that has not been sent yet: it goes after the key
+            return;
+        }
 
         var session = AttachSession();
         if (session is not null)
@@ -194,6 +209,11 @@ internal sealed class KumikoTextInputAdapter
         int i = 0;
         while (i < plan.Count)
         {
+            if (plan[i].Key != KumikoKey.Character && _proxy.IsChangingText)
+            {
+                PostRest(plan, i);
+                return;
+            }
             if (plan[i].Key != KumikoKey.Character)
             {
                 DispatchKey(plan[i].Key);
@@ -205,6 +225,52 @@ internal sealed class KumikoTextInputAdapter
             while (i < plan.Count && plan[i].Key == KumikoKey.Character) i++;
             InsertTyped(CharactersOf(plan, runStart, i));
         }
+    }
+
+    /// <summary>
+    /// Sends <paramref name="plan"/> from <paramref name="from"/> on (a command key first) to Core after the text box's
+    /// change: the text before it is in the editor already, so it is committed once, and the key acts once. Typing that
+    /// comes before the queued keys ran goes after them.
+    /// </summary>
+    private void PostRest(List<ProxyTextInput.Dispatch> plan, int from)
+    {
+        if (_postedKeys is not null)
+        {
+            _postedKeys.AddRange(plan.Skip(from));
+            return;
+        }
+        _postedKeys = plan.GetRange(from, plan.Count - from);
+        _postedModifiers = _target.Modifiers; // as they were when the key was typed
+        _target.Post(RunPostedKeys);
+    }
+
+    private void RunPostedKeys()
+    {
+        var plan = _postedKeys;
+        _postedKeys = null;
+        if (plan is null) return;
+        _dispatching++;
+        try
+        {
+            int i = 0;
+            while (i < plan.Count)
+            {
+                if (plan[i].Key != KumikoKey.Character)
+                {
+                    _target.HandleKey(new KumikoKeyEventArgs { Key = plan[i].Key, Modifiers = _postedModifiers, IsKeyDown = true });
+                    i++;
+                    continue;
+                }
+                int runStart = i;
+                while (i < plan.Count && plan[i].Key == KumikoKey.Character) i++;
+                InsertTyped(CharactersOf(plan, runStart, i));
+            }
+        }
+        finally
+        {
+            _dispatching--;
+        }
+        Finish();
     }
 
     /// <summary>
@@ -399,14 +465,15 @@ internal sealed class KumikoTextInputAdapter
     /// picks up: printable keys, plain letters that double as shortcuts, Space while editing, and every key
     /// during a composition, which belongs to the input method.
     /// </summary>
-    public KeyResult? OnKeyDown(KumikoKey key)
+    public KeyResult? OnKeyDown(KumikoKey key) => OnKeyDown(key, _target.Modifiers);
+
+    /// <summary><see cref="OnKeyDown(KumikoKey)"/> with modifiers that did not come from the keyboard state.</summary>
+    public KeyResult? OnKeyDown(KumikoKey key, InputModifiers modifiers)
     {
         _keyHandledOnKeyDown = KumikoKey.None; // a new keystroke: any earlier Tab/Enter echo is stale
         if (key == KumikoKey.None || _composing) return null;
 
-        var modifiers = _target.Modifiers;
-        if ((key is KumikoKey.A or KumikoKey.C or KumikoKey.V or KumikoKey.X or KumikoKey.Z or KumikoKey.Y
-                or KumikoKey.F) &&
+        if (KumikoKeyLookup.IsTextKey(key) &&
             (modifiers & (InputModifiers.Control | InputModifiers.Meta)) == 0)
             return null; // a plain letter: typed
 

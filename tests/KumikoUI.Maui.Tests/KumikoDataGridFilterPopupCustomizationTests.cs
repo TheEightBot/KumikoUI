@@ -2,11 +2,13 @@ using System.Collections.ObjectModel;
 using KumikoUI.Core.Components;
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Models;
+using KumikoUI.Core.Rendering;
 
 namespace KumikoUI.Maui.Tests;
 
 /// <summary>
-/// The MAUI grid's filter popup customization (#353): <c>FilterValuesLoading</c> re-surfaces the source's event.
+/// The MAUI grid's filter popup customization (#353): <c>FilterValuesLoading</c> and <c>FilterPopupShown</c>
+/// re-surface the events of the source and the input controller.
 /// </summary>
 public class KumikoDataGridFilterPopupCustomizationTests
 {
@@ -59,5 +61,28 @@ public class KumikoDataGridFilterPopupCustomizationTests
         grid.DataSource.GetFilterValues(grid.Columns[0]);
 
         Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public void FilterPopupShown_ReportsTheColumnsOwnPopup()
+    {
+        var grid = Grid();
+        var box = new DrawnTextBox { Bounds = new KumikoRect(0, 0, 160, 30) };
+        grid.Columns[0].FilterPopupFactory = _ => box;
+        var shown = new List<KumikoFilterPopupEventArgs>();
+        grid.FilterPopupShown += (_, e) => shown.Add(e);
+
+        var scroll = new ScrollState { ViewportWidth = 600, ViewportHeight = 600 };
+        foreach (var action in new[] { InputAction.Pressed, InputAction.Released })
+        {
+            grid.InputController.HandlePointer(
+                new KumikoPointerEventArgs { X = 137, Y = 20, Action = action },
+                scroll, grid.Selection, grid.GridStyle, grid.DataSource);
+        }
+
+        var args = Assert.Single(shown);
+        Assert.Same(grid.Columns[0], args.Column);
+        Assert.Same(box, args.Popup);
+        Assert.Same(box, grid.InputController.ActiveTextInput);
     }
 }

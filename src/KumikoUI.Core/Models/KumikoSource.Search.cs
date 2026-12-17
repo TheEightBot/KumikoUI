@@ -30,7 +30,10 @@ public partial class KumikoSource
     /// with <see cref="SearchFiltersRows"/> it also hides the rows that have none. Null is taken as empty.
     /// Changing it raises <see cref="SearchChanged"/>; in filter mode it also rebuilds the view (in the background
     /// for a large source, see <see cref="BackgroundRebuildThreshold"/>), so a search box should set it once the
-    /// user pauses typing, as the grid's own search panel does. The search is not part of
+    /// user pauses typing, as the grid's own search panel does. With a <see cref="RemoteSource"/> or
+    /// <see cref="VirtualSource"/> the matches are marked in the loaded rows, and filter mode asks the server
+    /// (<see cref="Data.KumikoQuery.SearchText"/>) when it has <see cref="Data.KumikoRemoteCapabilities.Search"/> and hides
+    /// nothing otherwise. The search is not part of
     /// <see cref="KumikoLayoutState"/>.
     /// </summary>
     /// <exception cref="InvalidOperationException">Set from a thread other than the source's.</exception>
@@ -42,7 +45,7 @@ public partial class KumikoSource
             VerifyAccess();
             value ??= string.Empty;
             if (string.Equals(value, _searchText, StringComparison.Ordinal)) return;
-            bool rows = _searchFiltersRows && (value.Length > 0 || _searchText.Length > 0);
+            bool rows = _searchFiltersRows && SearchCanHideRows;
             _searchText = value;
             ApplySearchChange(rows);
         }
@@ -51,7 +54,8 @@ public partial class KumikoSource
     /// <summary>
     /// Whether the search also hides the rows in which no cell matches <see cref="SearchText"/>. False (the
     /// default) only highlights the matches and keeps every row. Combines with the column filters and
-    /// <see cref="SetFilter"/>: a row must pass all of them.
+    /// <see cref="SetFilter"/>: a row must pass all of them. It hides nothing while the rows come from a server that
+    /// lacks <see cref="Data.KumikoRemoteCapabilities.Search"/>: the grid has only some of them.
     /// </summary>
     /// <exception cref="InvalidOperationException">Set from a thread other than the source's.</exception>
     public bool SearchFiltersRows
@@ -62,7 +66,7 @@ public partial class KumikoSource
             VerifyAccess();
             if (value == _searchFiltersRows) return;
             _searchFiltersRows = value;
-            ApplySearchChange(rebuild: _searchText.Length > 0);
+            ApplySearchChange(_searchText.Length > 0 && SearchCanHideRows);
         }
     }
 
@@ -74,7 +78,8 @@ public partial class KumikoSource
     /// collapsed groups; 0 when no search is active. Counted when it is first read after the search, the view or
     /// the data changed. For a source of <see cref="BackgroundRebuildThreshold"/> rows or more (with background
     /// rebuilds enabled) the count runs on a worker: the property is -1 until it is ready, and
-    /// <see cref="SearchChanged"/> is raised when it is.
+    /// <see cref="SearchChanged"/> is raised when it is. It stays -1 while a <see cref="RemoteSource"/> or
+    /// <see cref="VirtualSource"/> has rows that are not loaded, whose matches the grid cannot count.
     /// </summary>
     public int SearchMatchCount
     {
@@ -89,16 +94,35 @@ public partial class KumikoSource
     private void ApplySearchChange(bool rebuild)
     {
         _searchResults = null;
-        if (rebuild) RequestRebuild();
+        InvalidateFilterSummary();
+        if (rebuild)
+        {
+            _paging?.OnQueryChanging(serverQuery: true);
+            RequestRebuild();
+        }
         else NotifyRedraw();
         SearchChanged?.Invoke(this, EventArgs.Empty);
+        if (rebuild) NoteQueryChanged(Data.KumikoQueryChanges.Search);
     }
+
+    /// <summary>Whether filter mode can hide rows: they are the grid's own, or their server searches.</summary>
+    private bool SearchCanHideRows =>
+        ServerCapabilities is not { } caps || caps.HasFlag(Data.KumikoRemoteCapabilities.Search);
+
+    /// <summary>Whether the search hides rows now (here or on the server).</summary>
+    private bool SearchHidesRows => _searchFiltersRows && _searchText.Length > 0 && SearchCanHideRows;
+
+    /// <summary>Whether the grid itself hides the rows without a match.</summary>
+    private bool SearchHidesLocalRows => _searchFiltersRows && _searchText.Length > 0 && ServerCapabilities == null;
+
+    /// <summary>Whether a server has rows that are not loaded, so the matches cannot be counted.</summary>
+    internal bool IsSearchCountUnknown => IsVirtualActive || IsRemoteActive && !_remote!.HasAllRows;
 
     // ── Hooks for the view build ─────────────────────────────────
 
     /// <summary>The search as a view build stage: null unless it filters rows.</summary>
     private SearchSpec? CaptureSearchFilter(KumikoComparer comparer) =>
-        _searchFiltersRows && _searchText.Length > 0 ? CaptureSearchSpec(comparer) : null;
+        SearchHidesLocalRows ? CaptureSearchSpec(comparer) : null;
 
     /// <summary>The searchable columns in display order, with readers for one pass over the items.</summary>
     internal SearchSpec CaptureSearchSpec(KumikoComparer comparer)
@@ -110,7 +134,7 @@ public partial class KumikoSource
     /// <summary>Whether a change of an item property hides or shows rows through the search (filter mode).</summary>
     private bool SearchFilterReads(string propName)
     {
-        if (!_searchFiltersRows || _searchText.Length == 0) return false;
+        if (!SearchHidesLocalRows) return false;
         foreach (var col in _columns.Where(c => c.IsSearchable))
         {
             // A value accessor, a computer or the item itself (empty path) may depend on any property (#378).
@@ -122,7 +146,7 @@ public partial class KumikoSource
 
     /// <summary>Whether a change of a column setting changes which rows the search (filter mode) keeps.</summary>
     private bool SearchFilterAffectedBy(string? columnProperty) =>
-        _searchFiltersRows && _searchText.Length > 0 &&
+        SearchHidesLocalRows &&
         columnProperty is nameof(KumikoColumn.AllowSearching) or nameof(KumikoColumn.IsVisible)
             or nameof(KumikoColumn.Format) or nameof(KumikoColumn.PropertyName) or nameof(KumikoColumn.ValueAccessor)
             or nameof(KumikoColumn.ValueComputer) or nameof(KumikoColumn.Expression) or nameof(KumikoColumn.IsUnbound)
@@ -136,7 +160,7 @@ public partial class KumikoSource
     /// </summary>
     internal SearchResults? EnsureSearchResults()
     {
-        if (_searchText.Length == 0) return null;
+        if (_searchText.Length == 0 || IsSearchCountUnknown) return null;
         EnsureView();
         var results = _searchResults;
         int version = ContentVersion;
@@ -220,6 +244,8 @@ public partial class KumikoSource
     {
         var view = _view;
         if (view.FlatView is not { } flat) return visibleRow;
+        if (view.Tree is { } tree)
+            return visibleRow < flat.Count ? tree.Positions[flat[visibleRow].SourceIndex] : view.GroupOrder!.Length;
         int position = 0;
         int end = Math.Min(visibleRow, flat.Count);
         for (int r = 0; r < end; r++)

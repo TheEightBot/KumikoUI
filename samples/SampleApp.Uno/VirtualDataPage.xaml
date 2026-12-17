@@ -1,0 +1,58 @@
+<Page x:Class="SampleApp.Uno.VirtualDataPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:kumiko="using:KumikoUI.Uno"
+      xmlns:core="using:KumikoUI.Core.Models"
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Data virtualization — two million rows, loaded as you scroll"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   Padding="16,12"
+                   Grid.Row="0" />
+
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled"
+                      VerticalScrollBarVisibility="Disabled" VerticalScrollMode="Disabled">
+            <StackPanel Orientation="Horizontal" Padding="16,4" Spacing="8">
+                <Button Content="Top" Click="OnTopClicked" />
+                <Button Content="Row 1,500,000" Click="OnMiddleClicked" />
+                <Button Content="End" Click="OnEndClicked" />
+                <Button Content="Reload shown rows" Click="OnReloadClicked" />
+                <CheckBox Content="Skeleton rows" IsChecked="{Binding ShowSkeletonRows, ElementName=kumiko, Mode=TwoWay}" />
+                <CheckBox x:Name="failCheck" Content="Fail next range" Checked="OnFailChanged" Unchecked="OnFailChanged" />
+                <TextBlock x:Name="statusLabel" VerticalAlignment="Center" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- VirtualSource (set in the code-behind): the grid asks for the row count, then only for the rows on and next to
+             the screen. Rows still to come show a placeholder bar per cell; with
+             ShowSkeletonRows the bars pulse, and fill the grid until the row count is there (#390). -->
+        <kumiko:KumikoDataGrid x:Name="kumiko"
+                               Grid.Row="2"
+                               AllowSorting="True"
+                               AllowFiltering="True"
+                               VirtualPageSize="100"
+                               ShowSkeletonRows="True"
+                               VirtualMaxCachedPages="50"
+                               RangeLoadFailed="OnRangeLoadFailed"
+                               GridDescription="Two million orders"
+                               HorizontalAlignment="Stretch"
+                               VerticalAlignment="Stretch">
+            <kumiko:KumikoDataGrid.Columns>
+                <core:KumikoColumn Header="Order" PropertyName="Id" Width="{kumiko:KumikoFloat Value=110}" ColumnType="Numeric" Format="N0" IsReadOnly="True" />
+                <core:KumikoColumn Header="Customer" PropertyName="Customer" Width="{kumiko:KumikoFloat Value=140}" />
+                <core:KumikoColumn Header="Region" PropertyName="Region" Width="{kumiko:KumikoFloat Value=110}" />
+                <core:KumikoColumn Header="Total" PropertyName="Total" Width="{kumiko:KumikoFloat Value=110}" ColumnType="Numeric" Format="C2" TextAlignment="Right" />
+                <core:KumikoColumn Header="Placed" PropertyName="Placed" Width="{kumiko:KumikoFloat Value=150}" ColumnType="Date" Format="g" />
+            </kumiko:KumikoDataGrid.Columns>
+        </kumiko:KumikoDataGrid>
+    </Grid>
+</Page>

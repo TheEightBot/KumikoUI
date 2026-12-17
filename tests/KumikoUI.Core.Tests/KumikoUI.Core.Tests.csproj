@@ -24,6 +24,7 @@
   <ItemGroup>
     <!-- Recorded drawing goldens (FrameGoldenTests, ThemeGoldenTests), read from the output folder: CI's deterministic build maps source paths. -->
     <None Include="Rendering/FrameGoldens/*.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="Rendering/FrameGoldens" />
+    <None Include="Input/KeyGoldens/*.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="Input/KeyGoldens" />
     <None Include="Theming/ThemeGoldens/*.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="Theming/ThemeGoldens" />
   </ItemGroup>
 
@@ -34,6 +35,9 @@
     <!-- Its semibold face, registered as a family's bold variant (#74). -->
     <EmbeddedResource Include="../../samples/Shared/Fonts/OpenSans-Semibold.ttf"
                       LogicalName="KumikoUI.Core.Tests.OpenSans-Semibold.ttf" Link="TestFonts/OpenSans-Semibold.ttf" />
+    <!-- A CJK font, the fallback of the tests that measure the translated labels. -->
+    <EmbeddedResource Include="../../samples/Shared/Fonts/NotoSansJP-Regular.ttf"
+                      LogicalName="KumikoUI.Core.Tests.NotoSansJP-Regular.ttf" Link="TestFonts/NotoSansJP-Regular.ttf" />
     <!-- An icon font for the font icon provider tests (#119). -->
     <EmbeddedResource Include="../../samples/Shared/Fonts/MaterialIcons-Regular.ttf"
                       LogicalName="KumikoUI.Core.Tests.MaterialIcons-Regular.ttf" Link="TestFonts/MaterialIcons-Regular.ttf" />

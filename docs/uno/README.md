@@ -19,6 +19,7 @@ read the [README](../../README.md); this guide does not repeat them. For a worki
 - [Supported heads](#supported-heads)
 - [Set up your app](#set-up-your-app)
 - [Use the grid](#use-the-grid)
+- [Tree grid](#tree-grid)
 - [Render surface](#render-surface)
 - [Keyboard, input methods and focus](#keyboard-input-methods-and-focus)
 - [Pointer, touch and scrolling](#pointer-touch-and-scrolling)
@@ -156,6 +157,33 @@ worker; `ViewUpdated` on `DataSource` tells you when the new view is in place.
 
 ---
 
+## Tree grid
+
+`KumikoTreeGrid` (experimental) shows items with parents and children. It is a `UserControl` in the same namespace and
+draws through a private data grid, so the rest of this guide (render surface, keyboard, theming, fonts) holds for it
+too. Say how the items are related with `ChildrenPath`, or with `IdPath` and `ParentIdPath` for a flat list:
+
+```xml
+<kumiko:KumikoTreeGrid ItemsSource="{Binding Folders}" ChildrenPath="Children">
+    <core:KumikoColumn Header="Name" PropertyName="Name" Width="{kumiko:KumikoFloat Value=240}" />
+    <core:KumikoColumn Header="Size" PropertyName="Size" ColumnType="Numeric" Width="{kumiko:KumikoFloat Value=100}" />
+</kumiko:KumikoTreeGrid>
+```
+
+Its API can change in a minor release, so the compiler reports `KUMIKOEXP002` until the project accepts that. XAML
+generates code, so suppress it in the project file rather than with a `#pragma`:
+
+```xml
+<PropertyGroup>
+  <NoWarn>$(NoWarn);KUMIKOEXP002</NoWarn>
+</PropertyGroup>
+```
+
+The properties, methods and events are the same as on MAUI: see "Tree Grid" in the [README](../../README.md#tree-grid-experimental)
+and the Tree Grid page of `samples/SampleApp.Uno`.
+
+---
+
 ## Render surface
 
 `RenderMode` chooses what the grid draws on, and `ActiveRenderMode` reports what it uses:
@@ -183,7 +211,9 @@ rasterization scale) redraws the grid. `ShowFrameStats="True"` draws a frame-tim
 The grid keeps a hidden `TextBox` as its keyboard target: on iOS, Android and in the browser, focusing a non-text element
 does not summon the on-screen keyboard, and a real text box is the one element every head routes the keyboard and the
 input method to. The `TextBox` mirrors the open editor's text and selection and is empty when no editor is open. It is
-invisible, takes no pointer input and is kept out of assistive technology.
+invisible, takes no pointer input and is kept out of assistive technology, except in the browser: with Uno's accessibility
+on, an input that is not in the tree cannot keep the focus there, so it is a text field with the grid's name inside the
+grid's element.
 
 - **Editors without text.** A scroll picker, date picker or combo box takes no typed text, so the soft keyboard the text box's focus raises on Android and iOS is hidden again; a hardware keyboard still reaches the editor through the focused text box.
 - **Text and input methods.** The adapter (`KumikoTextInputAdapter`) replays what the keyboard changes on the editor's
@@ -316,7 +346,7 @@ nothing. Package images as `Content`. The README's "Images" section covers the c
 
 ## Known limits
 
-These hold in 1.1.0-preview.1. Open Uno items are the [issues labeled `area:uno`](https://github.com/TheEightBot/KumikoUI/issues?q=is%3Aissue+is%3Aopen+label%3Aarea%3Auno); the longer-term plan is in [docs/ROADMAP.md](../ROADMAP.md).
+These hold in 1.1.0-preview.2. Open Uno items are the [issues labeled `area:uno`](https://github.com/TheEightBot/KumikoUI/issues?q=is%3Aissue+is%3Aopen+label%3Aarea%3Auno); the longer-term plan is in [docs/ROADMAP.md](../ROADMAP.md).
 
 - **Verification differs per head.** CI compiles and packs all five heads and the unit tests run the
   platform-independent code on the desktop head. What was checked by hand on each head is in

@@ -24,7 +24,7 @@ public partial class KumikoDataGrid
         coerceValue: (b, v) =>
         {
             var view = (KumikoDataGrid)b;
-            view._rowHeightOptions.SetMode((KumikoRowHeightMode)v, view._style);
+            view._rowHeightOptions.SetMode((KumikoRowHeightMode)v, view._engine.AppStyle);
             view.InvalidateSurface();
             return v;
         });
@@ -48,7 +48,7 @@ public partial class KumikoDataGrid
         coerceValue: (b, v) =>
         {
             var view = (KumikoDataGrid)b;
-            view._rowHeightOptions.SetMinRowHeight((double)v, view._style);
+            view._rowHeightOptions.SetMinRowHeight((double)v, view._engine.AppStyle);
             view.InvalidateSurface();
             return v;
         });
@@ -69,7 +69,7 @@ public partial class KumikoDataGrid
         coerceValue: (b, v) =>
         {
             var view = (KumikoDataGrid)b;
-            view._rowHeightOptions.SetMaxRowHeight((double)v, view._style);
+            view._rowHeightOptions.SetMaxRowHeight((double)v, view._engine.AppStyle);
             view.InvalidateSurface();
             return v;
         });
@@ -93,7 +93,7 @@ public partial class KumikoDataGrid
         coerceValue: (b, v) =>
         {
             var view = (KumikoDataGrid)b;
-            view._rowHeightOptions.SetCellVerticalPadding((double)v, view._style);
+            view._rowHeightOptions.SetCellVerticalPadding((double)v, view._engine.AppStyle);
             view.InvalidateSurface();
             return v;
         });
@@ -116,7 +116,7 @@ public partial class KumikoDataGrid
         coerceValue: (b, v) =>
         {
             var view = (KumikoDataGrid)b;
-            view._rowHeightOptions.SetResolver(v as KumikoRowHeightResolver, view._style);
+            view._rowHeightOptions.SetResolver(v as KumikoRowHeightResolver, view._engine.AppStyle);
             view.InvalidateSurface();
             return v;
         });

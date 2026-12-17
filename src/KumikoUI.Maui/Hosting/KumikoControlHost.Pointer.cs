@@ -124,6 +124,10 @@ internal sealed partial class KumikoControlHost
         float x = e.Location.X / scale;
         float y = e.Location.Y / scale;
 
+        // An engine that takes part in multi-pointer gestures gets every pointer the same way (#448)
+        if (TryDispatchMultiPointer(e, action, button, deviceType, x, y))
+            return;
+
         // A second finger while one is down: Core ignores it by id (and marks it handled). It must not restart the
         // click count or the long-press timer, or take the keyboard focus.
         long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -155,7 +159,7 @@ internal sealed partial class KumikoControlHost
             _owner.OnPointerPressed(x, y); // the owner's keyboard focus (desktop) or hardware-keyboard focus (Android)
         }
         else if (e.ActionType == SKTouchAction.Released)
-            _owner.OnPointerReleased(); // Android: a tap during an edit brings back a dismissed soft keyboard
+            _owner.OnPointerReleased(x, y); // iOS: a tap takes a hardware keyboard; Android: it brings back a dismissed soft keyboard
 
         // Detect double-tap — store on Pressed so Released also gets ClickCount=2
         int clickCount = 1;
@@ -324,6 +328,8 @@ internal sealed partial class KumikoControlHost
     private void HandleNativeSecondaryClick(UITapGestureRecognizer recognizer)
     {
         if (recognizer.State != UIGestureRecognizerState.Ended || !_engine.IsEnabled) return;
+        // UIKit asks for the button of a pointer only: every tap of a finger gets here too, and is no secondary click
+        if ((recognizer.ButtonMask & UIEventButtonMask.Secondary) == 0) return;
 
         var location = recognizer.LocationInView(recognizer.View);
         var modifiers = ToInputModifiers(recognizer.ModifierFlags);
@@ -376,6 +382,7 @@ internal sealed partial class KumikoControlHost
                 ButtonMaskRequired = UIEventButtonMask.Secondary,
             };
             platformView.AddGestureRecognizer(_nativeSecondaryClickGesture);
+            SetupNativePinch(platformView);
         }
     }
 
@@ -389,6 +396,9 @@ internal sealed partial class KumikoControlHost
         if (_canvasView.Handler == null) DetachNativePointer();
         else AttachNativePointer();
     }
+
+    /// <summary>Sees hover events first, and answers whether it used one: a screen reader's exploring finger (#456).</summary>
+    public Func<Android.Views.MotionEvent, bool>? HoverInterceptor { get; set; }
 
     private void AttachNativePointer()
     {
@@ -456,6 +466,11 @@ internal sealed partial class KumikoControlHost
     private void OnNativeCanvasHover(object? sender, Android.Views.View.HoverEventArgs e)
     {
         var motion = e.Event;
+        if (motion != null && HoverInterceptor?.Invoke(motion) == true)
+        {
+            e.Handled = true;
+            return;
+        }
         if (motion == null || !_engine.IsEnabled || !TryGetTouchScale(out float scale))
         {
             e.Handled = false;

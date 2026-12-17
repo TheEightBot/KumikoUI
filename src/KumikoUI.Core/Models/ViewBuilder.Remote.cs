@@ -15,8 +15,8 @@ internal sealed partial class ViewBuilder
         flat.Clear();
         view.FlatView = flat;
         view.GroupLevels = _s.Groups.Length;
-        EmitRemoteLevel(roots, 0, null, -1);
-        view.GroupOrder = view.ViewIndices.ToArray(); // the loaded rows in group order, for the grid-wide search (#317)
+        // The pinned rows go around the groups (#356); the loaded rows in group order are for the grid-wide search (#317)
+        SplicePinnedRows(() => EmitRemoteLevel(roots, 0, null, -1), () => view.ViewIndices.ToArray());
     }
 
     private void EmitRemoteLevel(List<RemoteGroupNode> nodes, int level, GroupHeaderInfo? parent, int parentHeader)
@@ -75,6 +75,7 @@ internal sealed partial class ViewBuilder
                     for (int i = 0; i < node.LoadedCount; i++)
                     {
                         int sourceIndex = node.ItemStart + i;
+                        if (_remotePins?.Contains(sourceIndex) == true) continue;
                         flat.Add(FlatViewRow.Data(sourceIndex));
                         view.ViewIndices.Add(sourceIndex);
                     }

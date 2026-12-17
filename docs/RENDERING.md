@@ -35,12 +35,13 @@ KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, ed
 │ D. PaintPane, scrolling columns (KumikoPaneClip to the pane)                │
 │      DrawPaneRows (DrawRowBand: DrawRows → DrawCurrentCellBorder →          │
 │      DrawGridLines) → PaintHeaderBand (DrawHeader → DrawSortIndicators →    │
-│      DrawFilterIcons → DrawColumnMenuButtons) → DrawFrozenRows              │
+│      DrawFilterIcons → DrawColumnMenuButtons) → DrawFixedRows (top, bottom) │
 │ E. PaintPane, left-frozen columns: FillRect(FrozenColumnBackground), the    │
 │      same bands in the pane's clip, then DrawFrozenColumnDivider            │
 │ F. PaintPane, right-frozen columns: DrawRightFrozenBackground, the same     │
 │      bands, then DrawRightFrozenColumnDivider                               │
-│ G. DrawFrozenRowDivider                                                     │
+│ F2. DrawRowDetails (#341): the panels below the cells of open rows          │
+│ G. DrawFixedRowDividers                                                     │
 │ G2. DrawSwipedRow (#329): the row a finger swipes, drawn again moved by     │
 │      its offset in every pane, and the items it uncovers                    │
 │ H. PaintFullWidthBands, H to L:                                             │
@@ -63,6 +64,8 @@ KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, ed
 ```
 
 **Painters** (#446). The frame is composed from painters in `KumikoRenderer.Frame.cs`. `LayoutPanes` fills one reused `GridFrame` with everything the painters draw from (pane extents and their columns, the data area and its clip, the row range, the band heights); `PaintPane` draws one column pane, `PaintHeaderBand` its header band, `PaintFullWidthBands` everything that spans the panes and `PaintOverlays` the drag ghosts, each from the frame it is given. The recorded-drawing tests in `tests/KumikoUI.Core.Tests/Rendering/FrameGoldens` hold every drawing call of thirteen frames as the monolithic frame drew them, and the split draws the same calls.
+
+**Header bands** (#346). `KumikoGridGeometry` puts `BandDepth` rows of `BandHeaderHeight` above the column headers. `DrawHeader` starts a column's header below its innermost band, so a column in fewer bands reaches up; `DrawBandCells` (`KumikoRenderer.Bands.cs`) then draws a cell over every run of neighboring columns of the pane that share a band, with the label in the part of the cell that is on screen. The sort, filter and menu glyphs stay in the bottom `HeaderHeight`. Without bands every offset is 0 and the drawing calls are the same as before.
 
 **Sibling panes.** A pane drawn beside the grid on the same surface (a Gantt chart's bars, a pivot grid's row headers) shares the grid's vertical scrolling and row virtualization: it shares the grid's `ScrollState`, reads `KumikoRenderer.RowViewport` (a `KumikoRowViewport`: the rows on screen, the frozen rows, `GetRowTop`, `GetRowHeight` and the data area's top and bottom, as the last frame laid them out) and clips itself with `KumikoPaneClip`. Scrolling either pane moves the shared offset, and the next frame lays both out from it (`SharedRowScrollTests`).
 
@@ -145,8 +148,12 @@ Each "column pane" (scrolling, left-frozen, right-frozen) is rendered with the s
   DrawHeader         DrawHeader          DrawHeader
   DrawSortIndicators DrawSortIndicators  DrawSortIndicators
   DrawFilterIcons    DrawFilterIcons     DrawFilterIcons
-  DrawFrozenRows     DrawFrozenRows      DrawFrozenRows   (only when there are frozen rows)
+  DrawFixedRows      DrawFixedRows       DrawFixedRows    (only when rows are pinned or frozen, once per end)
 ```
+
+**Fixed rows.** The rows that do not scroll are the first `KumikoSource.FixedTopRowCount` rows of the view (pinned to the top, then frozen) and the last `FixedBottomRowCount` (frozen at the bottom, then pinned). `KumikoRowLayout.GetBottomBandTop` places the bottom ones: at the bottom of the data area, or right after the scrolling rows when those end above it. The scrolling rows, the full-width group rows, sticky group headers and drag grips are clipped above them.
+
+**Row details.** An open panel (#341) is extra height of its row, below the cells: `KumikoRowLayout.GetRowHeight` includes it and `GetCellHeight` does not, so anything drawn in cells uses the latter. `DrawRowDetails` runs once after the three panes, in viewport coordinates and as wide as the viewport, clipped to the band its row is in. `RowDetailsGeometry` gives the same rectangle to the hit tester. Panels of Auto height are measured with the rows in `KumikoRenderer.RowHeights.cs`, once per item and width.
 
 The passes run in the order scrolling, left-frozen, right-frozen. Table summaries, group header and summary rows, sticky group headers, the drag handle column and the drag overlays are drawn once across the full width afterwards (see the lifecycle above), outside the pane clips.
 
@@ -230,10 +237,11 @@ PaintCache.Update()  — rebuilds only on a new style instance or version
        ↓
 the pre-computed KumikoPaint objects, each a property of the cache:
   ├─ Background, HeaderBackground, FrozenColumnBackground, RightFrozenColumnBackground
-  ├─ SelectionBackground, FocusedRowBackground, AlternateRowBackground, FrozenRowBackground
+  ├─ SelectionBackground, FocusedRowBackground, AlternateRowBackground, FrozenRowBackground, PinnedRowBackground
+  ├─ RowDetailsBackground, RowDetailsBorder, RowDetailsIndicator
   ├─ HeaderText, CellText
   ├─ GridLine, HeaderBorder, CurrentCellBorder, AccentStroke
-  ├─ FrozenColumnDivider, RightFrozenColumnDivider, FrozenRowDivider
+  ├─ FrozenColumnDivider, RightFrozenColumnDivider, FrozenRowDivider, PinnedRowDivider
   ├─ SortIndicator, FilterIcon, FilterActiveIcon
   ├─ DragHandleBackground, DragHandleIcon
   ├─ GroupPanelBackground, GroupPanelText, GroupChipBackground, GroupChipBorder
@@ -246,7 +254,7 @@ Per-row and per-cell overrides (resolver backgrounds, cell style text color or f
 
 ## Display Text Cache
 
-`KumikoSource` caches the value and formatted text of each drawn cell, per column and visible row (frozen rows have their own slots; scrolling rows share a ring twice the visible row count). An entry is reused while its row shows the same item and its stamp is current, so redrawing unchanged data reads, boxes and formats nothing. It is invalidated per item by `PropertyChanged` and `SetCellValue`, and entirely by a view rebuild, `Refresh()`, a collection reset or a culture change; a change to a column's `Format`, `PropertyName`, `ValueAccessor`, `ValueComputer`, `Expression` or `IsUnbound` replaces that column's cache. For an `Expression` column, only a `PropertyChanged` of a property the expression reads (or a parent of one) invalidates the item's entry; `SetUnboundValue` invalidates the item's entry in that unbound column. Value types are still boxed once when a cell is first read: the accessors return `object?`.
+`KumikoSource` caches the value and formatted text of each drawn cell, per column and visible row (rows fixed at the top or bottom have their own slots; scrolling rows share a ring twice the visible row count). An entry is reused while its row shows the same item and its stamp is current, so redrawing unchanged data reads, boxes and formats nothing. It is invalidated per item by `PropertyChanged` and `SetCellValue`, and entirely by a view rebuild, `Refresh()`, a collection reset or a culture change; a change to a column's `Format`, `PropertyName`, `ValueAccessor`, `ValueComputer`, `Expression` or `IsUnbound` replaces that column's cache. For an `Expression` column, only a `PropertyChanged` of a property the expression reads (or a parent of one) invalidates the item's entry; `SetUnboundValue` invalidates the item's entry in that unbound column. Value types are still boxed once when a cell is first read: the accessors return `object?`.
 
 ## SkiaDrawingContext Caching
 

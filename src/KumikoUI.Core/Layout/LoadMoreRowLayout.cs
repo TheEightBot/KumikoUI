@@ -4,8 +4,8 @@ using KumikoUI.Core.Models;
 namespace KumikoUI.Core.Layout;
 
 /// <summary>
-/// The geometry of the load-more row (#318): one full-width band after the last row of the view and before the
-/// unpinned bottom summary rows. The renderer (content height, drawing, the unpinned summaries below it), the
+/// The geometry of the load-more row (#318): one full-width band after the last row of the view (the rows fixed at the
+/// bottom included, #356) and before the bands that follow it (<see cref="KumikoGridGeometry"/>). The renderer, the
 /// scroller's content extent, the hit tester and the loader's near-end check all read it from here, so they cannot
 /// disagree. The band is not a row of the view: it is not counted in <see cref="KumikoSource.RowCount"/>.
 /// </summary>
@@ -21,7 +21,7 @@ internal static class LoadMoreRowLayout
             ? style.EffectiveLoadMoreRowHeight
             : 0f;
 
-    /// <summary>The height of every row of the view (frozen and scrolling) stacked: where the band starts, in content.</summary>
+    /// <summary>The height of every row of the view (fixed and scrolling) stacked: where the band starts, in content.</summary>
     public static float GetRowsHeight(KumikoSource source, KumikoStyle style)
     {
         var rows = source.RowLayout;

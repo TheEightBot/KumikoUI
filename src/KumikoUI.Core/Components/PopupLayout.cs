@@ -64,6 +64,12 @@ internal static class PopupLayout
         return new KumikoRect(x, y, width, height);
     }
 
+    /// <summary>The largest text scale (at least 1) at which a popup of <paramref name="bounds"/> at scale 1 still fits a viewport (#367).</summary>
+    internal static float MaxScale(KumikoRect bounds, float viewportWidth, float viewportHeight) =>
+        bounds.Width > 0 && bounds.Height > 0
+            ? Math.Max(1f, Math.Min(viewportWidth / bounds.Width, viewportHeight / bounds.Height))
+            : 1f;
+
     /// <summary>The room a list has: the taller of the space below and above <paramref name="anchor"/>.</summary>
     internal static float RoomFor(KumikoRect anchor, KumikoRect viewport)
     {

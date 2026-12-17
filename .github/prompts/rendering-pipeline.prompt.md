@@ -22,11 +22,11 @@ host paint (MAUI: KumikoControlHost.PaintSurface; Uno: the surface's render call
         ├─ layout        — GetVisibleRowRangeWithOffset, ComputeColumnWidths, FrozenPanes.Resolve,
         │                  ScrollState.ClampOffset, PaintCache.Update, CaptureFeedback
         ├─ FillRect(background), DrawGroupingPanel
-        ├─ pass 1  scrolling columns:   DrawPaneRows → DrawHeader → DrawSortIndicators → DrawFilterIcons → DrawFrozenRows
+        ├─ pass 1  scrolling columns:   DrawPaneRows → DrawHeader → DrawSortIndicators → DrawFilterIcons → DrawFixedRows
         │            (DrawPaneRows = DrawRowBand: DrawRows → DrawCurrentCellBorder → DrawGridLines)
         ├─ pass 2  left-frozen columns:  the same, in its clip; DrawFrozenColumnDivider
         ├─ pass 3  right-frozen columns: DrawRightFrozenBackground, the same; DrawRightFrozenColumnDivider
-        ├─ DrawFrozenRowDivider
+        ├─ DrawFixedRowDividers
         ├─ DrawTableSummaryRows        — top, and bottom summaries that scroll
         ├─ DrawGroupHeaderRow / DrawGroupSummaryRow — full-width rows
         ├─ sticky group headers        — DrawGroupHeaderRow for each pinned header

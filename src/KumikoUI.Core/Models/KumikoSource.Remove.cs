@@ -91,6 +91,9 @@ public sealed partial class KumikoSource
             if (item is INotifyPropertyChanged inpc) UntrackItem(inpc);
             _rowLayout?.ForgetItem(item);
         }
+        ForgetRowStateOf(removed);
+        object[]? unpinned = DropPins(item => removed.Contains(item, RowKeyComparer.Instance)); // #356
         RequestRebuild();
+        if (unpinned != null) RaisePinnedItemsChanged(Array.Empty<object>(), unpinned);
     }
 }

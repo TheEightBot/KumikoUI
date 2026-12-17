@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using KumikoUI.Core.Data;
 using KumikoUI.Core.Editing;
 using KumikoUI.Core.Models;
 using Microsoft.UI.Xaml.Automation;
@@ -94,6 +95,35 @@ public class KumikoEditFormDialogTests
         Assert.Equal("Red is full.", error.Text);
     }
 
+    private sealed class Rows : IKumikoVirtualSource
+    {
+        public Task<int> GetCountAsync(KumikoQuery query, CancellationToken cancellationToken) => Task.FromResult(1);
+
+        public Task<IReadOnlyList<object>> GetRangeAsync(int startIndex, int count, KumikoQuery query, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<object>>([new Settings { Team = "Blue" }]);
+    }
+
+    [Fact]
+    public void ARowThatGoes_WhileItsFormIsRefused_IsShownAndAnnouncedByTheDialog()
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        var source = new KumikoSource { Culture = CultureInfo.InvariantCulture };
+        source.SetColumns(new[] { new KumikoColumn { Header = "Team", PropertyName = "Team", ColumnType = KumikoColumnType.ComboBox, EditorItemsString = "Blue,Red" } });
+        source.VirtualSource = new Rows();
+        source.VirtualRowsOrNull!.ObserveFrame(0, 0, 0);
+        var session = new EditSession { CellValidator = (_, _, _) => CellValidationResult.Error("Red is full.") };
+        var dialog = new KumikoEditFormDialog(session.CreateEditForm(source, source.GetItem(0)), new KumikoStyle(), template: null);
+        var announced = new List<string>();
+        dialog.SaveRefused += (_, message) => announced.Add(message);
+        ((ComboBox)Editor(dialog, 0)).SelectedIndex = 1;
+
+        source.ToggleSort(source.Columns[0]);
+
+        Assert.True(dialog.Form.IsOpen);
+        Assert.Equal(KumikoStrings.Default.EditFormRowGone, Assert.Single(announced));
+        Assert.Equal(KumikoStrings.Default.EditFormRowGone, ((TextBlock)dialog.FieldsPanel.Children[^1]).Text);
+    }
+
     [Fact]
     public void ANewRecordDialog_IsTitledNew_AndAddsTheRecordOnSave()
     {
@@ -113,7 +143,7 @@ public class KumikoEditFormDialogTests
     {
         var (_, form) = Form();
         form.Fields[2].Column.IsReadOnly = true;
-        var readOnly = new EditSession().CreateEditForm(form.DataSource, form.Item);
+        var readOnly = new EditSession().CreateEditForm(form.DataSource, form.DataItem);
 
         var dialog = new KumikoEditFormDialog(readOnly, new KumikoStyle(), template: null);
 

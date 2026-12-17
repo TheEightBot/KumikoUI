@@ -39,7 +39,7 @@ public partial class App : Application
         KumikoDataTable.Use();
         // Registration never throws; report a font that could not be loaded, also in Release builds (#540).
         KumikoFonts.RegistrationFailed += (_, e) =>
-            Console.Error.WriteLine($"[KumikoUI] Could not register font '{e.Family}' from '{e.Source}': {e.Exception.Message}");
+            Console.Error.WriteLine($"[KumikoUI] Could not register font '{e.Family}' from '{e.Source}': {e.Error.Message}");
         await KumikoFonts.RegisterFromAppPackageAsync(new[]
         {
             ("NotoSansJP", "ms-appx:///Assets/Fonts/NotoSansJP-Regular.ttf"),
@@ -78,6 +78,9 @@ public partial class App : Application
         // Ensure the current window is active
         MainWindow.Activate();
         StartupTrace.Mark("Window.Activate done");
+#if KUMIKO_DEVICE_TESTS
+        DeviceTests.DeviceTestHost.Start(MainWindow, rootFrame);
+#endif
     }
 
     /// <summary>

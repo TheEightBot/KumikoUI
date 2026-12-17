@@ -52,12 +52,19 @@ public partial class KumikoDataGrid
     internal bool IsAndroidTextInputActive => _androidImeRequested;
 
     /// <summary>
-    /// Whether <paramref name="connection"/> is the input method's live connection and its text surface is still
-    /// the open one (an edit that just ended leaves a stale one until the keyboard catches up).
+    /// Whether the text surface of <paramref name="connection"/>, which Android has not closed, is still the open one (an
+    /// edit that just ended leaves a stale one until the keyboard catches up). The connection that calls is the live one:
+    /// while the user switches keyboards Android asks for several, and the input method may get any of them.
     /// </summary>
-    internal bool IsCurrentAndroidConnection(KumikoInputConnection connection) =>
-        ReferenceEquals(connection, _androidConnection) &&
-        ReferenceEquals(_androidTextInput.Session, _inputController.ActiveTextInput);
+    internal bool IsCurrentAndroidConnection(KumikoInputConnection connection)
+    {
+        if (_androidConnection == null || !ReferenceEquals(_androidTextInput.Session, _inputController.ActiveTextInput)) return false;
+        _androidConnection = connection;
+        return true;
+    }
+
+    /// <summary>Whether <paramref name="connection"/> is the one that was used or created last.</summary>
+    internal bool IsLastAndroidConnection(KumikoInputConnection connection) => ReferenceEquals(connection, _androidConnection);
 
     /// <summary>The open text surface for a key, rebinding first when an edit began or ended since the last update.</summary>
     private ITextInputSession? SyncAndroidSessionForKeys()
@@ -202,6 +209,8 @@ public partial class KumikoDataGrid
             _androidTextInput.FinishComposingText();
             InvalidateSurface();
         }
+        if (!gainFocus)
+            Dispatcher.Dispatch(() => { if (_androidInputView is not { IsFocused: true }) OnKeyboardFocusLeft(); }); // KumikoDataGrid.RowEdit.cs
     }
 
     // ── The input connection ──────────────────────────────────────
@@ -405,10 +414,10 @@ public partial class KumikoDataGrid
     {
         if (_androidInputView is not { } view || _androidInputHost is not { } host || !TryGetTouchScale(out float scale))
             return;
-        if (_editSession is not { IsEditing: true, ActiveEditor: { IsVisible: true } editor })
+        if ((_inputController.FilterRowEditor ?? (_editSession.IsEditing ? _editSession.ActiveEditor : null)) is not { IsVisible: true } editor)
             return;
 
-        var b = editor.Bounds;
+        var b = ToControlUnits(editor.Bounds);
         int left = Math.Clamp((int)(b.X * scale), 0, Math.Max(0, host.Width - 1));
         int top = Math.Clamp((int)(b.Y * scale), 0, Math.Max(0, host.Height - 1));
         int right = Math.Clamp((int)Math.Ceiling(b.Right * scale), left + 1, Math.Max(left + 1, host.Width));
@@ -482,8 +491,8 @@ public partial class KumikoDataGrid
 
         // The geometry is shared with the other hosts (KumikoKeyboardAvoidance). The window itself shrinks or insets
         // for the keyboard here, so the grid adds no bottom inset of its own.
-        float obscured = KumikoKeyboardAvoidance.GetObscuredHeight(
-            location[1], location[1] + host.Height, windowHeight - imeBottom, float.PositiveInfinity) / scale;
+        float obscured = ToGridUnits(KumikoKeyboardAvoidance.GetObscuredHeight(
+            location[1], location[1] + host.Height, windowHeight - imeBottom, float.PositiveInfinity) / scale);
         float moved = KumikoKeyboardAvoidance.ScrollEditorIntoView(
             _scroll, _dataSource, _style, _editSession, obscured, applyInset: false, margin: 0);
         if (moved <= 0) return;

@@ -108,7 +108,8 @@ public partial class KumikoDataGrid
     /// <summary>After each frame: repaint at the indicator's pace while it animates, and stop when it does not.</summary>
     private void UpdateBusyIndicator()
     {
-        if (!_renderer.IsBusyIndicatorAnimating)
+        int interval = _renderer.IndicatorFrameIntervalMs; // the busy indicator, or skeleton rows (#390)
+        if (interval == 0)
         {
             _busyIndicatorTimer?.Stop();
             return;
@@ -117,10 +118,11 @@ public partial class KumikoDataGrid
         {
             _busyIndicatorTimer = Dispatcher.CreateTimer();
             _busyIndicatorTimer.IsRepeating = false;
-            _busyIndicatorTimer.Interval = TimeSpan.FromMilliseconds(KumikoRenderer.BusyFrameIntervalMs);
             _busyIndicatorTimer.Tick += OnBusyIndicatorTick;
         }
-        if (!_busyIndicatorTimer.IsRunning) _busyIndicatorTimer.Start();
+        if (_busyIndicatorTimer.IsRunning) return;
+        _busyIndicatorTimer.Interval = TimeSpan.FromMilliseconds(interval);
+        _busyIndicatorTimer.Start();
     }
 
     // One-shot: the frame it requests decides whether to go on

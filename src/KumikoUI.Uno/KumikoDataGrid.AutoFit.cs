@@ -69,7 +69,7 @@ public partial class KumikoDataGrid
         var targets = new List<KumikoColumn>(shown.Count);
         HashSet<KumikoColumn>? wanted = requested is null ? null : new HashSet<KumikoColumn>(requested);
         foreach (var column in shown)
-            if (column.IsVisible && (wanted is null || wanted.Contains(column))) targets.Add(column);
+            if (column.IsShown && (wanted is null || wanted.Contains(column))) targets.Add(column);
         return targets;
     }
 

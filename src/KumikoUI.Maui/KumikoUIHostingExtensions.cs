@@ -35,7 +35,13 @@ public static class KumikoUIHostingExtensions
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.UseSkiaSharp();
-        builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<SKCanvasView, SKCanvasViewHandler>());
+        builder.ConfigureMauiHandlers(handlers =>
+        {
+            handlers.AddHandler<SKCanvasView, SKCanvasViewHandler>();
+#if WINDOWS
+            handlers.AddHandler<Accessibility.KumikoCanvasView, Accessibility.KumikoCanvasViewHandler>();
+#endif
+        });
 
         // Make sure the font services exist (a later ConfigureFonts call leaves them alone), then
         // decorate the registrar so every font registered through ConfigureFonts also reaches Skia.

@@ -509,6 +509,7 @@ public class AndroidTextInputMapperTests
     [InlineData(M.KeycodeY, KumikoKey.Y)]
     [InlineData(M.KeycodeZ, KumikoKey.Z)]
     [InlineData(M.KeycodeF, KumikoKey.F)] // Ctrl+F: the search panel (#317)
+    [InlineData(M.KeycodeL, KumikoKey.L)] // Ctrl+Shift+L: clear every filter (#374)
     public void Shortcuts_WithControlOrMeta_AreKeys_PlainTheyAreText(int keyCode, KumikoKey expected)
     {
         var m = new M();
@@ -569,7 +570,7 @@ public class AndroidTextInputMapperTests
         var m = new M();
 
         Assert.False(m.MapKeyDown(24 /* volume up */, 0, 0, out _, out _, out _));
-        Assert.False(m.MapKeyDown(33 /* E */, M.MetaCtrlOn, 'e', out _, out _, out _));
+        Assert.False(m.MapKeyDown(33 /* E, without a shortcut modifier: typed text */, 0, 0, out _, out _, out _));
     }
 
     [Fact]

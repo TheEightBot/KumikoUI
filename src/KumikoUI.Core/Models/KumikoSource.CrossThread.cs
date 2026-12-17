@@ -121,7 +121,7 @@ public partial class KumikoSource
     internal bool IsCrossThreadUpdatePending => Volatile.Read(ref _crossThreadPending) != 0;
 
     /// <summary>Whether changes from other threads are marshaled, so views read a copy and the collection lock applies.</summary>
-    private bool MarshalsCrossThreadChanges => _crossThreadChanges == KumikoCrossThreadChanges.Marshal;
+    private bool MarshalsCrossThreadChanges => _crossThreadChanges == KumikoCrossThreadChanges.Marshal && _tree == null;
 
     /// <summary>The lock to hold while reading or changing the bound collection on the source's thread, if any.</summary>
     private object? CrossThreadLock => MarshalsCrossThreadChanges ? _collectionSyncRoot : null;
@@ -130,7 +130,8 @@ public partial class KumikoSource
     /// The items that reads of the whole collection (<see cref="ItemCount"/>, filter value lists, an export of all
     /// items) see: in <see cref="KumikoCrossThreadChanges.Marshal"/> mode the view's copy, otherwise the collection.
     /// </summary>
-    private IList ReadItems => MarshalsCrossThreadChanges && _view.ItemsAreCopy ? _view.Items : _sourceItems;
+    private IList ReadItems => IsVirtualActive ? _virtual!.LoadedItems() // #360: all there is here
+        : MarshalsCrossThreadChanges && _view.ItemsAreCopy ? _view.Items : _sourceItems;
 
     /// <summary>
     /// Call first in every change-notification handler. Returns false when the notification arrived on the source's
@@ -203,6 +204,7 @@ public partial class KumikoSource
         InvalidateCellText();
         _rowLayout?.InvalidateAll();
 
+        object[]? unpinned = DropMissingPins(copy); // #356
         _crossThreadCopy = copy;
         try
         {
@@ -214,6 +216,7 @@ public partial class KumikoSource
             if (_crossThreadCopy != null) ReturnItemBuffer(_crossThreadCopy);
             _crossThreadCopy = null;
         }
+        if (unpinned != null) RaisePinnedItemsChanged(Array.Empty<object>(), unpinned);
     }
 
     /// <summary>

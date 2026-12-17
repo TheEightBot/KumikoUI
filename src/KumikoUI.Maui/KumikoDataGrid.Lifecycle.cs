@@ -32,8 +32,10 @@ public partial class KumikoDataGrid
         UnsubscribeActionButtonDefinitions();
         Columns.CollectionChanged -= OnColumnsCollectionChanged;
         TableSummaryRows.CollectionChanged -= OnTableSummaryRowsCollectionChanged;
+        DisconnectColumnBands();
         GroupDescriptions.CollectionChanged -= OnGroupDescriptionsCollectionChanged;
         GroupSummaryRows.CollectionChanged -= OnGroupSummaryRowsCollectionChanged;
+        _pinnedItemsBinder?.Detach(); // the view model's pinned lists (#356)
         _viewStateBinder?.Disconnect(); // the view model's ViewState must not keep the grid alive
     }
 
@@ -61,6 +63,7 @@ public partial class KumikoDataGrid
         // Only what differs is copied, so returning to the page keeps group expansion and the like
         if (!Columns.SequenceEqual(_dataSource.Columns))
             _dataSource.SetColumns(Columns);
+        ReconnectColumnBands();
         SyncActionButtonDefinitions();
         if (!TableSummaryRows.SequenceEqual(_dataSource.TableSummaryRows))
             SyncTableSummaryRows(TableSummaryRows);
@@ -68,6 +71,7 @@ public partial class KumikoDataGrid
             _dataSource.SetGroupDescriptions(GroupDescriptions);
         if (!GroupSummaryRows.SequenceEqual(_dataSource.GroupSummaryRows))
             _dataSource.SetGroupSummaryRows(GroupSummaryRows);
+        _pinnedItemsBinder?.Attach();
         _viewStateBinder?.Reconnect(); // after the collections, so a ViewState that changed meanwhile wins
 
         // Items may have arrived while disconnected, with generation still waiting for the first one

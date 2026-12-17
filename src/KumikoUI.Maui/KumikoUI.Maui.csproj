@@ -39,6 +39,8 @@
 	<!-- The platform print services (#386), shared with KumikoUI.Uno: each file compiles only for its platform. -->
 	<ItemGroup>
 	  <Compile Include="../Shared/Printing/*.cs" LinkBase="Printing" />
+	  <!-- The UI Automation peers (#456), shared with KumikoUI.Uno; they compile only for Windows here. -->
+	  <Compile Include="../Shared/Accessibility/WinUI/*.cs" LinkBase="Accessibility/WinUI" />
 	</ItemGroup>
 
 	<ItemGroup>

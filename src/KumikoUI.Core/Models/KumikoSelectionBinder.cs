@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 
 namespace KumikoUI.Core.Models;
 
@@ -20,13 +21,20 @@ namespace KumikoUI.Core.Models;
 /// attaches a list from the view model (<see cref="AttachSelectedItems"/>). Either list is updated when the
 /// grid's selection changes, and if it implements <see cref="INotifyCollectionChanged"/>, changes made to it
 /// select and deselect in the grid. The selection never loops back: while one side is applying a change to
-/// the other, notifications from the second side are ignored.
+/// the other, notifications from the second side are ignored. An item added to the list that
+/// <see cref="KumikoSelectionModel.CanSelectItem"/> rejects is removed from it again, and a list change that a
+/// <see cref="KumikoSelectionModel.SelectionChanging"/> handler cancels is undone in the list. (An
+/// <see cref="ObservableCollection{T}"/> that other code listens to as well cannot be changed at that moment; it is
+/// corrected when the grid's selection changes next.)
 /// </para>
 /// </remarks>
 public sealed class KumikoSelectionBinder
 {
     private readonly KumikoSelectionModel _model;
-    private readonly ObservableCollection<object> _owned = new();
+    // Above this many items a cell selection replaces a list as a whole instead of item by item (#336)
+    private const int BulkThreshold = 1000;
+
+    private readonly BulkCollection _owned = new();
     private IList _list;
     private INotifyCollectionChanged? _listNotify;
     private object? _primary;
@@ -42,6 +50,7 @@ public sealed class KumikoSelectionBinder
     private object? _publishedItem;
     private int _publishedIndex = -1;
     private CellPosition _publishedCell = CellPosition.Invalid;
+    private KumikoCellSelection _publishedCells = KumikoCellSelection.Empty;
 
     /// <summary>Creates the binder over <paramref name="model"/> and follows its changes.</summary>
     public KumikoSelectionBinder(KumikoSelectionModel model)
@@ -55,7 +64,10 @@ public sealed class KumikoSelectionBinder
         _model.Source.ViewChanged += OnViewChanged;
     }
 
-    /// <summary>Raised after <see cref="SelectedItem"/>, <see cref="SelectedIndex"/> or <see cref="CurrentCell"/> changed.</summary>
+    /// <summary>
+    /// Raised after <see cref="SelectedItem"/>, <see cref="SelectedIndex"/>, <see cref="CurrentCell"/> or
+    /// <see cref="CellSelection"/> changed.
+    /// </summary>
     public event EventHandler? Changed;
 
     /// <summary>
@@ -73,6 +85,12 @@ public sealed class KumikoSelectionBinder
     /// <summary>The list of selected items (the owned collection, or the attached one).</summary>
     public IList SelectedItems => _list;
 
+    /// <summary>
+    /// The selected cells (<see cref="KumikoSelectionModel.CellSelection"/>): a new snapshot whenever they change or move
+    /// with the view. Empty while the grid selects rows.
+    /// </summary>
+    public KumikoCellSelection CellSelection => _model.CellSelection;
+
     /// <summary>The current cell, as visible row and column.</summary>
     public CellPosition CurrentCell
     {
@@ -85,7 +103,8 @@ public sealed class KumikoSelectionBinder
     /// clears the selection. An item that is not a visible data row, or any item in
     /// <see cref="KumikoSelectionMode.None"/> mode, leaves nothing selected. <see cref="SelectionChanged"/> and
     /// <see cref="Changed"/> are raised after both the selection and the current cell are updated, so they never
-    /// report the previous item while the new one is being applied.
+    /// report the previous item while the new one is being applied. When a handler of
+    /// <see cref="KumikoSelectionModel.SelectionChanging"/> cancels the change, neither moves.
     /// </summary>
     public void SetSelectedItem(object? item)
     {
@@ -98,11 +117,10 @@ public sealed class KumikoSelectionBinder
         {
             if (item == null)
             {
-                _model.SetSelectedItems(Array.Empty<object>());
+                _model.SetSelectedItems(Array.Empty<object>(), KumikoSelectionChangeReason.Binding);
             }
-            else
+            else if (_model.SetSelectedItems(new[] { item }, KumikoSelectionChangeReason.Binding))
             {
-                _model.SetSelectedItems(new[] { item });
                 if (_model.IsSelected(item)) _primary = item;
 
                 int row = _model.Source.IndexOfRowKey(item);
@@ -180,7 +198,11 @@ public sealed class KumikoSelectionBinder
             _syncing = true;
             try
             {
-                if (!_list.IsReadOnly && !_list.IsFixedSize)
+                if (_model.SelectsCells && e.AddedItems.Count + e.RemovedItems.Count > BulkThreshold)
+                {
+                    ReplaceList();
+                }
+                else if (!_list.IsReadOnly && !_list.IsFixedSize)
                 {
                     foreach (var item in e.RemovedItems) _list.Remove(item);
                     foreach (var item in e.AddedItems.Where(added => !_list.Contains(added)))
@@ -198,6 +220,20 @@ public sealed class KumikoSelectionBinder
 
         SelectionChanged?.Invoke(this, e);
         Publish();
+    }
+
+    /// <summary>Makes the list hold the selected items in one step: one Reset in the owned collection.</summary>
+    private void ReplaceList()
+    {
+        if (ReferenceEquals(_list, _owned))
+        {
+            _owned.Replace(_model.SelectedItems);
+        }
+        else if (!_list.IsReadOnly && !_list.IsFixedSize)
+        {
+            _list.Clear();
+            foreach (var item in _model.SelectedItems) _list.Add(item);
+        }
     }
 
     private void RaiseDeferredSelectionChanges()
@@ -223,8 +259,8 @@ public sealed class KumikoSelectionBinder
 
     private object? TopmostSelectedItem()
     {
-        if (_model.SelectedRows.Count == 0) return null;
-        return _model.Source.GetItem(_model.SelectedRows.Min());
+        int row = _model.FirstSelectedRow;
+        return row < 0 ? null : _model.Source.GetItem(row);
     }
 
     private void OnViewChanged(object? sender, KumikoViewChangedEventArgs e)
@@ -237,8 +273,11 @@ public sealed class KumikoSelectionBinder
         if (_applyingItem) return; // SetSelectedItem publishes once it is done
         int index = SelectedIndex;
         var cell = _model.CurrentCell;
-        if (ReferenceEquals(_publishedItem, _primary) && _publishedIndex == index && _publishedCell.Equals(cell))
+        var cells = _model.CellSelection;
+        if (ReferenceEquals(_publishedItem, _primary) && _publishedIndex == index && _publishedCell.Equals(cell) &&
+            ReferenceEquals(_publishedCells, cells))
             return;
+        _publishedCells = cells;
         _publishedItem = _primary;
         _publishedIndex = index;
         _publishedCell = cell;
@@ -258,13 +297,54 @@ public sealed class KumikoSelectionBinder
         _syncing = true;
         try
         {
-            _model.SetSelectedItems(_list.Cast<object>().Where(i => i != null));
+            bool applied = _model.SetSelectedItems(_list.Cast<object>().Where(i => i != null), KumikoSelectionChangeReason.Binding);
+            if (!applied) RestoreList();
+            else if (_model.CanSelectItem != null) RemoveUnselectable();
         }
         finally { _syncing = false; }
 
-        // A collection must not be changed from inside its own CollectionChanged, so the list is not trimmed
-        // here: items the grid could not select (hidden, or refused by the selection mode) stay in it until
-        // the next grid-side change.
+        // Items the grid could not select for another reason (hidden, or refused by the selection mode) stay in
+        // the list until the next grid-side change.
+    }
+
+    /// <summary>
+    /// Takes the items <see cref="KumikoSelectionModel.CanSelectItem"/> rejects out of the list again, so the view
+    /// model's list never claims they are selected.
+    /// </summary>
+    private void RemoveUnselectable()
+    {
+        var rejected = _list.Cast<object?>().Where(item => item != null && !_model.IsSelectable(item)).ToList();
+        if (rejected.Count > 0) CorrectList(rejected, Array.Empty<object>());
+    }
+
+    /// <summary>
+    /// A <see cref="KumikoSelectionModel.SelectionChanging"/> handler refused what the list asked for: it goes back to
+    /// the grid's selection. Items that are not in the view stay, as they do after any change.
+    /// </summary>
+    private void RestoreList()
+    {
+        var refused = _list.Cast<object?>()
+            .Where(item => item != null && !_model.IsSelected(item) && _model.Source.IndexOfRowKey(item) >= 0).ToList();
+        var missing = _model.SelectedItems.Where(item => !_list.Contains(item)).ToList();
+        CorrectList(refused, missing);
+    }
+
+    private void CorrectList(List<object?> remove, IEnumerable<object> add)
+    {
+        if (_list.IsReadOnly || _list.IsFixedSize) return;
+        try
+        {
+            foreach (var item in remove)
+            {
+                while (_list.Contains(item)) _list.Remove(item);
+            }
+            foreach (var item in add) _list.Add(item);
+        }
+        catch (InvalidOperationException)
+        {
+            // An ObservableCollection with several listeners refuses a change from inside its own CollectionChanged.
+            // The list then keeps the items until the next grid-side change.
+        }
     }
 
     private void WriteList(IEnumerable<object> items)
@@ -277,5 +357,20 @@ public sealed class KumikoSelectionBinder
             foreach (var item in items) _list.Add(item);
         }
         finally { _syncing = false; }
+    }
+
+    /// <summary>The grid's own collection, which can be refilled with one notification.</summary>
+    private sealed class BulkCollection : ObservableCollection<object>
+    {
+        public void Replace(IEnumerable<object> items)
+        {
+            CheckReentrancy();
+            var list = (List<object>)Items;
+            list.Clear();
+            list.AddRange(items);
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+            OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+            OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        }
     }
 }

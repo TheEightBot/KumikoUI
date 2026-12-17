@@ -43,7 +43,7 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
     private bool _changedSinceArmed;
     private Action? _stopTimer;
     private bool _saving;
-    private (string Key, IKumikoLayoutStore Store, string Json)? _queuedSave;
+    private (string Key, IKumikoLayoutStore Store, string Json, CancellationToken Cancellation)? _queuedSave;
     private TaskCompletionSource? _idle;
 
     /// <summary>Wires the change events of <paramref name="source"/>, <paramref name="selection"/> and <paramref name="scroll"/>.</summary>
@@ -78,6 +78,7 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
         source.ColumnWidthChanged += OnLayoutEvent;
         source.GroupDescriptionsChanged += OnLayoutEvent;
         source.GroupExpandedChanged += OnExpansionChanged;
+        source.TreeExpansionChanged += OnExpansionChanged;
         selection.SelectionChanged += OnSelectionChanged;
         selection.CurrentCellChanged += OnSelectionChanged;
         scroll.ScrollChanged += OnScrollChanged;
@@ -173,13 +174,15 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
     /// <summary>
     /// Saves the current layout now. The task completes when the store has written it. Does nothing (a completed task)
     /// when there is no key, the grid is not attached or the restore has not finished, so a layout that was never read
-    /// cannot overwrite the saved one with the defaults.
+    /// cannot overwrite the saved one with the defaults. <paramref name="cancellationToken"/> goes to the store and ends the
+    /// wait; a layout whose write it stopped counts as changed, so the next automatic save writes it.
     /// </summary>
-    public Task FlushAsync()
+    public Task FlushAsync(CancellationToken cancellationToken = default)
     {
+        if (cancellationToken.IsCancellationRequested) return Task.FromCanceled(cancellationToken);
         if (_key == null || !_attached || !_tracking) return Task.CompletedTask;
-        SaveNow();
-        return IdleTask();
+        SaveNow(cancellationToken);
+        return cancellationToken.IsCancellationRequested ? Task.FromCanceled(cancellationToken) : IdleTask().WaitAsync(cancellationToken);
     }
 
     /// <summary>Stops everything and unsubscribes.</summary>
@@ -198,6 +201,7 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
         _source.ColumnWidthChanged -= OnLayoutEvent;
         _source.GroupDescriptionsChanged -= OnLayoutEvent;
         _source.GroupExpandedChanged -= OnExpansionChanged;
+        _source.TreeExpansionChanged -= OnExpansionChanged;
         _selection.SelectionChanged -= OnSelectionChanged;
         _selection.CurrentCellChanged -= OnSelectionChanged;
         _scroll.ScrollChanged -= OnScrollChanged;
@@ -209,7 +213,7 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
 
     private void OnLayoutEvent(object? sender, EventArgs e) => NotifyChanged();
 
-    private void OnExpansionChanged(object? sender, GroupExpandedChangedEventArgs e)
+    private void OnExpansionChanged(object? sender, EventArgs e)
     {
         if ((Parts & KumikoLayoutParts.GroupExpansion) != 0) NotifyChanged();
     }
@@ -265,7 +269,7 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
     }
 
     // Capture and serialize on the UI thread (cheap, and the source belongs to it), then hand the text to the store
-    private void SaveNow()
+    private void SaveNow(CancellationToken cancellationToken = default)
     {
         StopTimer();
         _dirty = false;
@@ -287,21 +291,22 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
         }
 
         // Writes never overlap and never reorder: the newest waits for the one in flight
-        if (_saving) _queuedSave = (key, store, json);
-        else StartWrite(key, store, json);
+        if (_saving) _queuedSave = (key, store, json, cancellationToken);
+        else StartWrite(key, store, json, cancellationToken);
     }
 
-    private void StartWrite(string key, IKumikoLayoutStore store, string json)
+    private void StartWrite(string key, IKumikoLayoutStore store, string json, CancellationToken cancellationToken)
     {
         _saving = true;
         ValueTask write;
         try
         {
-            write = store.SaveAsync(key, json, CancellationToken.None);
+            cancellationToken.ThrowIfCancellationRequested(); // canceled while it waited for the write before it
+            write = store.SaveAsync(key, json, cancellationToken);
         }
         catch (Exception ex) when (IsRecoverable(ex))
         {
-            Report(KumikoLayoutStateOperation.Save, ex, key);
+            WriteFailed(ex, key, cancellationToken);
             WriteFinished();
             return;
         }
@@ -314,7 +319,7 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
             }
             catch (Exception ex) when (IsRecoverable(ex))
             {
-                Report(KumikoLayoutStateOperation.Save, ex, key);
+                WriteFailed(ex, key, cancellationToken);
             }
             WriteFinished();
             return;
@@ -323,11 +328,24 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
         write.AsTask().ContinueWith(
             task => _post(() =>
             {
-                if (task.IsFaulted) Report(KumikoLayoutStateOperation.Save, task.Exception!.GetBaseException(), key);
-                else if (task.IsCanceled) Report(KumikoLayoutStateOperation.Save, new OperationCanceledException(), key);
+                if (task.IsFaulted) WriteFailed(task.Exception!.GetBaseException(), key, cancellationToken);
+                else if (task.IsCanceled) WriteFailed(new OperationCanceledException(), key, cancellationToken);
                 WriteFinished();
             }),
             CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+    }
+
+    /// <summary>A write the caller canceled is no error, but the layout is not saved.</summary>
+    private void WriteFailed(Exception error, string key, CancellationToken cancellationToken)
+    {
+        if (error is OperationCanceledException && cancellationToken.IsCancellationRequested)
+        {
+            if (key == _key) NotifyChanged();
+        }
+        else
+        {
+            Report(KumikoLayoutStateOperation.Save, error, key);
+        }
     }
 
     private void WriteFinished()
@@ -336,7 +354,7 @@ internal sealed class KumikoLayoutAutoSave : IDisposable
         if (_queuedSave is { } next)
         {
             _queuedSave = null;
-            StartWrite(next.Key, next.Store, next.Json);
+            StartWrite(next.Key, next.Store, next.Json, next.Cancellation);
             return;
         }
         var idle = _idle;

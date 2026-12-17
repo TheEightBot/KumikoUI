@@ -11,7 +11,7 @@ Every timing, distance and target size the grid uses to read a gesture or play f
 | Pan threshold | 10 px | Core `KumikoInputController` (`PanThreshold`) | Movement from the press before a drag scrolls the grid. |
 | Drag threshold | 8 px | Core `KumikoInputController` (`DragThreshold`) | Movement before a header drag reorders a column (mostly horizontal) or a mouse or pen drag on a cell reorders a row (mostly vertical, with `AllowRowDragDrop`). |
 | Drag handle slop | 2 px | Core `KumikoInputController` (`HandleDragSlop`) | A press on a row's drag handle starts the drag after this little movement, in any direction. |
-| Press and release on the same target | — | Core | Header sorts, filter icons, grouping chips, group headers and cell taps act on the release, only when the press started on the same target (a group header: the same header, chevron or row). |
+| Press and release on the same target | — | Core | Header sorts, filter icons, grouping chips, group headers, tree grid chevrons and cell taps act on the release, only when the press started on the same target (a group header: the same header, chevron or row). |
 | Stale pointer | 1000 ms | Core (`StalePointerMs`), both hosts | While one pointer is down, others are ignored, unless it has been silent this long (its release was lost). |
 | Text box multi-click | 500 ms, 4 px | Core `DrawnTextBox` | Double click selects a word, triple click everything. |
 | Scroll bar track press | one page, then every 50 ms after 400 ms | Core `KumikoInputController` (`ScrollBarPageDelayMs`, `ScrollBarPageRepeatMs`) | Mouse or pen. The first page is at once; the press repeats while held until the thumb reaches the pointer, pauses while the pointer is off the bar. A page is the scrolling rows' height (or the scrolling columns' width). A press on the thumb drags it instead. Neither selects, pans or drags a row. |
@@ -24,7 +24,17 @@ Every timing, distance and target size the grid uses to read a gesture or play f
 
 ### Multi-pointer gestures for other controls
 
-The grid reads one pointer at a time (the stale pointer row above), and that is unchanged. A drawn control that wants pinch zoom or two-finger pan opts in with Core's `KumikoGestureRecognizer` (#448): it feeds every pointer event to `Process` (hosts forward every pointer with a stable `PointerId`, see `IKumikoControlEngine.HandlePointer`) and gets `KumikoGesture` steps through `IKumikoGestureHandler`.
+The grid reads one pointer at a time (the stale pointer row above) unless `AllowZoomGestures` is on ([Zoom](#zoom)). A drawn control that wants pinch zoom or two-finger pan opts in (#448): its engine returns true from `IKumikoControlEngine.AcceptsMultiplePointers`, feeds every pointer event to the `Process` method of Core's `KumikoGestureRecognizer` and gets `KumikoGesture` steps through `IKumikoGestureHandler`.
+
+Hosts read `AcceptsMultiplePointers` on the first press and then treat every pointer alike until the last one is up (the shared `KumikoMultiPointerInput` in `src/KumikoUI.Hosting`):
+
+- Each pointer reaches the engine as one press, its moves, and one release or cancel, always with the same `PointerId`, its button and its modifier keys. On Uno each is captured. A move, release or cancel of a pointer that is not down is dropped, so the capture lost after a release does not cancel a fling.
+- The host claims a press from the platform even when the engine leaves it unhandled; iOS and Android report nothing more of a touch nobody claimed.
+- A double tap and a long press belong to a pointer pressed alone. A second pointer ends both.
+- A cancel of one pointer cancels them all. A finger that was silent for 5 seconds when another one presses counts as lost and is canceled too.
+- A trackpad pinch on Mac Catalyst and iPad arrives as a wheel scroll with Control held, as Windows and browsers report it.
+
+An engine that does not opt in, such as the grid while `AllowZoomGestures` is off, gets what it always got: the first pointer with click counts and long press, and later pointers with their id and position only.
 
 | What | Value | Where | Notes |
 |---|---|---|---|
@@ -34,13 +44,29 @@ The grid reads one pointer at a time (the stale pointer row above), and that is 
 | Wheel zoom | 1.1 a notch | Core `KumikoGestureRecognizer.ZoomPerNotch` | With Ctrl or Command held the wheel raises `Zoom` about the pointer; up zooms in. |
 | Fling | the grid's `ScrollSettings` | Core `InertialScroller` | Lifting the last pointer while moving raises `Fling` with its velocity, then `Tick` raises `Pan` steps on the same physics as the grid's fling until it stops, then `Ended`. A press catches it. |
 
+### Zoom
+
+With `AllowZoomGestures` on (#412, off by default) the grid uses the recognizer above for pinches and for the wheel with Ctrl or Command. One finger, the mouse and the keyboard work as without it.
+
+| What | Value | Where | Notes |
+|---|---|---|---|
+| Zoom limits | 0.5 to 3 | `MinZoom`, `MaxZoom` | Each can be 0.1 to 10. A pinch that overshoots a limit has to come back to it before the content changes again. |
+| Wheel step | 1.1 per notch | `KumikoGestureRecognizer` | About the pointer. The wheel is consumed at a limit too, so it does not start to scroll there. |
+| Second finger | Starts the pinch at once | `KumikoGridEngine` | Cancels the first finger's press or pan, with no tap, selection or fling. Ignored while a row, column, resize or scroll bar drag is in progress. |
+| One finger left after a pinch | Pans | `KumikoGridEngine` | Without a fling when it lifts. |
+| Over the header or a frozen pane | | `KumikoGridEngine` | The axis that does not scroll there keeps its first row or column. |
+
+Distances in the other tables (drag thresholds, touch targets, edges) are in the grid's own units, so they grow and shrink with what is drawn.
+
 ## Targets
 
 | What | Mouse or pen | Finger | Notes |
 |---|---|---|---|
 | Column resize grip | 12 px (`KumikoStyle.ColumnResizeGripWidth`) | 24 px (`KumikoStyle.TouchColumnResizeGripWidth`) | Centered on the column's right header edge; each half reaches at most a quarter of the column on that side for a mouse or pen (at least 3 px), a fifth for a finger (at least 8 px). A double click on it auto-fits the column. |
+| Row resize grip (`AllowRowResize`) | 8 px (`KumikoStyle.RowResizeGripHeight`) | 20 px (`KumikoStyle.TouchRowResizeGripHeight`), in the drag handle column only | Centered on the bottom edge of the row's cells; each half reaches at most a third of the row. A double click on it fits the row to its content. |
 | Filter icon | 10 px icon + 5 px each side | + 11 px each side (32 px) | The margin stops at the resize grip, but the icon itself wins over a finger's wide grip that reaches over it. Drawn left of the sort arrow on a sorted column. |
 | Group header chevron | its pill + `CellPadding` after it | + `CellPadding` before and twice after | The whole group header row toggles the group too; the chevron gets the hand cursor and the hover highlight. |
+| Tree grid chevron | its glyph + 4 px before and `CellPadding` after it | + `CellPadding` before and twice after | Full row height, clipped to the cell, only on rows with children. The same margins as a group header's chevron. The rest of the cell selects. |
 | Grouping panel chip | the chip as drawn, + 2 px each side | as tall as the panel | Measured by the renderer while drawing (`KumikoRenderer.InputController`). Its right end (the remove button and its padding, about 25 px) removes the grouping. |
 | Check box | 16 px box + 8 px each side | same | Inside the cell. |
 | Row drag handle | `KumikoStyle.RowDragHandleWidth` (32 px) | same | Full row height. |
@@ -66,9 +92,9 @@ The MAUI grid picks the iOS preset on iPhone and iPad, Android on Android and De
 
 | What | Value | Notes |
 |---|---|---|
-| Hover highlight | `KumikoStyle.HoverOverlayColor` (black 6%, white 8% on Dark) | Mouse and pen only, on sortable headers, filter icons, grouping chips and their remove buttons, group chevrons, check boxes and enabled action buttons. Redrawn only when the target under the pointer changes. |
+| Hover highlight | `KumikoStyle.HoverOverlayColor` (black 6%, white 8% on Dark) | Mouse and pen only, on sortable headers, filter icons, grouping chips and their remove buttons, group and tree grid chevrons, check boxes and enabled action buttons. Redrawn only when the target under the pointer changes. |
 | Pressed highlight | `KumikoStyle.PressedOverlayColor` (black 12%, white 16% on Dark) | Any pointer, while it stays on the pressed target; dropped once the press becomes a pan or a drag. |
-| Group expand / collapse | 200 ms | The rows after the header slide by the rows added or removed (at most the height below the header). |
+| Group or tree node expand / collapse | 200 ms | The rows after the header (the node) slide by the rows added or removed (at most the height below the header). |
 | Column header lift | 120 ms | The dragged header's shadow grows. |
 | Column header drop | 180 ms | The header settles from where it was released into its slot (back to its old one when the drag is canceled). |
 | Swiped row snap | 200 ms | The row settles open, or slides shut, from where the finger lifted (`InteractionAnimations.SwipeSnapMs`). The row counts as closed at once; it only slides. |

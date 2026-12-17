@@ -17,7 +17,7 @@ public readonly struct GroupHeaderRenderContext
     /// <summary>Create the context for one group header.</summary>
     /// <param name="bounds">The rectangle to draw within: right of the chevron up to the row's right padding.</param>
     /// <param name="rowBounds">The whole header row.</param>
-    /// <param name="row">The visible row index of the header.</param>
+    /// <param name="rowIndex">The visible row index of the header.</param>
     /// <param name="isPinned">Whether the header is drawn as a sticky header over the rows.</param>
     /// <param name="group">The group.</param>
     /// <param name="description">The description the group is built from.</param>
@@ -29,7 +29,7 @@ public readonly struct GroupHeaderRenderContext
     public GroupHeaderRenderContext(
         KumikoRect bounds,
         KumikoRect rowBounds,
-        int row,
+        int rowIndex,
         bool isPinned,
         GroupHeaderInfo group,
         GroupDescription description,
@@ -41,7 +41,7 @@ public readonly struct GroupHeaderRenderContext
     {
         Bounds = bounds;
         RowBounds = rowBounds;
-        Row = row;
+        RowIndex = rowIndex;
         IsPinned = isPinned;
         Group = group;
         Description = description;
@@ -62,7 +62,7 @@ public readonly struct GroupHeaderRenderContext
     public KumikoRect RowBounds { get; }
 
     /// <summary>The visible row index of the header.</summary>
-    public int Row { get; }
+    public int RowIndex { get; }
 
     /// <summary>Whether the header is drawn as a sticky header pinned over the rows (<see cref="KumikoStyle.StickyGroupHeaders"/>).</summary>
     public bool IsPinned { get; }

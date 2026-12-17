@@ -22,7 +22,12 @@ public partial class KumikoSource
     public IReadOnlyList<KumikoFilterValue> GetFilterValues(KumikoColumn column)
     {
         ArgumentNullException.ThrowIfNull(column);
-        var unique = GetUniqueColumnValues(column); // already sorted by value
+        return GetFilterValues(column, GetUniqueColumnValues(column)); // already sorted by value
+    }
+
+    /// <summary>The value list made of given distinct values: the loaded rows', or a server's (#345).</summary>
+    internal IReadOnlyList<KumikoFilterValue> GetFilterValues(KumikoColumn column, IReadOnlyList<string> unique)
+    {
         var values = new List<KumikoFilterValue>(unique.Count);
         foreach (var v in unique)
             values.Add(new KumikoFilterValue(v, v.Length == 0 ? _strings.FilterBlanks : v));

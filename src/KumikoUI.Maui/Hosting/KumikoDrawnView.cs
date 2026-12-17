@@ -82,7 +82,7 @@ internal sealed class KumikoDrawnView : ContentView, IKumikoControlHostOwner
 #endif
     }
 
-    void IKumikoControlHostOwner.OnPointerReleased() { }
+    void IKumikoControlHostOwner.OnPointerReleased(float x, float y) { }
     void IKumikoControlHostOwner.FocusKeyboardInput() => Focus();
 
     void IKumikoControlHostOwner.OnTextInputChanged()
@@ -94,4 +94,6 @@ internal sealed class KumikoDrawnView : ContentView, IKumikoControlHostOwner
 
     void IKumikoControlHostOwner.OnActiveRenderModeChanged() { }
     void IKumikoControlHostOwner.OnFrameRendered() { }
+
+    void IKumikoControlHostOwner.OnCanvasPlatformViewChanged(object? platformView) { }
 }

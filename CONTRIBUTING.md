@@ -232,6 +232,18 @@ dotnet run --project eng/TypeNameCheck -c Release -- src/KumikoUI.Core/bin/Relea
 
 It exits non-zero and lists every collision. Raising one of those versions can surface a new collision, which is then fixed by renaming the KumikoUI type.
 
+### Public member names
+
+A public or protected member of a KumikoUI type must not have the name of a member it inherits from a framework type (`UIElement`, `FrameworkElement`, `Control`; `VisualElement`, `View`, `Layout`), unless it overrides it. An app that uses the framework's member on the grid would stop compiling or silently get ours: a grid event named `PreviewKeyDown` took `UIElement.PreviewKeyDown` away. This goes for events, properties, fields such as `...Property`, and methods, also with other parameters or with `new`.
+
+`eng/TypeNameCheck` enforces this too. It compares a `KumikoUI.Uno.dll` with the base types of both Uno and WinUI, which are not the same, and a `KumikoUI.Maui.dll` with those of every MAUI target framework, all read from the pinned packages, so it finds what only a Windows build would show on any OS. Pass the host with the two libraries it uses:
+
+```bash
+dotnet run --project eng/TypeNameCheck -c Release -- src/KumikoUI.Uno/bin/Release/net10.0-desktop/KumikoUI.{Core,SkiaSharp,Uno}.dll
+```
+
+An intended exception goes into `Allowed` in `eng/TypeNameCheck/HiddenMembers.cs` with its reason. The compiler's own warnings about hiding (CS0108, CS0114) are errors in `src/`.
+
 ### Documentation snippets
 
 Every ` ```csharp ` and ` ```xml ` block in `README.md` and the NuGet READMEs (`docs/nuget/*.md`) is compiled in CI against both hosts, so a documented member that is renamed or removed fails the build. `eng/DocsSnippets` (a console tool, not part of `KumikoUI.sln` and not packed) extracts the blocks into git-ignored `Generated/` folders; `tests/KumikoUI.Docs.Snippets.Maui` and `tests/KumikoUI.Docs.Snippets.Uno` compile them. Nothing is run. Compiler errors point at the README line (`README.md(266,39): error CS0117 ...`).

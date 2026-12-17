@@ -93,11 +93,15 @@ public sealed partial class KumikoInputController
     {
         var snapshot = items.Where(item => item != null).ToArray();
         if (snapshot.Length == 0) return false;
-        if (!CommitEditBeforeViewChange(dataSource, selection)) return false;
+        // A row edit of a row that is deleted ends with it, valid or not (#351)
+        object? edited = _editSession?.RowEditItem ?? _editSession?.EditItem;
+        int editedRow = edited != null && Array.Exists(snapshot, item => ReferenceEquals(item, edited)) ? dataSource.IndexOfRowKey(edited) : -1;
+        if (!CommitEditBeforeViewChange(dataSource, selection, editedRow)) return false;
 
         var deleting = new KumikoRowsDeletingEventArgs(snapshot, trigger);
         RowsDeleting?.Invoke(this, deleting);
         if (deleting.Cancel) return false;
+        if (_editSession is { IsRowEditing: true }) _editSession.CancelRowEdit(dataSource);
 
         // The row that takes the first deleted row's place, found while the rows are still there
         int column = CurrentColumnForBoxClick(selection, dataSource, 0);
@@ -120,22 +124,31 @@ public sealed partial class KumikoInputController
     }
 
     /// <summary>
-    /// Delete, or Command+Backspace, with <see cref="AllowDeleting"/> on, a writable grid and selected rows, deletes
-    /// them. Anything else is left to the page. Returns whether the key was taken.
+    /// The <see cref="KumikoKeyCommand.DeleteRows"/> command (Delete, or Command+Backspace, by default) with
+    /// <see cref="AllowDeleting"/> on, a writable grid and selected rows deletes them; when cells are selected, only in the
+    /// row-or-cell unit and when nothing but whole rows is selected. Other selected cells are cleared, with
+    /// <see cref="AllowCellClearing"/> on. Otherwise the key is left to the page. Returns whether the key was taken.
     /// </summary>
     private bool TryHandleDeleteKey(
-        KumikoKeyEventArgs e, ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
+        ScrollState scroll, KumikoSelectionModel selection, KumikoStyle style, KumikoSource dataSource)
     {
-        bool isDeleteKey = e.Key == KumikoKey.Delete
-            ? e.Modifiers == InputModifiers.None
-            : e.Key == KumikoKey.Backspace && (e.Modifiers & InputModifiers.Meta) != 0 &&
-              (e.Modifiers & (InputModifiers.Shift | InputModifiers.Alt)) == 0;
-        if (!isDeleteKey || !AllowDeleting || GridReadOnly || selection.SelectedRows.Count == 0) return false;
+        if (!CanDeleteByKey(selection)) return false;
+        if (!CanDeleteRowsByKey(selection))
+        {
+            ClearSelectedCells(scroll, selection, style, dataSource); // #387
+            return true;
+        }
 
         DeleteItems(GetSelectedItemsInViewOrder(selection, dataSource), KumikoRowsDeleteTrigger.Key,
             scroll, selection, style, dataSource);
         return true;
     }
+
+    /// <summary>Whether the Delete key does something: hosts that must claim the key beforehand ask.</summary>
+    internal bool CanDeleteByKey(KumikoSelectionModel selection) => CanDeleteRowsByKey(selection) || CanClearByKey(selection);
+
+    private bool CanDeleteRowsByKey(KumikoSelectionModel selection) =>
+        AllowDeleting && !GridReadOnly && selection.SelectedRows.Count > 0 && selection.SelectsWholeRowsOnly;
 
     /// <summary>The selected data rows' items, top to bottom.</summary>
     private static List<object> GetSelectedItemsInViewOrder(KumikoSelectionModel selection, KumikoSource dataSource)

@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Hierarchy;
 
@@ -10,11 +11,12 @@ namespace KumikoUI.Core.Hierarchy;
 /// Nodes belong to the source and change only on its thread. A node that is removed from the
 /// hierarchy keeps its last values and has a <see cref="RowIndex"/> of -1.
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoHierarchyNode
 {
-    internal KumikoHierarchyNode(object item, object key, KumikoHierarchyNode? parent, int ordinal)
+    internal KumikoHierarchyNode(object dataItem, object key, KumikoHierarchyNode? parent, int ordinal)
     {
-        Item = item;
+        DataItem = dataItem;
         Key = key;
         Parent = parent;
         Level = parent is null ? 0 : parent.Level + 1;
@@ -22,7 +24,7 @@ public sealed class KumikoHierarchyNode
     }
 
     /// <summary>The data item.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
 
     /// <summary>The parent node, or null for a root.</summary>
     public KumikoHierarchyNode? Parent { get; internal set; }
@@ -61,6 +63,15 @@ public sealed class KumikoHierarchyNode
     /// <summary>The position of the item in its source collection, used to keep sorting stable.</summary>
     internal int Ordinal { get; set; }
 
+    /// <summary>The index of the item in the items of the <see cref="Models.KumikoSource"/> view the node belongs to, or -1.</summary>
+    internal int ItemIndex { get; set; } = -1;
+
+    /// <summary>
+    /// What the binding read for the item when the node was built: the child collection, or the parent id. A hosted
+    /// source compares it with the current value to see whether a property change moved the node.
+    /// </summary>
+    internal object? Relation { get; set; }
+
     /// <summary>Whether the node or a descendant passes the filter.</summary>
     internal bool IsVisible { get; set; } = true;
 
@@ -81,5 +92,5 @@ public sealed class KumikoHierarchyNode
 
     /// <summary>Returns a short description of the node for debugging.</summary>
     /// <returns>The level and item.</returns>
-    public override string ToString() => $"[{Level}] {Item}";
+    public override string ToString() => $"[{Level}] {DataItem}";
 }

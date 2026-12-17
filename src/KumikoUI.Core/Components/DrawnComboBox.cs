@@ -65,6 +65,7 @@ public sealed partial class DrawnComboBox : DrawnComponent, IValueEditor
     public float Padding { get; set; } = 6f;
     /// <summary>Width reserved for the dropdown arrow button.</summary>
     public float ArrowWidth { get; set; } = 24f;
+    private float _textScale = 1f; // of the grid's style (#367)
     /// <summary>Height of each item row in the dropdown list.</summary>
     public float ItemHeight { get; set; } = 28f;
     /// <summary>Maximum height of the dropdown list before scrolling is enabled.</summary>
@@ -93,6 +94,8 @@ public sealed partial class DrawnComboBox : DrawnComponent, IValueEditor
     public void ApplyTheme(KumikoStyle style)
     {
         IconProvider = style.IconProvider;
+        ItemHeight *= style.TextScale / _textScale;
+        _textScale = style.TextScale;
         ApplyFont(style.CellFont);
         var bg = style.BackgroundColor;
         var txt = style.CellTextColor;
@@ -708,6 +711,7 @@ public sealed partial class DrawnComboBox : DrawnComponent, IValueEditor
                 {
                     _isPanning = true;
                     _pressedItemIndex = -1; // a drag scrolls; it never picks
+                    _lastPanY = PanStart.Origin(_pressY, e.Y, DragThreshold);
                 }
                 if (_isPanning)
                 {

@@ -44,6 +44,9 @@ public partial class MainPage : ContentPage
 		kumiko.ShowColumnMenuButton = true;
 		kumiko.ColumnMenuOpening += OnColumnMenuOpening;
 
+		// The menu also freezes and unfreezes a column, and the line beside the frozen columns can be dragged (#381)
+		kumiko.AllowColumnFreezing = true;
+
 		// The column chooser (#335): the Columns button, the column menu's Columns... item, or Ctrl+Alt+C
 		// (Command+Option+C on a Mac) show, hide and reorder the columns; Reset brings back the columns as declared
 		kumiko.ColumnChooserShortcut = new KumikoShortcut(KumikoKey.C, InputModifiers.Control | InputModifiers.Alt);
@@ -472,6 +475,14 @@ public class Employee : INotifyPropertyChanged, SampleApp.Shared.IHasHireDate
 		get => _performance;
 		set { _performance = value; OnPropertyChanged(); }
 	}
+
+	/// <summary>The series a Sparkline column draws (#401).</summary>
+	public double[] Trend => _trend ??= Enumerable.Range(0, 8)
+		.Select(i => Math.Round(Performance * (0.6 + 0.4 * Math.Sin(Id * 1.7 + i)), 1)).ToArray();
+	private double[]? _trend;
+
+	/// <summary>The address the Hyperlink column opens (#375).</summary>
+	public string ProfileUrl => $"https://example.com/people/{Id}";
 
 	/// <summary>Template column — edited with numeric up/down (1-5).</summary>
 	public int Rating

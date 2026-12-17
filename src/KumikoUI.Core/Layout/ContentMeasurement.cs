@@ -14,6 +14,7 @@ internal sealed class ContentMeasurement
     private KumikoSource? _source;
     private int _version;
     private KumikoFont _font;
+    private TreeIndent _indent;
 
     /// <summary>Whether a measurement has been stored.</summary>
     public bool HasValue { get; private set; }
@@ -23,17 +24,19 @@ internal sealed class ContentMeasurement
 
     /// <summary>
     /// Whether the stored measurement is for <paramref name="source"/> at its current content version, measured in
-    /// <paramref name="font"/> as it is now.
+    /// <paramref name="font"/> as it is now, with the same <paramref name="indent"/> (a tree's expander column).
     /// </summary>
-    public bool IsCurrentFor(KumikoSource source, KumikoFont font) =>
+    public bool IsCurrentFor(KumikoSource source, KumikoFont font, TreeIndent indent = default) =>
         HasValue
         && ReferenceEquals(_source, source)
         && _version == source.ContentVersion
+        && _indent == indent
         && _font == font; // value equality: exact family, size, weight and slant
 
     /// <summary>Stores the widest sampled cell text of <paramref name="source"/> as it is now, measured in <paramref name="font"/>.</summary>
-    public void Store(KumikoSource source, KumikoFont font, float textWidth)
+    public void Store(KumikoSource source, KumikoFont font, float textWidth, TreeIndent indent = default)
     {
+        _indent = indent;
         _source = source;
         _version = source.ContentVersion;
         _font = font;

@@ -125,6 +125,7 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
             platformView?.RemoveGestureRecognizer(_nativeSecondaryClickGesture);
             _nativeSecondaryClickGesture = null;
         }
+        TeardownNativePinch(platformView);
         TeardownNativeHover(platformView);
 #endif
         ResetPointer();
@@ -140,6 +141,7 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
     /// <param name="enabled">The owner's <c>IsEnabled</c>.</param>
     public void SyncIsEnabled(bool enabled)
     {
+        if (!enabled) _multiPointer?.CancelAll(); // while the engine still listens
         _engine.IsEnabled = enabled;
         if (!enabled)
         {
@@ -154,6 +156,7 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
     {
         _pressedPointerId = null;
         _longPress?.Reset();
+        _multiPointer?.CancelAll();
     }
 
     // ── IKumikoEngineHost ─────────────────────────────────────────
@@ -248,6 +251,23 @@ internal sealed partial class KumikoControlHost : IKumikoEngineHost
         catch (Exception)
         {
             return false; // a platform that cannot tell plays them
+        }
+    }
+
+    /// <summary>Opens a hyperlink cell's URI with the MAUI launcher (#375); a failure reports false.</summary>
+    internal sealed class MauiKumikoUriLauncher : IKumikoUriLauncher
+    {
+        /// <inheritdoc/>
+        public async Task<bool> LaunchAsync(Uri uri)
+        {
+            try
+            {
+                return await Microsoft.Maui.ApplicationModel.Launcher.Default.OpenAsync(uri);
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException or Microsoft.Maui.ApplicationModel.FeatureNotSupportedException or NotSupportedException or TaskCanceledException)
+            {
+                return false;
+            }
         }
     }
 

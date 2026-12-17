@@ -9,7 +9,8 @@ namespace SampleApp.Uno;
 /// <summary>
 /// The selection column (#321, ← SampleApp.Maui SelectionColumnPage): a column of row check boxes with a tri-state
 /// check-all box in its header, the touch way to select several rows. The page turns the column and selecting by
-/// tapping a row on and off, and switches the selection mode.
+/// tapping a row on and off, keeps finished tasks from being selected (CanSelectItem, #357), and switches the
+/// selection mode.
 /// </summary>
 public sealed partial class SelectionColumnPage : Page
 {
@@ -48,10 +49,23 @@ public sealed partial class SelectionColumnPage : Page
         kumiko.SelectOnRowClick = rowClickSwitch.IsOn;
     }
 
+    private void OnLockToggled(object sender, RoutedEventArgs e)
+    {
+        if (kumiko is null) return; // raised while the page is created, before the grid exists
+        kumiko.CanSelectItem = lockSwitch.IsOn ? item => ((TaskItem)item).Status != "Done" : null;
+    }
+
     private void OnModeClicked(object sender, RoutedEventArgs e)
     {
         if (sender is Button { Tag: string mode })
             kumiko.GridSelectionMode = Enum.Parse<KumikoSelectionMode>(mode);
+        UpdateStatus();
+    }
+
+    private void OnUnitClicked(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string unit })
+            kumiko.GridSelectionUnit = Enum.Parse<KumikoSelectionUnit>(unit); // cells and ranges of cells (#336)
         UpdateStatus();
     }
 

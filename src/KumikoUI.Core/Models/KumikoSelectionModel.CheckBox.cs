@@ -6,7 +6,8 @@ public sealed partial class KumikoSelectionModel
     /// <summary>
     /// Whether every, some or none of the view's data rows are selected: <c>true</c> when all of
     /// <see cref="KumikoSource.DataRowCount"/> are, <c>false</c> when none is, <c>null</c> (indeterminate) otherwise.
-    /// It is what a selection column's header box shows. Cheap: two integer reads.
+    /// It is what a selection column's header box shows. Cheap: two integer reads. With <see cref="CanSelectItem"/>
+    /// only the rows it accepts count; they are counted once per view (see <see cref="RefreshSelectability"/>).
     /// </summary>
     /// <remarks>
     /// The selection only holds items of the current view, so comparing the counts is exact. The view is the rows
@@ -16,11 +17,18 @@ public sealed partial class KumikoSelectionModel
     {
         get
         {
-            int selected = _items.Count;
+            int selected = SelectsCells ? CellState.FullRowCount : _items.Count;
             if (selected == 0) return false;
-            return selected >= Source.DataRowCount ? true : null;
+            return selected >= SelectableRowCount ? true : null;
         }
     }
+
+    /// <summary>
+    /// <see cref="CheckAllState"/> for a reader that must not ask <see cref="CanSelectItem"/> about every row: while the
+    /// rows have not been counted, which drawing the header box does, some selected rows are "indeterminate".
+    /// </summary>
+    internal bool? KnownCheckAllState =>
+        _canSelectItem == null || _selectableCount >= 0 || !HasSelection ? CheckAllState : null;
 
     /// <summary>
     /// Whether a tap on a row selects it. Default <c>true</c>. When <c>false</c>, a tap on a row, outside a selection
@@ -41,13 +49,22 @@ public sealed partial class KumikoSelectionModel
     public void SetRangeSelected(int fromRow, int toRow, bool selected)
     {
         if (Mode == KumikoSelectionMode.None) return;
+        if (SelectsCells)
+        {
+            int last = Source.RowCount - 1, end = Math.Clamp(toRow, 0, Math.Max(0, last));
+            if (last < 0) return;
+            int start = selected && Mode == KumikoSelectionMode.Single ? end : Math.Clamp(fromRow, 0, last);
+            if (selected) SelectRows(start, end, KumikoSelectionOperation.Add);
+            else DeselectRange(KumikoCellRange.EntireRows(start, end));
+            return;
+        }
         if (selected && Mode == KumikoSelectionMode.Single)
         {
-            if (IsDataRow(toRow)) Change(() => { ClearItems(); AddRow(toRow); });
+            if (IsSelectableRow(toRow)) Change(KumikoSelectionChangeReason.Programmatic, () => { ClearItems(); AddRow(toRow); });
             return;
         }
 
-        Change(() => SetRange(fromRow, toRow, selected));
+        Change(KumikoSelectionChangeReason.Programmatic, () => SetRange(fromRow, toRow, selected));
     }
 
     /// <summary>
@@ -61,11 +78,16 @@ public sealed partial class KumikoSelectionModel
     /// it. In <see cref="KumikoSelectionMode.Multiple"/> and <see cref="KumikoSelectionMode.Extended"/> mode the row
     /// is toggled and the other rows are left alone; with <paramref name="shift"/> and an anchor, the row's new state
     /// is applied to every data row from the anchor to the row (<see cref="SetRangeSelected"/>). Nothing happens in
-    /// <see cref="KumikoSelectionMode.None"/> mode or on a group row.
+    /// <see cref="KumikoSelectionMode.None"/> mode or on a group row, and only the current cell moves on a row that
+    /// <see cref="CanSelectItem"/> rejects.
     /// </remarks>
     /// <param name="row">The visible row whose box was clicked.</param>
     /// <param name="shift">Whether Shift is held (range toggle).</param>
-    public void HandleCheckBoxToggle(int row, bool shift)
+    internal void HandleCheckBoxToggle(int row, bool shift) =>
+        HandleCheckBoxToggle(row, shift, KumikoSelectionChangeReason.Pointer);
+
+    /// <summary><see cref="HandleCheckBoxToggle(int, bool)"/> for a caller that knows why (a tap or Space).</summary>
+    internal void HandleCheckBoxToggle(int row, bool shift, KumikoSelectionChangeReason reason)
     {
         if (Mode == KumikoSelectionMode.None || !IsDataRow(row)) return;
 
@@ -73,9 +95,20 @@ public sealed partial class KumikoSelectionModel
         SetCurrentCell(row, _currentCell.IsValid ? _currentCell.Column : Math.Max(0, Source.ToColumnIndex(0)));
 
         bool selected = !IsRowSelected(row);
-        if (Mode == KumikoSelectionMode.Single)
+        if (selected && !IsSelectableRow(row)) return; // its box is drawn disabled
+        bool applied;
+        if (SelectsCells)
         {
-            Change(() =>
+            var rows = KumikoCellRange.EntireRows(shift && Mode != KumikoSelectionMode.Single && _anchorRow >= 0 ? _anchorRow : row, row);
+            applied = ChangeRanges(reason,
+                !selected ? Subtract(CurrentRanges, rows)
+                : Mode == KumikoSelectionMode.Single ? new[] { rows }
+                : Append(CurrentRanges, rows), selected ? ExtendTarget.ActiveRange : ExtendTarget.NewRange);
+            _anchorColumn ??= _currentColumn;
+        }
+        else if (Mode == KumikoSelectionMode.Single)
+        {
+            applied = Change(reason, () =>
             {
                 ClearItems();
                 if (selected) AddRow(row);
@@ -83,17 +116,18 @@ public sealed partial class KumikoSelectionModel
         }
         else if (shift && _anchorRow >= 0)
         {
-            SetRangeSelected(_anchorRow, row, selected);
+            applied = Change(reason, () => SetRange(_anchorRow, row, selected));
         }
         else
         {
-            Change(() =>
+            applied = Change(reason, () =>
             {
                 if (selected) AddRow(row);
                 else RemoveItem(Source.GetItem(row));
             });
         }
 
+        if (!applied) return;
         _anchorKey = Source.GetRowKey(row);
         _anchorRow = row;
     }
@@ -107,7 +141,11 @@ public sealed partial class KumikoSelectionModel
     internal bool ToggleCheckAll()
     {
         if (Mode is KumikoSelectionMode.None or KumikoSelectionMode.Single) return false;
-        if (CheckAllState == true) SetSelectedItems(Array.Empty<object>());
+        if (CheckAllState == true)
+        {
+            if (SelectsCells) ChangeRanges(KumikoSelectionChangeReason.SelectAll, Array.Empty<KumikoCellRange>(), ExtendTarget.ActiveRange);
+            else SetSelectedItems(Array.Empty<object>(), KumikoSelectionChangeReason.SelectAll);
+        }
         else SelectAll();
         return true;
     }
@@ -125,7 +163,7 @@ public sealed partial class KumikoSelectionModel
 
         int start = Math.Max(0, Math.Min(fromRow, toRow));
         int end = Math.Min(Source.RowCount - 1, Math.Max(fromRow, toRow));
-        for (int row = start; row <= end; row++)
+        for (int row = Source.NextLoadedRow(start); row <= end; row = Source.NextLoadedRow(row + 1))
         {
             if (IsDataRow(row)) RemoveItem(Source.GetItem(row));
         }

@@ -5,8 +5,8 @@ namespace KumikoUI.Core.Rendering;
 
 /// <summary>
 /// Draws the cells of a <see cref="KumikoSelectionColumn"/> (<see cref="KumikoColumnType.Selection"/>): a check box
-/// that shows whether the row is selected. It draws no text. In <see cref="KumikoSelectionMode.None"/> mode the box is
-/// dimmed. The grid sets <see cref="Mode"/> before it draws the rows. Allocation-free.
+/// that shows whether the row is selected. It draws no text. In <see cref="KumikoSelectionMode.None"/> mode, and
+/// on a row that <see cref="KumikoSelectionModel.CanSelectItem"/> rejects, the box is dimmed. The grid sets <see cref="Mode"/> before it draws the rows. Allocation-free.
 /// </summary>
 internal sealed class SelectionCellRenderer : ICellRenderer
 {
@@ -23,6 +23,9 @@ internal sealed class SelectionCellRenderer : ICellRenderer
     /// </summary>
     internal KumikoSelectionMode Mode { get; set; } = KumikoSelectionMode.Extended;
 
+    /// <summary>The selection the boxes belong to, for the rows that cannot be selected; null lets every row be.</summary>
+    internal KumikoSelectionModel? Selection { get; set; }
+
     /// <summary>
     /// The area of a cell where a tap toggles its row: the whole cell, not only the drawn box, so the touch target is
     /// the column's width.
@@ -35,7 +38,9 @@ internal sealed class SelectionCellRenderer : ICellRenderer
         var box = CheckBoxGlyph.BoxBounds(cell.Bounds);
         var state = cell.IsSelected ? DrawnCheckState.Checked : DrawnCheckState.Unchecked;
 
-        if (Mode == KumikoSelectionMode.None)
+        bool disabled = Mode == KumikoSelectionMode.None ||
+            (!cell.IsSelected && Selection is { CanSelectItem: not null } model && !model.IsSelectableRow(cell.Row));
+        if (disabled)
         {
             _dimmedBorder.Color = cell.Paints.CheckBoxBorder.Color.WithAlpha(DimmedAlpha);
             _dimmedBorder.StrokeWidth = cell.Paints.CheckBoxBorder.StrokeWidth;

@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Rendering;
 
 /// <summary>
@@ -13,6 +15,7 @@ namespace KumikoUI.Core.Rendering;
 /// }
 /// </code>
 /// </example>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public readonly struct KumikoPaneClip : IDisposable
 {
     private readonly IDrawingContext? _context;

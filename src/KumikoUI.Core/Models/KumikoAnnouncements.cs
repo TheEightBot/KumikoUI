@@ -157,7 +157,7 @@ public static partial class KumikoAnnouncements
         return Format(strings.AnnounceSearchMatch, ColumnName(strings, column, columnIndex), Text(strings, cellText), rowIndex + 1);
     }
 
-    private static string ColumnName(KumikoStrings strings, KumikoColumn column, int columnIndex)
+    internal static string ColumnName(KumikoStrings strings, KumikoColumn column, int columnIndex)
         => string.IsNullOrWhiteSpace(column.Header)
             ? Format(strings.AnnounceUnnamedColumn, columnIndex + 1)
             : column.Header;

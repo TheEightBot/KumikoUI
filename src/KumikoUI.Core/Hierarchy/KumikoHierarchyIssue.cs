@@ -1,6 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Hierarchy;
 
 /// <summary>The kind of problem a <see cref="KumikoHierarchySource"/> found in the data.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public enum KumikoHierarchyIssueKind
 {
     /// <summary>A parent-id item names a parent id that no item has. The item is shown as a root.</summary>
@@ -26,12 +29,13 @@ public enum KumikoHierarchyIssueKind
 }
 
 /// <summary>A problem found while building the hierarchy; the build always finishes.</summary>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoHierarchyIssue
 {
-    internal KumikoHierarchyIssue(KumikoHierarchyIssueKind kind, object item, KumikoHierarchyNode? owner)
+    internal KumikoHierarchyIssue(KumikoHierarchyIssueKind kind, object dataItem, KumikoHierarchyNode? owner)
     {
         Kind = kind;
-        Item = item;
+        DataItem = dataItem;
         Owner = owner;
     }
 
@@ -39,12 +43,12 @@ public sealed class KumikoHierarchyIssue
     public KumikoHierarchyIssueKind Kind { get; }
 
     /// <summary>The item the problem is about.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
 
     /// <summary>The node whose children were being read when the problem was found (null at the roots).</summary>
     internal KumikoHierarchyNode? Owner { get; }
 
     /// <summary>Returns the kind and item.</summary>
     /// <returns>A short description.</returns>
-    public override string ToString() => $"{Kind}: {Item}";
+    public override string ToString() => $"{Kind}: {DataItem}";
 }

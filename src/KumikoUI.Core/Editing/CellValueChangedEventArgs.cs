@@ -23,6 +23,12 @@ public sealed class CellValueChangedEventArgs : EventArgs
     /// <summary>New cell value.</summary>
     public object? NewValue { get; }
 
+    /// <summary>
+    /// The item whose cell changed, set by the grid. Prefer it to <see cref="RowIndex"/>, which is the row the edit was made
+    /// on: the change may have moved the item, and an undone cell may have no row (-1).
+    /// </summary>
+    public object? DataItem { get; init; }
+
     /// <summary>Initializes the event data.</summary>
     /// <param name="rowIndex">Zero-based row index of the changed cell.</param>
     /// <param name="columnIndex">Zero-based column index of the changed cell.</param>

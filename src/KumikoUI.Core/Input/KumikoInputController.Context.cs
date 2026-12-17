@@ -63,6 +63,7 @@ public sealed partial class KumikoInputController
         {
             case InputAction.Pressed:
                 _nonPrimaryPressIgnored = false;
+                if (!_popupManager.HasActivePopups) LeaveHeaders(); // #370
                 _inertialScroller.Reset(); // a press stops a fling, whatever the button
                 if (_popupManager.HasActivePopups)
                 {
@@ -83,7 +84,8 @@ public sealed partial class KumikoInputController
             case InputAction.Released:
                 if (secondary && !_nonPrimaryPressIgnored)
                 {
-                    var hit = _hitTester.HitTest(e.X, e.Y, scroll, style, dataSource.Columns, dataSource.RowCount, dataSource);
+                    var hit = _hitTester.HitTestCore(e.X, e.Y, scroll, style, dataSource.Columns, dataSource.RowCount, dataSource,
+                        rowGrips: false).ToResult(); // the menu of the row, also on its bottom edge
                     RequestContext(KumikoContextTrigger.SecondaryButton, e, hit, selection, dataSource, scroll, style);
                 }
                 _nonPrimaryPressIgnored = false;
@@ -105,6 +107,7 @@ public sealed partial class KumikoInputController
         KumikoSelectionModel selection, KumikoSource dataSource, ScrollState scroll, KumikoStyle style)
     {
         if (hit.Region == HitRegion.None) return false;
+        if (hit.Region == HitRegion.TreeExpander) hit = hit with { Region = HitRegion.Cell }; // a menu is about the cell
 
         // The empty area right of the last column reports its row; a menu there is not about that row.
         int row = hit.Region == HitRegion.EmptyArea ? -1 : hit.RowIndex;
@@ -114,8 +117,8 @@ public sealed partial class KumikoInputController
             bool onEditedCell = _editSession is { IsEditing: true } && _editSession.IsCellBeingEdited(row, hit.ColumnIndex);
             if (!onEditedCell)
             {
-                if (!CommitEditBeforeViewChange(dataSource, selection)) return true;
-                if (!selection.IsRowSelected(row)) selection.HandleRowSelection(row, shift: false, control: false);
+                if (!CommitEditBeforeViewChange(dataSource, selection, row)) return true;
+                selection.SelectForContextMenu(row, hit.ColumnIndex, KumikoSelectionChangeReason.Pointer);
                 if (hit.ColumnIndex >= 0) selection.CurrentCell = new CellPosition(row, hit.ColumnIndex);
                 Redraw();
             }
@@ -123,7 +126,7 @@ public sealed partial class KumikoInputController
         }
 
         var args = new KumikoContextRequestedEventArgs(
-            trigger, hit.Region, row, hit.ColumnIndex, hit.Column, item, e.X, e.Y, e.DeviceType);
+            trigger, hit.Region, row, hit.ColumnIndex, hit.Column, item, ToControl(e.X), ToControl(e.Y), e.DeviceType);
         ContextRequested?.Invoke(this, args);
         OpenColumnMenuForContextRequest(args, scroll, selection, style, dataSource);
         OpenRowMenuForContextRequest(args, scroll, selection, style, dataSource); // #331

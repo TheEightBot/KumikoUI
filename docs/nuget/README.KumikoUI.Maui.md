@@ -10,7 +10,7 @@ KumikoUI.Maui is a high-performance data grid control for .NET MAUI. The whole g
 
 It targets .NET 10 on Android, iOS, Mac Catalyst and Windows. An automated device suite passes on an Android emulator, iPhone and iPad simulators and Mac Catalyst; the Windows head is built in CI but has not been run on a device yet ([MAUI verification notes](https://github.com/TheEightBot/KumikoUI/blob/main/docs/maui-verification.md)).
 
-> **1.1.0-preview.1** is a prerelease of 1.1: API that is new since 1.0.0 can still change before 1.1.0. The current stable version is **1.0.2**; from 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md).
+> **1.1.0-preview.2** is a prerelease of 1.1: API that is new since 1.0.0 can still change before 1.1.0. The current stable version is **1.0.2**; from 1.0.0 on, the public API follows the compatibility rules in the [versioning policy](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md). Use the same version for every KumikoUI package. Release notes: [CHANGELOG](https://github.com/TheEightBot/KumikoUI/blob/main/CHANGELOG.md).
 >
 > New controls and hosts can ship in a stable release before their API is final. They are marked experimental: using one needs a one-line suppression of its `KUMIKOEXP` id, and its API can change in any minor release. See [experimental API](https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#experimental-api).
 
@@ -107,6 +107,34 @@ public class Person
 `Columns` is the content property of `KumikoDataGrid`, so columns go directly inside the element. Other column types include `Date`, `ComboBox`, `Picker`, `Image` and `Template`.
 
 On iOS and Mac Catalyst, current OS versions require apps to adopt the UIScene lifecycle. The [project README](https://github.com/TheEightBot/KumikoUI#readme) and `samples/SampleApp.Maui` show the setup.
+
+## Tree grid (experimental)
+
+`KumikoTreeGrid` shows hierarchical items with the data grid's columns, sorting, filtering, selection and editing. Set `ChildrenPath` when each item has a collection of children, or `IdPath` and `ParentIdPath` for a flat list:
+
+```xml
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dg="clr-namespace:KumikoUI.Maui;assembly=KumikoUI.Maui"
+             xmlns:core="clr-namespace:KumikoUI.Core.Models;assembly=KumikoUI.Core"
+             x:Class="MyApp.FoldersPage">
+
+    <dg:KumikoTreeGrid ItemsSource="{Binding Folders}" ChildrenPath="Children">
+        <core:KumikoColumn Header="Name" PropertyName="Name" Width="240" />
+        <core:KumikoColumn Header="Size" PropertyName="Size" ColumnType="Numeric" Width="100" />
+    </dg:KumikoTreeGrid>
+</ContentPage>
+```
+
+Its API can change in a minor release; accept that in the project file:
+
+```xml
+<PropertyGroup>
+  <NoWarn>$(NoWarn);KUMIKOEXP002</NoWarn>
+</PropertyGroup>
+```
+
+See [Tree Grid](https://github.com/TheEightBot/KumikoUI/blob/main/README.md#tree-grid-experimental) in the project README.
 
 ## Documentation
 

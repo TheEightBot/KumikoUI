@@ -46,12 +46,12 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
     private float _scrollbarGrab;
 
     // Layout constants
-    private const float PopupWidth = 220f;
-    private const float SearchBoxHeight = 30f;
-    private const float ButtonRowHeight = 32f;
-    private const float SortRowHeight = 28f;
-    private const float CheckboxItemHeight = 24f;
-    private const float CheckboxSize = 14f;
+    private float _textScale = 1f; // of the grid's style (#367)
+    private float SearchBoxHeight => 30f * _textScale;
+    private float ButtonRowHeight => 32f * _textScale;
+    private float SortRowHeight => 28f * _textScale;
+    private float CheckboxItemHeight => 24f * _textScale;
+    private float CheckboxSize => 14f * _textScale;
     private const float MaxListHeight = 250f;
     private const float PopupPadding = 6f;
     private const float SeparatorMargin = 4f;
@@ -224,6 +224,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
     public void ApplyTheme(KumikoStyle style)
     {
         IconProvider = style.IconProvider;
+        ApplyTextScale(Math.Min(style.TextScale, MaxTextScale));
         // Derive popup colors from the grid theme
         BackgroundColor = style.BackgroundColor;
         TextColor = style.CellTextColor;
@@ -268,8 +269,12 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
     private void LoadUniqueValues()
     {
         // The distinct values, as the app's FilterValuesLoading handler left them (#353)
-        var values = _dataSource.GetFilterValues(_column);
+        ShowValues(LoadValues()); // DrawnFilterPopup.Remote.cs
+        _valuesShown = true;
+    }
 
+    private void ShowValues(IReadOnlyList<KumikoFilterValue> values)
+    {
         // Determine which values are currently selected
         var currentFilter = _column.ActiveFilter;
         // Under the source's text rules, like the filter itself: "oslo" checks "Oslo" when case is ignored.
@@ -325,7 +330,21 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         _scrollOffset = 0;
         _focusIndex = -1;
         _hoveredItemIndex = -1;
-        Bounds = new KumikoRect(Bounds.X, Bounds.Y, PopupWidth, ComputePopupHeight());
+        Resize();
+    }
+
+    /// <summary>The largest text scale the popup takes, so it still fits the grid; set before <see cref="ApplyTheme"/>.</summary>
+    internal float MaxTextScale { get; set; } = float.PositiveInfinity;
+
+    /// <summary>Sizes the popup and its two fonts for the grid's text scale.</summary>
+    private void ApplyTextScale(float scale)
+    {
+        if (scale == _textScale) return;
+        float change = scale / _textScale;
+        _textScale = scale;
+        Font = Font with { Size = Font.Size * change };
+        SmallFont = SmallFont with { Size = SmallFont.Size * change };
+        Resize();
     }
 
     private float ContentHeight => _visible.Count * CheckboxItemHeight;
@@ -337,7 +356,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
     private float ComputePopupHeight()
     {
         float h = PopupPadding;
-        h += SortRowHeight;               // Sort A-Z / Z-A row
+        h += SortSectionHeight;           // Sort A-Z / Z-A row
         h += SeparatorMargin * 2 + 1;     // Separator
         if (HasConditionPage)
             h += ModeSwitchHeight + SeparatorMargin; // Values | Conditions
@@ -346,8 +365,9 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         {
             h += SearchBoxHeight;         // Search box
             h += SeparatorMargin;
-            h += ButtonRowHeight;         // Select All / Deselect All
+            h += SelectSectionHeight;     // Select All / Deselect All
             h += ListViewHeight;          // Checkbox list
+            h += ValuesNoteHeight;        // "Showing values on this page" (#345)
         }
         else
         {
@@ -366,9 +386,8 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         float width = PopupWidth - PopupPadding * 2;
         float half = width / 2;
 
-        var sortAsc = new KumikoRect(x, y, half, SortRowHeight);
-        var sortDesc = new KumikoRect(x + half, y, half, SortRowHeight);
-        y += SortRowHeight + SeparatorMargin;
+        var (sortAsc, sortDesc) = Pair(x, y, width, SortRowHeight, StacksSortRows);
+        y += SortSectionHeight + SeparatorMargin;
         float topSeparator = y;
         y += 1 + SeparatorMargin;
 
@@ -394,12 +413,11 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
             search = new KumikoRect(x, y + 2, width, SearchBoxHeight - 4);
             y += SearchBoxHeight + SeparatorMargin;
 
-            selectAll = new KumikoRect(x, y, half, ButtonRowHeight);
-            deselectAll = new KumikoRect(x + half, y, half, ButtonRowHeight);
-            y += ButtonRowHeight;
+            (selectAll, deselectAll) = Pair(x, y, width, ButtonRowHeight, StacksSelectRows);
+            y += SelectSectionHeight;
 
             list = new KumikoRect(x, y, width, ListViewHeight);
-            y += list.Height + SeparatorMargin;
+            y += list.Height + ValuesNoteHeight + SeparatorMargin;
         }
         else
         {
@@ -428,6 +446,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         if (!IsVisible) return;
 
         EnsureSearchApplied();
+        MeasureLabels(ctx); // a popup shown without a popup manager; otherwise it is measured already
         var layout = Layout();
         var popupRect = layout.Popup;
 
@@ -448,6 +467,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
             DrawSearchBox(ctx, layout.Search);
             DrawSelectAllRow(ctx, layout);
             DrawCheckboxList(ctx, layout.List);
+            DrawValuesNote(ctx, layout.List);
         }
         else
         {
@@ -474,14 +494,14 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         if (_hoveredItemIndex == -1000)
             ctx.FillRect(firstRect, Paints.Get(color: HoverColor));
         DrawSortArrow(ctx, firstRect.X + 8, firstRect.Y + SortRowHeight / 2, firstDir, iconPaint);
-        ctx.DrawTextInRect(_dataSource.Strings.SortLabel(_column.ColumnType, firstDir), new KumikoRect(firstRect.X + 18, firstRect.Y, firstRect.Width - 18, SortRowHeight),
+        ctx.DrawTextInRect(_dataSource.Strings.SortLabel(_column.ColumnType, firstDir), new KumikoRect(firstRect.X + SortLabelX, firstRect.Y, firstRect.Width - SortLabelX, SortRowHeight),
             textPaint, KumikoTextAlignment.Left, KumikoVerticalAlignment.Center);
 
         var secondRect = layout.SecondSortRow;
         if (_hoveredItemIndex == -1001)
             ctx.FillRect(secondRect, Paints.Get(color: HoverColor));
         DrawSortArrow(ctx, secondRect.X + 8, secondRect.Y + SortRowHeight / 2, secondDir, iconPaint);
-        ctx.DrawTextInRect(_dataSource.Strings.SortLabel(_column.ColumnType, secondDir), new KumikoRect(secondRect.X + 18, secondRect.Y, secondRect.Width - 18, SortRowHeight),
+        ctx.DrawTextInRect(_dataSource.Strings.SortLabel(_column.ColumnType, secondDir), new KumikoRect(secondRect.X + SortLabelX, secondRect.Y, secondRect.Width - SortLabelX, SortRowHeight),
             textPaint, KumikoTextAlignment.Left, KumikoVerticalAlignment.Center);
     }
 
@@ -540,7 +560,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
             IconProvider.DrawIcon(ctx, KumikoIcon.Indeterminate, allBox,
                 Paints.Get(color: AccentColor, strokeWidth: 1.5f, isAntiAlias: true));
         }
-        ctx.DrawTextInRect(_dataSource.Strings.FilterSelectAll, new KumikoRect(selectAllRect.X + 24, selectAllRect.Y, selectAllRect.Width - 24, ButtonRowHeight),
+        ctx.DrawTextInRect(_dataSource.Strings.FilterSelectAll, new KumikoRect(selectAllRect.X + SelectLabelX, selectAllRect.Y, selectAllRect.Width - SelectLabelX, ButtonRowHeight),
             textPaint, KumikoTextAlignment.Left, KumikoVerticalAlignment.Center);
 
         // Deselect All
@@ -549,8 +569,9 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
             ctx.FillRect(deselectAllRect, Paints.Get(color: HoverColor));
         // Draw empty checkbox icon
         float cbIX2 = deselectAllRect.X + 8;
-        ctx.DrawRect(new KumikoRect(cbIX2, cbIY, 12, 12), Paints.Get(color: AccentColor, strokeWidth: 1.5f, isAntiAlias: true));
-        ctx.DrawTextInRect(_dataSource.Strings.FilterDeselectAll, new KumikoRect(deselectAllRect.X + 24, deselectAllRect.Y, deselectAllRect.Width - 24, ButtonRowHeight),
+        float cbIY2 = deselectAllRect.Y + (ButtonRowHeight - 12) / 2;
+        ctx.DrawRect(new KumikoRect(cbIX2, cbIY2, 12, 12), Paints.Get(color: AccentColor, strokeWidth: 1.5f, isAntiAlias: true));
+        ctx.DrawTextInRect(_dataSource.Strings.FilterDeselectAll, new KumikoRect(deselectAllRect.X + SelectLabelX, deselectAllRect.Y, deselectAllRect.Width - SelectLabelX, ButtonRowHeight),
             textPaint, KumikoTextAlignment.Left, KumikoVerticalAlignment.Center);
     }
 
@@ -783,7 +804,10 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
         {
             case Target.List:
                 if (!_isPanning && Math.Abs(e.Y - _pressY) > DragThreshold)
+                {
                     _isPanning = true;
+                    _lastPanY = PanStart.Origin(_pressY, e.Y, DragThreshold);
+                }
                 if (_isPanning)
                 {
                     ScrollTo(_scrollOffset + (_lastPanY - e.Y));
@@ -1082,6 +1106,7 @@ public sealed partial class DrawnFilterPopup : DrawnComponent
 
     private void ApplyFilter()
     {
+        if (_loadingValues && _mode == KumikoFilterPopupMode.Values) return; // there is nothing to choose from yet
         _search.CommitComposition();
         _texts[0].CommitComposition();
         _texts[1].CommitComposition();

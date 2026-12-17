@@ -34,6 +34,7 @@ public static class KumikoTheme
         {
             // ── Colors ───────────────────────────────────────────────
             HeaderTextColor = new KumikoColor(220, 220, 220),
+            BandHeaderTextColor = new KumikoColor(220, 220, 220),
             SelectionTextColor = new KumikoColor(255, 255, 255),
             FocusedRowColor = new KumikoColor(38, 79, 120, 50),
             AlternateRowColor = new KumikoColor(37, 37, 38),
@@ -43,6 +44,7 @@ public static class KumikoTheme
 
             // ── Header ───────────────────────────────────────────────
             HeaderBorderColor = new KumikoColor(60, 60, 60),
+            BandHeaderBorderColor = new KumikoColor(60, 60, 60),
             HeaderPadding = 8f,
 
             // ── Frozen columns ───────────────────────────────────────
@@ -54,6 +56,15 @@ public static class KumikoTheme
             // ── Frozen rows ──────────────────────────────────────────
             FrozenRowDividerColor = new KumikoColor(80, 80, 80),
             FrozenRowBackgroundColor = new KumikoColor(38, 38, 40),
+
+            // ── Pinned rows ──────────────────────────────────────────
+            PinnedRowDividerColor = new KumikoColor(80, 80, 80),
+            PinnedRowBackgroundColor = new KumikoColor(38, 38, 40),
+
+            // ── Row details ──────────────────────────────────────────
+            RowDetailsBackgroundColor = new KumikoColor(37, 37, 41),
+            RowDetailsBorderColor = new KumikoColor(80, 80, 80),
+            RowDetailsIndicatorColor = new KumikoColor(55, 148, 255),
 
             // ── Filter ───────────────────────────────────────────────
             FilterIconColor = new KumikoColor(140, 140, 140),
@@ -97,8 +108,16 @@ public static class KumikoTheme
             ScrollBarThumbColor = new KumikoColor(255, 255, 255, 110),
             ScrollBarTrackColor = new KumikoColor(255, 255, 255, 20),
             BusyIndicatorColor = new KumikoColor(75, 166, 251),
+            TooltipBackgroundColor = new KumikoColor(72, 76, 86),
+            TooltipTextColor = new KumikoColor(240, 240, 240),
+            ValueFlashColor = new KumikoColor(75, 166, 251, 110),
+            ValueFlashUpColor = new KumikoColor(80, 200, 120, 120),
+            ValueFlashDownColor = new KumikoColor(240, 100, 100, 120),
             BusyOverlayColor = new KumikoColor(30, 30, 30, 170),
             RefreshIndicatorBackgroundColor = new KumikoColor(58, 58, 62),
+            HyperlinkColor = new KumikoColor(110, 168, 254),
+            SparklineColor = new KumikoColor(110, 168, 254),
+            SparklineNegativeColor = new KumikoColor(255, 120, 120),
         };
         // The suite-wide members come from the tokens (#447); the lines above are the grid-specific ones
         style.ApplyTokens(KumikoThemeTokens.Dark);
@@ -115,6 +134,7 @@ public static class KumikoTheme
         {
             // ── Colors ───────────────────────────────────────────────
             HeaderTextColor = KumikoColor.White,
+            BandHeaderTextColor = KumikoColor.White,
             SelectionTextColor = new KumikoColor(255, 255, 255),
             FocusedRowColor = new KumikoColor(0, 128, 255, 80),
             AlternateRowColor = new KumikoColor(20, 20, 20),
@@ -124,6 +144,7 @@ public static class KumikoTheme
 
             // ── Header ───────────────────────────────────────────────
             HeaderBorderColor = new KumikoColor(0, 255, 0),
+            BandHeaderBorderColor = new KumikoColor(0, 255, 0),
             HeaderPadding = 10f,
 
             // ── Frozen columns ───────────────────────────────────────
@@ -138,6 +159,16 @@ public static class KumikoTheme
             FrozenRowDividerColor = new KumikoColor(255, 255, 0),
             FrozenRowDividerWidth = 2f,
             FrozenRowBackgroundColor = new KumikoColor(10, 10, 10),
+
+            // ── Pinned rows ──────────────────────────────────────────
+            PinnedRowDividerColor = new KumikoColor(255, 255, 0),
+            PinnedRowDividerWidth = 2f,
+            PinnedRowBackgroundColor = new KumikoColor(10, 10, 10),
+
+            // ── Row details ──────────────────────────────────────────
+            RowDetailsBackgroundColor = new KumikoColor(0, 0, 0),
+            RowDetailsBorderColor = new KumikoColor(255, 255, 255),
+            RowDetailsIndicatorColor = new KumikoColor(255, 255, 0),
 
             // ── Filter ───────────────────────────────────────────────
             FilterIconColor = new KumikoColor(0, 255, 255),
@@ -181,9 +212,19 @@ public static class KumikoTheme
             ScrollBarThumbColor = new KumikoColor(0, 255, 255),
             ScrollBarTrackColor = new KumikoColor(255, 255, 255, 60),
             BusyIndicatorColor = new KumikoColor(255, 255, 0),
+            DisableConditionalColors = true,
+            TooltipBackgroundColor = KumikoColor.White,
+            TooltipTextColor = KumikoColor.Black,
+            ValueFlashColor = new KumikoColor(255, 255, 0, 150),
+            ValueFlashUpColor = new KumikoColor(0, 255, 0, 150),
+            ValueFlashDownColor = new KumikoColor(255, 90, 90, 150),
             BusyOverlayColor = new KumikoColor(0, 0, 0, 200),
             RefreshIndicatorBackgroundColor = KumikoColor.Black,
+            HyperlinkColor = new KumikoColor(120, 200, 255),
+            SparklineColor = new KumikoColor(0, 255, 255),
+            SparklineNegativeColor = new KumikoColor(255, 90, 90),
             RefreshIndicatorColor = new KumikoColor(255, 255, 0),
+            EditingRowIndicatorColor = new KumikoColor(255, 255, 0),
         };
         // The suite-wide members come from the tokens (#447); the lines above are the grid-specific ones
         style.ApplyTokens(KumikoThemeTokens.HighContrast);

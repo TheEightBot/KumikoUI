@@ -34,6 +34,7 @@ public sealed class KumikoLayoutState
     /// The first format version, 1. It stays 1, because the value of a shipped constant cannot change; the version
     /// <see cref="Capture(KumikoSource)"/> writes is <see cref="LatestVersion"/>.
     /// </summary>
+    [Obsolete("The version that is written is LatestVersion; this constant keeps its 1.0 value, 1.")]
     public const int CurrentVersion = 1;
 
     /// <summary>
@@ -64,12 +65,14 @@ public sealed class KumikoLayoutState
     /// named by the keys of its path. Null leaves the expansion as it is when the layout is applied; a list (even an
     /// empty one) replaces it. Keys that no longer exist are ignored. Group keys made by a
     /// <see cref="GroupDescription.KeySelector"/> match only when the selector gives the same values.
+    /// In a tree grid, which has no groups, it names the nodes instead (#468): a path of one level without a property
+    /// name, whose value is the item's <see cref="KumikoLayoutCaptureOptions.ItemKeySelector"/> key.
     /// </summary>
     public List<KumikoGroupExpansionLayoutState>? ExpandedGroups { get; set; }
 
     /// <summary>
     /// Whether groups without their own entry in <see cref="ExpandedGroups"/> are expanded
-    /// (<see cref="KumikoSource.DefaultGroupExpanded"/>). Null leaves it as it is.
+    /// (<see cref="KumikoSource.DefaultGroupExpanded"/>), or in a tree grid the nodes. Null leaves it as it is.
     /// </summary>
     public bool? DefaultGroupExpanded { get; set; }
 
@@ -99,7 +102,8 @@ public sealed class KumikoLayoutState
     /// The cross-column filter expression (<see cref="KumikoSource.FilterExpression"/>, #408). <see cref="Capture(KumikoSource)"/>
     /// writes an empty group when the source has none, which clears the expression when the layout is applied; null
     /// (a layout saved before expressions existed) leaves it as it is. Conditions name their columns by key, so a
-    /// condition on a column the grid no longer has is inactive.
+    /// condition on a column the grid no longer has is inactive. It is skipped when the rows come from a server without
+    /// <see cref="Data.KumikoRemoteCapabilities.FilterExpression"/>.
     /// </summary>
     public KumikoFilterExpressionLayoutState? FilterExpression { get; set; }
 
@@ -147,7 +151,12 @@ public sealed class KumikoLayoutState
         }
         if ((parts & KumikoLayoutParts.Grouping) != 0)
             CaptureGroups(source, state);
-        if ((parts & KumikoLayoutParts.GroupExpansion) != 0)
+        if (source.IsTree && (parts & KumikoLayoutParts.GroupExpansion) != 0)
+        {
+            if (selector == null) KumikoLayoutRestore.WarnNoItemKeySelector(KumikoLayoutParts.GroupExpansion);
+            else (state.DefaultGroupExpanded, state.ExpandedGroups) = source.CaptureTreeExpansion(selector);
+        }
+        else if ((parts & KumikoLayoutParts.GroupExpansion) != 0)
         {
             state.DefaultGroupExpanded = source.DefaultGroupExpanded;
             state.ExpandedGroups = source.CaptureGroupExpansion();
@@ -219,12 +228,12 @@ public sealed class KumikoLayoutState
             OffsetX = float.IsFinite(scroll.OffsetX) ? scroll.OffsetX : 0,
             OffsetY = float.IsFinite(scroll.OffsetY) ? scroll.OffsetY : 0,
         };
-        int rowCount = source.RowCount;
+        int rowCount = source.RowCount - source.FixedBottomRowCount;
         if (selector == null || style == null || rowCount == 0) return state;
 
         // The first data row at or below the top of the scrolling rows: the anchor that survives a change of the data
         // or of the row heights.
-        int row = Math.Max(source.EffectiveFrozenRowCount, source.RowLayout.GetScrollRowAt(scroll.OffsetY, style));
+        int row = Math.Max(source.FixedTopRowCount, source.RowLayout.GetScrollRowAt(scroll.OffsetY, style));
         for (int scanned = 0; row < rowCount && scanned < 256; row++, scanned++)
         {
             if (source.IsNonDataRow(row)) continue;
@@ -340,16 +349,21 @@ public sealed class KumikoLayoutState
         {
             if (Columns != null && (parts & KumikoLayoutParts.Columns) != 0)
                 ApplyColumns(source, Columns);
-            if (Groups != null && (parts & KumikoLayoutParts.Grouping) != 0)
-                ApplyGroups(source, Groups);
+            if (Groups != null && !source.IsTree && (parts & KumikoLayoutParts.Grouping) != 0)
+                ApplyGroups(source, Groups, savesSortSummary: Version >= 2);
             if ((parts & KumikoLayoutParts.GroupExpansion) != 0 && (ExpandedGroups != null || DefaultGroupExpanded != null))
-                source.RestoreGroupExpansion(DefaultGroupExpanded, ExpandedGroups);
+            {
+                if (!source.IsTree) source.RestoreGroupExpansion(DefaultGroupExpanded, ExpandedGroups);
+                else if (options!.ItemKeySelector is { } itemKey) source.RestoreTreeExpansion(DefaultGroupExpanded, ExpandedGroups, itemKey);
+                else KumikoLayoutRestore.WarnNoItemKeySelector(KumikoLayoutParts.GroupExpansion);
+            }
             if ((parts & KumikoLayoutParts.Summaries) != 0)
                 ApplySummaries(source, TableSummaryRows, GroupSummaryRows);
             if (FilterExpression != null && (parts & KumikoLayoutParts.Columns) != 0)
             {
                 var expression = FilterExpression.ToExpression();
-                if (expression != null || source.FilterExpression != null)
+                // A server that does not take an expression refuses it; the rest of the layout still applies.
+                if (expression != null ? source.TakesFilterExpression : source.FilterExpression != null)
                     source.SetFilterExpression(expression); // raises FilterExpressionChanged
             }
         }
@@ -391,7 +405,7 @@ public sealed class KumikoLayoutState
             var columns = source.Columns;
             for (int i = 0; i < columns.Count && saved.CurrentColumnKey != null; i++)
             {
-                if (columns[i].IsVisible && string.Equals(columns[i].LayoutKey, saved.CurrentColumnKey, StringComparison.Ordinal))
+                if (columns[i].IsShown && string.Equals(columns[i].LayoutKey, saved.CurrentColumnKey, StringComparison.Ordinal))
                 {
                     column = i;
                     break;
@@ -537,7 +551,7 @@ public sealed class KumikoLayoutState
         }
     }
 
-    private static void ApplyGroups(KumikoSource source, List<KumikoGroupLayoutState> saved)
+    private static void ApplyGroups(KumikoSource source, List<KumikoGroupLayoutState> saved, bool savesSortSummary)
     {
         var groups = new List<GroupDescription>(saved.Count);
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -558,9 +572,10 @@ public sealed class KumikoLayoutState
                     !string.Equals(live.PropertyName, state.SortSummaryPropertyName ?? "", StringComparison.Ordinal))
                     group.SortBySummary = new SummaryColumnDescription(state.SortSummaryPropertyName ?? "", type);
             }
-            else if (state.SortSummaryType == null && group.SortBySummary is not { SummaryType: SummaryType.Custom })
+            else if (savesSortSummary && state.SortSummaryType == null && group.SortBySummary is not { SummaryType: SummaryType.Custom })
             {
-                group.SortBySummary = null; // saved sorted by key (a code-set custom aggregate is not saved, so it stays)
+                // Saved sorted by key. A custom aggregate is not saved and version 1 saved none at all, so those stay.
+                group.SortBySummary = null;
             }
             groups.Add(group);
         }
@@ -579,8 +594,14 @@ public sealed class KumikoLayoutState
 
     /// <summary>
     /// Read a layout written by <see cref="ToJson"/>. Unknown properties are ignored and missing ones take their
-    /// defaults, so layouts saved by other versions still load.
+    /// defaults, so layouts saved by other versions still load. A value of an enum that this version does not know, from
+    /// a layout a later version saved, leaves out only the part that holds it: the filter condition, the aggregate or
+    /// summary row, the group, or the column setting.
     /// </summary>
+    /// <remarks>
+    /// Version 1.0.0 cannot do that: it refuses a whole layout with a filter on a time value
+    /// (<see cref="KumikoFilterValueKind.Time"/>). Everything else this version saves loads there.
+    /// </remarks>
     /// <param name="json">The JSON text.</param>
     /// <returns>The layout.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="json"/> is null.</exception>
@@ -588,7 +609,16 @@ public sealed class KumikoLayoutState
     public static KumikoLayoutState FromJson(string json)
     {
         ArgumentNullException.ThrowIfNull(json);
-        return JsonSerializer.Deserialize(json, KumikoLayoutJsonContext.Default.KumikoLayoutState)
-               ?? throw new JsonException("The JSON does not contain a layout.");
+        KumikoLayoutState? state;
+        try
+        {
+            state = JsonSerializer.Deserialize(json, KumikoLayoutJsonContext.Default.KumikoLayoutState);
+        }
+        catch (JsonException)
+        {
+            if (KumikoLayoutJsonRepair.Repair(json) is not { } known) throw;
+            state = known.Deserialize(KumikoLayoutJsonContext.Default.KumikoLayoutState);
+        }
+        return state ?? throw new JsonException("The JSON does not contain a layout.");
     }
 }

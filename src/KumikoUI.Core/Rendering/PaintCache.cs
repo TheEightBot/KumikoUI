@@ -38,6 +38,18 @@ public sealed class PaintCache
     /// <summary>Paint for frozen row backgrounds.</summary>
     public KumikoPaint FrozenRowBackground { get; private set; } = new();
 
+    /// <summary>Paint for the background of details panels.</summary>
+    public KumikoPaint RowDetailsBackground { get; private set; } = new();
+
+    /// <summary>Paint for the line at the bottom of details panels.</summary>
+    public KumikoPaint RowDetailsBorder { get; private set; } = new();
+
+    /// <summary>Paint for the bar at the left edge of details panels.</summary>
+    public KumikoPaint RowDetailsIndicator { get; private set; } = new();
+
+    /// <summary>Paint for pinned row backgrounds.</summary>
+    public KumikoPaint PinnedRowBackground { get; private set; } = new();
+
     // ── Text ─────────────────────────────────────────────────────
     /// <summary>Paint for header text.</summary>
     public KumikoPaint HeaderText { get; private set; } = new();
@@ -62,9 +74,14 @@ public sealed class PaintCache
     /// <summary>Paint for the frozen row divider line.</summary>
     public KumikoPaint FrozenRowDivider { get; private set; } = new();
 
+    /// <summary>Paint for the pinned row divider lines.</summary>
+    public KumikoPaint PinnedRowDivider { get; private set; } = new();
+
     // ── Selection / Focus ────────────────────────────────────────
     /// <summary>Paint for the current-cell border highlight.</summary>
     public KumikoPaint CurrentCellBorder { get; private set; } = new();
+    /// <summary>Stroke of the outline around the active cell range.</summary>
+    public KumikoPaint SelectionBorder { get; private set; } = new();
 
     /// <summary>Paint for accent stroke effects (e.g., resize handles).</summary>
     public KumikoPaint AccentStroke { get; private set; } = new();
@@ -170,6 +187,15 @@ public sealed class PaintCache
     public KumikoPaint CaptionSummaryText { get; private set; } = new();
     internal KumikoPaint SelectedCellText { get; private set; } = new();
     internal KumikoPaint SummaryBorder { get; private set; } = new();
+    internal KumikoPaint FilterRowBackground { get; private set; } = new();
+    internal KumikoPaint FilterRowText { get; private set; } = new();
+    internal KumikoPaint FilterRowPlaceholder { get; private set; } = new();
+    internal KumikoPaint FilterPanelBackground { get; private set; } = new();
+    internal KumikoPaint FilterPanelText { get; private set; } = new();
+    internal KumikoPaint FilterPanelButton { get; private set; } = new();
+    internal KumikoPaint BandHeaderBackground { get; private set; } = new();
+    internal KumikoPaint BandHeaderText { get; private set; } = new();
+    internal KumikoPaint BandHeaderBorder { get; private set; } = new();
     internal KumikoPaint DragHandleHeaderBackground { get; private set; } = new();
     internal KumikoPaint DragHandleDivider { get; private set; } = new();
     internal KumikoPaint ColumnDragGhost { get; private set; } = new();
@@ -219,6 +245,10 @@ public sealed class PaintCache
         FocusedRowBackground = new KumikoPaint { Color = style.FocusedRowColor };
         AlternateRowBackground = new KumikoPaint { Color = style.AlternateRowColor };
         FrozenRowBackground = new KumikoPaint { Color = style.FrozenRowBackgroundColor };
+        RowDetailsBackground = new KumikoPaint { Color = style.RowDetailsBackgroundColor };
+        RowDetailsBorder = new KumikoPaint { Color = style.RowDetailsBorderColor, IsAntiAlias = false };
+        RowDetailsIndicator = new KumikoPaint { Color = style.RowDetailsIndicatorColor, IsAntiAlias = false };
+        PinnedRowBackground = new KumikoPaint { Color = style.PinnedRowBackgroundColor };
 
         // Text
         HeaderText = new KumikoPaint
@@ -273,12 +303,24 @@ public sealed class PaintCache
             StrokeWidth = style.FrozenRowDividerWidth,
             IsAntiAlias = false
         };
+        PinnedRowDivider = new KumikoPaint
+        {
+            Color = style.PinnedRowDividerColor,
+            StrokeWidth = style.PinnedRowDividerWidth,
+            IsAntiAlias = false
+        };
 
         // Selection / Focus
         CurrentCellBorder = new KumikoPaint
         {
             Color = style.CurrentCellBorderColor,
             StrokeWidth = style.CurrentCellBorderWidth,
+            IsAntiAlias = true
+        };
+        SelectionBorder = new KumikoPaint
+        {
+            Color = style.SelectionBorderColor ?? style.CurrentCellBorderColor,
+            StrokeWidth = style.SelectionBorderWidth,
             IsAntiAlias = true
         };
         AccentStroke = new KumikoPaint
@@ -417,6 +459,19 @@ public sealed class PaintCache
             Color = style.GridLineColor,
             StrokeWidth = 1f
         };
+        // Filter row (#343)
+        FilterRowBackground = new KumikoPaint { Color = style.FilterRowBackgroundColor };
+        FilterRowText = new KumikoPaint { Color = style.FilterRowTextColor, Font = style.CellFont, IsAntiAlias = true };
+        FilterRowPlaceholder = new KumikoPaint { Color = style.FilterRowPlaceholderColor, Font = style.CellFont, IsAntiAlias = true };
+        FilterPanelBackground = new KumikoPaint { Color = style.FilterPanelBackgroundColor };
+        FilterPanelText = new KumikoPaint { Color = style.FilterPanelTextColor, Font = style.FilterPanelFont, IsAntiAlias = true };
+        FilterPanelButton = new KumikoPaint { Color = style.AccentColor, Font = style.FilterPanelFont, IsAntiAlias = true };
+
+        // Header bands (#346)
+        BandHeaderBackground = new KumikoPaint { Color = style.BandHeaderBackgroundColor };
+        BandHeaderText = new KumikoPaint { Color = style.BandHeaderTextColor, Font = style.BandHeaderFont, IsAntiAlias = true };
+        BandHeaderBorder = new KumikoPaint { Color = style.BandHeaderBorderColor, StrokeWidth = style.GridLineWidth };
+
         ColumnDragGhost = new KumikoPaint { Color = style.HeaderBackgroundColor.WithAlpha(180) };
         ColumnDragBorder = new KumikoPaint
         {
@@ -484,7 +539,7 @@ public sealed class PaintCache
 
         var paint = _cellTextOverride;
         paint.Color = cellStyle.TextColor ?? (isSelected ? style.SelectionTextColor : style.CellTextColor);
-        paint.Font = cellStyle.Font ?? style.CellFont;
+        paint.Font = cellStyle.Font is { } font ? style.ScaleFont(font) : style.CellFont;
         return paint;
     }
 }

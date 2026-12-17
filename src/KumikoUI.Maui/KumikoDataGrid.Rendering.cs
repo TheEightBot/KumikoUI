@@ -70,6 +70,8 @@ public partial class KumikoDataGrid
         OnFrameRendered();
         UpdateLoadMoreIndicator(); // KumikoDataGrid.LoadMore.cs
         UpdateBusyIndicator(); // KumikoDataGrid.Busy.cs
+        AnnounceSkeleton(); // KumikoDataGrid.Skeleton.cs (#390)
+        _semanticsAdapter?.OnFrameRendered(); // KumikoDataGrid.AccessibilityTree.cs
     }
 
     /// <summary>
@@ -79,16 +81,19 @@ public partial class KumikoDataGrid
     partial void OnFrameRendered();
 
     /// <summary>
-    /// The area a caret can blink in, in logical units: the open editor and every visible popup (a filter popup's
-    /// search box, an editor's drop-down), as placed by the last frame. False when there is none on screen.
+    /// The area a caret can blink in, in the control's logical units: the open editor and every visible popup (a filter
+    /// popup's search box, an editor's drop-down), as placed by the last frame. False when there is none on screen.
     /// </summary>
     private bool TryGetCaretArea(out KumikoRect area)
     {
         area = KumikoRect.Empty;
         if (_editSession is { IsEditing: true, ActiveEditor: { IsVisible: true } editor })
             area = editor.Bounds;
+        if (_inputController.FilterRowEditor is { IsVisible: true } filterEditor)
+            area = KumikoCaretFrame.Union(area, filterEditor.Bounds); // #343
         if (_inputController.PopupManager.TryGetVisibleBounds(out var popups))
             area = KumikoCaretFrame.Union(area, popups);
+        area = ToControlUnits(area);
         return area.Width > 0 && area.Height > 0;
     }
 

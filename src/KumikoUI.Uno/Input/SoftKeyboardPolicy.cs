@@ -19,6 +19,18 @@ internal enum SoftKeyboardAction
 /// </summary>
 internal static class SoftKeyboardPolicy
 {
+    /// <summary>
+    /// True when the grid itself, not the proxy text box, takes the keyboard focus: an editor that takes no typed text
+    /// (a picker, a date picker, a combo box) opened by touch. Focusing a text box raises the soft keyboard on iOS and
+    /// Android, and asking the input pane to hide it again is not honored on every head; the grid still receives the
+    /// keys of a hardware keyboard.
+    /// </summary>
+    /// <param name="isEditing">A cell edit is open.</param>
+    /// <param name="hasActiveTextInput">Core has a text input session (a text editor or the filter search box).</param>
+    /// <param name="lastPointerWasTouch">The last press was a touch.</param>
+    internal static bool FocusesGridInstead(bool isEditing, bool hasActiveTextInput, bool lastPointerWasTouch) =>
+        isEditing && !hasActiveTextInput && lastPointerWasTouch;
+
     /// <summary>Decides what to do after the proxy was focused.</summary>
     /// <param name="isEditing">A cell edit is open.</param>
     /// <param name="hasActiveTextInput">Core has a text input session (a text editor or the filter search box).</param>

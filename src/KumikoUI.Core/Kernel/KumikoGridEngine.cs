@@ -1,7 +1,9 @@
+using KumikoUI.Core.Accessibility;
 using KumikoUI.Core.Editing;
 using KumikoUI.Core.Input;
 using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Kernel;
 
@@ -18,7 +20,8 @@ namespace KumikoUI.Core.Kernel;
 /// <see cref="KumikoInputController.EditSession"/>, when not already set), and subscribes to their events only while
 /// attached, so a detached engine roots no host.
 /// </remarks>
-public sealed class KumikoGridEngine : IKumikoControlEngine
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
+public sealed partial class KumikoGridEngine : IKumikoControlEngine
 {
     private readonly EventHandler _onRedraw;
     private readonly EventHandler _onKeyboardFocus;
@@ -31,7 +34,7 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     private IKumikoClipboard? _clipboardBeforeAttach;
     private bool _assignedClipboard;
     private ITextInputSession? _lastTextInput;
-    private KumikoStyle _style;
+    private KumikoStyle _style; // what is drawn: the app's style, or its scaled copy (KumikoGridEngine.TextScale.cs)
 
     /// <summary>Creates a grid engine over <paramref name="source"/>, with a new renderer, controller and state.</summary>
     /// <param name="source">The rows and columns to show.</param>
@@ -70,11 +73,17 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
         Scroll = scroll;
         Selection = selection;
         EditSession = editSession;
-        _style = style;
+        _style = _appStyle = style;
 
         renderer.InputController ??= inputController;
         inputController.EditSession ??= editSession;
         editSession.Style ??= style;
+        selection.FollowRowEdits(editSession); // KumikoSelectionModel.RowEdit.cs
+        editSession.UndoStack.Attach(source);  // (#363)
+        source.IsNewRowLocked = editSession.IsReadOnly; // a read-only grid hides the new-item row (#348)
+        editSession.IsReadOnlyChanged += () => source.IsNewRowLocked = editSession.IsReadOnly;
+
+        InitializePaging(); // KumikoGridEngine.Paging.cs
 
         // Cached once, so attaching and detaching allocate no delegates
         _onRedraw = (_, _) => _host?.InvalidateFrame();
@@ -83,6 +92,7 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
         _onHaptic = (_, e) => _host?.PerformHaptic(e.Kind);
         _onBeginEdit = (_, _) => SyncTextInput();
         _onEndEdit = (_, _) => SyncTextInput();
+        inputController.ZoomChanged += (_, _) => OnZoomChanged(); // KumikoGridEngine.Zoom.cs
     }
 
     /// <summary>The renderer that draws the grid.</summary>
@@ -94,7 +104,10 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     /// <summary>The rows and columns shown.</summary>
     public KumikoSource Source { get; }
 
-    /// <summary>The scroll offsets and extents; its viewport is set to the control's size on every frame.</summary>
+    /// <summary>
+    /// The scroll offsets and extents; its viewport is set on every frame to the control's size divided by
+    /// <see cref="KumikoInputController.ZoomFactor"/>.
+    /// </summary>
     public ScrollState Scroll { get; }
 
     /// <summary>The selection.</summary>
@@ -109,13 +122,17 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     /// <exception cref="ArgumentNullException">The value is null.</exception>
     public KumikoStyle Style
     {
-        get => _style;
+        get
+        {
+            SyncStyle();
+            return _style;
+        }
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            if (ReferenceEquals(_style, value)) return;
-            _style = value;
-            EditSession.Style = value;
+            if (ReferenceEquals(_appStyle, value) || ReferenceEquals(_style, value)) return;
+            _appStyle = value;
+            SyncStyle();
             _host?.InvalidateFrame();
         }
     }
@@ -124,7 +141,7 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public IKumikoEngineHost? Host => _host;
 
     /// <inheritdoc/>
-    public KumikoColor BackgroundColor => _style.BackgroundColor;
+    public KumikoColor BackgroundColor => Style.BackgroundColor;
 
     /// <inheritdoc/>
     public bool IsEnabled
@@ -210,13 +227,14 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public void Render(IDrawingContext context, float width, float height)
     {
         ArgumentNullException.ThrowIfNull(context);
-        Scroll.ViewportWidth = width;
-        Scroll.ViewportHeight = height;
+        SyncStyle();
+        bool zoomed = BeginZoomedFrame(context, width, height); // sets the scroll viewport (KumikoGridEngine.Zoom.cs)
 
         Renderer.RenderFrame(context, Source, Scroll, Selection, _style,
             InputController.DragColumnIndex, InputController.DragColumnScreenX,
             InputController.DragRowIndex, InputController.DragRowScreenY,
             EditSession, InputController.PopupManager);
+        if (zoomed) context.Restore();
 
         // A frame can start a transition (the current row's highlight fading in) or begin an edit in code
         AfterWork();
@@ -226,7 +244,20 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public void HandlePointer(KumikoPointerEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        InputController.HandlePointer(e, Scroll, Selection, _style, Source);
+        var outer = BeginInput(KumikoChangeOrigin.Pointer);
+        try
+        {
+            if (!TryHandleZoomGesture(e)) // KumikoGridEngine.Zoom.cs
+            {
+                var inGrid = ToGridUnits(e);
+                InputController.HandlePointer(inGrid, Scroll, Selection, Style, Source);
+                e.Handled = inGrid.Handled;
+            }
+        }
+        finally
+        {
+            InputOrigin = outer;
+        }
         AfterWork();
     }
 
@@ -234,7 +265,15 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
     public void HandleKey(KumikoKeyEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        InputController.HandleKey(e, Scroll, Selection, _style, Source);
+        var outer = BeginInput(KumikoChangeOrigin.Keyboard);
+        try
+        {
+            InputController.HandleKey(e, Scroll, Selection, Style, Source);
+        }
+        finally
+        {
+            InputOrigin = outer;
+        }
         AfterWork();
     }
 
@@ -251,7 +290,24 @@ public sealed class KumikoGridEngine : IKumikoControlEngine
         return scrolling || autoScrolling || animating || transitioning;
     }
 
-    private void AfterWork()
+    /// <summary>
+    /// What is driving the grid right now, for the accessibility tree (#456): a pointer or a key while the engine handles one,
+    /// an assistive technology while it runs an action, else app code.
+    /// </summary>
+    internal KumikoChangeOrigin InputOrigin { get; set; } = KumikoChangeOrigin.Programmatic;
+
+    /// <summary>The last origin that was not app code; what opened a popup or an editor found open after a frame.</summary>
+    internal KumikoChangeOrigin LastInputOrigin { get; private set; } = KumikoChangeOrigin.Programmatic;
+
+    /// <summary>Starts an input from <paramref name="origin"/> and returns the origin to restore in <see cref="InputOrigin"/> afterwards.</summary>
+    internal KumikoChangeOrigin BeginInput(KumikoChangeOrigin origin)
+    {
+        var outer = InputOrigin;
+        InputOrigin = LastInputOrigin = origin;
+        return outer;
+    }
+
+    internal void AfterWork()
     {
         SyncTextInput();
         if (_host != null && NeedsFrames) _host.RequestFrames();

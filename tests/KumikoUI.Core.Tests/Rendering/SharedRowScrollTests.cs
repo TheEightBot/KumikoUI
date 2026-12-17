@@ -146,7 +146,7 @@ public class SharedRowScrollTests
     {
         var s = new Surface();
         s.Source.FrozenRowCount = 2;
-        s.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.Row % 3 == 0 ? 60 : null;
+        s.Style.RowHeightResolver = (in KumikoRowHeightContext c) => c.RowIndex % 3 == 0 ? 60 : null;
         s.Frame();
         s.Scroll.OffsetY = 333;
 

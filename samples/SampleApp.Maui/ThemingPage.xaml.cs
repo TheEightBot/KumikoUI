@@ -15,6 +15,13 @@ public partial class ThemingPage : ContentPage
         InitializeComponent();
         _viewModel = new ThemingPageViewModel();
         BindingContext = _viewModel;
+
+        // The system settings can change while the page is open
+        var timer = Dispatcher.CreateTimer();
+        timer.Interval = TimeSpan.FromSeconds(1);
+        timer.Tick += (_, _) => ShowSystemStatus();
+        Loaded += (_, _) => { ShowSystemStatus(); timer.Start(); };
+        Unloaded += (_, _) => timer.Stop();
     }
 
     // --- Built-in themes ---
@@ -33,6 +40,37 @@ public partial class ThemingPage : ContentPage
     {
         kumiko.Theme = KumikoThemeMode.HighContrast;
     }
+
+    // --- The system's contrast and text size ---
+
+    private void OnFollowSystemClicked(object sender, EventArgs e)
+    {
+        // A style assigned before gives way to the system's theme, or to high contrast while the system asks for it
+        kumiko.GridStyle = null!;
+        kumiko.FollowSystemTheme = true;
+        kumiko.TextScaling = KumikoTextScaling.FollowSystem;
+        ShowSystemStatus();
+    }
+
+    private void OnSmallerTextClicked(object sender, EventArgs e) => ChangeTextScale(-0.1);
+
+    private void OnLargerTextClicked(object sender, EventArgs e) => ChangeTextScale(0.1);
+
+    private void ChangeTextScale(double step)
+    {
+        kumiko.TextScale = Math.Clamp(Math.Round(kumiko.TextScale + step, 1), 0.5, 3);
+        ShowSystemStatus();
+    }
+
+    private void ShowSystemStatus()
+    {
+        bool contrast = kumiko.FollowSystemTheme &&
+            kumiko.GridStyle.BackgroundColor == s_highContrast.BackgroundColor && kumiko.GridStyle.AccentColor == s_highContrast.AccentColor;
+        systemStatus.Text = $"{(kumiko.FollowSystemTheme ? "Following the system" : "Own theme")}, " +
+            $"system contrast {(contrast ? "on" : "off")}, text {kumiko.EffectiveTextScale:P0}";
+    }
+
+    private static readonly KumikoStyle s_highContrast = KumikoTheme.Create(KumikoThemeMode.HighContrast);
 
     // --- Custom themes ---
 

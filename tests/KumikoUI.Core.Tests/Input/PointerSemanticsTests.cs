@@ -180,8 +180,8 @@ public class PointerSemanticsTests
         g.Pointer(InputAction.Moved, 100, 140, timestampMs: 150, pointerId: 1);
 
         Assert.True(second.Handled);
-        Assert.Equal(20, panned); // the first move past the threshold starts the pan
-        Assert.Equal(40, g.Scroll.OffsetY); // followed only the first finger
+        Assert.Equal(40 - 10, panned); // the travel less the pan threshold
+        Assert.Equal(60 - 10, g.Scroll.OffsetY); // followed only the first finger
     }
 
     [Fact]

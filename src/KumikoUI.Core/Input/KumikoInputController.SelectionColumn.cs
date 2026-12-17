@@ -8,12 +8,18 @@ public sealed partial class KumikoInputController
     // The selection mode as of the last pointer event, so hover feedback can tell a usable box from a dimmed one
     private KumikoSelectionMode _selectionMode = KumikoSelectionMode.Extended;
 
+    // The selection as of the last pointer event, for the rows whose box is disabled (KumikoSelectionModel.CanSelectItem)
+    private KumikoSelectionModel? _pointerSelection;
+
+    /// <summary>Whether a tap on the box of data row <paramref name="row"/> does something.</summary>
+    private bool CanToggleRowBox(int row) =>
+        _pointerSelection is not { CanSelectItem: not null } model || model.IsSelectableRow(row) || model.IsRowSelected(row);
+
     /// <summary>
-    /// Raised after a tap on the check-all box of a selection column's header changed the selection. The argument is
-    /// <c>true</c> when it selected every row and <c>false</c> when it cleared the selection. The MAUI and Uno grids
-    /// use it to announce the change to a screen reader.
+    /// Raised after a tap on the check-all box of a selection column's header changed the selection. The MAUI and
+    /// Uno grids use it to announce the change to a screen reader.
     /// </summary>
-    public event EventHandler<bool>? CheckAllToggled;
+    public event EventHandler<KumikoCheckAllToggledEventArgs>? CheckAllToggled;
 
     /// <summary>
     /// A release on a selection column's header that was pressed too toggles check-all: it selects every row when not
@@ -25,12 +31,8 @@ public sealed partial class KumikoInputController
     {
         if (hit.Region != HitRegion.HeaderCell || hit.Column?.ColumnType != KumikoColumnType.Selection) return false;
 
-        if (_pressRegion == HitRegion.HeaderCell && _pressColumnIndex == hit.ColumnIndex && selection.HasCheckAll &&
-            CommitEditBeforeViewChange(dataSource, selection) && selection.ToggleCheckAll())
-        {
-            CheckAllToggled?.Invoke(this, selection.CheckAllState == true);
-            Redraw();
-        }
+        if (_pressRegion == HitRegion.HeaderCell && _pressColumnIndex == hit.ColumnIndex)
+            ActivateSelectionHeader(selection, dataSource); // KumikoInputController.HeaderFocus.cs
         e.Handled = true;
         return true;
     }
@@ -53,7 +55,7 @@ public sealed partial class KumikoInputController
         if (_pressRegion != HitRegion.Cell || _pressColumnIndex != hit.ColumnIndex || _pressRowIndex != hit.RowIndex ||
             dataSource.IsNonDataRow(hit.RowIndex) || selection.Mode == KumikoSelectionMode.None)
             return true;
-        if (!CommitEditBeforeViewChange(dataSource, selection)) return true;
+        if (!CommitEditBeforeViewChange(dataSource, selection, hit.RowIndex)) return true;
 
         selection.SetCurrentCell(hit.RowIndex, CurrentColumnForBoxClick(selection, dataSource, hit.ColumnIndex));
         selection.HandleCheckBoxToggle(hit.RowIndex, (e.Modifiers & InputModifiers.Shift) != 0);
@@ -90,7 +92,7 @@ public sealed partial class KumikoInputController
         var current = selection.CurrentCell;
         if (!current.IsValid || ColumnAt(dataSource, current.Column)?.ColumnType != KumikoColumnType.Selection)
             return false;
-        selection.HandleCheckBoxToggle(current.Row, shift);
+        selection.HandleCheckBoxToggle(current.Row, shift, KumikoSelectionChangeReason.Keyboard);
         Redraw();
         return true;
     }

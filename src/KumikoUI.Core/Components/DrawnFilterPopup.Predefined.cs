@@ -15,7 +15,7 @@ namespace KumikoUI.Core.Components;
 /// </remarks>
 public sealed partial class DrawnFilterPopup
 {
-    private const float QuickRowHeight = 24f;
+    private float QuickRowHeight => 24f * _textScale;
 
     private readonly QuickItem[] _quick = Array.Empty<QuickItem>();
     private int _quickFocus;

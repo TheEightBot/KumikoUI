@@ -36,7 +36,7 @@ public sealed class KumikoExportingCell
     public KumikoExportRowKind RowKind { get; private set; }
 
     /// <summary>The item of a <see cref="KumikoExportRowKind.Data"/> row; <see langword="null"/> for every other kind.</summary>
-    public object? Item { get; private set; }
+    public object? DataItem { get; private set; }
 
     /// <summary>
     /// The grid column of the cell, or <see langword="null"/> for a group key column
@@ -91,11 +91,11 @@ public sealed class KumikoExportingCell
 
     internal string OriginalText { get; private set; } = string.Empty;
 
-    internal void Begin(KumikoExportRowKind kind, object? item, KumikoColumn? column, int columnIndex, object? value,
+    internal void Begin(KumikoExportRowKind kind, object? dataItem, KumikoColumn? column, int columnIndex, object? value,
         string text, KumikoCellStyle? style)
     {
         RowKind = kind;
-        Item = item;
+        DataItem = dataItem;
         Column = column;
         ColumnIndex = columnIndex;
         _value = value;

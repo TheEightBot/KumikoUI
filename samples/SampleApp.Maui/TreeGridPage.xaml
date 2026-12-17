@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dg="clr-namespace:KumikoUI.Maui;assembly=KumikoUI.Maui"
+             xmlns:core="clr-namespace:KumikoUI.Core.Models;assembly=KumikoUI.Core"
+             x:Class="SampleApp.Maui.TreeGridPage"
+             Title="Tree Grid">
+
+    <!-- Tree grid: experimental, see KUMIKOEXP002 in the project file. -->
+    <Grid RowDefinitions="Auto,Auto,*" Padding="0">
+        <Label x:Name="status"
+               Text="Tree grid: folders with child collections"
+               FontSize="16"
+               FontAttributes="Bold"
+               Padding="16,12,16,4"
+               Grid.Row="0" />
+
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+        <FlexLayout Wrap="NoWrap" JustifyContent="Start" AlignSelf="Start" Padding="16,4">
+            <Button Text="Child collections" Clicked="OnFoldersClicked" Margin="4,0,0,4" />
+            <Button Text="Parent ids" Clicked="OnStaffClicked" Margin="4,0,0,4" />
+            <Button Text="Large tree" Clicked="OnLargeClicked" Margin="4,0,0,4" />
+            <Button Text="Expand all" Clicked="OnExpandAllClicked" Margin="4,0,0,4" />
+            <Button Text="Collapse all" Clicked="OnCollapseAllClicked" Margin="4,0,0,4" />
+            <Button Text="Add or move" Clicked="OnChangeClicked" Margin="4,0,0,4" />
+            <Button x:Name="live" Text="Start live updates" Clicked="OnLiveClicked" Margin="4,0,0,4" />
+        </FlexLayout>
+        </ScrollView>
+
+        <!-- Each item has a collection of children; ItemsSource holds the roots -->
+        <dg:KumikoTreeGrid x:Name="folders"
+                           Grid.Row="2"
+                           ChildrenPath="Children"
+                           ExpandToMatches="True"
+                           AllowSorting="True"
+                           AllowFiltering="True"
+                           GridDescription="Folders sample tree grid">
+            <core:KumikoColumn Header="Name" PropertyName="Name" Width="260" />
+            <core:KumikoColumn Header="Size (KB)" PropertyName="Size" ColumnType="Numeric" Format="N0" TextAlignment="Right" Width="110" />
+            <core:KumikoColumn Header="Modified" PropertyName="Modified" ColumnType="Date" Format="d" Width="130" />
+        </dg:KumikoTreeGrid>
+
+        <!-- A flat list in which each item names its parent; 0 marks a root -->
+        <dg:KumikoTreeGrid x:Name="staff"
+                           Grid.Row="2"
+                           IsVisible="False"
+                           IdPath="Id"
+                           ParentIdPath="ManagerId"
+                           RootParentId="0"
+                           IsExpandedByDefault="True"
+                           ExpandToMatches="True"
+                           AllowSorting="True"
+                           AllowFiltering="True"
+                           GridDescription="Staff sample tree grid">
+            <core:KumikoColumn Header="Name" PropertyName="Name" Width="260" />
+            <core:KumikoColumn Header="Title" PropertyName="Title" Width="180" />
+            <core:KumikoColumn Header="Office" PropertyName="Office" Width="130" />
+        </dg:KumikoTreeGrid>
+    </Grid>
+</ContentPage>

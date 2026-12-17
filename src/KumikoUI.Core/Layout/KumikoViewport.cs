@@ -1,5 +1,6 @@
 using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Layout;
 
@@ -27,6 +28,7 @@ namespace KumikoUI.Core.Layout;
 /// the two at scale 1.
 /// </para>
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public readonly struct KumikoViewport : IEquatable<KumikoViewport>
 {
     /// <summary>

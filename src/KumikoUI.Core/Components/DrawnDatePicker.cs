@@ -40,6 +40,10 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
 
     /// <summary>The first day of the month the calendar shows (for tests).</summary>
     internal DateTime DisplayMonth => _displayMonth;
+
+    /// <summary>How far the open year list is scrolled, in pixels.</summary>
+    internal float YearScrollOffset => _yearScrollOffset;
+
     private bool _isCalendarOpen;
     private bool _isMonthDropdownOpen;
     private bool _isYearDropdownOpen;
@@ -60,6 +64,7 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
     private bool _yearPressed;
     private bool _yearDragged;
     private float _yearPressY;
+    private float _yearDragFrom; // where a drag of the year list is measured from, once past the threshold
     private float _yearPressOffset;
     private int _yearPressedYear;
 
@@ -72,12 +77,14 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
     // Calendar layout constants
     private const int DaysPerWeek = 7;
     private const int MaxWeeks = 6;
-    private const float DayCellSize = 32f;
-    private const float HeaderHeight = 36f;
-    private const float NavRowHeight = 32f;
-    private const float DropdownItemHeight = 26f;
-    private const float MonthDropdownWidth = 110f;
-    private const float YearDropdownWidth = 70f;
+    private const float MaxCalendarScale = 1.5f; // the calendar still fits a phone
+    private float _textScale = 1f; // of the grid's style (#367)
+    private float DayCellSize => 32f * _textScale;
+    private float HeaderHeight => 36f * _textScale;
+    private float NavRowHeight => 32f * _textScale;
+    private float DropdownItemHeight => 26f * _textScale;
+    private float MonthDropdownWidth => 110f * _textScale;
+    private float YearDropdownWidth => 70f * _textScale;
     private const float YearDropdownMaxHeight = 200f;
     private const float YearDragThreshold = 4f;
 
@@ -228,6 +235,7 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
     public void ApplyTheme(KumikoStyle style)
     {
         IconProvider = style.IconProvider;
+        _textScale = Math.Min(style.TextScale, MaxCalendarScale);
         ApplyFont(style.CellFont);
         var bg = style.BackgroundColor;
         var txt = style.CellTextColor;
@@ -837,8 +845,10 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
         float moved = e.Y - _yearPressY;
         if (!_yearDragged && Math.Abs(moved) < YearDragThreshold) return true;
 
+        // Only the threshold is lost: the list follows the pointer from the press point moved the threshold toward it
+        if (!_yearDragged) _yearDragFrom = PanStart.Origin(_yearPressY, e.Y, YearDragThreshold);
         _yearDragged = true;
-        _yearScrollOffset = ClampYearScroll(_yearPressOffset - moved);
+        _yearScrollOffset = ClampYearScroll(_yearPressOffset - (e.Y - _yearDragFrom));
         InvalidateVisual();
         return true;
     }
@@ -1130,6 +1140,17 @@ public sealed class DrawnDatePicker : DrawnComponent, IValueEditor
         if (IsRangeMode) return false; // a range has no single date to type
         BeginTyping();
         return _box.OnKeyDown(e);
+    }
+
+    /// <summary>
+    /// Clears the date as a user's Delete key does: through typed entry, so the cell's edit commits the
+    /// blank or refuses it like any typed text. False in range mode, which has no single date to clear.
+    /// </summary>
+    internal bool ClearAsTyped()
+    {
+        if (IsRangeMode) return false;
+        if (_typing) _box.SelectAll();
+        return StartTyping(new KumikoKeyEventArgs { Key = KumikoKey.Delete });
     }
 
     /// <summary>Move the selection by <paramref name="days"/>, staying inside the allowed dates; with nothing selected, select the starting date first.</summary>

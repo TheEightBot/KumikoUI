@@ -20,7 +20,6 @@ public partial class KumikoDataGrid
     private Windows.Foundation.Rect _occludedRect = Windows.Foundation.Rect.Empty; // the keyboard's rectangle in window coordinates; empty while hidden
     private CellPosition _keyboardCheckedCell = new(-1, -1);
     private bool _keyboardCheckQueued;
-    private bool _keyboardObserved;
     private readonly Microsoft.UI.Dispatching.DispatcherQueueHandler _scrollAboveKeyboard;
 
 #if HAS_UNO
@@ -31,7 +30,7 @@ public partial class KumikoDataGrid
     private void ObserveInputPane()
     {
 #if HAS_UNO
-        if (_keyboardObserved) return;
+        if (_inputPane is not null) return;
         try
         {
 #pragma warning disable Uno0001 // Flagged on the native-renderer reference assemblies; the Skia runtime every Uno head of this library uses raises them.
@@ -40,7 +39,6 @@ public partial class KumikoDataGrid
             pane.Hiding += OnInputPaneHiding;
 #pragma warning restore Uno0001
             _inputPane = pane;
-            _keyboardObserved = true;
         }
         catch (Exception ex) when (ex is NotImplementedException or InvalidOperationException or PlatformNotSupportedException)
         {
@@ -60,7 +58,6 @@ public partial class KumikoDataGrid
         }
         _inputPane = null;
 #endif
-        _keyboardObserved = false;
         ResetKeyboardInset();
     }
 
@@ -127,7 +124,7 @@ public partial class KumikoDataGrid
     {
         _keyboardCheckQueued = false;
         if (_isUnloaded) return;
-        float obscured = _editSession.IsEditing ? GetKeyboardObscuredHeight() : 0;
+        float obscured = _editSession.IsEditing ? ToGridUnits(GetKeyboardObscuredHeight()) : 0;
         float before = _scroll.BottomInset;
         float moved = KumikoKeyboardAvoidance.ScrollEditorIntoView(
             _scroll, _dataSource, _style, _editSession, obscured, applyInset: true);

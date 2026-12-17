@@ -72,8 +72,10 @@ public partial class KumikoDataGrid
     /// Sends the current query to the <see cref="RemoteSource"/> again (a retry after a failure, or after the data
     /// changed on the server) and completes when its result is applied or it failed.
     /// </summary>
+    /// <param name="cancellationToken">Ends the wait and cancels the request (see <see cref="KumikoRemoteView.ReloadAsync"/>).</param>
     /// <returns>A task that completes when no remote request is in flight.</returns>
-    public Task ReloadRemoteAsync() => _dataSource.Remote.ReloadAsync();
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public Task ReloadRemoteAsync(CancellationToken cancellationToken = default) => _dataSource.Remote.ReloadAsync(cancellationToken);
 
     private void OnRemoteQueryFailed(object? sender, KumikoRemoteQueryFailedEventArgs e) => RemoteQueryFailed?.Invoke(this, e);
 
@@ -81,7 +83,9 @@ public partial class KumikoDataGrid
     {
         var remote = _dataSource.Remote;
         if (!Equals(GetValue(RemoteStateProperty), remote.State)) SetValue(RemoteStateProperty, remote.State);
-        if (KumikoAnnouncements.RemoteStateChanged(_dataSource.Strings, remote, _dataSource.DataRowCount, _dataSource.Culture)
+        if (remote.State == KumikoRemoteState.Idle && _dataSource.Paging.Mode == KumikoPagingMode.Server)
+            AnnouncePage(); // the page and its rows, not the row count (KumikoDataGrid.Paging.cs)
+        else if (KumikoAnnouncements.RemoteStateChanged(_dataSource.Strings, remote, _dataSource.DataRowCount, _dataSource.Culture)
             is { } message)
             Announce(message, important: remote.State != KumikoRemoteState.Loading);
         Invalidate();

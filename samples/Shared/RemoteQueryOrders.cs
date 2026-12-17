@@ -34,6 +34,9 @@ public sealed class RemoteQueryOrderService : IKumikoRemoteSource
         }
     }
 
+    /// <summary>The whole table, for pages that show it as local items next to the server's answers (#345).</summary>
+    public IReadOnlyList<RemoteOrder> Orders => _orders;
+
     /// <summary>The simulated network latency.</summary>
     public TimeSpan Latency { get; set; } = TimeSpan.FromMilliseconds(700);
 
@@ -79,7 +82,7 @@ public sealed class RemoteQueryOrderService : IKumikoRemoteSource
                 : grouped.OrderBy(g => g.Key);
             return new KumikoRemoteResult
             {
-                Groups = grouped.Select(g => new KumikoRemoteGroup(g.Key, g.Count(), Summaries(g.ToList(), request.Summaries))).ToList(),
+                Groups = grouped.Select(g => new KumikoRemoteGroup(g.Key, g.Count()) { Summaries = Summaries(g.ToList(), request.Summaries) }).ToList(),
                 TotalCount = matched.Count,
                 Summaries = Summaries(matched, request.Summaries),
             };
@@ -87,19 +90,19 @@ public sealed class RemoteQueryOrderService : IKumikoRemoteSource
 
         return new KumikoRemoteResult
         {
-            Items = Sort(matched, request.Query.Sorts).Skip(request.Skip).Take(request.Take).ToList(),
+            Items = Sort(matched, request.Query).Skip(request.Skip).Take(request.Take).ToList(),
             TotalCount = matched.Count,
             Summaries = Summaries(matched, request.Summaries),
         };
     }
 
-    private static IEnumerable<RemoteOrder> Sort(List<RemoteOrder> rows, IReadOnlyList<KumikoSortDescriptor> sorts)
+    private static IEnumerable<RemoteOrder> Sort(List<RemoteOrder> rows, KumikoQuery query)
     {
-        if (sorts.Count == 0) return rows;
+        if (query.Sorts.Count == 0) return rows;
         IOrderedEnumerable<RemoteOrder>? ordered = null;
-        foreach (var sort in sorts)
+        foreach (var sort in query.Sorts)
         {
-            Func<RemoteOrder, object?> key = o => Value(o, sort.PropertyName);
+            Func<RemoteOrder, object?> key = o => Value(o, query.GetPropertyName(sort.ColumnKey));
             bool descending = sort.Direction == KumikoSortDirection.Descending;
             ordered = ordered == null
                 ? descending ? rows.OrderByDescending(key) : rows.OrderBy(key)

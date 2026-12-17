@@ -25,6 +25,9 @@ public sealed class KumikoPointerEventArgs : EventArgs
     /// <summary>Active modifier keys.</summary>
     public InputModifiers Modifiers { get; init; }
 
+    /// <summary>Whether Ctrl or Cmd is held: the modifier that adds to the selection on this platform.</summary>
+    public bool HasCommand => (Modifiers & (InputModifiers.Control | InputModifiers.Meta)) != 0;
+
     /// <summary>
     /// Identifies the pointer (a finger, the mouse, a pen) that raised the event. While a press is in progress
     /// the controller follows only the pointer that pressed: the presses, moves and releases of a second finger

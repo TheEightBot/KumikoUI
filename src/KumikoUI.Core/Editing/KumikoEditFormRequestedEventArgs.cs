@@ -10,21 +10,21 @@ namespace KumikoUI.Core.Editing;
 public sealed class KumikoEditFormRequestedEventArgs : EventArgs
 {
     /// <summary>Initializes the event data.</summary>
-    /// <param name="rowIndex">The view row the trigger fired on.</param>
+    /// <param name="rowIndex">The view row the trigger fired on, or -1 for the new-item row.</param>
     /// <param name="columnIndex">The index of the cell's column in <see cref="KumikoSource.Columns"/>.</param>
     /// <param name="column">The cell's column.</param>
-    /// <param name="item">The row's data item.</param>
+    /// <param name="dataItem">The row's data item.</param>
     /// <param name="dataSource">The source the row belongs to.</param>
-    public KumikoEditFormRequestedEventArgs(int rowIndex, int columnIndex, KumikoColumn column, object item, KumikoSource dataSource)
+    public KumikoEditFormRequestedEventArgs(int rowIndex, int columnIndex, KumikoColumn column, object dataItem, KumikoSource dataSource)
     {
         RowIndex = rowIndex;
         ColumnIndex = columnIndex;
         Column = column ?? throw new ArgumentNullException(nameof(column));
-        Item = item ?? throw new ArgumentNullException(nameof(item));
+        DataItem = dataItem ?? throw new ArgumentNullException(nameof(dataItem));
         DataSource = dataSource ?? throw new ArgumentNullException(nameof(dataSource));
     }
 
-    /// <summary>The view row the trigger fired on.</summary>
+    /// <summary>The view row the trigger fired on, or -1 for the new-item row (<see cref="IsNewItem"/>).</summary>
     public int RowIndex { get; }
 
     /// <summary>The index of the cell's column in <see cref="KumikoSource.Columns"/>.</summary>
@@ -34,7 +34,13 @@ public sealed class KumikoEditFormRequestedEventArgs : EventArgs
     public KumikoColumn Column { get; }
 
     /// <summary>The row's data item, the one the form edits.</summary>
-    public object Item { get; }
+    public object DataItem { get; }
+
+    /// <summary>
+    /// Whether <see cref="DataItem"/> is a new record from the new-item row (<see cref="KumikoSource.NewRowPosition"/>): create
+    /// the form with <c>isNewItem</c>, which adds it when it saves.
+    /// </summary>
+    public bool IsNewItem { get; init; }
 
     /// <summary>The source the row belongs to.</summary>
     public KumikoSource DataSource { get; }

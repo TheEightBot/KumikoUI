@@ -72,8 +72,11 @@ public sealed class KumikoRemoteResult
 /// </summary>
 /// <param name="Key">The group key: the value of the level's property; null is the group of rows without a value.</param>
 /// <param name="ItemCount">The number of rows in the group, at every nested level.</param>
-/// <param name="Summaries">
-/// The group's summaries (its group summary rows and its caption), keyed by <see cref="KumikoRemoteResult.SummaryKey(string, SummaryType)"/>;
-/// null when the source does not compute them.
-/// </param>
-public sealed record KumikoRemoteGroup(object? Key, int ItemCount, IReadOnlyDictionary<string, object?>? Summaries = null);
+public sealed record KumikoRemoteGroup(object? Key, int ItemCount)
+{
+    /// <summary>
+    /// The group's summaries (its group summary rows and its caption), keyed by
+    /// <see cref="KumikoRemoteResult.SummaryKey(string, SummaryType)"/>; null (the default) when the source does not compute them.
+    /// </summary>
+    public IReadOnlyDictionary<string, object?>? Summaries { get; init; }
+}

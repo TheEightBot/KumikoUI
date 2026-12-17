@@ -110,7 +110,7 @@ internal static class InteractionGeometry
     /// </summary>
     public static bool IsOnDrawnMenuButton(float x, float columnLeft, KumikoColumn column, KumikoStyle style, bool filterShown)
     {
-        if (column.ColumnType == KumikoColumnType.Selection) return false; // its header is the check-all box
+        if (column.IsChrome) return false; // its header is the check-all box, or empty
         float left = columnLeft + MenuButtonOffset(column, style, filterShown);
         return x >= left && x <= left + MenuButtonSize;
     }
@@ -123,7 +123,7 @@ internal static class InteractionGeometry
     public static bool IsOnMenuButton(float x, float columnLeft, KumikoColumn column, KumikoStyle style, bool filterShown,
         KumikoPointerDeviceType device, float gripHalfWidth)
     {
-        if (column.ColumnType == KumikoColumnType.Selection) return false; // its header is the check-all box
+        if (column.IsChrome) return false; // its header is the check-all box, or empty
         float slop = device == KumikoPointerDeviceType.Touch ? FilterIconTouchSlop : FilterIconMouseSlop;
         float buttonLeft = columnLeft + MenuButtonOffset(column, style, filterShown);
         float left = Math.Max(columnLeft, buttonLeft - slop);
@@ -152,7 +152,15 @@ internal static class InteractionGeometry
     /// </summary>
     public static bool IsOnGroupChevron(float x, int level, KumikoStyle style, float handleOffset, KumikoPointerDeviceType device)
     {
-        float chevronX = GroupChevronX(level, style, handleOffset);
+        return IsOnChevron(x, GroupChevronX(level, style, handleOffset), style, device);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="x"/> is on the chevron whose glyph starts at <paramref name="chevronX"/>, with the margins
+    /// for the device: the same for a group header and for a node of a tree.
+    /// </summary>
+    public static bool IsOnChevron(float x, float chevronX, KumikoStyle style, KumikoPointerDeviceType device)
+    {
         float slop = device == KumikoPointerDeviceType.Touch ? 2 * style.CellPadding : style.CellPadding;
         return x >= chevronX - 4f - (device == KumikoPointerDeviceType.Touch ? style.CellPadding : 0f)
             && x <= chevronX + style.GroupChevronSize + slop;

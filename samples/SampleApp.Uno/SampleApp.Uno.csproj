@@ -30,6 +30,14 @@
       self-contained; PRI257: default language not in included resources. Suppress template noise.
     -->
     <NoWarn>$(NoWarn);NU1507;NETSDK1201;PRI257</NoWarn>
+    <!-- The Tree Grid page uses KumikoTreeGrid, which is experimental (docs/VERSIONING.md); KUMIKOEXP001 is for the binding
+         code Uno generates for its HierarchyBinding. No other page needs these. -->
+    <NoWarn>$(NoWarn);KUMIKOEXP001;KUMIKOEXP002</NoWarn>
+
+    <!-- The app's end of the device tests (DeviceTests/, eng/device-tests). Only the test scripts set this. -->
+    <DefineConstants Condition="'$(KumikoDeviceTests)' == 'true'">$(DefineConstants);KUMIKO_DEVICE_TESTS</DefineConstants>
+    <!-- [JSExport], the way in from the browser, generates unsafe code -->
+    <AllowUnsafeBlocks Condition="'$(KumikoDeviceTests)' == 'true'">true</AllowUnsafeBlocks>
 
     <!-- This is a sample app, not a NuGet package. -->
     <IsPackable>false</IsPackable>
@@ -151,6 +159,7 @@
     <Compile Include="../Shared/ShowcaseData.cs" Link="Shared/ShowcaseData.cs" />
     <Compile Include="../Shared/RemoteOrders.cs" Link="Shared/RemoteOrders.cs" />
     <Compile Include="../Shared/RemoteQueryOrders.cs" Link="Shared/RemoteQueryOrders.cs" />
+    <Compile Include="../Shared/VirtualOrders.cs" Link="Shared/VirtualOrders.cs" />
     <Compile Include="../Shared/LookupData.cs" Link="Shared/LookupData.cs" />
     <Compile Include="../Shared/BackgroundFeed.cs" Link="Shared/BackgroundFeed.cs" />
     <Compile Include="../Shared/AutoColumnsData.cs" Link="Shared/AutoColumnsData.cs" />
@@ -160,6 +169,10 @@
     <Compile Include="../Shared/FilterPopupDemo.cs" Link="Shared/FilterPopupDemo.cs" />
     <Compile Include="../Shared/DataTableData.cs" Link="Shared/DataTableData.cs" />
     <Compile Include="../Shared/TenureYearsComputer.cs" Link="Shared/TenureYearsComputer.cs" />
+    <Compile Include="../Shared/QuarterlySalesData.cs" Link="Shared/QuarterlySalesData.cs" />
+    <Compile Include="../Shared/TreeGridData.cs" Link="Shared/TreeGridData.cs" />
+    <Compile Include="../Shared/FavoritesData.cs" Link="Shared/FavoritesData.cs" />
+    <Compile Include="../Shared/RowDetailsData.cs" Link="Shared/RowDetailsData.cs" />
   </ItemGroup>
 
   <!--

@@ -1,3 +1,4 @@
+using KumikoUI.Core.Models;
 using KumikoUI.Core.Rendering;
 
 namespace KumikoUI.Maui;
@@ -27,25 +28,32 @@ public partial class KumikoDataGrid : IKumikoControlHostOwner
     // The frame-time overlay must stay current, so a blink redraws everything
     bool IKumikoControlHostOwner.CaretRedrawsWholeFrame => _renderer.ShowFrameStats;
 
-    // A long press starts a row drag on touch; the release that follows drops it rather than canceling the press
-    bool IKumikoControlHostOwner.IsDragging => _inputController.DragRowIndex >= 0 || _inputController.DragColumnIndex >= 0;
+    // A long press starts a row drag on touch, or holds a header or a cell; the release that follows drops the row or asks
+    // for the menu rather than canceling the press
+    bool IKumikoControlHostOwner.IsDragging => _inputController.DragRowIndex >= 0 ||
+        _inputController.DragColumnIndex >= 0 || _inputController.DragChip != null ||
+        _inputController.FrozenDividerDrag != ColumnFreezeMode.None || _inputController.HoldsLongPress;
 
     bool IKumikoControlHostOwner.TryGetCaretArea(out KumikoRect area) => TryGetCaretArea(out area);
 
-    // On desktop platforms a press takes keyboard focus, so arrow keys and Tab reach the grid. On mobile it does not:
-    // focusing would show the software keyboard while scrolling; an edit takes focus instead (OnEditSessionCellBeginEdit).
+    // On desktop platforms a press takes keyboard focus, so arrow keys and Tab reach the grid. On Android and iOS a hardware
+    // keyboard gets there too, but the software keyboard comes only with an edit (OnEditSessionCellBeginEdit).
     void IKumikoControlHostOwner.OnPointerPressed(float x, float y)
     {
 #if WINDOWS || MACCATALYST
         FocusKeyboardInput();
 #elif ANDROID
         FocusAndroidTextInputForKeys(x, y); // focus for a hardware keyboard; no soft keyboard
+#elif IOS
+        BeginKeyboardTap(x, y); // KumikoDataGrid.Keyboard.Apple.cs
 #endif
     }
 
-    void IKumikoControlHostOwner.OnPointerReleased()
+    void IKumikoControlHostOwner.OnPointerReleased(float x, float y)
     {
-#if ANDROID
+#if IOS
+        EndKeyboardTap(x, y);
+#elif ANDROID
         ReshowAndroidSoftInput(); // a tap during an edit brings back a dismissed soft keyboard
 #endif
     }

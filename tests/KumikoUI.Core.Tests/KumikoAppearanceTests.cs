@@ -85,4 +85,60 @@ public class KumikoAppearanceTests
         a.ThemeAssigned(Light);
         Assert.Equal(Light, a.Resolve(Light, Dark));
     }
+
+    // ── Values set without a reported change (Uno) ──
+
+    [Fact]
+    public void AnUnreportedTheme_IsAnAssignment()
+    {
+        var a = new KumikoAppearance();
+        a.SystemThemeChanged(KumikoThemeMode.Dark);
+
+        Assert.Equal(KumikoThemeMode.Light, a.UnreportedValuesFound(true, KumikoThemeMode.Light, null, KumikoThemeMode.Dark));
+
+        Assert.False(a.ShouldFollowSystem);
+        Assert.Null(a.SystemThemeChanged(KumikoThemeMode.Dark));
+    }
+
+    [Fact]
+    public void AnUnreportedTheme_DoesNotReplaceAnAssignedStyleOrTheme()
+    {
+        var styled = new KumikoAppearance();
+        styled.StyleAssigned();
+        Assert.Null(styled.UnreportedValuesFound(true, KumikoThemeMode.Light, null, KumikoThemeMode.Dark));
+        Assert.Null(styled.AppliedTheme);
+
+        var themed = new KumikoAppearance();
+        themed.ThemeAssigned(KumikoThemeMode.Dark);
+        Assert.Null(themed.UnreportedValuesFound(true, KumikoThemeMode.Dark, null, KumikoThemeMode.Light));
+        Assert.Equal(KumikoThemeMode.Dark, themed.AppliedTheme);
+    }
+
+    [Fact]
+    public void AnUnreportedFollowSetting_WinsOverATheme()
+    {
+        var a = new KumikoAppearance();
+        a.ThemeAssigned(KumikoThemeMode.HighContrast);
+
+        Assert.Equal(KumikoThemeMode.Dark, a.UnreportedValuesFound(true, KumikoThemeMode.HighContrast, true, KumikoThemeMode.Dark));
+        Assert.True(a.ShouldFollowSystem);
+    }
+
+    [Fact]
+    public void AReportedFollowSetting_IsKept()
+    {
+        var a = new KumikoAppearance();
+        a.FollowAssigned(false, KumikoThemeMode.Light, KumikoThemeMode.Dark);
+
+        Assert.Null(a.UnreportedValuesFound(false, KumikoThemeMode.Light, true, KumikoThemeMode.Dark));
+        Assert.False(a.ShouldFollowSystem);
+    }
+
+    [Fact]
+    public void NothingUnreported_LeavesTheGridFollowing()
+    {
+        var a = new KumikoAppearance();
+        Assert.Null(a.UnreportedValuesFound(false, KumikoThemeMode.Light, null, KumikoThemeMode.Dark));
+        Assert.True(a.ShouldFollowSystem);
+    }
 }

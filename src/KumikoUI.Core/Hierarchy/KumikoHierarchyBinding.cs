@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using KumikoUI.Core.Data;
 
@@ -19,6 +20,7 @@ namespace KumikoUI.Core.Hierarchy;
 /// under Native AOT and full trimming without reflection.
 /// </para>
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public abstract class KumikoHierarchyBinding
 {
     private protected KumikoHierarchyBinding()
@@ -33,6 +35,12 @@ public abstract class KumikoHierarchyBinding
     /// (by reference) for a child-collection binding, the item's id for a parent-id binding.
     /// </summary>
     internal abstract object GetKey(object item);
+
+    /// <summary>
+    /// The property paths the binding reads (empty for delegates): a change of one of them can move an item, which a
+    /// hosted source has to follow.
+    /// </summary>
+    internal IReadOnlyList<string> ReadPaths { get; init; } = Array.Empty<string>();
 
     /// <summary>Compares the keys returned by <see cref="GetKey"/>.</summary>
     internal abstract IEqualityComparer<object> KeyComparer { get; }
@@ -68,7 +76,10 @@ public abstract class KumikoHierarchyBinding
             KumikoAccessorRegistry.GetPath(item.GetType(), propertyName).GetValue(item) is IEnumerable children
             and not string
                 ? children
-                : null);
+                : null)
+        {
+            ReadPaths = [propertyName],
+        };
     }
 
     /// <summary>
@@ -136,10 +147,13 @@ public abstract class KumikoHierarchyBinding
     {
         ArgumentException.ThrowIfNullOrEmpty(idPropertyName);
         ArgumentException.ThrowIfNullOrEmpty(parentIdPropertyName);
-        return FromParentId(
+        return new ParentIdBinding(
             item => KumikoAccessorRegistry.GetPath(item.GetType(), idPropertyName).GetValue(item),
             item => KumikoAccessorRegistry.GetPath(item.GetType(), parentIdPropertyName).GetValue(item),
-            idComparer);
+            idComparer ?? EqualityComparer<object>.Default)
+        {
+            ReadPaths = [idPropertyName, parentIdPropertyName],
+        };
     }
 }
 

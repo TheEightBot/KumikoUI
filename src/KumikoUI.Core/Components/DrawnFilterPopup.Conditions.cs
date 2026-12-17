@@ -17,11 +17,11 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
     /// <summary>A place the keyboard can be in the popup; Tab and Shift+Tab move through those the page shows.</summary>
     internal enum FocusStop { ModeSwitch, Quick, Search, Operator1, Value1, Combination, Operator2, Value2, Ok, Cancel, Clear }
 
-    private const float ModeSwitchHeight = 26f;
-    private const float ConditionRowHeight = 28f;
-    private const float CombinationRowHeight = 24f;
-    private const float MessageHeight = 16f;
-    private const float ConditionsBodyHeight =
+    private float ModeSwitchHeight => 26f * _textScale;
+    private float ConditionRowHeight => 28f * _textScale;
+    private float CombinationRowHeight => 24f * _textScale;
+    private float MessageHeight => 16f * _textScale;
+    private float ConditionsBodyHeight =>
         ConditionRowHeight + 4 + ConditionRowHeight + 6 + CombinationRowHeight + 6 + ConditionRowHeight + 4 + ConditionRowHeight + MessageHeight;
 
     private readonly FilterConditionKind _kind;
@@ -256,7 +256,7 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
         if (_stop != FocusStop.ModeSwitch)
             _stop = mode == KumikoFilterPopupMode.Values ? FocusStop.Search : FocusStop.Operator1;
         ApplyFocus();
-        Bounds = new KumikoRect(Bounds.X, Bounds.Y, PopupWidth, ComputePopupHeight());
+        Resize();
         if (announce) Announce(mode == KumikoFilterPopupMode.Values ? Strings.FilterValuesTab : Strings.FilterConditionsTab);
         InvalidateVisual();
     }
@@ -367,7 +367,7 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
 
     // ── Layout ───────────────────────────────────────────────────
 
-    private static ConditionsLayout LayoutConditions(float x, float y, float width)
+    private ConditionsLayout LayoutConditions(float x, float y, float width)
     {
         var op1 = new KumikoRect(x, y, width, ConditionRowHeight);
         y += ConditionRowHeight + 4;
@@ -543,6 +543,7 @@ public sealed partial class DrawnFilterPopup : INestedPopupHost
         {
             _operators[row].ApplyTheme(style);
             _operators[row].ApplyFont(SmallFont);
+            _operators[row].ItemHeight = 24f * _textScale;
             _dates[row].ApplyTheme(style);
             _dates[row].ApplyFont(SmallFont);
             _texts[row].SelectionHighlightColor = style.AccentColor.WithAlpha(80);

@@ -62,7 +62,7 @@ public sealed partial class KumikoInputController
         };
         if (!onRow) return;
 
-        OpenRowMenu(args.RowIndex, args.Column, args.ColumnIndex, region, new KumikoPoint(args.X, args.Y),
+        OpenRowMenu(args.RowIndex, args.Column, args.ColumnIndex, region, ToGridPoint(args.X, args.Y),
             args.DeviceType, highlightFirst: false, scroll, selection, style, dataSource);
     }
 
@@ -85,7 +85,7 @@ public sealed partial class KumikoInputController
         var column = columnIndex >= 0 && columnIndex < columns.Count ? columns[columnIndex] : null;
 
         // As a click would: the menu acts on the selection, so the current row is selected when it is not
-        if (!group && !selection.IsRowSelected(row)) selection.HandleRowSelection(row, shift: false, control: false);
+        if (!group) selection.SelectForContextMenu(row, columnIndex, KumikoSelectionChangeReason.Keyboard);
         EnsureCurrentCellVisible(scroll, selection, style, columns, dataSource);
         OpenRowMenu(row, column, column == null ? -1 : columnIndex,
             group ? HitRegion.GroupHeaderRow : HitRegion.Cell, point: null, KumikoPointerDeviceType.Mouse,
@@ -144,8 +144,9 @@ public sealed partial class KumikoInputController
             }
             else
             {
-                float groupPanelOffset = dataSource.IsGroupingActive ? style.GroupPanelHeight : 0;
-                float topSummaryHeight = dataSource.TopSummaryCount * style.SummaryRowHeight;
+                var bands = KumikoGridGeometry.Compute(style, dataSource);
+                float groupPanelOffset = bands.GroupPanelHeight;
+                float topSummaryHeight = bands.TopBandsHeight;
                 var cell = GetCellScreenBounds(row, Math.Max(columnIndex, 0), scroll, style, dataSource.Columns,
                     groupPanelOffset, topSummaryHeight, dataSource);
                 anchor = new KumikoRect(cell.X, cell.Y + cell.Height, cell.Width, 0);
@@ -154,6 +155,7 @@ public sealed partial class KumikoInputController
             return anchor;
         }
 
+        menu.AccessibleName = dataSource.Strings.RowMenuName;
         _popupManager.Show(menu, Anchor, PopupPlacement.Below);
         if (highlightFirst) menu.HighlightFirst();
 
@@ -195,7 +197,7 @@ public sealed partial class KumikoInputController
         else
         {
             int selectedCount = selection.SelectedRows.Count(r => IsDataRow(dataSource, r));
-            bool canCopy = selectedCount > 0 && (Clipboard != null || ClipboardCopyRequested != null);
+            bool canCopy = (selection.SelectsCells ? !selection.CellSelection.IsEmpty : selectedCount > 0) && (Clipboard != null || ClipboardCopyRequested != null);
             items.Add(new DrawnMenuItem(KumikoRowMenuItems.Copy, strings.RowMenuCopy,
                 () => CopyFromRowMenu(withHeaders: false, selection, dataSource))
             {
@@ -207,7 +209,19 @@ public sealed partial class KumikoInputController
                 IsEnabled = canCopy,
             });
 
-            bool canEdit = column != null && columnIndex >= 0 && CanEditFromRowMenu(column);
+            if (CanClearByKey(selection)) // the items say what the keys do (#387)
+            {
+                items.Add(new DrawnMenuItem(KumikoRowMenuItems.Cut, strings.RowMenuCut,
+                    () => CutSelection(scroll, selection, style, dataSource))
+                {
+                    IsEnabled = canCopy,
+                });
+                items.Add(new DrawnMenuItem(KumikoRowMenuItems.Clear, strings.RowMenuClear,
+                    () => ClearSelectedCells(scroll, selection, style, dataSource)));
+            }
+
+            bool canEdit = column != null && columnIndex >= 0 && CanEditFromRowMenu(column) &&
+                !_editSession!.IsLockedByResolver(dataSource, row, column); // #358
             bool canDelete = AllowDeleting && !GridReadOnly;
             if (canEdit || canDelete) AddSeparator(items);
 
@@ -217,7 +231,7 @@ public sealed partial class KumikoInputController
                 {
                     // The grid may have changed while the menu was open: edit only the cell the menu was asked on
                     if (!IsDataRow(dataSource, row) || !ReferenceEquals(dataSource.GetItem(row), dataItem)) return;
-                    if (!CommitEditBeforeViewChange(dataSource, selection)) return;
+                    if (!CommitEditBeforeViewChange(dataSource, selection, row)) return;
                     selection.CurrentCell = new CellPosition(row, columnIndex);
                     TryBeginEdit(selection, dataSource, scroll, style, null);
                     Redraw();
@@ -295,6 +309,14 @@ public sealed partial class KumikoInputController
     /// <summary>Copies the selection, with or without the header row, and announces how many rows went.</summary>
     private void CopyFromRowMenu(bool withHeaders, KumikoSelectionModel selection, KumikoSource dataSource)
     {
+        if (selection.SelectsCells)
+        {
+            long cells = CellBlock.ToCopy(selection)?.CellCount ?? 0;
+            if (CopyRows(selection, dataSource, withHeaders))
+                Announce(KumikoAnnouncements.CellsCopied(dataSource.Strings, cells, dataSource.Culture));
+            return;
+        }
+
         int rows = selection.SelectedRows.Count(r => IsDataRow(dataSource, r));
         if (CopyRows(selection, dataSource, withHeaders))
             Announce(KumikoAnnouncements.RowsCopied(dataSource.Strings, rows, dataSource.Culture));
@@ -302,8 +324,8 @@ public sealed partial class KumikoInputController
 
     /// <summary>Whether the row menu offers Edit for a cell of <paramref name="column"/>: an editor can open on it.</summary>
     private bool CanEditFromRowMenu(KumikoColumn column) =>
-        _editSession is { IsReadOnly: false } && !column.IsReadOnly && column.IsVisible &&
-        column.ColumnType is not (KumikoColumnType.Selection or KumikoColumnType.ProgressBar) &&
+        _editSession is { IsReadOnly: false } && !column.IsReadOnly && column.IsShown &&
+        !column.IsChrome && column.ColumnType != KumikoColumnType.ProgressBar &&
         GetInteractiveRenderer(column) == null &&
         GetEffectiveEditTriggers(column) != EditTrigger.None;
 

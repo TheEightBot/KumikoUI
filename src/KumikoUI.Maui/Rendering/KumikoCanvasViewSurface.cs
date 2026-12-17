@@ -15,7 +15,13 @@ namespace KumikoUI.Maui.Rendering;
 /// </remarks>
 internal sealed class KumikoCanvasViewSurface : KumikoSurface
 {
-    private readonly SKCanvasView _view = new() { EnableTouchEvents = true, IgnorePixelScaling = false };
+    private readonly SKCanvasView _view =
+#if WINDOWS
+        new Accessibility.KumikoCanvasView // its handler's canvas shows the cells to UI Automation (#456)
+#else
+        new SKCanvasView
+#endif
+        { EnableTouchEvents = true, IgnorePixelScaling = false };
     private KumikoSurfacePainter? _painter;
     private bool _attached;
 

@@ -16,8 +16,8 @@ public partial class KumikoSource
     private bool[] _defaultColumnVisibility = Array.Empty<bool>();
 
     /// <summary>
-    /// Raised when a column was shown or hidden (<see cref="KumikoColumn.IsVisible"/>, <see cref="SetColumnVisible"/>),
-    /// moved to another pane (<see cref="KumikoColumn.FreezeMode"/>) or moved in <see cref="Columns"/>
+    /// Raised when a column was shown or hidden (<see cref="KumikoColumn.IsVisible"/>, <see cref="SetColumnVisible"/>,
+    /// or grouping by it with <see cref="ShowGroupedColumns"/> off), moved to another pane (<see cref="KumikoColumn.FreezeMode"/>) or moved in <see cref="Columns"/>
     /// (<see cref="ReorderColumn"/>, a header drag, the column chooser), and once by <see cref="ResetColumnLayout"/>.
     /// Not raised for a width or sort change, nor by <see cref="SetColumns"/>. Inside
     /// <see cref="BeginUpdate"/> and <see cref="EndUpdate"/> the changes are raised once, at the end of the batch: as
@@ -39,12 +39,12 @@ public partial class KumikoSource
     /// </summary>
     internal int ColumnsVersion { get; private set; }
 
-    /// <summary>The number of columns whose <see cref="KumikoColumn.IsVisible"/> is true.</summary>
+    /// <summary>The number of columns the grid shows (<see cref="KumikoColumn.IsShown"/>).</summary>
     public int VisibleColumnCount => DisplayColumns.Count;
 
     /// <summary>
     /// Shows or hides <paramref name="column"/>, as the column chooser does. Hiding is refused when the column's
-    /// <see cref="KumikoColumn.AllowHide"/> is false, and for the last visible column (a selection column does not
+    /// <see cref="KumikoColumn.AllowHiding"/> is false, and for the last visible column (a selection column does not
     /// count, so the grid always keeps a data column). A change raises <see cref="ColumnsChanged"/> and repaints, as
     /// setting <see cref="KumikoColumn.IsVisible"/> does; a current cell on a hidden column moves to the nearest
     /// visible column.
@@ -68,18 +68,18 @@ public partial class KumikoSource
 
     /// <summary>
     /// Whether <paramref name="column"/> may be hidden by the user: it is visible, its
-    /// <see cref="KumikoColumn.AllowHide"/> is true, and another visible column that is not a selection column remains.
+    /// <see cref="KumikoColumn.AllowHiding"/> is true, and another visible column that is not a selection column remains.
     /// </summary>
     internal bool CanHideColumn(KumikoColumn column) =>
-        column.IsVisible && column.AllowHide && HasOtherVisibleDataColumn(column);
+        column.IsVisible && column.AllowHiding && HasOtherVisibleDataColumn(column);
 
-    /// <summary>Whether a visible column other than <paramref name="column"/>, and not a selection column, remains.</summary>
+    /// <summary>Whether a visible column other than <paramref name="column"/>, and not a selection or row details column, remains.</summary>
     internal bool HasOtherVisibleDataColumn(KumikoColumn column)
     {
         for (int i = 0; i < _columns.Count; i++)
         {
             var other = _columns[i];
-            if (!ReferenceEquals(other, column) && other.IsVisible && other.ColumnType != KumikoColumnType.Selection)
+            if (!ReferenceEquals(other, column) && other.IsShown && !other.IsChrome)
                 return true;
         }
         return false;
@@ -182,7 +182,7 @@ public partial class KumikoSource
                     continue;
                 }
                 var column = _columns[i];
-                if (!column.IsVisible || PaneOf(column) != pass) continue;
+                if (!column.IsShown || PaneOf(column) != pass) continue;
                 if (passed) return i;
                 before = i;
             }
@@ -196,6 +196,11 @@ public partial class KumikoSource
     private void OnColumnLayoutPropertyChanged(KumikoColumn column, string? propertyName)
     {
         ColumnsVersion++;
+        if (propertyName == nameof(KumikoColumn.PropertyName) && !_showGroupedColumns) // it may be a grouping key now (#382)
+        {
+            MarkGroupedColumns();
+            ReportGroupedColumns();
+        }
         if (propertyName == nameof(KumikoColumn.Width)) ColumnWidthChanged?.Invoke(this, EventArgs.Empty);
         if (propertyName == nameof(KumikoColumn.IsVisible))
             RaiseColumnsChanged(new KumikoColumnsChangedEventArgs(KumikoColumnsChangeKind.Visibility, column));

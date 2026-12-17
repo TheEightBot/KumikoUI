@@ -71,6 +71,7 @@ public sealed partial class KumikoSource
                 return;
 
             default:
+                if (e.ListChangedType == ListChangedType.Reset) ItemsForgotten?.Invoke(); // (#363)
                 OnSourceCollectionChanged(list, s_bindingListReset);
                 return;
         }
@@ -114,9 +115,9 @@ public sealed partial class KumikoSource
     private bool ViewReadsItemValues()
     {
         if (_filterPredicate != null || _groupDescriptions.Count > 0 || _tableSummaryRows.Count > 0 ||
-            _groupSummaryRows.Count > 0 || _captionSummary != null)
+            _groupSummaryRows.Count > 0 || _captionSummary != null || _pinnedItemSelector != null)
             return true;
-        if (_searchFiltersRows && _searchText.Length > 0) return true;
+        if (SearchHidesLocalRows) return true;
         foreach (var col in _columns)
         {
             if (col.SortDirection != KumikoSortDirection.None || col.ActiveFilter is { IsActive: true })

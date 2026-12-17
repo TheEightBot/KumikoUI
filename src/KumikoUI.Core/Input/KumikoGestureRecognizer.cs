@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace KumikoUI.Core.Input;
 
 /// <summary>
@@ -12,6 +14,7 @@ namespace KumikoUI.Core.Input;
 /// The grid does not use it: its single-pointer behavior is unchanged. A pointer beyond the second is tracked but does
 /// not take part in the gesture. Hover moves are ignored.
 /// </remarks>
+[Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
 public sealed class KumikoGestureRecognizer
 {
     private const int MaxPointers = 10;
@@ -76,7 +79,9 @@ public sealed class KumikoGestureRecognizer
             case InputAction.Pressed: return Press(e);
             case InputAction.Moved: return Move(e);
             case InputAction.Released: return Release(e);
-            case InputAction.Cancelled: return Cancel(e.TimestampMs);
+            // A cancel ends the gesture for every pointer; one for a pointer that is not down (a host reports the
+            // capture a release gave up) must not stop the fling that release started
+            case InputAction.Cancelled: return IndexOf(e.PointerId) >= 0 && Cancel(e.TimestampMs);
             case InputAction.Scroll: return Wheel(e);
             default: return false;
         }
@@ -167,6 +172,9 @@ public sealed class KumikoGestureRecognizer
             _lastFocalX = e.X;
             _lastFocalY = e.Y;
             Raise(KumikoGestureKind.PanStarted, e.X, e.Y, 0, 0, 1f, e.TimestampMs);
+            // Only the slop is lost, however far past it the first move is; the catch-up is no sample of the speed
+            float kept = 1f - PanSlop / MathF.Sqrt(mx * mx + my * my);
+            if (kept > 0 && _panning) Raise(KumikoGestureKind.Pan, e.X, e.Y, mx * kept, my * kept, 1f, e.TimestampMs);
             return true;
         }
 

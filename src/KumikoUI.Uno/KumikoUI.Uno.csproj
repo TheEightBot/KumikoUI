@@ -136,6 +136,11 @@
     <Compile Include="../Shared/Printing/*.cs" LinkBase="Printing" />
   </ItemGroup>
 
+  <!-- The automation peers of the accessibility tree (#456), shared with the Windows head of KumikoUI.Maui. -->
+  <ItemGroup>
+    <Compile Include="../Shared/Accessibility/WinUI/*.cs" LinkBase="Accessibility" />
+  </ItemGroup>
+
   <ItemGroup>
     <!--
       Platform-free host pieces every host compiles once from the same source (#450): the frame scheduler, caret

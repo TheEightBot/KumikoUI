@@ -1,0 +1,44 @@
+<Page x:Class="SampleApp.Uno.QuarterlySalesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:kumiko="using:KumikoUI.Uno"
+      xmlns:core="using:KumikoUI.Core.Models"
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <!-- Stacked column headers (← SampleApp.Maui QuarterlySalesPage). -->
+    <Grid Padding="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Quarterly sales: columns under two levels of bands. Drag a band to move it, or its right edge to resize its columns."
+                   FontSize="16"
+                   FontWeight="Bold"
+                   TextWrapping="Wrap"
+                   Padding="16,12,16,4"
+                   Grid.Row="0" />
+
+        <kumiko:KumikoDataGrid x:Name="kumiko"
+                               Grid.Row="1"
+                               GridDescription="Quarterly sales sample grid">
+            <kumiko:KumikoDataGrid.ColumnBands>
+                <core:KumikoColumnBand Key="sales" Header="Sales" />
+                <core:KumikoColumnBand Key="q1" Header="First quarter" ParentKey="sales" />
+                <core:KumikoColumnBand Key="q2" Header="Second quarter" ParentKey="sales" />
+            </kumiko:KumikoDataGrid.ColumnBands>
+            
+            <kumiko:KumikoDataGrid.Columns>
+                <!-- No band: its header reaches up over both band rows -->
+                <core:KumikoColumn Header="Product" PropertyName="Product" Width="140" IsFrozen="True" />
+                <core:KumikoColumn Header="Region" PropertyName="Region" Width="100" />
+                <core:KumikoColumn Header="Online" PropertyName="Q1Online" ColumnType="Numeric" Format="N0" Width="120" BandKey="q1" />
+                <core:KumikoColumn Header="Stores" PropertyName="Q1Stores" ColumnType="Numeric" Format="N0" Width="120" BandKey="q1" />
+                <core:KumikoColumn Header="Online" PropertyName="Q2Online" ColumnType="Numeric" Format="N0" Width="120" BandKey="q2" />
+                <core:KumikoColumn Header="Stores" PropertyName="Q2Stores" ColumnType="Numeric" Format="N0" Width="120" BandKey="q2" />
+                <!-- In Sales, but in no quarter: one band row above it -->
+                <core:KumikoColumn Header="Total" PropertyName="Total" ColumnType="Numeric" Format="N0" Width="120" IsReadOnly="True" BandKey="sales" />
+            </kumiko:KumikoDataGrid.Columns>
+        </kumiko:KumikoDataGrid>
+    </Grid>
+</Page>

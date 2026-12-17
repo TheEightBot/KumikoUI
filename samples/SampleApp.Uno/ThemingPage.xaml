@@ -33,6 +33,11 @@
                 <Button Content="Ocean Blue" Click="OnOceanBlueClicked" />
                 <Button Content="Forest Green" Click="OnForestGreenClicked" />
                 <Button Content="Sunset" Click="OnSunsetClicked" />
+                <!-- The system's theme, contrast and text size -->
+                <Button Content="Follow System" Click="OnFollowSystemClicked" />
+                <Button Content="Smaller Text" Click="OnSmallerTextClicked" />
+                <Button Content="Larger Text" Click="OnLargerTextClicked" />
+                <TextBlock x:Name="systemStatus" VerticalAlignment="Center" />
             </StackPanel>
         </ScrollViewer>
 

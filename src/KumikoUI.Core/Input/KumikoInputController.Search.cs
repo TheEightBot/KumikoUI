@@ -138,6 +138,7 @@ public sealed partial class KumikoInputController
 
         EnsurePopupRedrawWired();
         var panel = new DrawnSearchPanel(dataSource, () => selection.CurrentCell);
+        panel.MaxTextScale = PopupLayout.MaxScale(panel.Bounds, scroll.ViewportWidth - 16, scroll.ViewportHeight);
         panel.ApplyTheme(style);
         panel.Text = dataSource.SearchText;
 
@@ -169,9 +170,12 @@ public sealed partial class KumikoInputController
         KumikoRect Anchor()
         {
             _popupManager.Viewport = new KumikoRect(0, 0, scroll.ViewportWidth, scroll.ViewportHeight);
-            float top = (dataSource.IsGroupingActive ? style.GroupPanelHeight : 0) + style.HeaderHeight + 6;
-            float x = Math.Max(4, scroll.ViewportWidth - DrawnSearchPanel.PanelWidth - 12);
-            return new KumikoRect(x, top, DrawnSearchPanel.PanelWidth, 0);
+            panel.PopupViewport = _popupManager.Viewport; // it widens for its texts as far as they fit
+            float top = Layout.KumikoGridGeometry.Compute(style, dataSource).ViewportHeaderBottom + 6;
+            float x = Math.Max(4, scroll.ViewportWidth - panel.PanelWidth - 12);
+            if (panel.Bounds.Width != panel.PanelWidth)
+                panel.Bounds = new KumikoRect(x, top, panel.PanelWidth, panel.PanelHeight);
+            return new KumikoRect(x, top, panel.PanelWidth, 0);
         }
 
         _popupManager.Show(panel, Anchor, PopupPlacement.Below, modeless: true);
@@ -213,6 +217,8 @@ public sealed partial class KumikoInputController
 
     private void FocusSearchPanel(DrawnSearchPanel panel)
     {
+        LeaveFilterRow(_searchSource); // the keyboard goes to one of them (#343)
+        LeaveHeaders(); // #370
         panel.IsFocused = true;
         // The platform keyboard (the soft keyboard on mobile) goes to the panel's box, and its caret blinks.
         KeyboardFocusRequested?.Invoke(this, EventArgs.Empty);

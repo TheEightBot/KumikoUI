@@ -42,6 +42,8 @@ public partial class KumikoDataGrid
         _inputController.CellTapped += OnCellTappedForCommand;
         _inputController.HeaderTapped += OnHeaderTappedForCommand;
         _inputController.CheckAllToggled += OnCheckAllToggled;
+        _inputController.RowDetailsToggled += OnRowDetailsToggled;
+        _dataSource.RowDetails.ExpandedChanged += OnRowDetailsExpandedForCommand;
         _inputController.ContextRequested += OnContextMenuRequestedForCommand;
         _editSession.CellValueChanged += OnCellValueChangedForCommand;
         _dataSource.SortColumnsChanged += OnSortChangedForCommand;
@@ -50,9 +52,41 @@ public partial class KumikoDataGrid
     /// <summary>Re-apply the explicit style settings after the style was replaced.</summary>
     private void ApplyStyleOptions()
     {
+        TakeLocalValues();
         if (_styleOptions.HasOverrides)
-            _styleOptions.Apply(_style);
-        _rowHeightOptions.Apply(_style);
+            _styleOptions.Apply(_engine.AppStyle);
+        _rowHeightOptions.Apply(_engine.AppStyle);
+    }
+
+    /// <summary>
+    /// An explicit value wins over the style also when it equals the property's default. Setting one raises no change
+    /// here, unlike in MAUI, so these are read when the style is replaced.
+    /// </summary>
+    private void TakeLocalValues()
+    {
+        if (IsSet(RowHeightProperty)) _styleOptions.RowHeight = (float)RowHeight;
+        if (IsSet(HeaderHeightProperty)) _styleOptions.HeaderHeight = (float)HeaderHeight;
+        if (IsSet(VerticalScrollBarVisibilityProperty)) _styleOptions.VerticalScrollBarVisibility = VerticalScrollBarVisibility;
+        if (IsSet(HorizontalScrollBarVisibilityProperty)) _styleOptions.HorizontalScrollBarVisibility = HorizontalScrollBarVisibility;
+
+        var style = _engine.AppStyle;
+        if (IsSet(RowHeightModeProperty)) _rowHeightOptions.SetMode(RowHeightMode, style);
+        if (IsSet(MinRowHeightProperty)) _rowHeightOptions.SetMinRowHeight(MinRowHeight, style);
+        if (IsSet(MaxRowHeightProperty)) _rowHeightOptions.SetMaxRowHeight(MaxRowHeight, style);
+        if (IsSet(CellVerticalPaddingProperty)) _rowHeightOptions.SetCellVerticalPadding(CellVerticalPadding, style);
+        if (IsSet(RowHeightResolverProperty)) _rowHeightOptions.SetResolver(RowHeightResolver, style);
+    }
+
+    private bool IsSet(DependencyProperty property) => ReadLocalValue(property) != DependencyProperty.UnsetValue;
+
+    /// <summary>Sets a property that is written into the style; a value equal to the current one is written too.</summary>
+    private void SetStyleValue(DependencyProperty property, object? value)
+    {
+        bool raisesNoChange = Equals(GetValue(property), value);
+        SetValue(property, value);
+        if (!raisesNoChange) return;
+        ApplyStyleOptions();
+        Invalidate();
     }
 
     // ── Invalidate ──
@@ -447,6 +481,17 @@ public partial class KumikoDataGrid
     {
         add => _dataSource.FilterValuesLoading += value;
         remove => _dataSource.FilterValuesLoading -= value;
+    }
+
+    /// <summary>
+    /// Raised after a column's filter popup has opened, with the column and the popup: the built-in
+    /// <see cref="KumikoUI.Core.Components.DrawnFilterPopup"/>, or the component the column's
+    /// <see cref="KumikoColumn.FilterPopupFactory"/> returned.
+    /// </summary>
+    public event EventHandler<KumikoUI.Core.Components.KumikoFilterPopupEventArgs>? FilterPopupShown
+    {
+        add => _inputController.FilterPopupShown += value;
+        remove => _inputController.FilterPopupShown -= value;
     }
 
     /// <summary>Raised once for every change to the data or the visible rows (see <see cref="KumikoSource.ViewChanged"/>).</summary>

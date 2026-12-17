@@ -47,7 +47,8 @@ public partial class KumikoDataGrid : UserControl
     private readonly KumikoSelectionModel _selection;
     private readonly KumikoInputController _inputController = new();
     private readonly EditSession _editSession = new();
-    private KumikoStyle _style = new();
+    /// <summary>The style the grid draws with: the app's, at the text scale (<see cref="EffectiveTextScale"/>).</summary>
+    private KumikoStyle _style => _engine.Style;
 
     // The host kit's base control (#452): surface, frame loop, pointer, cursor, haptics; it draws the grid's engine
     private readonly KumikoControlHost _host;
@@ -67,7 +68,10 @@ public partial class KumikoDataGrid : UserControl
 
         // Layout: the drawing surface fills the grid; the host kit's base control owns it and draws the grid's engine
         // (KumikoDataGrid.Rendering.cs, KumikoDataGrid.Hosting.cs). The grid manages its own clipboard (Clipboard).
-        _engine = new KumikoGridEngine(_renderer, _inputController, _dataSource, _scroll, _selection, _editSession, _style);
+        _engine = new KumikoGridEngine(_renderer, _inputController, _dataSource, _scroll, _selection, _editSession, new KumikoStyle());
+        _elementTheme = new ElementThemeSubscription(
+            () => ActualThemeChanged += OnActualThemeChanged, () => ActualThemeChanged -= OnActualThemeChanged);
+        _systemAccessibility = new SystemAccessibilityFollower(new SystemAccessibilitySettings(), OnSystemAccessibilityChanged);
         _host = new KumikoControlHost(this, _root, _engine, RenderMode) { Clipboard = null };
         Content = _root;
         UseSystemFocusVisuals = false; // the grid draws its own focus (the current cell)
@@ -88,13 +92,17 @@ public partial class KumikoDataGrid : UserControl
         Columns = new ObservableCollection<KumikoColumn>();
         DataContextChanged += OnGridDataContextChanged;
         TableSummaryRows = new ObservableCollection<TableSummaryRow>();
+        ColumnBands = new ObservableCollection<KumikoColumnBand>(); // KumikoDataGrid.ColumnBands.cs (#346)
 
         // Grouping collections, option storage and command wiring (KumikoDataGrid.Options.cs)
         InitializeOptions();
         InitializeScrolling(); // KumikoDataGrid.Scrolling.cs
+        InitializeZoom(); // KumikoDataGrid.Zoom.cs (#412)
         InitializeImages(); // KumikoDataGrid.Images.cs
         InitializeLoadMore(); // KumikoDataGrid.LoadMore.cs
         InitializeRemote(); // KumikoDataGrid.Remote.cs (#359)
+        InitializePaging(); // KumikoDataGrid.Paging.cs (#345)
+        InitializeVirtual(); // KumikoDataGrid.Virtual.cs (#360)
         InitializeBusy(); // KumikoDataGrid.Busy.cs (#327)
         InitializeLayoutAutoSave(); // KumikoDataGrid.LayoutAutoSave.cs (#411)
         InitializeSearch(); // grid-wide search, its panel and announcements (KumikoDataGrid.Search.cs, #317)
@@ -124,11 +132,15 @@ public partial class KumikoDataGrid : UserControl
         _inputController.NeedsRedraw += OnInputControllerNeedsRedraw;
         _inputController.ColumnReordered += OnColumnReordered;
         _inputController.AutoFitColumnRequested += OnAutoFitColumnRequested;
+        _inputController.AutoFitRowRequested += OnAutoFitRowRequested;
         _inputController.FilterPopupOpened += OnFilterPopupOpened;
         _inputController.FilterPopupClosed += OnFilterPopupClosed;
         InitializeColumnMenu(); // KumikoDataGrid.ColumnMenu.cs
         InitializeColumnChooser(); // KumikoDataGrid.ColumnChooser.cs (#335)
         InitializeDeleting(); // KumikoDataGrid.Deleting.cs
+        InitializeRowEdit(); // KumikoDataGrid.RowEdit.cs
+        InitializeNewRow(); // KumikoDataGrid.NewRow.cs
+        InitializeUndo(); // KumikoDataGrid.Undo.cs
         InitializePullToRefresh(); // KumikoDataGrid.PullToRefresh.cs
         InitializeSwipe(); // KumikoDataGrid.Swipe.cs (#329)
         InitializeRowMenu(); // KumikoDataGrid.RowMenu.cs (#331)
@@ -145,6 +157,7 @@ public partial class KumikoDataGrid : UserControl
         // the controller's hover and pressed feedback (#101).
         _renderer.InputController = _inputController;
         InitializeClipboard(); // KumikoDataGrid.Clipboard.cs
+        InitializeHyperlinks(); // KumikoDataGrid.Hyperlink.cs
         _editSession.Style = _style;
         ConnectTheming();
         _editSession.NeedsRedraw += OnEditSessionNeedsRedraw;
@@ -196,7 +209,7 @@ public partial class KumikoDataGrid : UserControl
 
     private void OnColumnReordered(object? sender, KumikoColumnReorderedEventArgs e)
     {
-        _dataSource.ReorderColumn(e.OldIndex, e.NewIndex); // Columns follows (KumikoDataGrid.Layout.cs)
+        _dataSource.ApplyColumnReorder(e); // one column, or a band with its columns; Columns follows (KumikoDataGrid.Layout.cs)
         ColumnReordered?.Invoke(this, e);
     }
 
@@ -206,7 +219,10 @@ public partial class KumikoDataGrid : UserControl
 
         // Samples the rows on screen plus the first and last rows of the view, never every row (#24); a Star or
         // Auto column becomes Fixed at the fitted width so it keeps it.
-        _renderer.AutoFitColumn(e.Column, _dataSource, measurer.Context, _style);
+        if (e.Band is { } band)
+            _renderer.AutoFitBand(band, e.ColumnIndex, _dataSource, measurer.Context, _style); // its columns (#346)
+        else
+            _renderer.AutoFitColumn(e.Column, _dataSource, measurer.Context, _style);
         InvalidateSurface();
     }
 
@@ -241,7 +257,16 @@ public partial class KumikoDataGrid : UserControl
         // FocusKeyboardInput mirrors the new editor into the proxy and focuses the TextBox.
         // On iOS/Android this summons the on-screen keyboard; on every head it routes
         // subsequent keys and text to the proxy → OnProxyKeyDown / OnProxyTextChanging.
-        FocusKeyboardInput();
+        // CellBeginEdit is raised before the editor exists, so after a touch the focus waits for it: an editor that
+        // takes no typed text (a picker, a date picker, a combo box) must not focus the text box, which would raise
+        // the soft keyboard. A mouse or hardware keyboard raises none, so it focuses at once.
+        if (_lastPointerWasTouch) DispatcherQueue?.TryEnqueue(FocusKeyboardInputForOpenEditor);
+        else FocusKeyboardInput();
+    }
+
+    private void FocusKeyboardInputForOpenEditor()
+    {
+        if (_editSession.IsEditing) FocusKeyboardInput();
     }
 
     /// <summary>
@@ -344,9 +369,12 @@ public partial class KumikoDataGrid : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        ConnectTheming(loaded: true); // KumikoDataGrid.Theming.cs
+
         // Re-attach the surface's renderer, DPI tracking and any pending frame work (redraws at the
         // current DPI) in case Unloaded detached them on a prior navigation. Idempotent.
         SyncReducedMotion(); // KumikoDataGrid.Motion.cs
+        ConnectSystemAccessibility(); // KumikoDataGrid.SystemAccessibility.cs
         _host.Attach(); // the engine, surface, frame loop, DPI tracking and pointer handlers
         ConnectImages();
 
@@ -378,6 +406,8 @@ public partial class KumikoDataGrid : UserControl
         // subscriptions target owned objects (this control owns _dataSource/_inputController/
         // _editSession), so they don't leak the page.
         _host.Detach();
+        DisconnectTheming(); // KumikoDataGrid.Theming.cs
+        _systemAccessibility.Detach();
 
         // Stop observing the app's collection and its items so they do not keep this grid's source alive;
         // OnLoaded re-attaches (the control can be reloaded, so the source is detached, not disposed).

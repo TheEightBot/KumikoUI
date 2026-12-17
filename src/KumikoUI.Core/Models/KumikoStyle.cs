@@ -1,4 +1,5 @@
 using KumikoUI.Core.Rendering;
+using System.Diagnostics.CodeAnalysis;
 
 namespace KumikoUI.Core.Models;
 
@@ -31,6 +32,7 @@ public sealed partial class KumikoStyle
     /// <param name="tokens">The suite's theme tokens.</param>
     /// <returns>A new style.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="tokens"/> is null.</exception>
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public static KumikoStyle FromTokens(KumikoThemeTokens tokens)
     {
         var style = new KumikoStyle();
@@ -44,7 +46,8 @@ public sealed partial class KumikoStyle
     /// (<see cref="KumikoThemeTokens.SurfaceVariant"/>), <see cref="CellTextColor"/> (<see cref="KumikoThemeTokens.Text"/>),
     /// <see cref="EmptyViewTextColor"/> (<see cref="KumikoThemeTokens.TextSecondary"/>), <see cref="AccentColor"/>,
     /// <see cref="GridLineColor"/> and <see cref="GridLineWidth"/> (<see cref="KumikoThemeTokens.Border"/>,
-    /// <see cref="KumikoThemeTokens.BorderWidth"/>), <see cref="SelectionColor"/>, <see cref="CurrentCellBorderColor"/>
+    /// <see cref="KumikoThemeTokens.BorderWidth"/>), <see cref="PlaceholderRowColor"/>, <see cref="SkeletonColor"/> and
+    /// <see cref="SkeletonHighlightColor"/> (from the border color), <see cref="SelectionColor"/>, <see cref="CurrentCellBorderColor"/>
     /// and <see cref="CurrentCellBorderWidth"/> (<see cref="KumikoThemeTokens.Focus"/>,
     /// <see cref="KumikoThemeTokens.FocusWidth"/>), <see cref="LoadMoreErrorTextColor"/>
     /// (<see cref="KumikoThemeTokens.Error"/>), <see cref="CellPadding"/>, <see cref="CellFont"/> and
@@ -53,6 +56,7 @@ public sealed partial class KumikoStyle
     /// </summary>
     /// <param name="tokens">The suite's theme tokens.</param>
     /// <exception cref="ArgumentNullException"><paramref name="tokens"/> is null.</exception>
+    [Experimental("KUMIKOEXP001", UrlFormat = "https://github.com/TheEightBot/KumikoUI/blob/main/docs/VERSIONING.md#{0}")]
     public void ApplyTokens(KumikoThemeTokens tokens)
     {
         ArgumentNullException.ThrowIfNull(tokens);
@@ -60,6 +64,12 @@ public sealed partial class KumikoStyle
         HeaderBackgroundColor = tokens.SurfaceVariant;
         CellTextColor = tokens.Text;
         EmptyViewTextColor = tokens.TextSecondary;
+        FilterRowBackgroundColor = tokens.Surface;
+        FilterRowTextColor = tokens.Text;
+        FilterRowPlaceholderColor = tokens.TextSecondary;
+        FilterPanelBackgroundColor = tokens.SurfaceVariant;
+        FilterPanelTextColor = tokens.Text;
+        BandHeaderBackgroundColor = tokens.SurfaceVariant;
         AccentColor = tokens.Accent;
         GridLineColor = tokens.Border;
         GridLineWidth = tokens.BorderWidth;
@@ -67,9 +77,12 @@ public sealed partial class KumikoStyle
         CurrentCellBorderColor = tokens.Focus;
         CurrentCellBorderWidth = tokens.FocusWidth;
         LoadMoreErrorTextColor = tokens.Error;
+        PlaceholderRowColor = SkeletonColor = tokens.Border;
+        SkeletonHighlightColor = Mix(tokens.Border, tokens.Surface, 1, 2);
         CellPadding = tokens.Padding;
         CellFont = tokens.Font;
         HeaderFont = tokens.HeadingFont;
+        BandHeaderFont = tokens.HeadingFont;
     }
 
     // ── Sizing ───────────────────────────────────────────────────
@@ -159,6 +172,13 @@ public sealed partial class KumikoStyle
     public KumikoColor CurrentCellBorderColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Focus;
     /// <summary>Border width of the current cell indicator in pixels.</summary>
     public float CurrentCellBorderWidth { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.FocusWidth;
+    /// <summary>
+    /// Color of the outline around the active range when cells are selected (<see cref="KumikoSelectionModel.Unit"/>).
+    /// <c>null</c> (the default) draws it in <see cref="CurrentCellBorderColor"/>.
+    /// </summary>
+    public KumikoColor? SelectionBorderColor { get; set => Set(ref field, value); }
+    /// <summary>Width in pixels of the outline around the active range; 0 draws none. Default 1.</summary>
+    public float SelectionBorderWidth { get; set => Set(ref field, value); } = 1f;
 
     /// <summary>General accent color used for interactive elements (checkmarks, etc.).</summary>
     public KumikoColor AccentColor { get; set => Set(ref field, value); } = KumikoThemeTokens.Light.Accent;
@@ -235,6 +255,28 @@ public sealed partial class KumikoStyle
     public float FrozenRowDividerWidth { get; set => Set(ref field, value); } = 2f;
     /// <summary>Background color for frozen row cells.</summary>
     public KumikoColor FrozenRowBackgroundColor { get; set => Set(ref field, value); } = new(250, 250, 250);
+
+    // ── Pinned rows (#356) ───────────────────────────────────────
+    /// <summary>
+    /// Background color of rows pinned to the top or bottom (<see cref="KumikoSource.Pin"/>), unless the row is selected,
+    /// current, an alternate row or colored by <see cref="RowStyleResolver"/>.
+    /// </summary>
+    public KumikoColor PinnedRowBackgroundColor { get; set => Set(ref field, value); } = new(250, 250, 250);
+    /// <summary>
+    /// Color of the line between pinned rows and frozen rows, and above rows pinned to the bottom. The line below all the
+    /// rows fixed at the top keeps <see cref="FrozenRowDividerColor"/>.
+    /// </summary>
+    public KumikoColor PinnedRowDividerColor { get; set => Set(ref field, value); } = new(180, 180, 180);
+    /// <summary>Width of the pinned row divider lines.</summary>
+    public float PinnedRowDividerWidth { get; set => Set(ref field, value); } = 2f;
+
+    // ── Row details (#341) ───────────────────────────────────────
+    /// <summary>Background color of the details panel below a row (<see cref="KumikoSource.RowDetails"/>).</summary>
+    public KumikoColor RowDetailsBackgroundColor { get; set => Set(ref field, value); } = new(247, 248, 250);
+    /// <summary>Color of the line at the bottom of a details panel.</summary>
+    public KumikoColor RowDetailsBorderColor { get; set => Set(ref field, value); } = new(200, 200, 200);
+    /// <summary>Color of the bar at the left edge of a details panel that ties it to its row.</summary>
+    public KumikoColor RowDetailsIndicatorColor { get; set => Set(ref field, value); } = new(0, 120, 215);
 
     // ── Filter ───────────────────────────────────────────────
     /// <summary>Color of the filter icon in column headers.</summary>
@@ -358,7 +400,8 @@ public sealed partial class KumikoStyle
     /// <summary>
     /// Show a drag handle icon on each row. When enabled, row dragging only starts
     /// when the user presses and drags the handle. This works independently of
-    /// AllowRowDragDrop (which enables full-row drag from any cell).
+    /// AllowRowDragDrop (which enables full-row drag from any cell). Rows that cannot be put in another order (a page, a
+    /// <see cref="KumikoSource.VirtualSource"/>, a hierarchy) keep the space beside them but show no handle.
     /// </summary>
     public bool ShowRowDragHandle { get; set => Set(ref field, value); }
 
@@ -391,6 +434,24 @@ public sealed partial class KumikoStyle
     /// 8 px), so a narrow header keeps a middle to press and drag for a reorder. Default: 24.
     /// </summary>
     public float TouchColumnResizeGripWidth { get; set => Set(ref field, value); } = 24f;
+
+    /// <summary>
+    /// Whether the user can resize a data row by dragging its bottom edge, and fit it to its content with a double-click
+    /// there. The heights are kept by item (<see cref="KumikoSource.SetRowHeight"/>). Default: false.
+    /// </summary>
+    public bool AllowRowResize { get; set => Set(ref field, value); }
+
+    /// <summary>
+    /// Height in pixels of a row's resize grip for a mouse or a pen: the band centered on the row's bottom edge, along the
+    /// whole row. Each half takes at most a third of the row. Default: 8.
+    /// </summary>
+    public float RowResizeGripHeight { get; set => Set(ref field, value); } = 8f;
+
+    /// <summary>
+    /// Height in pixels of a row's resize grip for a finger. It is only in the drag handle column
+    /// (<see cref="ShowRowDragHandle"/>), because a finger that moves on a cell scrolls. Default: 20.
+    /// </summary>
+    public float TouchRowResizeGripHeight { get; set => Set(ref field, value); } = 20f;
 
     /// <summary>
     /// Color laid over what the mouse or pen hovers when a click acts on it: a sortable column header, a filter
@@ -457,6 +518,47 @@ public sealed partial class KumikoStyle
     /// opacity (the Dark theme uses white).
     /// </summary>
     public KumikoColor ScrollBarTrackColor { get; set => Set(ref field, value); } = new(0, 0, 0, 20);
+
+    // ── Tooltips (#344) ──────────────────────────────────────────
+    /// <summary>Background color of a tooltip. Default: dark gray (the themes pick colors that contrast with their text).</summary>
+    public KumikoColor TooltipBackgroundColor { get; set => Set(ref field, value); } = new(50, 50, 50);
+
+    /// <summary>Text color of a tooltip. Default: white.</summary>
+    public KumikoColor TooltipTextColor { get; set => Set(ref field, value); } = KumikoColor.White;
+
+    /// <summary>Font of a tooltip. Default: the default family at 12 px.</summary>
+    public KumikoFont TooltipFont { get; set => Set(ref field, value); } = new("Default", 12);
+
+    /// <summary>
+    /// The widest a tooltip gets, in pixels; longer text wraps onto more lines. A tooltip is also never wider than the
+    /// grid. Default: 320.
+    /// </summary>
+    public float TooltipMaxWidth { get; set => Set(ref field, value); } = 320f;
+
+    // ── Value flash (#399) ───────────────────────────────────────
+    /// <summary>
+    /// Color a cell flashes with when its value changes (<see cref="KumikoValueFlashMode.Changed"/>, and
+    /// <see cref="KumikoValueFlashMode.UpDown"/> for values that are not numbers). Its alpha is the flash's strength at
+    /// the start; it fades to nothing. Default: a translucent blue.
+    /// </summary>
+    public KumikoColor ValueFlashColor { get; set => Set(ref field, value); } = new(0, 120, 215, 90);
+
+    /// <summary>Color a number's cell flashes with when it rose (<see cref="KumikoValueFlashMode.UpDown"/>). Default: a translucent green.</summary>
+    public KumikoColor ValueFlashUpColor { get; set => Set(ref field, value); } = new(46, 160, 67, 100);
+
+    /// <summary>Color a number's cell flashes with when it fell (<see cref="KumikoValueFlashMode.UpDown"/>). Default: a translucent red.</summary>
+    public KumikoColor ValueFlashDownColor { get; set => Set(ref field, value); } = new(214, 50, 50, 100);
+
+    /// <summary>How long a value flash takes to fade out. Zero or less shows no flash. Default: 600 ms.</summary>
+    public TimeSpan ValueFlashDuration { get; set => Set(ref field, value); } = TimeSpan.FromMilliseconds(600);
+
+    // ── Conditional formatting (#369) ────────────────────────────
+    /// <summary>
+    /// Turns the colors of conditional formatting scales and data bars off (<see cref="KumikoColorScaleRule"/>,
+    /// <see cref="KumikoDataBarRule"/>), so a high-contrast theme keeps the text readable on its own background. Value
+    /// rules and icon sets still apply. Default: false; true in the high-contrast theme.
+    /// </summary>
+    public bool DisableConditionalColors { get; set => Set(ref field, value); }
 
     // ── Icons ────────────────────────────────────────────────────
     /// <summary>

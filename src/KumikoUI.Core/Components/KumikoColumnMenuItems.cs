@@ -37,4 +37,13 @@ public static class KumikoColumnMenuItems
 
     /// <summary>Opens the column chooser below the column's header, to show, hide and reorder every column.</summary>
     public const string Columns = "Columns";
+
+    /// <summary>Freezes the column on the left, after the columns frozen there.</summary>
+    public const string FreezeLeft = "FreezeLeft";
+
+    /// <summary>Freezes the column on the right, before the columns frozen there.</summary>
+    public const string FreezeRight = "FreezeRight";
+
+    /// <summary>Lets a frozen column scroll with the others again.</summary>
+    public const string Unfreeze = "Unfreeze";
 }
