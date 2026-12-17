@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [1.1.0-preview.2] - 2026-12-14
+## [1.1.0-preview.2] - 2026-12-17
 
 The second preview of 1.1: the tree grid (experimental, `KUMIKOEXP002`), per-cell accessibility on by default, cell selection and the rest of the grid features planned for 1.1, and fixes found by the new automated device tests. It contains the fixes of 1.0.1. Nothing in the frozen 1.0.0 API was removed or changed. API added in preview.1 was renamed in places (see Changed); a preview carries no compatibility promise ([docs/VERSIONING.md](docs/VERSIONING.md)). Windows was compiled but not run for this preview (#557). Upgrade notes: [docs/release/1.1.0-preview.2-release-notes.md](docs/release/1.1.0-preview.2-release-notes.md).
 
