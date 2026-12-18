@@ -64,6 +64,17 @@ grid scrolls the edited cell into view (see [docs/TEXT-INPUT.md](../docs/TEXT-IN
 | **Quarterly Sales** (`QuarterlySalesPage`) | Two levels of `ColumnBands` over 100,000 rows with a frozen column: bands resized and dragged with their columns, a column in no band and one in the outer band only | Stacked column headers |
 | **Dictionary Rows** (`DictionaryRowsPage`) | `Dictionary<string, object?>` and `ExpandoObject` rows read, sorted, filtered and edited by key with no accessor code; columns built by `KumikoColumnFactory.FromDictionaries`, with `ValueType` set so edits convert in empty cells; a key added at run time | Row sources |
 | **Data Table** (`DataTablePage` / Data Table) | A `DataTable` bound through its `DataView` with `KumikoUI.Data`: columns from `KumikoDataTable.ColumnsFor`, rows added, deleted and edited in code, the view's own `Sort`, edits the table refuses (read-only, unique and non-null columns, text in a number column) and a column error for a negative quantity | Live Data (DataTable and DataView) |
+| **Load More** (`LoadMorePage`) | Orders loaded in batches from a simulated server (`KumikoIncrementalCollection<T>`), Automatic and Manual modes, a failed request and its retry row, pull to refresh | Incremental Loading, Pull to refresh |
+| **Remote Data** (`RemoteDataPage`) | A simulated server that sorts, filters, groups and totals 5,000 orders (`RemoteSource`), windows of rows, server groups that load their rows when expanded, a failed request that keeps the rows | Remote Data |
+| **Paging** (`PagingPage`) | 1,234 orders in pages, local or from the simulated server, with the drawn pager or the app's own buttons, page and total summaries, a failed page and its retry | Paging |
+| **Data Virtualization** (`VirtualDataPage`) | Two million orders behind a slow pretend API (`VirtualSource`): only the rows scrolled to are requested, sorting and filtering on the server, skeleton rows, a failed range loaded again | Data Virtualization, Skeleton rows |
+| **Empty View** (`EmptyViewPage`) | The "no items" and "no rows match" texts, turning the empty view off and replacing its text | Empty View |
+| **Filter Popup** (`FilterPopupPage`) | `FilterValuesLoading` relabels, reorders and hides values; `FilterPopupFactory` gives a column a popup of ranges | Customizing the filter popup |
+| **Edit Form** (`EditFormPage`) | `EditMode` set to open a form built from the columns instead of a cell editor, forms opened from code, a validator and a read-only column in the form | Editing in a form |
+| **Export** (`ExportPage`) | CSV, Excel and PDF export of the rows as shown, image export, printing, and the per-cell export callback (`ExportingCell`) | Exporting |
+| **Swipe Actions** (`SwipeActionsPage`) | Leading and trailing swipe items bound to view model commands, with full swipe | Swipe row actions |
+| **Favorites** (`FavoritesPage`) | Rows pinned to the top and bottom from view model lists and by a rule, over 100,000 rows | Pinned rows |
+| **Row Details** (`RowDetailsPage`) | Panels under rows over 50,000 rows: the hidden columns, or a panel drawn by a custom renderer | Row details |
 | **Tree Grid** (`TreeGridPage`) | `KumikoTreeGrid` (experimental) over child collections (`ChildrenPath`) and over a flat list of ids (`IdPath`, `ParentIdPath`, `RootParentId`), expand and collapse all, `ExpandToItem`, the node events, rows added and moved by changing the data, live updates, a tree of 100,100 items | Tree Grid |
 
 ## Checking the MAUI sample with DevFlow

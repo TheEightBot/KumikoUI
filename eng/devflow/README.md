@@ -105,7 +105,7 @@ Screenshots go to `artifacts/devflow/<platform>-<timestamp>/` (git-ignored) with
 | Grouping | Group by a column; tap a group header to collapse and expand it (row counts checked); Collapse All, Expand All; two-level grouping; Clear Groups; Toggle Filtering. |
 | Large Data | Load 100K rows; scroll to the end; tap a row there. |
 | Theming | Light, Dark (background brightness checked), High Contrast and the custom styles; a grid that follows the system theme switches with `maui devflow theme set dark/light` (skipped on the iOS Simulator, where DevFlow changes the simulator's appearance and the running app does not follow). |
-| MVVM Actions | Tap selection; the Clear command (`SelectedItem = null` from the view model); the Details action button drawn in a cell opens the details page; Close returns; last, Select first (`SelectedItem` set from the view model), which currently hangs the app ([#267](https://github.com/TheEightBot/KumikoUI/issues/267)). |
+| MVVM Actions | Tap selection; the Clear command (`SelectedItem = null` from the view model); the Details action button drawn in a cell opens the details page; Close returns; last, Select first (`SelectedItem` set from the view model), which used to hang the app ([#267](https://github.com/TheEightBot/KumikoUI/issues/267), fixed). |
 | Custom Fonts | Both grids load. |
 
 Pages are reached by Shell route and buttons by their text, so the suite keeps working when page layouts change.
@@ -126,8 +126,8 @@ Pages are reached by Shell route and buttons by their text, so the suite keeps w
   issue with Catalyst's 77 % scaling); the app content in the upper half is correct.
 - **Windows** agents are still "in progress" in DevFlow, and the suite does not launch Windows.
 - **Android** works through the forwarded port, with the workarounds above. Every drag is an `adb input swipe`, a
-  quick flick the grid may carry on with as a fling; coordinates round to whole pixels, so the resize check allows a
-  DIP of difference.
+  quick flick the grid may carry on with as a fling; coordinates round to whole pixels and a swipe moves the column only past the touch slop, so the resize check allows
+  10 DIPs of difference.
 
 ## AI agents
 

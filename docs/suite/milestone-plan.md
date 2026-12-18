@@ -2,6 +2,8 @@
 
 **Status:** approved by the maintainer on 2026-11-27 and created on GitHub the same day: milestones 7 to 17, tracking issues #433 to #443, seed issues for Foundations (#444 to #460) and Tree grid (#461 to #471), and the twelve labels in section 4. The other nine milestones have a tracking issue only; their issues are split when each implementation session starts. The [roadmap](../ROADMAP.md) has the links. On GitHub, kernel issues carry `area:kernel` and host kit issues `area:hosts` in addition to the labels listed here. The research was done at `15cbb15` on `release/1.0.0`; `main` has since merged grid feature work (variable row height, scrollbars, header menu, search, load-more), so file and line references need re-checking when an issue is picked up. Background and sources are in the [research notes](../research/control-suite-expansion.md); the decisions this plan implements are in that file's Decisions section.
 
+**Progress (2026-12-18):** the Foundations seed issues (#444 to #460) and the Tree grid issues (#461 to #471) are closed and shipped in the 1.1 previews; the tree grid is experimental (`KUMIKOEXP002`) since `1.1.0-preview.2`. Tracking issues #433 and #434 stay open (Foundations still has #287; the tree grid's complete tier is not split yet). The spikes have written results: [#457](../research/457-type-forward-spike.md) and [#458](../research/458-skiasharp-compat-spike.md). Current statuses are in [SUPPORT-MATRIX.md](../SUPPORT-MATRIX.md); section 3 below is the original draft.
+
 KumikoUI grows from one datagrid into a suite: tree grid, charts, scheduler, pivot grid and Gantt, on six frameworks (.NET MAUI, Uno Platform, WPF, WinUI, Avalonia, Blazor WebAssembly). Docking and Windows Forms were considered and are out of scope.
 
 ## 1. Milestones
@@ -113,7 +115,7 @@ Issue lists are seeds: one line each, to be expanded with acceptance criteria wh
 | Benchmark: 100,000 and 1,000,000 points on software, GPU and WebAssembly surfaces | `area:charts` `area:perf` |
 | Sample pages and docs | `area:charts` `area:docs` |
 
-**Complete tier:** zoom and pan with range selector; logarithmic axis; secondary axes and combination charts; range, step, spline, bubble, candlestick and OHLC series; annotations and reference lines; data labels; live data with decimation; keyboard navigation between points; animations honoring reduced motion. **Later:** statistical, polar and hierarchical chart types; sparklines as a grid cell renderer.
+**Complete tier:** zoom and pan with range selector; logarithmic axis; secondary axes and combination charts; range, step, spline, bubble, candlestick and OHLC series; annotations and reference lines; data labels; live data with decimation; keyboard navigation between points; animations honoring reduced motion. **Later:** statistical, polar and hierarchical chart types; sparklines as a grid cell renderer (since shipped as the grid's Sparkline column type, #401, in `1.1.0-preview.2`).
 
 ### 4. Suite – Scheduler
 

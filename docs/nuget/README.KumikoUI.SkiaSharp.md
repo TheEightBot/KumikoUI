@@ -25,7 +25,7 @@ The MAUI and Uno host packages build on it. Install this package directly when y
 | Your own host, or rendering to an image | KumikoUI.SkiaSharp (this package) |
 | Only the data model, with your own renderer | [KumikoUI.Core](https://www.nuget.org/packages/KumikoUI.Core) |
 
-All four packages share one version. Keep them on the same version.
+All KumikoUI packages share one version. Keep them on the same version.
 
 ## What is in this package
 
@@ -33,6 +33,7 @@ All four packages share one version. Keep them on the same version.
 - `SkiaResourceCache`: a bounded cache of typefaces, fonts and paints, so steady-state frames create no native Skia objects. Keep one per control and dispose it with the control.
 - `SkiaFontRegistrar`: registers custom typefaces (CJK, icon fonts) by family name for use in grid styles.
 - `KumikoPdfExporter` and `ExportToPdfAsync` (namespace `KumikoUI.SkiaSharp.Export`): export a grid's rows as a paginated PDF with a repeated header row and group headers, drawn through SkiaSharp's PDF backend with the fonts embedded. With `KumikoExportOptions.ApplyCellStyles` the grid's cell and row style resolvers and a per-cell `ExportingCell` callback restyle the cells. See the [export guide](https://github.com/TheEightBot/KumikoUI/blob/main/docs/EXPORT.md#pdf).
+- `KumikoImageExporter.ExportToImageAsync` (namespace `KumikoUI.SkiaSharp.Export`): draws a grid to a PNG through the same renderer the screen uses, so colors, fonts, conditional formatting and images are what the user sees. The MAUI and Uno grids wrap it as `ExportToImageAsync`.
 
 It depends on KumikoUI.Core and SkiaSharp.
 

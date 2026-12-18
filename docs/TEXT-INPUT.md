@@ -25,7 +25,7 @@ Under the new contract, Core owns the text, and each host supplies a thin adapte
 | Handles editing keys (arrows, Home/End, Backspace/Delete, Ctrl/Cmd+A/C/V/X/Z/Y) | Forwards keys that are not text to `KumikoInputController.HandleKey` |
 | Raises clipboard requests through `EditSession` | Reads and writes the system clipboard |
 
-`EditSession.ActiveTextInput` is the session of the open editor, or null when no edit is open or the editor takes no text. Hosts read `KumikoInputController.ActiveTextInput`, which is the open filter popup's focused text box (its search box, or a condition's value box, #325) while the popup is open, and null while the popup's keyboard is on something else (an operator drop-down, a date picker: those take key events). Every call happens on the UI thread.
+`EditSession.ActiveTextInput` is the session of the open editor, or null when no edit is open or the editor takes no text. Hosts read `KumikoInputController.ActiveTextInput`, which is the open filter popup's focused text box (its search box, or a condition's value box, #325) while the popup is open, and null while the popup's keyboard is on something else (an operator drop-down, a date picker: those take key events). Without a filter popup it is the focused search box of the column chooser, then of the search panel, then the filter row's text box (#343), then the open editor's session. Every call happens on the UI thread.
 
 ## The interface
 
@@ -104,7 +104,7 @@ Keys that are not text go to `KumikoInputController.HandleKey` as before: naviga
 
 Text that arrives as a key event can set `KumikoKeyEventArgs.Text`, a string, instead of `Character`. A surrogate pair or a dead-key sequence then arrives whole.
 
-Shortcut detection accepts Control or Meta: `KumikoKeyEventArgs.HasCommand`, where Meta is Command on Apple keyboards. Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y redo.
+Shortcut detection accepts Control or Meta: `KumikoKeyEventArgs.HasCommand`, where Meta is Command on Apple keyboards. Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y redo. These undo the editor's own typing; outside an editor the same keys undo and redo committed cell edits when the grid's `IsUndoEnabled` is on (#363, 1.1.0-preview.2).
 
 ### Clipboard
 
@@ -112,7 +112,7 @@ Shortcut detection accepts Control or Meta: `KumikoKeyEventArgs.HasCommand`, whe
 - Ctrl/Cmd+V raises `EditSession.ClipboardPasteRequested`. The host sets `ClipboardRequestEventArgs.Text` synchronously; an empty value pastes nothing.
 - Pasted text is single-line, filtered by `NumericOnly`, and checked by the mask, validator and maximum length like any other input.
 
-Copying grid selections outside an editor is #44.
+Outside an editor the grid's own clipboard commands apply (`KumikoKeyBindings`): Ctrl/Cmd+C copies the selected rows or cells, and, since 1.1.0-preview.2, Ctrl/Cmd+X cuts selected cells (`AllowCellClearing`, #387) and Ctrl/Cmd+V pastes into cells (`AllowPasting`, #350).
 
 ### Pointer
 
@@ -134,7 +134,7 @@ The MAUI host on Android has no hidden `Entry`. Its adapter has three parts:
 
 ### Focus and the soft keyboard
 
-- Pressing the grid focuses the input view, so a hardware keyboard drives the grid without an editor open. The soft keyboard doesn't appear, because the view is a text editor only while an editor that takes typed text (a text box) or a text box of the filter popup (its search box or a condition's value box) is open.
+- Pressing the grid focuses the input view, so a hardware keyboard drives the grid without an editor open. The soft keyboard doesn't appear, because the view is a text editor only while an editor that takes typed text (a text box) or another of the grid's text boxes (`ActiveTextInput`: the filter popup's search or value box, the filter row, the search panel, the column chooser's search box) is open.
 - When an edit with a text surface begins, the view takes focus, the input method restarts with the editor's keyboard type, and `InputMethodManager.showSoftInput` shows the keyboard.
 - An editor with no text surface (a combo box, a date picker or a scroll picker) raises no soft keyboard: it is operated by touch, and by the hardware keyboard through the focused input view. Moving from a text editor to one of these (Tab) hides the keyboard.
 - When the edit ends, the keyboard is hidden and the connection is dropped.
@@ -170,7 +170,7 @@ With no text surface (the open editor is a combo box, a date picker or a picker)
 | Numeric editor (`NumericOnly`) | `TYPE_CLASS_NUMBER \| SIGNED`, plus `DECIMAL` unless the cell holds an integer |
 | `InputMask` of `#` placeholders only | `TYPE_CLASS_NUMBER` |
 | Any other `InputMask` | `TYPE_CLASS_TEXT \| NO_SUGGESTIONS` |
-| Filter popup search box | `TYPE_CLASS_TEXT \| VARIATION_FILTER \| NO_SUGGESTIONS` |
+| Filter popup search box, and any other text box that is not a cell editor | `TYPE_CLASS_TEXT \| VARIATION_FILTER \| NO_SUGGESTIONS` |
 
 `imeOptions` is `IME_ACTION_NEXT` when Enter goes on to edit the next cell (`DismissKeyboardOnEnter` off), and `IME_ACTION_DONE` otherwise. It always includes `IME_FLAG_NO_EXTRACT_UI | IME_FLAG_NO_FULLSCREEN`, so landscape phones don't hide the grid behind a full-screen editor. The initial selection and, on Android 11 and later, the surrounding text are set too.
 

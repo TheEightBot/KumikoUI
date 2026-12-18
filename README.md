@@ -82,26 +82,31 @@ Each grid is one SkiaSharp canvas. Cells, headers, editors, the filter popup, pi
 
 ## Features
 
+Items after *1.1:* are new in 1.1 and ship in the `1.1.0-preview.2` prerelease, not in the stable 1.0.x packages ([Packages](#packages)).
+
 | Area | What you get |
 |---|---|
 | Hosts | `KumikoDataGrid` for .NET MAUI and for the Uno Platform, with the same properties, commands and events |
 | Rendering | Only visible rows and columns are drawn; steady-state frames allocate nothing in the managed render loop; sorting, filtering and grouping of 10,000 rows or more run on a background thread ([Performance](#performance)) |
-| Column types | Text, Numeric, Boolean (optionally three-state), Date, Time, DateTime, ComboBox, Picker, Image, ProgressBar, Hyperlink, Sparkline, Template (custom renderers such as the built-in action buttons) |
-| Column layout | Fixed, Star and Auto (fitted to content) sizing; headers fit unless you set a width; resize by dragging or double-click auto-fit; wrapping text cells; drag a header to reorder; group columns under [stacked headers](#stacked-column-headers); freeze columns left or right and rows at the top; save and restore the layout as JSON |
+| Column types | Text, Numeric, Boolean (optionally three-state), Date, ComboBox, Picker, Image, ProgressBar, Template (custom renderers such as the built-in action buttons); *1.1:* Time, DateTime, Hyperlink, Sparkline |
+| Column layout | Fixed, Star and Auto (fitted to content) sizing; headers fit unless you set a width; resize by dragging or double-click auto-fit; wrapping text cells; drag a header to reorder; freeze columns left or right and rows at the top; save and restore the layout as JSON; *1.1:* [stacked headers](#stacked-column-headers), generated and computed columns, a column chooser, freezing by the user, rows frozen at the bottom, saving and restoring the layout automatically |
 | Sorting | Header tap cycles through a type-aware first direction, the opposite direction and none; Shift or Ctrl adds columns to a multi-column sort |
-| Filtering | Filter popup per column with search, a value checklist (customizable per column, or replaced by a popup of your own), sort rows and OK / Cancel / Clear; an optional [filter row](#filter-row) under the headers that filters as you type; a [filter panel](#filter-panel) that says what is filtered, with Clear All; programmatic predicate and column filters; grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
-| Grouping | Nested groups, expand and collapse, sticky group headers, a grouping panel with chips |
-| Summaries | Table (top or bottom, bottom pinned as a footer by default), group and caption summaries: Sum, Average, Count, Min, Max, StdDev, StdDevPop, Var, VarPop, DistinctCount, Custom |
-| Editing | Text, numeric, date, combo box, picker and custom editors; input masks, validators and formatters on text editors; edit triggers per grid and per column; typed conversion and validation with messages |
-| Selection | Rows, or ranges of cells; None, Single, Multiple, Extended; item-based, so it survives sort, filter and regrouping; MVVM-bindable |
-| Rows | Drag and drop reorder by handle or by row; fixed or auto row height sized to wrapped text, with a per-row height resolver ([Row height](#row-height)); pinned rows; details panels under rows ([Row details](#row-details)) |
-| Interaction | Hover and pressed feedback, short transitions (group expand and collapse, column drag), momentum presets for iOS, Android and desktop, optional haptics, and a context-menu event; every timing is listed in [docs/INTERACTION.md](docs/INTERACTION.md) |
-| Scrolling | Touch, wheel, trackpad and keyboard; overlay scroll bars that fade, drag and page; `ScrollToRow`, `ScrollToItem` and `ScrollToColumn`; bindable `VerticalOffset` and `HorizontalOffset`; a `Scrolled` event; optional content zoom with pinch and Ctrl/Cmd + wheel |
-| Clipboard | Ctrl/Cmd+C copies the selected rows as tab-separated text; copy, cut and paste work in editors |
-| Theming | Light, Dark and HighContrast presets, bindable, following the system light/dark setting by default; every color, font and size on `KumikoStyle`; per-cell and per-row style resolvers |
+| Filtering | Filter popup per column with search, a value checklist, sort rows and OK / Cancel / Clear; programmatic predicate and column filters; *1.1:* condition and predefined filters in the popup, a customizable value list or a popup of your own, a [filter row](#filter-row) under the headers that filters as you type, a [filter panel](#filter-panel) that says what is filtered, with Clear All, filter expressions across columns, and grid-wide search with match highlighting, next / previous navigation and a drawn search panel ([Searching](#searching)) |
+| Grouping | Nested groups, expand and collapse, sticky group headers, a grouping panel with chips; *1.1:* custom group headers, groups sorted by a summary, hiding the grouped columns |
+| Summaries | Table (top or bottom, bottom pinned as a footer by default), group and caption summaries: Sum, Average, Count, Min, Max, Custom; *1.1:* StdDev, StdDevPop, Var, VarPop, DistinctCount, custom summary cells, summaries chosen at runtime |
+| Editing | Text, numeric, date, combo box, picker and custom editors; edit triggers per grid and per column; typed conversion and validation with messages; *1.1:* input masks, validators and formatters on text editors, lookup drop-downs and auto-complete, per-cell read-only rules, editing a row as a whole, a new-item row, a form edit mode, validation attributes, deleting rows, [undo and redo](#undo-and-redo) |
+| Selection | None, Single, Multiple, Extended; item-based, so it survives sort, filter and regrouping; MVVM-bindable; *1.1:* [cells and ranges of cells](#selecting-cells), a selection column, rules for which items can be selected |
+| Rows | Drag and drop reorder by handle or by row; *1.1:* fixed or auto row height sized to wrapped text, with a per-row height resolver ([Row height](#row-height)), rows resized by dragging, pinned rows, details panels under rows ([Row details](#row-details)), swipe actions |
+| Interaction | Hover and pressed feedback, short transitions (group expand and collapse, column drag), momentum presets for iOS, Android and desktop, optional haptics, and a context-menu event; every timing is listed in [docs/INTERACTION.md](docs/INTERACTION.md); *1.1:* a drawn [column menu](#column-menu) and [row menu](#row-menu), [tooltips](#tooltips) for truncated text, [remappable keys](#remapping-keys), [pointer enter and exit](#pointer-enter-and-exit) events for cells |
+| Scrolling | Touch, wheel, trackpad and keyboard; `ScrollToRow`, `ScrollToItem` and `ScrollToColumn`; bindable `VerticalOffset` and `HorizontalOffset`; a `Scrolled` event; *1.1:* overlay scroll bars that fade, drag and page; optional content zoom with pinch and Ctrl/Cmd + wheel; pull to refresh |
+| Clipboard | Ctrl/Cmd+C copies the selected rows as tab-separated text; copy, cut and paste work in editors; *1.1:* pasting into cells, cutting and clearing cells |
+| Exporting | *1.1:* CSV, Excel (`KumikoUI.Export.Excel`), PDF and PNG image export, and printing ([Exporting](#exporting)) |
+| Theming | Light, Dark and HighContrast presets, bindable, following the system light/dark setting by default; every color, font and size on `KumikoStyle`; per-cell and per-row style resolvers; *1.1:* [conditional formatting](#conditional-formatting), cell and row borders, following the system's contrast and text size |
 | Icons | Every built-in glyph (sort arrows, filter buttons, chevrons, check marks, editor buttons) drawn by a replaceable icon provider: the built-in vector set, an icon font such as Material Icons, or your own drawing ([Icons](#icons)) |
-| Localization | `KumikoStrings` for every built-in text (translations for 8 languages included), `Culture` for formatting, parsing and ordering |
-| Data | `ObservableCollection` and `INotifyPropertyChanged`, nested property paths, heterogeneous item types |
+| Localization | `KumikoStrings` for every built-in text, `Culture` for formatting, parsing and ordering; *1.1:* translations for 8 languages included |
+| Accessibility | The grid is one element with a name, a hint and announcements; *1.1:* screen readers move through its headers, rows and cells, on by default where the platform allows ([Accessibility](#accessibility)) |
+| Data | `ObservableCollection` and `INotifyPropertyChanged`, nested property paths, heterogeneous item types; *1.1:* dictionary, `ExpandoObject` and `DynamicObject` rows, `DataTable` and `DataView` (`KumikoUI.Data`), changes from other threads, [incremental loading](#incremental-loading), [remote data](#remote-data), [paging](#paging), [data virtualization](#data-virtualization), an [empty view](#empty-view), a drawn [busy indicator](#busy-indicator), [skeleton rows](#skeleton-rows) and [flashing changed values](#flashing-changed-values) |
+| Tree grid | *1.1, experimental (`KUMIKOEXP002`):* `KumikoTreeGrid` shows hierarchical rows from child collections or a flat list of ids, with the grid's columns, sorting, filtering, selection and editing ([Tree Grid](#tree-grid-experimental)) |
 | AOT | Packages are `IsAotCompatible`; source-generated accessors (`[KumikoGridItem]`) or per-column delegates |
 
 ---
@@ -130,19 +135,19 @@ The table below is the shipped datagrid. KumikoUI is growing into a control suit
 | Package | Platform (target framework) | Minimum OS | App build host | Verification |
 |---|---|---|---|---|
 | KumikoUI.Core, KumikoUI.SkiaSharp | any .NET 10 runtime (`net10.0`) | — | any OS | Unit tests in CI |
-| KumikoUI.Maui | iOS (`net10.0-ios`) | 17.0 | macOS (Xcode) | CI build; the device suite passes on iPhone (106 of 106) and iPad (104 of 105, 1 skipped) simulators |
-| KumikoUI.Maui | Mac Catalyst (`net10.0-maccatalyst`) | 17.0 (macOS 14+) | macOS (Xcode) | CI build; the device suite passes (106 of 106) on macOS 27 |
-| KumikoUI.Maui | Android (`net10.0-android`) | API 24 (Android 7.0) | any OS | CI build; the device suite passes (106 of 106) on an Android 15 emulator, including the hardware (GPU) surface and Gboard composition; not yet run on a physical phone |
-| KumikoUI.Maui | Windows (`net10.0-windows10.0.19041.0`) | 10.0.19041 | Windows | CI build only; not yet run on a device |
-| KumikoUI.Uno | Desktop: Windows, macOS, Linux (`net10.0-desktop`) | as .NET 10 | any OS | CI build; checked interactively on Linux (X11) and on Windows up to the filter popup; renders and follows the system theme on macOS, where pointer and keyboard input has not been checked yet (#274). Screen readers: the grid is exposed through UI Automation on Windows, reaches VoiceOver on macOS only on the first page shown (#277, in Uno's macOS bridge), and is a plain panel on Linux AT-SPI (#287) |
-| KumikoUI.Uno | WebAssembly (`net10.0-browserwasm`) | current evergreen browsers | any OS (`wasm-tools` workload) | CI build (trimmed publish); checked interactively in Chromium, including 100,000 rows |
-| KumikoUI.Uno | iOS (`net10.0-ios`) | 17.0 | macOS (Xcode) | CI build; checked on an iPhone simulator |
-| KumikoUI.Uno | Android (`net10.0-android`) | API 24 (Android 7.0) | any OS | CI build; checked on an Android 15 emulator, including Gboard composition; touch column reorder is still to be confirmed on a physical phone (#276) |
-| KumikoUI.Uno | Windows App SDK (`net10.0-windows10.0.26100`) | 10.0.19041 | Windows | CI build only; not yet run on a device |
+| KumikoUI.Maui | iOS (`net10.0-ios`) | 17.0 | macOS (Xcode) | CI build; the 1.1.0-preview.2 device tests pass on iPhone and iPad simulators, as the 1.0 device suite did (iPhone 106 of 106, iPad 104 of 105, 1 skipped) |
+| KumikoUI.Maui | Mac Catalyst (`net10.0-maccatalyst`) | 17.0 (macOS 14+) | macOS (Xcode) | CI build; the 1.1.0-preview.2 device tests pass, as the 1.0 device suite did (106 of 106 on macOS 27) |
+| KumikoUI.Maui | Android (`net10.0-android`) | API 24 (Android 7.0) | any OS | CI build; the 1.1.0-preview.2 device tests pass on an Android emulator, as the 1.0 device suite did (106 of 106 on an Android 15 emulator, including the hardware (GPU) surface and Gboard composition); not yet run on a physical phone |
+| KumikoUI.Maui | Windows (`net10.0-windows10.0.19041.0`) | 10.0.19041 | Windows | CI build only; not yet run on a device (#557) |
+| KumikoUI.Uno | Desktop: Windows, macOS, Linux (`net10.0-desktop`) | as .NET 10 | any OS | CI build; the 1.1.0-preview.2 device tests pass on macOS; checked by hand with real input on macOS, Windows and Linux (X11) in the 1.0 passes, except IME composition with a real keyboard (#546) and, on Linux, the wheel and following the system theme. Screen readers: the grid is exposed through UI Automation on Windows, reaches VoiceOver on macOS only on the first page shown (#277, in Uno's macOS bridge), and is a plain panel on Linux AT-SPI (#287) |
+| KumikoUI.Uno | WebAssembly (`net10.0-browserwasm`) | current evergreen browsers | any OS (`wasm-tools` workload) | CI build (trimmed publish); the 1.1.0-preview.2 device tests pass in Chrome; checked interactively in Chromium, including 100,000 rows |
+| KumikoUI.Uno | iOS (`net10.0-ios`) | 17.0 | macOS (Xcode) | CI build; the 1.1.0-preview.2 device tests pass on an iPhone simulator |
+| KumikoUI.Uno | Android (`net10.0-android`) | API 24 (Android 7.0) | any OS | CI build; the 1.1.0-preview.2 device tests pass on an Android emulator (one check intermittent); checked on an Android 15 emulator in the 1.0 pass, including Gboard composition; not yet run on a physical phone |
+| KumikoUI.Uno | Windows App SDK (`net10.0-windows10.0.26100`) | 10.0.19041 | Windows | CI build; checked by hand in a Windows virtual machine on 2026-12-02 (1.0 code); the 1.1 previews have not been run on Windows (#557) |
 
-"App build host" is where an app for that head can be built; the libraries themselves are compiled and packed for every head on Windows in CI. "CI build" means compiled and packed in CI. The device results come from the verification passes of 2026-11-13 (both hosts) and 2026-11-17 (Uno desktop) and are written up, with their known issues, in [docs/maui-verification.md](docs/maui-verification.md) and [docs/uno/verification.md](docs/uno/verification.md). KumikoUI.Uno has no Mac Catalyst head: Uno serves macOS through the desktop head.
+"App build host" is where an app for that head can be built; the libraries themselves are compiled and packed for every head on Windows in CI. "CI build" means compiled and packed in CI. The 1.0 device results come from the verification passes of 2026-11-13 (both hosts), 2026-11-17 and 2026-12-01 to 2026-12-02 (Uno desktop and Windows App SDK) and are written up, with their known issues, in [docs/maui-verification.md](docs/maui-verification.md) and [docs/uno/verification.md](docs/uno/verification.md); the device tests of 1.1.0-preview.2 are in its [release notes](docs/release/1.1.0-preview.2-release-notes.md#testing). KumikoUI.Uno has no Mac Catalyst head: Uno serves macOS through the desktop head.
 
-The open KumikoUI.Uno verification items are tracked in the [1.0.1 milestone](https://github.com/TheEightBot/KumikoUI/milestone/5): the macOS desktop hands-on pass (#274), touch column reorder on a physical Android phone (#276), the macOS accessibility tree (#277), the Linux AT-SPI table role (#287), the Android head build docs (#292) and the Uno device matrix (#67).
+The open KumikoUI.Uno verification items are the macOS accessibility tree (#277), the Linux AT-SPI table role (#287) and IME composition on the desktop head with a real keyboard (#546). What 1.1 still needs checked before a stable release (Windows, screen readers used by a person, physical devices) is tracked in #557.
 
 **Minimum OS versions** are defined once in `Directory.Build.props` (`KumikoMin*Version`) and apply to every library, sample and head. They are re-baselined at each .NET major release, and every change is called out as breaking in the [CHANGELOG](CHANGELOG.md).
 
@@ -267,7 +272,7 @@ The grid, its columns and its options are the same on both hosts. What differs i
    </Page>
    ```
 
-   `{kumiko:KumikoFloat Value=...}` sets the `float` sizes of Core objects such as `KumikoColumn.Width`. The Windows App SDK head's XAML parser cannot convert text to a `float` and fails to load the page with a plain `Width="180"`; the other heads accept either form. See [docs/uno/README.md](docs/uno/README.md#use-the-grid).
+   `{kumiko:KumikoFloat Value=...}` sets the `float` sizes of Core objects such as `KumikoColumn.Width`. The Windows App SDK head's XAML parser cannot convert text to a `float` and fails to load the page with a plain `Width="180"`; the other heads accept either form. The markup extension (`KumikoFloatExtension`) is new in 1.1; on 1.0.x, set these values in code for that head, for example `column.Width = 180;` (#538). See [docs/uno/README.md](docs/uno/README.md#use-the-grid).
 
 ### Code samples in this README
 
@@ -4556,7 +4561,7 @@ This is the current state, not the goal. The 1.0 target and the plan are in [doc
   - **Announcements.** With `AnnounceChanges` on (the default), both hosts announce the current cell (unless a screen reader moves through the cells with it and says it itself), sort changes, edit start and end, validation errors, the number of search matches and each match the search moves to, and the [column menu](#column-menu) (its name and item count when it opens, then each item the keyboard moves to) to a running screen reader, and "Loading" (`AnnounceBusy`) once when the [busy indicator](#busy-indicator) turns on. Column numbers count visible columns in on-screen order. The texts are `KumikoStrings` properties, so they localize with the rest of the grid.
 - **Keyboard.** The grid can be used without a pointer on Uno and on MAUI for every platform, and never traps Tab. See [Keys per platform](#keys-per-platform).
 - **Hidden input fields.** Most hosts keep an invisible native view to receive keyboard input: on MAUI, a `KeyInputResponder` on Apple platforms and an input view on Android (on Windows the grid itself takes the keyboard focus); on Uno, a `TextBox`. It is kept out of the accessibility tree and takes no pointer input.
-- **Right-to-left layout is not supported in 1.0.** Under a right-to-left ancestor (`FlowDirection`) the grid still draws left to right instead of mirroring; mirrored layout is tracked in #80.
+- **Right-to-left layout is not supported yet.** Under a right-to-left ancestor (`FlowDirection`) the grid still draws left to right instead of mirroring; mirrored layout is tracked in #349 (spec #80).
 - **Contrast and text size.** While the grid follows the system theme, it switches to the high-contrast preset (`KumikoThemeMode.HighContrast`) when the operating system asks for higher contrast. It follows the operating system's text size when you set `TextScaling` to `FollowSystem`. [Built-in themes](#built-in-themes) lists what each platform supports.
 
 ---
@@ -4597,13 +4602,13 @@ Implement `INotifyPropertyChanged` on the items, or call `DataSource.Refresh()` 
 Yes: `Theme`, `GridStyle` and `ScrollSettings` are bindable, including `Theme="{AppThemeBinding Light=Light, Dark=Dark}"` on MAUI. Until you set a theme or style, `FollowSystemTheme` makes the grid follow the system light/dark setting ([Built-in themes](#built-in-themes), [Precedence](#precedence-explicit-properties-versus-style-and-theme)).
 
 **Does the grid support right-to-left languages?**
-Text in Arabic or Hebrew is drawn, but the grid layout is not mirrored: it draws left to right under a right-to-left `FlowDirection`. Full right-to-left layout is not part of 1.0 (#80).
+Text in Arabic or Hebrew is drawn, but the grid layout is not mirrored: it draws left to right under a right-to-left `FlowDirection`. Full right-to-left layout is not part of 1.0 or the 1.1 previews (#349).
 
 **How do I keep the column order, widths and sort between sessions?**
 Save `GetLayoutState().ToJson()` and restore it with `ApplyLayoutState(KumikoLayoutState.FromJson(json))` ([Saving and restoring the layout](#saving-and-restoring-the-layout)), or set `LayoutStateKey` and let the grid do it ([automatically](#saving-and-restoring-automatically)). A user's column drag also moves the column in the grid's `Columns` collection.
 
 **Can I update the collection from a background thread?**
-No. Make collection and item changes on the UI thread: a change raised on another thread throws `InvalidOperationException`. Do the work in the background and post the change to the UI thread ([Threading](#threading)).
+Not by default. Make collection and item changes on the UI thread: a change raised on another thread throws `InvalidOperationException`. Do the work in the background and post the change to the UI thread, or, from 1.1, set `CrossThreadChanges` to `Marshal` for a background feed ([Threading](#threading)).
 
 ---
 
@@ -4633,7 +4638,7 @@ All drawing goes through the `IDrawingContext` abstraction, so Core has no depen
 | `CellEditorFactory` | Creates the drawn editor for a column type |
 | `PaintCache` | The paints the grid draws with, rebuilt only when the style changes |
 | `InertialScroller` | Fling deceleration (`ScrollSettings`) |
-| `PopupManager` (internal) | Popup z-order and input priority (filter popup, combo box, date picker) |
+| `PopupManager` (experimental, `KUMIKOEXP001`) | Popup z-order and input priority (filter popup, combo box, date picker) |
 | `SkiaDrawingContext`, `SkiaResourceCache` | The SkiaSharp drawing context and its per-control cache |
 | `KumikoDataGrid` (MAUI, Uno) | The host controls |
 
@@ -4666,6 +4671,16 @@ Both samples have the same pages (`samples/README.md` has the run commands and a
 | **Data Table** | A `DataTable` bound through its `DataView` (`KumikoUI.Data`): columns from `ColumnsFor`, rows added and deleted in code, the view's own sort and filter, and edits the table refuses |
 | **Favorites** | Rows pinned to the top and bottom from view model lists and by a rule, over 100,000 rows |
 | **Row Details** | Panels under rows: the hidden columns, or a note drawn by a custom renderer, opened by chevron, tap or keyboard |
+| **Selection Column** | A column of row check boxes with a tri-state check-all header, items that cannot be selected, and the selection modes |
+| **Auto Columns** | Columns generated from `[KumikoGridItem]` models and their DataAnnotations attributes, with validation attributes checked on edit |
+| **Dictionary Rows** | `Dictionary<string, object?>` and `ExpandoObject` rows read, sorted, filtered and edited by key |
+| **Quarterly Sales** | Two levels of stacked column headers (`ColumnBands`) over 100,000 rows with a frozen column |
+| **Empty View** | The message drawn while no rows show, for an empty collection and for a filter that hides every row |
+| **Filter Popup** | A relabeled and reordered value list (`FilterValuesLoading`) and a popup of ranges of your own (`FilterPopupFactory`) |
+| **Edit Form** | Rows edited in a form built from the columns instead of in the cells (`EditMode`) |
+| **Export** | CSV, Excel, PDF and image export, printing, and the per-cell export callback |
+| **Swipe Actions** | Leading and trailing swipe items bound to view model commands, with full swipe |
+| **Tree Grid** | `KumikoTreeGrid` (experimental) over child collections and over a flat list of ids, with live changes and a tree of 100,100 items |
 
 - `samples/SampleApp.Maui`: .NET MAUI (iOS, Mac Catalyst, Android, Windows).
 - `samples/SampleApp.Uno`: Uno Platform (desktop, WebAssembly, iOS, Android, Windows App SDK).
@@ -4701,7 +4716,7 @@ Contributions are welcome. Please open an issue before a large pull request so w
 
 1. Fork the repository and create your branch from `main`.
 2. Install the pinned toolchain and build as described in [CONTRIBUTING.md](CONTRIBUTING.md).
-3. Run the tests: `dotnet test tests/KumikoUI.Core.Tests` (and `tests/KumikoUI.Uno.Tests` for Uno changes).
+3. Run the tests: `dotnet test tests/KumikoUI.Core.Tests` (and the test project of each package you changed, such as `tests/KumikoUI.Uno.Tests` for Uno changes; [CONTRIBUTING.md](CONTRIBUTING.md#build-and-test) lists them).
 4. Submit a pull request with a clear description of the change.
 
 ---
