@@ -102,7 +102,7 @@ The MAUI grid picks the iOS preset on iPhone and iPad, Android on Android and De
 | Swiped row snap | 200 ms | The row settles open, or slides shut, from where the finger lifted (`InteractionAnimations.SwipeSnapMs`). The row counts as closed at once; it only slides. |
 | Selection fade-in | 120 ms | The current row's highlight, when the current row shows another item. |
 | Value flash | 600 ms | `KumikoStyle.ValueFlashDuration`, for a column with `ValueFlash` (#399). Off when animations are. |
-| Skeleton pulse | 1600 ms a cycle, a frame every 100 ms | `ShowSkeletonRows` (#390); `KumikoRenderer.IsSkeletonAnimating` keeps a custom host's frames coming. Still with animations off. |
+| Skeleton pulse | 1600 ms a cycle, a frame every 100 ms | `ShowSkeletonRows` (#390); `KumikoRenderer.IsSkeletonAnimating` keeps a custom host's frames coming. Off when animations are: with `EnableAnimations` false or reduced motion the bars stay still. |
 | Easing | ease-out cubic | All transitions. `KumikoStyle.EnableAnimations` = false, or the platform's reduced-motion setting, shows every change at once. |
 | Scroll bar expand | 4 px to 10 px | `KumikoStyle.ScrollBarThickness`, `ScrollBarExpandedThickness`. Mouse and pen hover or a press on the bar; the track (`ScrollBarTrackColor`) shows while expanded. At once, no transition. |
 | Scroll bar (`Auto`) hold and fade | 1000 ms, then 250 ms | Shown while the grid scrolls (any cause) or a mouse rests over the bar, held for 1000 ms after the last scroll or after the pointer leaves, then faded out linearly. With animations off it hides at once after the hold. Frames during the hold are not redrawn. |
