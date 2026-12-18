@@ -43,7 +43,7 @@ Notes:
 ## Scope
 
 - **Blazor means WebAssembly.** Server rendering is not supported. A Blazor Hybrid app uses the native host's control.
-- **The datagrid's platforms, minimum OS versions and verification results** for .NET MAUI and the Uno Platform are in the README under [Supported platforms](../README.md#supported-platforms). Open verification items are in the [1.0.1 milestone](https://github.com/TheEightBot/KumikoUI/milestone/5).
+- **The datagrid's platforms, minimum OS versions and verification results** for .NET MAUI and the Uno Platform are in the README under [Supported platforms](../README.md#supported-platforms). The checks still open before a stable `1.1.0` (Windows, screen readers, physical devices) are in [#557](https://github.com/TheEightBot/KumikoUI/issues/557).
 - **Uno Platform** covers its desktop, WebAssembly, iOS, Android and Windows App SDK targets. **Avalonia** covers Windows, macOS and Linux; its mobile and browser targets will be recorded separately when the host exists.
 
 ## Keeping this file current

@@ -1,10 +1,12 @@
 # KumikoUI roadmap
 
-**Status:** planned 2026-11-27, after the `1.0.0` release. The plan that led to 1.0.0 is archived in [release/roadmap-to-1.0.md](release/roadmap-to-1.0.md).
+**Status:** planned 2026-11-27, after the `1.0.0` release; progress updated 2026-12-18, after `1.1.0-preview.2`. The plan that led to 1.0.0 is archived in [release/roadmap-to-1.0.md](release/roadmap-to-1.0.md).
 
 ## 1. Where we are
 
 KumikoUI 1.0.0 (2026-11-25) is one control, a canvas-drawn datagrid, on two frameworks: .NET MAUI and the Uno Platform. Its public API is frozen and follows [VERSIONING.md](VERSIONING.md).
+
+Since then, 1.0.1 and 1.0.2 shipped fixes, and two previews of 1.1 shipped: `1.1.0-preview.1` with many of the grid features and most of the Foundations work, and `1.1.0-preview.2` with the rest of the grid features planned for 1.1, the per-cell accessibility tree (#456) and the experimental tree grid (`KUMIKOEXP002`). Before a stable 1.1.0, the checks in [#557](https://github.com/TheEightBot/KumikoUI/issues/557) remain: a run on Windows, screen readers used by a person, and physical devices. The [CHANGELOG](../CHANGELOG.md) lists what each release contains.
 
 From here KumikoUI grows into a control suite: a tree grid, charts, a scheduler, a pivot grid and a Gantt chart, on six frameworks. Every control is drawn by the same Core, SkiaSharp and host layers the datagrid uses. What runs where is recorded in the [support matrix](SUPPORT-MATRIX.md).
 
@@ -12,8 +14,8 @@ Three tracks run from 1.0.0:
 
 | Track | What | Where |
 |---|---|---|
-| Patch | Fixes and open verification items for the shipped datagrid | [1.0.1 milestone](https://github.com/TheEightBot/KumikoUI/milestone/5) |
-| Grid features | Datagrid feature gaps, one issue each, in order of expected value | [1.1 – Grid feature gaps](https://github.com/TheEightBot/KumikoUI/milestone/6) |
+| Patch | Fixes and open verification items for the shipped datagrid | [1.0.1 milestone](https://github.com/TheEightBot/KumikoUI/milestone/5) (done: 1.0.1 and 1.0.2 shipped) |
+| Grid features | Datagrid feature gaps, one issue each, in order of expected value | [1.1 – Grid feature gaps](https://github.com/TheEightBot/KumikoUI/milestone/6) (in the 1.1 previews; some issues still open) |
 | Suite | New controls, new framework hosts, and the website | The eleven milestones below |
 
 ## 2. Decisions (record)
@@ -57,7 +59,7 @@ Settled with the maintainer on 2026-11-27. The reasoning is in the [research not
 | [Host – Blazor WebAssembly](https://github.com/TheEightBot/KumikoUI/milestone/16) | The same on Blazor WebAssembly | Foundations | [#442](https://github.com/TheEightBot/KumikoUI/issues/442) |
 | [Suite – Docs and website](https://github.com/TheEightBot/KumikoUI/milestone/17) | One website: landing page, per-control docs, API reference, support matrix, live demos | Starts with Tree grid | [#443](https://github.com/TheEightBot/KumikoUI/issues/443) |
 
-No milestone has a date. Foundations and Tree grid have their issues open now; the others have a tracking issue that lists the planned work.
+No milestone has a date. The seed issues of Foundations (#444 to #460) and Tree grid (#461 to #471) are closed and shipped in the 1.1 previews; their tracking issues stay open for the exit criteria, the Linux AT-SPI table role (#287) and the tree grid's complete tier. The others have a tracking issue that lists the planned work.
 
 ## 4. Order
 
@@ -85,8 +87,8 @@ Foundations ─┬─► Tree grid ─► Charts ─► Scheduler ─► Pivot g
 | Risk | Where it is handled |
 |---|---|
 | The foundations refactor and the open grid feature issues touch the same renderer and input code | Sequencing decision in section 2; the first foundations issues re-read the current code |
-| A framework may bring a SkiaSharp version that conflicts with the pinned one | Foundations spike, before the Avalonia host is designed |
-| Moved types may not pass package validation behind type forwards | Foundations spike; decides whether the package split is 1.1 or 2.0 |
+| A framework may bring a SkiaSharp version that conflicts with the pinned one | Foundations spike, before the Avalonia host is designed (done, [#458](research/458-skiasharp-compat-spike.md): Avalonia's Linux native library conflicts; the app references the newer native package) |
+| Moved types may not pass package validation behind type forwards | Foundations spike; decides whether the package split is 1.1 or 2.0 (done, [#457](research/457-type-forward-spike.md): the split can land in a 1.x minor) |
 | Recurrence and time-zone correctness | Conformance suite from the first scheduler issue |
 | Chart performance in WebAssembly | Benchmark issue in the charts milestone |
 | Each new host repeats the device verification the 1.0 cycle needed | Verification issue in every host milestone |
@@ -94,5 +96,5 @@ Foundations ─┬─► Tree grid ─► Charts ─► Scheduler ─► Pivot g
 ## 7. Still deferred
 
 - An editors pack.
-- Right-to-left layout ([#80](https://github.com/TheEightBot/KumikoUI/issues/80)).
-- The 1.x datagrid specs that no suite milestone needs first; each one that a suite milestone does need (stacked headers, cell-range selection, export, the accessibility tree) is pulled into that milestone.
+- Right-to-left layout (spec [#80](https://github.com/TheEightBot/KumikoUI/issues/80); the work is [#349](https://github.com/TheEightBot/KumikoUI/issues/349), open in the 1.1 milestone).
+- The 1.x datagrid specs that no suite milestone needs first; each one that a suite milestone does need (stacked headers, cell-range selection, export, the accessibility tree) is pulled into that milestone. Those four shipped with the grid features of the 1.1 previews.

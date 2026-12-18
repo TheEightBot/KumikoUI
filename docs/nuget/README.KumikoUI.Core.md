@@ -25,12 +25,12 @@ Most apps do not install this package directly. It comes in transitively with th
 | Your own host, or rendering to an image | [KumikoUI.SkiaSharp](https://www.nuget.org/packages/KumikoUI.SkiaSharp) |
 | Tests, tooling or a custom renderer with no drawing at all | KumikoUI.Core (this package) |
 
-All four packages share one version. Keep them on the same version.
+All KumikoUI packages share one version. Keep them on the same version.
 
 ## What is in this package
 
 - `KumikoSource`: items, columns, sorting, filtering, grouping, summaries and the flattened view the grid draws.
-- `KumikoColumn`: column definitions (text, numeric, boolean, date, combo box, picker, image, template) with sizing, freezing and editor options.
+- `KumikoColumn`: column definitions (text, numeric, boolean, date, time, date and time, combo box, picker, image, progress bar, hyperlink, sparkline, template) with sizing, freezing and editor options.
 - `KumikoRenderer` and `IDrawingContext`: the rendering pipeline over an abstract drawing surface.
 - Selection, scrolling, an edit session, drawn editor components, and keyboard and pointer input handling.
 - Localization (`KumikoStrings`) and culture-aware comparison (`KumikoComparer`).

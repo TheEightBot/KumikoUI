@@ -8,7 +8,7 @@ By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). 
 
 - **Report a bug or request a feature** with the [issue forms](https://github.com/TheEightBot/KumikoUI/issues/new/choose). Bug reports need the package, version, host (MAUI or Uno), platform and a small repro.
 - **Ask a question or share an idea** in [Discussions](https://github.com/TheEightBot/KumikoUI/discussions).
-- **Fix or build something.** Comment on the issue first so we can agree on the approach; for anything larger than a bug fix, open an issue before writing code. The [roadmap](docs/ROADMAP.md) and the [1.0 checklist](https://github.com/TheEightBot/KumikoUI/issues/114) show what is planned.
+- **Fix or build something.** Comment on the issue first so we can agree on the approach; for anything larger than a bug fix, open an issue before writing code. The [roadmap](docs/ROADMAP.md) and the [milestones](https://github.com/TheEightBot/KumikoUI/milestones) show what is planned.
 
 ## Toolchain
 
@@ -45,14 +45,21 @@ Build what you are working on; the platform-agnostic projects need no workloads:
 ```bash
 dotnet build src/KumikoUI.Core
 dotnet build src/KumikoUI.SkiaSharp
+dotnet build src/KumikoUI.Export.Excel
+dotnet build src/KumikoUI.Data
 dotnet test tests/KumikoUI.Core.Tests
 dotnet test tests/KumikoUI.SkiaSharp.Tests
+dotnet test tests/KumikoUI.Export.Excel.Tests
+dotnet test tests/KumikoUI.Data.Tests
 dotnet test tests/KumikoUI.SourceGenerators.Tests
+dotnet test tests/KumikoUI.Maui.Tests
 ```
+
+`tests/KumikoUI.Maui.Tests` compiles the MAUI host's sources for plain `net10.0`, so it needs no workload either.
 
 `tests/KumikoUI.SkiaSharp.Tests` renders a small grid to a bitmap and compares it with the PNG in its `Goldens/` folder, with a tolerance for each platform's text anti-aliasing (see `GoldenImage.cs`). After an intended rendering change, regenerate the image with `KUMIKO_UPDATE_GOLDENS=1 dotnet test tests/KumikoUI.SkiaSharp.Tests` and commit it; a failing comparison writes the actual and diff images to `GoldenFailures/` in the test output folder.
 
-The libraries are `IsAotCompatible`: a trimming or Native AOT analyzer warning (IL2xxx/IL3xxx) fails the build (`Directory.Build.targets`). Read item properties through `KumikoAccessorRegistry` rather than reflection (see "Native AOT & Trimming" in the README). Property-access benchmarks live in `bench/` (see `bench/README.md`).
+The libraries are `IsAotCompatible`: a trimming or Native AOT analyzer warning (IL2xxx/IL3xxx) fails the build (`Directory.Build.targets`). Read item properties through `KumikoAccessorRegistry` rather than reflection (see [Native AOT and Trimming](README.md#native-aot-and-trimming) in the README). Property-access benchmarks live in `bench/` (see `bench/README.md`).
 
 Check public type names after building (see [Public type names](#public-type-names)):
 
@@ -107,7 +114,7 @@ A tag with a suffix (`v1.1.0-preview.1`) is a prerelease on NuGet.org and on Git
 
 The section becomes the GitHub release notes, and every package links to the CHANGELOG. Versioning rules (SemVer, lockstep packages, deprecation, support window) are in [docs/VERSIONING.md](docs/VERSIONING.md).
 
-The publish workflow refuses to run unless the ref is a version tag, the tagged commit is on `main`, and MinVer computes the same version as the tag. It then runs the Core and Uno test suites, packs all six packages (Core, SkiaSharp, Export.Excel, Data, Maui, Uno), and fails unless each `.nupkg` has a matching `.snupkg` symbol package and carries the CHANGELOG section as its release notes. The publish job then waits for approval in the `nuget-publish` environment before pushing to NuGet.org. Only admins can create `v*` tags.
+The publish workflow refuses to run unless the ref is a version tag, the tagged commit is on `main`, and MinVer computes the same version as the tag. It then runs the test suites (Core, Export.Excel, Data, the source generator, the MAUI host and Uno), packs all six packages (Core, SkiaSharp, Export.Excel, Data, Maui, Uno), and fails unless each `.nupkg` has a matching `.snupkg` symbol package and carries the CHANGELOG section as its release notes. The publish job then waits for approval in the `nuget-publish` environment before pushing to NuGet.org. Only admins can create `v*` tags.
 
 To rehearse a release, run the **Publish NuGet Packages** workflow manually with **dry run** on (the default), from any branch. It runs the same resolve, test, pack and validate jobs as a tag push but never pushes to NuGet.org or creates a GitHub Release. To retry a failed publish, run it from the `vX.Y.Z` tag with dry run off. Runs are serialized per ref, so a tag push and a manual retry cannot publish at the same time.
 
@@ -160,7 +167,7 @@ Closes #<issue>
 | `docs` | documentation only |
 | `ci`, `build`, `chore` | pipelines, build system, maintenance |
 
-Scopes name the area: `core`, `skiasharp`, `maui`, `uno`, `samples`. Mark breaking changes with `!` after the type (`feat(core)!: …`) and a `BREAKING CHANGE:` footer; until 1.0 they are allowed but must be called out in the CHANGELOG.
+Scopes name the area: `core`, `skiasharp`, `maui`, `uno`, `samples`. Mark breaking changes with `!` after the type (`feat(core)!: …`) and a `BREAKING CHANGE:` footer. From 1.0, a breaking change to the public API of a stable release waits for the next major version ([docs/VERSIONING.md](docs/VERSIONING.md)) and is always called out in the CHANGELOG.
 
 ### Code
 
@@ -292,7 +299,7 @@ Run it after you rename or remove a type or member, or edit one of those documen
 1. Rebase on the latest `main`, build the projects you touched and run the tests.
 2. Open a pull request against `main` and fill in the template: what changed, why, how you verified it, and anything not verified (devices, platforms).
 3. Add a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) for user-visible changes.
-4. CI must pass (`Build & Test (Core + SkiaSharp)`, `Build (KumikoUI.Maui — all TFMs)`, `Build & Test (KumikoUI.Uno — all heads)`), CodeQL must not report new alerts, and review threads must be resolved.
+4. CI must pass (`All CI jobs passed`, which waits for every CI job, such as `Build & Test (Core + SkiaSharp)`, `Build (KumikoUI.Maui — all TFMs)` and `Build & Test (KumikoUI.Uno — all heads)`), CodeQL (`Analyze (C#)`) must not report new alerts, and review threads must be resolved.
 5. A maintainer merges by squash or rebase; `main` keeps a linear history.
 
 The branch protection and other repository settings are kept in [`.github/settings/`](.github/settings/README.md).

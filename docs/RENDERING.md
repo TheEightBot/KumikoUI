@@ -19,6 +19,8 @@ KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, ed
 
 `KumikoRenderer.Render(...)` is the same without popups (the overload for a custom host); the hosts call the internal `RenderFrame`, which also draws the popups their input controller has open.
 
+The hosts reach `RenderFrame` through `KumikoGridEngine`. When `ZoomFactor` (#412, 1.1.0-preview.2) is not 1, the engine sets the scroll viewport to the control's size divided by the factor and scales the context once (`IVectorDrawingContext.Scale`) before the frame, so every pass below draws in unzoomed grid units ([ARCHITECTURE.md](ARCHITECTURE.md#content-zoom)).
+
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ A. Layout (no drawing)                                                      │
@@ -44,6 +46,7 @@ KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, ed
 │ G. DrawFixedRowDividers                                                     │
 │ G2. DrawSwipedRow (#329): the row a finger swipes, drawn again moved by     │
 │      its offset in every pane, and the items it uncovers                    │
+│ G3. DrawNewRow (#348): the new-item row, when NewRowPosition is set         │
 │ H. PaintFullWidthBands, H to L:                                             │
 │    DrawTableSummaryRows: top summaries, and bottom ones that scroll         │
 │ I. Full-width rows, clipped to the data area:                               │
@@ -56,9 +59,13 @@ KumikoRenderer.RenderFrame(ctx, source, scroll, selection, style, drag state, ed
 │ M. PaintOverlays: DrawColumnDragOverlay (a lifted or dropping header),      │
 │      DrawRowDragOverlay                                                     │
 │    Restore                                                                  │
+│    DrawPager (#345) · DrawFilterPanel (#374) · DrawFrozenDividerDrag (#381) │
 │    ScrollBarRenderer.Draw: the scroll bars, from ScrollBarGeometry          │
-│ N. EditSession.PlaceEditor + DrawEditor (absolute coordinates)              │
-│ O. PopupManager.DrawPopups (filter, combo box, date picker)                 │
+│    DrawPullToRefresh (#330)                                                 │
+│ N. EditSession.PlaceEditor + DrawEditor (absolute coordinates), then        │
+│      DrawFilterRowEditor (#343)                                             │
+│ N2. PaintTooltip (#344)                                                     │
+│ O. PopupManager.DrawPopups (filter, combo box, date picker, menus, ...)     │
 │ P. KumikoFrameStats overlay (when ShowFrameStats)                           │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -217,10 +224,13 @@ Each column type selects an `ICellRenderer` (registered in the `KumikoRenderer` 
 
 | `KumikoColumnType` | Renderer | Behavior |
 |------------|----------|----------|
-| `Text`, `Numeric`, `Date`, `Template`, `ComboBox`, `Picker` | `TextCellRenderer` | Left/center/right aligned text with ellipsis, or wrapped when `KumikoColumn.TextWrap` is set |
+| `Text`, `Numeric`, `Date`, `Time`, `DateTime`, `Template`, `ComboBox`, `Picker` | `TextCellRenderer` | Left/center/right aligned text with ellipsis, or wrapped when `KumikoColumn.TextWrap` is set |
 | `Boolean` | `BooleanCellRenderer` | Draws a check box (checked, unchecked, indeterminate) inline |
 | `Image` | `ImageCellRenderer` | Centered image with aspect ratio preservation, resolved through `IKumikoImageResolver` |
 | `ProgressBar` | `ProgressBarCellRenderer` | A bar from the column's progress options |
+| `Hyperlink` | `HyperlinkCellRenderer` | Link-styled text, an `IInteractiveCellRenderer` (#375) |
+| `Sparkline` | `SparklineCellRenderer` | A line, column or win/loss chart of the cell's numbers (#401) |
+| `Selection`, `RowDetailsToggle` | `SelectionCellRenderer`, `RowDetailsToggleCellRenderer` (internal) | The selection column's check box (#321) and the row details chevron (#341) |
 | (action button columns) | `ActionButtonsCellRenderer` | Buttons laid out by `ActionButtonLayout`, an `IInteractiveCellRenderer` |
 | `Template` with a custom renderer | user's `ICellRenderer` | `column.CustomCellRenderer` |
 
@@ -368,9 +378,9 @@ An editor that animates is stepped by `EditSession.UpdateAnimation` from the hos
 
 ## Popup Rendering
 
-Popups (filter, combobox dropdown, datepicker calendar) draw in step O, the last one before the frame stats:
+Popups (filter, combobox dropdown, datepicker calendar, column and row menus, column chooser) draw in step O, the last one before the frame stats:
 
-- `PopupManager` (internal, owned by `KumikoInputController`) maintains a stack of active popups.
+- `PopupManager` (public since #445; the grid's is `KumikoInputController.PopupManager`) maintains a stack of active popups.
 - `PopupManager.DrawPopups` calls each popup component's `OnDraw(ctx)`; popups are placed by `PopupLayout` inside the component's `PopupViewport`.
 - Popups are drawn last so they always appear above all grid content.
 - Input is routed through `PopupManager` first: hits inside a popup are consumed; hits outside dismiss the popup (and still reach the grid).

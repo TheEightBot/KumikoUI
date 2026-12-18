@@ -47,7 +47,7 @@ A tree control needs nothing extra: its root has the role `TreeGrid`, its rows c
 
 ## The hosts
 
-Every grid has `AccessibilityTreeMode` (`Auto` or `Off`) and the experimental `GetSemanticTree()`, which returns null until an assistive technology has asked for it.
+Every grid has `AccessibilityTreeMode` (`Auto` or `Off`) and the experimental `GetSemanticTree()`, which returns null until an assistive technology has asked for it. `Auto` is the default, so the per-cell tree is on in every grid since 1.1.0-preview.2 wherever the platform can show it; `Off` keeps the grid one element, as in 1.0.
 
 ### UI Automation
 

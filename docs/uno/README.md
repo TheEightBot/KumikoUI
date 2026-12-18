@@ -37,14 +37,17 @@ read the [README](../../README.md); this guide does not repeat them. For a worki
 
 | Head | Target framework | App build host | How it is verified |
 |---|---|---|---|
-| Desktop (Windows, macOS, Linux) | `net10.0-desktop` | any OS | CI build and unit tests; sample checked by hand on Linux (X11) and on Windows up to the filter popup; on macOS it renders, input not yet checked (#274) |
+| Desktop (Windows, macOS, Linux) | `net10.0-desktop` | any OS | CI build and unit tests; sample checked by hand on Linux (X11), Windows and macOS (#274); IME composition with a real keyboard not yet checked (#546) |
 | WebAssembly | `net10.0-browserwasm` | any OS (`wasm-tools` workload) | CI build (trimmed publish); sample checked by hand in Chromium |
 | iOS | `net10.0-ios` | macOS with Xcode | CI build; sample checked by hand on an iPhone simulator |
 | Android | `net10.0-android` | any OS (`android` workload) | CI build; sample checked by hand on an Android 15 emulator, not yet on a physical phone (#276) |
-| Windows App SDK | `net10.0-windows10.0.26100` | Windows | CI build; not yet run on a device |
+| Windows App SDK | `net10.0-windows10.0.26100` | Windows | CI build; sample checked by hand in a Windows 11 virtual machine |
 
 "CI build" means the head is compiled and packed in CI; it does not mean the head was exercised by hand. Interactive
-verification on devices and in browsers is recorded per head in [verification.md](verification.md) (#67). There is no Mac Catalyst head: Uno serves macOS through the
+verification on devices and in browsers is recorded per head in [verification.md](verification.md) (#67). From
+`1.1.0-preview.2` the automated device tests ([eng/device-tests](../../eng/device-tests/README.md)) also drive the sample on
+the macOS desktop head, in Chrome, on an iPhone simulator and on an Android emulator; the results are in the
+[release notes](../release/1.1.0-preview.2-release-notes.md#testing). The Windows targets have not run yet (#557). There is no Mac Catalyst head: Uno serves macOS through the
 desktop head. Minimum OS versions are in the README's "Supported platforms" table.
 
 ---
@@ -268,8 +271,9 @@ then the last of `Theme` and `GridStyle` you assigned, then the app theme while 
 `Theme` or `GridStyle` turns following off unless you set `FollowSystemTheme` explicitly. The README's "Theming and
 Styling" section covers `KumikoStyle`, per-cell and per-row styles and the icon providers.
 
-`HighContrast` is a preset: the grid does not switch to it when the operating system's high-contrast mode is on, and its
-font sizes do not follow the system text-size setting.
+While the grid follows the app theme, `FollowSystemContrast` (on by default) shows the `HighContrast` preset when the
+operating system asks for higher contrast. `TextScaling="FollowSystem"` (off by default) follows the system text size.
+The README's [Built-in themes](../../README.md#built-in-themes) section lists what each head supports.
 
 ---
 
@@ -339,7 +343,8 @@ nothing. Package images as `Content`. The README's "Images" section covers the c
 - **Windows App SDK.** The software surface is used (`SKXamlCanvas`).
 - **Accessibility.** The grid has a UI Automation peer with the DataGrid control type. Its name comes from
   `GridDescription` (default: `KumikoStrings.AccessibleGridName`) and its help text from `GridHint` or a computed
-  description of the rows and columns. With `AnnounceChanges` on (the default) it announces the current cell, sort
+  description of the rows and columns. On Windows (WinAppSDK and desktop), Android and iOS the peer also shows the
+  headers, rows, cells, editor and popups as their own elements; `AccessibilityTreeMode="Off"` keeps the grid one element. With `AnnounceChanges` on (the default) it announces the current cell, sort
   changes, edit start and end, and validation errors to a running screen reader.
 
 ---
@@ -351,19 +356,21 @@ These hold in 1.1.0-preview.2. Open Uno items are the [issues labeled `area:uno`
 - **Verification differs per head.** CI compiles and packs all five heads and the unit tests run the
   platform-independent code on the desktop head. What was checked by hand on each head is in
   [verification.md](verification.md). Still open: IME composition on the desktop heads with a real keyboard (#546).
-- **One element for screen readers.** Cells, headers, editors and popups are not exposed individually, so a screen reader
-  cannot read or navigate cell contents. A per-cell accessibility tree is planned for 1.x.
+- **One element for screen readers on macOS, Linux and WebAssembly.** Uno 7.0 builds its accessibility tree there from
+  XAML elements only, so cells, headers, editors and popups are not exposed individually on those heads (#558 for the
+  browser). Windows, Android and iOS expose them. Nobody has used the per-cell tree with a screen reader yet (#557).
 - **Screen readers on the desktop head depend on Uno's host.** Windows exposes the grid through UI Automation. On
   macOS (#277), Uno's accessibility bridge (seen on Uno 6.7) loses the whole window's tree, grid included, once the app navigates to another
   page, and from launch in a Debug build that uses Hot Design (`UseStudio()`), so VoiceOver reaches the grid only on the
   page the app opens with. Linux (X11) had no AT-SPI bridge in Uno 6.7. Uno 7.0.65 has one, and the grid is in the AT-SPI tree as a single `panel` with its name and description but no table, selection or action interface and no focus state, so Orca cannot navigate it as a grid yet (#287). Details are in
   [verification.md](verification.md) (F4, F12).
 - **Right to left is not supported.** The grid always lays out and draws left to right, also inside a right-to-left page,
-  and Hebrew or Arabic text is drawn without bidi reordering (#80).
+  and Hebrew or Arabic text is drawn without bidi reordering (#349).
 - **No Mac Catalyst head.** Use the desktop head on macOS.
 - **Only the listed image sources load**, see [Images](#images).
 - **Haptics only on iOS and Android**, and only when `EnableHaptics` is on.
-- **High-contrast and text-size settings of the operating system** are not followed.
+- **The operating system's contrast and text size** are followed only where Uno reports them; see
+  [Built-in themes](../../README.md#built-in-themes) in the README.
 - **Fonts must be registered before the first grid renders.** Register them in `App.OnLaunched`.
 - **WebAssembly link step.** SkiaSharp 4.153.1 needed a link-step workaround in the app project (#184). SkiaSharp fixes
   it upstream from 4.156.0, but a 4.159.0 app without the workaround has not been tested; the sample still carries it, which

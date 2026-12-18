@@ -27,7 +27,7 @@ It targets .NET 10 on Android, iOS, Mac Catalyst and Windows. An automated devic
 | Your own host, or rendering to an image | [KumikoUI.SkiaSharp](https://www.nuget.org/packages/KumikoUI.SkiaSharp) |
 | Only the data model, with your own renderer | [KumikoUI.Core](https://www.nuget.org/packages/KumikoUI.Core) |
 
-Installing KumikoUI.Maui brings in KumikoUI.Core and KumikoUI.SkiaSharp. All four packages share one version.
+Installing KumikoUI.Maui brings in KumikoUI.Core and KumikoUI.SkiaSharp. All KumikoUI packages share one version.
 
 ## Quick start
 

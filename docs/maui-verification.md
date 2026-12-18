@@ -19,7 +19,9 @@ DevFlow capture issue, also in the README).
 
 Since 1.1, what the suite cannot do (pinches, text input, the accessibility tree, screen readers and more) runs unattended
 from [eng/device-tests](../eng/device-tests/README.md), which also runs this suite. Render modes and frame times are still
-checked by hand.
+checked by hand. The device-test results for `1.1.0-preview.2` are in its
+[release notes](release/1.1.0-preview.2-release-notes.md#testing); the table above has not been repeated for the 1.1
+previews, and nothing has run on Windows yet ([#557](https://github.com/TheEightBot/KumikoUI/issues/557)).
 
 ## What the suite checks (all targets)
 
@@ -126,7 +128,7 @@ Not fixed here (outside `src/KumikoUI.Maui`, the sample and `eng/devflow`, or a 
 2. Dragging a column header across a phone-width scrolling pane cannot reach a column that is off screen: only row
    drags autoscroll (`ScrollSettings.AutoScrollEdgeSize`). A horizontal autoscroll for column drags would make reordering
    work on phones. (Done: column header drags autoscroll sideways in the scrolling pane's edge bands.)
-3. Soft keyboard for non-text editors on Android (see above).
+3. (Fixed in `1.0.0-preview.1`: only an editor that takes typed text raises the soft keyboard.) Soft keyboard for non-text editors on Android (see above).
 4. Mouse hover and a physical-device pass on Android (hover, haptics feel, GPU driver variety).
 5. DevFlow preview issues that shape the suite: refused point taps on the Android GPU view, blank GPU screenshots,
    `theme set` without a serial.

@@ -10,6 +10,11 @@ The desktop columns were walked again on 2026-11-17 on `main` after `1.0.0-previ
 input, the display scale was changed live on both, and the Windows App SDK head ran for the first time (notes 28,
 29 and 35 to 38).
 
+This hand pass has not been repeated for the 1.1 previews. For `1.1.0-preview.2` the automated device tests
+([eng/device-tests](../../eng/device-tests/README.md)) ran on the macOS desktop head, in Chrome, on an iPhone simulator and
+on an Android emulator; the results are in its [release notes](../release/1.1.0-preview.2-release-notes.md#testing). No
+Windows target has run them yet ([#557](https://github.com/TheEightBot/KumikoUI/issues/557)).
+
 **Legend:** ✅ works · ⚠️ works with a problem (see the note) · ❌ broken (follow-up filed below) · ◻ not exercised
 (the reason is in the note) · n/a not applicable to the head.
 
@@ -17,7 +22,7 @@ input, the display scale was changed live on both, and the Windows App SDK head 
 
 | Head | Where it ran | How it was driven |
 |---|---|---|
-| WebAssembly | `dotnet publish -f net10.0-browserwasm -c Release -p:PublishTrimmed=true -p:TrimMode=full` (exactly as CI), served with `python3 -m http.server`, opened in Chromium (Claude Browser pane), 1280×800, light and dark color scheme | Chrome DevTools Protocol mouse, wheel and keyboard input |
+| WebAssembly | `dotnet publish -f net10.0-browserwasm -c Release -p:PublishTrimmed=true -p:TrimMode=full` (exactly as CI), served with `python3 -m http.server`, opened in Chromium, 1280×800, light and dark color scheme | Chrome DevTools Protocol mouse, wheel and keyboard input |
 | Android | `net10.0-android` Release APK on a new emulator AVD `KumikoUI-Uno-Android` (Pixel 7 profile, Android 15 / API 35 Google APIs arm64, 4 GB RAM, 8 GB data partition), Gboard | `adb shell input` taps, swipes and soft-keyboard key taps (so typing goes through Gboard's composing text) |
 | iOS | `net10.0-ios` Release build for `iossimulator-arm64` on a new simulator `KumikoUI-Uno-iPhone` (iPhone 17 Pro, iOS 26.5) | Simulator touch injection (taps, swipes) and the simulator keyboard |
 | Desktop (macOS) | `net10.0-desktop` Release, launched from an app bundle wrapper, macOS 27.2, dark appearance; again on 2026-11-17 (Release and Debug) | Screenshots and the macOS accessibility tree only (notes 3 and 17) |
@@ -437,7 +442,8 @@ without splitting the versioning, and the first 1.0 release was `1.0.0-preview.1
 **Decision for `1.0.0` (maintainer, 2026-11-25):** KumikoUI.Uno ships in the stable `1.0.0` with the other three
 packages and is fully supported. The follow-ups that are still open are tracked in the
 [1.0.1 milestone](https://github.com/TheEightBot/KumikoUI/milestone/5): F1 (#274), F3 (#276), F4 (#277), F12 (#287),
-the Android head build docs (#292) and this matrix (#67).
+the Android head build docs (#292) and this matrix (#67). Since then #67, #274, #276 (on the emulator results) and #292
+are closed; #277 and #287 are still open, and IME composition on a desktop moved to #546.
 
 What the decision rests on:
 

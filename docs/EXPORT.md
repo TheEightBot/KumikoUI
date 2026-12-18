@@ -10,6 +10,10 @@ The exporter writes to a `Stream` and never touches the file system or shows a d
 is the app's job (see [Saving the file](#saving-the-file)). Only the grids' `PrintAsync` writes a temporary file, for
 the platform's print dialog (see [Printing](#printing)).
 
+These exports write the data. To draw the grid itself as a PNG, as the user sees it, use `ExportToImageAsync` on the
+grid or `KumikoImageExporter` in `KumikoUI.SkiaSharp` (1.1.0-preview.2, #402); see
+[Exporting an image](../README.md#exporting-an-image) in the README.
+
 ## Contents
 
 - [A first export](#a-first-export)
@@ -136,7 +140,7 @@ await grid.DataSource.ExportToExcelAsync(file, options);
 
 | Member | Meaning |
 |---|---|
-| `RowKind`, `Item`, `Column`, `ColumnIndex`, `FormatName` | What is being written: the row's kind (`Header`, `Data`, `GroupHeader`, `GroupSummary`, `TableSummary`), the item of a data row, the grid column (`null` for a group key column and a group header's title), the index in `KumikoExportSnapshot.Columns`, and `"CSV"`, `"Excel"` or `"PDF"`. |
+| `RowKind`, `DataItem`, `Column`, `ColumnIndex`, `FormatName` | What is being written: the row's kind (`Header`, `Data`, `GroupHeader`, `GroupSummary`, `TableSummary`), the item of a data row, the grid column (`null` for a group key column and a group header's title), the index in `KumikoExportSnapshot.Columns`, and `"CSV"`, `"Excel"` or `"PDF"`. |
 | `Value`, `Text` | What the cell holds; assign to change it (see below). |
 | `Style` | The cell's `KumikoCellStyle` (background, text color, font, alignment; padding is not written). Only used with `ApplyCellStyles`, by Excel and PDF. |
 | `Skip` | Write an empty cell. The row and column structure does not change, so Excel's used range and the PDF's column bands stay as planned. A style still paints the empty cell. |

@@ -98,7 +98,7 @@ The same names on every target, so that the results form one matrix:
 | Selection and clipboard | `select.touch`, `select.autoscroll`, `clipboard.copy`, `clipboard.paste`, `clipboard.cut`, `clipboard.clear`, `clipboard.exact` |
 | Accessibility | `a11y.tree`, `a11y.identity`, `a11y.actions`, `a11y.focus`, `a11y.announce`, `a11y.tree-grid`, `a11y.off`, `a11y.single`, `a11y.speech` |
 | System settings | `os.contrast`, `os.text-size`, `os.theme` |
-| Text | `text.ime`, `text.languages` |
+| Text | `text.ime`, `text.languages`, `text.typed-keys` |
 | Features | `feature.<name>`: `filter-row`, `key-bindings`, `software-keyboard`, `context-menu`, `header-bands`, `filter-panel`, `group-panel`, `header-keyboard`, `wrapped-headers`, `column-freezing`, `new-item-row`, `row-edit`, `undo`, `read-only`, `pinned-rows`, `row-details`, `row-resize`, `paging`, `virtual-source`, `skeletons`, `tooltips`, `flash`, `conditional-formatting`, `hyperlink`, `sparkline`, `image-export`, `pointer-enter-exit`, `cursors`, `tree-grid`, `custom-filter-popup` |
 
 `suite.devflow` holds the page-by-page checks of [eng/devflow](../devflow/README.md) on the MAUI targets, and `harness`

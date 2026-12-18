@@ -17,7 +17,7 @@ KumikoUI follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html
 
 Before 1.0 the API is still settling: breaking changes can land in any minor release and are always listed under **Changed** with a **Breaking:** prefix in the [CHANGELOG](../CHANGELOG.md).
 
-Prerelease versions (`1.0.0-preview.1`, `0.2.0-alpha.0.8`, or a later `1.1.0-preview.1`) carry no compatibility promise. A `-preview.N` package is a candidate for its stable version, not a stable API: public API, documented behavior and package dependencies can change between previews and the stable version they lead to. The "From 1.0" column above applies to stable versions, starting with `1.0.0` (2026-11-25). Changes between previews are listed in the [CHANGELOG](../CHANGELOG.md) (breaking ones with the **Breaking:** prefix), but a preview is not held to the deprecation rules below. Install a preview explicitly (`--prerelease` or `--version`); NuGet does not pick one when a stable version exists.
+Prerelease versions (`1.0.0-preview.1`, `0.2.0-alpha.0.8`, `1.1.0-preview.2`) carry no compatibility promise. A `-preview.N` package is a candidate for its stable version, not a stable API: public API, documented behavior and package dependencies can change between previews and the stable version they lead to. The "From 1.0" column above applies to stable versions, starting with `1.0.0` (2026-11-25). Changes between previews are listed in the [CHANGELOG](../CHANGELOG.md) (breaking ones with the **Breaking:** prefix), but a preview is not held to the deprecation rules below. Install a preview explicitly (`--prerelease` or `--version`); NuGet does not pick one when a stable version exists.
 
 ## What counts as public API
 
